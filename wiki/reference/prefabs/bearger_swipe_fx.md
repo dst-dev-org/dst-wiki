@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：熊獾（官方译名，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L338620-L338622)）与突变熊獾攻击时的地面抓击动画：联网 FX 壳＋主模拟 Reverse 接口，无任何玩法组件，伤害由宿主攻击状态用 combat 单独结算。[注册](../../../raw/current/scripts/prefabs/bearger_fx.lua#L49-L50)、[宿主结算](../../../raw/current/scripts/stategraphs/SGbearger.lua#L814)
+- 职责与适用：熊獾（官方译名，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L338705-L338707)）与突变熊獾攻击时的地面抓击动画：联网 FX 壳＋主模拟 Reverse 接口，无任何玩法组件，伤害由宿主攻击状态用 combat 单独结算。[注册](../../../raw/current/scripts/prefabs/bearger_fx.lua#L49-L50)、[宿主结算](../../../raw/current/scripts/stategraphs/SGbearger.lua#L814)
 - 优先使用：查"熊獾攻击地面动画／挥击特效换皮"选本页；宿主侧生成与伤害结算见 SGbearger。
 - 重要副作用：仅表现——不挂 combat／不查实体；`Reverse()` 换播 atk2 实现反手挥击。
 - 修改边界：动画 `atk1` 未显式传循环参数，播完 animover 即 Remove；突变变体与普通版共用同一动画资源，只有饱和度／发光参数不同。[工厂参数](../../../raw/current/scripts/prefabs/bearger_fx.lua#L10-L30)
@@ -57,5 +57,5 @@ status: active
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

@@ -1,12 +1,12 @@
 ---
 title: "手持气球双层代理与彩带庆典（balloon_held_child 等 4 注册）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-11-08"
 type: prefab
 summary: "Wes 气球家族的表现注册：手持气球的联网代理＋本地动画两层架构（代理只同步颜色/换装/放气 netvar，真实动画在非联网的 balloon_held_child_client 上跑 SGballoonheld 并跟随持握符号），以及派对气球爆开时的彩带云（网络化混合载体，每 1 秒给附近玩家挂回智 debuff）与四只非联网物理彩带气球。"
 aliases: ["balloon_held_child", "balloon_held_child_client", "balloonparty_confetti_cloud", "balloonparty_confetti_balloon", "手持气球", "气球派对彩带", "彩带云", "彩带气球", "wes 气球表现", "气球回智"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/balloon_held_child.lua", "prefabs/balloons_common.lua", "prefabs/balloonparty.lua", "prefabs/balloon.lua", "prefabs/balloonspeed.lua", "stategraphs/SGballoonheld.lua", "entityscript.lua", "components/debuffable.lua", "components/debuff.lua", "tuning.lua", "recipes.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：Wes 气球家族的 **4 个表现注册**，两组两层结构：①`balloon_held_child`（**联网代理**——Transform＋Network＋4 个 netvar，无动画）与 `balloon_held_child_client`（**非联网本地动画**——bank `balloon2`、SGballoonheld 状态机、FollowSymbol 跟持握符号），共同组成"手持气球"的端分层表现；②`balloonparty_confetti_cloud`（**网络化混合载体**——彩带动画之外每 1 秒给附近玩家挂回智 debuff）与 `balloonparty_confetti_balloon`（**非联网物理动画 FX**——彩带云各端自建的上升小气球）。注册行：[balloon_held_child](../../../raw/current/scripts/prefabs/balloon_held_child.lua#L150)、[balloon_held_child_client](../../../raw/current/scripts/prefabs/balloon_held_child.lua#L151)、[balloonparty_confetti_cloud](../../../raw/current/scripts/prefabs/balloonparty.lua#L308)、[balloonparty_confetti_balloon](../../../raw/current/scripts/prefabs/balloonparty.lua#L309)
 - 重要副作用：`balloonparty_confetti_cloud` 是**有玩法作用的混合载体**——`DoPeriodicTask(1, ApplyBuff, 0.5)` 对全表玩家按平面距离 2.6 判定并 `AddDebuff("balloonparty_buff")`（[ApplyBuff](../../../raw/current/scripts/prefabs/balloonparty.lua#L125-L134)），debuff 每 2 秒按"附近庆祝规模"回复理智（调值表 0～4，见下文）；生成它的本体派对气球爆开时另带范围伤害（`BALLOON_DAMAGE`=5、范围 2，[调值](../../../raw/current/scripts/tuning.lua#L5922-L5923)）——伤害结算在气球的 combat 上，与本页 FX 无关。
 - 修改边界：只覆盖 4 注册的工厂、生成点、父子与清理；三个持握本体（普通气球、迅捷气球、派对气球）与 `balloonparty_buff` 只在链条中辨析；气球配方、poppable 爆开玩法（见 [[reference/components/poppable|poppable 组件]]）不展开。
-- 名称：持握本体有官方名——`BALLOON`＝"气球"、`BALLOONPARTY`＝"派对气球"、`BALLOONSPEED`＝"迅捷气球"（[po](../../../raw/current/scripts/languages/chinese_s.po#L338999-L339007)）；覆盖的 4 注册（`BALLOON_HELD_CHILD`、`BALLOON_HELD_CHILD_CLIENT`、`BALLOONPARTY_CONFETTI_CLOUD`、`BALLOONPARTY_CONFETTI_BALLOON`）在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键，标题中文为已核验效果描述，非官方译名。
+- 名称：持握本体有官方名——`BALLOON`＝"气球"、`BALLOONPARTY`＝"派对气球"、`BALLOONSPEED`＝"迅捷气球"（[po](../../../raw/current/scripts/languages/chinese_s.po#L339084-L339092)）；覆盖的 4 注册（`BALLOON_HELD_CHILD`、`BALLOON_HELD_CHILD_CLIENT`、`BALLOONPARTY_CONFETTI_CLOUD`、`BALLOONPARTY_CONFETTI_BALLOON`）在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键，标题中文为已核验效果描述，非官方译名。
 
 ## 注册与构造
 
@@ -110,4 +110,5 @@ end
 ## 相关链接
 
 - [[reference/components/poppable|poppable 组件]]（手持气球"受击掉落"门控与爆开玩法的宿主组件页）
-- 返回 [[reference/prefabs/fx-skin-index|皮肤与装备挂件]]
+- 返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。

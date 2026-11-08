@@ -48,4 +48,4 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394；逐条检查表项及上述调用。递归检索 scripts 中完整注册名及 `messagebottle_`、`singingshell_creature` 短名前缀，以检查动态选名；歌贝两个名称在源码中直接选择。未核验动画素材内容与游戏表现。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]。
+返回 [[index/reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]。

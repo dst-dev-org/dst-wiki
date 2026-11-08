@@ -69,7 +69,7 @@ fork 依赖配置归 `scripts/vendor/lsp-dst.json`，与被忽略的独立克隆
 
 此前按主题收紧分类，将方案、案例与教程归具体页“典型接入”，问题归“常见陷阱与限制”，移除了仅有空索引／占位的独立分类和模板。现将该限制收窄：允许 cookbook 通用造物骨架，机制方案与问题仍在主要具体页维护一份并互链，需求措辞保留在摘要／别名／标题中。cookbook 首份已核验内容在 W05 落地时再建目录与导航；不恢复任意方案、独立陷阱或会话分类。详细归属与分批建设见 [cookbook 决策](shared-and-mod-wiki.md#cookbook-层的范围与建设)。
 
-工具箱进一步按职责归位：Rust 核心与可执行 parser_probe 保留在 fullmoon-dst，Python／PowerShell 命令归 tools 的 setup／source／verify／maintenance，正式机器契约归 schemas，基准、参考 bundle 与独立 Lua 输入归 tests/fixtures，Python 测试归 tests/python。`scripts/requirements.txt` 统一 Python 依赖；[工具箱 README](../../../dst-toolbox/scripts/README.md) 保存用途与运行入口，详细格式和版本依据仍链接工程参考，不增加普通 Skill 的默认读取。fork 配置、克隆和现有生成物保持原位，迁移不改基准预期、Lua 原字节或数据格式。
+工具箱进一步按职责归位：Rust 核心与可执行 parser_probe 保留在 fullmoon-dst，Python／PowerShell 命令归 tools 的 setup／source／verify／maintenance，正式机器契约归 schemas，基准、参考 bundle 与独立 Lua 输入归 tests/fixtures，Python 测试归 tests/python。`scripts/requirements.txt` 统一 Python 依赖；[工具箱 README](https://github.com/dst-dev-org/dst-toolbox/blob/master/README.md) 保存用途与运行入口，详细格式和版本依据仍链接工程参考，不增加普通 Skill 的默认读取。fork 配置、克隆和现有生成物保持原位，迁移不改基准预期、Lua 原字节或数据格式。
 
 2026-10-10 进一步收紧按需加载：日常维护只保留证据与增修步骤，页面格式／标签和索引组织拆成各自的条件文件；仅机器 facts、正式 reviews／类型补充、LuaCATS 或 fork 数据维护触发接口核验。组件模板只在新建或重组组件页时读，普通案例与场景问题增修不触发。工程入口移除目录职责表，统一由总体设计保存；PLAN 先列未完成工作，已交付项只保留摘要与依据。基础查询与常用经验增修无需 Python，工具箱独立仓库作为后续分发计划，当前未拆分。
 
@@ -95,4 +95,4 @@ API 按公共接入点组织模组声明、注册／Hook、公共函数和引擎
 
 - [分层索引与按需检索](layered-index-and-retrieval.md)：详细设计、工具边界及 W03／W05 分工。
 - [通用与模组 Wiki 的经验归属](shared-and-mod-wiki.md)：cookbook 通用任务骨架与项目专属实现的边界。
-- [知识根导航](../../wiki/index.md)：从具体分类进入页面及案例章节。
+- [知识根导航](../../index/index.md)：从具体分类进入页面及案例章节。

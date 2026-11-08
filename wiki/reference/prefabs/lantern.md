@@ -1,13 +1,13 @@
 ---
 title: "提灯（lantern）"
 created: "2026-11-06"
-updated: "2026-11-07"
+updated: "2026-11-30"
 type: prefab
 summary: "原版手持照明装备 lantern：HANDS 槽 machine 开关＋CAVE 燃料计时，装备自动点亮、入袋自动熄灭、落地按剩余燃料重新点亮，亮度与半径随剩余燃料渐变；无 weapon 组件按空手伤害；耗尽不销毁可反复充能。"
-aliases: ["lantern", "提灯", "灯笼", "mininglantern", "开关提灯", "提灯照明"]
+aliases: ["lantern", "提灯", "灯笼", "mininglantern", "开关提灯", "提灯照明", "lantern_crystal", "lantern_flower", "lantern_flower_alt", "lantern_gothic", "lantern_insect", "lantern_mummy", "lantern_mummy_alt", "lantern_mystical", "lantern_retro", "lantern_tesla", "lantern_winter", "lantern_winter_alt"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/mininglantern.lua", "components/equippable.lua", "components/fueled.lua", "components/fuel.lua", "components/machine.lua", "components/inventoryitem.lua", "components/inventory.lua", "components/inspectable.lua", "components/combat.lua", "componentactions.lua", "actions.lua", "prefabs/lightbulb.lua", "prefabs/fireflies.lua", "prefabs/slurtleslime.lua", "prefabs/charlie_boss_trial.lua", "stategraphs/SGwilson.lua", "prefabs/player_common.lua", "prefabskin.lua", "standardcomponents.lua", "recipes.lua", "tuning.lua", "constants.lua", "class.lua", "mods.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/mininglantern.lua", "components/equippable.lua", "components/fueled.lua", "components/fuel.lua", "components/machine.lua", "components/inventoryitem.lua", "components/inventory.lua", "components/inspectable.lua", "components/combat.lua", "componentactions.lua", "actions.lua", "prefabs/lightbulb.lua", "prefabs/fireflies.lua", "prefabs/slurtleslime.lua", "prefabs/charlie_boss_trial.lua", "stategraphs/SGwilson.lua", "prefabs/player_common.lua", "prefabskin.lua", "standardcomponents.lua", "recipes.lua", "tuning.lua", "constants.lua", "class.lua", "mods.lua", "languages/chinese_s.po", "prefabskins.lua", "prefabs/skinprefabs.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -20,18 +20,18 @@ status: active
 - 职责与适用：`prefabs/mininglantern.lua` 注册两个 Prefab——本体 `lantern`（可拾取手持装备）与照明实体 `lanternlight`，注册名与文件名不同。本体是 machine 开关灯＋fueled（CAVE 燃料）驱动的可复用照明装备：无 weapon 组件、无点燃/点火能力、耗尽不销毁。[注册](../../../raw/current/scripts/prefabs/mininglantern.lua#L302-L303)；同文件无 quagmire 分支（全文核验）
 - 优先使用：复刻“可充燃料照明＋开关”按[关联机制导航](#关联机制导航)组装并查 [[cookbook/equipment/hand]]；改燃料／光照数值查[数值表](#注册与构造)；改开关行为读[开关灯流程](#开关灯与状态流转machine)；皮肤特效分工见[皮肤挂接协议](#皮肤挂接协议与-fx-页分工)；对照同批手持照明 [[reference/prefabs/torch]]／[[reference/prefabs/lighter]]。
 - 重要副作用：有燃料时装备即自动点亮、入袋自动熄灭；落地固定先 `turnoff` 再 `turnon`——光挂到提灯本体，余量非空就重新点亮（关着丢下也会亮），余量为空则保持熄灭。光强／半径随燃料余量渐变；耗尽自动熄灭，只有装备且有持有者时才广播 `torchranout`（当前无原版监听者）。右键可手动开关（仅装备态或地面）。[turnon](../../../raw/current/scripts/prefabs/mininglantern.lua#L64-L89)、[turnoff](../../../raw/current/scripts/prefabs/mininglantern.lua#L91-L110)
-- 修改边界：标签与 floater 挂公共端、组件挂主模拟（[分界](../../../raw/current/scripts/prefabs/mininglantern.lua#L251-L257)）；光照参数硬编码在 `fuelupdate`（非 TUNING 键）；`lanternlight` 仅主模拟生成但为联网实体；皮肤 FX 名单与特效内部机制归各 `lantern_*_fx` 页，本页只记挂接协议。
+- 修改边界：标签与 floater 挂公共端、组件挂主模拟（[分界](../../../raw/current/scripts/prefabs/mininglantern.lua#L251-L257)）；光照参数硬编码在 `fuelupdate`（非 TUNING 键）；`lanternlight` 仅主模拟生成但为联网实体；本页登记皮肤与 FX 挂接，各 `lantern_*_fx` 页维护特效内部机制。
 
 ## 注册与构造
 
 | 注册名／变体 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
-| `lantern` | 无包装工厂：`fn()` 直接构造，无 postinit | 物品＋装备；皮肤仅换 build／图标，不换工厂（见[皮肤挂接协议](#皮肤挂接协议与-fx-页分工)）[注册](../../../raw/current/scripts/prefabs/mininglantern.lua#L302) |
+| `lantern` | `fn()` 直接构造，无 postinit | 物品＋装备；各皮肤共用此宿主，更换 build 与图标，部分配置手持／地面表现 FX。照明由 `lanternlight` 提供。见[皮肤挂接协议](#皮肤挂接协议与-fx-页分工)、[注册](../../../raw/current/scripts/prefabs/mininglantern.lua#L302) |
 | `lanternlight` | `lanternlightfn()` 纯 FX 实体，随文件同批注册 | 主模拟生成、联网、`persists=false`；[构造](../../../raw/current/scripts/prefabs/mininglantern.lua#L206-L230)、[注册](../../../raw/current/scripts/prefabs/mininglantern.lua#L303) |
 
 `lantern` 共同初始化（[mininglantern.lua#L232-L299](../../../raw/current/scripts/prefabs/mininglantern.lua#L232-L299)）：实体组件＋`MakeInventoryPhysics` → bank `lantern`＋build `lantern`＋`idle_off` → 公共端标签 `light` → `MakeInventoryFloatable("med", 0.2, 0.65)`（中等浮态、纵向偏移 0.2、缩放 0.65）→ `SetPristine`（非主模拟返回）→ 主模拟依次 inspectable → inventoryitem（OnDropped／OnPutInInventory 回调）→ equippable → fueled → machine（`cooldowntime=0`）→ `MakeHauntableLaunch` → equippable 三回调 → `OnRemoveEntity` → `_onownerequip` 兜底监听。装备槽用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)、[EQUIPSLOTS.HANDS](../../../raw/current/scripts/constants.lua#L656)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1772-L1790)、[作祟弹飞](../../../raw/current/scripts/standardcomponents.lua#L1053)
 
-名称经简中 .po `msgctxt` 核验：`STRINGS.NAMES.LANTERN`＝提灯（Lantern）；通用检视语＝“更文明的灯具。”；`lanternlight` 无 NAMES 翻译条目（LANTERN 前缀仅一条名称键）。[名称](../../../raw/current/scripts/languages/chinese_s.po#L344450-L344452)、[检视语](../../../raw/current/scripts/languages/chinese_s.po#L14430-L14432)
+名称经简中 .po `msgctxt` 核验：`STRINGS.NAMES.LANTERN`＝提灯（Lantern）；通用检视语＝“更文明的灯具。”；`lanternlight` 无 NAMES 翻译条目（LANTERN 前缀仅一条名称键）。[名称](../../../raw/current/scripts/languages/chinese_s.po#L344535-L344537)、[检视语](../../../raw/current/scripts/languages/chinese_s.po#L14430-L14432)
 
 数值（tuning 键＋实际值；`seg_time`＝30 秒、`night_time`＝60 秒、`dusk_time`＝120 秒，[tuning.lua#L19-L29](../../../raw/current/scripts/tuning.lua#L19-L29)）：
 
@@ -49,8 +49,8 @@ status: active
 
 | 途径 | 证据 |
 |---|---|
-| 配方：twigs 3＋rope 2＋lightbulb 2，`TECH.SCIENCE_TWO`＝`{SCIENCE=2}`（炼金引擎档） | [配方](../../../raw/current/scripts/recipes.lua#L433)、[科技](../../../raw/current/scripts/constants.lua#L1246)；配方不含萤火虫（萤火虫用于 pumpkin_lantern／minerhat，[对照](../../../raw/current/scripts/recipes.lua#L430-L432)） |
-| 充能：荧光果 `fuel` 组件 `fuelvalue=MED_LARGE_FUEL`（90）、萤火虫 `LARGE_FUEL`（180）、蛞蝓黏浆 `MED_FUEL`（45），fueltype 均 `CAVE` | [lightbulb](../../../raw/current/scripts/prefabs/lightbulb.lua#L56-L58)、[fireflies](../../../raw/current/scripts/prefabs/fireflies.lua#L233-L235)、[slurtleslime](../../../raw/current/scripts/prefabs/slurtleslime.lua#L63-L65)、[tuning](../../../raw/current/scripts/tuning.lua#L1675-L1677) |
+| 配方：twigs 3＋rope 2＋lightbulb 2，`TECH.SCIENCE_TWO`＝`{SCIENCE=2}`（炼金引擎档） | [配方](../../../raw/current/scripts/recipes.lua#L433)、[科技](../../../raw/current/scripts/constants.lua#L1246)；配方不含萤火虫（萤火虫用于 [[reference/prefabs/pumpkin-lantern|南瓜灯]]／minerhat，[对照](../../../raw/current/scripts/recipes.lua#L430-L432)） |
+| 充能：[[reference/prefabs/lightbulb|荧光果]] `fuel` 组件 `fuelvalue=MED_LARGE_FUEL`（90）、萤火虫 `LARGE_FUEL`（180）、蛞蝓龟黏液 `MED_FUEL`（45），fueltype 均 `CAVE` | [lightbulb](../../../raw/current/scripts/prefabs/lightbulb.lua#L56-L58)、[fireflies](../../../raw/current/scripts/prefabs/fireflies.lua#L233-L235)、[slurtleslime](../../../raw/current/scripts/prefabs/slurtleslime.lua#L63-L65)、[tuning](../../../raw/current/scripts/tuning.lua#L1675-L1677) |
 | 消费端：影之手按 `light`＋`turnedon` 标签寻点亮提灯为目标 | [charlie_boss_trial](../../../raw/current/scripts/prefabs/charlie_boss_trial.lua#L318-L321) |
 
 ## 关联机制导航
@@ -65,7 +65,7 @@ status: active
 | 组件：floater／hauntable | 公共端 `MakeInventoryFloatable("med", 0.2, 0.65)`；主模拟 `MakeHauntableLaunch` 作祟弹飞 | floater 公共端、hauntable 主模拟 | [[reference/components/floater#关键接口]]、[[reference/components/hauntable#按效果选工厂]]；[调用](../../../raw/current/scripts/prefabs/mininglantern.lua#L249)、[调用](../../../raw/current/scripts/prefabs/mininglantern.lua#L282) |
 | 关联 Prefab：`lanternlight` | 点亮时 `SpawnPrefab` 并 `SetParent(owner 或本体)`；`fuelupdate` 每次燃料更新刷 Light 参数；宿主熄灭／移除时 `Remove`（`onremove` 监听清 `_light`） | 主模拟生成、联网实体客户端可见；`persists=false` 不入存档 | 详见[下节](#lanternlight照明实体同页简述)；[生成](../../../raw/current/scripts/prefabs/mininglantern.lua#L70-L77)、[清理](../../../raw/current/scripts/prefabs/mininglantern.lua#L43-L45) |
 | 关联 Prefab：`lantern_*_fx` 皮肤特效 | 本体只推 `lantern_on/off` 事件；生成、跟随、Kill 全在皮肤侧协议与各 FX 页 | 仅主模拟；无皮肤不接 FX | 见[皮肤挂接协议](#皮肤挂接协议与-fx-页分工)；各 FX 页：[[reference/prefabs/lantern_flower_fx_held]]（同族主页）等 |
-| API／事件：`lantern_on`／`lantern_off` | turnon／turnoff 末尾 `PushEvent`；皮肤 FX 与模组监听入口 | 主模拟本地 `PushEvent`；远端客户端看到的是联网光源与 FX，不能直接监听该事件 | [推](../../../raw/current/scripts/prefabs/mininglantern.lua#L87)、[推](../../../raw/current/scripts/prefabs/mininglantern.lua#L109)、[皮肤监听](../../../raw/current/scripts/prefabskin.lua#L3489-L3492) |
+| API／事件：`lantern_on`／`lantern_off` | turnon／turnoff 末尾 `PushEvent`；皮肤 FX 与模组监听入口 | 主模拟本地 `PushEvent`；远端客户端看到的是联网光源与 FX，不能直接监听该事件 | [推](../../../raw/current/scripts/prefabs/mininglantern.lua#L87)、[推](../../../raw/current/scripts/prefabs/mininglantern.lua#L109)、[皮肤监听](../../../raw/current/scripts/prefabskin.lua#L3541-L3544) |
 | API／事件：`machineturnedon`／`machineturnedoff`／`takefuel` | TURNON/TURNOFF 动作经 `Machine:TurnOn/Off` 推送；充能经 `TakeFuelItem` 推送 `takefuel` | 主模拟；本体 `turnon/turnoff` 内不重复推 | [machine](../../../raw/current/scripts/components/machine.lua#L86-L93)、[TakeFuelItem](../../../raw/current/scripts/components/fueled.lua#L223-L226) |
 | API／事件：`torchranout` | 装备态耗尽先 `turnoff` 再向持有者推送，data=`{prefab, equipslot}`（沿火把命名） | 当前全 scripts 无监听者（`ListenForEvent("torchranout")` 检索为空，检索范围 raw/current/scripts） | [nofuel](../../../raw/current/scripts/prefabs/mininglantern.lua#L172-L184) |
 | API／数据：`light`／`turnedon` 标签 | `light` 公共端常驻：攻击动画分支（无 weapon 时仍播标准 atk）＋影之手寻的目标；`turnedon` 由 machine `ison` watcher 维护 | 两端可读；`turnedon` 仅点亮时存在 | [SGwilson 分支](../../../raw/current/scripts/stategraphs/SGwilson.lua#L8653-L8662)、[影之手](../../../raw/current/scripts/prefabs/charlie_boss_trial.lua#L318-L321)、[machine 标签](../../../raw/current/scripts/components/machine.lua#L1-L3) |
@@ -93,7 +93,21 @@ status: active
 
 ### 皮肤挂接协议（与 FX 页分工）
 
-本体侧：`onequip` 按 `GetSkinBuild` 用 `OverrideItemSkinSymbol` 覆盖 `swap_object`／`lantern_overlay` 并推 `equipskinneditem`／`unequipskinneditem`；图标按 `GetSkinName().."_lit"` 切换（[onequip](../../../raw/current/scripts/prefabs/mininglantern.lua#L126-L146)、[turnon](../../../raw/current/scripts/prefabs/mininglantern.lua#L86)）。皮肤侧（[prefabskin.lua#L3475-L3499](../../../raw/current/scripts/prefabskin.lua#L3475-L3499)）：`lantern_init_fn` 设 skin build，读 `SKIN_FX_PREFAB[build_name]` 得 held／ground 两个 FX 注册名并监听 `lantern_on`／`lantern_off`／`unequipped`／`onremove`；点亮且被装备时 held FX 挂持有者跟随 `swap_object`，点亮且落地时 ground FX 挂提灯本体，熄灭走 `lantern_off`（KillFX 或 Remove，[L3411-L3473](../../../raw/current/scripts/prefabskin.lua#L3411-L3473)）。特效内部机制归各 FX 页（flower 为同族主页，gothic／insect／winter 同构，crystal／tesla 独立工厂），本页不复制；照明始终由 `lanternlight` 承担。
+`lantern` 的皮肤均经主模拟的 `lantern_init_fn` 设置 build。装备时 `GetSkinBuild` 覆盖 `swap_object`／`lantern_overlay`，穿脱各发 `equipskinneditem`／`unequipskinneditem`。开灯更新图标为 `(皮肤名或 "lantern").."_lit"`，关灯用皮肤名或默认图标。[装备／卸下](../../../raw/current/scripts/prefabs/mininglantern.lua#L126-L157)、[开关及图标](../../../raw/current/scripts/prefabs/mininglantern.lua#L64-L109)、[初始化](../../../raw/current/scripts/prefabskin.lua#L3527-L3551)
+
+| 绑定 `lantern` 的皮肤键与简中名 | 初始化所用表现 |
+|---|---|
+| `lantern_crystal`（盐灯） | `lantern_crystal_fx_held`／`lantern_crystal_fx_ground`，覆盖 `ddot_small` |
+| `lantern_flower`、`lantern_flower_alt`（纸灯笼） | 共用 `lantern_flower` build 与一对 `lantern_flower_fx_held`／`lantern_flower_fx_ground`，覆盖 `petal` |
+| `lantern_gothic`（哥特灯笼） | `lantern_gothic_fx_held`／`lantern_gothic_fx_ground`，覆盖 `glowflake` |
+| `lantern_insect`（蝇光灯） | `lantern_insect_fx_held`／`lantern_insect_fx_ground`，覆盖 `glowflake`／`lantern_insect_fx` |
+| `lantern_mummy`、`lantern_mummy_alt`（怪兽提灯）、`lantern_mystical`（紫晶提灯）、`lantern_retro`（电气化灯笼） | 怪兽提灯两键共用 `lantern_mummy` build。这四个注册的 `SKIN_FX_PREFAB` 无条目 |
+| `lantern_tesla`（特斯拉线圈提灯） | `lantern_tesla_fx_held`／`lantern_tesla_fx_ground`，覆盖 `bolt_b`／`bolt_c` |
+| `lantern_winter`、`lantern_winter_alt`（冬季盛宴提灯） | 共用 `lantern_winter` build 与一对 `lantern_winter_fx_held`／`lantern_winter_fx_ground`，覆盖 `snowflake` |
+
+[归属列表](../../../raw/current/scripts/prefabskins.lua#L1143-L1157)、[皮肤注册与 FX 配置](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7495-L7636)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L399250-L399307)、[FX 映射写入](../../../raw/current/scripts/prefabskin.lua#L4146-L4148)。
+
+`lantern_init_fn` 按传入的 build 名取 `SKIN_FX_PREFAB`，有配置才挂 `lantern_on`／`lantern_off`／`unequipped`／`onremove` 监听。点亮回调按 `inventoryitem.owner` 分支，有持有者就生成 held FX 并跟随其 `swap_object`，无持有者就生成 ground FX 并挂本体。熄灭、卸下、移除和清除皮肤会结束当前皮肤 FX，有 `KillFX` 则走其退场路径，否则直接移除。实际照明由开关回调创建或移除的 `lanternlight` 提供，半径与强度由剩余燃料更新。各皮肤 FX 细节见 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]。[挂接与清除](../../../raw/current/scripts/prefabskin.lua#L3463-L3567)、[光照计算](../../../raw/current/scripts/prefabs/mininglantern.lua#L34-L40)、[灯光创建与移除](../../../raw/current/scripts/prefabs/mininglantern.lua#L64-L109)
 
 ## 典型接入
 
@@ -137,8 +151,11 @@ end)
 
 ## 验证记录
 
+- 「皮肤挂接协议」按 Steam build `26797476` 核对十二款归属、简中名、共用 build、手持与地面 FX 以及宿主照明。整页核验基线为 Steam build `26474873`。
+
 - 源码审阅：2026-11-07（第二轮修订），Steam buildid 26335394。复核 ondropped 的先关后开、nofuel 的装备／持有者门禁、PushEvent 本地语义与 SetPersistData 的组件遍历顺序。早前核验 mininglantern 全文（两注册、工厂分界、turnon/turnoff/nofuel/ondropped/onequip 系列、lanternlight 构造）、equippable／fueled／fuel／machine／inventoryitem／inventory／inspectable／combat、componentactions、actions、tuning 键、配方与科技、FUELTYPE、皮肤协议、charlie_boss_trial、SGwilson、standardcomponents、po、mods、class watcher；torchranout 全域检索无监听者；同文件无 quagmire 分支。
 - 游戏运行：未运行。未覆盖：468 秒燃尽与亮度渐变观感为源码推导而非运行测量；存档开关灯恢复、丢地燃尽实机表现；皮肤 FX 实装外观归各 FX 页范围。
 - 结构检查：validate_page.py 与 strict 均通过。
 
-返回 [[reference/prefabs/tools-field-index|工具与野外实用]]、[[reference/prefabs/index|Prefab 索引]]；燃料机制详见 [[reference/components/fueled]]；同族照明对照 [[reference/prefabs/torch]]／[[reference/prefabs/lighter]]／[[reference/prefabs/redlantern|红灯笼]]。
+返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]；燃料机制详见 [[reference/components/fueled]]；同族照明对照 [[reference/prefabs/torch]]／[[reference/prefabs/lighter]]／[[reference/prefabs/redlantern|红灯笼]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

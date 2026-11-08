@@ -49,4 +49,4 @@ status: active
 - 源码审阅：2026-11-02，Steam buildid 26335394；核对 `diseaseflies` 注册、工厂、同步字段、端分界、挂接与清理；对 `raw/current/scripts` 全树检索注册名、`diseaseflies` 前缀和 `AddComponent("diseaseable")`，区分组件生成与依赖声明。未验证资源内容、模组动态挂载和运行时网络表现。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]。
+返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]。

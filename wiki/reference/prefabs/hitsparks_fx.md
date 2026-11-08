@@ -32,7 +32,7 @@ status: active
 
 三变体共同视觉：bank `hits_sparks`、build `lavaarena_hit_sparks_fx`、播 `hit_3`（未显式传循环参数，实际是否重复未核验）、bloom、FinalOffset 1、scale ±0.7（flip 决定镜像）、`black` 置位时 `SetMultColour(0,0,0,1)` 黑剪影。[本地视觉](../../../raw/current/scripts/prefabs/hitsparks_fx.lua#L119-L146)
 
-注册名均无 NAMES 条目；标题中文为已核验效果描述，非官方译名。宿主官方名称：[亮茄剑](../../../raw/current/scripts/languages/chinese_s.po#L349570-L349572)、[暗影槌](../../../raw/current/scripts/languages/chinese_s.po#L348620-L348622)、[暗影收割者](../../../raw/current/scripts/languages/chinese_s.po#L350730-L350732)、[亮茄盔甲](../../../raw/current/scripts/languages/chinese_s.po#L338245-L338247)、[嚎弹炮](../../../raw/current/scripts/languages/chinese_s.po#L343395-L343397)。
+注册名均无 NAMES 条目；标题中文为已核验效果描述，非官方译名。宿主官方名称：[亮茄剑](../../../raw/current/scripts/languages/chinese_s.po#L349660-L349662)、[暗影槌](../../../raw/current/scripts/languages/chinese_s.po#L348710-L348712)、[暗影收割者](../../../raw/current/scripts/languages/chinese_s.po#L350820-L350822)、[亮茄盔甲](../../../raw/current/scripts/languages/chinese_s.po#L338330-L338332)、[嚎弹炮](../../../raw/current/scripts/languages/chinese_s.po#L343480-L343482)。
 
 ## 关联机制导航
 
@@ -75,5 +75,5 @@ spark.black:set(true)                        -- 火花本体黑剪影
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

@@ -1,13 +1,13 @@
 ---
 title: "玻璃刀（glasscutter）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-11-30"
 type: prefab
 summary: "月岛科技手持武器：无工具功能的高伤害玻璃刀，对暗影生物增伤并对纯影目标低磨损，覆盖耐久、伤害、配方与皮肤接线。"
-aliases: ["glasscutter", "玻璃刀", "Glass Cutter", "对暗影生物增伤的武器", "玻璃刀耐久"]
+aliases: ["glasscutter", "玻璃刀", "Glass Cutter", "对暗影生物增伤的武器", "玻璃刀耐久", "glasscutter_mystical", "穿刺玻璃刀", "glasscutter_terraprisma", "泰拉棱镜"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/glasscutter.lua", "components/equippable.lua", "components/weapon.lua", "components/finiteuses.lua", "components/damagetypebonus.lua", "componentutil.lua", "standardcomponents.lua", "tuning.lua", "recipes.lua", "constants.lua", "strings.lua", "languages/chinese_s.po", "prefabskins.lua", "screens/redux/scrapbookdata.lua", "prefabs/shadowcreature.lua", "prefabs/stalker.lua", "prefabs/moon_altar.lua"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/glasscutter.lua", "components/equippable.lua", "components/weapon.lua", "components/finiteuses.lua", "components/damagetypebonus.lua", "componentutil.lua", "standardcomponents.lua", "tuning.lua", "recipes.lua", "constants.lua", "strings.lua", "languages/chinese_s.po", "prefabskins.lua", "screens/redux/scrapbookdata.lua", "prefabs/shadowcreature.lua", "prefabs/stalker.lua", "prefabs/moon_altar.lua", "prefabs/skinprefabs.lua", "prefabskin.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -21,7 +21,7 @@ size_class: simple
 - 职责与适用：`prefabs/glasscutter.lua` 单注册 `glasscutter`，月岛科技的纯手持武器：工厂未挂 tool 组件，不能砍伐／挖矿；HANDS 槽装备，耐久 75，伤害 68，对带 `shadowsubmissive` 标签的目标伤害 ×1.25，对纯影目标每次攻击只磨损 0.5 耐久。[工厂](../../../raw/current/scripts/prefabs/glasscutter.lua#L39-L89)、[注册](../../../raw/current/scripts/prefabs/glasscutter.lua#L91)
 - 优先使用：改数值查下方数值表；复刻"按目标切磨损"参考 [[reference/prefabs/axe#典型接入]]，加新标签增伤参考 [[reference/components/damagetypebonus#典型接入]]；耐久机制查 [[reference/components/finiteuses#关键接口]]。
 - 重要副作用：耐久耗尽整个实体 Remove（无掉落）；攻击无精神（sanity）副作用——`onattack` 只重设磨损档，源码无 sanity 消费。[onattack](../../../raw/current/scripts/prefabs/glasscutter.lua#L32-L37)、[耗尽回调](../../../raw/current/scripts/prefabs/glasscutter.lua#L76)
-- 修改边界：公共端挂标签与 floater，主模拟挂组件；装备槽用 equippable 默认 HANDS，未逐 prefab 设置。皮肤只换持握贴图与音效事件，本页不覆盖皮肤贴图内容。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)
+- 修改边界：公共端挂标签与 floater，主模拟挂组件；装备槽用 equippable 默认 HANDS。两款皮肤共用本体与持握外观接线，泰拉棱镜另有装备音，见[皮肤](#皮肤)。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)
 
 ## 注册与构造
 
@@ -31,7 +31,7 @@ size_class: simple
 
 构造顺序（[fn](../../../raw/current/scripts/prefabs/glasscutter.lua#L39-L89)）：公共端 `MakeInventoryPhysics` → anim → 标签 `sharp`、`pointy` → `MakeInventoryFloatable("med", 0.05, {1.21, 0.4, 1.21}, true, -22, {sym_build="swap_glasscutter"})` → `SetPristine`（非主模拟返回）→ 主模拟依次 weapon → damagetypebonus → finiteuses → inspectable → inventoryitem → equippable → `MakeHauntableLaunch`。装备回调维护 ARM_carry／ARM_normal 与 swap_object 覆盖；皮肤 build 非空时推送 `equipskinneditem`／`unequipskinneditem` 事件并换 `OverrideItemSkinSymbol`，否则普通 `OverrideSymbol`。[onequip](../../../raw/current/scripts/prefabs/glasscutter.lua#L7-L21)、[onunequip](../../../raw/current/scripts/prefabs/glasscutter.lua#L23-L30)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.GLASSCUTTER`＝玻璃刀（Glass Cutter）。[po](../../../raw/current/scripts/languages/chinese_s.po#L343294-L343297)、[strings.lua](../../../raw/current/scripts/strings.lua#L3315)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.GLASSCUTTER`＝玻璃刀（Glass Cutter）。[po](../../../raw/current/scripts/languages/chinese_s.po#L343379-L343382)、[strings.lua](../../../raw/current/scripts/strings.lua#L3315)
 
 数值与消耗（tuning 键＋实际值；`wilson_attack`=34×倍率 1，[tuning.lua#L31-L37](../../../raw/current/scripts/tuning.lua#L31-L37)）：
 
@@ -63,7 +63,9 @@ size_class: simple
 | 关联 Prefab：moon_altar | `celestial_station` 配方站点 | 需组装月坛 | [[reference/prefabs/axe#注册与构造]] |
 | 资源：动画包 | glasscutter.zip／swap_glasscutter.zip | 装备时换手持贴图符号 | [声明](../../../raw/current/scripts/prefabs/glasscutter.lua#L1-L5) |
 
-皮肤：已注册 `glasscutter_mystical`（穿刺玻璃刀）与 `glasscutter_terraprisma` 两种，走 prefabskin 的 `glasscutter_init_fn`／`clear_fn`；事件接线见上文装备回调。[皮肤清单](../../../raw/current/scripts/prefabskins.lua#L901-L905)
+### 皮肤
+
+穿刺玻璃刀 `glasscutter_mystical`、泰拉棱镜 `glasscutter_terraprisma` 共用 `glasscutter_init_fn`，设置本体外观与物品栏图标，装备读取 `swap_glasscutter`。泰拉棱镜另配装备音 `terraria1/skins/terraprisma_summon`，装备者拥有 `SoundEmitter` 时播放，清除皮肤时清掉音效字段。[皮肤表](../../../raw/current/scripts/prefabskins.lua#L917-L921) [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6048-L6069) [简中](../../../raw/current/scripts/languages/chinese_s.po#L397620-L397627) [初始化与清除](../../../raw/current/scripts/prefabskin.lua#L3315-L3327) [装备](../../../raw/current/scripts/prefabs/glasscutter.lua#L7-L20)
 
 ## 典型接入
 
@@ -92,8 +94,11 @@ end)
 
 ## 验证记录
 
+- 局部源码复核（2026-11-30）。整页基线为 Steam build `26474873`，本次以 `26797476` 核对两款皮肤的登记、简中名称、地面／持握外观及泰拉棱镜的装备音。
+
 - 源码审阅：2026-11-07（第三轮检视修订：复核 finiteuses 默认扣减、伤害 PostInit 作用域与 attackwear 消费）。早前 2026-11-05，Steam buildid 26335394。核验 prefabs/glasscutter.lua 全文（组件清单、装备回调与皮肤事件、onattack、floater 参数、MakeHauntableLaunch）、equippable 默认 HANDS、weapon GetDamage／OnAttack 结算顺序、finiteuses 上限与耗尽回调、damagetypebonus AddBonus／GetBonus、tuning GLASSCUTTER 各键、配方行与 TECH.CELESTIAL_THREE、`PURE_SHADOW_TARGET_TAGS` 定义与消费、影怪／织影者标签分布、皮肤清单、po 名称键。未核验：皮肤贴图内容与实装外观、目标标签全量分布。
 - 游戏运行：未运行。68 伤害与 75／150 次等效数值为源码推导，非运行测量。
 - 结构检查：validate_page.py 与 validate_source_links.py --strict 实际执行通过（结果见交付报告）。
 
-返回 [[reference/prefabs/weapons-combat-index|武器与战斗]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/weapons-combat-index|武器与战斗]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

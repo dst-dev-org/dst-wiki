@@ -1,12 +1,12 @@
 ---
 title: "超级跳落点特效（superjump_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: prefab
 summary: "熔炉武器超级跳（combat_superjump 三态跳劈）落点的表现层：玩家剪影落地动画＋落点碎屑＋破地音效，同文件注册 superjump_debris；脚本树内无生成调用，SpawnPrefab 在 lavaarena 事件数据包。"
 aliases: ["superjump_fx", "superjump_debris", "超级跳", "熔炉长矛超级跳", "player_superjump", "superjump"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/superjump_fx.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua", "components/aoeweapon_leap.lua", "prefabs/spear_lance.lua", "prefabs/lavaarena_heavyblade.lua", "prefabs/player_common.lua", "prefabs/player_common_extensions.lua", "entityscript.lua", "prefablist.lua"]
 reliability: verified
 validation: source-reviewed
@@ -29,7 +29,7 @@ status: active
 | `superjump_fx` | fn：Transform＋AnimState＋SoundEmitter＋Network → SetFourFaced → bank `wilson`／build `player_superjump` 播 `superjump_land_fx`（单参，未显式传循环参数）→ bloom＋FinalOffset 2＋AddColour(.7,.5,0) → FX/NOCLICK → SetPristine → 主模拟 animover Remove＋persists=false＋暴露 SetTarget＋0 帧任务播破地声 | [工厂](../../../raw/current/scripts/prefabs/superjump_fx.lua#L39-L73)、[注册](../../../raw/current/scripts/prefabs/superjump_fx.lua#L108-L109) |
 | `superjump_debris` | debrisfn：同初始化，anim `superjump_land_debris`、FinalOffset 1；主模拟 animover Remove＋persists=false | 仅由 superjump_fx 的 SetTarget 生成，按目标实体缩放。[碎屑工厂](../../../raw/current/scripts/prefabs/superjump_fx.lua#L75-L106) |
 
-两注册名均无 NAMES 条目；标题中文为已核验效果描述，非官方译名。prefablist 的 "superjump_fx"（[L1249](../../../raw/current/scripts/prefablist.lua#L1249)）是脚本文件名条目；`superjump_debris` 不在其列。
+两注册名均无 NAMES 条目；标题中文为已核验效果描述，非官方译名。prefablist 的 "superjump_fx"（[L1251](../../../raw/current/scripts/prefablist.lua#L1251)）是脚本文件名条目；`superjump_debris` 不在其列。
 
 ## 关联机制导航
 
@@ -70,5 +70,6 @@ fx:SetTarget(target_ent)  -- 摆到目标位置/朝向并生成同朝向碎屑
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。

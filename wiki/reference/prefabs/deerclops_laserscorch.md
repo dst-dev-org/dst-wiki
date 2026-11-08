@@ -1,12 +1,12 @@
 ---
 title: "独眼巨鹿激光族：焦痕、烟尾与命中闪光（deerclops_laserscorch 等 5 注册）"
 created: "2026-11-04"
-updated: "2026-11-04"
+updated: "2026-11-08"
 type: prefab
 summary: "独眼巨鹿冬季盛宴激光攻击的五个注册：三个纯 FX（地面焦痕、命中点红色烟团、目标加色闪光）与两个带 combat／Trigger 的混合载体，按生成、端、淡出与伤害归属核验边界。"
 aliases: ["deerclops_laserscorch", "deerclops_lasertrail", "deerclops_laserhit", "deerclops_laser", "deerclops_laserempty", "独眼巨鹿激光", "独眼巨鹿激光族", "巨鹿激光", "激光焦痕", "冬季盛宴巨鹿激光"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/deerclops_laser.lua", "prefabs/deerclops.lua", "stategraphs/SGdeerclops.lua", "prefabs/willow_ember.lua", "prefabs/willow_flame_fx.lua", "components/combat.lua", "componentutil.lua", "tuning.lua", "netvars.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：独眼巨鹿（官方译名，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L342075-L342077)）冬季盛宴形态的激光攻击配套五个注册：`deerclops_laser`／`deerclops_laserempty` 是带 combat、由 `Trigger` 结算伤害的混合载体，`deerclops_laserscorch`／`deerclops_lasertrail`／`deerclops_laserhit` 是三个纯 FX。[注册](../../../raw/current/scripts/prefabs/deerclops_laser.lua#L400-L404)、[冬季盛宴开关](../../../raw/current/scripts/prefabs/deerclops.lua#L522-L529)
+- 职责与适用：独眼巨鹿（官方译名，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L342160-L342162)）冬季盛宴形态的激光攻击配套五个注册：`deerclops_laser`／`deerclops_laserempty` 是带 combat、由 `Trigger` 结算伤害的混合载体，`deerclops_laserscorch`／`deerclops_lasertrail`／`deerclops_laserhit` 是三个纯 FX。[注册](../../../raw/current/scripts/prefabs/deerclops_laser.lua#L400-L404)、[冬季盛宴开关](../../../raw/current/scripts/prefabs/deerclops.lua#L522-L529)
 - 优先使用：复用“地面焦痕淡出／命中点红色烟团／目标加色闪光”看三个纯 FX 行；要理解激光如何分段生成、何时结算伤害及归属，看“关联机制导航”的 SG、Trigger 与伤害归属条目。[SpawnLaser](../../../raw/current/scripts/stategraphs/SGdeerclops.lua#L177-L224)、[DoDamage](../../../raw/current/scripts/prefabs/deerclops_laser.lua#L39-L147)
 - 重要副作用：载体不是纯视觉：SG 把 `caster` 设为巨鹿后逐段 `Trigger`，`DoDamage` 会破坏可工作物、采摘、对 `_combat` 目标结算伤害、抛射物品；三个纯 FX 自身没有 combat／health。[伤害与附带效果](../../../raw/current/scripts/prefabs/deerclops_laser.lua#L101-L125)、[物品](../../../raw/current/scripts/prefabs/deerclops_laser.lua#L131-L146)
 - 修改边界：激光只在冬季盛宴巨鹿的 `laserbeam` 状态生成；载体的 `Trigger`、烟团的 `FastForward` 都在主模拟早退之后才赋值，客户端没有这些方法；`laserhit` 是非联网、无位置的目标附加闪光。[端分界](../../../raw/current/scripts/prefabs/deerclops_laser.lua#L192-L204)、[状态](../../../raw/current/scripts/stategraphs/SGdeerclops.lua#L933-L948)
@@ -34,7 +34,7 @@ status: active
 | `deerclops_lasertrail` | `trailfn`：Transform＋AnimState＋Network → FX／NOCLICK → bank/build `lavaarena_staff_smoke_fx` 播 `idle`，`SetAddColour(1,0,0,0)`＋`SetMultColour(1,0,0,1)`＋bloom → SetPristine → 客户端早退 → 主模拟 `persists=false`、动画长＋2 帧后 Remove，并暴露 `FastForward`。 | 纯 FX：红色烟团，实际生成在每个命中点而不是沿激光路径；`FastForward(pct)` 取 0-1、取消旧任务、`SetTime(len*pct)` 后按剩余时长重排；原版以 0.3-0.7 随机相位错开。[FastForward](../../../raw/current/scripts/prefabs/deerclops_laser.lua#L288-L296)、[工厂](../../../raw/current/scripts/prefabs/deerclops_laser.lua#L298-L327)、[命中点调用](../../../raw/current/scripts/prefabs/deerclops_laser.lua#L52-L55) |
 | `deerclops_laserhit` | `hitfn`：只 CreateEntity → `CLASSIFIED` 标签、注释“Non-networked entity”、`persists=false` → 暴露 `SetTarget`、0 帧兜底 Remove；无 Transform／AnimState／Network。 | 非联网的目标加色闪光，不能摆位；`SetTarget` 取消兜底任务、设 `OnRemoveEntity`，有 `bloomer` 走 `PushBloom` 否则直写 AnimState，`flash` 0.8-1.2 每帧减 0.075，低于 0.3 弹泛光，归零 Remove；移除时还原直写效果。[工厂](../../../raw/current/scripts/prefabs/deerclops_laser.lua#L387-L398)、[绑定](../../../raw/current/scripts/prefabs/deerclops_laser.lua#L368-L385)、[逐帧](../../../raw/current/scripts/prefabs/deerclops_laser.lua#L344-L366)、[还原](../../../raw/current/scripts/prefabs/deerclops_laser.lua#L329-L342) |
 
-五个注册在 `languages/chinese_s.po` 全文件都没有 `STRINGS.NAMES.*` 键；标题中的“独眼巨鹿”只是宿主官方名，焦痕／烟尾／命中闪光等均为效果描述，不是 FX 的官方译名。[po](../../../raw/current/scripts/languages/chinese_s.po#L342075-L342077)
+五个注册在 `languages/chinese_s.po` 全文件都没有 `STRINGS.NAMES.*` 键；标题中的“独眼巨鹿”只是宿主官方名，焦痕／烟尾／命中闪光等均为效果描述，不是 FX 的官方译名。[po](../../../raw/current/scripts/languages/chinese_s.po#L342160-L342162)
 
 ## 关联机制导航
 
@@ -87,4 +87,5 @@ trail:FastForward(GetRandomMinMax(.3, .7)) -- 仅主模拟有该方法
 
 同族冰系技能见 [[reference/prefabs/deerclops_icespike_fx|独眼巨鹿冰刺]] 与 [[reference/prefabs/deerclops_icelance_ping_fx|晶体独眼巨鹿冰圈特效组]]。
 
-返回 [[reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]。
+返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。

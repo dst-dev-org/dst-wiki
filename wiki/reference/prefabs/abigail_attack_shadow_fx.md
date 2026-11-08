@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 七名分属理智光环、阿比盖尔技能与辉煌闪现标记命中表现；状态、理智修正和伤害由生成者结算。公共代理、端与清理见 [[reference/mechanisms/generic-fx-factory#关键流程]]。
-- 名称：`purebrilliance_mark_hit_fx` 属 `SLINGSHOTAMMO_PUREBRILLIANCE_DEBUFF`（官方名“辉煌闪现”，[po](../../../raw/current/scripts/languages/chinese_s.po#L349529-L349532)）的命中表现；`PUREBRILLIANCE`＝“纯粹辉煌”。七个 FX 注册名无 `STRINGS.NAMES` 键，其余中文为效果描述。
+- 名称：`purebrilliance_mark_hit_fx` 属 `SLINGSHOTAMMO_PUREBRILLIANCE_DEBUFF`（官方名“辉煌闪现”，[po](../../../raw/current/scripts/languages/chinese_s.po#L349619-L349622)）的命中表现；`PUREBRILLIANCE`＝“纯粹辉煌”。七个 FX 注册名无 `STRINGS.NAMES` 键，其余中文为效果描述。
 
 ## 注册与构造
 
@@ -52,4 +52,4 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394。逐项核验七条 bank/build/anim/sound/fn；`raw/current/scripts` 全树检索七个完整名及 `wendy_sanityaura`、`abigail_`、`purebrilliance_mark` 前缀，并区分依赖声明与生成。未核验动画素材、模组动态调用或导出函数的外部接线。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]。
+返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]。

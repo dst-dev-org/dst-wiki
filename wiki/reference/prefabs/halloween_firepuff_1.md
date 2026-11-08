@@ -1,7 +1,7 @@
 ---
 title: "万圣夜火焰绒与月绒烟（halloween_firepuff_1）"
 created: "2026-11-01"
-updated: "2026-11-05"
+updated: "2026-11-15"
 type: prefab
 summary: "fx.lua 通用表 7 注册（火焰绒 3＋冷焰绒 3＋月绒 1）：万圣夜药水被营火族火焰取作燃料时的一次性起焰烟，与月之药水使用、洞穴满月前后月玻璃再生时的烟团；纯表现，燃料与变异结算在调用方。"
 aliases: ["halloween_firepuff_1", "halloween_firepuff_2", "halloween_firepuff_3", "halloween_firepuff_cold_1", "halloween_firepuff_cold_2", "halloween_firepuff_cold_3", "halloween_moonpuff", "万圣夜火焰绒", "冷焰绒", "月绒烟", "药水燃料烟", "火绒特效"]
@@ -42,6 +42,7 @@ status: active
 | 生成者：月玻璃再生（月绒） | `grotto_pool_moonglass`／`grotto_waterfall_small` 被采空后由 `set_mined`／`set_fully_mined` 监听 `iscavefullmoon`；回调 `OnCaveFullMoon` 不检查传入的 `fullmoon` 值，概率命中才调 `set_full` 并取消监听 | 服务端；两名月玻璃瀑布／池面共用此链；`iscavefullmoon` 变为 false 时（若监听仍在）同样会触发判定 | [池面](../../../raw/current/scripts/prefabs/grotto_pool_moonglass.lua#L32-L48)、[小瀑布](../../../raw/current/scripts/prefabs/grotto_waterfall_small.lua#L31-L47) |
 | 冷／热组条件：`blueflame` 标签 | `puff_fx_cold` 仅当目标有该标签；全库 `AddTag("blueflame")` 仅 coldfire 与 coldfirepit（冷火、冷火坑，均同时带 `campfire` 标签） | 其余营火族走热组 | [coldfire](../../../raw/current/scripts/prefabs/coldfire.lua#L116-L117)、[coldfirepit](../../../raw/current/scripts/prefabs/coldfirepit.lua#L121-L124) |
 | 火焰符号：`burnable.fxdata[1].follow` | 营火族用 `AddBurnFX(..., "firefx", true)` 配常驻火苗，故 `fxdata[1].follow＝"firefx"`（偏移取各火源 fxdata，如火坑 y=25）；campfire／firepit／portablefirepit／coldfire／coldfirepit／cotl_tabernacle 六处同式，yotr_decor 带 `campfire` 标签但无 AddBurnFX（Follower 分支静默跳过） | `AddBurnFX` 第 3 参写入 `fxdata.follow`；药水烟的符号跟随只在此条件成立时安装 | [fxdata 结构](../../../raw/current/scripts/components/burnable.lua#L134-L136)、[campfire](../../../raw/current/scripts/prefabs/campfire.lua#L165)、[coldfire](../../../raw/current/scripts/prefabs/coldfire.lua#L135) |
+| 关联 Prefab：halloween-potions | 生成方：药水被营火族取作燃料时的起焰烟，以及月之药水使用时的烟团 | —| [[reference/prefabs/halloween-potions]] |
 | 依赖声明 | halloweenpotion_common 把 6 名并入各药水 `prefabs`；月药水与两个 grotto 文件在 `prefabs` 数组声明 `halloween_moonpuff` | 仅声明；上列生成点均为实际 `SpawnPrefab`，声明与生成一一对应 | [药水声明](../../../raw/current/scripts/prefabs/halloweenpotion_common.lua#L6)、[月药水声明](../../../raw/current/scripts/prefabs/halloweenpotion_moon.lua#L8-L11) |
 
 本页只存生成关系与差异；代理／本地表现分工、父挂与回收的公共协议见 [[reference/mechanisms/generic-fx-factory|通用 FX 工厂]]。月药水的变异本体在 [[reference/components/halloweenmoonmutable|月光可变组件]]（烟只是伴随表现）。
@@ -94,4 +95,4 @@ fx.Transform:SetPosition(x, y, z)
 - 游戏运行：未运行；烟的冷热分档表现与符号跟随实际观感未实测。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 通过；lua 示例通过 parser_probe 语法检查。
 
-返回 [[reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]、[[index/reference/prefabs/index|Prefab 索引]]。

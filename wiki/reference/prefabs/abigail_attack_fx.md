@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：[阿比盖尔](../../../raw/current/scripts/languages/chinese_s.po#L337870-L337872)（官方译名）进入攻击性状态时的环绕表现：宿主 SpawnPrefab 后 AddChild，按当前攻击等级播 `attack{1/2/3}_pre` → `attack{level}_loop`（显式循环）；退出态时调 `kill_fx(level)` 播 `_pst` 并定时自删（[startaura](../../../raw/current/scripts/stategraphs/SGabigail.lua#L22-L51)、[kill_fx](../../../raw/current/scripts/prefabs/abigail_attack_fx.lua#L7-L15)）。
+- 职责与适用：[阿比盖尔](../../../raw/current/scripts/languages/chinese_s.po#L337955-L337957)（官方译名）进入攻击性状态时的环绕表现：宿主 SpawnPrefab 后 AddChild，按当前攻击等级播 `attack{1/2/3}_pre` → `attack{level}_loop`（显式循环）；退出态时调 `kill_fx(level)` 播 `_pst` 并定时自删（[startaura](../../../raw/current/scripts/stategraphs/SGabigail.lua#L22-L51)、[kill_fx](../../../raw/current/scripts/prefabs/abigail_attack_fx.lua#L7-L15)）。
 - 优先使用：查攻击等级来源 → abigail.lua 的 UpdateDamage（时段 1/2/3，攻击药水强制 3）；复用表现只需拿 kill_fx 协议（宿主播动画＋收尾）。
 - 重要副作用：特效无 combat/伤害；murder buff 时整体换 `abigail_attack_fx_shadow_build` 并覆写漩涡符号；皮肤经 flower 符号 OverrideItemSkinSymbol（[影子覆盖](../../../raw/current/scripts/stategraphs/SGabigail.lua#L39-L45)、[皮肤](../../../raw/current/scripts/stategraphs/SGabigail.lua#L47-L50)）。
 - 修改边界：`abigail_attack_fx_ground` 已注册但本快照未发现生成点；实体出厂无动画、无自觉生命周期（除 kill_fx 的定时删除）。[ground 无生成点](../../../raw/current/scripts/prefabs/abigail_attack_fx.lua#L67-L68)、[依赖声明](../../../raw/current/scripts/prefabs/abigail.lua#L26-L27)
@@ -75,5 +75,5 @@ fx:kill_fx(1)   -- 播 attack1_pst，15 帧后自动 Remove
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

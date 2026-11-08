@@ -1,12 +1,12 @@
 ---
 title: "极光（staffcoldlight）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-21"
 type: prefab
 summary: "冷星／极光这一召唤实体的制冷、精神光环和存续时间，并区分月台附属 staffcoldlightfx 与唤月法杖物品。"
 aliases: ["staffcoldlight", "极光", "冷星", "Polar Light", "极光持续时间", "冷星降温", "staffcoldlightfx", "月台冷星特效"]
 tags: [prefab, aura, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/stafflight.lua", "prefabs/staff_common.lua", "prefabs/moonbase.lua", "tuning.lua", "entityscript.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,7 +29,7 @@ status: active
 | `staffcoldlight` | makestafflight(name, is_hot=false, star_cold, …, is_fx=false) → 公共网络灯／脉动 → 主模拟组件 | 正常冷星，有 inspectable／hauntable／timer 和 ForceExtinguish；随机切换三种 idle 动画。[构造](../../../raw/current/scripts/prefabs/stafflight.lua#L66-L147)、[主模拟](../../../raw/current/scripts/prefabs/stafflight.lua#L163-L194)、[注册](../../../raw/current/scripts/prefabs/stafflight.lua#L203) |
 | `staffcoldlightfx` | 同冷星函数，但 is_fx=true | 缩放 0.92、隐藏 shadow，persists=false；跳过普通星体的检视／作祟／自动计时分支，玩法组件仍保留。[公共差异](../../../raw/current/scripts/prefabs/stafflight.lua#L114-L126)、[分支](../../../raw/current/scripts/prefabs/stafflight.lua#L163-L188)、[注册](../../../raw/current/scripts/prefabs/stafflight.lua#L204) |
 
-普通名称键 `STRINGS.NAMES.STAFFCOLDLIGHT` 为“极光”／Polar Light；“冷星”按用户提供收录。附属 FX 不据此假定具有同一检视名称。[译名](../../../raw/current/scripts/languages/chinese_s.po#L349330-L349332)、[默认取名](../../../raw/current/scripts/entityscript.lua#L840-L844)
+普通名称键 `STRINGS.NAMES.STAFFCOLDLIGHT` 为“极光”／Polar Light；“冷星”按用户提供收录。附属 FX 不据此假定具有同一检视名称。[译名](../../../raw/current/scripts/languages/chinese_s.po#L350045-L350047)、[默认取名](../../../raw/current/scripts/entityscript.lua#L840-L844)
 
 ## 关联机制导航
 
@@ -38,7 +38,7 @@ status: active
 | 来源：opalstaff | createlight 实际生成 staffcoldlight 并设置位置 | 普通冷星；不生成 staffcoldlightfx | [[reference/prefabs/opalstaff#查询冷星时先区分施法物品与产物]]；[选择](../../../raw/current/scripts/prefabs/staff_common.lua#L788-L790) |
 | heater／sanityaura | 制冷输出 -100、关闭供热；精神光环取 SANITYAURA_SMALL | 主模拟；两种冷星工厂均挂载 | [[reference/components/heater#携带范围与地面热源的分工]]；[[reference/components/sanityaura#关键接口]]；[配置](../../../raw/current/scripts/prefabs/stafflight.lua#L163-L172) |
 | inspectable／hauntable／timer | 普通星体检视、作祟主动熄灭、extinguish 定时退出 | 仅 staffcoldlight，is_fx=false | [[reference/components/inspectable#关键接口]]；[[reference/components/hauntable#关键接口]]；[[reference/components/timer#生命周期]]；[普通分支](../../../raw/current/scripts/prefabs/stafflight.lua#L174-L188) |
-| moonbase：附属体宿主 | ShowColdStar 生成 staffcoldlightfx 并挂为子实体，HideColdStar 直接移除 | 月台 Wiki 待建；本页只核验附属体拥有与释放接口 | [生成与父实体](../../../raw/current/scripts/prefabs/moonbase.lua#L161-L169)、[清理](../../../raw/current/scripts/prefabs/moonbase.lua#L171-L179) |
+| moonbase：附属体宿主 | ShowColdStar 生成 staffcoldlightfx 并挂为子实体，HideColdStar 直接移除 | 见 [[reference/prefabs/moonbase|月亮石]]；本页只核验附属体拥有与释放接口 | [生成与父实体](../../../raw/current/scripts/prefabs/moonbase.lua#L161-L169)、[清理](../../../raw/current/scripts/prefabs/moonbase.lua#L171-L179) |
 | Light／net_float／动画 | 与热星共用 0.1 秒脉动任务、相位同步与客户端调制；资源换为 star_cold | 公共端；随机 idle，_killed 后不继续随机播 idle | [[reference/prefabs/stafflight#光照脉动与消失]]；[随机动画](../../../raw/current/scripts/prefabs/stafflight.lua#L66-L77)、[注册资源参数](../../../raw/current/scripts/prefabs/stafflight.lua#L203-L204) |
 
 ## 典型接入
@@ -65,8 +65,11 @@ ShowColdStar 创建且仅保留一个 _staffstar，并设为 moonbase 子实体�
 
 ## 验证记录
 
+- 2026-11-21 定向源码审阅（Steam build 26474873）。核对极光的简中名称键，以及月亮石生成与移除附带冷星表现的接线。
+
 - 源码审阅：2026-10-29，Steam buildid 26230496；完整读取 stafflight.lua，核验两种冷星的参数、条件组件、脉动与计时退出，核验 staff_common 普通生成、moonbase 附属体拥有／清理及中文名称；共用光照过程主要维护在 stafflight 页。
 - 游戏运行：未运行；未实测冷星与热源混用、光环叠加、月台全部转换／恢复时序或实际点击表现，未检查全部 staffstar 消费者。无新增 Lua 示例；资源未解包验证。
 
-返回 [[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

@@ -1,12 +1,12 @@
 ---
 title: "地面贴片与投影阴影 FX 族（crabking_claw_shadow）"
 created: "2026-11-04"
-updated: "2026-11-04"
+updated: "2026-11-08"
 type: prefab
 summary: "4 文件 6 注册的地面贴片／投影阴影：巨钳水下阴影与挥击弧、冰眼结晶器冰圈（真实冻结／降温／grog）、绝望螨焦痕淡出、柱基座与裂口；宿主玩法不在本页。"
 aliases: ["crabking_claw_shadow", "crabking_claw_swipe_fx", "deerclopseyeball_sentryward_fx", "fused_shadeling_bomb_scorch", "daywalker_pillar_base_fx", "daywalker_pillar_hole", "巨钳阴影", "巨钳挥击弧", "爆炸焦痕", "冰圈贴片", "柱子基座", "地面裂口", "地面贴片", "投影阴影"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/crabking_claw.lua", "stategraphs/SGcrabkingclaw.lua", "prefabs/deerclopseyeball_sentryward.lua", "prefabs/fused_shadeling_bomb.lua", "prefabs/shadowthrall_projectile_fx.lua", "prefabs/daywalker_pillar.lua", "tuning.lua", "entityscript.lua", "simutil.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,8 +18,8 @@ status: active
 ## 快速判断
 
 - 职责与适用：本页收 4 个文件 6 个注册——`crabking_claw_shadow`（巨钳水下投影）、`crabking_claw_swipe_fx`（巨钳挥击贴地弧）、`deerclopseyeball_sentryward_fx`（冰眼结晶器冰圈，带真实冻结／降温／grog）、`fused_shadeling_bomb_scorch`（绝望螨爆炸焦痕）、`daywalker_pillar_base_fx`／`daywalker_pillar_hole`（柱基座与地面裂口）。[巨钳侧注册](../../../raw/current/scripts/prefabs/crabking_claw.lua#L281-L282)、[冰圈注册](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L648)、[焦痕注册](../../../raw/current/scripts/prefabs/fused_shadeling_bomb.lua#L453)、[柱体侧注册](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L839-L840)
-- 优先使用：按对象选"贴地弧／阴影／焦痕／裂口"；要冻结／降温／grog 才用冰圈，它是主模拟每帧结算，不是纯视觉。宿主技能、爆炸伤害、囚禁等玩法不写在本页（宿主 Wiki 待建）。
-- 重要副作用：冰圈会灭火、缓冷、把温度压到 -2、给 grog ＋0.1；其余 5 个无 combat／temperature／freezable 结算。宿主 `temperatureoverrider` 是另一套区块温度（[L498-L499](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L498-L499)），本页只记 FX 的 `OnUpdateIceCircle`。
+- 优先使用：按对象选"贴地弧／阴影／焦痕／裂口"；要冻结／降温／grog 才用冰圈，它是主模拟每帧结算，不是纯视觉。宿主技能、爆炸伤害、囚禁等玩法不写在本页。
+- 重要副作用：冰圈会灭火、缓冷、把温度压到 -2、给 grog ＋0.1；其余 5 个无 combat／temperature／freezable 结算。宿主 [[reference/prefabs/deerclops-sentryward#放入眼球和作用范围|冰眼结晶器]] 的 `temperatureoverrider` 是另一套区块温度（[L498-L499](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L498-L499)），本页只记 FX 的 `OnUpdateIceCircle`。
 - 修改边界：6 个工厂都 AddNetwork＋SetPristine，客户端通常早退；只有焦痕用 netvar。层位／朝向各工厂硬编码，不是通用 FX 协议。
 
 ## 注册与构造
@@ -33,7 +33,7 @@ status: active
 | `daywalker_pillar_base_fx` | fn_base：Transform＋AnimState＋Network → FX／NOCLICK → bank/build `daywalker_pillar`／`idle` 循环 → FinalOffset 1 → `pillar_full` 换 `pillar_full_base`、隐藏 `fx_vibration`、LightOverride 1 → SetPristine → 客户端早退 → 主模拟 `persists=false` | 柱体基座，未设 OnGround（默认朝向）；用 `pillar_full_base` 符号替代柱身。[工厂](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L775-L802)、[符号与层](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L787-L791) |
 | `daywalker_pillar_hole` | fn_hole：Transform＋AnimState＋Network → decor／NOCLICK（FX 标签被注释）→ bank/build `daywalker_hole`／`ground_1` → OnGround＋`LAYER_BACKGROUND`＋sort 3 → `pillar_crack_red` LightOverride 1 → SetPristine → 客户端早退 → 主模拟 `persists=false` | 贴地裂口；`decor` 而非 FX；宿主淡出时改播 `fadeout`。[工厂](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L806-L834)、[标签](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L813-L815) |
 
-按 6 个注册名（含大小写变体）检索 `languages/chinese_s.po` 无 `STRINGS.NAMES.*` 命中；命中仅为宿主名：巨钳 `CRABKING_CLAW`（[L341792](../../../raw/current/scripts/languages/chinese_s.po#L341792)）、开裂的柱子 `DAYWALKER_PILLAR`（[L341992](../../../raw/current/scripts/languages/chinese_s.po#L341992)）、冰眼结晶器 `DEERCLOPSEYEBALL_SENTRYWARD`（[L342082](../../../raw/current/scripts/languages/chinese_s.po#L342082)）、绝望螨 `FUSED_SHADELING_BOMB`（[L343097](../../../raw/current/scripts/languages/chinese_s.po#L343097)）。标题中文为已核验效果描述，非官方译名；文件名注册名只作族入口。
+按 6 个注册名（含大小写变体）检索 `languages/chinese_s.po` 无 `STRINGS.NAMES.*` 命中；命中仅为宿主名：巨钳 `CRABKING_CLAW`（[L341877](../../../raw/current/scripts/languages/chinese_s.po#L341877)）、开裂的柱子 `DAYWALKER_PILLAR`（[L342077](../../../raw/current/scripts/languages/chinese_s.po#L342077)）、冰眼结晶器 `DEERCLOPSEYEBALL_SENTRYWARD`（[L342167](../../../raw/current/scripts/languages/chinese_s.po#L342167)）、绝望螨 `FUSED_SHADELING_BOMB`（[L343182](../../../raw/current/scripts/languages/chinese_s.po#L343182)）。标题中文为已核验效果描述，非官方译名；文件名注册名只作族入口。
 
 ## 关联机制导航
 
@@ -55,7 +55,7 @@ netvar 仅焦痕 `_fade`（`net_byte`，脏事件 `fadedirty`）；其余 5 个�
 | 项 | 规则 | 证据 |
 |---|---|---|
 | 作用域 | `FindEntities(x, 0, z, _radius)`，oneof `{heatrock, freezable, fire, smolder, inventoryitemtemperature}`；排除 `playerghost`／`INLIMBO`／`flight`／`invisible` 与全部 `*_fueled`；跳过已死实体 | [标签表](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L544-L553) |
-| 半径 | 每帧 `_radius × 0.98 + 3.5 × 0.02`；新生成 0.25，加载时 3.5 | [扩张](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L550-L551)、[初值](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L617)、[数值](../../../raw/current/scripts/tuning.lua#L7970) |
+| 半径 | 每帧 `_radius × 0.98 + 3.5 × 0.02`；新生成 0.25，加载时 3.5 | [扩张](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L550-L551)、[初值](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L617)、[数值](../../../raw/current/scripts/tuning.lua#L7971) |
 | 灭火 | `burnable` 且无 `fueled` → `Extinguish()` | [灭火](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L555-L557) |
 | 冻结 | `freezable` 未冻结且 `coldness < ResolveResistance() × 0.7` → `AddColdness(0.1, 1, true)` | [冻结](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L558-L563) |
 | 降温 | 实体温度高于 -2 → 设为 -2 | [降温](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L564-L567)、[数值](../../../raw/current/scripts/tuning.lua#L698) |
@@ -100,4 +100,5 @@ end
 
 相关：[[reference/prefabs/deer_ice_circle|无眼鹿冰火法阵]]（使用同名 `deer_ice_circle` 动画资源的地面圈）、[[reference/prefabs/crab_king_bubble1|蟹王伴随表现特效族]]（同 Boss 表现族的分层与生成协议）。
 
-返回 [[reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]。
+返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-10）。

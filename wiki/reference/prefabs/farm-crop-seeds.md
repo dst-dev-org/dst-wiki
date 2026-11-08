@@ -1,12 +1,12 @@
 ---
 title: "农田作物专用种子（14 个 <作物>_seeds）"
 created: "2026-11-08"
-updated: "2026-11-08"
+updated: "2026-11-09"
 type: prefab
 summary: "veggies.lua 的 fn_seeds 为 14 个可种作物各产出一件专用种子：共用 farm_plant_seeds 动画与 SEEDS 食性、40 堆叠与 40 天保质、烤制后统一变成通用 seeds_cooked，既是陷阱诱饵也是海钓拟饵，播种经 farmplantable 与 Wormwood 自定义部署两条链。"
 aliases: ["carrot_seeds", "corn_seeds", "pumpkin_seeds", "eggplant_seeds", "durian_seeds", "pomegranate_seeds", "dragonfruit_seeds", "watermelon_seeds", "tomato_seeds", "potato_seeds", "asparagus_seeds", "onion_seeds", "garlic_seeds", "pepper_seeds", "椭圆形种子", "簇状种子", "尖种子", "漩涡种子", "脆籽荚", "风刮来的种子", "球茎状种子", "方形种子", "带刺的种子", "毛茸茸的种子", "筒状种子", "尖形种子", "种子荚", "块状种子", "胡萝卜种子", "玉米种子", "南瓜种子", "茄子种子", "榴莲种子", "石榴种子", "火龙果种子", "西瓜种子", "番茄种子", "土豆种子", "芦笋种子", "洋葱种子", "大蒜种子", "辣椒种子", "农田种子", "作物种子"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/veggies.lua", "prefabs/farm_plant_defs.lua", "prefabs/farm_plants.lua", "prefabs/farm_soil.lua", "prefabs/seeds.lua", "prefabs/birdcage.lua", "prefabs/fruitfly.lua", "prefabs/catcoon.lua", "prefabs/bundle.lua", "prefabs/wormwood.lua", "prefabs/oceanfishingrod.lua", "components/farmplantable.lua", "components/farmtiller.lua", "components/deployable.lua", "components/plantable.lua", "components/grower.lua", "components/cookable.lua", "components/cooker.lua", "components/edible.lua", "components/perishable.lua", "components/stackable.lua", "components/bait.lua", "components/trap.lua", "components/oceanfishingtackle.lua", "components/inventoryitem_replica.lua", "actions.lua", "componentactions.lua", "containers.lua", "standardcomponents.lua", "util.lua", "entityscript.lua", "tuning.lua", "constants.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：`MakeVeggie(name, has_seeds)` 在 `has_seeds` 为真时额外导出一件 `<name>_seeds`，工厂是独立的 `fn_seeds`。本页覆盖 14 件（名单见[十四注册与名称](#十四注册与名称)）。可借鉴：一件物品兼具播种、烤制、诱饵、拟饵四职。[种子工厂](../../../raw/current/scripts/prefabs/veggies.lua#L453-L537)、[SEEDLESS](../../../raw/current/scripts/prefabs/veggies.lua#L160-L168)
 - 优先使用：改数值看[种子数值与堆叠](#种子数值与堆叠)；改「种下去长成什么」看[播种与种植路径](#播种与种植路径)；烤制与拟饵看[烤制与钓具](#烤制与钓具)。共用工厂的 `MakeVegStats` 位序、导出顺序与端分界见 [[reference/prefabs/farm-crops-staple#共用工厂与生熟两态]]，本页不重复。
 - 重要副作用：14 种种子烤制后都是同一件 `seeds_cooked`，作物身份不保留；`PLANTSOIL` 先移除目标土堆，再生成植株，动作仅在 `Plant` 正常返回失败时尝试交回种子。[烤制](#烤制与钓具)、[Plant](../../../raw/current/scripts/components/farmplantable.lua#L7-L25)、[动作回交](../../../raw/current/scripts/actions.lua#L4727-L4745)
-- 修改边界：通用种子 `seeds`／`seeds_cooked`／`seeds_placer` 见 [[reference/prefabs/generic-seeds]]；6 个 `SEEDLESS` 作物不产种子；`_oversized` 三件见 [[reference/prefabs/giant-crops]]；田间生长、压力与再生见 [[reference/components/crop]]、[[reference/components/farming-manager]]。本页只讲物品形态与其直接接线。
+- 修改边界：通用种子 `seeds`／`seeds_cooked`／`seeds_placer` 见 [[reference/prefabs/generic-seeds]]；6 个 `SEEDLESS` 作物不产种子；`_oversized` 三件见 [[reference/prefabs/giant-crops]]；田间生长、压力与再生见 [[reference/prefabs/farm-plants]]，机制细节见 [[reference/components/crop]]、[[reference/components/farming-manager]]。本页只讲物品形态与其直接接线。
 
 ## 注册与构造
 
@@ -32,20 +32,20 @@ status: active
 
 | 注册名 | 简中显示名（未识别 → 识别后） | 播种产物 |
 |---|---|---|
-| `carrot_seeds` | [椭圆形种子](../../../raw/current/scripts/languages/chinese_s.po#L340680-L340682) → 胡萝卜种子 | `farm_plant_carrot` |
-| `corn_seeds` | [簇状种子](../../../raw/current/scripts/languages/chinese_s.po#L341710-L341712) → 玉米种子 | `farm_plant_corn` |
-| `pumpkin_seeds` | [尖种子](../../../raw/current/scripts/languages/chinese_s.po#L347365-L347367) → 南瓜种子 | `farm_plant_pumpkin` |
-| `eggplant_seeds` | [漩涡种子](../../../raw/current/scripts/languages/chinese_s.po#L342470-L342472) → 茄子种子 | `farm_plant_eggplant` |
-| `durian_seeds` | [脆籽荚](../../../raw/current/scripts/languages/chinese_s.po#L342415-L342417) → 榴莲种子 | `farm_plant_durian` |
-| `pomegranate_seeds` | [风刮来的种子](../../../raw/current/scripts/languages/chinese_s.po#L347140-L347142) → 石榴种子 | `farm_plant_pomegranate` |
-| `dragonfruit_seeds` | [球茎状种子](../../../raw/current/scripts/languages/chinese_s.po#L342235-L342237) → 火龙果种子 | `farm_plant_dragonfruit` |
-| `watermelon_seeds` | [方形种子](../../../raw/current/scripts/languages/chinese_s.po#L351830-L351832) → 西瓜种子 | `farm_plant_watermelon` |
-| `tomato_seeds` | [带刺的种子](../../../raw/current/scripts/languages/chinese_s.po#L350465-L350467) → 番茄种子 | `farm_plant_tomato` |
-| `potato_seeds` | [毛茸茸的种子](../../../raw/current/scripts/languages/chinese_s.po#L347260-L347262) → 土豆种子 | `farm_plant_potato` |
-| `asparagus_seeds` | [筒状种子](../../../raw/current/scripts/languages/chinese_s.po#L338915-L338917) → 芦笋种子 | `farm_plant_asparagus` |
-| `onion_seeds` | [尖形种子](../../../raw/current/scripts/languages/chinese_s.po#L346660-L346662) → 洋葱种子 | `farm_plant_onion` |
-| `garlic_seeds` | [种子荚](../../../raw/current/scripts/languages/chinese_s.po#L343130-L343132) → 大蒜种子 | `farm_plant_garlic` |
-| `pepper_seeds` | [块状种子](../../../raw/current/scripts/languages/chinese_s.po#L346795-L346797) → 辣椒种子 | `farm_plant_pepper` |
+| `carrot_seeds` | [椭圆形种子](../../../raw/current/scripts/languages/chinese_s.po#L340765-L340767) → 胡萝卜种子 | `farm_plant_carrot` |
+| `corn_seeds` | [簇状种子](../../../raw/current/scripts/languages/chinese_s.po#L341795-L341797) → 玉米种子 | `farm_plant_corn` |
+| `pumpkin_seeds` | [尖种子](../../../raw/current/scripts/languages/chinese_s.po#L347450-L347452) → 南瓜种子 | `farm_plant_pumpkin` |
+| `eggplant_seeds` | [漩涡种子](../../../raw/current/scripts/languages/chinese_s.po#L342555-L342557) → 茄子种子 | `farm_plant_eggplant` |
+| `durian_seeds` | [脆籽荚](../../../raw/current/scripts/languages/chinese_s.po#L342500-L342502) → 榴莲种子 | `farm_plant_durian` |
+| `pomegranate_seeds` | [风刮来的种子](../../../raw/current/scripts/languages/chinese_s.po#L347225-L347227) → 石榴种子 | `farm_plant_pomegranate` |
+| `dragonfruit_seeds` | [球茎状种子](../../../raw/current/scripts/languages/chinese_s.po#L342320-L342322) → 火龙果种子 | `farm_plant_dragonfruit` |
+| `watermelon_seeds` | [方形种子](../../../raw/current/scripts/languages/chinese_s.po#L351920-L351922) → 西瓜种子 | `farm_plant_watermelon` |
+| `tomato_seeds` | [带刺的种子](../../../raw/current/scripts/languages/chinese_s.po#L350555-L350557) → 番茄种子 | `farm_plant_tomato` |
+| `potato_seeds` | [毛茸茸的种子](../../../raw/current/scripts/languages/chinese_s.po#L347345-L347347) → 土豆种子 | `farm_plant_potato` |
+| `asparagus_seeds` | [筒状种子](../../../raw/current/scripts/languages/chinese_s.po#L339000-L339002) → 芦笋种子 | `farm_plant_asparagus` |
+| `onion_seeds` | [尖形种子](../../../raw/current/scripts/languages/chinese_s.po#L346745-L346747) → 洋葱种子 | `farm_plant_onion` |
+| `garlic_seeds` | [种子荚](../../../raw/current/scripts/languages/chinese_s.po#L343215-L343217) → 大蒜种子 | `farm_plant_garlic` |
+| `pepper_seeds` | [块状种子](../../../raw/current/scripts/languages/chinese_s.po#L346880-L346882) → 辣椒种子 | `farm_plant_pepper` |
 
 ### fn_seeds 的构造顺序
 
@@ -78,7 +78,7 @@ status: active
 
 `Seed_GetDisplayName` 用 `plant_def.product`（作物名）作为图鉴键：`ThePlantRegistry:KnowsSeed` 与 `KnowsPlantName` 同时为真时返回 `STRINGS.NAMES["KNOWN_"..upper(prefab)]`，否则返回 `nil`；此时 `GetBasicDisplayName` 回落到实体自带的 `self.name`，而 `self.name` 在 `SetPrefabName` 时已由 `STRINGS.NAMES[upper(prefab)]` 填好。[显示名函数](../../../raw/current/scripts/prefabs/veggies.lua#L266-L272)、[回落](../../../raw/current/scripts/entityscript.lua#L687-L692)、[命名](../../../raw/current/scripts/entityscript.lua#L840-L844)
 
-14 个 `KNOWN_*_SEEDS` 键集中在简中 `.po` 的 `KNOWN_` 段（同段另有 `KNOWN_TURNIP_SEEDS`），值即「作物名＋种子」；植株侧另用 `STRINGS.NAMES.FARM_PLANT_SEED`＝「种下的{seed}」拼名。[KNOWN 段](../../../raw/current/scripts/languages/chinese_s.po#L344345-L344417)、[植株拼名](../../../raw/current/scripts/prefabs/farm_plants.lua#L663-L668)、[FARM_PLANT_SEED](../../../raw/current/scripts/languages/chinese_s.po#L342615-L342617)
+14 个 `KNOWN_*_SEEDS` 键集中在简中 `.po` 的 `KNOWN_` 段（同段另有 `KNOWN_TURNIP_SEEDS`），值即「作物名＋种子」；植株侧另用 `STRINGS.NAMES.FARM_PLANT_SEED`＝「种下的{seed}」拼名。[KNOWN 段](../../../raw/current/scripts/languages/chinese_s.po#L344430-L344502)、[植株拼名](../../../raw/current/scripts/prefabs/farm_plants.lua#L663-L668)、[FARM_PLANT_SEED](../../../raw/current/scripts/languages/chinese_s.po#L342700-L342702)
 
 ### 获得与掉种
 
@@ -190,4 +190,5 @@ end
 - 巨型形态与打蜡：[[reference/prefabs/giant-crops]]
 - 种植与生长：[[reference/components/farmplantable]]、[[reference/components/crop]]、[[reference/components/farming-manager]]
 
-返回 [[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/crops-seeds-gathered-index|作物、种子与采集物]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。

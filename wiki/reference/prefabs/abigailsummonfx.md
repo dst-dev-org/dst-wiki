@@ -1,12 +1,12 @@
 ---
 title: "阿比盖尔之花召唤、收回与升级特效（abigailsummonfx 等）"
 created: "2026-11-02"
-updated: "2026-11-02"
+updated: "2026-11-08"
 type: prefab
 summary: "阿比盖尔之花召唤与收回按骑乘选用的四种动画，以及幽灵等级变化和惊吓复用的花形动画。"
 aliases: ["abigailsummonfx", "abigailsummonfx_mount", "abigailunsummonfx", "abigailunsummonfx_mount", "abigaillevelupfx", "阿比盖尔召唤特效", "阿比盖尔收回特效", "阿比盖尔升级特效"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/abigail_flower.lua", "prefabs/abigail.lua", "prefabs/wendy.lua", "prefabs/ghostcommand_defs.lua", "stategraphs/SGwilson.lua", "stategraphs/SGabigail.lua", "actions.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 五个注册由阿比盖尔之花文件的 `MakeSummonFX` 包装工厂创建联网动画实体；召唤／收回各有骑乘变体，等级变化与惊吓共用 `abigaillevelupfx`。这是专属 Prefab 工厂，召唤和惊吓玩法由动作、绑定组件及状态图负责。[工厂与注册](../../../raw/current/scripts/prefabs/abigail_flower.lua#L415-L461)
-- 阿比盖尔及阿比盖尔之花是简中官方名称；标题及别名中的效果词是源码核验的描述，非官方译名。五个 FX 注册名未命中 `.po` 的 `STRINGS.NAMES` 键。[角色与花](../../../raw/current/scripts/languages/chinese_s.po#L338464-L338472)
+- 阿比盖尔及阿比盖尔之花是简中官方名称；标题及别名中的效果词是源码核验的描述，非官方译名。五个 FX 注册名未命中 `.po` 的 `STRINGS.NAMES` 键。[角色与花](../../../raw/current/scripts/languages/chinese_s.po#L338549-L338557)
 
 ## 注册与构造
 
@@ -56,4 +56,5 @@ status: active
 - 源码审阅：2026-11-02，Steam buildid 26335394；逐项检查五个注册、工厂、资源、端及上述动作与状态。对 `raw/current/scripts` 全树检索 `abigailsummonfx`、`abigailunsummonfx`、`abigaillevelupfx` 及 `summonfx`／`unsummonfx` 前缀，区分状态生成与依赖声明；动画素材内部与外部模组调用未核验。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]。
+返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。

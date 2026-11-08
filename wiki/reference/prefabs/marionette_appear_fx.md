@@ -30,7 +30,7 @@ status: active
 | `marionette_appear_fx` | marionette_appear_fn：Transform＋AnimState＋SoundEmitter＋Network → FX 标签 → bank/build `marionette_fx` 播 `appear` 后 Push `loop`（显式循环）、alpha 0.8、appear 音 → SetPristine → 客户端早退 → 主模拟再播 appear 音、fader 组件、1 帧后默认渐隐（0.8→0，15 帧）、暴露 SetTime | SetTime 取消并重排渐隐起点；渐隐结束 Remove。[工厂](../../../raw/current/scripts/prefabs/marionette_fx.lua#L24-L56) |
 | `marionette_disappear_fx` | marionette_disappear_fn：同框架，直接播 `loop`（显式循环）、alpha 0 → 主模拟 fader 淡入（0→0.8，15 帧）、1 帧后默认退场：播 `dissappear`（源码拼写）＋disappear 音、animover Remove、暴露 SetTime | SetTime 重排退场起点。[工厂](../../../raw/current/scripts/prefabs/marionette_fx.lua#L75-L104) |
 
-两注册名均无 NAMES 中文条目；剧目名"附魔玩偶"为官方译名（[PLAYBILL_THE_DOLL](../../../raw/current/scripts/languages/chinese_s.po#L346385-L346387)），标题中"木偶"为已核验效果描述。
+两注册名均无 NAMES 中文条目；剧目名"附魔玩偶"为官方译名（[PLAYBILL_THE_DOLL](../../../raw/current/scripts/languages/chinese_s.po#L346470-L346472)），标题中"木偶"为已核验效果描述。
 
 ## 关联机制导航
 
@@ -58,5 +58,5 @@ status: active
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

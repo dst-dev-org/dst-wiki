@@ -1,7 +1,7 @@
 ---
 title: "恐怖之眼降临传送门（eyeofterror_arrive_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-23"
 type: prefab
 summary: "恐怖之眼与双子魔眼入场时的传送门特效：arrive 动画＋半径 0→5 的脉冲灯光（netvar 驱动逐帧插值）＋入场音，120 帧后自动收灯、animover 自删。"
 aliases: ["eyeofterror_arrive_fx", "恐怖之眼传送门", "降临传送门", "眼睛传送门特效", "eye of terror portal fx"]
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：恐怖之眼（[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L341914-L341917)）与双子魔眼（激光眼／魔焰眼，[1](../../../raw/current/scripts/languages/chinese_s.po#L350505-L350507)、[2](../../../raw/current/scripts/languages/chinese_s.po#L350510-L350512)）共用 SG 的 arrive 状态入场时，落在 Boss 位置的传送门光效＋灯光脉冲。无伤害组件。[工厂](../../../raw/current/scripts/prefabs/eyeofterror_arrive_fx.lua#L77-L121)
+- 职责与适用：恐怖之眼（[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L342594-L342597)）与双子魔眼（激光眼／魔焰眼，[1](../../../raw/current/scripts/languages/chinese_s.po#L351219-L351222)、[2](../../../raw/current/scripts/languages/chinese_s.po#L351224-L351227)）共用 SG 的 arrive 状态入场时，落在 Boss 位置的传送门光效＋灯光脉冲。无伤害组件。[工厂](../../../raw/current/scripts/prefabs/eyeofterror_arrive_fx.lua#L77-L121)
 - 优先使用：查"Boss 入场传送门／脉冲灯光"选本页；生成入口见关联机制导航。
 - 重要副作用：灯光半径经 `_lightframe`／`_islighton` 两个 netvar 驱动逐帧插值（0↔5），主模拟 120 帧后关灯，`arrive` 动画播完 animover 自删；`arrive_portal` 音效由主模拟 0 帧任务播放。[灯光开关](../../../raw/current/scripts/prefabs/eyeofterror_arrive_fx.lua#L101-L105)、[收尾](../../../raw/current/scripts/prefabs/eyeofterror_arrive_fx.lua#L116-L118)
 - 修改边界：灯光半径插值任务双端各跑一份（服务端直接调、客户端监听 dirty）；色彩呼吸 tween 只在非专服。`persists=false` 不入存档。[OnLightDirty](../../../raw/current/scripts/prefabs/eyeofterror_arrive_fx.lua#L48-L65)
@@ -37,7 +37,7 @@ status: active
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 生成者：SGeyeofterror arrive 状态 | 恐怖之眼与双子魔眼进入 `arrive` 状态时生成于 Boss 位置；Boss 该状态 122 帧后才解除无敌，特效覆盖入场过程 | 双子1 直接 GoToState("arrive")；双子2 走 `arrive_delay` 10 帧后 push "arrive" 事件再进状态 | [生成](../../../raw/current/scripts/stategraphs/SGeyeofterror.lua#L810-L821)、[事件入口](../../../raw/current/scripts/stategraphs/SGeyeofterror.lua#L95-L96)、[双子生成](../../../raw/current/scripts/prefabs/eyeofterror.lua#L795-L810) |
+| 生成者：SGeyeofterror arrive 状态 | 恐怖之眼与双子魔眼进入 `arrive` 状态时在自己位置生成特效并设置无敌。状态图第 122 帧撤无敌，退出 `arrive` 时也撤无敌，包括提前退出 | 激光眼直接进 `arrive`，魔焰眼走 `arrive_delay`，10 帧超时后发 `arrive` 事件 | [[reference/prefabs/eyeofterror#召唤退场与变身|首领与协调器]]、[[reference/stategraphs/SGeyeofterror#入场离场与死亡|首领入场状态]]。[生成](../../../raw/current/scripts/stategraphs/SGeyeofterror.lua#L810-L821) · [撤无敌](../../../raw/current/scripts/stategraphs/SGeyeofterror.lua#L831-L845) · [事件入口](../../../raw/current/scripts/stategraphs/SGeyeofterror.lua#L95-L96) · [双子生成](../../../raw/current/scripts/prefabs/eyeofterror.lua#L795-L810) |
 | netvar／dirty：`_lightframe`／`_islighton` | 主模拟改值后双端经 `lightdirty` 启动／续跑每帧插值任务；任务完成后自动 Cancel | 客户端只有监听 dirty 的 OnLightDirty；颜色 tween 任务仅非专服 | [声明](../../../raw/current/scripts/prefabs/eyeofterror_arrive_fx.lua#L101-L105)、[客户端分支](../../../raw/current/scripts/prefabs/eyeofterror_arrive_fx.lua#L107-L112) |
 | 资源：eyeofterror_portal.zip | bank/build 同名，仅 `arrive` 一段动画（未显式传循环参数） | bloom 走 `shaders/anim.ksh`；音效 `terraria1/eyeofterror/arrive_portal`（Terraria 联动音库） | [动画与 bloom](../../../raw/current/scripts/prefabs/eyeofterror_arrive_fx.lua#L93-L97)、[音效](../../../raw/current/scripts/prefabs/eyeofterror_arrive_fx.lua#L73-L75) |
 
@@ -61,9 +61,9 @@ fx.Transform:SetPosition(x, y, z)
 
 ## 验证记录
 
-- 源码审阅：2026-10-30，Steam buildid 26230496；124 行工厂全文（灯光插值／颜色 tween／双端分界／收尾）、SGeyeofterror arrive 与 arrive_delay 状态、双子生成调用、译名检索已核验；恐怖之眼本体完整召唤链（Terrarium 侧）、晚加入首帧表现未核验。
+- 源码审阅范围为特效工厂全文、首领两种入场状态、双子生成调用和译名。初次审阅用 Steam buildid 26230496，页级基线沿用 26335394。26474873 只定向复查 `arrive_delay` 和 `arrive`，第 122 帧及退出状态解除无敌的逻辑一致。
+- 未覆盖盒中泰拉完整召唤链及晚加入时的灯光首帧。
 - 游戏运行：未运行。
-- 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

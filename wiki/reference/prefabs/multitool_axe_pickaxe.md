@@ -1,12 +1,12 @@
 ---
 title: "多用斧镐（multitool_axe_pickaxe）"
 created: "2026-11-06"
-updated: "2026-11-07"
+updated: "2026-11-30"
 type: prefab
 summary: "原版双功能手持工具单注册：一个 tool 登记 CHOP+MINE 双动作并按动作分档扣次数、默认 tough work 门禁豁免反弹、影子等级接入，可作一工具多动作的组装参照。"
-aliases: ["multitool_axe_pickaxe", "多用斧镐", "Pick/Axe", "多功能工具斧镐", "斧镐"]
+aliases: ["multitool_axe_pickaxe", "多用斧镐", "Pick/Axe", "多功能工具斧镐", "斧镐", "multitool_axe_pickaxe_pickaxeaxe"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["actions.lua", "bufferedaction.lua", "components/builder.lua", "components/equippable.lua", "components/finiteuses.lua", "components/playercontroller.lua", "components/shadowlevel.lua", "components/tool.lua", "components/weapon.lua", "components/workable.lua", "constants.lua", "languages/chinese_s.po", "map/static_layouts/oceanmonument.lua", "messagebottletreasures.lua", "prefabs/altar_prototyper.lua", "prefabs/axe_pickaxe.lua", "prefabs/chest_mimic.lua", "prefabs/charliearena_spike.lua", "prefabs/daywalker_pillar.lua", "prefabs/lunarrift_crystals.lua", "prefabs/nightmarefissure.lua", "prefabs/skinprefabs.lua", "prefabs/support_pillar.lua", "prefabs/waxwell.lua", "prefabskin.lua", "prefabskins.lua", "recipes.lua", "recipes_filter.lua", "scenarios/chest_labyrinth.lua", "scenarios/chest_labyrinth_mimic.lua", "scenarios/sunkenchest_oceanmonument.lua", "standardcomponents.lua", "stategraphs/SGshadowwaxwell.lua", "stringutil.lua", "tuning.lua", "widgets/itemtile.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：原版单注册手持双工具（可拾取物品＋手部装备，无 SG／Brain）：同一个 tool 组件登记 CHOP 与 MINE 两个工作动作，weapon 提供伤害，finiteuses 按动作分档扣总次数，tough work 目标可通过默认门禁豁免反弹，shadowlevel 提供静态影子等级 1。[工厂](../../../raw/current/scripts/prefabs/axe_pickaxe.lua#L28-L92)、[注册](../../../raw/current/scripts/prefabs/axe_pickaxe.lua#L94)
 - 优先使用：借鉴"一工具多动作＋分动作消耗"组装读下方注册与构造、关联机制导航；改数值改 `TUNING.MULTITOOL_*` 键（见导航）；改运行行为用 `AddPrefabPostInit`（典型接入）；工作目标侧（workable）机制见 [[reference/components/workable#关键接口]]。
 - 重要副作用：挖掘每次扣 3 次、砍伐每次扣 1 次、攻击命中扣 1 次；次数耗尽即从世界移除且原版无修理途径；在默认 tough work 门禁下不反弹（普通斧镐会被弹开且扣 0 次工作量；自定义反弹回调仍优先）；影子等级被麦斯威尔的通告、影随从伤害、描述文本与客户端库存特效消费。
-- 修改边界：组件配置全部在 `SetPristine` 之后的主模拟段（服务端）；客户端只有动画、标签与 floater。本页未覆盖：引擎侧动画资源实际内容、皮肤资源包、网络同步细节、皮肤应用还原图标链路。[端分界](../../../raw/current/scripts/prefabs/axe_pickaxe.lua#L56-L60)
+- 修改边界：组件配置全部在 `SetPristine` 之后的主模拟段（服务端）；客户端只有动画、标签与 floater。本页未覆盖：引擎侧动画资源实际内容、皮肤资源包、网络同步细节。[端分界](../../../raw/current/scripts/prefabs/axe_pickaxe.lua#L56-L60)
 
 ## 注册与构造
 
@@ -28,10 +28,17 @@ status: active
 |---|---|---|
 | `multitool_axe_pickaxe` | `fn()`：CreateEntity＋Transform／AnimState／SoundEmitter／Network → `MakeInventoryPhysics` → bank／build `multitool_axe_pickaxe`、`AddTag("sharp")` → 预置 `tool`／`weapon`／`shadowlevel` 标签 → `MakeInventoryFloatable` → `SetPristine` → 非主模拟返回 → 主模拟挂 weapon、tool、finiteuses、inspectable、inventoryitem、equippable、shadowlevel，最后 `MakeHauntableLaunch` | 物品＋手部装备形态，无运行时形态切换；无 common／master postinit 分层，全部初始化在同一 `fn`。[实体段](../../../raw/current/scripts/prefabs/axe_pickaxe.lua#L29-L54)、[主模拟段](../../../raw/current/scripts/prefabs/axe_pickaxe.lua#L62-L89) |
 
-- 名称核验：`STRINGS.NAMES.MULTITOOL_AXE_PICKAXE`＝"多用斧镐"（英文 msgid "Pick/Axe"，[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L345979-L345982)）；配方描述"加倍实用。"（[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L357769-L357772)）。
+- 名称核验：`STRINGS.NAMES.MULTITOOL_AXE_PICKAXE`＝"多用斧镐"（英文 msgid "Pick/Axe"，[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L346064-L346067)）；配方描述"加倍实用。"（[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L357859-L357862)）。
 - 获取（配方）：黄金斧×1＋黄金鹤嘴锄×1＋铥矿×2，`TECH.ANCIENT_FOUR`（`{ANCIENT=4}`，[键定义](../../../raw/current/scripts/constants.lua#L1254)），`nounlock=true`——制造不永久解锁配方（`Builder:UnlockRecipe` 对 nounlock 直接跳过，[实现](../../../raw/current/scripts/components/builder.lua#L465-L468)），每次都要在满足 ANCIENT=4 的合成站旁制作；完整远古祭坛 `ancient_altar` 给 `ANCIENTALTAR_HIGH`（ANCIENT=4），破损的 `ancient_altar_broken` 只给 ANCIENT=2。[配方](../../../raw/current/scripts/recipes.lua#L805)、[完整祭坛](../../../raw/current/scripts/prefabs/altar_prototyper.lua#L348)、[破损祭坛](../../../raw/current/scripts/prefabs/altar_prototyper.lua#L456)、[两注册名](../../../raw/current/scripts/prefabs/altar_prototyper.lua#L503-L504)、[档位值](../../../raw/current/scripts/tuning.lua#L1284-L1286)；合成栏归 CRAFTING_STATION 过滤器的 ancients 组（[清单](../../../raw/current/scripts/recipes_filter.lua#L410)）。
 - 生成点（实测引用链）：漂流瓶沉箱 `sunkenchest` 的 `splunker` 预设保证含 1 件（[预设](../../../raw/current/scripts/messagebottletreasures.lua#L126-L136)）；大型华丽宝箱场景 `chest_labyrinth`（5% 三选一，[条目](../../../raw/current/scripts/scenarios/chest_labyrinth.lua#L52-L56)；经 `chest_mimic` 的 scenariorunner 挂载，[调用](../../../raw/current/scripts/prefabs/chest_mimic.lua#L163)）及其 mimic 变体（[条目](../../../raw/current/scripts/scenarios/chest_labyrinth_mimic.lua#L75-L77)）；海洋纪念碑沉箱场景（85% 三选一，[条目](../../../raw/current/scripts/scenarios/sunkenchest_oceanmonument.lua#L50-L52)；由静态布局挂载，[调用](../../../raw/current/scripts/map/static_layouts/oceanmonument.lua#L66)）。`scenarios/chest_minotaur.lua` 也列有本 prefab（50% 四选一），但在当前快照全库检索不到该场景脚本被引用，不列为实际生成点。
-- 皮肤：唯一皮肤 `multitool_axe_pickaxe_pickaxeaxe`（中文名"镐斧"，[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L401169-L401172)），`CreatePrefabSkin` 挂在本 prefab 上（[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8506-L8515)、[init／clear](../../../raw/current/scripts/prefabskin.lua#L874-L875)、[皮肤清单](../../../raw/current/scripts/prefabskins.lua#L1317-L1319)）。
+
+### 多用斧镐皮肤
+
+Steam build `26797476` 的注册与简中名如下。
+
+- `multitool_axe_pickaxe`（1 款）包括 `multitool_axe_pickaxe_pickaxeaxe`（镐斧）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L1342-L1344)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8714-L8723)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L401515-L401517)
+
+`axe_pickaxe.lua` 注册宿主 `multitool_axe_pickaxe`。皮肤应用和还原以同名 build 作默认值，并经基础 helper 更新地面外观和物品栏图标；持握的 `swap_multitool_axe_pickaxe` 另走装备回调，有皮肤时发穿脱事件。[宿主注册](../../../raw/current/scripts/prefabs/axe_pickaxe.lua#L94)、[init／clear](../../../raw/current/scripts/prefabskin.lua#L874-L875)、[基础接线](../../../raw/current/scripts/prefabskin.lua#L106-L142)、[持握与卸下](../../../raw/current/scripts/prefabs/axe_pickaxe.lua#L7-L26)
 
 ## 关联机制导航
 
@@ -86,9 +93,11 @@ end)
 ## 验证记录
 
 - 源码审阅：2026-11-06，Steam buildid 26335394。完整读取 `prefabs/axe_pickaxe.lua` 与 equippable／tool／weapon／finiteuses／shadowlevel／workable 组件；核验 DoToolWork 效率与反弹链、BufferedAction 扣次入口、tough work 全部消费端（charliearena_spike／nightmarefissure／support_pillar／lunarrift_crystals／daywalker_pillar）、shadowlevel 四类消费者（stringutil／waxwell／SGshadowwaxwell／itemtile）、配方与 `nounlock` 语义、四个实际生成点引用链、皮肤注册与名称键。TUNING 实际值由键定义推导（`wilson_attack=34`、乘数 1），未实测运行数值。未覆盖：引擎侧资源内容、皮肤资源包、网络同步、`chest_minotaur` 场景为何留存未引用。
+- 皮肤部分（Steam build `26797476`）核验镐斧的准确简中键、宿主注册、皮肤注册、持握与图标设置／还原。
 - 游戏运行：未运行；所有结论来自当前快照源码审阅。
 - 结构检查：validate_page.py 与 strict 均通过。
 
 相关：[[reference/prefabs/axe|斧头族（配方原料黄金斧）]]、[[reference/prefabs/pickaxe|鹤嘴锄（配方原料黄金鹤嘴锄）]]、[[reference/components/tool|工作动作与效率]]、[[reference/components/workable#关键接口|目标侧工作顺序]]、[[reference/components/finiteuses|按动作分档扣次]]。
 
-返回 [[reference/prefabs/tools-field-index|工具与野外实用]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

@@ -29,7 +29,7 @@ status: active
 |---|---|---|
 | `acidsmoke_fx` | fn：Transform＋AnimState＋Network＋FX 标签 → bank/build `acidsmoke`、播 `idle_1`、SetFrame 最后一帧（为 acidinfusible kill 案例提供动画长度）、SetFinalOffset(3) → SetPristine → 主模拟：暴露 SetLevel／OnAnimOver／PlayAnim，persists=false，注册 animover→5~8 秒后重播链并先调度一次 | 单一注册。`PlayAnimation` 未显式传循环参数；主模拟的持续冒烟是事件链（animover → DoTaskInTime(5~8s) → PlayAnim），客户端无此链。[注册](../../../raw/current/scripts/prefabs/acidsmoke_fx.lua#L56)、[工厂](../../../raw/current/scripts/prefabs/acidsmoke_fx.lua#L21-L54)、[重播链](../../../raw/current/scripts/prefabs/acidsmoke_fx.lua#L13-L15) |
 
-无 NAMES.ACIDSMOKE 条目；官方仅 NAMES.ACIDRAIN "酸雨"（[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L337894-L337897)）。标题中文为已核验效果描述（acidsmoke_fx），非官方译名。
+无 NAMES.ACIDSMOKE 条目；官方仅 NAMES.ACIDRAIN "酸雨"（[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L337979-L337982)）。标题中文为已核验效果描述（acidsmoke_fx），非官方译名。
 
 ## 关联机制导航
 
@@ -69,5 +69,5 @@ inst.components.acidinfusible:SetFXLevel(1)  -- 决定烟雾档位，运行中�
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-world-index|天气、地形与生态痕迹]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-world-index|天气、地形与生态痕迹]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

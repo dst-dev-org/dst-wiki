@@ -78,4 +78,4 @@ EventServerFiles[fullpath] = requireeventfile(fullpath)
 
 ## 相关链接
 
-- 返回 [[reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]（角色技能／熔炉表现）
+- 返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]（角色技能／熔炉表现）

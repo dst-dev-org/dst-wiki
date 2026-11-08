@@ -67,5 +67,5 @@ new.Transform:SetPosition(x, y, z)
 - 源码审阅：2026-10-30，Steam buildid 26230496。单注册配置、加载器协议、DoChangePrefab helper、hound／mushtree／lavae_tooth 三个代表例核验；全库约 24 文件引用仅列代表例。未覆盖：`smoke_puff_small` 动画资源内容、其余 20+ 调用点逐条审阅、晚加入时序。
 - 游戏运行：未运行；烟团视觉未实测。
 
-返回 [[reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

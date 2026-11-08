@@ -1,9 +1,9 @@
 ---
 title: "quagmire_recipebook"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-11-29"
 type: component
-summary: "熔炉（暴食）活动菜谱发现广播队列：主模拟把新菜谱排队写入网络字段，客户端解码后推 quagmire_recipediscovered 事件供菜谱书模块消费。"
+summary: "暴食活动菜谱发现广播队列：主模拟把新菜谱排队写入网络字段，客户端解码后推 quagmire_recipediscovered 事件供菜谱书模块消费。"
 aliases: ["暴食菜谱", "quagmire_recipebook 组件", "菜谱发现广播", "quagmire 菜谱"]
 tags: [component, network, server-client]
 size_class: simple
@@ -41,8 +41,9 @@ status: active
 ## 验证记录
 
 - 源码审阅：2026-10-28，Steam buildid 26230496；完整读取组件（208 行），核验 quagmire_network 安装、main.lua 模块载入与根模块事件监听。
+- 2026-11-01 批量沿用至 Steam buildid 26335394。该次沿用依据为本页所引源文件原始字节相同，见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-11-29，Steam buildid 26797476 局部核验摘要的模式归属。`quagmire_network` 装配此组件，组件广播 `quagmire_recipediscovered`，据此将摘要的模式校为暴食。本次覆盖宿主装配和该事件，整页核验版本为 Steam buildid 26335394。[组件装配](../../../raw/current/scripts/prefabs/quagmire_network.lua#L54) [发现事件](../../../raw/current/scripts/components/quagmire_recipebook.lua#L124-L130)
 - 结构检查：2026-10-28 validate_page.py 通过（本页）；validate_source_links.py --strict 本批 16 页通过。
 - 游戏运行：未运行。
 
 相关：[[reference/components/quagmire_recipeprices]]
-- 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。

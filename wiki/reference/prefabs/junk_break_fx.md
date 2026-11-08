@@ -62,4 +62,4 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394；逐项核验 11 个表项和随机动画、sound、fn；递归检索 `raw/current/scripts` 完整名与 `degradefx`、`chestupgrade_stacksize`、`splashfxlist` 等前缀／字段，追到组件动态消费及声明。未核验动画素材内容、事件显示及游戏运行。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]。
+返回 [[index/reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]。

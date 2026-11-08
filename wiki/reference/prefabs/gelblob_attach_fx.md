@@ -1,12 +1,12 @@
 ---
 title: "恶液接触附着黏液（gelblob_attach_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-22"
 type: prefab
 summary: "恶液与暗影憎恶接触目标时挂身的黏液覆盖层：主层贴在目标身上、两根 Connector 连回宿主；对骑手／变形玩家与生物直接减速，普通玩家走 carefulwalker 谨慎步行，全部经共享表防叠加。"
 aliases: ["gelblob_attach_fx", "恶液附着", "黏液附着特效", "gelblob 减速", "shrouden gel fx"]
 tags: [prefab, fx, network-sync, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/gelblob_attach_fx.lua", "prefabs/gelblob.lua", "prefabs/shrouden.lua", "components/carefulwalker.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：恶液 gelblob（官方译名，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L342545-L342547)）与暗影憎恶 shrouden（[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L348734-L348737)）的"接触凝胶"表现＋减速玩法：目标身上挂主层 FX（加 `gelblobbed` 标签），两根 Connector 从目标平滑连回宿主。**是会改变移动速度的玩法 FX**。[SetupBlob](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L289-L308)
+- 职责与适用：[[reference/prefabs/gelblob|恶液]] `gelblob`（[正式译名](../../../raw/current/scripts/languages/chinese_s.po#L343230-L343232)）与暗影憎恶 shrouden（[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L348824-L348827)）的"接触凝胶"表现＋减速玩法：目标身上挂主层 FX（加 `gelblobbed` 标签），两根 Connector 从目标平滑连回宿主。**是会改变移动速度的玩法 FX**。[SetupBlob](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L289-L308)
 - 优先使用：查"贴身减速／接触覆盖层"选本页；宿主的接触检测循环见关联机制导航。
 - 重要副作用：骑手／wereplayer 与带 locomotor 的生物直接 `SetExternalSpeedMultiplier(target,"gelblob",0.3)`（[CAREFUL_SPEED_MOD](../../../raw/current/scripts/tuning.lua#L3363)）；普通玩家每 0.1 秒推 `unevengrounddetected` 交给 [[reference/components/carefulwalker#关键接口]] 谨慎步行；同一目标多团恶液经模块级 `ALLTARGETS` 表防叠加。[防叠加](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L234-L246)
 - 修改边界：`mainblob`（net_entity）与 `killed`（net_bool）双 netvar 同步；Connector 是双端各自创建的本地实体；宿主睡眠时直接 Remove 不走 splash。`persists=false` 不入存档。[构造](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L362-L402)
@@ -69,5 +69,6 @@ fx:KillFX()                      -- splash + Connector 回缩；locomotor 减速
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-shadow-index|暗影生物、裂隙生物与附着]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-shadow-index|暗影生物、裂隙生物与附着]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

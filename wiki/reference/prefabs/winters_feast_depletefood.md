@@ -1,13 +1,13 @@
 ---
 title: "冬季盛宴餐桌食物枯竭特效（winters_feast_depletefood 等）"
 created: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-11-15"
 type: prefab
 summary: "冬季盛宴餐桌开餐期间与食物耗尽时的一次性枯竭表现：depletefood 为每名进食者 30% 概率的随机闪粒，food_depleted 为食物耐久耗尽的终局 burst；两名仅餐桌一处生成。"
 aliases: ["winters_feast_depletefood", "winters_feast_food_depleted", "冬季盛宴食物枯竭特效", "盛宴餐桌特效", "食物耗尽特效", "winters feast 枯竭特效"]
 tags: [prefab, fx, server-client]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["fx.lua", "prefabs/fx.lua", "prefabs/table_winters_feast.lua", "components/wintersfeasttable.lua", "components/feasts.lua", "stategraphs/SGwilson.lua", "prefabs/wintersfeastcookedfoods.lua"]
 reliability: verified
 validation: source-reviewed
@@ -39,6 +39,7 @@ status: active
 | 生成者：餐桌盛宴回调 | 唯一生成文件：`ondepletefoodfn`→`spawnfx` 每名进食者 `math.random() < 0.3` 时延迟 `math.random()*1/3` 秒落点生成 depletefood；`onfinishfoodfn` 延迟 `math.random()*0.5` 秒清桌并生成 food_depleted | 主模拟 SpawnPrefab，`SetPosition` 取餐桌世界坐标，不父挂；专服只有代理 | [spawnfx](../../../raw/current/scripts/prefabs/table_winters_feast.lua#L142-L146)、[OnFinishFood](../../../raw/current/scripts/prefabs/table_winters_feast.lua#L169-L190)；宿主 prefab 页 Wiki 待建（prefabs/table_winters_feast.lua） |
 | 触发链：wintersfeasttable | 世界组件 feasts 每 1/3 秒盛宴 tick 对每桌 `DepleteFood(#feasters)`：`finiteuses:Use()` 后剩余 >0 调 ondepletefoodfn、归零调 onfinishfoodfn；人数按桌组统计 | 玩家以 WINTERSFEAST_FEAST 动作开餐推 `feasterstarted` 才启动 tick | 组件消耗链 [[reference/components/wintersfeasttable#典型接入]]、盛宴 tick [[reference/components/feasts#关键接口]]、[SG 入口](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1571-L1577) |
 | 前提：盛宴食物 finiteuses | 可触发对象是 wintersfeastcookedfoods 生成的盛宴食物（uses 缺省 `TUNING.WINTERSFEASTBUFF.EATTIME`）；其 `SetOnFinished(Remove)` 被注释，删除改由餐桌负责 | 非盛宴食物先在餐桌投食阶段被拒绝（`RefuseFood`；`canfeast=false`）；直接进入组件入口时，无 finiteuses 也静默跳过 | [uses 配置](../../../raw/current/scripts/prefabs/wintersfeastcookedfoods.lua#L51-L55)、[投食分界](../../../raw/current/scripts/prefabs/table_winters_feast.lua#L208-L229)、[RefuseFood](../../../raw/current/scripts/prefabs/table_winters_feast.lua#L121-L133) |
+| 关联 Prefab：wintersfeast-foods | 触发方：十八道冬宴菜按 1/3 秒一口被餐桌消耗，末份归零即播本页终局 burst | —| [[reference/prefabs/wintersfeast-foods]] |
 | 公共工厂 | MakeFx 代理＋本地表现协议：一帧延迟、`animover` 自删、代理 1 秒回收、`persists=false` | 非专服各机建表现 | [[reference/mechanisms/generic-fx-factory#关键流程]] |
 
 ## 典型接入
@@ -70,4 +71,5 @@ burst.Transform:SetPosition(table_inst.Transform:GetWorldPosition())
 - 游戏运行：未运行。
 - 结构检查：validate_page 与 validate_source_links --strict 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。

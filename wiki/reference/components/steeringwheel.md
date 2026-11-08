@@ -4,7 +4,7 @@ created: 2026-10-21
 updated: "2026-11-01"
 type: component
 summary: "船舵：记录驾驶者绑定与占用状态，转向输入由 steeringwheeluser 转成船的目标舵向"
-aliases: ["船舵", "方向盘", "驾驶", "steeringwheel"]
+aliases: ["船舵", "方向盘", "驾驶", "steeringwheel 组件"]
 tags: [component, network-sync]
 dst_build: "steam-buildid:26335394"
 sources: ["components/steeringwheel.lua", "prefabs/steeringwheel.lua", "components/steeringwheeluser.lua", "components/boatphysics.lua", "components/playercontroller.lua", "prefabs/player_common.lua", "actions.lua", "componentactions.lua"]
@@ -39,7 +39,7 @@ status: active
 
 ### 原版船舵宿主（steeringwheel / yotd_steeringwheel）
 
-- 前提与选择：目标文件 `scripts/prefabs/steeringwheel.lua`。服务端 `common_fn` 在 `SetPristine` 之后 `AddComponent("steeringwheel")`，随即挂上开始/停止回调；YOTD 变体只换 build，逻辑相同。[组件接入](../../../raw/current/scripts/prefabs/steeringwheel.lua#L120-L126)
+- 前提与选择：[[reference/prefabs/steeringwheel|原版方向舵设施]]的目标文件 `scripts/prefabs/steeringwheel.lua`。服务端 `common_fn` 在 `SetPristine` 之后 `AddComponent("steeringwheel")`，随即挂上开始/停止回调；YOTD 变体只换 build，逻辑相同。[组件接入](../../../raw/current/scripts/prefabs/steeringwheel.lua#L120-L126)
 - 加载与端：`common_fn` 先建 Transform/AnimState/SoundEmitter/Network；`TheWorld.ismastersim` 为假时在第 116-118 行返回，客户端只有表现实体，组件与回调只在服务端。[端判断](../../../raw/current/scripts/prefabs/steeringwheel.lua#L115-L124)
 - 注册名与资源：`steeringwheel` 与 `yotd_steeringwheel`；资源为 `anim/boat_wheel.zip`、`anim/seafarer_wheel.zip`、`anim/yotd_steeringwheel.zip` 及物品图标；部署套件是 `steeringwheel_item`/`yotd_steeringwheel_item`，带 `boat_accessory` 标签、`DEPLOYSPACING.MEDIUM`。[注册](../../../raw/current/scripts/prefabs/steeringwheel.lua#L159-L170)
 - 生效：舵部署在船上后，玩家对其执行 `STEER_BOAT`；动作要求目标有 `steeringwheel` 组件、`sailor == nil`、未燃烧，且玩家有 `steeringwheeluser`。[动作实现](../../../raw/current/scripts/actions.lua#L4928-L4937) 动作候选还要求舵未带 `occupied`、未带 `fire` 标签。[候选条件](../../../raw/current/scripts/componentactions.lua#L831-L835)

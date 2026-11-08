@@ -1,12 +1,12 @@
 ---
 title: "铥矿皇冠护盾特效（forcefieldfx）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-11-15"
 type: prefab
 summary: "铥矿皇冠（ruinshat）proc 触发时包裹佩戴者的护盾层：联网动画＋声音循环＋客户端本地插值的灯光渐亮渐暗（net_tinybyte 帧值驱动），由帽子的 proc/unproc 链生成与 kill_fx 收尾；与幽灵灵药玩家护盾（通用表注册）的辨析互链。"
 aliases: ["forcefieldfx", "铥矿皇冠护盾特效", "图勒皇冠护盾特效", "铥矿皇冠护盾", "forcefield 护盾", "护盾帽特效"]
 tags: [prefab, fx, equipment]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/forcefieldfx.lua", "prefabs/hats.lua", "fx.lua", "componentutil.lua", "tuning.lua", "mainfunctions.lua", "prefabs/ghostly_elixirs.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 优先使用：查"铥矿皇冠开盾表现"用本页；玩家饮盾药（幽灵灵药）的护盾是另一注册 `elixir_player_forcefield`，由 [[reference/prefabs/ghostlyelixir_slowregen_fx|幽灵灵药环绕与滴落特效]] 页承载，见[辨析](#与-elixirplayerforcefield-的辨析)。
 - 重要副作用：FX **无自删**，唯一收口是宿主帽子调用的实例方法 `kill_fx`（0.6 秒后移除）；灯亮灭是 netvar＋本地插值的协作（主模拟只推开关，各端自行按帧插值半径）。
 - 修改边界：只覆盖 forcefieldfx 的工厂、唯一生成链与清理；皇冠 proc 的运气系统全貌、armor 组件机制、`MakeHat` 通用帽子骨架不展开。
-- 名称：宿主官方名 `STRINGS.NAMES.RUINSHAT`＝"铥矿皇冠"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348814-L348817)）；`FORCEFIELDFX` 无 `STRINGS.NAMES.*` 键，标题采用官方宿主名"铥矿皇冠"，旧译"图勒皇冠"保留为检索别名。
+- 名称：宿主官方名 `STRINGS.NAMES.RUINSHAT`＝"铥矿皇冠"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348904-L348907)）；`FORCEFIELDFX` 无 `STRINGS.NAMES.*` 键，标题采用官方宿主名"铥矿皇冠"，旧译"图勒皇冠"保留为检索别名。
 
 ## 注册与构造
 
@@ -41,6 +41,7 @@ status: active
 | proc `ruinshat_proc` | 帽子加 `forcefield` 标签；已有 FX 先 kill；`SpawnPrefab("forcefieldfx")` → 引擎 `SetParent(佩戴者.entity)` → `SetPosition(0, 0.2, 0)`（挂腰高度）；监听帽子 `armordamaged` 让 FX 重播 `hit`＋`idle_loop`；armor 吸收置满额（FULL_ABSORPTION=1）并挂 `ontakedamage` 把伤害按 5% 转移为佩戴者理智损失；4 秒（`ARMOR_RUINSHAT_DURATION`）后 unproc | [proc](../../../raw/current/scripts/prefabs/hats.lua#L455-L476)、[满额](../../../raw/current/scripts/tuning.lua#L1817-L1817)、[数值](../../../raw/current/scripts/tuning.lua#L1852-L1857) |
 | unproc `ruinshat_unproc` | 摘标签、`inst._fx:kill_fx()`＋置 nil、摘 `armordamaged` 监听、恢复常规吸收（0.9）、排 5 秒（`ARMOR_RUINSHAT_COOLDOWN`）冷却任务 | [unproc](../../../raw/current/scripts/prefabs/hats.lua#L436-L453)、[冷却](../../../raw/current/scripts/prefabs/hats.lua#L432-L434) |
 | 收尾兜底 | 皇冠 `OnRemoveEntity`（帽子被销毁）kill FX；`ondetach`（卸下）走 `ruinshat_unproc` 并清引用 | [onremove](../../../raw/current/scripts/prefabs/hats.lua#L505-L510)、[attach/detach](../../../raw/current/scripts/prefabs/hats.lua#L534-L552) |
+| 关联 Prefab：hats | 生成与收尾方：铥矿皇冠（ruinshat）的 proc／unproc 链创建并 kill_fx 收掉本页护盾 | [[reference/prefabs/hats]] |
 
 全库反查结论：`SpawnPrefab("forcefieldfx")` **仅 hats.lua:460 一处**；hats.lua:6794 的 `prefabs = { "forcefieldfx" }`（MakeHat("ruins") 依赖声明，[分支](../../../raw/current/scripts/prefabs/hats.lua#L6792-L6794)；注册于 [MakeHat("ruins")](../../../raw/current/scripts/prefabs/hats.lua#L7874)，工厂内拼名 `ruinshat`）与 prefablist.lua:459 条目只是声明，不构成生成点。
 
@@ -92,7 +93,7 @@ end
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/forcefieldfx.lua` 全文（工厂、灯光任务、kill_fx）；按需读取 `prefabs/hats.lua` 的 ruins 段全部函数（fxanim／oncooldown／unproc／proc／tryproc／onattach／ondetach／onremove）与 MakeHat 命名规则、`componentutil.lua` 的 ShouldProcOnAttackedOrBlocked／TryLuckRoll／LuckFormulas.RuinsHatProc、`tuning.lua` 的 ARMOR_RUINSHAT_* 与 FULL_ABSORPTION、`prefabs/ghostly_elixirs.lua` 的玩家护盾生成段、`prefabs/fx.lua` 的 elixir 条目、`mainfunctions.lua` 存档循环。对 `forcefieldfx` 以 `grep -rn "forcefieldfx" --include=*.lua` 在 `raw/current/scripts` 全域反查：命中 forcefieldfx.lua（netvar 字符串×2、注册×1）、hats.lua:460（生成）、hats.lua:6794（依赖声明）、prefablist.lua:459（清单）——**生成点唯一**；另以 `grep -rn "\"forcefield\"" ` 核对 proc 标签写入点仅 hats.lua:456。
-- 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.RUINSHAT`＝"铥矿皇冠"（[L348814-L348817](../../../raw/current/scripts/languages/chinese_s.po#L348814-L348817)）；`FORCEFIELD`／`FORCEFIELDFX` 无 `STRINGS.NAMES.*` 键，标题采用官方宿主名"铥矿皇冠"，旧译"图勒皇冠"保留为别名。
+- 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.RUINSHAT`＝"铥矿皇冠"（[L348904-L348907](../../../raw/current/scripts/languages/chinese_s.po#L348904-L348907)）；`FORCEFIELD`／`FORCEFIELDFX` 无 `STRINGS.NAMES.*` 键，标题采用官方宿主名"铥矿皇冠"，旧译"图勒皇冠"保留为别名。
 - 分档说明：`size_class: standard`——单注册但承载完整 proc 链（尝试/触发/退场/冷却）与 netvar 灯光协议、通用表注册辨析，simple 档（120 行）无法同时承载工厂协议、宿主链与验证记录。
 - 未覆盖：`ShouldProcOnAttackedOrBlocked` 的格挡分支细节、运气系统的 GetEntityLuckChance 全公式、armor 组件内部机制、`MakeHat` 骨架其余帽子、`forcefield` 动画资源内容。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录（0 error 0 warning 后入库）。
@@ -103,4 +104,5 @@ end
 - [[reference/prefabs/ghostlyelixir_slowregen_fx|幽灵灵药环绕与滴落特效]]（`elixir_player_forcefield` 的主要页；同为玩家护盾表现，工厂协议不同）
 - [[reference/prefabs/tophat_shadow_fx|魔术师高礼帽影子特效]]（同为帽子驱动的跟随层家族）
 - [[reference/prefabs/armor_lunarplant_glow_fx|装备与帽饰跟随光效]]（装备佩戴态 FX 族索引页）
-- 返回 [[reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]（装备／防御）
+- 返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]（装备／防御）
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

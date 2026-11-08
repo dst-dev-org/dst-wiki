@@ -1,7 +1,7 @@
 ---
 title: "实验台三层特效与粒子杂项（madscience_lab_goop、mist、nonslipgrit_buff_fx、kitcoon_hide_fx）"
 created: "2026-11-04"
-updated: "2026-11-04"
+updated: "2026-11-29"
 type: prefab
 summary: "四组六个无官方名称的外围 FX 对照：实验台 goop／fire／glow 三层、森林 Mist 节点雾、防滑砂 buff 粒子与小猫可躲藏动画。"
 aliases: ["madscience_lab_goop", "madscience_lab_fire", "madscience_lab_glow", "mist", "nonslipgrit_buff_fx", "kitcoon_hide_fx", "疯狂科学家实验室特效", "森林雾粒子"]
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：四组六个纯视觉注册（工厂都只加 `FX`、不挂玩法组件）：`madscience_lab_goop`／`_fire`／`_glow` 是疯狂科学实验室（`madscience_lab`）的三层附属表现，共用 bank／build、靠 `Hide` 符号分层；`mist` 是拓扑 `Mist` 节点的区域雾；`nonslipgrit_buff_fx` 是防滑砂 debuff 的持有者粒子；`kitcoon_hide_fx` 是小猫可躲藏瞬间的短动画。
+- 职责与适用：四组六个纯视觉注册（工厂都只加 `FX`、不挂玩法组件）：`madscience_lab_goop`／`_fire`／`_glow` 是疯狂科学实验室（`madscience_lab`）的三层附属表现，共用 bank／build、靠 `Hide` 符号分层；`mist` 是拓扑 `Mist` 节点的区域雾；防滑粉消耗时给物品自身挂状态，状态附着后将 `nonslipgrit_buff_fx` 父挂在该物品上；`kitcoon_hide_fx` 是小猫可躲藏瞬间的短动画。
 - 优先使用：区域粒子读 [[reference/components/emitter]] 与本页 `mist`；"父挂跟随、按位移调量"的粒子看 `nonslipgrit_buff_fx`；"事件触发、短时自删"的贴图动画看 `kitcoon_hide_fx`；实验台本体与制作流程见 [[reference/components/madsciencelab]]。
 - 重要副作用：生成点与端各异——goop／glow 由宿主在服务端生成并父挂，fire 随制作阶段重建并联动宿主 `Light`；`mist` 不联网、在非专用端（主机与客户端）各建一份、专服跳过；buff FX 随 debuff 附加生成、脱离删除；hide FX 在 1 秒或 `animover` 时自删。
 - 修改边界：只覆盖四组六个注册的工厂、生成点、父挂与清理；不展开实验台本体与配方、防滑砂玩法、小猫可 AI；粒子视觉与音效未在游戏内复核。
@@ -31,10 +31,10 @@ status: active
 | `madscience_lab_fire` | `fire_fn` → 同 bank／build、bloom、`FinalOffset 3`、`fire1`、`FX` → 非主机 return → `persists = false` | 火焰层；无 `Light`、无自删；宿主 `MakeFireFx` 父挂到 `fire_guide`，阶段回调推 `fire3_pre`／`fire3`。[工厂](../../../raw/current/scripts/prefabs/madscience_lab.lua#L326-L350)、[注册](../../../raw/current/scripts/prefabs/madscience_lab.lua#L439) |
 | `madscience_lab_glow` | `glow_fn` → 同 bank／build、bloom、`idle`、`Hide("lab")`／`Hide("goop")`、`LightOverride .3`、`FinalOffset 2`、`FX` → 客户端挂 `OnEntityReplicated` 后 return → `persists = false` | 发光层；客户端仅当父级 `prefab == "madscience_lab"` 才写父级 `highlightchildren`。[工厂](../../../raw/current/scripts/prefabs/madscience_lab.lua#L387-L416)、[客户端钩子](../../../raw/current/scripts/prefabs/madscience_lab.lua#L380-L385)、[注册](../../../raw/current/scripts/prefabs/madscience_lab.lua#L440) |
 | `mist` | `fn`：Transform（未 `AddNetwork`）、`FX`、客户端 `AddClientSleepable`、`persists = false` → envelope → `VFXEffect` 单发射器（寿命 31、上限 32、半径 25、排序 3）→ `emitter` 组件（地面高 0.4、每帧 1） | 区域雾；`area_emitter` 由消费者赋值后再 `Emit()`。[工厂](../../../raw/current/scripts/prefabs/mistparticle.lua#L41-L99)、[注册](../../../raw/current/scripts/prefabs/mistparticle.lua#L101) |
-| `nonslipgrit_buff_fx` | `fn_buff_fx`：Transform＋SoundEmitter＋Network、`FX`、循环音、`persists = false` → `SetPristine` → 专服 return → 双发射器（`confetti`／`snow` 各 50 粒、寿命 1 秒）→ `EmitterManager` 按父级位移补发 | 生成于 `nonslipgrit_buff` 附着回调并父挂目标；专服无粒子。[工厂](../../../raw/current/scripts/prefabs/nonslipgrit.lua#L304-L375)、[注册](../../../raw/current/scripts/prefabs/nonslipgrit.lua#L381)、[生成](../../../raw/current/scripts/prefabs/nonslipgrit.lua#L176-L189) |
+| `nonslipgrit_buff_fx` | `fn_buff_fx`：Transform＋SoundEmitter＋Network、`FX`、循环音、`persists = false` → `SetPristine` → 专服 return → 双发射器（`confetti`／`snow` 各 50 粒、寿命 1 秒）→ `EmitterManager` 按父级位移补发 | 生成于 `nonslipgrit_buff` 附着回调，原版父挂防滑粉物品；专服无粒子。物品状态与防滑池见 [[reference/prefabs/nonslipgrit|防滑粉与防滑颗粒]]。[工厂](../../../raw/current/scripts/prefabs/nonslipgrit.lua#L304-L375)、[注册](../../../raw/current/scripts/prefabs/nonslipgrit.lua#L381)、[用粉](../../../raw/current/scripts/prefabs/nonslipgrit.lua#L17-L20)、[生成](../../../raw/current/scripts/prefabs/nonslipgrit.lua#L176-L189) |
 | `kitcoon_hide_fx` | `hide_fx_fn`：Transform＋AnimState＋SoundEmitter＋Network、`SetSixFaced`、bank／build `kitcoon_fx`、`FinalOffset 1`、`FX` → 非主机 return → `persists = false`＋1 秒 `Remove`＋`animover` | 无父挂；位置／朝向由生成方复制；自身不播音。[工厂](../../../raw/current/scripts/prefabs/kitcoon.lua#L409-L439)、[注册](../../../raw/current/scripts/prefabs/kitcoon.lua#L452)、[生成](../../../raw/current/scripts/prefabs/kitcoon.lua#L120-L127) |
 
-名称：六个注册名均无 `STRINGS.NAMES` 条目（按名检索 `.po`），标题是效果描述、非官方译名；`.po` 只有宿主名，如 `STRINGS.NAMES.MADSCIENCE_LAB`＝"疯狂科学家实验室"（[译名](../../../raw/current/scripts/languages/chinese_s.po#L344949-L344952)）。
+名称：六个注册名均无 `STRINGS.NAMES` 条目（按名检索 `.po`），标题是效果描述、非官方译名；`.po` 只有宿主名，如 `STRINGS.NAMES.MADSCIENCE_LAB`＝"疯狂科学家实验室"（[译名](../../../raw/current/scripts/languages/chinese_s.po#L345034-L345037)）。
 
 分层：本体与 goop／glow 共用 `madscience_lab` bank／build，本体隐藏 `goop`／`glow`，goop 隐藏 `lab`／`glow`，glow 隐藏 `lab`／`goop`；本体／glow／fire 的 `FinalOffset` 为 1／2／3，goop 未设。[本体符号](../../../raw/current/scripts/prefabs/madscience_lab.lua#L270-L276) 宿主在 `PlayAnimation`／`PushAnimation` 同推三层，服务端生成 goop／glow 后 `SetParent`。[动画同步](../../../raw/current/scripts/prefabs/madscience_lab.lua#L83-L93)、[子实体生成](../../../raw/current/scripts/prefabs/madscience_lab.lua#L288-L295)
 
@@ -98,7 +98,8 @@ end
 ## 验证记录
 
 - 源码审阅：2026-11-04，Steam buildid 26335394；通读四个 prefab 文件（`madscience_lab.lua` 448 行、`mistparticle.lua` 101 行、`nonslipgrit.lua` 381 行、`kitcoon.lua` 452 行），核对 `gamelogic.lua` 拓扑循环、`emitter.lua`、`emitters.lua`、`hideandseekhider.lua`、`debuffable.lua`、`maptags.lua`、`graveyard.lua`；全 `scripts`（4095 个 `.lua`）按注册名反查，生成点分别为 goop／fire／glow＝`madscience_lab.lua:288/130/291`，`mist`＝`gamelogic.lua:565`，buff FX＝`nonslipgrit.lua:185`，hide FX＝`kitcoon.lua:121`。未覆盖：游戏内视觉与音效、粒子数量、实验台结构与配方、防滑砂与小猫可玩法。
+- 2026-11-29 按 Steam build `26797476` 定向核对防滑粉施加对象、粒子生成与父挂。
 - 游戏运行：未运行。
 - 结构检查：`validate_page.py` 通过；`validate_source_links.py --strict` 无错误／警告；Lua 片段经 `parser_probe.exe --syntax-only` 通过。
 
-返回 [[reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]。
+返回 [[index/reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]。

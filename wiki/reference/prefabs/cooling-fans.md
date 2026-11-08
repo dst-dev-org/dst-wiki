@@ -1,13 +1,13 @@
 ---
 title: "羽毛扇与幸运扇（featherfan／perdfan）"
 created: "2026-11-08"
-updated: "2026-11-08"
+updated: "2026-11-30"
 type: prefab
 summary: "原版手扇参照：featherfan／perdfan 共用 fans.lua 的 common_fn 工厂，FAN 右键动作经 fan 组件回调在半径 7 内灭火（含传播器余热重置）并把实体体温向 2.5 度方向拉（单次最多 -50）；幸运扇另接吟唱回调，每次动作前摇内最多两次生成 2 秒龙卷风、每次 2 耐久；两态均无新鲜度、不可堆叠。"
-aliases: ["featherfan", "perdfan", "羽毛扇", "幸运扇", "豪华扇", "降温扇", "Luxury Fan", "Lucky Fan"]
+aliases: ["featherfan", "perdfan", "羽毛扇", "幸运扇", "豪华扇", "降温扇", "Luxury Fan", "Lucky Fan", "featherfan_exotic"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/fans.lua", "components/fan.lua", "components/finiteuses.lua", "components/burnable.lua", "components/temperature.lua", "componentutil.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua", "componentactions.lua", "bufferedaction.lua", "prefabs/staff_tornado.lua", "simutil.lua", "mainfunctions.lua", "recipes.lua", "prefabskins.lua", "prefabs/skinprefabs.lua", "tuning.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/fans.lua", "components/fan.lua", "components/finiteuses.lua", "components/burnable.lua", "components/temperature.lua", "componentutil.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua", "componentactions.lua", "bufferedaction.lua", "prefabs/staff_tornado.lua", "simutil.lua", "mainfunctions.lua", "recipes.lua", "prefabskins.lua", "prefabs/skinprefabs.lua", "tuning.lua", "languages/chinese_s.po", "prefabskin.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -31,9 +31,15 @@ status: active
 
 共同初始化（[common_fn](../../../raw/current/scripts/prefabs/fans.lua#L77-L130)）：bank／build `fan`、`idle` 动画 → `fan` 标签（吟唱扇按回调另加 `channelingfan`，[fan 组件镜像注释](../../../raw/current/scripts/components/fan.lua#L22-L30)）→ `donotautopick` 标签 → floater（带 swap_data）→ Pristine → 主模拟 inspectable→inventoryitem→fan（OnUse／可选 OnChanneling／覆盖符号）→finiteuses（`SetOnFinished(inst.Remove)`＋`SetConsumption(FAN, 1)`）→`MakeHauntableLaunch`。
 
-名称（简中 `.po` `msgctxt` 定向核验）：`STRINGS.NAMES.FEATHERFAN`＝羽毛扇（Luxury Fan）（[chinese_s.po#L342654-L342657](../../../raw/current/scripts/languages/chinese_s.po#L342654-L342657)）；`STRINGS.NAMES.PERDFAN`＝幸运扇（Lucky Fan）（[chinese_s.po#L346804-L346807](../../../raw/current/scripts/languages/chinese_s.po#L346804-L346807)）——perdfan 有独立 NAMES 键，不走派生命名。
+名称（简中 `.po` `msgctxt` 定向核验）：`STRINGS.NAMES.FEATHERFAN`＝羽毛扇（Luxury Fan）（[chinese_s.po#L342739-L342742](../../../raw/current/scripts/languages/chinese_s.po#L342739-L342742)）；`STRINGS.NAMES.PERDFAN`＝幸运扇（Lucky Fan）（[chinese_s.po#L346889-L346892](../../../raw/current/scripts/languages/chinese_s.po#L346889-L346892)）——perdfan 有独立 NAMES 键，不走派生命名。
 
-获取：羽毛扇麋鹿鹅羽毛 5＋芦苇 2＋绳索 2，`TECH.SCIENCE_TWO`（[recipes.lua#L526](../../../raw/current/scripts/recipes.lua#L526)；原料名按 `STRINGS.NAMES.GOOSE_FEATHER`＝麋鹿鹅羽毛，[chinese_s.po#L343384-L343387](../../../raw/current/scripts/languages/chinese_s.po#L343384-L343387)）；幸运扇幸运金块 3，`TECH.PERDOFFERING_THREE`、`nounlock`＋`actionstr="PERDOFFERING"`，制作站为火鸡神龛 `perdshrine`（[recipes.lua#L1175](../../../raw/current/scripts/recipes.lua#L1175)、[PROTOTYPER_DEFS](../../../raw/current/scripts/recipes.lua#L44)；站名按 `STRINGS.NAMES.PERDSHRINE`＝火鸡神龛，[chinese_s.po#L346810-L346812](../../../raw/current/scripts/languages/chinese_s.po#L346810-L346812)）。皮肤：featherfan 有 `featherfan_exotic` 一枚注册（[prefabskins.lua#L754-L756](../../../raw/current/scripts/prefabskins.lua#L754-L756)、[skinprefabs.lua#L4802-L4808](../../../raw/current/scripts/prefabs/skinprefabs.lua#L4802-L4808)），perdfan 本 build 无皮肤。
+获取：羽毛扇麋鹿鹅羽毛 5＋芦苇 2＋绳索 2，`TECH.SCIENCE_TWO`（[recipes.lua#L526](../../../raw/current/scripts/recipes.lua#L526)；原料名按 `STRINGS.NAMES.GOOSE_FEATHER`＝麋鹿鹅羽毛，[chinese_s.po#L343469-L343472](../../../raw/current/scripts/languages/chinese_s.po#L343469-L343472)）；幸运扇幸运金块 3，`TECH.PERDOFFERING_THREE`、`nounlock`＋`actionstr="PERDOFFERING"`，制作站为火鸡神龛 `perdshrine`（[recipes.lua#L1175](../../../raw/current/scripts/recipes.lua#L1175)、[PROTOTYPER_DEFS](../../../raw/current/scripts/recipes.lua#L44)；站名按 `STRINGS.NAMES.PERDSHRINE`＝火鸡神龛，[chinese_s.po#L346895-L346897](../../../raw/current/scripts/languages/chinese_s.po#L346895-L346897)）。
+
+### 羽毛扇皮肤
+
+本版两种扇子中，`PREFAB_SKINS` 只给羽毛扇登记了皮肤。
+
+`featherfan_exotic`（华丽扇子）在 `PREFAB_SKINS.featherfan` 中，皮肤注册的 `base_prefab` 为 `featherfan`。`featherfan_init_fn` 经 `basic_init_fn` 设置物品 build 和皮肤图标，清除时恢复 `fan` build 和默认图标。主模拟的 `use_fan` 动作在入状态时取物品的 `GetSkinBuild()`，用 `OverrideItemSkinSymbol` 把皮肤 build 的 `swap_fan` 画到玩家的 `fan01` 符号上。扇风和耐久结算仍走 `featherfan` 的 `fan`／`finiteuses` 接线。[归属列表](../../../raw/current/scripts/prefabskins.lua#L768-L771)、[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L4896-L4905)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L396215-L396217)、[初始化／清除](../../../raw/current/scripts/prefabskin.lua#L1367-L1368)、[公共处理](../../../raw/current/scripts/prefabskin.lua#L106-L142)、[动作外观](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19452-L19476)、[组件](../../../raw/current/scripts/prefabs/fans.lua#L111-L125)
 
 ## 关联机制导航
 
@@ -117,10 +123,13 @@ AddPrefabPostInit("perdfan", ExtendFan)
 
 ## 验证记录
 
+- 皮肤小节按 Steam build `26797476` 定向核对归属、简中名、图标和扇风动作符号。整页核验基线为 Steam build `26474873`。
+
 - 源码审阅：2026-11-08，Steam buildid 26335394（`raw/current/BUILD.txt`）。核验 `prefabs/fans.lua` 全文（common_fn 公共骨架、feather_fn／perd_fn 差异、OnUse 目标集与温度 clamp、OnChanneling 门禁／角度交替／2 费生成、无 perishable／stackable／equippable）；`components/fan.lua` 回调契约；`finiteuses.lua` 消耗链；`burnable.lua` 的 Extinguish（resetpropagator／heatpct）；`componentutil.lua` 两个温度 helper；SGwilson 的 FAN 路由与 `use_fan` 状态（30/50/70 帧）、SGwilson_client 镜像状态；`componentactions.lua` 两处 fan 收集器；`actions.lua` FAN 定义与 fn；`bufferedaction.lua` 结算链；`staff_tornado.lua` 的 SetDuration 与施法者字段；`simutil.lua` 的 donotautopick 过滤；recipes 两配方与 `PROTOTYPER_DEFS.perdshrine`；皮肤注册两文件；tuning 的 FEATHERFAN／PERDFAN／TORNADO_LIFETIME 键；chinese_s.po 两名称键定向核验；scrapbookdata 的 featherfan 条目（15 次）旁证。
 - 游戏运行：未运行。未覆盖：扇风对燃烧实体的实际灭火范围表现、龙卷风 2 秒实际存在时长与 PK 命名、perdfan 神龛实际开放条件与合成流程、皮肤实装外观；−50 度／2.5 度／7 格／15／9 次为源码推导值。
 - 结构检查：validate_page.py（standard 档）与 validate_source_links.py 实际执行通过（见交付说明）。
 - 修订：2026-11-08（独立检视意见，主代理回源码复核采纳）：典型接入示例改为先定义 `ExtendFan` 再注册两处 `AddPrefabPostInit`（原顺序在注册时刻全局函数尚未定义，postinit 拿到 nil 会静默失效）；"调整与验证"改为如实描述两段独立 clamp 叠加（极端情况单次合计最多 −50+(−80)＝−130 度，中段温度 −55 而非 −27.5），不再称"等效把封顶放大到 −80／其余行为不变"；配方原料名按 po 键 `GOOSE_FEATHER` 改为麋鹿鹅羽毛（chinese_s.po:343384-343387）；删除正文 I09 内部台账编号引用，改为"整文件无 perishable／stackable 挂载"源码表述。
-- 外部复检修订：2026-11-08（docs/reports/w05/prefab-inventory-review-b01-20261108，主代理逐项回源码核实采纳）：降温叠加表述纠正——两段回调各自现读体温、各自 clamp、各自过 `Temperature:DoDelta` 的隔热折算（temperature.lua:71-84），删除上一轮"合计 −55／−130"的说法（第二段读到的是第一段降温后的温度：无隔热、初温 30 度例中追加段 clamp(2.5−2.5,−80,0)＝0）；9 次耐久轨迹改为带前提的示例表述（每次吟唱需 `FindWalkableOffset` 找到落点才扣 2 费、普通 FAN 需通过物品拟态检查才进结算）；"postinit 对新旧实例都生效"收窄为新构造与读档重建实例（SpawnSaveRecord 先 SpawnPrefab，mainfunctions.lua:464-466）；制作站名按 `STRINGS.NAMES.PERDSHRINE` 改"火鸡神龛"（chinese_s.po:346810-346812）；frontmatter sources 补 components/temperature.lua 与 mainfunctions.lua。
+- 源码复核（2026-11-08）：降温叠加表述纠正——两段回调各自现读体温、各自 clamp、各自过 `Temperature:DoDelta` 的隔热折算（temperature.lua:71-84），删除上一轮"合计 −55／−130"的说法（第二段读到的是第一段降温后的温度：无隔热、初温 30 度例中追加段 clamp(2.5−2.5,−80,0)＝0）；9 次耐久轨迹改为带前提的示例表述（每次吟唱需 `FindWalkableOffset` 找到落点才扣 2 费、普通 FAN 需通过物品拟态检查才进结算）；"postinit 对新旧实例都生效"收窄为新构造与读档重建实例（SpawnSaveRecord 先 SpawnPrefab，mainfunctions.lua:464-466）；制作站名按 `STRINGS.NAMES.PERDSHRINE` 改"火鸡神龛"（chinese_s.po:346810-346812）；frontmatter sources 补 components/temperature.lua 与 mainfunctions.lua。
 
-返回 [[reference/prefabs/tools-field-index|工具与野外实用]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。

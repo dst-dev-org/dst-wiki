@@ -1,13 +1,13 @@
 ---
 title: "园艺锄（farm_hoe、golden_farm_hoe）"
 created: "2026-11-06"
-updated: "2026-11-06"
+updated: "2026-11-30"
 type: prefab
 summary: "MakeFarmHoe 工厂两注册的手持园艺锄族：右键锄地生成 farm_soil、耐久消耗与黄金锄 1/4 折算、HANDS 装备持握与皮肤事件、耗尽即移除并广播 toolbroke 的组装入口。"
-aliases: ["farm_hoe", "golden_farm_hoe", "园艺锄", "黄金园艺锄", "Garden Hoe", "Splendid Garden Hoe", "金锄", "锄头", "锄地工具", "翻耕土壤", "园艺锄耐久"]
+aliases: ["farm_hoe", "golden_farm_hoe", "园艺锄", "黄金园艺锄", "Garden Hoe", "Splendid Garden Hoe", "金锄", "锄头", "锄地工具", "翻耕土壤", "园艺锄耐久", "farm_hoe_invisible", "farm_hoe_rustic", "golden_farmhoe_advent", "薄荷金园艺锄", "golden_farmhoe_garden", "golden_farmhoe_invisible"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/farm_hoe.lua", "components/farmtiller.lua", "components/equippable.lua", "components/weapon.lua", "components/finiteuses.lua", "components/map.lua", "components/fumaroletool.lua", "actions.lua", "componentactions.lua", "components/playeractionpicker.lua", "components/playercontroller.lua", "bufferedaction.lua", "entityscript.lua", "standardcomponents.lua", "stategraphs/SGwilson.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "recipes.lua", "tuning.lua", "modutil.lua", "mainfunctions.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/farm_hoe.lua", "components/farmtiller.lua", "components/equippable.lua", "components/weapon.lua", "components/finiteuses.lua", "components/map.lua", "components/fumaroletool.lua", "actions.lua", "componentactions.lua", "components/playeractionpicker.lua", "components/playercontroller.lua", "bufferedaction.lua", "entityscript.lua", "standardcomponents.lua", "stategraphs/SGwilson.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "recipes.lua", "tuning.lua", "modutil.lua", "mainfunctions.lua", "languages/chinese_s.po", "prefabskins.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：`prefabs/farm_hoe.lua` 用同一 `MakeFarmHoe` 工厂注册的两把手持园艺锄：基础锄 `farm_hoe`、黄金锄 `golden_farm_hoe`（锄地消耗与攻击磨损按 1/`GOLDENTOOLFACTOR` 折算）。都是可拾取的 HANDS 装备兼弱武器，手持右键农田地皮锄地生成 `farm_soil`，耐久耗尽整个实体移除并广播 `toolbroke`。适合借鉴"一工厂＋data＋postinit"的工具组装、消耗折算与 TILL 动作接线。[工厂](../../../raw/current/scripts/prefabs/farm_hoe.lua#L44-L134)、[注册](../../../raw/current/scripts/prefabs/farm_hoe.lua#L256-L258)
 - 优先使用：改耐久／单次消耗按[数值表](#注册与构造)与 [[reference/components/farmtiller#关键接口]]、[[reference/components/finiteuses#关键接口]] 处理；从零造同类手持工具查 [[cookbook/equipment/hand]]；查两注册差异与官方名读[注册与构造](#注册与构造)；改黄金锄折算读[典型接入](#同步覆盖黄金锄的锄地消耗与攻击磨损)。
 - 重要副作用：锄地成功后经 `BufferedAction:Do` 按 `SetConsumption` 扣耐久；`farmtiller:Till` 会塌陷附近土堆（collapsesoil／breaksoil）、生成 `farm_soil` 并向 doer 推 `tilling`；攻击按 `attackwear` 磨损（普通 1、金锄 1/4）；装备／卸装回调维护持握外观并推送皮肤事件，金锄另在装备时播金音。[扣次链](../../../raw/current/scripts/bufferedaction.lua#L22-L37)、[Till](../../../raw/current/scripts/components/farmtiller.lua#L5-L16)
-- 修改边界：公共端只有实体基础、标签与 floater，组件装配在主模拟；本族工厂**无 quagmire 分支**，恒挂 finiteuses／weapon／farmtiller。本页不覆盖同文件第三注册 `fumarole_farm_hoe` 的温度机制、皮肤贴图端（prefabskin／skinprefabs）与 doer 侧动画全流程。[fn 全文](../../../raw/current/scripts/prefabs/farm_hoe.lua#L69-L131)
+- 修改边界：公共端只有实体基础、标签与 floater，组件装配在主模拟；本族工厂**无 quagmire 分支**，恒挂 finiteuses／weapon／farmtiller。本页不覆盖同文件第三注册 `fumarole_farm_hoe` 的温度机制与 doer 侧动画全流程。[fn 全文](../../../raw/current/scripts/prefabs/farm_hoe.lua#L69-L131)
 
 ## 注册与构造
 
@@ -31,7 +31,7 @@ status: active
 
 共同初始化（`fn`，[farm_hoe.lua#L69-L131](../../../raw/current/scripts/prefabs/farm_hoe.lua#L69-L131)）：实体基础＋`MakeInventoryPhysics` → bank／build／动画 → 公共端标签 `sharp`、`weapon`（weapon 组件 pristine 优化，[weapon.lua#L36](../../../raw/current/scripts/components/weapon.lua#L36)）→ `MakeInventoryFloatable("med", 0.05, {0.8, 0.4, 0.8}, true, -7, swap_data)` → `scrapbook_subcat = "tool"` → `common_postinit`（两注册均 nil）→ `SetPristine` 端分界（客户端到此返回）→ 主模拟依次 `inspectable`、`inventoryitem`、`equippable`（默认 HANDS，接装备／卸装回调）、`weapon`（伤害 `FARM_HOE_DAMAGE`）、`AddInherentAction(ACTIONS.TILL)`、`finiteuses`（上限＝当前＝`maxfiniteuses`，TILL 消耗 1，耗尽回调推 `toolbroke` 后 `Remove`）、`farmtiller`、`MakeHauntableLaunch` → `master_postinit`。data 还支持 `nofiniteuses`（关耐久）与 `onequipfn`／`onunequipfn`（换装备回调），本文件三注册均未用。
 
-名称核验（简中 .po `msgctxt` 定向核验）：`STRINGS.NAMES.FARM_HOE`=园艺锄（Garden Hoe）、`NAMES.GOLDEN_FARM_HOE`=黄金园艺锄（Splendid Garden Hoe）、动作 `ACTIONS.TILL`=耕地（Till）；配方描述 `RECIPE_DESC.FARM_HOE`=翻耕，为撒播农作物做准备。／`RECIPE_DESC.GOLDEN_FARM_HOE`=优雅地耕地。；检视语 `DESCRIBE.FARM_HOE`=我得把地弄的让种子更舒服一些。[NAMES.FARM_HOE](../../../raw/current/scripts/languages/chinese_s.po#L342539-L342542)、[NAMES.GOLDEN_FARM_HOE](../../../raw/current/scripts/languages/chinese_s.po#L343374-L343377)、[ACTIONS.TILL](../../../raw/current/scripts/languages/chinese_s.po#L2159-L2162)、[RECIPE_DESC.FARM_HOE](../../../raw/current/scripts/languages/chinese_s.po#L356934-L356937)、[RECIPE_DESC.GOLDEN_FARM_HOE](../../../raw/current/scripts/languages/chinese_s.po#L357189-L357192)、[DESCRIBE.FARM_HOE](../../../raw/current/scripts/languages/chinese_s.po#L12384-L12387)
+名称核验（简中 .po `msgctxt` 定向核验）：`STRINGS.NAMES.FARM_HOE`=园艺锄（Garden Hoe）、`NAMES.GOLDEN_FARM_HOE`=黄金园艺锄（Splendid Garden Hoe）、动作 `ACTIONS.TILL`=耕地（Till）；配方描述 `RECIPE_DESC.FARM_HOE`=翻耕，为撒播农作物做准备。／`RECIPE_DESC.GOLDEN_FARM_HOE`=优雅地耕地。；检视语 `DESCRIBE.FARM_HOE`=我得把地弄的让种子更舒服一些。[NAMES.FARM_HOE](../../../raw/current/scripts/languages/chinese_s.po#L342624-L342627)、[NAMES.GOLDEN_FARM_HOE](../../../raw/current/scripts/languages/chinese_s.po#L343459-L343462)、[ACTIONS.TILL](../../../raw/current/scripts/languages/chinese_s.po#L2159-L2162)、[RECIPE_DESC.FARM_HOE](../../../raw/current/scripts/languages/chinese_s.po#L357024-L357027)、[RECIPE_DESC.GOLDEN_FARM_HOE](../../../raw/current/scripts/languages/chinese_s.po#L357279-L357282)、[DESCRIBE.FARM_HOE](../../../raw/current/scripts/languages/chinese_s.po#L12384-L12387)
 
 数值与消耗（tuning 键＋实际值）：
 
@@ -49,7 +49,7 @@ status: active
 | `farm_hoe` | 树枝 2＋燧石 2，`TECH.SCIENCE_ONE`（[recipes.lua#L439](../../../raw/current/scripts/recipes.lua#L439)） |
 | `golden_farm_hoe` | 树枝 4＋金块 2，`TECH.SCIENCE_TWO`（[recipes.lua#L440](../../../raw/current/scripts/recipes.lua#L440)） |
 
-同文件第三注册 `fumarole_farm_hoe`（烧灼园艺锄：共用工厂＋FUMAROLE_DATA＋`MakeFumaroleTool` 温度机制，配方树枝 4＋螨腺 2＋硝石 3、`TECH.SCIENCE_TWO`）本页不覆盖，机制见 [[reference/prefabs/fumarole-tools]]。[注册行](../../../raw/current/scripts/prefabs/farm_hoe.lua#L257-L258)、[配方](../../../raw/current/scripts/recipes.lua#L1081)、[NAMES.FUMAROLE_FARM_HOE](../../../raw/current/scripts/languages/chinese_s.po#L343079-L343082)
+同文件第三注册 `fumarole_farm_hoe`（烧灼园艺锄：共用工厂＋FUMAROLE_DATA＋`MakeFumaroleTool` 温度机制，配方树枝 4＋螨腺 2＋硝石 3、`TECH.SCIENCE_TWO`）本页不覆盖，机制见 [[reference/prefabs/fumarole-tools]]。[注册行](../../../raw/current/scripts/prefabs/farm_hoe.lua#L257-L258)、[配方](../../../raw/current/scripts/recipes.lua#L1081)、[NAMES.FUMAROLE_FARM_HOE](../../../raw/current/scripts/languages/chinese_s.po#L343164-L343167)
 
 ## 关联机制导航
 
@@ -68,7 +68,14 @@ status: active
 
 ### 皮肤接线与金音
 
-默认装备回调（`data.onequipfn` 可覆盖，两注册都用默认）按 `inst:GetSkinBuild()` 分支：有皮肤时向 owner 推送 `equipskinneditem` 并 `OverrideItemSkinSymbol("swap_object", skin_build, sym_name, inst.GUID, swap_build)`；无皮肤时 `OverrideSymbol("swap_object", swap_build, sym_name)`；两分支都 Show `ARM_carry`／Hide `ARM_normal`。默认卸装回调恢复手臂并对皮肤推送 `unequipskinneditem`。[装备](../../../raw/current/scripts/prefabs/farm_hoe.lua#L55-L65)、[卸装](../../../raw/current/scripts/prefabs/farm_hoe.lua#L25-L32)。金锄监听 equippable 装备时在物品上推送的 `equipped` 事件（data.owner 为装备者），在 owner 播 `dontstarve/wilson/equip_item_gold`。[金音](../../../raw/current/scripts/prefabs/farm_hoe.lua#L146-L157)、[事件源](../../../raw/current/scripts/components/equippable.lua#L102)。已注册皮肤：`farm_hoe` 2 种（farm_hoe_invisible／farm_hoe_rustic）、`golden_farm_hoe` 2 种（golden_farmhoe_garden／golden_farmhoe_invisible，注意皮肤名前缀是 `golden_farmhoe`）；invisible 皮肤经 prefabskin init／clear 关 floater 换 bank（`do_bank_swap=false`）。皮肤定义与事件消费端不在本页展开。[farm_hoe 皮肤](../../../raw/current/scripts/prefabs/skinprefabs.lua#L4780-L4800)、[golden 皮肤](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6058-L6078)、[init／clear](../../../raw/current/scripts/prefabskin.lua#L889-L909)
+两把锄使用默认装备回调，`GetSkinBuild()` 非空时向持有者推送 `equipskinneditem` 并用 `OverrideItemSkinSymbol` 更新 `swap_object`；无皮肤时用 `OverrideSymbol`。卸下恢复手臂显示，有皮肤时推送 `unequipskinneditem`。金锄另监听物品侧 `equipped` 事件，给装备者播放金装备音。装备事件的记录路径见[[reference/prefabs/axe#同类工具的皮肤接线]]。[装备](../../../raw/current/scripts/prefabs/farm_hoe.lua#L55-L65)、[卸下](../../../raw/current/scripts/prefabs/farm_hoe.lua#L25-L32)、[金装备音](../../../raw/current/scripts/prefabs/farm_hoe.lua#L146-L157)、[物品侧 equipped](../../../raw/current/scripts/components/equippable.lua#L102)
+
+普通与黄金园艺锄的 init／clear 分别以 `quagmire_hoe` 与 `goldenhoe` 作默认 build，通过基础 helper 按皮肤名更新图标。两款 `_invisible` 皮肤应用时关闭漂浮 bank 切换，clear 时恢复。[各自 init／clear](../../../raw/current/scripts/prefabskin.lua#L889-L909)、[基础接线](../../../raw/current/scripts/prefabskin.lua#L106-L142)
+
+Steam build `27075228` 的注册与简中名如下。黄金锄宿主键是 `golden_farm_hoe`，其皮肤键以 `golden_farmhoe_` 开头。[宿主工厂注册](../../../raw/current/scripts/prefabs/farm_hoe.lua#L256-L258)
+
+- `farm_hoe`（2 款）包括 `farm_hoe_invisible`（拟真园艺锄）、`farm_hoe_rustic`（家纺园艺锄）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L763-L766)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L4874-L4894)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L396205-L396212)
+- `golden_farm_hoe`（3 款）依次为 `golden_farmhoe_advent`（薄荷金园艺锄）、`golden_farmhoe_garden`（订制园艺锄）、`golden_farmhoe_invisible`（拟真黄金园艺锄）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L934-L938)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6172-L6202)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L397675-L397687)
 
 ## 典型接入
 
@@ -105,8 +112,11 @@ end)
 
 ## 验证记录
 
+- 整页基线 26474873。Steam build 27075228 定向核对两种工具的皮肤表、译名、持握和漂浮条件。
 - 源码审阅：2026-11-06，steam-buildid 26335394（`raw/current/BUILD.txt`）。完整读取 `prefabs/farm_hoe.lua`（MakeFarmHoe 工厂、两注册与 fumarole 注册行、GOLD_DATA、gold postinit、默认装备／卸装与皮肤分支、耗尽回调）；核验 farmtiller 组件全文与 map 的土地资格／塌陷事件、equippable 默认 HANDS 与 `equipped` 事件、weapon 磨损结算、finiteuses 消耗／倍率／存档、TILL 定义／fn／POINT 收集器／GetPointActions／SG 处理器与 till_start 状态、bufferedaction 扣次链、entityscript 登记／同步／CanDoAction、standardcomponents 三个 helper、皮肤注册与 prefabskin 接线、两注册配方、tuning 各键、`.po` 名称／动作／配方／检视键。
+- 皮肤部分（Steam build `26797476`）核验园艺锄与黄金园艺锄的宿主键、皮肤注册、简中名、持握、物品栏图标及漂浮 bank 门控。
 - 游戏运行：未运行。未覆盖：皮肤实装外观、锄地／作祟／漂浮实际表现、SG till 动画全流程、引擎侧 inherentactions 读取、`fumarole_farm_hoe` 温度机制；17／0.25／100 次等为源码推导值。
 - 结构检查：validate_page.py 与 validate_source_links.py 实际运行通过（详见交付说明）。
 
-返回 [[reference/prefabs/tools-field-index|工具与野外实用]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

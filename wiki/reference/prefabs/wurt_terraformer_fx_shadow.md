@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 八名为通用表动画表现；瓦片更换、湿度抵伤与鱼人移动由生成者负责。通用代理与本地动画生命周期见 [[reference/mechanisms/generic-fx-factory#关键流程]]。
-- 效果中文为按动画与调用语境核验的描述，非官方译名；注册名的 NAMES 键未命中，角色 Wurt 官方简中名为沃特。[角色名称](../../../raw/current/scripts/languages/chinese_s.po#L352520-L352522)
+- 效果中文为按动画与调用语境核验的描述，非官方译名；注册名的 NAMES 键未命中，角色 Wurt 官方简中名为沃特。[角色名称](../../../raw/current/scripts/languages/chinese_s.po#L352610-L352612)
 
 ## 注册与构造
 
@@ -50,4 +50,4 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394。逐项核对表项字段；在 `raw/current/scripts` 全树检索完整注册名及 `wurt_water_splash_`、`wurt_terraformer_fx`、`shadow_merm` 前缀，追踪动态选名和依赖声明；未核验动画资源及游戏内表现。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-character-index|角色技能、施法与读书]]。
+返回 [[index/reference/prefabs/fx-character-index|角色技能、施法与读书]]。

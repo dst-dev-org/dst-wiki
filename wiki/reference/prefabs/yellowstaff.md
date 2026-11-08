@@ -1,13 +1,13 @@
 ---
 title: "唤星者魔杖（yellowstaff）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-30"
 type: prefab
 summary: "唤星／矮星法杖这一施法物品的地点召唤、次数和精神消耗，以及皮肤映射到唤月法杖的转换入口。"
-aliases: ["yellowstaff", "唤星者魔杖", "唤星", "矮星", "唤星法杖", "Star Caller's Staff", "召唤矮星"]
+aliases: ["yellowstaff", "唤星者魔杖", "唤星", "矮星", "唤星法杖", "Star Caller's Staff", "召唤矮星", "starstaff_chess", "starstaff_crystal", "starstaff_portal", "starstaff_relic", "starstaff_swamp"]
 tags: [prefab, item, equipment, callback, server-client]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/staff.lua", "prefabs/staff_common.lua", "prefabs/stafflight.lua", "prefabs/moonbase.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "components/spellcaster.lua", "standardcomponents.lua", "tuning.lua", "entityscript.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/staff.lua", "prefabs/staff_common.lua", "prefabs/stafflight.lua", "prefabs/moonbase.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "components/spellcaster.lua", "standardcomponents.lua", "tuning.lua", "entityscript.lua", "languages/chinese_s.po", "prefabskins.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -28,7 +28,7 @@ status: active
 |---|---|---|
 | `yellowstaff` | yellow → commonfn("yellow", …, hasskin=true, hasshadowlevel=true) → yellow_client → 主模拟 yellow | commonfn 内 SetPristine 后客户端返回，但外层仍执行 client helper；主模拟设满 YELLOWSTAFF_USES。[共用初始化](../../../raw/current/scripts/prefabs/staff.lua#L31-L113)、[外层](../../../raw/current/scripts/prefabs/staff.lua#L204-L229)、[注册](../../../raw/current/scripts/prefabs/staff.lua#L308) |
 
-名称键 `STRINGS.NAMES.YELLOWSTAFF` 为“唤星者魔杖”／Star Caller's Staff；“唤星、矮星”为用户提供的检索叫法。[译名](../../../raw/current/scripts/languages/chinese_s.po#L352140-L352142)、[默认取名](../../../raw/current/scripts/entityscript.lua#L840-L844)
+名称键 `STRINGS.NAMES.YELLOWSTAFF` 为“唤星者魔杖”／Star Caller's Staff；“唤星、矮星”为用户提供的检索叫法。[译名](../../../raw/current/scripts/languages/chinese_s.po#L352230-L352232)、[默认取名](../../../raw/current/scripts/entityscript.lua#L840-L844)
 
 ## 关联机制导航
 
@@ -41,12 +41,16 @@ status: active
 | 生成物：stafflight | 显式 SpawnPrefab 并放到目标 pos；能力独立维护在产物页 | 主模拟施法或稀有作祟反应 | [[reference/prefabs/stafflight]]；[实际生成](../../../raw/current/scripts/prefabs/staff_common.lua#L788-L806)、[作祟调用](../../../raw/current/scripts/prefabs/staff_common.lua#L808-L823) |
 | 转换：opalstaff／moonbase | 月台在 mooncharge 完成分支以 morph_skin 和 skin_id 生成唤月法杖并替换原物 | 月台 Wiki 待建；只核验转换分支，不提供完整启动条件／防守流程 | [[reference/prefabs/opalstaff#来源与唤星法杖的区别]]；[转换分支](../../../raw/current/scripts/prefabs/moonbase.lua#L459-L489) |
 | 资源 | staffs／swap_staffs 动画包，staff_common 脚本；普通和皮肤持握分流 | 资源声明与实际解包验证分开 | [声明](../../../raw/current/scripts/prefabs/staff.lua#L1-L9)、[持握](../../../raw/current/scripts/prefabs/staff.lua#L85-L104) |
+| 关联 Prefab：staffs | 共用施法工厂与五类效果实现；本页只是其中 yellow 一项的效果本体 | — | [[reference/prefabs/staffs]] |
+| 关联 Prefab：staffs-more | 法杖补充族（亮茄／风向标／国王／静电球），同族施法物品对照 | — | [[reference/prefabs/staffs-more]] |
 
 ### 皮肤差异与转换对应
 
-五种皮肤 `starstaff_chess`／`starstaff_crystal`／`starstaff_portal`／`starstaff_relic`／`starstaff_swamp` 分别以 granted_items[1] 指向对应 `moonstaff_*`。yellowstaff_init_fn 将该值保存为 morph_skin，clear 清除；月台转换时消费它。[定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11783-L11840)、[写入与恢复](../../../raw/current/scripts/prefabskin.lua#L3344-L3353)、[消费](../../../raw/current/scripts/prefabs/moonbase.lua#L468-L475)
+Steam build `26797476` 中，`yellowstaff` 的五个皮肤为 `starstaff_chess`（烈焰主教魔杖）、`starstaff_crystal`（光芒唤星者魔杖）、`starstaff_portal`（星星魔杖）、`starstaff_relic`（扭曲唤星者魔杖）、`starstaff_swamp`（原始唤星者魔杖）。名称取 `STRINGS.SKIN_NAMES.<注册>`。见 [清单](../../../raw/current/scripts/prefabskins.lua#L3019-L3023)、[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L12073-L12130)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L407655-L407677)。
 
-上述定义走共用 caststaff 外观／音效初始化；本次核验的 createlight 始终生成 stafflight，没有把皮肤对应的 moonstaff 标识当成星体 Prefab。星体的行为不复制到每个皮肤项。[共用皮肤入口](../../../raw/current/scripts/prefabskin.lua#L3280-L3306)、[召唤选择](../../../raw/current/scripts/prefabs/staff_common.lua#L788-L790)
+各皮肤的 `granted_items[1]` 指向同后缀的 `moonstaff_*`。初始化把它保存为 `morph_skin`，清除皮肤时清空该字段。月台转换时以它与原杖的 `skin_id` 生成唤月者魔杖。见 [写入与清除](../../../raw/current/scripts/prefabskin.lua#L3396-L3405)、[月台消费](../../../raw/current/scripts/prefabs/moonbase.lua#L468-L475)。
+
+上述定义走共用 caststaff 外观／音效初始化；本次核验的 createlight 始终生成 stafflight，没有把皮肤对应的 moonstaff 标识当成星体 Prefab。星体的行为不复制到每个皮肤项。[共用皮肤入口](../../../raw/current/scripts/prefabskin.lua#L3332-L3358)、[召唤选择](../../../raw/current/scripts/prefabs/staff_common.lua#L788-L790)
 
 ## 典型接入
 
@@ -64,12 +68,15 @@ spellcaster:SetSpellFn(createlight) 决定效果；canuseonpoint／water 配置�
 
 - **误区：“矮星”只指法杖或只指光源**：两个页面均可检索到该称呼；本页是施法物品，[[reference/prefabs/stafflight]] 是生成实体，应按次数／施法和温度／持续时间区分。
 - **误区：依赖数组列出 stafflight 就证明一定生成**：关系依据是 createlight 的实际调用；依赖表只负责声明。[依赖声明](../../../raw/current/scripts/prefabs/staff_common.lua#L37-L41)、[生成](../../../raw/current/scripts/prefabs/staff_common.lua#L788-L790)
-- **误区：皮肤 granted_items 就是额外召唤物**：这里是转换后的皮肤标识，实际消费位于月台转换分支，不是一次施法生成多种实体。[读取](../../../raw/current/scripts/prefabskin.lua#L3344-L3349)、[消费](../../../raw/current/scripts/prefabs/moonbase.lua#L468-L475)
+- **误区：皮肤 granted_items 就是额外召唤物**：这里是转换后的皮肤标识，实际消费位于月台转换分支，不是一次施法生成多种实体。[读取](../../../raw/current/scripts/prefabskin.lua#L3396-L3401)、[消费](../../../raw/current/scripts/prefabs/moonbase.lua#L468-L475)
 
 ## 验证记录
+
+- 整页基线为 Steam build `26474873`。本次用 `26797476` 定向核验「皮肤差异与转换对应」的五个注册、简中名、成对皮肤和月台消费。
 
 - 源码审阅：2026-10-29，Steam buildid 26230496；核验 staff 共用／黄色工厂、staff_common 地点召唤与稀有作祟反应、必要 spellcaster 门禁、五种皮肤与 morph_skin 消费、星体注册、TUNING 和名称。月台只覆盖所引转换分支；helper 挂载复用已读 standardcomponents。
 - 游戏运行：未运行；未审校完整施法动作／玩家 SG、月台充能防守流程、全部换肤时序和资源包内容。无新增 Lua 示例。
 
-返回 [[reference/prefabs/staffs-character-index|法杖与角色道具]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/staffs-character-index|法杖与角色道具]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

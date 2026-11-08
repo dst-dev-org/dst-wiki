@@ -89,7 +89,7 @@ end
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/moon_altar_break.lua` 全文（42 行）；完整读取 `prefabs/moon_device.lua` 的破碎链（ClearArea／stage1-3_break／breaksequence／break_device／do_boss_spawn／BREAK_DELAY 排定／OnSave／OnLoad）；按需读取 `prefabs/moon_altar.lua` 的 MakeAltar 工厂与三祭坛注册（bank／build 对照 crown／claw 错位）、onhammered 破坏路径。
 - 穷举复核：对 `moon_altar_break`／`moon_altar_claw_break`／`moon_altar_crown_break` 逐一全域 `grep -rn "注册名" --include=*.lua` 反查——命中仅 `prefabs/moon_altar_break.lua`（注册）、`prefabs/moon_device.lua`（prefabs 声明 L23-L25＋ALTAR_FX_PREFABS 映射 L241-L243＋生成 L261）与 `prefablist.lua` 文件清单；**生成点唯一**（ClearArea 一处，动态值来自映射表）。三祭坛本体 prefab 名经 `prefabs/moon_altar.lua` 注册清单实读核对（moon_altar／moon_altar_cosmic／moon_altar_astral）。
-- 名称核验：`languages/chinese_s.po` 定向检索——`MOON_ALTAR`＝"天体祭坛"（[po](../../../raw/current/scripts/languages/chinese_s.po#L345744-L345747)）、`MOON_ALTAR_ASTRAL`＝"天体圣殿"（[po](../../../raw/current/scripts/languages/chinese_s.po#L345749-L345752)）、`MOON_ALTAR_COSMIC`＝"天体贡品"（[po](../../../raw/current/scripts/languages/chinese_s.po#L345759-L345762)）；`MOON_ALTAR_BREAK`／`MOON_ALTAR_CLAW_BREAK`／`MOON_ALTAR_CROWN_BREAK` 均无 `STRINGS.NAMES.*` 键，标题"月坛破碎演出"为已核验效果描述，非官方译名。
+- 名称核验：`languages/chinese_s.po` 定向检索——`MOON_ALTAR`＝"天体祭坛"（[po](../../../raw/current/scripts/languages/chinese_s.po#L345829-L345832)）、`MOON_ALTAR_ASTRAL`＝"天体圣殿"（[po](../../../raw/current/scripts/languages/chinese_s.po#L345834-L345837)）、`MOON_ALTAR_COSMIC`＝"天体贡品"（[po](../../../raw/current/scripts/languages/chinese_s.po#L345844-L345847)）；`MOON_ALTAR_BREAK`／`MOON_ALTAR_CLAW_BREAK`／`MOON_ALTAR_CROWN_BREAK` 均无 `STRINGS.NAMES.*` 键，标题"月坛破碎演出"为已核验效果描述，非官方译名。
 - 分档说明：`size_class: standard`——3 注册共享一个 42 行小文件工厂、单一生成链；破碎链虽横跨 moon_device 多函数，但按步骤表一层展开即可完整覆盖，未选 complex 因不存在多状态机或多种清理模式。
 - 未覆盖：月亮装置建造玩法与材料计划、天体英雄 Boss 战（三阶段）、`moon_fissure`／`moon_fissure_fx` 裂缝层（归 moon_device_pillar 页）、`moon_device_break_stage1/2/3`（分别归 moon_device_pillar 与 moonstorm_glass_fx 页）、祭坛连接与月脉冲（归 moon_altar_link_fx 页）、`moon_altar_link_contained`（归 king_cane_fx 页）、动画包内容与观感。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录。
@@ -103,4 +103,4 @@ end
 - [[reference/prefabs/moonstorm_glass_fx|月之装置破碎与月暴玻璃爆裂]]（stage2/3 破碎动画）
 - [[reference/prefabs/alterguardian_spintrail_fx|天体英雄轨迹]]（坠落层 `alterguardian_phase1fallfx` 与月喷泉爆发，同序列的演出件）
 - [[reference/prefabs/moon_altar_link_fx|月坛连接光效]]（祭坛连接与月脉冲光点）
-- 返回 [[reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]（月坛）
+- 返回 [[index/reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]（月坛）

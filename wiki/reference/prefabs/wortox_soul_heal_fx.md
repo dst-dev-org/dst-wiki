@@ -1,12 +1,12 @@
 ---
 title: "灵魂治疗特效（wortox_soul_heal_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-14"
 type: prefab
 summary: "灵魂释放范围治疗时挂在每个被治疗者身上的跟随特效：heal 动画两倍速播放，主模拟按动画帧用 colouradder 给目标推红色调并播治疗音；治疗量本身由 DoHeal 结算。"
 aliases: ["wortox_soul_heal_fx", "灵魂治疗特效", "灵魂回血特效", "soul heal fx"]
 tags: [prefab, fx, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/wortox_soul_heal_fx.lua", "components/colouradder.lua", "prefabs/wortox_soul_common.lua", "prefabs/wortox_soul.lua", "prefabs/wortox_soul_spawn.lua", "prefabs/wortox.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：灵魂（wortox_soul，官方译名"灵魂"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L351880-L351882)）释放触发范围治疗时，对**每个实际被治疗的玩家**生成的跟随特效：bank／build `wortox_soul_heal_fx` 播 `heal`，1.5 倍缩放、DeltaTimeMultiplier 2、FinalOffset 3；主模拟按 FX 自身动画帧用 colouradder 给目标推红色调，并在目标身上播治疗音。回血由 `wortox_soul_common.DoHeal` 的 `health:DoDelta` 完成，FX 无治疗数值。[工厂](../../../raw/current/scripts/prefabs/wortox_soul_heal_fx.lua#L44-L56)
+- 职责与适用：灵魂（wortox_soul，官方译名"灵魂"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L352600-L352602)）释放触发范围治疗时，对**每个实际被治疗的玩家**生成的跟随特效：bank／build `wortox_soul_heal_fx` 播 `heal`，1.5 倍缩放、DeltaTimeMultiplier 2、FinalOffset 3；主模拟按 FX 自身动画帧用 colouradder 给目标推红色调，并在目标身上播治疗音。回血由 `wortox_soul_common.DoHeal` 的 `health:DoDelta` 完成，FX 无治疗数值。[工厂](../../../raw/current/scripts/prefabs/wortox_soul_heal_fx.lua#L44-L56)
 - 优先使用：查"灵魂治疗／回血特效"选本页；治疗链入口见下文"生成链"小节。
 - 重要副作用：目标已有 colouradder 时才推色（Setup 不补挂该组件），音效在目标 SoundEmitter 存在时播放；50% 概率水平翻转（主模拟随机）。[翻转](../../../raw/current/scripts/prefabs/wortox_soul_heal_fx.lua#L66-L68)
 - 修改边界：`Setup` 在主模拟门后暴露，色调与音效逻辑都在主模拟执行；客户端只是显示动画实体。[端分界](../../../raw/current/scripts/prefabs/wortox_soul_heal_fx.lua#L60-L72)
@@ -73,5 +73,6 @@ fx:Setup(target)
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

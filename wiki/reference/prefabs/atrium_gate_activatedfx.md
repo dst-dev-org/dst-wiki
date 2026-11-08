@@ -1,13 +1,13 @@
 ---
 title: "远古大门充能光层与距离化警示声（atrium_gate_activatedfx 等 4 注册）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-11-21"
 type: prefab
 summary: "远古大门（atrium_gate）的激活态光效层与三个同工厂警示声注册：activatedfx 随大门状态在 idle/overload 间切换动画与标签（SetFX/KillFX 协议）；pulsesfx/explodesfx/grotto_war_sfx 由同一 makesfx 工厂生成的联网声效代理——各端在焦点附近建本地声源、1 秒自毁，按玩家所在区域决定可闻性。"
 aliases: ["atrium_gate_activatedfx", "atrium_gate_pulsesfx", "atrium_gate_explodesfx", "grotto_war_sfx", "远古大门充能光效", "大门过载特效", "地穴警示声", "档案开战音", "atrium gate fx", "梦魇区脉冲声"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/atrium_gate_activatedfx.lua", "prefabs/atrium_gate_pulsesfx.lua", "prefabs/atrium_gate.lua", "components/grottowarmanager.lua", "prefabs/archive_props.lua", "components/highlight.lua", "components/playercontroller.lua", "tuning.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/atrium_gate_activatedfx.lua", "prefabs/atrium_gate_pulsesfx.lua", "prefabs/atrium_gate.lua", "components/grottowarmanager.lua", "prefabs/archive_props.lua", "components/highlight.lua", "components/playercontroller.lua", "entityscript.lua", "scheduler.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：远古大门（`atrium_gate`，官方名"远古大门"，[po](../../../raw/current/scripts/languages/chinese_s.po#L338919-L338922)）体系里的 **4 个表现注册**：`atrium_gate_activatedfx` 是父挂大门的**激活/过载光效层**（泛光动画＋netvar 式状态切换），`atrium_gate_pulsesfx`/`atrium_gate_explodesfx` 是大门不稳定期的**周期脉冲/爆炸警示声代理**，`grotto_war_sfx` 是地穴战线开战音代理——后三者出自同一 `makesfx` 工厂，结构完全一致。注册行：[activatedfx](../../../raw/current/scripts/prefabs/atrium_gate_activatedfx.lua#L99)、[pulsesfx](../../../raw/current/scripts/prefabs/atrium_gate_pulsesfx.lua#L72)、[explodesfx](../../../raw/current/scripts/prefabs/atrium_gate_pulsesfx.lua#L73)、[grotto_war_sfx](../../../raw/current/scripts/prefabs/atrium_gate_pulsesfx.lua#L74)
+- 职责与适用：远古大门（`atrium_gate`，官方名"远古大门"，[po](../../../raw/current/scripts/languages/chinese_s.po#L339004-L339007)）体系里的 **4 个表现注册**：`atrium_gate_activatedfx` 是父挂大门的**激活/过载光效层**（泛光动画＋netvar 式状态切换），`atrium_gate_pulsesfx`/`atrium_gate_explodesfx` 是大门不稳定期的**周期脉冲/爆炸警示声代理**，`grotto_war_sfx` 是地穴战线开战音代理——后三者出自同一 `makesfx` 工厂，结构完全一致。注册行：[activatedfx](../../../raw/current/scripts/prefabs/atrium_gate_activatedfx.lua#L99)、[pulsesfx](../../../raw/current/scripts/prefabs/atrium_gate_pulsesfx.lua#L72)、[explodesfx](../../../raw/current/scripts/prefabs/atrium_gate_pulsesfx.lua#L73)、[grotto_war_sfx](../../../raw/current/scripts/prefabs/atrium_gate_pulsesfx.lua#L74)
 - 三兄弟辨析：makesfx 生成的代理实体只有 Transform＋Network＋`FX` 标签，**声音不在代理上播**——非专服各端 0 秒后在 `TheFocalPoint` 处建非联网本地声源、按"门到焦点的距离"公式定位、播一次性声后立刻自删；代理自身主模拟 1 秒自毁（[工厂](../../../raw/current/scripts/prefabs/atrium_gate_pulsesfx.lua#L43-L70)）。三者唯一差异是声音路径与地区门控：pulsesfx/explodesfx 只在玩家处于 `Nightmare` 标签区域时可闻，grotto_war_sfx 反向——除地穴（vault）与查理 Boss 竞技场外随处可闻。
 - 重要副作用：`atrium_gate_activatedfx` 自带 Light 配置但**从未被启用**（工厂 `Enable(false)` 后无人打开，光效实际由大门本体的 Light 承担）；SetFX 在非首次切换时同步交换标签——`idle` 态带 `FX`、`overload` 态换成 `DECOR`＋`NOCLICK`（首次 `SetFX("idle")` 不触发该分支，标签来自工厂；[标签交换](../../../raw/current/scripts/prefabs/atrium_gate_activatedfx.lua#L18-L26)）。
 - 修改边界：只覆盖 4 注册的工厂、生成点、父子与清理；大门本体（钥匙镶嵌、不稳定计时、石精守护战、召唤仪式、RITUAL_STATES 状态机）只写与 FX 相关的触发点，玩法全貌不入本页。
@@ -55,7 +55,7 @@ status: active
 | 修复完毕、石精守护战开始 | `OnTrackStalker` → `ShowFx(inst, "idle")` | 首次生成＋idle 态 | [L482](../../../raw/current/scripts/prefabs/atrium_gate.lua#L475-L498) |
 | 读档时处于不稳定延迟期 | `OnLoadPostPass` → `OnQueueDestabilize(inst, true)` → `ShowFx(inst, "idle")` | 读档补建 idle 态 | [L354](../../../raw/current/scripts/prefabs/atrium_gate.lua#L352-L371)、[L608-L609](../../../raw/current/scripts/prefabs/atrium_gate.lua#L583-L612) |
 | 延迟期结束进入不稳定 | `StartDestabilizing` → `ShowFx(inst, "overload")`；本体 Light 打开、过载循环声起 | idle→overload 切换：推 `idle_pst`→`overload_pre`→`overload_loop` | [L334](../../../raw/current/scripts/prefabs/atrium_gate.lua#L317-L350) |
-| 不稳定期每 16.5 秒脉冲 | `OnDestabilizingPulse`（首拍 2 秒后）→ 大门本体播 `overload_pulse`＋生成 pulsesfx；周期/首拍取自调值（配置值 16.5/2 秒） | FX 层不变，仅本体动画 | [L288-L315](../../../raw/current/scripts/prefabs/atrium_gate.lua#L288-L315)、[DoPeriodicTask L349](../../../raw/current/scripts/prefabs/atrium_gate.lua#L349)、[调值](../../../raw/current/scripts/tuning.lua#L3419-L3423) |
+| 不稳定期每 16.5 秒脉冲 | `OnDestabilizingPulse` 首拍也等 16.5 秒。传入的 `ATRIUM_GATE_DESTABILIZE_WARNING_INITIAL_TIME` 未赋值，调度器用周期补齐空延时。调值表中的 2 秒属于不同的键 `ATRIUM_GATE_DESTABILIZE_INITIAL_WARNING_DELAY` | [[reference/prefabs/atrium-landmarks#远古大门|大门本体]]播 `overload_pulse` 并生成 pulsesfx | [脉冲](../../../raw/current/scripts/prefabs/atrium_gate.lua#L288-L315)、[任务调用](../../../raw/current/scripts/prefabs/atrium_gate.lua#L349)、[调值](../../../raw/current/scripts/tuning.lua#L3419-L3423)、[周期任务转接](../../../raw/current/scripts/entityscript.lua#L1537-L1539)、[首拍缺省](../../../raw/current/scripts/scheduler.lua#L295-L299) |
 | 爆炸收尾 | `OnDestabilizeExplode` → `HideFx`（KillFX）→ 1.75 秒后关本体 Light、47 帧后弹回钥匙 | 推 `overload_pst` 后 `animqueueover` 或 4 秒自删 | [L397-L410](../../../raw/current/scripts/prefabs/atrium_gate.lua#L397-L423) |
 | 取回钥匙复位 | `OnKeyTaken` → `HideFx` | 同上（此时多为 idle 态） | [L234](../../../raw/current/scripts/prefabs/atrium_gate.lua#L220-L240) |
 
@@ -108,6 +108,8 @@ end
 
 ## 验证记录
 
+- 2026-11-21 定向源码审阅（Steam build 26474873）。核对远古大门过载首拍的调值键、周期任务未指定初始延时时的回落值，以及主体入口。
+
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/atrium_gate_activatedfx.lua`、`prefabs/atrium_gate_pulsesfx.lua`、`prefabs/atrium_gate.lua`，按需读取 `components/grottowarmanager.lua` 战线生成与开战监听段、`prefabs/archive_props.lua` startshadowwar 段、`components/highlight.lua` ApplyColour 段、`tuning.lua` ATRIUM_GATE 调值段。对 4 个注册名以完整名在 `raw/current/scripts` 全域反查：`atrium_gate_activatedfx` 命中 prefablist.lua:70、atrium_gate.lua:21 依赖、:162 生成、注册行——生成点唯一（台账批 2 结论"atrium_gate.lua:162 生成"复核属实，ShowFx 函数体 L160-L168）；`atrium_gate_pulsesfx` 命中 prefablist.lua:71、atrium_gate.lua:22 依赖、:311 生成、注册行——生成点唯一；`atrium_gate_explodesfx` 命中 atrium_gate.lua:23 依赖、:401 生成、注册行——生成点唯一；`grotto_war_sfx` 命中 grottowarmanager.lua:162/:266 生成、atrium_gate_pulsesfx.lua:74 注册、archive_props.lua:47 依赖表——生成点两处且均在战线铺设内。`highlightchildren` 的读者为 components/highlight.lua（L81-L92、L135-L136）与 prefabskin/mast 的皮肤/船桅自用表；highlight 组件本身由 playercontroller.lua L2850-L2869 在选中有效实体时按需安装，故大门未静态装配 highlight 不影响该通道成立，只是“选中后”才高亮。
 - 名称核验：`languages/chinese_s.po` 定向检索——`ATRIUM_GATE`＝"远古大门"（锚点见快速判断）；`ATRIUM_GATE_ACTIVATEDFX`、`ATRIUM_GATE_PULSESFX`、`ATRIUM_GATE_EXPLODESFX`、`GROTTO_WAR_SFX` 的 NAMES 键全文 0 命中，标题使用效果描述。
 - 分档说明：`standard`（字段省略）——activatedfx 为双状态单链、三兄弟为同构工厂，均无多变体或多端子实体系统；消费链集中在一个宿主文件加一个组件文件，standard 预算内可完整承载。
@@ -120,4 +122,5 @@ end
 
 - [[reference/prefabs/archive_ambient_sfx|远古档案机关声画实体]]（同为档案区设施声画；`grotto_war_sfx` 的开战事件源自华丽基座）
 - [[reference/components/grottowarmanager|地穴战争管理器]]（`grotto_war_sfx` 生成所在的战线铺设组件页）
-- 返回 [[reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]
+- 返回 [[index/reference/prefabs/fx-structure-index|FX · 建筑、装置与遗迹演出]]
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。

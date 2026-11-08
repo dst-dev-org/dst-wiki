@@ -1,7 +1,7 @@
 ---
 title: "特殊树叶与死亡烟（sugarwood_leaf_fx 等）"
 created: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-11-15"
 type: prefab
 summary: "树怪紫叶、糖木叶、松针、月树花瓣、海树与棕榈松叶及催长表现，另列共用通用表的死亡烟。"
 aliases: ["die_fx", "pine_needles_chop", "purple_leaves", "purple_leaves_chop", "sugarwood_leaf_fx", "sugarwood_leaf_fx_chop", "sugarwood_leaf_withered_fx", "sugarwood_leaf_withered_fx_chop", "tree_petal_fx_chop", "treegrowthsolution_use_fx", "oceantree_leaf_fx_fall", "oceantree_leaf_fx_chop", "palmcone_leaf_fx_tall", "palmcone_leaf_fx_normal", "palmcone_leaf_fx_short", "特殊树叶", "紫叶", "糖木叶", "死亡烟", "树木催长特效"]
@@ -54,6 +54,7 @@ status: active
 | 棕榈松及其越冬树 | 棕榈松砍伐用 `"palmcone_leaf_fx_"..inst.size`，size 为 short／normal／tall；越冬树用 `inst.statedata.name` 拼名并先检查这三值。落点均为树坐标加 y 偏移。 | [尺寸定义](../../../raw/current/scripts/prefabs/palmconetree.lua#L40-L47)、[生成](../../../raw/current/scripts/prefabs/palmconetree.lua#L155-L162)、[越冬树](../../../raw/current/scripts/prefabs/winter_tree.lua#L969-L973) |
 | 树木催长剂 | 物品给 `treegrowthsolution` 组件的 `fx_prefab` 赋 `treegrowthsolution_use_fx`；`GrowTarget` 排除禁止强制生长、树桩、燃烧和烧毁对象后在目标位置生成，再由目标覆写函数或 growable 处理生长，并消耗物品。 | [字段](../../../raw/current/scripts/prefabs/treegrowthsolution.lua#L61-L62)、[组件](../../../raw/current/scripts/components/treegrowthsolution.lua#L6-L28)；[[reference/components/treegrowthsolution#关键接口]] |
 | 死亡烟 `die_fx` | 玩家移除时须 `spawnskeleton` 且 `skeleton_prefab` 非空；复活取 source 或玩家坐标；化鬼须非加载且死亡产物不是 CORPSE。尸体侵蚀及托管角色死亡收尾也有生成。Balatro 机器奖励时在奖励点生成，调用方另对代理设缩放。 | [移除](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L148-L152)、[复活](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L327-L334)、[化鬼](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L673-L698)、[尸体](../../../raw/current/scripts/prefabs/corpses_defs.lua#L147-L153)、[托管角色](../../../raw/current/scripts/stategraphs/SGplayer_hosted.lua#L125-L132)、[落烟](../../../raw/current/scripts/stategraphs/SGplayer_hosted.lua#L172-L174)、[机器](../../../raw/current/scripts/prefabs/balatro_machine.lua#L91-L102)、[唱片](../../../raw/current/scripts/prefabs/balatro_machine.lua#L113-L123)、[其他奖励](../../../raw/current/scripts/prefabs/balatro_machine.lua#L150-L167) |
+| 关联 Prefab：oceantree_ripples_short | 海树柱体落叶 oceantree_pillar_leaves 属该页；砍伐叶飘 oceantree_leaf_fx_fall 才是本页注册 | [[reference/prefabs/oceantree_ripples_short]] |
 
 ## 常见陷阱与限制
 
@@ -66,4 +67,4 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394。逐项检查 15 条目 bank/build/anim/sound/fn 与随机位移；在 `raw/current/scripts` 全域递归检索全部完整名及 `sugarwood_leaf`、`purple_leaves`、`palmcone_leaf_fx_`、`oceantree_leaf_fx`、`treegrowthsolution` 等前缀，追查表字段与拼名，依赖声明与实际生成分开。事件包不可见；未验证动画素材、运行时外观及时长。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-world-index|天气、地形与生态痕迹]]。
+返回 [[index/reference/prefabs/fx-world-index|天气、地形与生态痕迹]]。

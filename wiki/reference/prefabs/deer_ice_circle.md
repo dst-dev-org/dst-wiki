@@ -1,12 +1,12 @@
 ---
 title: "无眼鹿冰火法阵（deer_ice_circle）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: prefab
 summary: "宝石无眼鹿施法落地的持续法阵：冰圈冻结锁定＋减速＋降温，火圈积热点燃＋升温＋propagator 真实传播火焰；同文件另有充能角饰与子效共 9 个注册。"
 aliases: ["deer_ice_circle", "deer_fire_circle", "deer_ice_fx", "deer_ice_burst", "deer_ice_flakes", "deer_ice_charge", "deer_fire_burst", "deer_fire_flakes", "deer_fire_charge", "deer_fx", "无眼鹿法阵", "冰火法阵", "克劳斯鹿法阵"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/deer_fx.lua", "prefabs/deer.lua", "stategraphs/SGdeer.lua", "prefabs/deerclops_mutated_fx.lua", "prefabs/deerclopseyeball_sentryward.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：宝石无眼鹿（官方译名，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L341475-L341477)；红／蓝 gem 变体）施法时在目标位置落下的持续法阵：冰圈逐帧冻结锁定／减速／降温／灭火，火圈逐帧积热点燃／升温并用 propagator 真实传播火焰——都是有玩法作用的实体，不是纯视觉。同文件另有施法角饰与子效，共 9 个注册。[注册表](../../../raw/current/scripts/prefabs/deer_fx.lua#L499-L547)、[冰圈效果](../../../raw/current/scripts/prefabs/deer_fx.lua#L129-L192)、[火圈效果](../../../raw/current/scripts/prefabs/deer_fx.lua#L255-L315)
+- 职责与适用：宝石无眼鹿（官方译名，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L341560-L341562)；红／蓝 gem 变体）施法时在目标位置落下的持续法阵：冰圈逐帧冻结锁定／减速／降温／灭火，火圈逐帧积热点燃／升温并用 propagator 真实传播火焰——都是有玩法作用的实体，不是纯视觉。同文件另有施法角饰与子效，共 9 个注册。[注册表](../../../raw/current/scripts/prefabs/deer_fx.lua#L499-L547)、[冰圈效果](../../../raw/current/scripts/prefabs/deer_fx.lua#L129-L192)、[火圈效果](../../../raw/current/scripts/prefabs/deer_fx.lua#L255-L315)
 - 优先使用：查"地面冰圈／火圈／冻结减速圈／火焰传播圈"选本页；施法节奏与目标选择见 deer.lua 的 DoCast 链。
 - 重要副作用：冰圈内 locomotor 临时减速系数 0.4、温度高于 -2 时降到 -2、已冻目标锁定 30 帧、未昏睡且 grog<0.1 时增加 0.1（可越过 0.1）；火圈内 30 帧积热后点燃、温度抬到 72，propagator 随半径传播伤害。[冰参数](../../../raw/current/scripts/tuning.lua#L697-L701)、[火参数](../../../raw/current/scripts/tuning.lua#L704-L706)
 - 修改边界：法阵效果全部在主模拟逐帧（period 0 任务）；客户端另有 ThePlayer 减速预测与 light 渐变 netvar；带 `deergemresistance` 标签的宝石鹿自身免减速。[客户端预测](../../../raw/current/scripts/prefabs/deer_fx.lua#L194-L205)、[主模拟入口](../../../raw/current/scripts/prefabs/deer_fx.lua#L213-L218)
@@ -98,5 +98,6 @@ fx:DoTaskInTime(6, fx.KillFX)               -- 原版冰圈 castduration=6
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。

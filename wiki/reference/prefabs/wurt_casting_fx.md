@@ -1,12 +1,12 @@
 ---
 title: "沃特施法特效（purebrilliance_castfx／horrorfuel_castfx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: prefab
 summary: "纯粹辉煌／纯粹恐惧物品施放（mermbuffcast）时挂在施放者身上的施法动画：普通与骑乘四注册，恐惧燃料变体在客户端再挂非联网顶部子实体；消耗与随从 buff 由物品 spellcaster 完成。"
 aliases: ["wurt_casting_fx", "purebrilliance_castfx", "purebrilliance_castfx_mount", "horrorfuel_castfx", "horrorfuel_castfx_mount", "沃特施法特效", "施法特效"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/wurt_casting_fx.lua", "stategraphs/SGwilson.lua", "prefabs/purebrilliance.lua", "prefabs/horrorfuel.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：沃特（官方译名"沃特"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L351890-L351892)）施放纯粹辉煌／纯粹恐惧物品（`mermbuffcast` 标签路由到 SGwilson `mermbuffcastspell` 状态）时挂在施放者身上的施法动画：bank／build `wurt_planar_casting_fx`，FinalOffset 1；无玩法作用，物品消耗与鱼人随从 buff 都由物品 spellcaster 施法函数完成。[工厂](../../../raw/current/scripts/prefabs/wurt_casting_fx.lua#L8-L52)
+- 职责与适用：沃特（官方译名"沃特"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L351980-L351982)）施放纯粹辉煌／纯粹恐惧物品（`mermbuffcast` 标签路由到 SGwilson `mermbuffcastspell` 状态）时挂在施放者身上的施法动画：bank／build `wurt_planar_casting_fx`，FinalOffset 1；无玩法作用，物品消耗与鱼人随从 buff 都由物品 spellcaster 施法函数完成。[工厂](../../../raw/current/scripts/prefabs/wurt_casting_fx.lua#L8-L52)
 - 优先使用：查"施法特效／纯粹辉煌施法"选本页；骑乘使用 `_mount` 变体（六面向）。
 - 重要副作用：恐惧燃料变体在非专服客户端额外生成非联网"顶部"子实体（finaloffset 2，微发光）；施法者身上另有 staff_castinglight 照明（状态图生成，非本厂）。[子实体](../../../raw/current/scripts/prefabs/wurt_casting_fx.lua#L56-L86)
 - 修改边界：客户端专属初始化（clientpostinit）只在非专服执行；实体动画播完由主模拟 animover 自删，状态退出另有兜底删除。[双清理](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16987-L16996)
@@ -31,7 +31,7 @@ status: active
 | `horrorfuel_castfx` | 同工厂，anim `horrorfuel_bottom_cast`；HorrorFuelPostInit：乘法色 alpha 0.5、horror_fx 符号微发光、点过滤；clientpostinit 生成顶部子实体 | 子实体播 `horrorfuel_top_cast`（显式不循环）、LightOverride 0.1，SetParent 到本实体（非联网）。[注册](../../../raw/current/scripts/prefabs/wurt_casting_fx.lua#L117-L122)、[postinit](../../../raw/current/scripts/prefabs/wurt_casting_fx.lua#L96-L101)、[子实体](../../../raw/current/scripts/prefabs/wurt_casting_fx.lua#L56-L86) |
 | `horrorfuel_castfx_mount` | 同上，六面向，底部 anim `horrorfuel_bottom_cast_mount`、顶部 `horrorfuel_top_cast_mount` | 骑乘变体。[注册](../../../raw/current/scripts/prefabs/wurt_casting_fx.lua#L123-L129) |
 
-四个注册的 `PlayAnimation(data.anim)` 均未显式传循环参数（顶部子实体显式传 false），实际是否重复未核验。`wortox`／`wurt` 一类清单名 `wurt_casting_fx` 是族名（沿用文件名），不是注册名。物品官方译名：PUREBRILLIANCE"纯粹辉煌"（[译名](../../../raw/current/scripts/languages/chinese_s.po#L346760-L346762)）、HORRORFUEL"纯粹恐惧"（[译名](../../../raw/current/scripts/languages/chinese_s.po#L343345-L343347)）；FX 注册名本身无 NAMES 条目。
+四个注册的 `PlayAnimation(data.anim)` 均未显式传循环参数（顶部子实体显式传 false），实际是否重复未核验。`wortox`／`wurt` 一类清单名 `wurt_casting_fx` 是族名（沿用文件名），不是注册名。物品官方译名：PUREBRILLIANCE"纯粹辉煌"（[译名](../../../raw/current/scripts/languages/chinese_s.po#L346845-L346847)）、HORRORFUEL"纯粹恐惧"（[译名](../../../raw/current/scripts/languages/chinese_s.po#L343430-L343432)）；FX 注册名本身无 NAMES 条目。
 
 ## 关联机制导航
 
@@ -76,5 +76,6 @@ inst.lightcolour = { 53/255, 132/255, 148/255 }
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-character-index|角色技能、施法与读书]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-character-index|角色技能、施法与读书]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。

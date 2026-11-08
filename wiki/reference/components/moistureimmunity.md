@@ -42,7 +42,7 @@ status: active
 
 ### 吃原胡萝卜获得原版限时免湿效果
 
-追加到目标模组 `modmain.lua`，各端使用同一模组版本；不新增美术、效果工厂或 PrefabFiles。原版 `foodbuffs` 已在 prefablist 中加载，注册 `buff_moistureimmunity`；原蛙鱼料理也通过实体 AddDebuff 施加它。[prefablist.lua:458](../../../raw/current/scripts/prefablist.lua#L458 [foodbuffs.lua:213](../../../raw/current/scripts/prefabs/foodbuffs.lua#L213 [preparedfoods_warly.lua:103](../../../raw/current/scripts/preparedfoods_warly.lua#L103
+追加到目标模组 `modmain.lua`，各端使用同一模组版本；不新增美术、效果工厂或 PrefabFiles。原版 `foodbuffs` 已在 prefablist 中加载，注册 `buff_moistureimmunity`；原蛙鱼料理也通过实体 AddDebuff 施加它。[prefablist.lua:459](../../../raw/current/scripts/prefablist.lua#L459) [foodbuffs.lua:213](../../../raw/current/scripts/prefabs/foodbuffs.lua#L213) [preparedfoods_warly.lua:103](../../../raw/current/scripts/preparedfoods_warly.lua#L103)
 
 ```lua
 local BUFF_KEY = "my_mod_carrot_dry"

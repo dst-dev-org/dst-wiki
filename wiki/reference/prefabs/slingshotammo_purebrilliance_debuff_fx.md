@@ -1,13 +1,13 @@
 ---
 title: "弹弓元素弹药附带表现（slingshotammo_purebrilliance_debuff_fx 等 3 注册）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-11-23"
 type: prefab
 summary: "slingshotammo_debuffs.lua 的 3 个弹弓命中后表现注册：辉煌闪现标记的前后双层跟随标记（载体 mark 为 CLASSIFIED 非联网逻辑实体）、恐惧燃料 DoT 的每跳恐怖幻影（混合载体：FX 自带 planardamage 并池化复用）与减速贴片的纯视觉随层；生成链、伤害归属与端模型分档辨析。"
-aliases: ["slingshotammo_purebrilliance_debuff_fx", "slingshotammo_horrorfuel_debuff_fx", "slingshotammo_slow_debuff_fx", "slingshotammo_purebrilliance_debuff", "辉煌闪现", "群聚恐怖", "弹弓辉煌闪现标记", "弹弓恐惧DoT", "弹弓减速", "纯粹辉煌弹药", "纯粹恐惧弹药", "减速弹药"]
+aliases: ["slingshotammo_purebrilliance_debuff_fx", "slingshotammo_horrorfuel_debuff_fx", "slingshotammo_slow_debuff_fx", "slingshotammo_purebrilliance_debuff", "辉煌闪现", "弹弓群聚恐怖", "弹弓辉煌闪现标记", "弹弓恐惧DoT", "弹弓减速", "纯粹辉煌弹药", "纯粹恐惧弹药", "减速弹药"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/slingshotammo_debuffs.lua", "prefabs/slingshotammo.lua", "components/debuffable.lua", "components/debuff.lua", "tuning.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/slingshotammo_debuffs.lua", "prefabs/slingshotammo.lua", "components/debuffable.lua", "components/debuff.lua", "tuning.lua", "entityscript.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -21,7 +21,7 @@ status: active
 - 三种载体模式：①**两层跟随标记**（purebrilliance fx——front FinalOffset 1／back FinalOffset -1，各自 Follower 跟目标符号，声音循环在 front 上）；②**池化 DoT 幻影**（horrorfuel fx——自带 planardamage／damagetypebonus／deflectable，按目标池化复用，**伤害由 FX 实体结算**）；③**纯视觉贴片**（slow fx——零玩法组件，减速改在宿主 locomotor 上）。
 - 重要副作用：三个 FX 都 `persists=false` 不入存档；horrorfuel fx 挂 `deflectable`——被弹反一次后整个 DoT 剩余跳数不再结算（[标记位](../../../raw/current/scripts/prefabs/slingshotammo.lua#L487-L488)）；purebrilliance 标记只在目标**受到平面伤害攻击**时反击。
 - 修改边界：只覆盖 3 注册与 mark 载体的工厂、生成点、端模型与清理；弹药投掷／命中主流程、弹弓本体、`purebrilliance_mark_hit_fx`（另有页面）、`slingshot_aoe_fx`（另有页面）不展开。
-- 名称：官方名 `STRINGS.NAMES.SLINGSHOTAMMO_HORRORFUEL_DEBUFF_FX`＝"群聚恐怖"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349499-L349502)）、`STRINGS.NAMES.SLINGSHOTAMMO_PUREBRILLIANCE_DEBUFF`＝"辉煌闪现"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349529-L349532)）；弹药名"纯粹辉煌弹药"／"纯粹恐惧弹药"／"减速弹药"（[锚点见验证记录](#验证记录)）；`SLINGSHOTAMMO_PUREBRILLIANCE_DEBUFF_FX` 与 `SLINGSHOTAMMO_SLOW_DEBUFF_FX` 无 `STRINGS.NAMES.*` 键，正文相应效果描述**非官方译名**。
+- 恐惧幻影注册为 `slingshotammo_horrorfuel_debuff_fx`，对应的默认名称键 `STRINGS.NAMES.SLINGSHOTAMMO_HORRORFUEL_DEBUFF_FX` 译为「群聚恐怖」。工厂在双端分支前把名称覆盖键设为 `slingshotammo_horrorfuel`，所以 `GetBasicDisplayName()` 取「纯粹恐惧弹药」。`slingshotammo_purebrilliance_debuff` 的名称键为「辉煌闪现」。辉煌闪现标记 FX 和减速贴片 FX 用效果描述检索。[默认名称读取](../../../raw/current/scripts/entityscript.lua#L840-L849) [显示名优先级](../../../raw/current/scripts/entityscript.lua#L687-L692) [弹药与幻影译名](../../../raw/current/scripts/languages/chinese_s.po#L349585-L349592) [工厂覆盖](../../../raw/current/scripts/prefabs/slingshotammo_debuffs.lua#L476-L486) [辉煌闪现译名](../../../raw/current/scripts/languages/chinese_s.po#L349619-L349622)
 
 ## 注册与构造
 
@@ -34,7 +34,7 @@ status: active
 | 注册名 | 工厂壳 | 差异与证据 |
 |---|---|---|
 | `slingshotammo_purebrilliance_debuff_fx` | Transform／AnimState／SoundEmitter／Follower／Network；bank／build `slingshotammo_purebrilliance_mark_fx`；初始播 `fx_front_pre_2`＋`fx_front_loop_2`；泛光 shader、LightOverride 0.3、FinalOffset 1；标签 `FX`；`persists=false`；`OnRemoveEntity` 移除 back 层 | 双层结构：`AttachTo` 时各生成一枚 front（本体）＋back（FinalOffset -1）、都父挂目标；有符号时按 `GetBestSymbolAndSize` 返回的 size（clamp 1–3）选 `fx_front/back_pre/loop_<size>` 动画并播放，只有 `GetSymbolPosition` 成功时才 `FollowSymbol`；front 播 `ammo_pstfx_purebrilliance_lp` 声音循环。[工厂](../../../raw/current/scripts/prefabs/slingshotammo_debuffs.lua#L334-L369)、[AttachTo](../../../raw/current/scripts/prefabs/slingshotammo_debuffs.lua#L296-L326) |
-| `slingshotammo_horrorfuel_debuff_fx` | Transform／AnimState／SoundEmitter／Follower／Network；bank／build `slingshot_shadowcurse`、FinalOffset 7、`parts_red` 符号 LightOverride 1；标签 `FX`／`NOCLICK`／`notarget`／`pseudoprojectile`；显示名 override 指向 `slingshotammo_horrorfuel`；主模拟加 `planardamage`（基础 10）、`damagetypebonus`（`lunar_aligned` ×1.1）、`deflectable`；`persists=false` | **混合载体**：视觉之外还承载 DoT 伤害与弹反判定；`Restart` 按变体重播 `idle<1–6>`；原版调用把池表当第 4 参 `quick`（真值），因此每次直接跳到第 3 帧，攻击任务为 `(28−3)` 帧；退场任务按完整动画长度计时，不是注册 `animover` 事件。[工厂](../../../raw/current/scripts/prefabs/slingshotammo_debuffs.lua#L462-L504)、[Restart](../../../raw/current/scripts/prefabs/slingshotammo_debuffs.lua#L420-L460) |
+| `slingshotammo_horrorfuel_debuff_fx` | Transform／AnimState／SoundEmitter／Follower／Network；bank／build `slingshot_shadowcurse`、FinalOffset 7、`parts_red` 符号 LightOverride 1；标签 `FX`／`NOCLICK`／`notarget`／`pseudoprojectile`；双端显示名覆盖为「纯粹恐惧弹药」；主模拟加 `planardamage`（基础 10）、`damagetypebonus`（`lunar_aligned` ×1.1）、`deflectable`；`persists=false` | **混合载体**：视觉之外还承载 DoT 伤害与弹反判定；`Restart` 按变体重播 `idle<1–6>`；原版调用把池表当第 4 参 `quick`（真值），因此每次直接跳到第 3 帧，攻击任务为 `(28−3)` 帧；退场任务按完整动画长度计时，不是注册 `animover` 事件。[工厂](../../../raw/current/scripts/prefabs/slingshotammo_debuffs.lua#L462-L504)、[Restart](../../../raw/current/scripts/prefabs/slingshotammo_debuffs.lua#L420-L460) |
 | `slingshotammo_slow_debuff_fx` | Transform／AnimState／Network（Follower 注释掉）；bank／build `slingshotammo_slow_fx`、FinalOffset 7；标签 `FX`／`NOCLICK`；主模拟 `_level=1`、0 帧兜底自删任务、`StartFX`／`SetFXLevel`／`KillFX` 三方法；`persists=false` | 纯视觉：动画名 `slow_<pre/loop/pst>_<size>_<level>` 按目标体形（small／med／large）与层数 1–3 拼名；`StartFX` 可带 0–0.3 秒随机延迟（非主目标错峰）；`SetFXLevel` 重播 loop 并随机起帧。[工厂](../../../raw/current/scripts/prefabs/slingshotammo_debuffs.lua#L561-L591)、[StartFX](../../../raw/current/scripts/prefabs/slingshotammo_debuffs.lua#L512-L538) |
 
 符号选择协议（purebrilliance fx 专属，[GetBestSymbolAndSize](../../../raw/current/scripts/prefabs/slingshotammo_debuffs.lua#L272-L294)）：优先取目标 `burnable.fxdata[1].follow` 与 `burnable.fxlevel`，其次 `freezable.fxdata[1].follow` 与 `freezable.fxlevel−1`；只有落到 `combat.hiteffectsymbol` 回退分支，才按 `smallcreature`→1、`largecreature`／`epic`→3、其余→2 取档。[AttachTo](../../../raw/current/scripts/prefabs/slingshotammo_debuffs.lua#L296-L326) 在符号非 nil 时就 clamp size 并播前后动画；`GetSymbolPosition` 的 `success` 只决定是否 `FollowSymbol`，不控制 size 与动画设置。
@@ -111,7 +111,7 @@ end
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/slingshotammo_debuffs.lua` 全文（4 工厂＋共享 flash／expire 函数）；按需读取 `prefabs/slingshotammo.lua` 的 slow／horror／purebrilliance 命中函数、DoT 常量与池化、三个弹药定义段，`components/debuffable.lua` 的 AddDebuff／RemoveDebuff，`components/debuff.lua` 的 AttachTo／OnDetach／Stop，`tuning.lua` 的 `SLINGSHOT_AMMO_MOVESPEED_*`／`SLINGSHOT_HORROR_*`／`SLINGSHOT_BRILLIANCE_MARK_*`／`SLINGSHOT_AMMO_VS_*_BONUS`。全 `raw/current/scripts` 反查（`grep -rn "注册名" --include=*.lua`）：`slingshotammo_purebrilliance_debuff_fx` 命中 6 行（debuffs.lua 依赖 L15、生成 L194/L297、注册 L597；slingshotammo.lua 弹药依赖 L1490）——两处生成均在 debuffs.lua 内；`slingshotammo_horrorfuel_debuff_fx` 命中 4 行（slingshotammo.lua 生成 L482、依赖 L1519；debuffs.lua 注册 L598）；`slingshotammo_slow_debuff_fx` 命中 4 行（slingshotammo.lua 生成 L352、依赖 L1420；debuffs.lua 注册 L599）；`slingshotammo_purebrilliance_debuff` 另命中 slingshotammo.lua:845（AddDebuff）与 L1490（依赖表）。清单外连带：`purebrilliance_mark_hit_fx`（debuffs.lua:112 生成）由 [[reference/prefabs/abigail_attack_shadow_fx|温蒂、阿比盖尔与辉煌闪现标记特效]] 页覆盖，本页不展开；`slingshot_aoe_fx` 由 [[reference/prefabs/slingshot_ice_aoe_fx|弹弓 AOE 命中圈]] 页覆盖。
-- 名称核验：`languages/chinese_s.po` 定向检索——`SLINGSHOTAMMO_HORRORFUEL_DEBUFF_FX`＝"群聚恐怖"（[L349499-L349502](../../../raw/current/scripts/languages/chinese_s.po#L349499-L349502)）、`SLINGSHOTAMMO_PUREBRILLIANCE_DEBUFF`＝"辉煌闪现"（[L349529-L349532](../../../raw/current/scripts/languages/chinese_s.po#L349529-L349532)）、`SLINGSHOTAMMO_PUREBRILLIANCE`＝"纯粹辉煌弹药"（[L349524-L349527](../../../raw/current/scripts/languages/chinese_s.po#L349524-L349527)）、`SLINGSHOTAMMO_HORRORFUEL`＝"纯粹恐惧弹药"（[L349494-L349497](../../../raw/current/scripts/languages/chinese_s.po#L349494-L349497)）、`SLINGSHOTAMMO_SLOW`＝"减速弹药"（[L349544-L349547](../../../raw/current/scripts/languages/chinese_s.po#L349544-L349547)）；`SLINGSHOTAMMO_PUREBRILLIANCE_DEBUFF_FX`／`SLINGSHOTAMMO_SLOW_DEBUFF_FX` 无 `STRINGS.NAMES.*` 键，正文相应描述为效果描述。
+- 2026-11-23 在 Steam buildid `26474873` 局部核验恐惧幻影的注册名默认译名、工厂覆盖和基础显示名读取，其余沿用原审阅。弹药与标记译名另见「纯粹辉煌弹药」「辉煌闪现」和「减速弹药」的键。辉煌闪现标记 FX 与减速贴片 FX 无独立 `STRINGS.NAMES` 键。[纯粹辉煌弹药](../../../raw/current/scripts/languages/chinese_s.po#L349614-L349617) [辉煌闪现](../../../raw/current/scripts/languages/chinese_s.po#L349619-L349622) [减速弹药](../../../raw/current/scripts/languages/chinese_s.po#L349634-L349637)
 - 分档说明：`size_class: standard`——3 注册同文件、无多阶段生命周期；复杂度集中在 horrorfuel 池化 DoT 与 mark 载体辨析，一个 DoT 流程小节可承载，不需要整体拆页。实测行数与字节见结构检查。
 - 未覆盖：弹药投掷／装填与弹弓本体玩法、`magicamplified` 魔法增幅圈（另一页面）、`purebrilliance_mark_hit_fx` 工厂（另一页面）、Wurt 的 `purebrilliance/horrorfuel_castfx` 施法动画（另一页面）、horrorfuel 弹药自身悬浮 FX（`CreateFX_HorrorFuel`）、动画资源内容与观感。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录。
@@ -123,4 +123,5 @@ end
 - [[reference/prefabs/slingshotammo_hitfx_rock|弹弓弹药命中表现]]（常规命中的撞击 FX）
 - [[reference/prefabs/abigail_attack_shadow_fx|温蒂、阿比盖尔与辉煌闪现标记特效]]（`purebrilliance_mark_hit_fx` 的工厂与通用表条目）
 - [[reference/prefabs/wurt_casting_fx|沃特施法特效]]（同名 fuel 前缀的施法动画，注册名不同）
-- 返回 [[reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]
+- 返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

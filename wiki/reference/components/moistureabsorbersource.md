@@ -1,12 +1,12 @@
 ---
 title: "moistureabsorbersource"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: component
 summary: "在持有物品上声明可被持有者发现的吸湿源，由回调提供干燥速率并自行承担储水。"
-aliases: ["吸湿源", "干燥物品", "除湿物品", "desiccant", "moistureabsorbersource"]
+aliases: ["吸湿源", "干燥物品", "除湿物品", "moistureabsorbersource"]
 tags: [component, lifecycle, item]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["components/moistureabsorbersource.lua", "components/moistureabsorberuser.lua", "components/moisture.lua", "componentutil.lua", "prefabs/desiccant.lua", "components/inventoryitem.lua", "components/inventoryitemmoisture.lua", "tuning.lua", "prefablist.lua", "recipes.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -40,10 +40,11 @@ status: "active"
 
 ### 原版宿主：desiccant 与 desiccantboosted
 
-- 文件与注册：`prefabs/desiccant.lua` 返回 `desiccant`、`desiccantboosted` 两个 Prefab；`prefablist.lua` 按文件登记 `desiccant`，两个注册名同文件产生。制造站科技 `TECH.SHELLWEAVER_ONE`／`THREE` 的配方分别产出二者。[注册](../../../raw/current/scripts/prefabs/desiccant.lua#L181-L182) [prefablist](../../../raw/current/scripts/prefablist.lua#L365 [recipes](../../../raw/current/scripts/recipes.lua#L985-L986)
+- 文件与注册：`prefabs/desiccant.lua` 返回 `desiccant`、`desiccantboosted` 两个 Prefab；`prefablist.lua` 按文件登记 `desiccant`，两个注册名同文件产生。制造站科技 `TECH.SHELLWEAVER_ONE`／`THREE` 的配方分别产出二者。[注册](../../../raw/current/scripts/prefabs/desiccant.lua#L181-L182) [prefablist](../../../raw/current/scripts/prefablist.lua#L366) [recipes](../../../raw/current/scripts/recipes.lua#L985-L986)
 - 单位与数值：普通 0.5、强化 0.75，单位是**湿度点／秒**；两者都用自身 `inventoryitemmoisture:DoDelta(常量 * dt)` 累积，吸到 `TUNING.MAX_WETNESS`（100）后 `GetRate` 返回 0，持有者的选择会跳过它。[速率与储水](../../../raw/current/scripts/prefabs/desiccant.lua#L16-L38) [满值门禁](../../../raw/current/scripts/prefabs/desiccant.lua#L7-L14) [MAX_WETNESS](../../../raw/current/scripts/tuning.lua#L88
 - 端与生效：组件只在 `TheWorld.ismastersim` 分支添加，且位于 `inventoryitem`／`inventoryitemmoisture` 之后。拾取、装备、进出容器由 inventoryitem 的 `onputininventory` 推送 user 增删；丢地、销毁或 `RemoveComponent` 时撤销。[宿主装配](../../../raw/current/scripts/prefabs/desiccant.lua#L139-L163) [OnPutInInventory](../../../raw/current/scripts/components/inventoryitem.lua#L348-L365)
 - 撤销与边界：desiccant 把自身湿度设为外部控制，并按温度与持有者是否已干燥切换是否恢复自然漂移（见 [[reference/components/inventoryitemmoisture]]）；充能只发生在被持有者选中时，温度分支不属于本组件。
+- 注册、数值与获取以物品页为准：见 [[reference/prefabs/desiccant]]。
 
 ### 把一个已有物品接成吸湿源
 
@@ -106,3 +107,4 @@ end)
 - 游戏运行：未运行。
 - 结构检查：`validate_page.py` 0 error／0 warning；`validate_source_links.py --strict` 0 error／0 warning（23 条源码引用，23 条行锚点）；`parser_probe --syntax-only` 通过。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。

@@ -17,7 +17,7 @@ status: active
 
 ## 适用条件
 
-在**已有 DST 世界／服务器模组**中新增普通物品：地面可生成和检查，能够拾取、放入人物物品栏或普通容器、再丢落。尚无入口时先从 [[cookbook/index|场景导航]] 读取模组起步；已有项目沿用自己的注册与目录约定。
+在**已有 DST 世界／服务器模组**中新增普通物品：地面可生成和检查，能够拾取、放入人物物品栏或普通容器、再丢落。尚无入口时先从 [[index/cookbook/index|场景导航]] 读取模组起步；已有项目沿用自己的注册与目录约定。
 
 本 demo 使用独立 Prefab `dstwiki_token`，复用原版燧石的外观与图标，无需制作或复制美术资源；它没有燧石的食用、交易、堆叠等能力。新增玩法按下文链接组合，修改已有物品直接查本地实现与机制页。
 
@@ -131,7 +131,7 @@ c_spawn("dstwiki_token")
 |---|---|
 | 堆叠与拆分 | [[reference/components/stackable#关键接口|stackable]]；数量状态与拆分继承按该页处理 |
 | 特殊收纳或随身效果 | [[reference/components/inventoryitem#关键接口|限制／持有者]]、[[reference/components/inventoryitem#生命周期|归属顺序]]；需要人物主栏限定时再读 [[reference/components/inventory#携带范围的选择|携带范围]] |
-| 可装备、工具或武器／护甲 | 新增手持物用 [[cookbook/equipment/hand#最小-demo|手部骨架]]，其他装备从 [[cookbook/equipment/index|装备导航]] 判断覆盖；已有外观骨架只补 [[reference/components/equippable#关键接口|装备入口]]，按功能读 [[reference/components/tool#关键接口|工具动作]]、[[reference/components/weapon#关键接口|攻击]] 或 [[reference/components/armor#关键接口|减伤]] |
+| 可装备、工具或武器／护甲 | 新增手持物用 [[cookbook/equipment/hand#最小-demo|手部骨架]]，其他装备从 [[index/cookbook/equipment/index|装备导航]] 判断覆盖；已有外观骨架只补 [[reference/components/equippable#关键接口|装备入口]]，按功能读 [[reference/components/tool#关键接口|工具动作]]、[[reference/components/weapon#关键接口|攻击]] 或 [[reference/components/armor#关键接口|减伤]] |
 | 自带容器格子 | [[reference/components/container#新容器的客户端布局|双端布局]]、[[reference/components/container#可拾取且未装备的容器|便携容器]]；物品自身可收纳与内部存物分开 |
 | 可食用与会腐败 | [[reference/components/edible#关键接口|食物类型／收益]]；需要腐败再读 [[reference/components/perishable#关键接口|保质期／变质]] |
 

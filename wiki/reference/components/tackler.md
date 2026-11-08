@@ -1,12 +1,12 @@
 ---
 title: "tackler"
 created: "2026-10-23"
-updated: "2026-11-01"
+updated: "2026-11-22"
 type: component
 summary: "为伍迪鹿形冲撞提供前方碰撞、践踏和悬崖探测；位移与中断清理由人物状态机负责。"
 aliases: ["tackler", "鹿形冲撞", "伍迪冲锋", "冲撞砍树采矿", "冲锋边缘检测"]
 tags: [component, actions, state-machine, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: [components/tackler.lua, prefabs/woodie.lua, actions.lua, stategraphs/SGwilson.lua, stategraphs/SGwilson_client.lua]
 reliability: verified
 validation: source-reviewed
@@ -61,7 +61,7 @@ end)
 
 - **入口与预测：** 鹿形点选器提供 TACKLE；服务端和客户端 SG 均映射到 `tackle_pre`，客户端仅预演并等待服务端状态，实际启动由服务端缓冲动作驱动。[点选](../../../raw/current/scripts/prefabs/woodie.lua#L292-L308)、[服务端映射](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1531)、[客户端映射](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L789)、[预测状态](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L6340-L6365)
 - **运动与退出：** `tackle_start` 开马达、临时忽略 CHARACTERS 碰撞，随后跨状态传递去重表和尾迹任务。真正退出时取消任务、停止马达、恢复碰撞与位置；循环退出还清 `busyremoteoverridelocomote`。正常交接靠 `tackling`／`stopping` 标志避免过早清理。[进入](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22089-L22113)、[启动退出](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22152-L22164)、[循环退出](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22256-L22269)
-- **结束表现：** 碰撞进入反震动画，安全停止走逐步减速，结束状态负责重新显示动作；原版碰撞回调还产生 FX／镜头震动并设置伍迪 grogginess。[回调](../../../raw/current/scripts/prefabs/woodie.lua#L1552-L1569)、[碰撞结束](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22273-L22304)、[减速与退出](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22296-L22339)
+- **结束表现：** 碰撞进入反震动画，安全停止走逐步减速，结束状态负责重新显示动作；原版碰撞回调还产生 FX／镜头震动并设置伍迪 grogginess。[回调](../../../raw/current/scripts/prefabs/woodie.lua#L1552-L1569)、[碰撞结束](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22273-L22304)、[减速与退出](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22308-L22353)
 
 以上是原版协作入口，不是可直接复制到任意生物的完整 SG。
 
@@ -82,3 +82,4 @@ end)
 - 结构检查：本页元数据、链接、大小与源码引用定向检查通过；完整 modmain 示例通过现有 Full Moon／Lua 5.1 语法检查。
 - 游戏运行：未运行；冲撞建筑／工作对象差异、PVP、落水与联机中断清理仍需实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。

@@ -1,12 +1,12 @@
 ---
 title: "亮茄魔杖辉光弹（brilliance_projectile_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: prefab
 summary: "亮茄魔杖的远程弹体与命中闪爆：直线飞行、按目标偏好选择后续目标，最多命中 5／7 次（戴亮茄头盔 +2），伤害由持杖者武器结算，命中目标被 colouradder 加色闪一下。"
 aliases: ["brilliance_projectile_fx", "brilliance_projectile_blast_fx", "亮茄魔杖辉光弹", "亮茄弹体", "辉光弹", "brightshade staff projectile"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/brilliance_projectile_fx.lua", "prefabs/staff_lunarplant.lua", "components/weapon.lua", "components/projectile.lua", "components/combat.lua", "components/colouradder.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：亮茄魔杖 staff_lunarplant（官方译名"亮茄魔杖"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L349340-L349342)）的武器投射物：`brilliance_projectile_fx` 弹体直线飞行并可弹跳，`brilliance_projectile_blast_fx` 命中闪爆与目标加色闪光。伤害不经弹幕，弹体只是武器结算的载体。[发射链](../../../raw/current/scripts/prefabs/staff_lunarplant.lua#L92-L96)
+- 职责与适用：亮茄魔杖 staff_lunarplant（官方译名"亮茄魔杖"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L349430-L349432)）的武器投射物：`brilliance_projectile_fx` 弹体直线飞行并可弹跳，`brilliance_projectile_blast_fx` 命中闪爆与目标加色闪光。伤害不经弹幕，弹体只是武器结算的载体。[发射链](../../../raw/current/scripts/prefabs/staff_lunarplant.lua#L92-L96)
 - 优先使用：查"可弹跳的远程弹体／魔法杖投射物"选本页；弹跳目标偏好算法见典型接入。
 - 重要副作用：命中生成 blast 并给目标挂 colouradder 分帧加色（10 帧内恢复）；命中额度在首发时建立（5，头戴亮茄头盔时 7，包含首击），`initial_hostile` 记住首发目标阵营影响弹跳偏好；弹跳命中不消耗魔杖耐久。[弹跳建立](../../../raw/current/scripts/prefabs/brilliance_projectile_fx.lua#L23-L30)、[耐久豁免](../../../raw/current/scripts/components/weapon.lua#L111-L119)
 - 修改边界：projectile 组件仅主模拟；弹体标签 FX／NOCLICK 不被点击；`persists=false`。客户端只见动画（idle_loop 显式循环、bloom 符号在 pristine 段设置）。[构造](../../../raw/current/scripts/prefabs/brilliance_projectile_fx.lua#L135-L178)
@@ -40,7 +40,7 @@ status: active
 | 弹跳：TryBounce | 命中后 bounces>1 则藏身 0.1 秒，在命中点 12 距离找新目标：须 `_combat`、非墙／玩家／同伴／飞行／隐身等，CanTarget 且非盟友；`initial_hostile` 时跳过"非敌对＋不能移动＋从未被打过"的目标 | 重投速度降为 10、`overridestartpos` 起点在命中点、`SetBounced(true)`；找不到目标即 Remove | [TryBounce](../../../raw/current/scripts/prefabs/brilliance_projectile_fx.lua#L35-L101)、[OnHit 分支](../../../raw/current/scripts/prefabs/brilliance_projectile_fx.lua#L119-L126) |
 | [[reference/components/projectile#关键接口]] | 弹体飞行、命中／脱靶回调、`SetBounced` 与 `overridestartpos` 都是组件接口 | 仅主模拟；miss 播 `disappear` 自删 | [组件挂载](../../../raw/current/scripts/prefabs/brilliance_projectile_fx.lua#L168-L173)、[OnMiss](../../../raw/current/scripts/prefabs/brilliance_projectile_fx.lua#L129-L133) |
 | [[reference/components/colouradder#关键接口]] | blast 的 PushFlash 对目标 Push 四档加色色（0.1→0.025），10 帧后 PopColour；提前删除走 OnRemoveEntity 兜底 | 挂在被打目标上；无 colouradder 组件时临时添加 | [PushFlash](../../../raw/current/scripts/prefabs/brilliance_projectile_fx.lua#L182-L206)、[加色更新](../../../raw/current/scripts/components/colouradder.lua#L55-L82) |
-| [[reference/components/setbonus#关键接口]] | 命中额度在 OnThrown 一次性判定：头装 prefab == `lunarplanthat`（亮茄头盔，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L344245-L344247)）取 7 否则 5 | 之后换帽不影响本轮弹跳；魔杖本体另有 setbonus 组件（LUNARPLANT 套装） | [判定](../../../raw/current/scripts/prefabs/brilliance_projectile_fx.lua#L25-L29)、[次数](../../../raw/current/scripts/tuning.lua#L392-L393) |
+| [[reference/components/setbonus#关键接口]] | 命中额度在 OnThrown 一次性判定：头装 prefab == `lunarplanthat`（亮茄头盔，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L344330-L344332)）取 7 否则 5 | 之后换帽不影响本轮弹跳；魔杖本体另有 setbonus 组件（LUNARPLANT 套装） | [判定](../../../raw/current/scripts/prefabs/brilliance_projectile_fx.lua#L25-L29)、[次数](../../../raw/current/scripts/tuning.lua#L392-L393) |
 | 资源：brilliance_projectile_fx.zip | 弹体 idle_loop／disappear，闪爆 blast1／blast2 | 弹体 light_bar／glow 符号 bloom；blast 用全实体 bloom shader | [弹体动画](../../../raw/current/scripts/prefabs/brilliance_projectile_fx.lua#L149-L157)、[闪爆动画](../../../raw/current/scripts/prefabs/brilliance_projectile_fx.lua#L218-L223) |
 
 ## 典型接入
@@ -66,5 +66,6 @@ status: active
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。

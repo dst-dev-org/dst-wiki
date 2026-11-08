@@ -82,4 +82,4 @@ end
 
 - 第 02 轮 R14 补正（2026-11-07）：摘要、生成者表与陷阱统一为实际门禁“新源为复活调谐类型且 `_isrezattuned` 为 false 时播 out 并置 true”，不再以简化概括替代该门禁；同 tag 静默限定为进入换绑前标志为 true；同步叶索引。
 
-返回 [[reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[index/reference/prefabs/index|Prefab 索引]]。

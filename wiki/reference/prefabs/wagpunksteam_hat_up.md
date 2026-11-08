@@ -49,4 +49,4 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394；逐项核验 bank／build／anim／sound／fn。`raw/current/scripts` 全树检索四名以及 `wagpunksteam`、相关 helper 和拼名线索，命中帽与甲的生成链及其依赖声明；依赖声明不等于生成。未核验动画实际外观、时长或多人运行表现。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-skin-index|皮肤与装备挂件]]。
+返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]。

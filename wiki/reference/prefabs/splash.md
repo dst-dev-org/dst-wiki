@@ -1,12 +1,12 @@
 ---
 title: "落水水花（splash 族）"
 created: "2026-10-30"
-updated: "2026-11-01"
+updated: "2026-11-15"
 type: prefab
 summary: "通用表五种水花：基础落水 splash、热物落水 hot_splash（二段蒸汽声）、青蛙入池 frogsplash、旧海洋面 splash_ocean 与灭火撞击 splash_snow_fx 的变体差异与生成者。"
 aliases: ["splash", "hot_splash", "frogsplash", "splash_ocean", "splash_snow_fx", "水花", "落水水花", "热水花", "蒸汽水花", "青蛙水花", "海面水花", "雪花溅"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/fx.lua", "fx.lua", "components/floater.lua", "prefabs/frog.lua", "components/boatleak.lua", "prefabs/wave.lua", "prefabs/oceanfish.lua", "prefabs/wobster.lua", "stategraphs/SGwilson.lua", "prefabs/books.lua", "prefabs/oceanfishingbobber.lua", "prefabs/shadowmeteor.lua", "prefabs/monkeyprojectile.lua", "ocean_util.lua", "prefabs/snowball_item.lua", "prefabs/waterprojectiles.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -46,6 +46,7 @@ status: active
 | `splash_ocean` 生成点 | 触手书逐根落点 [books](../../../raw/current/scripts/prefabs/books.lua#L250-L257)；海钓空竿 [oceanfishingbobber](../../../raw/current/scripts/prefabs/oceanfishingbobber.lua#L70-L75)；暗影流星落无效地面 [shadowmeteor](../../../raw/current/scripts/prefabs/shadowmeteor.lua#L60-L68)；猴子便便落水／落洞 [monkeyprojectile](../../../raw/current/scripts/prefabs/monkeyprojectile.lua#L12-L20)；沉没出地图回退 [ocean_util](../../../raw/current/scripts/ocean_util.lua#L188-L196) | "old ocean"注释仅指资源年代；以上生成点 26230496 均活跃 | [FALLBACK 注释](../../../raw/current/scripts/ocean_util.lua#L190-L191) |
 | `splash_snow_fx` 生成点 | 雪球命中目标：先 `SpreadProtection(target)` 加湿，后生成水花 [snowball_item](../../../raw/current/scripts/prefabs/snowball_item.lua#L42-L46)；水系投射物 OnHitSnow：先生成水花，再 `SpreadProtection`，最后移除 [waterprojectiles](../../../raw/current/scripts/prefabs/waterprojectiles.lua#L95-L99) | 命中位置取目标／投射物位置；灭火器撞击音效 | [投射物依赖](../../../raw/current/scripts/prefabs/waterprojectiles.lua#L8-L8) |
 | 资源 | bank=`splash`，build 分 `splash`／`splash_ocean`／`splash_snow` | 动画时长与循环性未核验 | [条目](../../../raw/current/scripts/fx.lua#L70-L110) |
+| 关联 Prefab：ocean_splash_med1 | 另一组水面注册：海面水花／涟漪／游泳尾流；浮标落虚空才回落到本族 splash_ocean | — | [[reference/prefabs/ocean_splash_med1]] |
 
 ## 典型接入
 
@@ -74,5 +75,6 @@ fx.Transform:SetPosition(x, y, z)
 - 源码审阅：2026-10-30，Steam buildid 26230496。五条目配置、加载器协议、floater 冷热分支、frog／雪球／水球与 splash_ocean 五处生成点逐条核验；`splash` 大消费群仅代表例抽样，未穷举全部调用点。.po 名称键定向核验无结果。
 - 游戏运行：未运行；水花视觉与音效触发时机未实测。
 
-返回 [[reference/prefabs/fx-water-index|水面、航海与船件]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-water-index|水面、航海与船件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

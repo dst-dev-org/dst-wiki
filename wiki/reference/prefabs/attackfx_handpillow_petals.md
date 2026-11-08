@@ -1,13 +1,13 @@
 ---
 title: "枕头大战攻击碎屑与作物挖起表现族（attackfx_handpillow_petals 等 7 注册）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-11-28"
 type: prefab
 summary: "两个共享工厂、互不相干宿主的 7 个联网一次性表现注册：pillow_equipment.lua 按 pillow_defs 四材质动态拼名的枕头攻击碎屑（零伤害武器的命中表现，击退结算在 pillow_common）、plant_normal.lua 的作物挖起三档尘土（挖起裁决在 workable 回调）；另记 plant_dug_small_fx 的骑枪冲锋与驼鹿冲撞两处清单外生成点。"
 aliases: ["attackfx_handpillow_petals", "attackfx_handpillow_kelp", "attackfx_handpillow_beefalowool", "attackfx_handpillow_steelwool", "plant_dug_small_fx", "plant_dug_medium_fx", "plant_dug_large_fx", "枕头大战", "yotr 枕头", "枕头攻击碎屑", "枕头命中特效", "作物挖起特效", "挖起尘土", "冲锋尘土", "驼鹿冲撞尘土"]
 tags: [prefab, fx, server-client]
 size_class: complex
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/pillow_equipment.lua", "prefabs/pillow_defs.lua", "prefabs/pillow_common.lua", "prefabs/plant_normal.lua", "prefabs/veggies.lua", "prefabs/seeds.lua", "components/grower.lua", "components/crop.lua", "prefabs/player_common_extensions.lua", "stategraphs/SGwilson.lua", "prefabs/woodie.lua", "prefabs/cozy_bunnyman.lua", "brains/cozy_bunnymanbrain.lua", "prefabs/yotr_fightring.lua", "recipes.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 
 - 职责与适用：两个共享工厂、两个互不相干宿主的 **7 个联网一次性表现注册**。①`pillow_equipment.lua` 的 4 个枕头攻击碎屑 `attackfx_handpillow_petals`／`_kelp`／`_beefalowool`／`_steelwool`（按 `pillow_defs` 四材质动态拼名，yotr 2023 兔子年枕头大战的手持枕命中表现）；②`plant_normal.lua` 的 3 个作物挖起尘土 `plant_dug_small_fx`／`plant_dug_medium_fx`／`plant_dug_large_fx`（农作物与野生作物被铲挖起的三档表现）。注册行：[枕头 4 注册](../../../raw/current/scripts/prefabs/pillow_equipment.lua#L292-L297)、[挖起 3 注册](../../../raw/current/scripts/prefabs/plant_normal.lua#L321-L325)
 - 两种载体都是**联网动画壳、零玩法**：7 注册均 Transform／AnimState／Network＋`FX`／`NOCLICK` 标签＋`persists=false`，无 physics、无 combat。枕头碎屑寿命＝动画长度＋2 帧（`FX_EXTRA_TIME`）；挖起尘土监听 `animover` 走 `ErodeAway` 侵蚀。
-- 重要副作用：玩法结算都不在 FX 上——枕头命中是 **`TUNING.PILLOW_DAMAGE = 0` 的零伤害武器**（[tuning.lua](../../../raw/current/scripts/tuning.lua#L6909)），击退只在兔子人枕头大战小游戏里由 `pillow_common.DoKnockback` 推 `knockback` 事件，非小游戏目标只推 `damage = 0` 的 `attacked` 事件（仇恨）；挖起的产物掉落与本体移除在 workable 的 `OnDigUp` 与 `crop:Harvest`。
+- 重要副作用：玩法结算都不在 FX 上——枕头命中是 **`TUNING.PILLOW_DAMAGE = 0` 的零伤害武器**（[tuning.lua](../../../raw/current/scripts/tuning.lua#L6910)），击退只在兔子人枕头大战小游戏里由 `pillow_common.DoKnockback` 推 `knockback` 事件，非小游戏目标只推 `damage = 0` 的 `attacked` 事件（仇恨）；挖起的产物掉落与本体移除在 workable 的 `OnDigUp` 与 `crop:Harvest`。
 - 修改边界：只覆盖 7 注册的工厂、生成点、触发链、端模型与清理；枕头大战玩法（yotr_fightring 场地、兔人 AI、奖品结算）与农耕玩法（crop 生长、农场土壤）只在辨析内说明不展开。清单外发现：`plant_dug_small_fx` 另有两处生成点——yoth 骑枪冲锋（`player_common_extensions.lua` 的 `OnStartJoust`）与 Woodie 驼鹿形态冲撞（`SGwilson` 的 `tackle_start` 状态），已并入生成点表。
 - 名称：宿主官方名——手持枕 4 件 `HANDPILLOW_*`（"花朵枕头／海带枕头／皮弗娄牛毛枕头／钢丝绵枕头"）、身体枕 4 件 `BODYPILLOW_*`（"××枕头盔甲"）、`PLANT_NORMAL`＝"农作物"、`PLANT_NORMAL_GROUND`＝"野生作物"（锚点见[验证记录](#验证记录)）；7 个覆盖注册名自身在简中 `chinese_s.po` 均无 `STRINGS.NAMES.*` 键，标题与正文效果描述**非官方译名**。
 
@@ -54,7 +54,7 @@ status: active
 ### 本体辨析（两个宿主家族，不计 FX 覆盖）
 
 - **手持枕／身体枕**（`handpillow_<材质>`／`bodypillow_<材质>`，[注册](../../../raw/current/scripts/prefabs/pillow_equipment.lua#L115)、[L239](../../../raw/current/scripts/prefabs/pillow_equipment.lua#L239)）：yotr 兔子年活动物品，经 `TECH.RABBITOFFERING_THREE` 献礼配方制作（[recipes](../../../raw/current/scripts/recipes.lua#L1135-L1143)，actionstr `PERDOFFERING`）。手持枕是零伤害武器（`weapon:SetDamage(TUNING.PILLOW_DAMAGE)`、副攻击距离 `TUNING.PILLOW_HIT_RANGE`=2.5，[武器段](../../../raw/current/scripts/prefabs/pillow_equipment.lua#L224-L227)）；身体枕带 `_defense_amount`（0.1–0.7）在被击退时抵扣强度。材质按 Pillow_def 递进：花瓣→海带→牛毛→钢丝绵。
-- **农作物／野生作物**（`plant_normal`／`plant_normal_ground`）：同一 `MakePlant` 工厂的两份注册（[工厂](../../../raw/current/scripts/prefabs/plant_normal.lua#L192-L288)）。`plant_normal`（农作物）由农场土壤 `grower` 组件播种时生成且 `persists=false`（[grower.lua](../../../raw/current/scripts/components/grower.lua#L129-L132)）；`plant_normal_ground`（野生作物，官方名见验证记录）**在快照 scripts 内没有活的生成点**——只有依赖声明（[seeds.lua](../../../raw/current/scripts/prefabs/seeds.lua#L14)、[veggies.lua](../../../raw/current/scripts/prefabs/veggies.lua#L178)）与一段注释掉的旧播种路径（[veggies.lua](../../../raw/current/scripts/prefabs/veggies.lua#L196-L202)），世界生成引用应在快照外数据文件，不判死代码。两者都装 `workable`（DIG，1 次）与 `crop`。
+- **农作物／野生作物**（`plant_normal`／`plant_normal_ground`）：同一 `MakePlant` 工厂的两份注册（[工厂](../../../raw/current/scripts/prefabs/plant_normal.lua#L192-L288)）。`plant_normal`（农作物）由旧农场的 `grower` 组件播种时生成且 `persists=false`（[grower.lua](../../../raw/current/scripts/components/grower.lua#L129-L132)）；`plant_normal_ground`（野生作物）的原版活生成入口待核。Steam buildid 26797476 的 Lua 精确检索命中构造、表现、依赖声明和注释掉的旧部署。两者构造时都装 `workable`（DIG，1 次）与 `crop`。生成链见[[reference/prefabs/legacy-farm-plants#播种与保存|旧作物的播种与保存]]。[种子依赖](../../../raw/current/scripts/prefabs/seeds.lua#L14)、[旧部署注释与现行分支](../../../raw/current/scripts/prefabs/veggies.lua#L176-L202)
 
 ## 关联机制导航
 
@@ -119,12 +119,13 @@ end
 - **边界：`plant_dug_medium_fx`／`_large_fx` 只有挖起一条生成链。** 冲锋拖尾类清单外复用只取 small 档；按 `"plant_dug_"` 前缀检索时注意其余两档没有宿主外生成点。[反查记录](#验证记录)
 - **边界：挖起 FX 的叶片符号在"农作物＋medium/large"时被覆盖。** `SpawnDugFX` 只对非 small 且宿主非 `plant_normal_ground` 的情形 override `leaves`；直接 `SpawnPrefab` 得到的是野生作物叶子，需要自己补 override（[覆盖](../../../raw/current/scripts/prefabs/plant_normal.lua#L22-L28)）。
 - **边界：只有成熟／枯萎时挖起才收获产物。** 成熟/枯萎宿主的 DIG 才经 `Harvest` 出产物；生长中宿主被铲是纯移除（产物不落地）。FX 档位反映的是生长百分比而非收获结果。[裁决表](#挖起裁决链与档位选择)
-- **边界：`plant_normal_ground`（野生作物）在 scripts 快照内无生成点。** 依赖声明与注释路径都不是生成；引用它时其世界生成来源在快照外数据，本页不做生成点断言。[检索记录](#验证记录)
+- **边界：`plant_normal_ground`（野生作物）的原版活生成入口待核。** 已定位到依赖声明和被注释的旧部署。查现行部署与检索边界见[[reference/prefabs/legacy-farm-plants#播种与保存|旧作物的播种与保存]]。
 
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `pillow_equipment.lua`、`pillow_defs.lua`、`pillow_common.lua`、`plant_normal.lua`；按需读取 `veggies.lua` 播种段、`seeds.lua` 依赖表、`components/grower.lua` 播种与 RemoveCrop、`components/crop.lua` Harvest、`player_common_extensions.lua` Jousting 段、`SGwilson.lua` attack_pillow_pre／tackle_start 段、`cozy_bunnyman.lua` 小游戏注册、`cozy_bunnymanbrain.lua` 攻击延迟段、`yotr_fightring.lua` 奖品结算段、`recipes.lua` 枕头配方、`tuning.lua` 相关调值。全 `raw/current/scripts` 反查（`grep -rn "注册名" --include=*.lua`）：`attackfx_handpillow` 命中 pillow_equipment.lua 依赖（L136）、拼名生成（L161）、注册（L289）共 3 行，**生成点唯一**；`plant_dug_` 命中 plant_normal.lua 依赖（L14-L16）、拼名生成（L23）、注册（L318）＋清单外 `player_common_extensions.lua:1183`、`SGwilson.lua:22103`、`woodie.lua:59` 依赖——medium/large 无宿主外生成点；`plant_normal_ground` 全域命中 plant_normal.lua 工厂、seeds.lua:14／veggies.lua:178 依赖与 veggies.lua:196 注释块，无活的生成语句。清单外发现 `pillowfight_confetti_fx`（fx.lua:3113 通用表条目）已辨析不入覆盖。未运行游戏。
-- 名称核验：`languages/chinese_s.po` 定向检索——`HANDPILLOW_PETALS`＝"花朵枕头"（[L343725-L343727](../../../raw/current/scripts/languages/chinese_s.po#L343725-L343727)）、`HANDPILLOW_KELP`＝"海带枕头"（[L343720-L343722](../../../raw/current/scripts/languages/chinese_s.po#L343720-L343722)）、`HANDPILLOW_BEEFALOWOOL`＝"皮弗娄牛毛枕头"（[L343715-L343717](../../../raw/current/scripts/languages/chinese_s.po#L343715-L343717)）、`HANDPILLOW_STEELWOOL`＝"钢丝绵枕头"（[L343730-L343732](../../../raw/current/scripts/languages/chinese_s.po#L343730-L343732)）、`BODYPILLOW_PETALS`＝"花朵枕头盔甲"（[L339815-L339817](../../../raw/current/scripts/languages/chinese_s.po#L339815-L339817)）、`BODYPILLOW_KELP`＝"海带枕头盔甲"（[L339810-L339812](../../../raw/current/scripts/languages/chinese_s.po#L339810-L339812)）、`BODYPILLOW_BEEFALOWOOL`＝"皮弗娄牛枕头盔甲"（[L339805-L339807](../../../raw/current/scripts/languages/chinese_s.po#L339805-L339807)）、`BODYPILLOW_STEELWOOL`＝"钢丝绵枕头盔甲"（[L339820-L339822](../../../raw/current/scripts/languages/chinese_s.po#L339820-L339822)）、`PLANT_NORMAL`＝"农作物"（[L346999-L347002](../../../raw/current/scripts/languages/chinese_s.po#L346999-L347002)）、`PLANT_NORMAL_GROUND`＝"野生作物"（[L347004-L347007](../../../raw/current/scripts/languages/chinese_s.po#L347004-L347007)）、`YOTH_LANCE`＝"冲锋骑枪"（[L353024-L353027](../../../raw/current/scripts/languages/chinese_s.po#L353024-L353027)）；`ATTACKFX_HANDPILLOW`／`PLANT_DUG` 在该 po 全文 0 命中，正文使用已核验效果描述。
+- 定向源码复核：2026-11-28，Steam buildid 26797476。按 Lua 中的 `plant_normal_ground` 和 `plant_dug_` 精确检索，回查野生作物依赖和被注释的旧部署，以及挖起尘土的三档拼名、挖起分支和两处直接生成的 small 档。野生作物原版活生成入口待核。下列 11 处简中 PO 引用区间与 build 26335394、26474873 归档的词条及行号一致。整页核验版本为 Steam buildid 26474873。[旧部署](../../../raw/current/scripts/prefabs/veggies.lua#L187-L202) · [挖起分支](../../../raw/current/scripts/prefabs/plant_normal.lua#L100-L128) · [骑枪](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L1183) · [驼鹿](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22103)
+- 名称核验：`languages/chinese_s.po` 定向检索——`HANDPILLOW_PETALS`＝"花朵枕头"（[L343810-L343812](../../../raw/current/scripts/languages/chinese_s.po#L343810-L343812)）、`HANDPILLOW_KELP`＝"海带枕头"（[L343805-L343807](../../../raw/current/scripts/languages/chinese_s.po#L343805-L343807)）、`HANDPILLOW_BEEFALOWOOL`＝"皮弗娄牛毛枕头"（[L343800-L343802](../../../raw/current/scripts/languages/chinese_s.po#L343800-L343802)）、`HANDPILLOW_STEELWOOL`＝"钢丝绵枕头"（[L343815-L343817](../../../raw/current/scripts/languages/chinese_s.po#L343815-L343817)）、`BODYPILLOW_PETALS`＝"花朵枕头盔甲"（[L339900-L339902](../../../raw/current/scripts/languages/chinese_s.po#L339900-L339902)）、`BODYPILLOW_KELP`＝"海带枕头盔甲"（[L339895-L339897](../../../raw/current/scripts/languages/chinese_s.po#L339895-L339897)）、`BODYPILLOW_BEEFALOWOOL`＝"皮弗娄牛枕头盔甲"（[L339890-L339892](../../../raw/current/scripts/languages/chinese_s.po#L339890-L339892)）、`BODYPILLOW_STEELWOOL`＝"钢丝绵枕头盔甲"（[L339905-L339907](../../../raw/current/scripts/languages/chinese_s.po#L339905-L339907)）、`PLANT_NORMAL`＝"农作物"（[L347084-L347087](../../../raw/current/scripts/languages/chinese_s.po#L347084-L347087)）、`PLANT_NORMAL_GROUND`＝"野生作物"（[L347089-L347092](../../../raw/current/scripts/languages/chinese_s.po#L347089-L347092)）、`YOTH_LANCE`＝"冲锋骑枪"（[L353114-L353117](../../../raw/current/scripts/languages/chinese_s.po#L353114-L353117)）；`ATTACKFX_HANDPILLOW`／`PLANT_DUG` 在该 po 全文 0 命中，正文使用已核验效果描述。
 - 分档说明：`size_class: complex`——7 注册分属 2 个工厂文件与 2 条互不相干宿主链（枕头链横跨武器回调／`pillow_common` 击退／小游戏与奖品结算；挖起链横跨 workable／crop／grower 三组件并另有骑枪与驼鹿两处清单外生成点），混合族需要整体对照，超出 standard 单页容量。
 - 未覆盖：动画包内容与帧长、`pillow_hit_<材质>` 四条音效差异、枕头大战场地玩法全貌（yotr_fightring 计分规则、兔人 AI 行为树）、`knockback` 事件在各 SG 的位移实现、农耕生长数值、骑枪冲锋动作全链（`joustsource` 组件细节）；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录。
@@ -137,4 +138,5 @@ end
 - [[reference/prefabs/farm_plant_happy|作物表情与活动彩纸]]（同含 `pillowfight_confetti_fx` 枕头战出界彩纸与作物压力表情）
 - [[reference/components/minigame|小游戏组件]]（枕头大战场地的玩法载体；参与资格判定即 FX 击退分流条件）
 - [[reference/components/workable|workable 组件]]（DIG 完成回调与本体移除的宿主协议）
-- 返回 [[reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]
+- 返回 [[index/reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-10）。

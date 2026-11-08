@@ -6,7 +6,7 @@ type: prefab
 summary: 四种由采集材料精炼得到的基础建造材料（木板、石砖、绳子、莎草纸）：注册与构造、配方产出（含 Woodie／Walter 专属替代）、堆叠／燃料／修补参数与进贡／使用方向的实际接线。
 aliases: ["boards", "cutstone", "rope", "papyrus", "木板", "石砖", "绳子", "莎草纸", "精炼材料", "精制材料"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/boards.lua", "prefabs/cutstone.lua", "prefabs/rope.lua", "prefabs/papyrus.lua", "recipes.lua", "prefabs/woodie.lua", "prefabs/antlion.lua", "prefabs/pigking.lua", "prefabs/vault_lobby_exit.lua", "actions.lua", "tuning.lua", "constants.lua", "components/stackable.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -59,7 +59,7 @@ tuning 基准同采集页（`seg_time`=30、`STACK_SIZE_LARGEITEM`=10、`STACK_S
 
 注意 rope 的燃烧时长（`LARGE_BURNTIME`=seg_time=30 秒）**小于**其燃料值（`MED_FUEL`=seg_time×1.5=45 秒喂出）：燃料值是喂给 `fueled` 对象的秒数、燃烧时长是自身燃尽秒数，两条数值各取不同 tuning 档、彼此独立。[rope fuel](../../../raw/current/scripts/prefabs/rope.lua#L66-L71)、[tuning L1674-L1683](../../../raw/current/scripts/tuning.lua#L1674-L1683)、[修补值](../../../raw/current/scripts/tuning.lua#L2104-L2117)
 
-名称键经简中 .po `msgctxt` 核验：`NAMES.BOARDS`=木板（Boards）、`NAMES.CUTSTONE`=石砖（Cut Stone）、`NAMES.ROPE`=绳子（Rope）、`NAMES.PAPYRUS`=莎草纸（Papyrus）。[BOARDS](../../../raw/current/scripts/languages/chinese_s.po#L339585-L339587)、[CUTSTONE](../../../raw/current/scripts/languages/chinese_s.po#L341965-L341967)、[ROPE](../../../raw/current/scripts/languages/chinese_s.po#L348785-L348787)、[PAPYRUS](../../../raw/current/scripts/languages/chinese_s.po#L346745-L346747)
+名称键经简中 .po `msgctxt` 核验：`NAMES.BOARDS`=木板（Boards）、`NAMES.CUTSTONE`=石砖（Cut Stone）、`NAMES.ROPE`=绳子（Rope）、`NAMES.PAPYRUS`=莎草纸（Papyrus）。[BOARDS](../../../raw/current/scripts/languages/chinese_s.po#L339670-L339672)、[CUTSTONE](../../../raw/current/scripts/languages/chinese_s.po#L342050-L342052)、[ROPE](../../../raw/current/scripts/languages/chinese_s.po#L348875-L348877)、[PAPYRUS](../../../raw/current/scripts/languages/chinese_s.po#L346830-L346832)
 
 ## 关联机制导航
 
@@ -114,6 +114,7 @@ end)
 - 游戏运行：未运行。燃料／堆叠等数值为 tuning 源码推导，非运行测量。
 - 结构检查：validate_page.py 与 validate_source_links.py 通过。
 - 修订：2026-11-08，主代理独立检视回源码复核后修订四处：①`cancarveboards` 门禁补全——woodie.lua#L1719-L1740 确认标签只在技能 `woodie_human_lucy_1` 激活后注册 itemget/itemlose 监听维护（条件＝携带 lucy）、无技能时主动 RemoveTag，且 `woodie_boards` 配方本身要求该 builder_skill（recipes.lua#L173），获取途径与陷阱两处补齐并明确未激活技能的 Woodie 走主配方；②"仅 cutstone／rocks 族有 rocktribute"全称限定为本页仅 cutstone 有值（=3），其余带值对象（antliontrinket／cotl_trinket／dumbbells／egg／heatrock／rocks／refined_dust／vault_pillar_guard_pieces）改记为检索背景，蚁狮锚点细化（antlion.lua#L116-L119／#L141）；③删除"配方标志位"行的占位链接并改写为实际门禁内容；④nav 表蚁狮锚点同步为 antlion.lua#L116-L141。
-- 外部复检修订：2026-11-08，按外部复检报告（docs/reports/w05/prefab-inventory-review-b01-20261108.md R13，主代理回源码验证成立）修订三处：①rope 使用链口径改准——"TIE_ONTO"是 `GetUseItemOnVerb` 返回的界面动词文案键（rope.lua#L29-L31）而非动作，实际动作是 `ACTIONS.USEITEMON.fn` → `useabletargeteditem:StartUsingItem`（actions.lua#L3351-L3363）→ `OnUsedRope`，重要副作用与借鉴段两处同步；②rope 燃烧时长与燃料值方向改正——`LARGE_BURNTIME`=30 秒**小于** `MED_FUEL`=45 秒（tuning.lua#L1675／L1683），保留"两条数值独立"解释；③补记 actions.lua 入 sources。
+- 源码复核（2026-11-08）：修订三处：①rope 使用链口径改准——"TIE_ONTO"是 `GetUseItemOnVerb` 返回的界面动词文案键（rope.lua#L29-L31）而非动作，实际动作是 `ACTIONS.USEITEMON.fn` → `useabletargeteditem:StartUsingItem`（actions.lua#L3351-L3363）→ `OnUsedRope`，重要副作用与借鉴段两处同步；②rope 燃烧时长与燃料值方向改正——`LARGE_BURNTIME`=30 秒**小于** `MED_FUEL`=45 秒（tuning.lua#L1675／L1683），保留"两条数值独立"解释；③补记 actions.lua 入 sources。
 
-返回 [[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/base-and-mineral-materials-index|基础与矿物材料]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。

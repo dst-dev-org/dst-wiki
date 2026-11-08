@@ -1,12 +1,12 @@
 ---
 title: "亮茄剑（sword_lunarplant）"
 created: "2026-11-06"
-updated: "2026-11-07"
+updated: "2026-11-08"
 type: prefab
 summary: "原版亮茄族纯武器参照：基础＋位面双伤害与暗影目标增伤、亮茄头盔手工套装监听、破损保留实体可修理、双刃发光 FX 跟随与幸运触手协战。"
 aliases: ["sword_lunarplant", "亮茄剑", "Brightshade Sword", "亮茄武器"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/sword_lunarplant.lua", "prefabs/hitsparks_fx.lua", "prefabs/charlie_boss.lua", "prefabs/staff_lunarplant.lua", "components/weapon.lua", "components/equippable.lua", "components/finiteuses.lua", "components/planardamage.lua", "components/damagetypebonus.lua", "components/lunarplant_tentacle_weapon.lua", "components/combat.lua", "components/fumaroletool.lua", "components/setbonus.lua", "standardcomponents.lua", "constants.lua", "tuning.lua", "recipes.lua", "componentutil.lua", "mods.lua", "screens/redux/scrapbookdata.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,8 +29,8 @@ status: active
 | `sword_lunarplant` | `Prefab("sword_lunarplant", fn, assets, prefabs)`：公共端 CreateEntity→Transform/AnimState/Network→MakeInventoryPhysics→bank/build `sword_lunarplant` 播 `idle` 循环＋`pb_energy_loop01` 泛光→tags `sharp`/`show_broken_ui`/`weapon`→floater＋`isbroken` net_bool→SetPristine→客户端仅监听 `isbrokendirty` 后返回→服务端主模拟：随机帧同步双刃 FX、finiteuses、base_damage、planardamage、damagetypebonus、inspectable、inventoryitem、SetupComponents（equippable＋weapon）、lunarplant_tentacle_weapon、MakeForgeRepairable、MakeHauntableLaunch | 对象类别：item＋equipment；equipslot 缺省 `EQUIPSLOTS.HANDS`（equippable 构造默认）；无 tool 组件、无动作消耗；全文无 quagmire 等分支。[工厂](../../../raw/current/scripts/prefabs/sword_lunarplant.lua#L206-L275)、[主模拟段](../../../raw/current/scripts/prefabs/sword_lunarplant.lua#L240-L274) |
 | `sword_lunarplant_blade_fx` | 同文件 `Prefab("sword_lunarplant_blade_fx", fxfn, assets)`：Transform/AnimState/Follower/Network→`FX` 标签→bank/build 同本体→播 `swap_loop1` 循环＋同款泛光→highlightchild→SetPristine→客户端直接返回→服务端补 colouradder＋`persists=false` | 对象类别：纯视觉 fx；本体 fn 服务端生成 2 实例（`blade1`/`blade2`），blade2 改播 `swap_loop2`，两帧与本体随机帧同步；跟随与换绑全由本体 SetFxOwner 维护，自身无逻辑。[fxfn](../../../raw/current/scripts/prefabs/sword_lunarplant.lua#L277-L307)、[生成](../../../raw/current/scripts/prefabs/sword_lunarplant.lua#L240-L247) |
 
-- 名称核验：`STRINGS.NAMES.SWORD_LUNARPLANT`＝"亮茄剑"（[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L350194-L350197)）；破损态经 `inspectable.nameoverride="BROKEN_FORGEDITEM"` 改检视文案（[键](../../../raw/current/scripts/languages/chinese_s.po#L9959-L9962)）。
-- 获取：月亮锻造台配方——纯粹辉煌×4＋亮茄外壳×3，`TECH.LUNARFORGING_TWO`＋`station_tag="lunar_forge"`＋nounlock（[配方](../../../raw/current/scripts/recipes.lua#L852)；材料名 [PUREBRILLIANCE](../../../raw/current/scripts/languages/chinese_s.po#L347384-L347387)、[LUNARPLANT_HUSK](../../../raw/current/scripts/languages/chinese_s.po#L344869-L344872)）；锻造站与科技树与工具族同站同档，见 [[reference/prefabs/lunarplant-tools#注册与构造]]。
+- 名称核验：`STRINGS.NAMES.SWORD_LUNARPLANT`＝"亮茄剑"（[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L350284-L350287)）；破损态经 `inspectable.nameoverride="BROKEN_FORGEDITEM"` 改检视文案（[键](../../../raw/current/scripts/languages/chinese_s.po#L9959-L9962)）。
+- 获取：月亮锻造台配方——纯粹辉煌×4＋亮茄外壳×3，`TECH.LUNARFORGING_TWO`＋`station_tag="lunar_forge"`＋nounlock（[配方](../../../raw/current/scripts/recipes.lua#L852)；材料名 [PUREBRILLIANCE](../../../raw/current/scripts/languages/chinese_s.po#L347469-L347472)、[LUNARPLANT_HUSK](../../../raw/current/scripts/languages/chinese_s.po#L344954-L344957)）；锻造站与科技树与工具族同站同档，见 [[reference/prefabs/lunarplant-tools#注册与构造]]。
 - 同族：pickaxe/shovel 见工具族页；`staff_lunarplant` 的套装走 setbonus 组件路线（[对照](../../../raw/current/scripts/prefabs/staff_lunarplant.lua#L225)）。
 
 ### 数值
@@ -38,7 +38,7 @@ status: active
 - `SWORD_LUNARPLANT_USES = 200`（[tuning](../../../raw/current/scripts/tuning.lua#L185)）；无动作消耗（不调 `SetConsumption`），唯一耐久路径是每次武器结算默认扣 1；`attackwear` 乘区、`efficientuser` 与 `IgnoresCombatDurabilityLoss` 会改变实际扣减。
 - `SWORD_LUNARPLANT_DAMAGE = wilson_attack * 2 - 30`＝38、`SWORD_LUNARPLANT_PLANAR_DAMAGE = 30`（[tuning](../../../raw/current/scripts/tuning.lua#L388-L389)；基数 wilson_attack=34，[tuning](../../../raw/current/scripts/tuning.lua#L34)）。
 - 套装三键同工具族：`WEAPONS_LUNARPLANT_SETBONUS_DAMAGE_MULT = 1.1`、`..._SETBONUS_PLANAR_DAMAGE = 5`、`WEAPONS_LUNARPLANT_VS_SHADOW_BONUS = 1.1`（[tuning](../../../raw/current/scripts/tuning.lua#L394-L396)）。套装激活时基础 38×1.1＝41.8、位面 30＋5＝35；对 shadow_aligned 目标再双乘 1.1。
-- 交叉印证：`scrapbookdata` 的 `sword_lunarplant` 条目 weapondamage=38、planardamage=30、finiteuses=200、forgerepairable={"lunarplant_kit"}（[条目](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L1482)）。
+- 交叉印证：`scrapbookdata` 的 `sword_lunarplant` 条目 weapondamage=38、planardamage=30、finiteuses=200、forgerepairable={"lunarplant_kit"}（[条目](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L1486)）。
 
 ## 关联机制导航
 
@@ -102,6 +102,7 @@ end)
 - 游戏运行：未运行；未验证实际持握外观、双刃跟随/帧同步表现与破损/修理的端表现。
 - 结构检查：2026-11-06，validate_page.py 与 validate_source_links.py（--strict）通过。
 
-相关：[[reference/prefabs/index|Prefab 索引]]；[[reference/prefabs/lunarplant-tools|亮茄工具族（共用机制主维护页）]]；[[reference/components/weapon|武器组件]]；[[reference/components/forgerepairable|锻造修理目标侧]]。
+相关：[[index/reference/prefabs/index|Prefab 索引]]；[[reference/prefabs/lunarplant-tools|亮茄工具族（共用机制主维护页）]]；[[reference/components/weapon|武器组件]]；[[reference/components/forgerepairable|锻造修理目标侧]]。
 
-返回 [[reference/prefabs/weapons-combat-index|武器与战斗]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/weapons-combat-index|武器与战斗]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-12）。

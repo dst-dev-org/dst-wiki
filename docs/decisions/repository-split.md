@@ -1,6 +1,6 @@
 # 四仓分发与自包含 Skill
 
-决策日期：2026-10-13。用于工程建设，不进入游戏知识检索。记录本次确认的最终定位；执行与验证状态见 [分仓验收](../reports/repository-split.md)。
+决策日期：2026-10-13。用于工程建设，不进入游戏知识检索。记录本次确认的最终定位；执行与验证状态见 [分仓验收](https://github.com/dst-dev-org/dst-wiki/blob/23cbe24a3469b2dbee12573132599f4a43a4bb1f/docs/reports/repository-split.md)。
 
 ## 职责与文件归属
 

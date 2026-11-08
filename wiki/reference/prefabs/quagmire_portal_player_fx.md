@@ -34,7 +34,7 @@ status: active
 | `quagmire_salting_plate_fx` | 同协议：bank/build=`quagmire_salting_fx`，anim=`plate`，声 `dontstarve/quagmire/common/cooking/salt_shake`，fn=`FinalOffset1` | 撒盐·盘类菜品。[条目](../../../raw/current/scripts/fx.lua#L1737-L1742) |
 | `quagmire_salting_bowl_fx` | 同协议：同 bank/build，anim=`bowl`，同声，fn=`FinalOffset1` | 撒盐·碗类菜品；与盘仅 anim 之差。[条目](../../../raw/current/scripts/fx.lua#L1745-L1750) |
 
-命名证据：暴食为官方简中（"Gorge Event curios"→"暴食活动珍宝"，[po](../../../raw/current/scripts/languages/chinese_s.po#L380616-L380617)）；同注册名宿主的 STRINGS.NAMES.QUAGMIRE_PORTAL 键译作"远古大门"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348079-L348082)），本页标题以该词指代 portal 宿主。5 个 FX 本身无 STRINGS.NAMES 键，"玩家出场／滴水／水花／撒盐"为已核验效果描述，非官方 FX 译名；撒盐语义另见盐渍菜品显示名 QUAGMIRE_SALTED_FOOD_FMT"咸的{food}"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348206-L348207)）。
+命名证据：暴食为官方简中（"Gorge Event curios"→"暴食活动珍宝"，[po](../../../raw/current/scripts/languages/chinese_s.po#L380801-L380802)）；同注册名宿主的 STRINGS.NAMES.QUAGMIRE_PORTAL 键译作"远古大门"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348164-L348167)），本页标题以该词指代 portal 宿主。5 个 FX 本身无 STRINGS.NAMES 键，"玩家出场／滴水／水花／撒盐"为已核验效果描述，非官方 FX 译名；撒盐语义另见盐渍菜品显示名 QUAGMIRE_SALTED_FOOD_FMT"咸的{food}"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348291-L348292)）。
 
 ## 关联机制导航
 
@@ -76,4 +76,4 @@ fx.Transform:SetPosition(x, y, z)   -- 落点式；或 fx.entity:SetParent(host.
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]、[[index/reference/prefabs/index|Prefab 索引]]。

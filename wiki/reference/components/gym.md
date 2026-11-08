@@ -1,12 +1,12 @@
 ---
 title: "gym"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: component
 summary: "卡墩训练器械逻辑：接收受训者、按 timer 倒计时循环训练并在结束时施加训练效果，夜晚自动休息。"
 aliases: ["卡墩健身房", "gym", "训练器械"]
 tags: [component, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["components/gym.lua", "prefabs/rat_gym.lua", "stategraphs/SGrat_gym.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在训练器械（`rat_gym` 系列）上，管理唯一受训者（trainee）；依赖 `timer` 组件计时（[依赖](../../../raw/current/scripts/prefabs/rat_gym.lua#L321-L323)），训练效果经 `SetTrainFn` 注入。
+- 职责与适用：挂在训练器械（`yotc_carrat_gym_*` 系列，宿主文件 `rat_gym.lua`）上，管理唯一受训者（trainee）；依赖 `timer` 组件计时（[依赖](../../../raw/current/scripts/prefabs/rat_gym.lua#L321-L323)），训练效果经 `SetTrainFn` 注入。
 - 优先使用：四种原版器械只是换 `trainfn`（方向/速度/耐力/反应，[分派](../../../raw/current/scripts/prefabs/rat_gym.lua#L324-L331)），自定义训练同样只写一个回调。
 - 重要副作用：训练循环向自身推 `rest`/`starttraining`/`endtraining` 事件驱动状态图（[推事件](../../../raw/current/scripts/components/gym.lua#L59-L63)），并周期设置 `_musicstate` 网络变量播放训练曲。
 - 修改边界：夜相位强制休息、白天自动恢复（[相位](../../../raw/current/scripts/components/gym.lua#L119-L127)）；受训者死亡或移除即终止（[监听](../../../raw/current/scripts/components/gym.lua#L32-L39)）。
@@ -69,3 +69,4 @@ inst.components.gym:StartTraining(inst)
 - 源码审阅：2026-10-28，steam-buildid:26230496，覆盖组件全文、rat_gym 四器械注入、SGrat_gym 事件消费与相关 tuning；未运行游戏。
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。

@@ -1,13 +1,13 @@
 ---
 title: "鹤嘴锄（pickaxe）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-11-30"
 type: prefab
 summary: "原版基础挖矿工具两注册的 MakePickaxe 工厂组装：MINE 挖掘、耐久消耗、武器伤害与皮肤接线，可作手持工具族同文件多注册参照。"
-aliases: ["pickaxe", "goldenpickaxe", "鹤嘴锄", "黄金鹤嘴锄", "Opulent Pickaxe", "镐", "挖矿工具"]
+aliases: ["pickaxe", "goldenpickaxe", "鹤嘴锄", "黄金鹤嘴锄", "Opulent Pickaxe", "镐", "挖矿工具", "pickaxe_feathered", "pickaxe_invisible", "pickaxe_northern", "pickaxe_reavershark", "pickaxe_scythe", "pickaxe_scythe_alt", "pickaxe_victorian", "goldenpickaxe_advent", "薄荷金鹤嘴锄", "goldenpickaxe_invisible", "goldenpickaxe_northern"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/pickaxe.lua", "components/equippable.lua", "components/tool.lua", "components/weapon.lua", "components/finiteuses.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "standardcomponents.lua", "tuning.lua", "recipes.lua", "actions.lua", "bufferedaction.lua", "constants.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/pickaxe.lua", "components/equippable.lua", "components/tool.lua", "components/weapon.lua", "components/finiteuses.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "standardcomponents.lua", "tuning.lua", "recipes.lua", "actions.lua", "bufferedaction.lua", "constants.lua", "languages/chinese_s.po", "prefabskins.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：原版基础挖矿工具两注册 `pickaxe`／`goldenpickaxe`，同用 `MakePickaxe` 工厂组装"可拾取 + 手部装备 + MINE 工具 + 武器 + 有限次数"的手持镐；金色变体同构，仅动画数据、每次消耗折算与装备音效不同。[工厂](../../../raw/current/scripts/prefabs/pickaxe.lua#L32-L122)、[两注册](../../../raw/current/scripts/prefabs/pickaxe.lua#L244-L246)
 - 优先使用：改伤害／效率／耐久分别走 [[reference/components/weapon#关键接口]]、[[reference/components/tool#关键接口]]、[[reference/components/finiteuses#关键接口]]；借鉴"单文件多注册工具族"写法读下方注册与构造；改金工具折算见典型接入。
 - 重要副作用：挖掘与武器攻击都扣耐久（金色攻击也按 1/4 扣）；次数耗尽即 Remove 实体；金色版装备时持有者播金工具音。[耗尽](../../../raw/current/scripts/components/finiteuses.lua#L64-L79)、[音效](../../../raw/current/scripts/prefabs/pickaxe.lua#L134-L145)
-- 修改边界：服务端配置组件，公共端只设外观、标签与 floater；本页不覆盖同文件第三注册 fumarolepickaxe 的机制、皮肤清单与 workable 消费端细节。[端分界](../../../raw/current/scripts/prefabs/pickaxe.lua#L85-L89)
+- 修改边界：服务端配置组件，公共端只设外观、标签与 floater；本页不覆盖同文件第三注册 fumarolepickaxe 的机制与 workable 消费端细节。[端分界](../../../raw/current/scripts/prefabs/pickaxe.lua#L85-L89)
 
 ## 注册与构造
 
@@ -29,7 +29,7 @@ status: active
 | `pickaxe` | `MakePickaxe("pickaxe", nil, nil, nil, assets)` → 公共实体／动画／标签 → SetPristine → 主模拟 inspectable、inventoryitem、equippable、weapon、tool、finiteuses、MakeHauntableLaunch；无 common／master postinit | 可拾取手持装备；bank／build `pickaxe`、swap `swap_pickaxe`。[注册](../../../raw/current/scripts/prefabs/pickaxe.lua#L244)、[主模拟段](../../../raw/current/scripts/prefabs/pickaxe.lua#L91-L112) |
 | `goldenpickaxe` | 同一 `MakePickaxe`，common 仍 nil，master postinit 为 `gold_master_postinit`；数据 `GOLD_DATA` 换 bank／build `goldenpickaxe`、swap `swap_goldenpickaxe` | 折算：MINE 消耗与 weapon.attackwear 同设 `1/TUNING.GOLDENTOOLFACTOR`；监听 `equipped` 播金工具音。[数据](../../../raw/current/scripts/prefabs/pickaxe.lua#L126-L132)、[专属初始化](../../../raw/current/scripts/prefabs/pickaxe.lua#L140-L145) |
 
-- 名称核验：`STRINGS.NAMES.PICKAXE`＝"鹤嘴锄"（[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L346849-L346852)）；`STRINGS.NAMES.GOLDENPICKAXE`＝"黄金鹤嘴锄"（英文 msgid 为 Opulent Pickaxe，[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L343359-L343362)）。
+- 名称核验：`STRINGS.NAMES.PICKAXE`＝"鹤嘴锄"（[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L346934-L346937)）；`STRINGS.NAMES.GOLDENPICKAXE`＝"黄金鹤嘴锄"（英文 msgid 为 Opulent Pickaxe，[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L343444-L343447)）。
 - 获取：`pickaxe` 配方树枝×2＋燧石×2（TECH.NONE），`goldenpickaxe` 树枝×4＋金块×2（TECH.SCIENCE_TWO）。[配方](../../../raw/current/scripts/recipes.lua#L395-L396)
 - 同文件还有第三注册 `fumarolepickaxe`（气孔镐，[返回处](../../../raw/current/scripts/prefabs/pickaxe.lua#L244-L246)、专属数据与回调 [L126-L240](../../../raw/current/scripts/prefabs/pickaxe.lua#L173-L240)）：走同一工厂但有 fumaroletool 接线与破损／修复流程，机制归气孔工具族页 [[reference/prefabs/fumarole-tools]]（组件细节见 [[reference/components/fumaroletool]]），本页不展开。
 
@@ -44,7 +44,7 @@ status: active
 | 消费链：动作与攻击 | 挖掘经 `ACTIONS.MINE.fn`→`DoToolWork` 读 tool 效率，动作成功后 `BufferedAction:Do` 调 `OnUsedAsItem` 按消耗表扣次；攻击在 `Weapon:OnAttack` 按 `attackwear` 扣次 | 服务端；efficientuser 倍率两条链分别生效 | [MINE 动作](../../../raw/current/scripts/actions.lua#L1767-L1778)、[DoToolWork](../../../raw/current/scripts/actions.lua#L1693-L1738)、[动作扣次入口](../../../raw/current/scripts/bufferedaction.lua#L22-L37)、[消耗表](../../../raw/current/scripts/components/finiteuses.lua#L101-L114)、[攻击扣次](../../../raw/current/scripts/components/weapon.lua#L111-L120) |
 | 组件：inspectable／inventoryitem | 基础检视与拾取，无专属配置 | 两注册同；主模拟 | [[reference/components/inspectable#关键接口]]、[[reference/components/inventoryitem#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/pickaxe.lua#L91-L92) |
 | 组件：floater／hauntable | `MakeInventoryFloatable("med", 0.05, {0.75,0.4,0.75}, true, -11, swap 数据)` 漂浮换装；`MakeHauntableLaunch` 作祟弹开 | 两注册同（swap 数据按各自动画） | [[reference/components/floater#关键接口]]、[[reference/components/hauntable#按效果选工厂]]；[漂浮](../../../raw/current/scripts/prefabs/pickaxe.lua#L79)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1772-L1791)、[作祟](../../../raw/current/scripts/standardcomponents.lua#L1053-L1069) |
-| API／数据：皮肤接线 | 默认 OnEquip 读 `GetSkinBuild`：有皮肤时在持有者上发 `equipskinneditem` 并 `OverrideItemSkinSymbol`，否则普通 `OverrideSymbol`；OnUnequip 发 `unequipskinneditem`；皮肤应用／还原图标由 prefabskin 的 `pickaxe_init_fn`／`goldenpickaxe_init_fn` 及对应 clear 走 `basic_init_fn`／`basic_clear_fn`（`_invisible` 皮肤关 floater 换装） | 两注册同一默认回调；皮肤注册（base_prefab／init_fn／skin_tags）在 `prefabs/skinprefabs.lua`；具体 build／图标名清单未逐项核验 | [持握与皮肤分支](../../../raw/current/scripts/prefabs/pickaxe.lua#L43-L55)、[卸装](../../../raw/current/scripts/prefabs/pickaxe.lua#L21-L28)、[init／clear 注册](../../../raw/current/scripts/prefabskin.lua#L925-L934)、[golden 版](../../../raw/current/scripts/prefabskin.lua#L958-L967)、[basic helper](../../../raw/current/scripts/prefabskin.lua#L106-L142) |
+| API／数据：皮肤接线 | 默认 OnEquip 读 `GetSkinBuild`：有皮肤时在持有者上发 `equipskinneditem` 并 `OverrideItemSkinSymbol`，否则普通 `OverrideSymbol`；OnUnequip 发 `unequipskinneditem`；皮肤应用／还原图标由 prefabskin 的 `pickaxe_init_fn`／`goldenpickaxe_init_fn` 及对应 clear 走 `basic_init_fn`／`basic_clear_fn`（`_invisible` 皮肤关闭漂浮 bank 切换） | 两注册同一默认回调；皮肤注册（base_prefab／init_fn／skin_tags）在 `prefabs/skinprefabs.lua`；注册和简中名见下方接线检查点 | [持握与皮肤分支](../../../raw/current/scripts/prefabs/pickaxe.lua#L43-L55)、[卸装](../../../raw/current/scripts/prefabs/pickaxe.lua#L21-L28)、[init／clear 注册](../../../raw/current/scripts/prefabskin.lua#L925-L934)、[golden 版](../../../raw/current/scripts/prefabskin.lua#L958-L967)、[basic helper](../../../raw/current/scripts/prefabskin.lua#L106-L142) |
 | API／数据：TUNING | `PICKAXE_USES＝33`；`PICK_DAMAGE＝wilson_attack×0.8`（`wilson_attack＝34×1`，当前值 27.2）；`GOLDENTOOLFACTOR＝4×1` | 服务端读取；修正常量即改全族 | [耐久](../../../raw/current/scripts/tuning.lua#L162)、[伤害](../../../raw/current/scripts/tuning.lua#L359)、[基数](../../../raw/current/scripts/tuning.lua#L31-L37)、[金折算](../../../raw/current/scripts/tuning.lua#L32)、[键](../../../raw/current/scripts/tuning.lua#L95) |
 | 资源：动画 | `anim/pickaxe.zip`＋`swap_pickaxe.zip`；金版 `anim/goldenpickaxe.zip`＋`swap_goldenpickaxe.zip` | 注册时声明并实际用于 bank／build／swap | [assets](../../../raw/current/scripts/prefabs/pickaxe.lua#L1-L11) |
 
@@ -76,7 +76,13 @@ end)
 ### 为镐族接入皮肤时的接线检查点
 
 - 原版镐的皮肤路径分三段：皮肤实例的动画与图标由 prefabskin 的 init／clear helper 换 build／改图标名；装备到手上时走本文件默认 OnEquip 的 `GetSkinBuild` 分支（发 `equipskinneditem`＋`OverrideItemSkinSymbol`）；卸下发 `unequipskinneditem`。自建皮肤只需提供皮肤定义与对应 init／clear 接线，不必重写持握回调；若替换 OnEquip／OnUnequip，须保留皮肤分支，否则皮肤持握会退化为普通外观或丢事件。[分支](../../../raw/current/scripts/prefabs/pickaxe.lua#L43-L55)、[helper](../../../raw/current/scripts/prefabskin.lua#L106-L142)
-- 皮肤注册可在 `prefabs/skinprefabs.lua` 核验：pickaxe 7 种（含共用动画 build、但独立注册的 `pickaxe_scythe` 与 `pickaxe_scythe_alt`）、goldenpickaxe 2 种；build／图标名到资源的对应仍未逐项核验。[pickaxe 皮肤](../../../raw/current/scripts/prefabs/skinprefabs.lua#L9140-L9214)、[goldenpickaxe 皮肤](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6102-L6122)
+
+Steam build `27075228` 的注册与简中名如下。
+
+- `pickaxe`（7 款）包括 `pickaxe_feathered`（猎人鹤嘴锄）、`pickaxe_invisible`（拟真鹤嘴锄）、`pickaxe_northern`（北欧鹤嘴锄）、`pickaxe_reavershark`（掠夺鲨）、`pickaxe_scythe`（生锈镰刀）、`pickaxe_scythe_alt`（生锈镰刀）、`pickaxe_victorian`（华丽鹤嘴锄）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L1450-L1458)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L9348-L9422)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L404455-L404487)
+- `goldenpickaxe`（3 款）依次为 `goldenpickaxe_advent`（薄荷金鹤嘴锄）、`goldenpickaxe_invisible`（拟真黄金鹤嘴锄）、`goldenpickaxe_northern`（华丽北欧鹤嘴锄）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L946-L950)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6236-L6266)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L397705-L397717)
+
+普通与黄金鹤嘴锄的 `_invisible` 皮肤关闭漂浮 bank 切换，clear 时恢复。`pickaxe_scythe_alt` 与 `pickaxe_scythe` 同用 `pickaxe_scythe` 动画 build，但各有注册名，图标名按实例的 `GetSkinName()` 设置。装备事件的记录路径见[[reference/prefabs/axe#同类工具的皮肤接线]]。[普通镐 init／clear](../../../raw/current/scripts/prefabskin.lua#L925-L934)、[黄金镐 init／clear](../../../raw/current/scripts/prefabskin.lua#L958-L967)、[两款镰刀的定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L9392-L9411)、[图标键](../../../raw/current/scripts/prefabskin.lua#L106-L121)
 
 ## 常见陷阱与限制
 
@@ -88,10 +94,13 @@ end)
 
 ## 验证记录
 
-- 源码审阅：2026-11-05，Steam buildid 26335394。覆盖 `MakePickaxe` 工厂全文与两注册（`pickaxe`／`goldenpickaxe`）、金色专属初始化（折算＋装备音效）、equippable 默认 HANDS、tool→MINE、weapon 伤害与 attackwear 消费、finiteuses 配置／耗尽／消耗联动、MINE 动作与动作扣次入口、floater／hauntable helper、皮肤接线（本文件回调＋prefabskin init／clear）、TUNING 三键取值、两注册配方与 `.po` 名称键。未覆盖：fumarolepickaxe 机制、皮肤 build/图标资源逐项清单、workable/workmultiplier 消费端细则、皮肤网络时序。
+- 整页基线 26474873。Steam build 27075228 定向核对两种工具的皮肤表、译名、持握和漂浮条件。
+- 源码审阅：2026-11-05，Steam buildid 26335394。覆盖 `MakePickaxe` 工厂全文与两注册（`pickaxe`／`goldenpickaxe`）、金色专属初始化（折算＋装备音效）、equippable 默认 HANDS、tool→MINE、weapon 伤害与 attackwear 消费、finiteuses 配置／耗尽／消耗联动、MINE 动作与动作扣次入口、floater／hauntable helper、皮肤接线（本文件回调＋prefabskin init／clear）、TUNING 三键取值、两注册配方与 `.po` 名称键。未覆盖：fumarolepickaxe 机制、皮肤动画包和图集内容、workable/workmultiplier 消费端细则、皮肤网络时序。
+- 皮肤部分（Steam build `26797476`）核验普通与黄金鹤嘴锄的皮肤注册、简中名、持握、漂浮 bank 与两款镰刀共用 build 的图标键。
 - 游戏运行：未运行；未验证实际持握外观、耐久消耗的逐帧表现与多人端表现。
 - 结构检查：2026-11-05，`validate_page.py` 与 `validate_source_links.py`（--strict）通过。
 
-相关：[[reference/prefabs/index|Prefab 索引]]；[[reference/components/fumaroletool|同文件气孔镐的温档组件]]。
+相关：[[index/reference/prefabs/index|Prefab 索引]]；[[reference/components/fumaroletool|同文件气孔镐的温档组件]]。
 
-返回 [[reference/prefabs/tools-field-index|工具与野外实用]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

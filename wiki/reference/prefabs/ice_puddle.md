@@ -1,7 +1,7 @@
 ---
 title: "宿主附属的贴地与贴水 FX 族（ice_puddle、ice_splash、nitre_formation、oceanfishinghook_ripple）"
 created: "2026-11-04"
-updated: "2026-11-04"
+updated: "2026-11-28"
 type: prefab
 size_class: complex
 summary: "四个宿主侧生成的纯表现注册：冰面巨石的贴地水洼、融冰水花、酸蚀池塘硝石晶簇与浮标水下涟漪；差异集中在端、父挂与清理——只有晶簇联网并登记 pond.highlightchildren，水洼不自删，水花 animover 自删，涟漪循环到宿主移除。"
@@ -32,7 +32,7 @@ status: active
 | `nitre_formation` | 独立文件：Transform＋AnimState＋Network → bank `pond_rock`、build `pond_nitrecrystal`、`idle1`、缩放 0.75、`FX` 标签 → `SetPristine` → 客户端装 `OnEntityReplicated` 后返回 | 唯一联网注册；服务端 fn 不挂组件；客户端按父实体复制登记，移除时反登记。[工厂](../../../raw/current/scripts/prefabs/nitre_formation.lua#L29-L52) |
 | `oceanfishinghook_ripple` | 同文件 `ripple_fn`：Transform＋AnimState（无 Network）→ `CLASSIFIED`＋`FX` → bank／build `oceanfishing_hook`、`fx_ripple_small`（循环）→ `OnGround`、`LAYER_BELOW_GROUND`、`ANIM_SORT_ORDER_BELOW_GROUND.UNDERWATER` → `persists=false` | 非联网；循环动画、无 animover 自删；由浮标 `AddChild` 子挂。[工厂](../../../raw/current/scripts/prefabs/oceanfishingbobber.lua#L289-L312) |
 
-名称：仅 `nitre_formation` 命中 `STRINGS.NAMES`——`NITRE_FORMATION` 在简中为“硝石堆”；该键由酸蚀洞穴池塘的 `displaynamefn` 使用（池塘可开采时返回此名），晶簇本体不带 inspectable。[名称键](../../../raw/current/scripts/languages/chinese_s.po#L346195-L346197)、[宿主显示名](../../../raw/current/scripts/prefabs/pond.lua#L465-L467)。其余三注册在 .po 无 `STRINGS.NAMES` 键；本页标题中文是已核验的效果描述，“硝石堆”仅是 `nitre_formation` 对应的官方名称键，不代表整族。
+名称：仅 `nitre_formation` 命中 `STRINGS.NAMES`——`NITRE_FORMATION` 在简中为“硝石堆”；该键由酸蚀洞穴池塘的 `displaynamefn` 使用（池塘可开采时返回此名），晶簇本体不带 inspectable。[名称键](../../../raw/current/scripts/languages/chinese_s.po#L346280-L346282)、[宿主显示名](../../../raw/current/scripts/prefabs/pond.lua#L465-L467)。其余三注册在 .po 无 `STRINGS.NAMES` 键；本页标题中文是已核验的效果描述，“硝石堆”仅是 `nitre_formation` 对应的官方名称键，不代表整族。
 
 贴地／贴水边界：`ice_puddle` 未调用 `SetOrientation`，贴地观感来自背景层、排序 3 与父挂后的动画资源；`ice_splash` 连层与排序都未设置。二者都不按常见的 `ANIM_ORIENTATION.OnGround` 贴地配置构造，引用时不要替源码补设朝向。[ice_puddle 层与排序](../../../raw/current/scripts/prefabs/ice_puddle.lua#L17-L21)
 
@@ -41,13 +41,14 @@ status: active
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 生成者：`rock_ice`（冰面巨石） | 在 `_puddle` 分支 `SpawnPrefab("ice_puddle")` 并 `SetParent` 到巨石，阶段变化时重播水洼动画；`_ismelt` 为真、未睡眠且目标阶段非 dryup 时，在巨石位置生成 `ice_splash` 并覆写为阶段动画 | 仅非专用端（`not TheNet:IsDedicated()`）；水花同受该分支约束；巨石开采与季节玩法不展开（Wiki 待建） | [水洼生成](../../../raw/current/scripts/prefabs/rock_ice.lua#L352-L358)、[阶段动画与水花](../../../raw/current/scripts/prefabs/rock_ice.lua#L80-L90)、[阶段切换](../../../raw/current/scripts/prefabs/rock_ice.lua#L69-L93) |
-| 生成者：`rock_ice_temperature` | 与 `rock_ice` 同构：`_puddle` 父挂＋阶段动画，`_ismelt` 时生成水花；`SetPrefabNameOverride("rock_ice")`，对外显示与 scrapbook 代理同名 | 非专用端；温度玩法不展开（Wiki 待建） | [名字覆写与生成](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L289-L295)、[阶段动画与水花](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L73-L83) |
+| 生成者：`rock_ice_temperature` | 父挂 `_puddle` 并按阶段更新动画。若本次源于融化、宿主未休眠且新档未干涸，生成水花。名称覆盖与图鉴代理均用 `rock_ice` | 非专用端；冰川的生成和升降见 [[reference/prefabs/rock-ice#温度型冰川|温度型冰川]] | [名字覆写与生成](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L289-L295)、[阶段动画与水花](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L73-L83) |
 | 生成者：`sharkboi_ice_hazard`（大霜鲨竞技场冰块） | 只生成 `ice_splash`：阶段融化且 `_shouldlocalfx` 时在冰块位置播阶段动画；`CleanupForced` 只检查未休眠，主模拟清理时也补一次当前阶段动画后 `Remove` 自身 | `_shouldlocalfx` 只在非专用端置真，只约束普通融化分支；`CleanupForced` 不查该值。不生成 `ice_puddle`；竞技场玩法不展开（Wiki 待建） | [融化水花](../../../raw/current/scripts/prefabs/sharkboi_ice_hazard.lua#L74-L80)、[强制清理](../../../raw/current/scripts/prefabs/sharkboi_ice_hazard.lua#L278-L285)、[端开关](../../../raw/current/scripts/prefabs/sharkboi_ice_hazard.lua#L342-L343) |
 | 生成者：`pond_cave`（酸蚀洞穴池塘） | `SpawnNitreFormations` 随机 3–4 个环形偏移（半径约 0.25–1.5），逐个 `SpawnPrefab("nitre_formation")`、父挂池塘、按缓存数据覆写 `idle1`–`idle3` 动画、`persists=false` 后收进 `nitreformation_ents`；非专用端把该表赋给 `highlightchildren`；酸蚀结束 `DespawnNitreFormations` 逐个 `Remove` | 服务端生成、联网复制；酸蚀越过阈值时进入，退到 0 时退出；停酸雨只在尚未越过阈值（`acidinfused` 为假）时回正常 | [生成](../../../raw/current/scripts/prefabs/pond.lua#L30-L67)、[清理](../../../raw/current/scripts/prefabs/pond.lua#L69-L80)、[触发](../../../raw/current/scripts/prefabs/pond.lua#L422-L426)、[退场](../../../raw/current/scripts/prefabs/pond.lua#L395) |
 | 生成者：浮标 `*_floater` | `floater_fn` 在非专用端 `SpawnPrefab("oceanfishinghook_ripple")`、`AddChild` 到浮标并置于原点；每个浮标的依赖列表都含该注册 | 非专用端；同文件 11 项 `BOBBERS` 表生成 30 个玩法注册名（projectile／floater／可选物品），不属本页 | [涟漪生成](../../../raw/current/scripts/prefabs/oceanfishingbobber.lua#L211-L215)、[每个浮标的依赖](../../../raw/current/scripts/prefabs/oceanfishingbobber.lua#L330-L342)、[表驱动](../../../raw/current/scripts/prefabs/oceanfishingbobber.lua#L321-L353) |
 | 消费者：`highlight` 组件 | 高亮池塘时把颜色同时应用到 `inst.AnimState` 与 `inst.highlightchildren` 的每个子实体；`nitre_formation` 的客户端登记让晶簇跟着变色，移除时清除自身 | 客户端表现；登记只在父 prefab 为 `pond_cave` 时发生 | [高亮应用](../../../raw/current/scripts/components/highlight.lua#L88-L92)、[移除恢复](../../../raw/current/scripts/components/highlight.lua#L135-L139)、[登记条件](../../../raw/current/scripts/prefabs/nitre_formation.lua#L15-L27) |
 | 依赖声明（不证明生成） | `rock_ice`、`rock_ice_temperature` 的 prefabs 表都声明 `ice_puddle`、`ice_splash`；`sharkboi_ice_hazard` 只声明 `ice_splash`；`pond_cave` 声明 `nitre_formation`；每个浮标声明 `oceanfishinghook_ripple` | 仅加载／资源依赖；实际生成点见上 | [rock_ice](../../../raw/current/scripts/prefabs/rock_ice.lua#L7-L12)、[温度版](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L7-L12)、[大霜鲨冰块](../../../raw/current/scripts/prefabs/sharkboi_ice_hazard.lua#L7-L11)、[池塘](../../../raw/current/scripts/prefabs/pond.lua#L23-L28) |
 | 对比：`ink_puddle_land` | 同为落到世界点位的洼地表现；它走通用 `fx.lua` 表、`GroundOrientation` 与 animover 自删，`ice_puddle` 是独立工厂、父挂宿主且不自删 | 选型：一次性落点选前者，随宿主长期存在选后者 | [[reference/prefabs/ink_puddle_land|墨水与胆汁洼地]]、[ice_puddle 工厂](../../../raw/current/scripts/prefabs/ice_puddle.lua#L6-L24) |
+| 关联 Prefab：rock-ice | 宿主：迷你冰川在非专用端生成水洼并随五阶段换动画，融冰时另生 ice_splash | —| [[reference/prefabs/rock-ice]] |
 | 资源 | `anim/ice_puddle.zip`、`anim/ice_splash.zip`、`anim/pond_nitrecrystal.zip`（bank 为 `pond_rock`）、`anim/oceanfishing_hook.zip` | 动画时长、循环标记与视觉未核验；不分发资源 | [ice_puddle 资源](../../../raw/current/scripts/prefabs/ice_puddle.lua#L1-L4)、[nitre 资源](../../../raw/current/scripts/prefabs/nitre_formation.lua#L1-L4)、[ripple 资源](../../../raw/current/scripts/prefabs/oceanfishingbobber.lua#L316-L319) |
 
 ## 典型接入
@@ -107,10 +108,11 @@ ripple.Transform:SetPosition(0, 0, 0) -- 浮标原点
 
 ## 验证记录
 
+- 2026-11-28 定向复核 Steam build 26797476 的温度型冰川关联条目，确认非专用端水洼父挂、阶段动画及融化水花条件。该版沿用原锚点的 `STRINGS.NAMES.NITRE_FORMATION`「硝石堆」，其余三个注册名仍无对应简中名称键。
 - 源码审阅：2026-11-04，steam-buildid:26335394（`raw/current/BUILD.txt` 实读）。四个工厂文件全文核对注册名、bank／build／anim、标签、层／排序、端与清理；生成点逐文件追到 `rock_ice`、`rock_ice_temperature`、`sharkboi_ice_hazard`、`pond_cave` 的 `SpawnNitreFormations`／`DespawnNitreFormations`、浮标 `floater_fn`；并核 `highlight` 消费者的 `highlightchildren` 应用路径。以 `grep -rn --include='*.lua'` 对四个完整注册名在 `raw/current/scripts` 全域反查，命中仅上述文件与 `prefablist.lua` 的文件清单；未穷举运行时拼接名。`.po` 对四名的 `STRINGS.NAMES` 键定向检索：仅 `NITRE_FORMATION` 命中（简中“硝石堆”）。`reference/components/pond` 页不存在，按要求未建链。
 - 分档说明：覆盖 4 个注册、4 个文件、5 个生成宿主与两种明确收尾（自删、池塘显式移除）及一种父挂跟随（删除级联未核验），需要整体对照保留，故 `size_class: complex`。
 - 游戏运行：未运行；分层、朝向与融化水花的实际视觉未实测。
-- 结构检查：`validate_page.py` 通过（0 issue；116 行、17712 字节，低于 complex 档 400 行／32 KiB）；`validate_source_links.py --strict` 通过（errors 0、warnings 0；51 处源码引用、41 个唯一目标、10 个源文件；初版 2 处锚点分别起于空行与止于空行，已改为 `#L289-L295`、`#L342-L343`）。正文 3 段 Lua 示例均经 `parser_probe.exe --syntax-only` 通过（只查 Lua 5.1 语法，未执行）。
+- 结构检查：`validate_page.py`（含 `--check-indexes`）与 `validate_source_links.py --strict` 均通过，0 issue、0 error、0 warning；初版两处锚点分别起于空行与止于空行，已改为 `#L289-L295`、`#L342-L343`。正文 3 段 Lua 示例均经 `parser_probe.exe --syntax-only` 通过（只查 Lua 5.1 语法，未执行）。
 - 未覆盖：各动画包的实际帧数与循环标记、晚加入与断线重连时序、rock_ice／pond_cave／浮标与钓鱼玩法本身。
 
-返回 [[reference/prefabs/fx-world-index|天气、地形与生态痕迹]]。
+返回 [[index/reference/prefabs/fx-world-index|天气、地形与生态痕迹]]。

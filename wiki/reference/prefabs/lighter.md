@@ -1,13 +1,13 @@
 ---
 title: "薇洛的打火机（lighter）"
 created: "2026-11-06"
-updated: "2026-11-07"
+updated: "2026-11-30"
 type: prefab
 summary: "原版手持照明装备 lighter：HANDS 槽武器＋点火工具＋危险炊具，光照由 lighterfire 跟随 FX 提供，燃料在装备燃烧时计时消耗（雨中加速），烹饪另按门禁直接扣油，薇洛技能树解锁吸火灭火、扩大光圈与攻击必燃。"
-aliases: ["lighter", "薇洛的打火机", "打火机", "幸运打火机", "吸火"]
+aliases: ["lighter", "薇洛的打火机", "打火机", "幸运打火机", "吸火", "lighter_glass", "lighter_haunteddoll", "lighter_heart", "lighter_old", "lighter_ragged", "lighter_rose"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/lighter.lua", "prefabs/lighterfire.lua", "prefabs/lighterfire_common.lua", "prefabs/lighterfire_glass.lua", "prefabs/lighterfire_haunteddoll.lua", "prefabs/lighterfire_heart.lua", "prefabs/lighterfire_old.lua", "prefabs/lighterfire_ragged.lua", "prefabs/lighterfire_rose.lua", "prefabs/skilltree_willow.lua", "prefabs/willow.lua", "prefabs/willow_ember.lua", "prefabs/player_common.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "components/weapon.lua", "components/lighter.lua", "components/equippable.lua", "components/fueled.lua", "components/cooker.lua", "components/burnable.lua", "components/channelcastable.lua", "components/wildfires.lua", "componentactions.lua", "actions.lua", "componentutil.lua", "standardcomponents.lua", "tuning.lua", "recipes.lua", "constants.lua", "mods.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/lighter.lua", "prefabs/lighterfire.lua", "prefabs/lighterfire_common.lua", "prefabs/lighterfire_glass.lua", "prefabs/lighterfire_haunteddoll.lua", "prefabs/lighterfire_heart.lua", "prefabs/lighterfire_old.lua", "prefabs/lighterfire_ragged.lua", "prefabs/lighterfire_rose.lua", "prefabs/skilltree_willow.lua", "prefabs/willow.lua", "prefabs/willow_ember.lua", "prefabs/player_common.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "components/weapon.lua", "components/lighter.lua", "components/equippable.lua", "components/fueled.lua", "components/cooker.lua", "components/burnable.lua", "components/channelcastable.lua", "components/wildfires.lua", "componentactions.lua", "actions.lua", "componentutil.lua", "standardcomponents.lua", "tuning.lua", "recipes.lua", "constants.lua", "mods.lua", "languages/chinese_s.po", "prefabskins.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -30,7 +30,7 @@ status: active
 
 共同初始化（[lighter.lua#L312-L397](../../../raw/current/scripts/prefabs/lighter.lua#L312-L397)）：实体组件（含 SoundEmitter／MiniMapEntity）＋`MakeInventoryPhysics` → bank `lighter`＋build `lighter`＋`idle` → 小地图图标 `lighter.png` → 公共端标签 `dangerouscooker`／`wildfireprotected`／`lighter`／`cooker`／`weapon`（[pristine 优化](../../../raw/current/scripts/prefabs/lighter.lua#L329-L339)）→ `MakeInventoryFloatable("small", 0.05, 0.8)` → `SetPristine`（非主模拟返回）→ 主模拟依次 weapon → lighter → inventoryitem → cooker → equippable → inspectable → burnable → fueled → 技能与雨监听 → `MakeHauntableLaunch` → `OnRemoveEntity`。装备槽用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)、[EQUIPSLOTS.HANDS](../../../raw/current/scripts/constants.lua#L656)
 
-名称经简中 .po `msgctxt` 核验：`STRINGS.NAMES.LIGHTER`＝薇洛的打火机；通用检视语＝"她的幸运打火机。"，薇洛检视语＝"这是我的幸运打火机！"。[名称](../../../raw/current/scripts/languages/chinese_s.po#L344719-L344722)、[检视](../../../raw/current/scripts/languages/chinese_s.po#L14709-L14712)、[薇洛检视](../../../raw/current/scripts/languages/chinese_s.po#L186190-L186192)
+名称经简中 .po `msgctxt` 核验：`STRINGS.NAMES.LIGHTER`＝薇洛的打火机；通用检视语＝"她的幸运打火机。"，薇洛检视语＝"这是我的幸运打火机！"。[名称](../../../raw/current/scripts/languages/chinese_s.po#L344804-L344807)、[检视](../../../raw/current/scripts/languages/chinese_s.po#L14709-L14712)、[薇洛检视](../../../raw/current/scripts/languages/chinese_s.po#L186235-L186237)
 
 数值（tuning 键＋实际值；`wilson_attack`＝34×倍率 1、`seg_time`＝30 秒、`total_day_time`＝480 秒，[tuning.lua#L19-L37](../../../raw/current/scripts/tuning.lua#L19-L37)）：
 
@@ -41,8 +41,8 @@ status: active
 | 雨中消耗增速 | `TUNING.LIGHTER_RAIN_RATE` | rate＝`1+该值×降水率`，满雨 2；持有者避雨或有 rainimmunity 组件则恒 1（[tuning.lua#L1723](../../../raw/current/scripts/tuning.lua#L1723)、[onupdatefueledraining](../../../raw/current/scripts/prefabs/lighter.lua#L241-L247)） |
 | 攻击点燃基础概率 | `TUNING.LIGHTER_ATTACK_IGNITE_PERCENT` | 0.5×目标 `burnable.flammability`，经幸运公式 `LighterIgniteOnAttack` 修正（[tuning.lua#L2670](../../../raw/current/scripts/tuning.lua#L2670)、[公式](../../../raw/current/scripts/componentutil.lua#L2150)） |
 | 光照默认参数 | lighterfire_common 硬编码 | 强度 0.75、颜色 (200,150,50)/255、衰减 0.5、半径 1（[CreateLight](../../../raw/current/scripts/prefabs/lighterfire_common.lua#L1-L19)） |
-| 光档表 | `TUNING.TORCH_RADIUS`／`TORCH_FALLOFF` | {2,3,4,5}／{0.5,0.6,0.75,0.9}；净变量档 1＝半径 2／衰减 0.5（[tuning.lua#L7043-L7055](../../../raw/current/scripts/tuning.lua#L7043-L7055)） |
-| 薇洛光圈技能档 | `TUNING.SKILLS.WILLOW_BRIGHTNESS_1/2` | 2.5／4，作为 `_lightrange` 净变量值写入（[tuning.lua#L7186-L7187](../../../raw/current/scripts/tuning.lua#L7186-L7187)） |
+| 光档表 | `TUNING.TORCH_RADIUS`／`TORCH_FALLOFF` | {2,3,4,5}／{0.5,0.6,0.75,0.9}；净变量档 1＝半径 2／衰减 0.5（[tuning.lua#L7043-L7055](../../../raw/current/scripts/tuning.lua#L7044-L7056)） |
+| 薇洛光圈技能档 | `TUNING.SKILLS.WILLOW_BRIGHTNESS_1/2` | 2.5／4，作为 `_lightrange` 净变量值写入（[tuning.lua#L7186-L7187](../../../raw/current/scripts/tuning.lua#L7187-L7188)） |
 
 获取途径与消费端：
 
@@ -70,13 +70,29 @@ status: active
 | API／事件：`itemranout` | 装备态耗尽先 `Remove` 再 `PushEvent`（`announce="ANNOUNCE_TORCH_OUT"`＝"火灭了！"） | 玩家侧监听：自动补装同 prefab 同槽工具 | [耗尽块](../../../raw/current/scripts/prefabs/lighter.lua#L261-L284)、[自动补装](../../../raw/current/scripts/prefabs/player_common.lua#L612-L623)、[播报键](../../../raw/current/scripts/languages/chinese_s.po#L7650-L7652) |
 | API／数据：`lighter`／`cooker`／`weapon`／`dangerouscooker` 标签 | 动作收集：手持/装备对 `canlight` 目标给 LIGHT（先发 `onstartedfire`，并抑制对可燃目标的 ATTACK）；cooker/fuel 按标签收集 | 公共端＋两端读取 | [LIGHT 收集](../../../raw/current/scripts/componentactions.lua#L1480-L1484)、[ATTACK 抑制](../../../raw/current/scripts/componentactions.lua#L1993)、[EQUIPPED](../../../raw/current/scripts/componentactions.lua#L2384-L2388)、[LIGHT.fn](../../../raw/current/scripts/actions.lua#L2689-L2697) |
 | API／数据：薇洛技能接线 | 监听宿主 `onactivateskill_server`／`ondeactivateskill_server` 刷新：`willow_attuned_lighter`→channelcastable；`willow_lightradius_1/2`→`applyskillbrightness`；`willow_controlled_burn_1`→onattack 必燃；consumption_1~3 在 lighter.lua 中被注释，未生效 | 需持有者 skilltreeupdater（[[reference/components/skilltreeupdater#关键接口]]）；技能定义 [skilltree_willow.lua#L53-L68](../../../raw/current/scripts/prefabs/skilltree_willow.lua#L53-L68)、[L97-L108](../../../raw/current/scripts/prefabs/skilltree_willow.lua#L97-L108)、[L154-L175](../../../raw/current/scripts/prefabs/skilltree_willow.lua#L154-L175) | [RefreshAttunedSkills](../../../raw/current/scripts/prefabs/lighter.lua#L113-L146)、[监听](../../../raw/current/scripts/prefabs/lighter.lua#L148-L158) |
-| 关联 Prefab：`lighterfire` | 装备时 `SpawnPrefab`→`SetParent(owner)`＋`FollowSymbol("swap_object")`＋`AttachLightTo(owner)`；卸下／入袋／模型态 `Remove` | 主模拟生成；皮肤时改用 `SKIN_FX_PREFAB[皮肤名]` 名单，无则回退 `{ "lighterfire" }`（[onequip](../../../raw/current/scripts/prefabs/lighter.lua#L176-L188)） | 皮肤 FX 注册：[skinprefabs.lua#L7462-L7538](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7462-L7538)、[SKIN_FX_PREFAB](../../../raw/current/scripts/prefabskin.lua#L4095) |
+| 关联 Prefab：`lighterfire` | 装备时 `SpawnPrefab`→`SetParent(owner)`＋`FollowSymbol("swap_object")`＋`AttachLightTo(owner)`；卸下及模型态移除火焰，入袋回调负责熄灭本体 | 主模拟；无皮肤名时用默认 `{ "lighterfire" }`，有皮肤名时取 `SKIN_FX_PREFAB[皮肤名]`，缺映射时遍历空表 | [装备及回收](../../../raw/current/scripts/prefabs/lighter.lua#L160-L229)、[皮肤注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7638-L7714)、[FX 映射写入](../../../raw/current/scripts/prefabskin.lua#L4146-L4148) |
 | 关联 Prefab：`willow_ember` | 唯一可喂燃料：`fuel.fueltype=FUELTYPE.LIGHTER`、`fuelvalue=HUGE_FUEL`（270 单位，湿 0.75 折）；attuned 吸火把地面 ember 收回背包 | ember 本体 `canbepickedup=false`，只能靠吸火或技能产出 | [fuel](../../../raw/current/scripts/prefabs/willow_ember.lua#L975-L977)、[喂食收集](../../../raw/current/scripts/componentactions.lua#L1303-L1317) |
+| 关联 Prefab：nightstick | 同型「手持照明＋fueled 计时＋跟随光」装备；差异是夜间电击武器并可从电池 CHARGE_FROM 回充 | —| [[reference/prefabs/nightstick]] |
 | 资源：anim／swap／贴图 | lighter.zip（bank `lighter`）／swap_lighter.zip（持握符号 `swap_object`）；lighterfire 粒子贴图 fx/torchfire.tex | 静态声明；皮肤 build 经 `GetSkinBuild` 覆盖持握符号 | [声明](../../../raw/current/scripts/prefabs/lighter.lua#L1-L6)、[onequip](../../../raw/current/scripts/prefabs/lighter.lua#L160-L174) |
 
 ### lighterfire（火焰 FX 实体，同页简述）
 
-六个变体均由工厂 `MakeLighterFire(name, ...)` 注册（[lighterfire.lua#L114](../../../raw/current/scripts/prefabs/lighterfire.lua#L114)、[工厂](../../../raw/current/scripts/prefabs/lighterfire_common.lua#L48-L108)）：`lighterfire`＋皮肤变体 `lighterfire_glass`／`_haunteddoll`／`_heart`／`_old`／`_ragged`／`_rose`（各变体仅粒子包络与 `fx_offset` 不同，见各文件 `master_postinit`）。纯 FX 实体（`FX` 标签、`persists=false`）＋循环音 lighter_LP；子 Light 实体非联网、`persists=false`（[CreateLight](../../../raw/current/scripts/prefabs/lighterfire_common.lua#L1-L19)、[AttachLightTo](../../../raw/current/scripts/prefabs/lighterfire_common.lua#L21-L23)）；单个火粒子 emitter（fx/torchfire.tex），Dedicated 服务器跳过粒子（[common_postinit](../../../raw/current/scripts/prefabs/lighterfire.lua#L67-L106)）；`OnRemoveEntity` 移除子 Light（[lighterfire_common.lua#L32-L34](../../../raw/current/scripts/prefabs/lighterfire_common.lua#L32-L34)）。
+默认火焰 `lighterfire` 和六个皮肤火焰共用 `MakeLighterFire` 工厂。各火焰实体建非联网子 Light，移除火焰时一并移除；薇洛技能可更新光档。各变体的粒子、跟随偏移与端分工见 [[reference/prefabs/lighterfire-variants|打火机火焰与照明]]。[工厂与清理](../../../raw/current/scripts/prefabs/lighterfire_common.lua#L1-L108)
+
+### 打火机皮肤与火焰映射
+
+六款均绑定 `lighter`，由 `lighter_init_fn` 设置物品的皮肤 build 和图标，清除时恢复 `lighter` build 和默认图标。装备回调用皮肤 build 的 `swap_lighter` 覆盖 `swap_object`，再按皮肤注册名取火焰映射。选择的火焰 FX 跟随手持符号，子光源挂到持有者身上。[归属列表](../../../raw/current/scripts/prefabskins.lua#L1158-L1166)、[初始化／清除](../../../raw/current/scripts/prefabskin.lua#L753-L754)、[公共处理](../../../raw/current/scripts/prefabskin.lua#L106-L142)、[装备](../../../raw/current/scripts/prefabs/lighter.lua#L160-L188)
+
+| 皮肤键 | 简中名 | 火焰 FX |
+|---|---|---|
+| `lighter_glass` | 复古打火机 | `lighterfire_glass` |
+| `lighter_haunteddoll` | 诅咒银打火机 | `lighterfire_haunteddoll` |
+| `lighter_heart` | 重燃打火机 | `lighterfire_heart` |
+| `lighter_old` | 探险家打火机 | `lighterfire_old` |
+| `lighter_ragged` | 被遗忘者打火机 | `lighterfire_ragged` |
+| `lighter_rose` | 祖传打火机 | `lighterfire_rose` |
+
+[皮肤注册与 FX 配置](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7638-L7714)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L400405-L400432)。
 
 ### 吸火通道施法（willow_attuned_lighter）
 
@@ -86,7 +102,7 @@ status: active
 
 ### 攻击引燃（onattack）
 
-服务端执行序：combat → `weapon:OnAttack` → onattack。onattack（[lighter.lua#L231-L239](../../../raw/current/scripts/prefabs/lighter.lua#L231-L239)）：目标有效且有 burnable 时，攻击者激活 `willow_controlled_burn_1` 或 `TryLuckRoll(attacker, 0.5×目标 flammability, LighterIgniteOnAttack)` 成功则 `burnable:Ignite(nil, attacker)`（[掷点公式](../../../raw/current/scripts/componentutil.lua#L2150)、[TryLuckRoll](../../../raw/current/scripts/componentutil.lua#L2237-L2251)）。Ignite 的 source 带受控燃烧：`controlled_burn_2/3` 分别把生物燃烧时长×3／燃烧伤害×1.5（`CONTROLLED_BURN_DURATION_CREATURE_MULT`/`_DAMAGE_MULT`，[tuning.lua#L8119-L8120](../../../raw/current/scripts/tuning.lua#L8119-L8120)），非生物火标记 `stokeablefire` 可被 `STOKEFIRE` 拨旺（[burnable.lua#L353-L365](../../../raw/current/scripts/components/burnable.lua#L353-L365)）。攻击不耗耐久；燃料的计时消耗只随燃烧时间，烹饪则是另一个直接扣油入口（见下节），不要把"只随时间消耗"当成全部消耗路径。
+服务端执行序：combat → `weapon:OnAttack` → onattack。onattack（[lighter.lua#L231-L239](../../../raw/current/scripts/prefabs/lighter.lua#L231-L239)）：目标有效且有 burnable 时，攻击者激活 `willow_controlled_burn_1` 或 `TryLuckRoll(attacker, 0.5×目标 flammability, LighterIgniteOnAttack)` 成功则 `burnable:Ignite(nil, attacker)`（[掷点公式](../../../raw/current/scripts/componentutil.lua#L2150)、[TryLuckRoll](../../../raw/current/scripts/componentutil.lua#L2237-L2251)）。Ignite 的 source 带受控燃烧：`controlled_burn_2/3` 分别把生物燃烧时长×3／燃烧伤害×1.5（`CONTROLLED_BURN_DURATION_CREATURE_MULT`/`_DAMAGE_MULT`，[tuning.lua#L8119-L8120](../../../raw/current/scripts/tuning.lua#L8120-L8121)），非生物火标记 `stokeablefire` 可被 `STOKEFIRE` 拨旺（[burnable.lua#L353-L365](../../../raw/current/scripts/components/burnable.lua#L353-L365)）。攻击不耗耐久；燃料的计时消耗只随燃烧时间，烹饪则是另一个直接扣油入口（见下节），不要把"只随时间消耗"当成全部消耗路径。
 
 ### 烹饪（cooker）
 
@@ -121,8 +137,11 @@ end)
 
 ## 验证记录
 
+- 「打火机皮肤与火焰映射」及火焰回退、挂接和回收按 Steam build `26797476` 定向核对。整页核验基线为 Steam build `26474873`。
+
 - 源码审阅：2026-11-07（第二轮修订），Steam buildid 26335394。复核 oncook 两条扣油分支与 cooker 门禁、攻击回调的 skilltreeupdater 判空。早前核验 prefabs/lighter.lua 与六个 lighterfire 变体、weapon／equippable／fueled／cooker／channelcastable、burnable 联动、LIGHT／COOK／ADDFUEL／START_CHANNELCAST／STOKEFIRE、TryLuckRoll、tuning 换算、配方与起始物品、willow 标签、willow_ember、SKIN_FX_PREFAB、wildfires、player_common、po 与 mods 白名单；同文件无 quagmire 分支。
 - 游戏运行：未运行。未覆盖：默认光半径两端不对称的观感、WILLOW_BRIGHTNESS 2.5 经 net_tinybyte 的取整、吸火收 ember 实机表现、600 秒燃尽与雨衰为源码推导、皮肤实装外观。
 - 结构检查：validate_page 通过
 
-返回 [[reference/prefabs/tools-field-index|工具与野外]]、[[reference/prefabs/index|Prefab]]。
+返回 [[index/reference/prefabs/tools-field-index|工具与野外]]、[[index/reference/prefabs/index|Prefab]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 3 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-11）。

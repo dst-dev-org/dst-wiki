@@ -1,12 +1,12 @@
 ---
 title: "裂隙地皮改造视觉层与河灯影层（lunarrift_terraformer_visual、floatinglantern_shadow）"
 created: "2026-11-05"
-updated: "2026-11-05"
+updated: "2026-11-18"
 type: prefab
 summary: "两个宿主附层注册：月裂传送门的地皮改造管理器本身无 AnimState，全靠 lunarrift_terraformer_visual 按 23 秒阶段表演出瓦片改造进度；天灯（河灯）的 floatinglantern_shadow 是引擎父挂的地面影子，动画由本体 PlaySyncedAnimation 成对驱动。"
 aliases: ["lunarrift_terraformer_visual", "floatinglantern_shadow", "rift_terraformer", "月裂地皮改造视觉", "裂隙地皮改造者", "河灯影层", "天灯影子", "天灯"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/rift_terraformer.lua", "prefabs/lunarrift_portal.lua", "prefabs/floatinglantern.lua", "recipes.lua", "simutil.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 本体辨析：`rift_terraformer`（[工厂](../../../raw/current/scripts/prefabs/rift_terraformer.lua#L231-L267)）持有 `_terraform_tasks` 任务表、调度地皮变换，本身不可见；`floatinglantern`（[工厂](../../../raw/current/scripts/prefabs/floatinglantern.lua#L378-L455)）是可拾取、可燃、随风飞走的玩法实体，两者玩法均不在本页展开。
 - 重要副作用：visual 由 master 侧 timer 组件驱动 `appear→glow→finish` 阶段并排队约 25 条爬行音效；收到 `earlyexit` 时随机 0–1 秒后自删（若还没出现过则先放爆炸）。shadow 自身无任何清理钩子：燃尽收尾时由宿主显式 `ErodeAway`，宿主直接 `Remove` 时是否随引擎父子回收未核验。
 - 修改边界：只覆盖 2 个注册的工厂、生成点、阶段驱动／跟随与清理；瓦片改造的 `SetTile`／`undertile` 数据流、裂隙传送门的阶段玩法、天灯的燃料与风系统不展开。`lunarrift_terraformer_explosion` 与 `lunarrift_portal_shadow` 已由 [[reference/prefabs/impact|impact（命中与落点伤害表现及传送门投影 FX 族）]] 覆盖，本页只在交叉点互链。
-- 名称：宿主 `STRINGS.NAMES.FLOATINGLANTERN`＝"天灯"（[po](../../../raw/current/scripts/languages/chinese_s.po#L342894-L342897)）；`LUNARRIFT_TERRAFORMER`／`LUNARRIFT_TERRAFORMER_VISUAL`／`FLOATINGLANTERN_SHADOW` 无 `STRINGS.NAMES.*` 键，标题中"裂隙地皮改造视觉层""河灯影层"是已核验的效果描述，**非官方译名**。
+- 名称：宿主 `STRINGS.NAMES.FLOATINGLANTERN`＝"天灯"（[po](../../../raw/current/scripts/languages/chinese_s.po#L342979-L342982)）；`LUNARRIFT_TERRAFORMER`／`LUNARRIFT_TERRAFORMER_VISUAL`／`FLOATINGLANTERN_SHADOW` 无 `STRINGS.NAMES.*` 键，标题中"裂隙地皮改造视觉层""河灯影层"是已核验的效果描述，**非官方译名**。
 
 ## 注册与构造
 
@@ -117,4 +117,6 @@ end
 
 - [[reference/prefabs/impact|命中与落点伤害表现及传送门投影 FX 族]]（含 `lunarrift_terraformer_explosion` 与 `lunarrift_portal_shadow`）
 - [[reference/prefabs/fire|火焰、火光与烟雾特效族]]（含天灯燃烧层 `floatinglanternfire`）
-- 返回 [[reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]
+- [[reference/prefabs/floatinglantern|天灯（floatinglantern）]]——`floatinglantern_shadow` 的宿主玩法页：影子注册主归属在本页，宿主侧的放飞／坠落／风化与成对动画调用展开见彼页
+- 返回 [[index/reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

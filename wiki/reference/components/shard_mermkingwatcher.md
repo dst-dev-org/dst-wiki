@@ -1,7 +1,7 @@
 ---
 title: "shard_mermkingwatcher"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-11-22"
 type: component
 summary: "鱼人王存在与三件贡品（三叉戟／王冠／肩甲）的跨分片同步桥：主分片聚合各分片上报，经网络变量下发，各分片转推 *_anywhere 世界事件。"
 aliases: ["鱼人王跨分片同步", "鱼人王贡品同步", "shard_mermkingwatcher"]
@@ -30,7 +30,7 @@ status: active
 | `HasMermKing()` / `HasTrident()` / `HasCrown()` / `HasPauldron()` | → `bool` | 返回网络变量值，主次分片都可用（[L35-L37](../../../raw/current/scripts/components/shard_mermkingwatcher.lua#L35-L37)）；mermkingmanager 的 `HasXxxAnywhere` 即此封装。 |
 | `ResyncNetVars()` | 无参数 | 主分片专用：对 4 个网络变量做 set_local(false)+set 重广播，供晚接入分片取值（[L189-L204](../../../raw/current/scripts/components/shard_mermkingwatcher.lua#L189-L204)）；[调用点](../../../raw/current/scripts/shardnetworking.lua#L50-L55)。 |
 | 4 组 net_bool | `mermkingwatcher.hasmermking` 等 | 脏事件名 `hasmermkingdirty` 等；非主分片在 DoTaskInTime(0) 后监听脏事件（[声明](../../../raw/current/scripts/components/shard_mermkingwatcher.lua#L13-L15)、[监听](../../../raw/current/scripts/components/shard_mermkingwatcher.lua#L242-L247)）。 |
-| 事件 `onmermkingcreated`／`onmermkingdestroyed`（监听） | 监听 TheWorld | 主侧：鱼人王创建／销毁时由 mermkingmanager 在 TheWorld 上推事件，本组件转 `Shard_SyncMermKingExists`（[监听](../../../raw/current/scripts/components/shard_mermkingwatcher.lua#L45-L46)、[推事件](../../../raw/current/scripts/components/mermkingmanager.lua#L152)）；贡品事件由 mermking 推（[例](../../../raw/current/scripts/prefabs/mermking.lua#L194)）。 |
+| 事件 `onmermkingcreated`／`onmermkingdestroyed`（监听） | 监听 TheWorld | 主侧：鱼人王创建／销毁时由 mermkingmanager 在 TheWorld 上推事件，本组件转 `Shard_SyncMermKingExists`（[监听](../../../raw/current/scripts/components/shard_mermkingwatcher.lua#L45-L46)、[推事件](../../../raw/current/scripts/components/mermkingmanager.lua#L152)）；贡品事件由 mermking 推（[例](../../../raw/current/scripts/prefabs/mermking.lua#L256)）。 |
 
 ## 数据流
 
@@ -41,7 +41,7 @@ status: active
 ## 常见陷阱与限制
 
 - **监听注册有延迟**：非主分片的 4 个脏事件监听在 `DoTaskInTime(0)` 后才注册，注释说明是等网络反序列化先行；构造当帧内同步到的值不会触发转推（[L240-L247](../../../raw/current/scripts/components/shard_mermkingwatcher.lua#L240-L247)）。
-- **贡品事件语义**：`onmermkingtridentadded` 等由 mermking 吃到物品／读档时在 TheWorld 上推，与王的存在性独立同步；两个分片可以一个有王无贡品、另一个有贡品记录（[推事件](../../../raw/current/scripts/prefabs/mermking.lua#L194-L199)）。
+- **贡品事件语义**：`onmermkingtridentadded` 等由 mermking 吃到物品／读档时在 TheWorld 上推，与王的存在性独立同步；两个分片可以一个有王无贡品、另一个有贡品记录（[收贡品时推送](../../../raw/current/scripts/prefabs/mermking.lua#L254-L263)、[读档时推送](../../../raw/current/scripts/prefabs/mermking.lua#L517-L532)）。
 - 组件无 OnSave/OnLoad/OnRemoveFromEntity；重启后由主分片数据与 `ResyncNetVars` 恢复，不应补存读。
 
 ## 验证记录

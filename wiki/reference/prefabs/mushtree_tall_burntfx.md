@@ -92,7 +92,7 @@ end
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/mushtree.lua`（treeset／makeburntfx／tree_burnt／onload／growable 缩放段）与 `prefabs/mushtree_moon.lua` 全文；按需读取 `components/burnable.lua` 的 `SetOnBurntFn` 接线与 `onburnt` 消费点（确认回调由燃烧完成触发）、`prefabs/mushtree_webbed.lua` 的注册行（区分归属）。
 - 穷举复核：7 个注册名逐一全域 `grep -rn "注册名" --include=*.lua` 反查——除 `prefabs/mushtree.lua`／`prefabs/mushtree_moon.lua`（声明＋拼名生成＋注册）与 `prefablist.lua` 文件清单外零命中；动态拼名输入经核对仅有 `inst.prefab`（`mushtree_tall/medium/small/moon` 与各自 `_stump` 变体），stump 变体烧尽走 `stump_burnt` 不生成 FX。另核 `mushtree_tall_webbed_burntfx`（批 I 页覆盖）注册于 mushtree_webbed.lua，不与本页 7 注册混叠。
-- 名称核验：`languages/chinese_s.po` 定向检索——`MUSHTREE_TALL`＝"蓝蘑菇树"、`MUSHTREE_MEDIUM`＝"红蘑菇树"、`MUSHTREE_SMALL`＝"绿蘑菇树"、`MUSHTREE_MOON`＝"月亮蘑菇树"（[po 四键连续段 L346034-L346052](../../../raw/current/scripts/languages/chinese_s.po#L346034-L346052)）；`MUSHTREE_TALL_BURNTFX`／`MUSHTREE_MOON_BURNTFX` 等 7 个 FX 名均无 `STRINGS.NAMES.*` 键。
+- 名称核验：`languages/chinese_s.po` 定向检索——`MUSHTREE_TALL`＝"蓝蘑菇树"、`MUSHTREE_MEDIUM`＝"红蘑菇树"、`MUSHTREE_SMALL`＝"绿蘑菇树"、`MUSHTREE_MOON`＝"月亮蘑菇树"（[po 四键连续段 L346119-L346137](../../../raw/current/scripts/languages/chinese_s.po#L346119-L346137)）；`MUSHTREE_TALL_BURNTFX`／`MUSHTREE_MOON_BURNTFX` 等 7 个 FX 名均无 `STRINGS.NAMES.*` 键。
 - 分档说明：`size_class: standard`——7 注册共享一个工厂、一种清理模式，动态拼名用一张表即可完整展开；生成点单一（`tree_burnt` 两条触发），无端差异（纯联网壳），未选 complex 因不存在多状态机或需整体保留的协作链。
 - 未覆盖：蘑菇树季节绽放／酸雨／孢子／再生的完整玩法链；`acidsmoke_endless` 挂树烟（归 acidraindrop 页）；燃烧中焰层（burnable FXLevel 5 的 fire FX，归 fire 族页）；蛛网树焦壳（归 mushtree_tall_webbed_burntfx 页）；`small_puff` 与 stump 腐烂链；动画包内容与观感。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录。
@@ -105,4 +105,4 @@ end
 - [[reference/prefabs/mushtree_tall_webbed_burntfx|生物残骸与植物／菌类次级表现]]（蛛网蓝蘑菇树焦壳的主要页；同"chop_burnt＋双兜底清理"工厂模式）
 - [[reference/prefabs/acidraindrop|酸雨落点烟与蘑菇树酸烟]]（同一批宿主树的酸雨覆盖表现）
 - [[reference/prefabs/fire|火焰、火光与烟雾特效族]]（燃烧期间的焰层与 burnable FXLevel）
-- 返回 [[reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]（树）
+- 返回 [[index/reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]（树）

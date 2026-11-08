@@ -1,13 +1,13 @@
 ---
 title: "暗影地面痕特效（shadow_glob_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-15"
 type: prefab
 summary: "麦克斯韦暗影秘典法术与暗影傀儡消散留下的半透明地面影：主模拟随机 3 变体一次播放自毁，海面可开启客户端涟漪；'shadowtrail' 标签兼作布痕去重占位。"
 aliases: ["shadow_glob_fx", "暗影地面痕", "影子拖尾", "shadow trail fx"]
 tags: [prefab, fx, server-client]
 size_class: standard
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/shadow_glob_fx.lua", "prefabs/shadow_trap.lua", "stategraphs/SGshadow_trap.lua", "prefabs/shadow_pillar.lua", "stategraphs/SGshadowwaxwell.lua", "prefabs/waxwelljournal.lua", "prefabs/cane_ancient_fx.lua", "prefabskin.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,7 +29,7 @@ status: active
 |---|---|---|
 | `shadow_glob_fx` | fn：Transform＋AnimState＋Network＋FX/NOCLICK/shadowtrail 标签 → bank/build `cane_shadow_fx`、播 `shad1`、SetMultColour(1,1,1,.5) → net_bool `_ripple_enabled`(事件 ripple_enabled_dirty) → 非专服监听 dirty → SetPristine → 主模拟：随机重播 shad2/3、随机缩放与翻转、animover 自删、暴露 EnableRipples | 单一注册；变体／缩放／翻转只改主模拟实例。[注册](../../../raw/current/scripts/prefabs/shadow_glob_fx.lua#L116)、[工厂](../../../raw/current/scripts/prefabs/shadow_glob_fx.lua#L69-L114) |
 
-无 NAMES 条目；关联官方译名：NAMES.WAXWELLJOURNAL "暗影秘典"（[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L351279-L351282)）、NAMES.SHADOWWAXWELL "暗影傀儡"（[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L348614-L348617)）。标题中文为已核验效果描述（shadow_glob_fx），非官方译名。
+无 NAMES 条目；关联官方译名：NAMES.WAXWELLJOURNAL "暗影秘典"（[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L351369-L351372)）、NAMES.SHADOWWAXWELL "暗影傀儡"（[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L348704-L348707)）。标题中文为已核验效果描述（shadow_glob_fx），非官方译名。
 
 ## 关联机制导航
 
@@ -40,8 +40,11 @@ status: active
 | 生成者：shadow_pillar 布痕 | 影柱法术同 TryFX 模式布痕；shadow_pillar_spell 由 waxwelljournal PillarsSpellFn 生成 | 与影陷阱共用去重与海面逻辑 | [TryFX](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L598-L616)、[法术](../../../raw/current/scripts/prefabs/waxwelljournal.lua#L37-L54)、[实体生成](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L705) |
 | 生成者：SGshadowwaxwell DoDespawnFX | 暗影傀儡（Maxwell 影人）消散时与 shadow_despawn 一起生成一枚（缩放 1.3）；在平台上 parent | 主模拟 | [DoDespawnFX](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L32-L48) |
 | 涟漪子系统 | EnableRipples(true) 置 net_bool → 各非专服客户端起 DoRipple 任务：海面才生成 splash 涟漪实体（bank splash_weregoose_fx），帧与本体重播对齐，源码将动画帧号与 PERIOD（28*FRAMES，约 0.933）比较，不能解释成“前 28 帧”；仅比较成立时重排 | 客户端本地非联网实体；专服永不生成涟漪 | [OnRippleEnabled](../../../raw/current/scripts/prefabs/shadow_glob_fx.lua#L54-L63)、[DoRipple](../../../raw/current/scripts/prefabs/shadow_glob_fx.lua#L35-L52)、[CreateRipple](../../../raw/current/scripts/prefabs/shadow_glob_fx.lua#L13-L33) |
-| 标签：shadowtrail | 本体自带；shadow_trap／shadow_pillar 以 0.7 半径 FindEntities 去重；cane_ancient_fx 影痕同标签也会占位 | 皮肤系统另有 TRAIL_FLAGS { "shadowtrail", "canetrail" } | [查重](../../../raw/current/scripts/prefabs/shadow_trap.lua#L27)、[同标签 FX](../../../raw/current/scripts/prefabs/cane_ancient_fx.lua#L56)、[皮肤标记](../../../raw/current/scripts/prefabskin.lua#L3106) |
+| 标签：shadowtrail | 本体自带；shadow_trap／shadow_pillar 以 0.7 半径 FindEntities 去重；cane_ancient_fx 影痕同标签也会占位 | 皮肤系统另有 TRAIL_FLAGS { "shadowtrail", "canetrail" } | [查重](../../../raw/current/scripts/prefabs/shadow_trap.lua#L27)、[同标签 FX](../../../raw/current/scripts/prefabs/cane_ancient_fx.lua#L56)、[皮肤标记](../../../raw/current/scripts/prefabskin.lua#L3158) |
 | 资源 | anim/cane_shadow_fx.zip（本体）、anim/splash_weregoose_fx.zip＋anim/splash_water_drop.zip（涟漪） | 涟漪带海面混合参数 | [assets](../../../raw/current/scripts/prefabs/shadow_glob_fx.lua#L1-L6)、[混合](../../../raw/current/scripts/prefabs/shadow_glob_fx.lua#L28) |
+| 关联 Prefab：shadow_despawn | 同帧生成的地面痕宿主：DoDespawnFX 与消散同时落一枚，缩放 ±1.3 | — | [[reference/prefabs/shadow_despawn]] |
+| 关联 Prefab：shadow_pillar | 布痕方：法术 TryFX 沿 12 个环状偏移每 2 帧试一点，0.7 内无 shadowtrail 才落痕 | — | [[reference/prefabs/shadow_pillar]] |
+| 关联 Prefab：shadow_trap | 布痕方：激活期每帧 26 点环状偏移试落，触发与驱散各一枚 | — | [[reference/prefabs/shadow_trap]] |
 
 ## 典型接入
 
@@ -78,5 +81,6 @@ end
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-world-index|天气、地形与生态痕迹]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-world-index|天气、地形与生态痕迹]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。

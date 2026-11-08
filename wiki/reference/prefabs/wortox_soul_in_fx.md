@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：灵魂投射物（wortox_soul_spawn，灵魂物族官方译名"灵魂"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L351880-L351882)）命中接收者时，在命中点生成的联网 FX：bank／build `wortox_soul_ball` 从 `idle_pst` 第 6 帧起播、0.8 缩放、FinalOffset 3；主模拟 `Setup(target)` 记录目标并给目标推红暗色调，同时在目标身上播 `soul/spawn` 音。把灵魂物品塞进接收者背包的是宿主 OnHit，不是本 FX。[工厂](../../../raw/current/scripts/prefabs/wortox_soul_in_fx.lua#L70-L88)
+- 职责与适用：灵魂投射物（wortox_soul_spawn，灵魂物族官方译名"灵魂"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L351970-L351972)）命中接收者时，在命中点生成的联网 FX：bank／build `wortox_soul_ball` 从 `idle_pst` 第 6 帧起播、0.8 缩放、FinalOffset 3；主模拟 `Setup(target)` 记录目标并给目标推红暗色调，同时在目标身上播 `soul/spawn` 音。把灵魂物品塞进接收者背包的是宿主 OnHit，不是本 FX。[工厂](../../../raw/current/scripts/prefabs/wortox_soul_in_fx.lua#L70-L88)
 - 优先使用：查"灵魂命中／入体特效"选本页；投射物飞行途中的目标变色是另一个机制，见下文辨析。
 - 重要副作用：目标 AnimState 高亮／乘法色被临时改写（10 帧渐变后恢复）；目标中途无效则立即停止。[色调](../../../raw/current/scripts/prefabs/wortox_soul_in_fx.lua#L25-L41)
 - 修改边界：net_entity `_target` 联网同步目标；专服不做本地色调（Setup 里跳过），客户端经 `targetdirty` 事件执行。[同步](../../../raw/current/scripts/prefabs/wortox_soul_in_fx.lua#L86-L94)
@@ -71,5 +71,5 @@ fx:Setup(target)
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-character-index|角色技能、施法与读书]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-character-index|角色技能、施法与读书]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

@@ -1,7 +1,7 @@
 ---
 title: "火焰、火光与烟雾特效族（fire 等）"
 created: "2026-11-04"
-updated: "2026-11-04"
+updated: "2026-11-21"
 type: prefab
 summary: "原版火焰、冷火、角色火、眼焰与烟雾 FX 的工厂链、firefx 等级表、heater 热度与宿主生成清理；通用燃烧的 fire 有直接与 helper 两路生成点。"
 aliases: ["fire", "campfirefire", "portable_campfirefire", "coldfirefire", "nightlight_flame", "pigtorch_flame", "nightstickfire", "character_fire", "character_fire_flicker", "firefx_light", "floatinglanternfire", "thurible_smoke", "smoke_plant", "firehit", "eyeflame", "火焰特效", "燃烧特效", "火焰与烟雾"]
@@ -68,6 +68,7 @@ status: active
 | 标准燃烧 helper `Make*Burnable` 与内部 `burnfx` 表 | `burnfx.generic="fire"`／`burnfx.character="character_fire"` 映射；`Make*Burnable` 顺带设 burn 时长与回调 | 主模拟；`burnfx` 是 `standardcomponents.lua` 内 local 表，`Make*Burnable` 才是全局函数，非公开 API | [burnfx 与通用 helper](../../../raw/current/scripts/standardcomponents.lua#L158-L198)、[角色 helper](../../../raw/current/scripts/standardcomponents.lua#L245-L282) |
 | API `event_server_data` | `firehit` 与 quagmire 分支取事件包；快照无 `*_event_server/` | 仅主模拟 | [定义](../../../raw/current/scripts/entityscript.lua#L77-L86) |
 | 资源／缺失类别 | bank/build：`fire`、`campfire_fire`、`coldfire_fire`、`fire_large_character`、`lavaarena_hits_variety`；`smoke_plant` 用 `smoke_out`。无 Replica／SG／Brain | 快照只含 scripts，资源未验证 | 各文件 assets 表 |
+| 关联 Prefab：willow_shadow_flame | 可攻击的暗焰实体：weapon／planardamage 结算伤害，与本页纯表现火焰分层 | — | [[reference/prefabs/willow_shadow_flame]] |
 
 ## 典型接入
 
@@ -100,12 +101,17 @@ AddPrefabPostInit("my_custom_entity", AddBurnable)
 
 ## 验证记录
 
+- 2026-11-21，Steam build 26474873。定向核对热焰和冷焰的临时营火挂载，补宿主入口。
+
 - 源码审阅：2026-11-04，`steam-buildid:26335394`；逐个核验 13 个范围文件与 `firefx`／`burnable`／`heater`／`standardcomponents`／`entityscript`，抽查宿主 campfire、nightstick、thurible、floatinglantern、deerclops、cocoon、hound、abigail_flower、cotl_tabernacle、stageusher、oceanvine、rock_light、tumbleweed 等（生成点表列代表宿主，未穷举全部 `AddBurnFX` 调用）；全 scripts 反查 15 个注册名，区分直接生成、`AddBurnFX` 通路与仅预载。`fire` 非死代码：`SpawnPrefab("fire")` 与 `"fire"..` 0 命中，但 `AddBurnFX("fire")` 有 12 处直接调用（carrat、leafpile、moontree、palmconetree 等），另有 helper→fxdata→`SpawnFX`；`"fire"` 其余仅预载列表与 tag 判断。
-- 名称：`STRINGS.NAMES.FIRE`＝“火”（[chinese_s.po](../../../raw/current/scripts/languages/chinese_s.po#L342770-L342772)），只对应通用 `fire`；其余 14 个注册无 NAMES 键，标题用已核验效果描述，不是官方译名。
+- 名称：`STRINGS.NAMES.FIRE`＝“火”（[chinese_s.po](../../../raw/current/scripts/languages/chinese_s.po#L342855-L342857)），只对应通用 `fire`；其余 14 个注册无 NAMES 键，标题用已核验效果描述，不是官方译名。
 - 未覆盖：未运行游戏；`lavaarena`／`quagmire` 事件包不在快照，`firehit` 与 quagmire 分支未核验；anim／sound／贴图不在快照，未验证实际资源；未核验皮肤与 mod 兼容。
 - 结构检查：`validate_page.py`、`validate_source_links.py --strict` 与 Lua 片段 `parser_probe --syntax-only` 均通过（见交付报告）。按 `complex` 保留：13 文件 15 注册、9 个 `firefx` 等级表（最多 6 档）与 6 个 `heater` 热度／声画／宿主链需在一页内整体对照，拆页会切断同一工厂的等级与生成清理依据；实测约 16.7 KiB、111 行，在 complex 的 400 行／32 KiB 内。
 
 ## 相关链接
 
+- 火苗的两种临时宿主与添燃料、余烬、移除规则见 [[reference/prefabs/campfires|营火与吸热营火]]。
+
 - [[reference/components/firefx|firefx]]、[[reference/components/burnable]]、[[reference/components/heater#携带范围与地面热源的分工]]
-- 返回 [[reference/prefabs/fx-light-index|灯光、火焰与音效代理]]
+- [[reference/prefabs/floatinglantern|天灯（floatinglantern）]]——`floatinglanternfire` 的宿主玩法页：该注册主归属在本页，宿主侧的 AddBurnFX 挂接、分级驱动与渐隐同步展开见彼页
+- 返回 [[index/reference/prefabs/fx-light-index|灯光、火焰与音效代理]]

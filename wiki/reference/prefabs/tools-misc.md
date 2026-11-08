@@ -1,13 +1,13 @@
 ---
 title: "探具与仪式工具族（thurible 等六注册）"
 created: 2026-11-07
-updated: 2026-11-07
+updated: 2026-11-30
 type: prefab
 summary: "五件 HANDS 槽探具与仪式工具的原版组装：暗影香炉的影怪引诱与暗影标签链、指南针的镜头指针 HUD 与地图显影、探测杖测距环、木手杖移动磨损加速、女巫扫帚清扫与附魔骑乘动画。"
-aliases: ["thurible", "thuriblebody", "compass", "diviningrod", "walking_stick", "witchbroom", "暗影香炉", "指南针", "罗盘", "探测杖", "木手杖", "行走手杖", "女巫扫帚", "附魔女巫扫帚", "骑士香炉", "血色香炉", "Shadow Thurible", "Compass", "Divining Rod", "Wooden Walking Stick", "Witch's Broom", "Enchanted Witch's Broom", "探具与仪式工具"]
+aliases: ["thurible", "compass", "diviningrod", "walking_stick", "witchbroom", "暗影香炉", "指南针", "罗盘", "探测杖", "木手杖", "行走手杖", "女巫扫帚", "附魔女巫扫帚", "骑士香炉", "血色香炉", "Shadow Thurible", "Compass", "Divining Rod", "Wooden Walking Stick", "Witch's Broom", "Enchanted Witch's Broom", "探具与仪式工具", "thurible_chess", "thurible_shadow"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/thurible.lua", "prefabs/thurible_smoke.lua", "prefabs/compass.lua", "prefabs/diviningrod.lua", "prefabs/walking_stick.lua", "prefabs/witchbroom.lua", "prefabs/cane.lua", "prefabs/stalker.lua", "prefabs/livingtree_root.lua", "prefabs/leafpile.lua", "prefabs/nightmarefuel.lua", "prefabs/skinprefabs.lua", "prefabs/globalmapicon.lua", "prefabs/gestalt_guard_evolved.lua", "prefabs/wx78_possessedbody.lua", "prefabs/skilltree_woodie.lua", "brains/stalkerbrain.lua", "stategraphs/SGwilson.lua", "widgets/hudcompass.lua", "screens/mapscreen.lua", "components/equippable.lua", "components/fueled.lua", "components/shadowlevel.lua", "components/maprevealable.lua", "components/sweepable.lua", "components/sweeper.lua", "components/playercontroller.lua", "components/combat_replica.lua", "actions.lua", "stringutil.lua", "ocean_util.lua", "containers.lua", "constants.lua", "tuning.lua", "recipes.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/thurible.lua", "prefabs/thurible_smoke.lua", "prefabs/compass.lua", "prefabs/diviningrod.lua", "prefabs/walking_stick.lua", "prefabs/witchbroom.lua", "prefabs/cane.lua", "prefabs/stalker.lua", "prefabs/livingtree_root.lua", "prefabs/leafpile.lua", "prefabs/nightmarefuel.lua", "prefabs/skinprefabs.lua", "prefabs/globalmapicon.lua", "prefabs/gestalt_guard_evolved.lua", "prefabs/wx78_possessedbody.lua", "prefabs/skilltree_woodie.lua", "brains/stalkerbrain.lua", "stategraphs/SGwilson.lua", "widgets/hudcompass.lua", "screens/mapscreen.lua", "components/equippable.lua", "components/fueled.lua", "components/shadowlevel.lua", "components/maprevealable.lua", "components/sweepable.lua", "components/sweeper.lua", "components/playercontroller.lua", "components/combat_replica.lua", "actions.lua", "stringutil.lua", "ocean_util.lua", "containers.lua", "constants.lua", "tuning.lua", "recipes.lua", "languages/chinese_s.po", "prefabskins.lua", "prefabskin.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -27,7 +27,7 @@ status: active
 | 注册名／变体 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
 | `thurible` | fn：公共端物理／动画＋shadow_item、shadowlure、nopunch、shadowlevel 标签 → 主模拟 inspectable、inventoryitem、equippable、fueled(NIGHTMARE)、shadowlevel | 唯一有皮肤的注册，且 `SetSinks(true)` 沉水；装备生成 thuriblebody、点燃生成 thurible_smoke 跟随 FX。[工厂](../../../raw/current/scripts/prefabs/thurible.lua#L232-L300)、[标签](../../../raw/current/scripts/prefabs/thurible.lua#L247-L252)、[注册](../../../raw/current/scripts/prefabs/thurible.lua#L329-L330) |
-| `thuriblebody` | thuriblebodyfn：纯视觉 FX 体（bank `thurible`），`persists=false` 不存档 | 装备时按 thurible 皮肤名生成并挂 owner，卸装／移除清理。[工厂](../../../raw/current/scripts/prefabs/thurible.lua#L302-L327) |
+| `thuriblebody` | thuriblebodyfn：纯视觉 FX 体（bank `thurible`），`persists=false` 不存档 | 装备时按 thurible 皮肤名生成并挂 owner，卸装／移除清理。[工厂](../../../raw/current/scripts/prefabs/thurible.lua#L302-L327)；父挂与清理见 [[reference/prefabs/staff_lunarplant_fx#父挂跟随与高亮]] |
 | `compass` | fn：公共端 compass、weapon 标签＋漂浮 → 主模拟 inventoryitem、equippable、fueled(1200s)、weapon(10) | fueled.accepting 保持默认 false 不可补燃料，耗尽直接 Remove。[工厂](../../../raw/current/scripts/prefabs/compass.lua#L98-L161)、[耗尽](../../../raw/current/scripts/prefabs/compass.lua#L79-L90) |
 | `diviningrod` | fn：公共端 irreplaceable、nonpotatable、diviningrod、nopunch 标签＋小地图图标 → 主模拟 inspectable(getstatus)、key(MAXWELL)、equippable | 无耐久／燃料，装备后循环测距播报。[工厂](../../../raw/current/scripts/prefabs/diviningrod.lua#L149-L201)、[图标](../../../raw/current/scripts/prefabs/diviningrod.lua#L160) |
 | `walking_stick` | fn：公共端动画＋漂浮 → 主模拟 fueled(USAGE)、inspectable、inventoryitem、equippable(1.15)、fuel | 无 weapon 组件与 weapon 标签（无伤害加成），仅移动中耗耐久。[工厂](../../../raw/current/scripts/prefabs/walking_stick.lua#L50-L110)、[移动监听](../../../raw/current/scripts/prefabs/walking_stick.lua#L94-L102) |
@@ -35,7 +35,7 @@ status: active
 
 - equipslot 均为默认 `EQUIPSLOTS.HANDS`（[组件默认值](../../../raw/current/scripts/components/equippable.lua#L29)，五文件均未覆写）。
 - 同文件附带注册：`witchbroom_fx`（附魔态隐形联网载体＋拖尾，主页归 [[reference/prefabs/witchbroom_fx|witchbroom_fx]]）、`thurible_smoke`（独立文件，[注册](../../../raw/current/scripts/prefabs/thurible_smoke.lua#L217)）。
-- 官方名（.po）：THURIBLE 暗影香炉（[L350390](../../../raw/current/scripts/languages/chinese_s.po#L350390-L350392)）、COMPASS 指南针（[L341605](../../../raw/current/scripts/languages/chinese_s.po#L341605-L341607)）、DIVININGROD 探测杖（[L342140](../../../raw/current/scripts/languages/chinese_s.po#L342140-L342142)）、WALKING_STICK 木手杖（[L351615](../../../raw/current/scripts/languages/chinese_s.po#L351615-L351617)）、WITCHBROOM 女巫扫帚／WITCHBROOM_LIVING 附魔女巫扫帚（[L352320-L352325](../../../raw/current/scripts/languages/chinese_s.po#L352320-L352325)）。
+- 官方名（.po）：THURIBLE 暗影香炉（[L350480](../../../raw/current/scripts/languages/chinese_s.po#L350480-L350482)）、COMPASS 指南针（[L341690](../../../raw/current/scripts/languages/chinese_s.po#L341690-L341692)）、DIVININGROD 探测杖（[L342225](../../../raw/current/scripts/languages/chinese_s.po#L342225-L342227)）、WALKING_STICK 木手杖（[L351705](../../../raw/current/scripts/languages/chinese_s.po#L351705-L351707)）、WITCHBROOM 女巫扫帚／WITCHBROOM_LIVING 附魔女巫扫帚（[L352410-L352415](../../../raw/current/scripts/languages/chinese_s.po#L352410-L352415)）。
 
 ## 关联机制导航
 
@@ -51,7 +51,7 @@ status: active
 | 获取 | 非衰亡击杀远古织影者时 AddChanceLoot("thurible",1)；无合成配方，仅拆解返料 | stalker_atrium 掉落 | [掉落](../../../raw/current/scripts/prefabs/stalker.lua#L1010-L1019)、[挂接](../../../raw/current/scripts/prefabs/stalker.lua#L1629)、[拆解](../../../raw/current/scripts/recipes.lua#L1677) |
 | shadow_item 标签 | ontakefuel 挂、nofuel 摘 | 月裔守卫对装备者常驻最高敌意；WX-78 附身躯壳对此武器有伤害系数分支 | [挂摘](../../../raw/current/scripts/prefabs/thurible.lua#L214-L220)、[守卫](../../../raw/current/scripts/prefabs/gestalt_guard_evolved.lua#L110-L125)、[躯壳](../../../raw/current/scripts/prefabs/wx78_possessedbody.lua#L286-L306) |
 | 关联 Prefab：thuriblebody／thurible_smoke | onequip 生成 body 挂 owner 的 swap_object；turnon 在装备或掉落地面时生成烟体 Follower，入包移除；两侧监听 onremove 清理 | 主模拟生成；皮肤名与 skin_id 传入 body | [onequip](../../../raw/current/scripts/prefabs/thurible.lua#L122-L149)、[turnon](../../../raw/current/scripts/prefabs/thurible.lua#L37-L62) |
-| 皮肤 | thurible_chess 骑士香炉、thurible_shadow 血色香炉；持握符号走 OverrideItemSkinSymbol | CreatePrefabSkin base_prefab="thurible" | [定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L12423-L12441)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L407560-L407567) |
+| 皮肤（Steam build `26797476`） | `thurible_chess`（骑士香炉）、`thurible_shadow`（血色香炉）；名称取 `STRINGS.SKIN_NAMES.<注册>` | 两款的 `base_prefab` 均为 `thurible`。持握分支用皮肤 build 覆盖，装备时把皮肤名与 ID 传给 `thuriblebody`；换肤时若 `_body` 已存在，就同步其 build | [清单](../../../raw/current/scripts/prefabskins.lua#L1951-L1952)、[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L12713-L12733)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L407945-L407952)、[持握覆盖](../../../raw/current/scripts/prefabs/thurible.lua#L91-L115)、[生成体](../../../raw/current/scripts/prefabs/thurible.lua#L122-L139)、[同步与还原](../../../raw/current/scripts/prefabskin.lua#L1726-L1737) |
 
 ### compass（指南针）
 
@@ -78,7 +78,7 @@ status: active
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| fueled＋locomote | USAGE 型、`no_sewing=true`、`4×total_day_time=1920s`；监听 owner 的 locomote，`WantsToMoveForward` 才 StartConsuming；耗尽 Remove 消失 | 主模拟；不移动不磨损 | [耐久](../../../raw/current/scripts/prefabs/walking_stick.lua#L76-L80)、[移动监听](../../../raw/current/scripts/prefabs/walking_stick.lua#L94-L102)、[穿脱挂监听](../../../raw/current/scripts/prefabs/walking_stick.lua#L6-L23)、[常量](../../../raw/current/scripts/tuning.lua#L7823) |
+| fueled＋locomote | USAGE 型、`no_sewing=true`、`4×total_day_time=1920s`；监听 owner 的 locomote，`WantsToMoveForward` 才 StartConsuming；耗尽 Remove 消失 | 主模拟；不移动不磨损 | [耐久](../../../raw/current/scripts/prefabs/walking_stick.lua#L76-L80)、[移动监听](../../../raw/current/scripts/prefabs/walking_stick.lua#L94-L102)、[穿脱挂监听](../../../raw/current/scripts/prefabs/walking_stick.lua#L6-L23)、[常量](../../../raw/current/scripts/tuning.lua#L7824) |
 | equippable | walkspeedmult=WALKING_STICK_SPEED_MULT=1.15 | 主模拟 | [[reference/components/equippable]]；[配置](../../../raw/current/scripts/prefabs/walking_stick.lua#L84-L89)、[常量](../../../raw/current/scripts/tuning.lua#L414-L415) |
 | fuel／burnable | fuelvalue=LARGE_FUEL(180s) 可作火源燃料；MakeSmallBurnable＋MakeSmallPropagator | 主模拟 | [fuel](../../../raw/current/scripts/prefabs/walking_stick.lua#L91-L92)、[燃烧](../../../raw/current/scripts/prefabs/walking_stick.lua#L104-L105)、[常量](../../../raw/current/scripts/tuning.lua#L1676-L1677) |
 | 配方 | log×3＋charcoal×1、TECH.NONE、`builder_skill="woodie_human_lucy_3"`（Lucy 雕刻 3 级），sg_state="carvewood" | 限定 Woodie 技能树 | [配方](../../../raw/current/scripts/recipes.lua#L175)、[技能](../../../raw/current/scripts/prefabs/skilltree_woodie.lua#L382-L387) |
@@ -91,8 +91,8 @@ status: active
 |---|---|---|---|
 | finiteuses＋sweeper | 125 次，`SetConsumption(ACTIONS.SWEEP,1)` 每次清扫扣 1，耗尽 Remove；对"sweeper 工具＋sweepable 目标"给 SWEEP 动作，`sweepable:Sweep` 播扫帚音效＋走目标回调 | 主模拟；目标示例：落叶堆 sweep 后掉落战利品并碎裂移除 | [[reference/components/finiteuses]]、[[reference/components/sweeper]]；[耐久](../../../raw/current/scripts/prefabs/witchbroom.lua#L179-L183)、[SWEEP](../../../raw/current/scripts/actions.lua#L7126-L7133)、[可用性](../../../raw/current/scripts/components/playercontroller.lua#L2063)、[sweepable](../../../raw/current/scripts/components/sweepable.lua#L24-L32)、[落叶堆](../../../raw/current/scripts/prefabs/leafpile.lua#L433-L437) |
 | weapon／propweapon | SetDamage(1)（源码注释：SG 接管伤害，此值基本无效）；攻击走 `attack_prop_pre` 状态；propweapon_nopvp 参与 PVP 判定 | 主模拟＋客户端判定 | [weapon](../../../raw/current/scripts/prefabs/witchbroom.lua#L185-L186)、[SG 分支](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1413)、[PVP](../../../raw/current/scripts/components/combat_replica.lua#L307)、[标签](../../../raw/current/scripts/prefabs/witchbroom.lua#L153-L155) |
-| propsmashed | 监听 propsmashed：扣 5 次＋播放清扫音效 | 主模拟 | [回调](../../../raw/current/scripts/prefabs/witchbroom.lua#L64-L71)、[监听](../../../raw/current/scripts/prefabs/witchbroom.lua#L198)、[常量](../../../raw/current/scripts/tuning.lua#L9800-L9803) |
-| 附魔 MakeLiving | livingtree_root（完全正常的树根）用于非附魔扫帚后：置 living、加 `flyingbroom`、换 living_build 与图标、`walkspeedmult=1.1`、补满耐久＋生成 FX；此后移动每秒 `Use(125/(10×total_day_time))≈0.026 次`（约 10 总日耗尽） | 主模拟；附魔态随存档恢复 | [使用入口](../../../raw/current/scripts/prefabs/livingtree_root.lua#L79-L92)、[SetLiving](../../../raw/current/scripts/prefabs/witchbroom.lua#L74-L92)、[移动磨损](../../../raw/current/scripts/prefabs/witchbroom.lua#L64-L66)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L344765-L344767) |
+| propsmashed | 监听 propsmashed：扣 5 次＋播放清扫音效 | 主模拟 | [回调](../../../raw/current/scripts/prefabs/witchbroom.lua#L64-L71)、[监听](../../../raw/current/scripts/prefabs/witchbroom.lua#L198)、[常量](../../../raw/current/scripts/tuning.lua#L9801-L9804) |
+| 附魔 MakeLiving | livingtree_root（完全正常的树根）用于非附魔扫帚后：置 living、加 `flyingbroom`、换 living_build 与图标、`walkspeedmult=1.1`、补满耐久＋生成 FX；此后移动每秒 `Use(125/(10×total_day_time))≈0.026 次`（约 10 总日耗尽） | 主模拟；附魔态随存档恢复 | [使用入口](../../../raw/current/scripts/prefabs/livingtree_root.lua#L79-L92)、[SetLiving](../../../raw/current/scripts/prefabs/witchbroom.lua#L74-L92)、[移动磨损](../../../raw/current/scripts/prefabs/witchbroom.lua#L64-L66)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L344850-L344852) |
 | flyingbroom 消费端 | SG 普通奔跑分支记录 normalflyingbroom，切入 run_flyingbroom_start／run_flyingbroom（骑乘奔跑动画）；卸装、小心行走、风暴／瘴气无护目回退普通 run | 玩家 SG 共用；纯观感，不改变位移 | [分支](../../../raw/current/scripts/stategraphs/SGwilson.lua#L500-L507)、[触发](../../../raw/current/scripts/stategraphs/SGwilson.lua#L11305-L11306)、[状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L28832-L28844) |
 | 配方 | 树枝2＋绳索1＋草3、`TECH.HALLOWED_NIGHTS`（万圣夜活动期以 `{SCIENCE=10}` 临时解锁） | 需世界开启 Hallowed Nights | [配方](../../../raw/current/scripts/recipes.lua#L1415)、[门禁](../../../raw/current/scripts/constants.lua#L1311) |
 | 关联 FX | 附魔态装备期生成 witchbroom_fx，非专服每 5 帧从本地轨迹池投放三变体拖尾 | 专页维护 | [[reference/prefabs/witchbroom_fx|witchbroom_fx]]；[fx_DoTrail](../../../raw/current/scripts/prefabs/witchbroom.lua#L261-L279)、[载体](../../../raw/current/scripts/prefabs/witchbroom.lua#L281-L303) |
@@ -136,8 +136,11 @@ end)
 
 ## 验证记录
 
+- 整页基线为 Steam build `26474873`。本次用 `26797476` 定向核验「暗影香炉」的两个皮肤注册、简中名、持握以及装备生成体的同步。
+
 - 源码审阅：2026-11-07，Steam buildid 26335394。实读五个 prefab 与 cane.lua 全文；核验六注册名、工厂分界、组件／动作链、燃料与耐久换算、四条配方、官方名与皮肤名（.po）、消费端 grep（shadowlure、shadow_item、shadowlevel、flyingbroom、irreplaceable、sweepable、HALLOWED_NIGHTS、LOCKTYPE.MAXWELL、THURIBLE_AOE_RANGE）；LOCKTYPE.MAXWELL 消费端零命中。
 - 游戏运行：未运行；540s／1200s／1920s／0.026 次·秒⁻¹ 均为源码推导值；皮肤观感与 thurible_smoke 粒子未展开。
 - 结构检查：validate_page 实测 144 行／24490 B，standard 档（240 行／24 KiB）内通过。
 
-返回 [[reference/prefabs/tools-field-index|工具与野外实用]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-12）。

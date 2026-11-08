@@ -1,12 +1,12 @@
 ---
 title: fishingnet
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: component
 summary: "渔网物品的薄逻辑入口：只按目标点生成渔网表现实体并移交投网流程，动作、耐久与捕获都在别处。"
 aliases: ["渔网", "渔网组件", "投网", "撒网", "fishingnet"]
 tags: [component, item, equipment]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["components/fishingnet.lua", "components/fishingnetvisualizer.lua", "prefabs/fishingnet.lua", "prefabs/forest.lua", "prefablist.lua", "recipes.lua", "scrapbook_prefabs.lua", "prefabs/player_common.lua", "debugcommands.lua", "actions.lua", "componentactions.lua", "stategraphs/SGwilson.lua", "stategraphs/SGfishingnetvisualizer.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -45,7 +45,7 @@ status: active
 
 - 前提与选择：物品需同时具备 `fishingnet`、`inventoryitem`、`equippable`、`finiteuses`；动作由 `componentactions` 的 `fishingnet` 处理器提供，条件为右键 + 目标点在海面（`IsOceanAtPoint` 或存在虚拟海实体）+ 与投掷者距离平方大于 4（即大于 2 世界单位）。[componentactions.lua:4-13](../../../raw/current/scripts/componentactions.lua#L4-L13)、[:2115-2119](../../../raw/current/scripts/componentactions.lua#L2116-L2120)、[:2331-2336](../../../raw/current/scripts/componentactions.lua#L2332-L2337)
 - 生效与撤销：`CAST_NET` 声明 `rmb=true, distance=12`；投掷者由 `SGwilson` 的 `ActionHandler(ACTIONS.CAST_NET, "cast_net")` 进入 `cast_net`，6 帧时 `PerformBufferedAction` 才真正生成网。撤销侧由表现实体向投掷者推 `begin_retrieving`／`begin_final_pickup`，依次进入 `cast_net_retrieving`／`cast_net_release`，`cast_net_release_pst` 播完回 `idle`；网每投一次扣 1 点耐久，`TUNING.FISHING_NET_USES` 为 22，耗尽执行 `inst.Remove`。[actions.lua:564](../../../raw/current/scripts/actions.lua#L564)、[SGwilson.lua:1481](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1493)、[:13884-13900](../../../raw/current/scripts/stategraphs/SGwilson.lua#L13896-L13912)、[:13930-13974](../../../raw/current/scripts/stategraphs/SGwilson.lua#L13942-L13986)、[prefabs/fishingnet.lua:59-63](../../../raw/current/scripts/prefabs/fishingnet.lua#L59-L63)、[tuning.lua:4048](../../../raw/current/scripts/tuning.lua#L4048
-- 原版依据：注册名 `fishingnet`（`Prefab("fishingnet", fn, assets, prefabs)`），森林 prefab 列表与生成的 `PREFABFILES` 都包含它，因此实体可加载、可按名生成；但 `recipes.lua` 的配方整行被注释，正常玩法拿不到，只能用调试生成，属未完成内容。[prefabs/fishingnet.lua:83](../../../raw/current/scripts/prefabs/fishingnet.lua#L83)、[prefabs/forest.lua:342](../../../raw/current/scripts/prefabs/forest.lua#L342)、[prefablist.lua:440-441](../../../raw/current/scripts/prefablist.lua#L440-L441)、[recipes.lua:671](../../../raw/current/scripts/recipes.lua#L671)、[debugcommands.lua:1851](../../../raw/current/scripts/debugcommands.lua#L1851
+- 原版依据：注册名 `fishingnet`（`Prefab("fishingnet", fn, assets, prefabs)`），森林 prefab 列表与生成的 `PREFABFILES` 都包含它，因此实体可加载、可按名生成；但 `recipes.lua` 的配方整行被注释，正常玩法拿不到，只能用调试生成，属未完成内容。[prefabs/fishingnet.lua:83](../../../raw/current/scripts/prefabs/fishingnet.lua#L83)、[prefabs/forest.lua:342](../../../raw/current/scripts/prefabs/forest.lua#L342)、[prefablist.lua:441-442](../../../raw/current/scripts/prefablist.lua#L441-L442)、[recipes.lua:671](../../../raw/current/scripts/recipes.lua#L671)、[debugcommands.lua:1851](../../../raw/current/scripts/debugcommands.lua#L1851
 
 ### 模组复用：在自定义动作或组件里调用 CastNet
 
@@ -82,3 +82,4 @@ end
 - 游戏运行：未运行；未覆盖多人客户端表现、存档往返与耐久耗尽时的移除时序。
 - 结构检查：`validate_page.py`（`--format` 指向页面格式、`--source-root` 指向源码根）通过，0 error；`validate_source_links.py --strict` 通过，本文 32 处行锚点、28 个唯一目标、14 个源文件，0 error／0 warning。文中 Lua 片段为节选，单独写过临时文件做 `parser_probe --syntax-only`，解析通过（exit 0），临时文件已删除。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。

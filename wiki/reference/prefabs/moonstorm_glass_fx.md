@@ -49,4 +49,4 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394；核对四个表项及构造、装置破碎和玻璃爆裂生成链；全 scripts 检索 `moon_device_break_stage`、`moonstorm_glass_fx`、`moonstorm_glass_ground_fx`，未将声明视为生成。未核验动画资源内部及模组生成。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-world-index|天气、地形与生态痕迹]]。
+返回 [[index/reference/prefabs/fx-world-index|天气、地形与生态痕迹]]。

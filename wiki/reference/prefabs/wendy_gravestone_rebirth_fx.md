@@ -1,12 +1,12 @@
 ---
 title: "温蒂墓碑重生双幽灵动画（abigail_gravestone_rebirth_fx、wendy_gravestone_rebirth_fx）"
 created: "2026-11-05"
-updated: "2026-11-05"
+updated: "2026-11-21"
 type: prefab
 summary: "温蒂玩家在多年生植物祭坛复活时同一状态相邻两行生成的联网幽灵动画对：阿比盖尔层（ghost_abigail_build·wendy_resurrect）与温蒂幽灵层（ghost_wendy_build·wendy_ghost_resurrect）；只有温蒂本人触发，非温蒂走无 FX 的 gravestone_rebirth 状态。含墓碑本体一次性退场辨析与未置 persists 的存档窗口语义。"
 aliases: ["abigail_gravestone_rebirth_fx", "wendy_gravestone_rebirth_fx", "温蒂墓碑重生特效", "多年生植物祭坛重生动画", "墓碑重生幽灵", "温蒂复活动画", "阿比盖尔重生动画"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/wendy_resurrectiongrave.lua", "stategraphs/SGwilson.lua", "prefabs/player_common_extensions.lua", "prefabs/wendy.lua", "prefabs/abigail.lua", "simutil.lua", "recipes.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 优先使用：查"温蒂复活时的幽灵是谁、播什么动画"直接看两注册；查"别的角色用这个墓碑会怎样"——**没有任何 FX**（非温蒂走 `gravestone_rebirth` 状态，只播 `grave_spawn`）。
 - 重要副作用：两 FX 无父挂（`SetPosition` 定格在玩家脚下）、生成即放手（状态不持引用）；各自监听 animover 自删；工厂**无 SetPristine／无主客分支**——全端对称执行；**未置 persists=false**。
 - 修改边界：只覆盖 2 注册的工厂、生成点、端与清理；墓碑本体玩法（联接/扣血/可锤）与 SG 状态的玩家表现（无敌/相机/HUD）只作链条辨析不展开。
-- 名称：墓碑官方名 `WENDY_RESURRECTIONGRAVE`＝"多年生植物祭坛"（msgid "Perennial Altar"，[po](../../../raw/current/scripts/languages/chinese_s.po#L351964-L351967)），联动命名键 `WENDY_RESURRECTIONGRAVE_NAMED`＝"{name}的多年生植物祭坛"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351969-L351972)，named 组件实际使用）；2 个 FX 注册名在简中 po 全文 0 命中（含 DESCRIBE），标题中文为已核验效果描述，非官方译名。
+- 名称：墓碑官方名 `WENDY_RESURRECTIONGRAVE`＝"多年生植物祭坛"（msgid "Perennial Altar"，[po](../../../raw/current/scripts/languages/chinese_s.po#L352054-L352057)），联动命名键 `WENDY_RESURRECTIONGRAVE_NAMED`＝"{name}的多年生植物祭坛"（[po](../../../raw/current/scripts/languages/chinese_s.po#L352059-L352062)，named 组件实际使用）；2 个 FX 注册名在简中 po 全文 0 命中（含 DESCRIBE），标题中文为已核验效果描述，非官方译名。
 
 ## 注册与构造
 
@@ -30,7 +30,7 @@ status: active
 | `abigail_gravestone_rebirth_fx` | `abigailfx_fn`：Transform／AnimState／Network；标签 NOCLICK＋`FX`；bank `ghost`、build `ghost_abigail_build`、播 `wendy_resurrect`；FinalOffset -2；`ListenForEvent("animover", Remove)` | **阿比盖尔层**（更靠后的绘制层）：无专属资产声明——`ghost_abigail_build.zip` 由 abigail 实体资产提供（[abigail.lua:6](../../../raw/current/scripts/prefabs/abigail.lua#L6)），两 FX 仅温蒂玩家触发故资产随角色已加载。[工厂](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L211-L229)、[注册](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L252) |
 | `wendy_gravestone_rebirth_fx` | `wendyfx_fn`：同上结构；bank `ghost`、build `ghost_wendy_build`、播 `wendy_ghost_resurrect`；FinalOffset -1；animover 自删 | **温蒂幽灵层**：`ghost_wendy_build` 是 DYNAMIC_ANIM 资产，由本注册的 Prefab 构造参数自带（ghostwendy_assets，[L21-L25](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L21-L25)）。[工厂](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L231-L249)、[注册](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L253) |
 
-同文件未被本页收为覆盖注册的还有：`wendy_resurrectiongrave` 本体（[工厂](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L132-L204)）与 `wendy_resurrectiongraveplacer`（[L254](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L254)）；两 FX 同时列于墓碑的 prefabs 依赖（[L17-L18](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L12-L19)）与温蒂角色的 prefabs 表（[wendy.lua:36-37](../../../raw/current/scripts/prefabs/wendy.lua#L36-L37)）。
+同文件未被本页收为覆盖注册的还有：`wendy_resurrectiongrave` 本体（[[reference/prefabs/wendy_resurrectiongrave|本体页]]；[工厂](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L132-L204)）与 `wendy_resurrectiongraveplacer`（[L254](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L254)）；两 FX 同时列于墓碑的 prefabs 依赖（[L17-L18](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L12-L19)）与温蒂角色的 prefabs 表（[wendy.lua:36-37](../../../raw/current/scripts/prefabs/wendy.lua#L36-L37)）。
 
 ## 关联机制导航
 
@@ -98,4 +98,5 @@ SpawnPrefab("wendy_gravestone_rebirth_fx").Transform:SetPosition(inst.Transform:
 - [[reference/prefabs/ghost_transform_overlay_fx|幽灵复活转生光效]]（通用幽灵复活叠层，与本页角色限定 FX 对照）
 - [[reference/prefabs/ghostflower_spirit1_fx|幽灵花灵体飘光]]（本墓碑配方的材料幽灵花）
 - [[reference/prefabs/ghostlyelixir_slowregen_fx|幽灵灵药环绕与滴落特效]]（阿比盖尔灵药表现）
-- 返回 [[reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]（温蒂/阿比盖尔重生）
+- 返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]（温蒂/阿比盖尔重生）
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

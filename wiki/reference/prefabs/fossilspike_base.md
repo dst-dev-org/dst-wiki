@@ -1,12 +1,12 @@
 ---
 title: "化石骨刺地面基座层（fossilspike_base、fossilspike2_base）"
 created: "2026-11-05"
-updated: "2026-11-05"
+updated: "2026-11-15"
 type: prefab
 summary: "Stalker 两代化石尖刺攻击的地面基座动画实体：由尖刺本体在起刺/砸地回调里生成并引擎父挂，自身零玩法组件、无自删，生命期挂在宿主上（引擎回收未核验）；本体 fossilspike/fossilspike2 为带 combat 的混合结构，页内辨析不计 FX 覆盖。"
 aliases: ["fossilspike_base", "fossilspike2_base", "fossilspike", "fossilspike2", "化石骨刺", "化石笼子", "骨刺地面基座", "Stalker 尖刺 FX"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/fossil_spike.lua", "prefabs/fossil_spike2.lua", "prefabs/stalker.lua", "stategraphs/SGstalker.lua", "brains/stalkerbrain.lua", "simutil.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 本体辨析：`fossilspike`（官方名"化石笼子"）与 `fossilspike2`（官方名"化石骨刺"）是带 combat／物理的**混合结构攻击实体**，不在本页 FX 覆盖内；基座只是它们的视觉下层。宿主是 Boss"复活的骨架"（Stalker，官方名见[验证记录](#验证记录)；含中庭 atriumstalker 形态），战斗规则不展开。
 - 重要副作用：两个 base 都 **没有自删钩子**——`persists=false` 不入存档，但只要宿主不消失就永远定格在最后一帧；自身没有显式移除，实际回收依赖宿主实体与引擎父子（未核验）。可见伤害全部在宿主的 `DoDamage`（摧毁可工作物、拾取采集物、击杀／攻击单位），base 自身零玩法组件。
 - 修改边界：只覆盖 2 个注册的工厂、生成点、父挂与清理；宿主尖刺的攻击数值、骨刺 Boss 的 Brain 决策与 SG 全貌、`erode_ash` 消散烟（通用 FX，另有归属）不展开。
-- 名称：宿主官方名 `STRINGS.NAMES.FOSSILSPIKE`＝"化石笼子"（[po](../../../raw/current/scripts/languages/chinese_s.po#L342969-L342972)）、`STRINGS.NAMES.FOSSILSPIKE2`＝"化石骨刺"（[po](../../../raw/current/scripts/languages/chinese_s.po#L342974-L342977)）；`FOSSILSPIKE_BASE`／`FOSSILSPIKE2_BASE` 无 `STRINGS.NAMES.*` 键，标题中的"地面基座层"是已核验的效果描述，**非官方译名**。
+- 名称：宿主官方名 `STRINGS.NAMES.FOSSILSPIKE`＝"化石笼子"（[po](../../../raw/current/scripts/languages/chinese_s.po#L343054-L343057)）、`STRINGS.NAMES.FOSSILSPIKE2`＝"化石骨刺"（[po](../../../raw/current/scripts/languages/chinese_s.po#L343059-L343062)）；`FOSSILSPIKE_BASE`／`FOSSILSPIKE2_BASE` 无 `STRINGS.NAMES.*` 键，标题中的"地面基座层"是已核验的效果描述，**非官方译名**。
 
 ## 注册与构造
 
@@ -92,11 +92,12 @@ end
 - **边界：伤害在宿主不在 base。** 一代对无 locomotor 目标绕过 combat 直接 `health:Kill`，二代 combat 伤害 100；base 是 `FX`＋`NOCLICK` 的纯动画层，零玩法组件。[一代 DoDamage 分支](../../../raw/current/scripts/prefabs/fossil_spike.lua#L94-L101)、[二代调参](../../../raw/current/scripts/prefabs/fossil_spike2.lua#L264-L266)
 - **边界：`groundspike` 标签只在一代本体上。** 二代标签只有 `notarget`＋`fossilspike`；Boss 布点查重用 `fossilspike`＋`groundspike` 两个标签，两代都会被命中，但依赖 `groundspike` 标签做检测的系统只对一代生效。[一代标签](../../../raw/current/scripts/prefabs/fossil_spike.lua#L203-L205)、[二代标签](../../../raw/current/scripts/prefabs/fossil_spike2.lua#L255-L256)、[查重标签](../../../raw/current/scripts/prefabs/stalker.lua#L517-L520)
 - **边界：`fossilspikes` 是事件名不是 prefab 名。** SGstalker／stalkerbrain 里的 `"fossilspikes"` 字符串是 Boss 技能事件（对应 `fossilspike2` 的螺旋雨），与 `fossilspike`／`fossilspike2` 的 prefab 注册是两回事；全库没有 `SpawnPrefab("fossilspike_base")` 之外的动态拼名生成。[brain 派发](../../../raw/current/scripts/brains/stalkerbrain.lua#L534-L535)、[反查记录](#验证记录)
+- 到期消散的灰烬团（erode_ash）归 [[reference/prefabs/glass_fx]]；本页只覆盖基座层
 
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/fossil_spike.lua`、`prefabs/fossil_spike2.lua`（本体／base 两套工厂、StartSpike／RestartSpike／KillSpike／OnImpact 全链），按需读取 `prefabs/stalker.lua` 的 SpawnSnare／SpawnSnares／DoSpawnSpikes／GenerateSpiralSpikes／SNAREOVERLAP_TAGS，`stategraphs/SGstalker.lua` 的 snare／spikes 状态与事件，`brains/stalkerbrain.lua` 的能力决策，`simutil.lua` 的 `ErodeAway`，`tuning.lua` 的 `STALKER_SNARE_*` 与 `FOSSIL_SPIKE_DAMAGE`。全 `raw/current/scripts` 反查：`grep -rn "fossilspike_base" --include=*.lua` 命中 3 行（依赖表 L9、生成 L157、注册 L260，均在 `fossil_spike.lua`）；`fossilspike2_base` 命中 3 行（L9／L151／L306，均在 `fossil_spike2.lua`）——两 base 均无外部生成点、无动态拼名；`fossilspike` 另命中 stalker.lua 依赖表（L39、L59）与生成（L568）及 SGstalker／brain 的事件名；`fossilspike2` 另命中 stalker.lua 依赖表（L60）与生成（L845）。`fossilsnare`／`fossilspikes`（brain L146、SGstalker L141/L535）已辨析为事件名。
-- 名称核验：`languages/chinese_s.po` 定向检索——`FOSSILSPIKE`＝"化石笼子"、`FOSSILSPIKE2`＝"化石骨刺"（锚点见"快速判断"）、宿主 `STRINGS.NAMES.STALKER`＝"复活的骨架"（[L349995-L349997](../../../raw/current/scripts/languages/chinese_s.po#L349995-L349997)）；`FOSSILSPIKE_BASE`／`FOSSILSPIKE2_BASE` 无 `STRINGS.NAMES.*` 键，标题使用效果描述。
+- 名称核验：`languages/chinese_s.po` 定向检索——`FOSSILSPIKE`＝"化石笼子"、`FOSSILSPIKE2`＝"化石骨刺"（锚点见"快速判断"）、宿主 `STRINGS.NAMES.STALKER`＝"复活的骨架"（[L350085-L350087](../../../raw/current/scripts/languages/chinese_s.po#L350085-L350087)）；`FOSSILSPIKE_BASE`／`FOSSILSPIKE2_BASE` 无 `STRINGS.NAMES.*` 键，标题使用效果描述。
 - 分档说明：`size_class: standard`——2 个同构注册、单一宿主链（一代困人／二代尖刺雨两条生成路径但共用同一结构），无多阶段生命周期；本体辨析限于快速判断一节。实测行数与字节见结构检查。
 - 未覆盖：`erode_ash`（通用消散烟）、`blinkfocus_marker`（SpawnSnare 附带生成的控制器逃生标记）、Stalker 的 Brain 全决策树与其余技能、二代 Boss `atriumstalker` 形态差异、动画包内容与观感。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录。
@@ -106,4 +107,5 @@ end
 
 - [[reference/prefabs/fossilized_break_fx|化石碎裂与化石化特效]]（同属 Stalker／化石主题的一次性 FX；对照本地代理＋联网壳结构）
 - [[reference/prefabs/groundpoundring_fx|冲击环、爆点与碎块表现特效]]（同族砸地环形背景层）
-- 返回 [[reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]
+- 返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

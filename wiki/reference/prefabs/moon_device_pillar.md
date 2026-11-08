@@ -1,7 +1,7 @@
 ---
 title: "月装置支柱、顶盖、一阶段破碎与天体裂缝裂纹层（moon_device_pillar、moon_device_top、moon_device_break_stage1、moon_fissure_fx）"
 created: "2026-11-04"
-updated: "2026-11-04"
+updated: "2026-11-15"
 type: prefab
 summary: "月亮虹吸器的阶段支柱与顶盖、首次破碎动画，以及天体裂缝按月相显隐的裂纹层四个独立注册：工厂、生成条件、父挂、端与清理。"
 aliases: ["moon_device_pillar", "moon_device_top", "moon_device_break_stage1", "moon_fissure_fx", "月装置支柱", "月装置顶盖", "月装置破碎", "天体裂缝裂纹层", "月亮虹吸器支柱", "月亮虹吸器顶盖", "月装置外围表现"]
@@ -35,7 +35,7 @@ status: active
 
 - `SetPrefabNameOverride(nameoverride)` 只写 `inst.nameoverride`，注释明确“只改描述与名称显示、不覆盖 prefab 本身”；`GetBasicDisplayName` 在其非空时回退到 `STRINGS.NAMES`。支柱／顶端的 `prefab` 仍是各自注册名，不能据显示名判定实体是 `moon_device`。[语义 L846-L850](../../../raw/current/scripts/entityscript.lua#L846-L850)、[读取 L687-L692](../../../raw/current/scripts/entityscript.lua#L687-L692)
 - 声明不等于生成：支柱／顶端注册沿用装置的整份 `assets`／`prefabs`（含本页外的破碎 2／3、天体英雄、陨石生成器等）；`moon_fissure_fx` 传的也是含宿主 `anim/moon_fissure.zip` 的整份 `assets`，且没有 `prefabs` 参数。[装置声明 L1-L32](../../../raw/current/scripts/prefabs/moon_device.lua#L1-L32)、[裂纹注册 L292](../../../raw/current/scripts/prefabs/moon_fissure.lua#L292-L292)
-- 名称：简中 `.po` 定向检索四个注册名的 `STRINGS.NAMES` 键均无命中，上述中文都是效果描述，非官方译名。宿主 `moon_device`＝“月亮虹吸器”、`moon_fissure`＝“天体裂缝”命中官方键，仅用于说明来源。[月亮虹吸器 L345829-L345832](../../../raw/current/scripts/languages/chinese_s.po#L345829-L345832)、[天体裂缝 L345854-L345857](../../../raw/current/scripts/languages/chinese_s.po#L345854-L345857)
+- 名称：简中 `.po` 定向检索四个注册名的 `STRINGS.NAMES` 键均无命中，上述中文都是效果描述，非官方译名。宿主 `moon_device`＝“月亮虹吸器”、`moon_fissure`＝“天体裂缝”命中官方键，仅用于说明来源。[月亮虹吸器 L345914-L345917](../../../raw/current/scripts/languages/chinese_s.po#L345914-L345917)、[天体裂缝 L345939-L345942](../../../raw/current/scripts/languages/chinese_s.po#L345939-L345942)
 
 ## 关联机制导航
 
@@ -49,6 +49,7 @@ status: active
 | 父挂与端 | 支柱：`addpillar` 生成后 `entity:SetParent(装置.entity)`，再按 `-2.7`／`0`／`+2.7` 四个偏移与 0／90／180／270 旋转摆放；顶端：`spawntop` 生成后父挂；裂纹层：宿主生成后 `SetParent`。 | 主模拟生成；客户端通过联网实体与父级关系拿到实例。代码走 `entity:SetParent`，不经 `AddChild`，`EntityScript.children` 不登记。 | [支柱 L97-L119](../../../raw/current/scripts/prefabs/moon_device.lua#L97-L119)、[顶端 L174-L179](../../../raw/current/scripts/prefabs/moon_device.lua#L174-L179)、[裂纹层父挂](../../../raw/current/scripts/prefabs/moon_fissure.lua#L210-L211)、[AddChild L921-L935](../../../raw/current/scripts/entityscript.lua#L921-L935) |
 | 清理 | 支柱／顶端：破碎时 `stage2_break`／`stage3_break` 下一帧逐个 `Remove`；两者不单独存档。首破 FX：1.5 秒后 `ErodeAway`，默认腐蚀 1 秒，线程结束才 `Remove`；不监听 `animover`。裂纹层：无自删，宿主被装上月坛部件时直接 `Remove` 宿主。 | 主模拟；宿主删除时 `entity:SetParent` 子实体的引擎级联未核验。 | [柱／顶移除 L190-L204](../../../raw/current/scripts/prefabs/moon_device.lua#L190-L204)、[ErodeAway 调用 L588](../../../raw/current/scripts/prefabs/moon_device.lua#L588-L588)、[实现 L575-L596](../../../raw/current/scripts/simutil.lua#L575-L596)、[宿主移除 L69-L75](../../../raw/current/scripts/prefabs/moon_fissure.lua#L69-L75) |
 | 月相层、数据与排序 | 宿主 `UpdateState` 把 `low`／`med`／`high`／`full` 从宿主层隐藏，并按 `lightstate_data` 在裂纹层上显示；`backing` 按亮灯与否在两者间对调；`delayed_transition` 在两侧同播 `transition`→`crack_idle`，月相变化先取消旧任务再随机 0～1 秒后过渡。`MOON_STATES` 把月相映射 1～5；`_level` 是 `net_tinybyte`（`moonfissure.level`，脏事件名 `leveldirty`）；本 prefab 不监听 `leveldirty`，工厂在客户端早退前注册 0 周期 `OnUpdateLight` 并调用一次，主模拟另有睡眠取消／唤醒恢复，`aurafn` 与 `getstatus` 也读 `_level`。排序上宿主 `SetFinalOffset(3)`，裂纹层未设层／排序。 | 层显隐与过渡只在主模拟；客户端读 `_level` 做灯光插值，跨端层同步未核验。 | [层控制 L85-L108](../../../raw/current/scripts/prefabs/moon_fissure.lua#L85-L108)、[过渡 L110-L125](../../../raw/current/scripts/prefabs/moon_fissure.lua#L110-L125)、[状态映射 L36-L43](../../../raw/current/scripts/prefabs/moon_fissure.lua#L36-L43)、[netvar L174-L175](../../../raw/current/scripts/prefabs/moon_fissure.lua#L174-L175)、[宿主 FinalOffset L172](../../../raw/current/scripts/prefabs/moon_fissure.lua#L172-L172) |
+| 关联 Prefab：moon_altar_break | 同一次破碎序列：清场回调按祭坛 prefab 名映射生成 _break；本页覆盖 stage1 破碎与天体裂缝层 | —| [[reference/prefabs/moon_altar_break]] |
 | 关联 Prefab | `moon_device_break_stage2`／`_stage3` 是通用表注册，细节见 [[reference/prefabs/moonstorm_glass_fx]]；装置内连接件 `moon_altar_link_contained` 是另一个 Prefab（本页不展开），与 [[reference/prefabs/moon_altar_link_fx]] 的通用表 FX 不是同一对象。 | — | [连接件生成 L181-L188](../../../raw/current/scripts/prefabs/moon_device.lua#L181-L188) |
 
 ## 典型接入
@@ -90,4 +91,4 @@ end
 - 游戏运行：未运行。
 - 结构检查：`validate_page.py`（standard 档）与 `validate_source_links.py --strict` 通过；文内 Lua 片段经 `parser_probe.exe --syntax-only` 通过。
 
-返回 [[reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]。
+返回 [[index/reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]。

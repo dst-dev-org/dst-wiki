@@ -34,7 +34,7 @@ status: active
 | `wave_shimmer_flood` | 同公共壳；build／bank 均为 `wave_shimmer_flood`。 | 注册存在，但全 scripts 未检出生成点。[工厂](../../../raw/current/scripts/prefabs/wave_shimmer.lua#L64-L70) |
 | `wave_shore` | `fn`：同公共壳，但 build／bank `wave_shore`、初始 `idle_small`、`ANIM_ORIENTATION.OnGround`，并挂 `SetAnim`；管理器设位／转向后调用 `SetAnim`，按左右 45°／90° 地块组合选 `idle_big`／`idle_med`（向岸侧移半格）／随机 `idle_small`／`idle_small2`／`idle_small3`／`idle_small4`。 | 岸边浪朝向由 `SetAnim` 决定，工厂本身不探测地形。[工厂](../../../raw/current/scripts/prefabs/wave_shore.lua#L35-L70)、[选向](../../../raw/current/scripts/prefabs/wave_shore.lua#L9-L33) |
 
-三个文件都在 `PREFABFILES`（prefablist.lua）中登记，7 名随文件注册。[登记](../../../raw/current/scripts/prefablist.lua#L1417-L1419) 简中 `chinese_s.po` 定向检索仅 `STRINGS.NAMES.WAVEYJONES` 含 WAVE，7 名均无名称键。
+三个文件都在 `PREFABFILES`（prefablist.lua）中登记，7 名随文件注册。[登记](../../../raw/current/scripts/prefablist.lua#L1420-L1422) 简中 `chinese_s.po` 定向检索仅 `STRINGS.NAMES.WAVEYJONES` 含 WAVE，7 名均无名称键。
 
 ## 关联机制导航
 
@@ -101,4 +101,4 @@ end
 
 - [[reference/prefabs/boat_water_fx|船尾航迹水花（boat_water_fx）]]、[[reference/components/boattrail|boattrail]]、[[reference/components/wavemanager|wavemanager]]
 - [[reference/prefabs/ocean_splash_med1|海面水花特效族（ocean_splash_med1）]]、[[reference/prefabs/splash|落水水花（splash 族）]]
-- 返回 [[reference/prefabs/fx-water-index|水面、航海与船件]]。
+- 返回 [[index/reference/prefabs/fx-water-index|水面、航海与船件]]。

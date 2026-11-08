@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 四名是通用表表现；喷气孔热伤害、烹熟与仪式启用由各自生成者处理。代理、本地表现与清理见 [[reference/mechanisms/generic-fx-factory#关键流程]]。
-- 名称：四名在简中 `.po` 无显示名键；标题“查理”取角色官方名（[po](../../../raw/current/scripts/languages/chinese_s.po#L340789-L340792)），其余中文为按条目和调用语境核验的效果描述。
+- 名称：四名在简中 `.po` 无显示名键；标题“查理”取角色官方名（[po](../../../raw/current/scripts/languages/chinese_s.po#L340874-L340877)），其余中文为按条目和调用语境核验的效果描述。
 
 ## 注册与构造
 
@@ -47,4 +47,4 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394。四项 bank/build/anim/sound/fn 与生成点已核；`raw/current/scripts` 全树检索完整名及 `fumarole_`、`charlie_circle` 前缀，区分依赖声明与生成。动画素材、游戏表现及模组动态调用未核验。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-world-index|天气、地形与生态痕迹]]。
+返回 [[index/reference/prefabs/fx-world-index|天气、地形与生态痕迹]]。

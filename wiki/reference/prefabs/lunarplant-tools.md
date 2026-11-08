@@ -1,13 +1,13 @@
 ---
 title: "亮茄工具族（pickaxe_lunarplant／shovel_lunarplant）"
 created: "2026-11-06"
-updated: "2026-11-07"
+updated: "2026-11-29"
 type: prefab
-summary: "亮茄镐与亮茄锄铲两注册的同构组装参照：动作工具加武器位面伤害、亮茄头盔套装加成监听、破损循环与修补套件修理、幸运触手协战。"
-aliases: ["pickaxe_lunarplant", "shovel_lunarplant", "亮茄粉碎者", "亮茄锄铲", "Brightshade Smasher", "Brightshade Shoevel", "亮茄工具", "月晶工具", "月亮植物工具"]
+summary: "亮茄镐与亮茄锄铲的工具动作、武器位面伤害、头盔套装加成与修补循环，以及亮茄触手从装备技或外壳弹生成后的攻击和退场。"
+aliases: ["pickaxe_lunarplant", "shovel_lunarplant", "lunarplanttentacle", "亮茄粉碎者", "亮茄锄铲", "Brightshade Smasher", "Brightshade Shoevel", "亮茄工具", "月晶工具", "月亮植物工具", "亮茄触手"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/pickaxe_lunarplant.lua", "prefabs/shovel_lunarplant.lua", "prefabs/sword_lunarplant.lua", "prefabs/staff_lunarplant.lua", "prefabs/forge_repair_kits.lua", "prefabs/lunar_forge.lua", "prefabs/lunarplanttentacle.lua", "prefabs/skilltree_wormwood.lua", "prefabs/hats.lua", "prefabs/lunarrift_crystals.lua", "components/lunarplant_tentacle_weapon.lua", "components/planardamage.lua", "components/damagetypebonus.lua", "components/spdamageutil.lua", "components/combat.lua", "components/weapon.lua", "components/tool.lua", "components/equippable.lua", "components/finiteuses.lua", "components/forgerepairable.lua", "components/forgerepair.lua", "components/farmtiller.lua", "components/workable.lua", "components/setbonus.lua", "standardcomponents.lua", "constants.lua", "tuning.lua", "recipes.lua", "componentactions.lua", "actions.lua", "componentutil.lua", "widgets/itemtile.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:27075228"
+sources: ["prefabs/pickaxe_lunarplant.lua", "prefabs/shovel_lunarplant.lua", "prefabs/sword_lunarplant.lua", "prefabs/staff_lunarplant.lua", "prefabs/forge_repair_kits.lua", "prefabs/lunar_forge.lua", "prefabs/lunarplanttentacle.lua", "prefabs/skilltree_wormwood.lua", "prefabs/hats.lua", "prefabs/lunarrift_crystals.lua", "components/lunarplant_tentacle_weapon.lua", "components/planardamage.lua", "components/damagetypebonus.lua", "components/spdamageutil.lua", "components/combat.lua", "components/weapon.lua", "components/tool.lua", "components/equippable.lua", "components/finiteuses.lua", "components/forgerepairable.lua", "components/forgerepair.lua", "components/farmtiller.lua", "components/workable.lua", "components/setbonus.lua", "standardcomponents.lua", "constants.lua", "tuning.lua", "recipes.lua", "componentactions.lua", "actions.lua", "componentutil.lua", "widgets/itemtile.lua", "languages/chinese_s.po", "stategraphs/SGlunarplanttentacle.lua", "stategraphs/commonstates.lua", "prefabs/slingshotammo.lua", "components/health.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -21,6 +21,7 @@ status: active
 - 优先使用：借"耗尽→破损→修补套件复原"循环直接用 MakeForgeRepairable，协议见 [[reference/components/forgerepairable#关键流程]]；手工套装监听的复刻见下方典型接入；触手协战按 [[reference/components/lunarplant_tentacle_weapon#典型接入]]。
 - 重要副作用：耐久耗尽不删除实体，而是移除 equippable／tool／weapon 并加 `broken` 标签（`isbroken` net_bool 同步客户端 floater 外观）；佩戴亮茄头盔持握时武器伤害×1.1、位面伤害＋5；武器攻击每次也扣 1 耐久。[OnBroken](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L136-L144)、[套装加成](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L11-L27)
 - 修改边界：组件配置全在服务端，公共端仅标签、floater 与 net 同步；onequip 有皮肤分支，但本 build 的 skins_defs_data 与 prefabskin 均未登记这两注册的皮肤条目；同族武器 sword_lunarplant／staff_lunarplant 与帽本体 lunarplanthat 的机制不在本页展开（关联导航留源码入口）。[端分界](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L184-L189)
+- [亮茄触手](#亮茄触手)由装备协战回调或亮茄外壳弹生成。两者使用同一注册，分别走普通和快速攻击状态。
 
 ## 注册与构造
 
@@ -29,7 +30,7 @@ status: active
 | `pickaxe_lunarplant` | `Prefab("pickaxe_lunarplant", fn, assets, prefabs)`：fn 内公共端建实体／动画／标签／floater／`isbroken` net_bool → SetPristine → 主模拟 finiteuses、planardamage、damagetypebonus、inspectable、inventoryitem、SetupComponents、lunarplant_tentacle_weapon、MakeForgeRepairable、MakeHauntableLaunch | 工具挂 HAMMER＋MINE，效率同 `PICKAXE_LUNARPLANT_EFFICIENCY`（4/3）＋EnableToughWork；消耗 HAMMER 1、MINE `HAMMER_USES/PICKAXE_USES`（75/33≈2.27）；600 用；武器伤害 32.5、位面 10。[工具](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L93-L96)、[消耗](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L193-L197)、[数值](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L200-L206) |
 | `shovel_lunarplant` | 同构（另一文件，同段式初始化，同为四合一） | 工具仅挂 DIG（效率缺省 1），另 `AddInherentAction(ACTIONS.TILL)`＋farmtiller；破损时同步移除 TILL 与 farmtiller；消耗 DIG／TILL 各 1；250 用；武器伤害 17.2、位面 10。[工具](../../../raw/current/scripts/prefabs/shovel_lunarplant.lua#L88-L100)、[消耗](../../../raw/current/scripts/prefabs/shovel_lunarplant.lua#L192-L196)、[破损移除](../../../raw/current/scripts/prefabs/shovel_lunarplant.lua#L102-L108) |
 
-- 名称核验：`STRINGS.NAMES.PICKAXE_LUNARPLANT`＝"亮茄粉碎者"（[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L346854-L346857)）；`STRINGS.NAMES.SHOVEL_LUNARPLANT`＝"亮茄锄铲"（[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L349339-L349342)）。
+- 名称核验：`STRINGS.NAMES.PICKAXE_LUNARPLANT`＝"亮茄粉碎者"（[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L346939-L346942)）；`STRINGS.NAMES.SHOVEL_LUNARPLANT`＝"亮茄锄铲"（[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L349429-L349432)）。
 - 获取：两注册都是月亮锻造台配方——纯粹辉煌×1＋亮茄外壳×2，`TECH.LUNARFORGING_TWO`＋`station_tag="lunar_forge"`＋nounlock（[pickaxe 配方](../../../raw/current/scripts/recipes.lua#L853)、[shovel 配方](../../../raw/current/scripts/recipes.lua#L854)）；科技由 lunar_forge 站 prototyper 树 `LUNARFORGING=2` 就近提供（[站组装](../../../raw/current/scripts/prefabs/lunar_forge.lua#L148-L152)、[树值](../../../raw/current/scripts/tuning.lua#L1448-L1450)）。全库 grep 未发现 SpawnPrefab／掉落／世界生成入口，常规获取只有该配方。
 - 同族：`sword_lunarplant`（亮茄剑）复制了本页的 SetBuffOwner／破损循环结构（[同款监听](../../../raw/current/scripts/prefabs/sword_lunarplant.lua#L31-L63)），见 [[reference/prefabs/sword_lunarplant|亮茄剑]]；`staff_lunarplant` 的套装走 setbonus 组件路线（[对照](../../../raw/current/scripts/prefabs/staff_lunarplant.lua#L225)）。
 
@@ -43,7 +44,7 @@ status: active
 | 组件：finiteuses | pickaxe 600 用（HAMMER 1／MINE 75/33）；shovel 250 用（DIG／TILL 各 1）；耗尽触发 MakeForgeRepairable 的 `_onbroken` | current/total 变化经 onfiniteuses 刷新 forgerepairable 可修标志 | [[reference/components/finiteuses#关键接口]]；[pickaxe 消耗](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L193-L197)、[刷新路径](../../../raw/current/scripts/components/finiteuses.lua#L1-L8) |
 | 组件：planardamage | `SetBaseDamage(10)`；套装激活 `AddBonus(+5,"setbonus")`，关闭时移除 | 位面值随 weapon 链以 SpDamage 进入战斗结算 | [[reference/components/planardamage#关键接口]]；[pickaxe 配置](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L202-L203)、[加成](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L11-L27)、[位面收集](../../../raw/current/scripts/components/spdamageutil.lua#L22-L29) |
 | 组件：damagetypebonus | `AddBonus("shadow_aligned", inst, 1.1)`：目标带 shadow_aligned 标签时武器普通与位面伤害同乘 1.1 | 消费在 Weapon:GetDamage 的 target 标签判断 | [[reference/components/damagetypebonus#关键接口]]；[注册](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L205-L206)、[消费](../../../raw/current/scripts/components/weapon.lua#L97-L101) |
-| 组件：lunarplant_tentacle_weapon | 装备期监听持有者 `onattackother`，命中后按 20%＋幸运刷 `lunarplanttentacle` 协战 | 默认门槛：虫木技能 `wormwood_allegiance_lunar_plant_gear_2` | [[reference/components/lunarplant_tentacle_weapon#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L213)、[技能节点](../../../raw/current/scripts/prefabs/skilltree_wormwood.lua#L210-L218) |
+| 组件：lunarplant_tentacle_weapon | 装备期监听持有者的 `onattackother`。事件在 `CanHitTarget` 通过后、伤害结算前发出，回调校验武器后尝试生成 `lunarplanttentacle` | 默认要求虫木技能 `wormwood_allegiance_lunar_plant_gear_2`，并检查目标有效、20% 基础概率加幸运掷点和落点 | [亮茄触手](#亮茄触手)、[[reference/components/lunarplant_tentacle_weapon#关键接口]]；[事件时序](../../../raw/current/scripts/components/combat.lua#L1147-L1166)、[挂载](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L213)、[技能节点](../../../raw/current/scripts/prefabs/skilltree_wormwood.lua#L210-L218) |
 | 组件：inspectable／inventoryitem／floater | 基础检视、拾取与漂浮；floater 尺寸/换装由 SetIsBroken 按破损态切换 | 破损漂浮换 broken 动画（SWAP_DATA_BROKEN） | [[reference/components/finiteuses#关键接口]]（耗尽）、[破损 floater](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L111-L134) |
 | 同步：isbroken（net_bool） | 服务端 SetIsBroken `set()`；客户端监听 `isbrokendirty` 调 OnIsBrokenDirty 调整 floater 尺寸/偏移/缩放 | 两注册同构，net 名各带自身 prefab 前缀 | [pickaxe net](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L180-L189)、[shovel 同构](../../../raw/current/scripts/prefabs/shovel_lunarplant.lua#L179-L189) |
 | API／数据：MakeForgeRepairable＋FORGEMATERIALS.LUNARPLANT | 注册修理材料 `"lunarplant"`；`_onbroken` 先卸装归还再调 OnBroken；finiteuses 分支接管耗尽回调 | 破损后仍可修理的实体保留由本 helper 支撑 | [[reference/components/forgerepairable#关键流程]]；[helper](../../../raw/current/scripts/standardcomponents.lua#L1851-L1884)、[材料枚举](../../../raw/current/scripts/constants.lua#L1962-L1967) |
@@ -51,10 +52,18 @@ status: active
 | API／数据：套装判定（手工监听） | 持握时监听持有者 equip/unequip：装备 `lunarplanthat`（HEAD）→启用加成；换/摘 HEAD 帽→关闭；自带初值检查当前头槽 | 只看 `hat.prefab=="lunarplanthat"`，与 setbonus 组件系统的 head+body 配对无关（见陷阱） | [监听对](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L29-L63)、[setbonus 组件对照](../../../raw/current/scripts/components/setbonus.lua#L52-L64) |
 | API／数据：show_broken_ui＋broken 标签 | 公共端预置 show_broken_ui；破损加 broken 标签、inspectable.nameoverride 改检视文案 | 消费在物品栏格：broken 时显示破损底并置零熟度条 | [标签](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L169-L178)、[OnBroken](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L136-L144)、[itemtile 消费](../../../raw/current/scripts/widgets/itemtile.lua#L945-L962) |
 | API／数据：TUNING | `PICKAXE_LUNARPLANT_USES=600`／`SHOVEL_LUNARPLANT_USES=250`、`PICKAXE_LUNARPLANT_EFFICIENCY=4/3`、伤害 `wilson_attack*1.25-10`／`wilson_attack*0.8-10`（wilson_attack=34）、位面 10、套装三键 1.1／1.1／5 | 服务端读取；改键即改全族 | [次数与效率](../../../raw/current/scripts/tuning.lua#L182-L192)、[伤害](../../../raw/current/scripts/tuning.lua#L384-L396)、[基数](../../../raw/current/scripts/tuning.lua#L31-L37) |
-| 关联 Prefab：lunarplanttentacle | 触手协战产物：目标旁生成、SetTarget 攻击；9 秒自动退场，`persists=false` 不存档 | 触手自带 70 伤害＋15 位面 | [生成](../../../raw/current/scripts/components/lunarplant_tentacle_weapon.lua#L59-L82)、[触手实体](../../../raw/current/scripts/prefabs/lunarplanttentacle.lua#L45-L77)；Wiki 待建 |
+| Prefab：lunarplanttentacle | 装备协战与亮茄外壳弹共用的临时战斗实体 | 主模拟设置目标、攻击与退场 | [亮茄触手](#亮茄触手) |
 | 关联 Prefab：lunarplant_kit | 修理包（配方同站：纯粹辉煌×1＋亮茄外壳×1） | 堆叠道具，修理消耗 1 个 | [配方](../../../raw/current/scripts/recipes.lua#L855)、[kit 组装](../../../raw/current/scripts/prefabs/forge_repair_kits.lua#L41-L58)；名称见 [[reference/components/forgerepair#典型接入]] |
-| 关联 Prefab：lunarplanthat | 套装帽（官方名"亮茄头盔"，HEAD 槽）；戴帽才触发本页加成 | 帽自身另有 setbonus 组件（月亮抗性）与独立破损循环 | [帽组装](../../../raw/current/scripts/prefabs/hats.lua#L3890-L3926)、[帽名](../../../raw/current/scripts/languages/chinese_s.po#L344864-L344867)；见 [[reference/prefabs/hats-armor|防护与战斗帽族]] |
+| 关联 Prefab：lunarplanthat | 套装帽（官方名"亮茄头盔"，HEAD 槽）；戴帽才触发本页加成 | 帽自身另有 setbonus 组件（月亮抗性）与独立破损循环 | [帽组装](../../../raw/current/scripts/prefabs/hats.lua#L3890-L3926)、[帽名](../../../raw/current/scripts/languages/chinese_s.po#L344949-L344952)；见 [[reference/prefabs/hats-armor|防护与战斗帽族]] |
 | 资源：动画 | `anim/pickaxe_lunarplant.zip`／`anim/shovel_lunarplant.zip`，bank/build 同名，破损切 `broken` 动画 | 注册声明并实际使用 | [pickaxe assets](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L1-L4)、[shovel assets](../../../raw/current/scripts/prefabs/shovel_lunarplant.lua#L1-L4) |
+
+## 亮茄触手
+
+`lunarplanttentacle` 的简中 PO 无独立 `NAMES` 键，亮茄触手是职责描述。公共端使用亮茄藤蔓的动画资源、0.55 倍缩放和 `notarget` 标签。主模拟建 500 生命、攻击和命中基础距离均为 2 的战斗组件、70 基础伤害、15 位面伤害，以及空战利品表。行为由状态图和生成方指定的目标驱动，工厂未装配 Brain。 [注册](../../../raw/current/scripts/prefabs/lunarplanttentacle.lua#L82) · [工厂](../../../raw/current/scripts/prefabs/lunarplanttentacle.lua#L18-L79) · [距离配置](../../../raw/current/scripts/components/combat.lua#L148-L151) · [生命与伤害常量](../../../raw/current/scripts/tuning.lua#L1181-L1184) [亮茄伤害](../../../raw/current/scripts/tuning.lua#L7843-L7844)
+
+- **镐、铲和[[reference/prefabs/sword_lunarplant|亮茄剑]]。** 装备侧组件收到持有者的 `onattackother` 时，校验事件武器就是本件，并检查虫木技能、目标有效、20% 基础概率加幸运掷点与目标旁无洞的可走落点。这里的攻击事件发生在 `CanHitTarget` 通过后、伤害结算前。触手记录持有者为 `owner` 并尝试设敌。待机收到新目标后进 `taunt`，严格超过 0.75 秒且 `TryAttack` 通过才进普通攻击，第 15 帧调用 `DoAttack`。[默认技能门](../../../raw/current/scripts/components/lunarplant_tentacle_weapon.lua#L1-L12) · [生成](../../../raw/current/scripts/components/lunarplant_tentacle_weapon.lua#L59-L82) · [事件位置](../../../raw/current/scripts/components/combat.lua#L1147-L1166) · [等待与攻击](../../../raw/current/scripts/stategraphs/SGlunarplanttentacle.lua#L3-L46) [第 15 帧](../../../raw/current/scripts/stategraphs/SGlunarplanttentacle.lua#L62-L81)
+- **[[reference/prefabs/slingshot-ammo|亮茄外壳弹]]。** 有效目标的命中回调在目标身上维护计数，每次刷新六秒清零任务。首次阈值随机 1–4 次，到点重抽 3–5 次，并在找到同类落点时生成，记录射手为 `owner`。设敌后直接进 `quickattack`，第 8 帧调用 `DoAttack`，命中仍取当时的目标并通过战斗组件的距离与受击门。两种攻击在出手后都检查被指向的目标是否正锁触手，若其战斗组件可选中 `owner` 才把仇恨转回。[命中派发](../../../raw/current/scripts/prefabs/slingshotammo.lua#L89-L108) · [计数与生成](../../../raw/current/scripts/prefabs/slingshotammo.lua#L882-L920) · [快速攻击、转仇恨](../../../raw/current/scripts/stategraphs/SGlunarplanttentacle.lua#L62-L102) · [命中门](../../../raw/current/scripts/components/combat.lua#L1059-L1096)
+- 普通和快速攻击动画结束后都进入 `attack_pst`，播 `breach_pst`，离开该状态时移除。生成后还有 9 秒兜底任务，执行时已在 `attack_pst` 就直接移除，否则切入该状态。死亡状态播 `death2` 并移除物理碰撞，生命组件也可安排淡出。触手不随存档保存。[收招状态](../../../raw/current/scripts/stategraphs/SGlunarplanttentacle.lua#L83-L109) · [动画结束的换态](../../../raw/current/scripts/stategraphs/commonstates.lua#L457-L484) · [定时退场](../../../raw/current/scripts/prefabs/lunarplanttentacle.lua#L10-L16) [计时与持久化](../../../raw/current/scripts/prefabs/lunarplanttentacle.lua#L70-L77) · [死亡](../../../raw/current/scripts/stategraphs/SGlunarplanttentacle.lua#L49-L56) [淡出](../../../raw/current/scripts/components/health.lua#L586-L602)
 
 ## 典型接入
 
@@ -129,15 +138,16 @@ end)
 - **边界：加成只在工具被持握期间维护**：监听挂在持有者身上，卸下即 SetBuffOwner(nil) 并关加成；放背包/箱子里不会因戴帽而保留状态，重新装备时按当前头槽重算。[解绑](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L29-L39)
 - **边界：破损不消失但完全失能**：与普通镐铲（耗尽即 Remove）不同，本族保留实体但移除 equippable/tool/weapon（shovel 另移除 TILL 与 farmtiller），无法装备、工作、攻击；修复后由 SetupComponents 重建同一批组件。[OnBroken/OnRepaired](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L136-L154)、[shovel 移除](../../../raw/current/scripts/prefabs/shovel_lunarplant.lua#L102-L108)
 - **边界：可修窗口与修理消耗**：只有 `current<total` 才会出现 `forgerepairable_lunarplant` 标签（满耐久时右键 kit 无动作）；一次修理直接补满 100% 并消耗 1 个 kit，且目标漂浮在水面时不可修。[刷新](../../../raw/current/scripts/components/finiteuses.lua#L1-L8)、[补满](../../../raw/current/scripts/components/forgerepair.lua#L35-L45)、[漂浮限制](../../../raw/current/scripts/componentactions.lua#L1280-L1283)
-- **边界：触手协战有双重门槛**：需持有者已激活虫木技能 `wormwood_allegiance_lunar_plant_gear_2`，且单次命中过 20%（＋幸运加成）掷点；其他角色持同款武器无触手。细节与修改入口见 [[reference/components/lunarplant_tentacle_weapon#常见陷阱与限制]]。[门槛](../../../raw/current/scripts/components/lunarplant_tentacle_weapon.lua#L1-L4)
+- **装备协战的触发时点。** 通过 `CanHitTarget` 后，持有者的 `onattackother` 在伤害结算前触发。回调要求事件武器为本件、持有者满足默认虫木技能门且目标仍有效，过 20% 基础概率加幸运掷点并找到可用落点才尝试生成。细节与修改入口见 [[reference/components/lunarplant_tentacle_weapon#常见陷阱与限制]]。[事件](../../../raw/current/scripts/components/combat.lua#L1147-L1166)、[伤害结算](../../../raw/current/scripts/components/combat.lua#L1212-L1218)、[技能门](../../../raw/current/scripts/components/lunarplant_tentacle_weapon.lua#L1-L4)、[回调](../../../raw/current/scripts/components/lunarplant_tentacle_weapon.lua#L59-L82)
 - **边界：MINE 消耗联动**：`SetConsumption(MINE, x)` 会由 finiteuses 自动同设 REMOVELUNARBUILDUP 消耗为 x；shovel 的 DIG 无此联动。[联动](../../../raw/current/scripts/components/finiteuses.lua#L27-L34)
 
 ## 验证记录
 
-- 源码审阅：2026-11-06，Steam buildid 26335394（实读 raw/current/BUILD.txt）。完整读取两注册 prefab 全文（pickaxe 221 行／shovel 220 行）、lunarplant_tentacle_weapon、planardamage、damagetypebonus、finiteuses、forgerepair、forgerepairable、weapon、tool、equippable、workable、setbonus、farmtiller、spdamageutil 的相关全文或定义段；MakeForgeRepairable／MakeHauntableLaunch／FORGEMATERIALS／TOOLACTIONS／EQUIPSLOTS 定义；tuning 相关键与 PROTOTYPER_TREES.LUNAR_FORGE；recipes 两注册＋kit 配方与 lunar_forge 站组装；componentactions 候选、actions REPAIR 执行、combat 伤害结算、itemtile 破损 UI；TryLuckRoll／ShadowTentacleSpawn／技能节点；hats.lua 的 lunarplanthat 段与 chinese_s.po 五个名称键。破损伤害数值另经 scrapbookdata.lua 的 weapondamage 交叉印证（32.5／17.2）。未覆盖：皮肤清单（数据侧）、战斗结算完整分支、触手 SG 行为、sword/staff/armor 族页机制细节。
-- 游戏运行：未运行；未验证实际持握外观、破损/修理的端表现与多人同步时序。
-- 结构检查：2026-11-06，validate_page.py 与 validate_source_links.py（--strict）通过。
+- Steam build 26797476 静态核对亮茄触手注册、两类生成、攻击命中和退场。旧工具章节的来源仅简中 PO 整文件变化，实引的镐、铲、帽译名锚点及内容一致。
+- 工具章节核验动作、套装、修补和相关组件接线。未覆盖皮肤数据侧、完整伤害结算、剑杖护甲的独立机制。
+- 未运行游戏，未验证实际持握外观、破损与修理的端表现、多人同步时序或触手的实际动画与命中。
 
-相关：[[reference/prefabs/index|Prefab 索引]]；[[reference/prefabs/pickaxe|鹤嘴锄（基础镐族参照）]]；[[reference/prefabs/shovel|铁铲（基础铲族参照）]]；[[reference/components/forgerepairable|锻造修理目标侧]]。
+相关：[[index/reference/prefabs/index|Prefab 索引]]；[[reference/prefabs/pickaxe|鹤嘴锄（基础镐族参照）]]；[[reference/prefabs/shovel|铁铲（基础铲族参照）]]；[[reference/components/forgerepairable|锻造修理目标侧]]。
 
-返回 [[reference/prefabs/tools-field-index|工具与野外实用]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

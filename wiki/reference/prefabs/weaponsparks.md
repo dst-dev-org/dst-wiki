@@ -72,5 +72,5 @@ fx.Transform:SetPosition(x, y, z)   -- 单段表现；animover 自删；代理�
 - 源码审阅：2026-10-30，Steam buildid 26230496。工厂全文（四注册装配、flip 双类型、四段本地表现函数、穿刺双段几何与翻转分支、事件数据装载入口）、依赖声明与 .po 名称键核验完毕；快照内无生成点经全库检索确认。未覆盖：`lavaarena_event_server` 数据包内容（master_postinit／生成调用／flip 赋值）、`hit_2`／`hit_3` 动画资源内容、实际视觉与晚加入表现。
 - 游戏运行：未运行；双段镜像与翻转表现未实测。
 
-返回 [[reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

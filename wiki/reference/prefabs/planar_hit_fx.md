@@ -70,5 +70,5 @@ fx.Transform:SetPosition(x + radius * math.cos(theta), math.random(), z - radius
 - 源码审阅：2026-10-30，Steam buildid 26230496。两条目配置、加载器协议、combat 两个触发分支（含 inventory 限定与 planar 门槛）、planarentity 两个生成函数与落点几何逐条核验；.po 名称键定向核验无结果。未覆盖：`spawn_effect_on` 的实际使用者、动画资源内容、位面防御装备清单。
 - 游戏运行：未运行；爆点挂接与偏转表现未实测。
 
-返回 [[reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

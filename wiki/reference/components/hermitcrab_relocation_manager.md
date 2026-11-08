@@ -21,7 +21,7 @@ status: active
 - 职责与适用：仅主机的世界级组件（components/hermitcrab_relocation_manager.lua:73 断言），管理珍珠（hermitcrab）及其房屋、肉架、蜂箱、标记等实体的整体传送；布局硬编码为 `PEARLSETPIECE_MONKEYISLAND`（:10-64，注释注明强依赖 monkeyisland_01 静态布局与 hermitcrab_01 实体）。
 - 优先使用：想整体搬珍珠家当 → `SetupTeleportingPearlToSetPieceData(setpiecedata, centerx, centerz)`（:315）；查询入口 `GetPearl`／`GetPearlsHouse`／`GetPearlsFishingMarkers`（:354、:358、:367）。
 - 重要副作用：传送期间锁 `pearlmovingdata`；全部到位后在 TheWorld 推 `ms_hermitcrab_relocated`（:210），hermitcrab、hermithouse、pearldecorationscore、wagpunk_arena_manager 均监听该事件。
-- 修改边界：传送目标布局由调用方给出（格式同 `PEARLSETPIECE_MONKEYISLAND`）；组件只按 prefab 名配对实体与坐标，不自行选址；`CanPearlMove()`（:282-284）为false 期间拒绝新搬家用例（hermitcrab_relocation_kit.lua:91-93 部署门）。
+- 修改边界：传送目标布局由调用方给出（格式同 `PEARLSETPIECE_MONKEYISLAND`）；组件只按 prefab 名配对实体与坐标，不自行选址；`CanPearlMove()`（:282-284）为false 期间拒绝新搬家用例（hermitcrab_relocation_kit.lua:91-93 部署门，唯一脚本调用方条目见 [[reference/prefabs/hermitcrab-relocation-kit]]）。
 
 ## 关键接口
 

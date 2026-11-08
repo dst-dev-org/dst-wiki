@@ -1,12 +1,12 @@
 ---
 title: "矮星（stafflight）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: prefab
 summary: "唤星法杖生成的矮星实体：脉动光照、供热、烹饪、火势传播、精神光环和定时熄灭，与施法物品分开维护。"
 aliases: ["stafflight", "矮星", "Dwarf Star", "矮星光源", "矮星持续时间", "矮星供热", "矮星烹饪"]
 tags: [prefab, aura, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/stafflight.lua", "prefabs/staff_common.lua", "tuning.lua", "entityscript.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,7 +29,7 @@ status: active
 | `stafflight` | makestafflight(name, is_hot=true, …, is_fx=false) → 公共 Light／Network／net_float／动画 → SetPristine → 主模拟组件 | star_hot 资源，普通热星；定时和作祟熄灭均启用。[工厂](../../../raw/current/scripts/prefabs/stafflight.lua#L66-L147)、[注册](../../../raw/current/scripts/prefabs/stafflight.lua#L202) |
 | `emberlight` | 同函数另一组 name／动画／pre／pst 参数 | 同源关联；有独立时长配置，来源与生命周期见 [[reference/prefabs/emberlight|火球]]，不在本页扩展。[注册区别](../../../raw/current/scripts/prefabs/stafflight.lua#L205)、[定时分支](../../../raw/current/scripts/prefabs/stafflight.lua#L184-L186) |
 
-名称键 `STRINGS.NAMES.STAFFLIGHT` 为“矮星”／Dwarf Star。[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L349335-L349337)、[默认取名](../../../raw/current/scripts/entityscript.lua#L840-L844)
+名称键 `STRINGS.NAMES.STAFFLIGHT` 为“矮星”／Dwarf Star。[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L349425-L349427)、[默认取名](../../../raw/current/scripts/entityscript.lua#L840-L844)
 
 ## 关联机制导航
 
@@ -68,5 +68,6 @@ timerdone 只在 name="extinguish" 时调用 kill_light；主动 ForceExtinguish
 - 源码审阅：2026-10-29，Steam buildid 26230496；完整读取 stafflight.lua，核验普通热星参数、直接组件、公共脉动同步、计时／作祟退出和 staff_common 实际生成。通用组件内部行为复用已有 Wiki，不展开所有消费者。
 - 游戏运行：未运行；未验证实际温度／光环叠加、引燃、读档相位、暂停与长更新或底层渲染，未解包资源。无新增 Lua 示例。
 
-返回 [[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

@@ -52,4 +52,4 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394。逐项检查 bank/build/anim/sound/fn；在 `raw/current/scripts` 全域检索完整名及 `shadowhand`、`waterstreak`、`waterplant_burr`、`waterplant_destroy`、`mastupgrade_lightningrod` 前缀以查动态拼名，命中调用与声明按上表区分。未核验动画实际外观及其他版本。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-water-index|水面、航海与船件]]。
+返回 [[index/reference/prefabs/fx-water-index|水面、航海与船件]]。

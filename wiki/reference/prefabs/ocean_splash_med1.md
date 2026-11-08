@@ -1,12 +1,12 @@
 ---
 title: "海面水花特效族（ocean_splash_med1）"
 created: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-11-11"
 type: prefab
 summary: "八个通用表注册承载海面水花表现：med／small 两档带声水花、ripple 无声背景涟漪、swim 游泳划水尾流；海鱼破水、海钓浮标、玩家游泳、龙虾／水蜘蛛／暗影傀儡与蜜渍路径按各自门禁落点生成。"
 aliases: ["ocean_splash_med1", "ocean_splash_med2", "ocean_splash_small1", "ocean_splash_small2", "ocean_splash_ripple1", "ocean_splash_ripple2", "ocean_splash_swim1", "ocean_splash_swim2", "海面水花", "游泳水花", "水面涟漪", "海面涟漪"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["fx.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwobster.lua", "stategraphs/SGspider_water.lua", "stategraphs/SGoceanfish.lua", "stategraphs/SGshadowwaxwell.lua", "stategraphs/SGshadow_trap.lua", "stategraphs/SGbeeguard.lua", "prefabs/oceanfishdef.lua", "prefabs/oceanfishingbobber.lua", "prefabs/player_common.lua", "prefabs/beequeen.lua", "prefabs/shrouden.lua", "prefabs/slingshotammo.lua", "prefabs/shadow_pillar.lua", "prefabs/waterprojectiles.lua", "prefabs/wobster.lua", "components/sharkboimanager.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -39,12 +39,12 @@ status: active
 |---|---|---|---|
 | 工厂协议 | 代理＋一帧本地表现；消费点全为 `SpawnPrefab` 后 `SetPosition` 落点式 | animover 自删；代理 1 秒回收 | [[reference/mechanisms/generic-fx-factory]] |
 | 海鱼破水（SGoceanfish） | helper 从 `fish_def.breach_fx` 随机取 1 落点 | 服务端；small=`oceanfish_small_1～9`、med=`oceanfish_medium_1～9`；船下（underboat）抑制；eat 破水等多状态调用 | [helper](../../../raw/current/scripts/stategraphs/SGoceanfish.lua#L38-L41)、[调用例](../../../raw/current/scripts/stategraphs/SGoceanfish.lua#L124-L133)、[分档](../../../raw/current/scripts/prefabs/oceanfishdef.lua#L178-L179) |
-| 海钓浮标（oceanfishingbobber） | `SpawnSplashFx` 用 `land_splash_fx` 前缀拼 `tostring(math.random(2))` 落点 | 服务端；抛竿入海（OnProjectileLand）与浮标被鱼食（OnEaten）触发；前缀按浮标种类：med=twig／plug／ball／oval，ripple=空钩与鸟形浮标，small=goose／malbatross | [前缀表](../../../raw/current/scripts/prefabs/oceanfishingbobber.lua#L4-L15)、[拼接](../../../raw/current/scripts/prefabs/oceanfishingbobber.lua#L18-L22)、[入海](../../../raw/current/scripts/prefabs/oceanfishingbobber.lua#L49)、[被食](../../../raw/current/scripts/prefabs/oceanfishingbobber.lua#L86-L91) |
+| 海钓浮标（oceanfishingbobber） | `SpawnSplashFx` 用 `land_splash_fx` 前缀拼 `tostring(math.random(2))` 落点 | 服务端；抛竿入海（OnProjectileLand）与浮标被鱼食（OnEaten）触发；前缀按浮标种类：med=twig／plug／ball／oval，ripple=空钩与鸟形浮标，small=goose／malbatross | [前缀表](../../../raw/current/scripts/prefabs/oceanfishingbobber.lua#L4-L15)、[拼接](../../../raw/current/scripts/prefabs/oceanfishingbobber.lua#L18-L22)、[入海](../../../raw/current/scripts/prefabs/oceanfishingbobber.lua#L49)、[被食](../../../raw/current/scripts/prefabs/oceanfishingbobber.lua#L86-L91)；物品机制见 [[reference/prefabs/oceanfishing-accessories|海钓浮标与假饵]] |
 | 冰洞钓鱼（sharkboimanager） | `SpawnPrefab("ocean_splash_med"..math.random(1, 2))` 落点 | 服务端；冰洞钓鱼交互 | [调用](../../../raw/current/scripts/components/sharkboimanager.lua#L487-L487) |
 | 玩家游泳（SGwilson） | swim1／2 随机落点 | 服务端；`float` 状态 onupdate 游泳前进中每 16 帧（注释标明对齐 swim_loop 长度）、面朝方向身后 0.3 距离、y=0 | [调用](../../../raw/current/scripts/stategraphs/SGwilson.lua#L26062-L26075) |
 | 龙虾 wobster（SGwobster） | small1 **固定名**落点 | 服务端；`bitehook_escape` 2／21 帧＋animqueueover（船下抑制）、`launched_out_of_water` onenter、`hop_pst` 3 帧 | [escape](../../../raw/current/scripts/stategraphs/SGwobster.lua#L100-L132)、[launched](../../../raw/current/scripts/stategraphs/SGwobster.lua#L155)、[hop_pst](../../../raw/current/scripts/stategraphs/SGwobster.lua#L172) |
 | 水蜘蛛（SGspider_water） | small1 **固定名**落点 | 服务端；`eat` 状态 6 帧且 `amphibiouscreature.in_water` | [调用](../../../raw/current/scripts/stategraphs/SGspider_water.lua#L303-L307) |
-| 暗影傀儡（SGshadowwaxwell，[po](../../../raw/current/scripts/languages/chinese_s.po#L349239-L349242)） | `TrySplashFX(inst, size)` 拼 `"ocean_splash_"..(size or "med")..N`，`IsOceanAtPoint` 门禁 | 服务端；spawn 任务按动画倍率缩放：0／20 基准帧 med、44 基准帧 small（未传倍率时 `mult=0.8～1.0`，取倒数后约 20～25／44～55 帧）；death 13／38 帧＋animover；run_start／run 步进 `TryStepSplash` 0.1 秒节流（med）；quickdespawn／lunge_loop med、appear／disappear small | [helper](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L50-L63)、[spawn](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L272-L289)、[步进](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L427-L467)、[death](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L555-L577)、[appear／disappear](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L1127-L1197)、[lunge](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L1272-L1282) |
+| 暗影傀儡（SGshadowwaxwell，[po](../../../raw/current/scripts/languages/chinese_s.po#L349329-L349332)） | `TrySplashFX(inst, size)` 拼 `"ocean_splash_"..(size or "med")..N`，`IsOceanAtPoint` 门禁 | 服务端；spawn 任务按动画倍率缩放：0／20 基准帧 med、44 基准帧 small（未传倍率时 `mult=0.8～1.0`，取倒数后约 20～25／44～55 帧）；death 13／38 帧＋animover；run_start／run 步进 `TryStepSplash` 0.1 秒节流（med）；quickdespawn／lunge_loop med、appear／disappear small | [helper](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L50-L63)、[spawn](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L272-L289)、[步进](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L427-L467)、[death](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L555-L577)、[appear／disappear](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L1127-L1197)、[lunge](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L1272-L1282) |
 | 暗影陷阱／暗影柱 | shadow_trap `TrySplashFX` 落 small1／2；shadow_pillar `DoSplash` 落 med1／2 | 服务端；均 `IsOceanAtPoint` 门禁；trap 在 spawn／trigger／dispell 三状态，pillar 在升起与降下（降下延 10 帧） | [trap](../../../raw/current/scripts/stategraphs/SGshadow_trap.lua#L5-L10)、[trap 调用](../../../raw/current/scripts/stategraphs/SGshadow_trap.lua#L25)、[pillar](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L65-L93) |
 | 蜜渍路径（beequeen／shrouden／slingshotammo） | `TrySpawnHoney`／`TrySpawnGelBlob`：可通行点落蜜渍，不可通行（海面）改落 ripple1／2 | 服务端落点；beequeen 仅按 else 分支，shrouden／slingshotammo 另加 `TheWorld.has_ocean` 门禁 | [beequeen](../../../raw/current/scripts/prefabs/beequeen.lua#L85-L93)、[shrouden](../../../raw/current/scripts/prefabs/shrouden.lua#L162-L171)、[蜂蜜弹](../../../raw/current/scripts/prefabs/slingshotammo.lua#L204-L213)、[黏弹](../../../raw/current/scripts/prefabs/slingshotammo.lua#L665-L676) |
 | 水球投射（waterprojectiles） | `OnHitWaterstreak` 命中点不可通行（海面）时落 small2 **固定名** | 服务端；先 `waterstreak_burst`、再本水花，后 `SpreadProtection` 加湿并移除投射物 | [调用](../../../raw/current/scripts/prefabs/waterprojectiles.lua#L339-L348) |
@@ -85,4 +85,5 @@ end
 - 游戏运行：未运行；水花视觉与音效未实测。
 - 结构检查：2026-11-01 validate_page 通过（standard 档内）；validate_source_links --strict 通过（0 错误 0 警告）；示例 Lua 经 parser_probe --syntax-only 解析通过。
 
-返回 [[reference/prefabs/fx-water-index|水面、航海与船件]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-water-index|水面、航海与船件]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。

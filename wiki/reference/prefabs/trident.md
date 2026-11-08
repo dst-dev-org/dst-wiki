@@ -1,13 +1,13 @@
 ---
 title: "刺耳三叉戟（trident）"
 created: "2026-11-06"
-updated: "2026-11-07"
+updated: "2026-11-30"
 type: prefab
 summary: "原版海洋手持武器 trident：TECH.LOST 蓝图配方制作，近战伤害按攻击者位置分地面 51／海面 76.5，右键点海面触发水爆（伤害 85、可砸矿、掀鱼、拔海带、船漏水、照料农田），耐久 200 兼吃攻击磨损与水爆消耗；无 tool、无取水组件、不可作祟。"
-aliases: ["trident", "刺耳三叉戟", "三叉戟", "Strident Trident"]
+aliases: ["trident", "刺耳三叉戟", "三叉戟", "Strident Trident", "trident_merm", "力挽狂澜三叉戟"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/trident.lua", "components/weapon.lua", "components/equippable.lua", "components/finiteuses.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/tradable.lua", "components/spellcaster.lua", "components/builder.lua", "components/klaussackloot.lua", "components/shard_mermkingwatcher.lua", "componentactions.lua", "actions.lua", "standardcomponents.lua", "constants.lua", "tuning.lua", "recipes.lua", "recipes_filter.lua", "prefabs/blueprint.lua", "prefabs/crabking.lua", "prefabs/mermking.lua", "prefabs/wurt.lua", "prefabs/merm.lua", "prefabs/mermking_gear_buffs.lua", "prefabs/skilltree_wurt.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "skin_strings.lua", "stategraphs/SGwilson.lua", "prefabs/boat.lua", "fx.lua", "screens/redux/scrapbookdata.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/trident.lua", "components/weapon.lua", "components/equippable.lua", "components/finiteuses.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/tradable.lua", "components/spellcaster.lua", "components/builder.lua", "components/klaussackloot.lua", "components/shard_mermkingwatcher.lua", "componentactions.lua", "actions.lua", "standardcomponents.lua", "constants.lua", "tuning.lua", "recipes.lua", "recipes_filter.lua", "prefabs/blueprint.lua", "prefabs/crabking.lua", "prefabs/mermking.lua", "prefabs/wurt.lua", "prefabs/merm.lua", "prefabs/mermking_gear_buffs.lua", "prefabs/skilltree_wurt.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "skin_strings.lua", "stategraphs/SGwilson.lua", "prefabs/boat.lua", "fx.lua", "screens/redux/scrapbookdata.lua", "languages/chinese_s.po", "prefabskins.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -30,7 +30,7 @@ status: active
 
 共同初始化（[trident.lua#L201-L279](../../../raw/current/scripts/prefabs/trident.lua#L201-L279)）：Transform／AnimState／Network → `MakeInventoryPhysics` → 公共端标签 `allow_action_on_impassable`／`guitar`／`pointy`／`sharp`／`weapon` → 实体字段 `spelltype = "MUSIC"` → reticule（目标点 3.5、双摇杆参数、`validfn` 限海面）→ `SetBank("trident")`＋`SetBuild("trident")`＋`idle` → `MakeInventoryFloatable("med", 0.05, {1.1, 0.5, 1.1}, true, -9, {sym_build = "swap_trident"})` → `SetPristine`（非主模拟返回）→ 主模拟依次 weapon → finiteuses → inspectable → inventoryitem → tradable → equippable → `inst.DoWaterExplosionEffect` 方法 → spellcaster。装备槽不逐 prefab 设置，用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)、[EQUIPSLOTS.HANDS](../../../raw/current/scripts/constants.lua#L656)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.TRIDENT`＝刺耳三叉戟（Strident Trident），检视文案"等着轰轰轰吧！"。[.po 名称](../../../raw/current/scripts/languages/chinese_s.po#L350589-L350592)、[.po 检视](../../../raw/current/scripts/languages/chinese_s.po#L20984-L20987)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.TRIDENT`＝刺耳三叉戟（Strident Trident），检视文案"等着轰轰轰吧！"。[.po 名称](../../../raw/current/scripts/languages/chinese_s.po#L350679-L350682)、[.po 检视](../../../raw/current/scripts/languages/chinese_s.po#L20989-L20992)
 
 ### 数值与消耗
 
@@ -39,7 +39,7 @@ status: active
 | 项 | 键 | 实际值 |
 |---|---|---|
 | 近战伤害（攻击者在地面上） | `TUNING.TRIDENT.DAMAGE`＝`wilson_attack`×1.5 | 51 生命值（源码推导，[tuning.lua#L5431](../../../raw/current/scripts/tuning.lua#L5431)） |
-| 近战伤害（攻击者在海面） | `TUNING.TRIDENT.OCEAN_DAMAGE`＝`wilson_attack`×2.25 | 76.5 生命值（[tuning.lua#L5432](../../../raw/current/scripts/tuning.lua#L5432)；图鉴显示"51-76"，[scrapbookdata](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L1537)） |
+| 近战伤害（攻击者在海面） | `TUNING.TRIDENT.OCEAN_DAMAGE`＝`wilson_attack`×2.25 | 76.5 生命值（[tuning.lua#L5432](../../../raw/current/scripts/tuning.lua#L5432)；图鉴显示"51-76"，[scrapbookdata](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L1541)） |
 | 耐久上限 | `TUNING.TRIDENT.USES` | 200（[tuning.lua#L5433](../../../raw/current/scripts/tuning.lua#L5433)） |
 | 每次攻击磨损 | weapon `attackwear`（从未赋值） | 1 耐久点/次（[OnAttack](../../../raw/current/scripts/components/weapon.lua#L105-L121)） |
 | 每次水爆消耗 | 加载期常量 `USES / SPELL.USE_COUNT`＝200/50 | 4 耐久点/次，全寿命 50 次水爆（[trident.lua#L139](../../../raw/current/scripts/prefabs/trident.lua#L139)、[L197](../../../raw/current/scripts/prefabs/trident.lua#L197)；`SPELL.USE_COUNT`＝50，[tuning.lua#L5436](../../../raw/current/scripts/tuning.lua#L5436)） |
@@ -66,7 +66,7 @@ status: active
 
 | 皮肤（官方简中名） | 稀有度 | 接线与差异 | 注册证据 |
 |---|---|---|---|
-| 力挽狂澜三叉戟（trident_merm，Tide-Turner Trident） | ProofOfPurchase | `trident_init_fn`→`basic_init_fn` `SetSkin("trident_merm", "trident")`，主模拟 `AddSkinSounds`；装备／卸装事件与持握换装走通用 [on_equipped](../../../raw/current/scripts/prefabs/trident.lua#L34-L45) | [注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L13328-L13336)、[init](../../../raw/current/scripts/prefabskin.lua#L860-L868)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L407954-L407957)、[英文表](../../../raw/current/scripts/skin_strings.lua#L3883) |
+| 力挽狂澜三叉戟 `trident_merm` | ProofOfPurchase | 初始化换本体外观与物品栏图标，装备读取 `swap_trident`；该登记未配置 `skin_sound`，水爆仍由本体的 `create_water_explosion` 施放 | [皮肤表](../../../raw/current/scripts/prefabskins.lua#L2055-L2058) [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L13630-L13638) [初始化与清除](../../../raw/current/scripts/prefabskin.lua#L860-L871) [装备](../../../raw/current/scripts/prefabs/trident.lua#L34-L53) [施法](../../../raw/current/scripts/prefabs/trident.lua#L272-L276) [简中](../../../raw/current/scripts/languages/chinese_s.po#L408345-L408347) |
 
 ## 关联机制导航
 
@@ -83,11 +83,11 @@ status: active
 | API／数据：`guitar` 标签 | SGwilson 的 CASTSPELL ActionHandler 按此选 `play_strum` 施法状态（弹奏动作） | 客户端 SG 状态选择 | [ActionHandler](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1304-L1312) |
 | API／数据：`allow_action_on_impassable` 标签 | playeractionpicker／playercontroller 将装备／手持物此标签并入 `alwayspassable`，允许对海面等不可通行点给点动作 | 客户端动作筛选 | [picker](../../../raw/current/scripts/components/playeractionpicker.lua#L463)、[controller](../../../raw/current/scripts/components/playercontroller.lua#L5405) |
 | API／数据：`sharp`／`pointy` 标签 | `sharp` 切命中音效档；`pointy` 作 Hutch 伤害反弹电池 | 命中结算／装入 Hutch 时读取 | [[reference/components/combat#关键接口]]；[音效](../../../raw/current/scripts/components/combat.lua#L745)、[电池](../../../raw/current/scripts/prefabs/hutch.lua#L138-L140) |
-| 关联 Prefab：`trident_blueprint` | 教学蓝图（teach 后习得配方）；本体页唯一获取前置 | 掉落见[获取途径](#获取途径蓝图链) | （Wiki 待建）；[蓝图工厂](../../../raw/current/scripts/prefabs/blueprint.lua#L225-L233)、[OnTeach](../../../raw/current/scripts/prefabs/blueprint.lua#L40-L42) |
+| 关联 Prefab：`trident_blueprint` | 教学蓝图（teach 后习得配方）；本体页唯一获取前置 | 掉落见[获取途径](#获取途径蓝图链) | 见 [[reference/prefabs/blueprints|蓝图与建造计划]]；[蓝图工厂](../../../raw/current/scripts/prefabs/blueprint.lua#L225-L233)、[OnTeach](../../../raw/current/scripts/prefabs/blueprint.lua#L40-L42) |
 | 关联 Prefab：`crab_king_waterspout` | 四点采样中无平台的海面点生成，至多 4 个 | 声明于 `prefabs` 且实际 SpawnPrefab；纯 FX（fx.lua 注册表 bank `Bubble_fx`） | [生成](../../../raw/current/scripts/prefabs/trident.lua#L183-L185)、[FX 定义](../../../raw/current/scripts/fx.lua#L2177-L2183) |
 | 关联 Prefab：`bullkelp_plant`／`bullkelp_root` | 水爆将海带连根拔起：爆出 product（继承湿痕、按 numtoharvest 堆叠）＋生成 bullkelp_root，本体 Remove | 目标为海面海带时 | [分支](../../../raw/current/scripts/prefabs/trident.lua#L98-L123) |
 | 关联 Prefab：船（boat 系平台） | 四点采样命中平台时推 `spawnnewboatleak`（med_leak，向内偏移防滑出）＋ `boatphysics:ApplyForce` 推船；与实体伤害分派是两段 | boat.lua 监听该事件生成漏水 | [[reference/components/boatphysics#关键接口]]；[泄漏监听](../../../raw/current/scripts/prefabs/boat.lua#L779)、[施法侧](../../../raw/current/scripts/prefabs/trident.lua#L166-L181) |
-| 关联 Prefab：鱼人王（mermking）＋伍特 | 供奉链： giver 需激活 `wurt_mermkingtrident` 技能且王未持三叉戟；献上后 `get_trident` 状态＋推 `onmermkingtridentadded`（掉出推 removed）；Wurt 监听后给自己和鱼人随从挂 `mermkingtridentbuff`（debuff `mermking_buff_trident`：`externaldamagemultipliers` +1.05）；跨分片由 shard_mermkingwatcher 转 `_anywhere` 事件；鱼人卫兵带 debuff 时按 0.33 幸运掷点三连击 | 伍特技能树分支；供奉与 buff 均主模拟 | [[reference/components/skilltreeupdater#关键接口]]；[受礼](../../../raw/current/scripts/prefabs/mermking.lua#L204-L224)、[供奉](../../../raw/current/scripts/prefabs/mermking.lua#L254-L256)、[升格](../../../raw/current/scripts/prefabs/wurt.lua#L189-L204)、[buff](../../../raw/current/scripts/prefabs/mermking_gear_buffs.lua#L49-L64)、[跨分片](../../../raw/current/scripts/components/shard_mermkingwatcher.lua#L49-L64)、[三连击](../../../raw/current/scripts/prefabs/merm.lua#L1254-L1259)、[技能节点](../../../raw/current/scripts/prefabs/skilltree_wurt.lua#L341) |
+| 关联 Prefab：鱼人王（mermking）＋伍特 | 供奉链： giver 需激活 `wurt_mermkingtrident` 技能且王未持三叉戟；献上后 `get_trident` 状态＋推 `onmermkingtridentadded`（掉出推 removed）；Wurt 监听后给自己和鱼人随从挂 `mermkingtridentbuff`（debuff `mermking_buff_trident`：`externaldamagemultipliers` +1.05）；跨分片由 shard_mermkingwatcher 转 `_anywhere` 事件；鱼人卫兵带 debuff 时按 0.33 幸运掷点三连击 | 伍特技能树分支；供奉与 buff 均主模拟 | [[reference/components/skilltreeupdater#关键接口]]；[受礼](../../../raw/current/scripts/prefabs/mermking.lua#L204-L224)、[供奉](../../../raw/current/scripts/prefabs/mermking.lua#L254-L256)、[升格](../../../raw/current/scripts/prefabs/wurt.lua#L189-L204)、[buff](../../../raw/current/scripts/prefabs/mermking_gear_buffs.lua#L49-L64)、[跨分片](../../../raw/current/scripts/components/shard_mermkingwatcher.lua#L49-L64)、[三连击](../../../raw/current/scripts/prefabs/merm.lua#L1261-L1266)、[技能节点](../../../raw/current/scripts/prefabs/skilltree_wurt.lua#L341) |
 | 资源：anim／swap 动画包 | trident.zip（bank＋build）／swap_trident.zip（持握符号）；INV_IMAGE `trident` | 静态声明 | [声明](../../../raw/current/scripts/prefabs/trident.lua#L1-L6) |
 
 ## 典型接入
@@ -138,8 +138,11 @@ TUNING.TRIDENT.SPELL.RADIUS = 4
 
 ## 验证记录
 
+- 局部源码复核（2026-11-30）。整页基线为 Steam build `26474873`，本次以 `26797476` 核对力挽狂澜三叉戟的登记、简中名称、持握外观与水爆入口。
+
 - 源码审阅：2026-11-06，Steam buildid 26335394（raw/current/BUILD.txt）。核验 prefabs/trident.lua 全文（工厂、伤害回调、水爆两段流程、装备皮肤接线、加载期常量）、weapon／finiteuses／spellcaster／equippable／inspectable／inventoryitem／tradable、tuning 九键、配方与 `TECH.LOST`、blueprint 注册／重掷／授学、KnowsRecipe、帝王蟹掉落与 Klaus 池抽取、componentactions／actions 入口、SGwilson `guitar`、boat 泄漏监听、fx 水柱、鱼人王链、皮肤注册与 .po 名称／文案；全 scripts grep "trident" 其余命中均为数据／调试，非生成点。
 - 游戏运行：未运行。未覆盖：51／76.5／85 均为源码推导值（`wilson_attack`＝34）非运行测量；水爆实机观感（水柱落点、船漏偏移、抛鱼轨迹）、Klaus 实机抽取概率、皮肤实装外观未验证。
 - 结构检查：validate_page.py（0 error，145 行／24489 字节，standard 档）与 validate_source_links.py --strict（97 条源码引用、35 个源文件，0 error 0 warning）实际执行通过。
 
-返回 [[reference/prefabs/weapons-combat-index|武器与战斗]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/weapons-combat-index|武器与战斗]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-12）。

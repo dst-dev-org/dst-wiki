@@ -1,7 +1,7 @@
 ---
 title: "震地尘土（groundpound_fx）"
 created: "2026-10-31"
-updated: "2026-11-01"
+updated: "2026-11-15"
 type: prefab
 summary: "两个通用表注册承载震地落点尘土（默认熊獾版与伍迪海狸换装版，同一 bearger_ground_fx 资源）：groundpounder 组件按环点在陆地非码头处落 (x,0,z)，fxRings 控制外圈是否出尘；中心冲击圈是独立工厂 groundpoundring_fx 不在本页。"
 aliases: ["groundpound_fx", "werebeaver_groundpound_fx", "震地尘土", "震地特效", "熊獾震地", "海狸震地"]
@@ -41,6 +41,7 @@ status: active
 | 换名覆写 | woodie 海狸模式把 `groundpoundfx` 覆写为 `werebeaver_groundpound_fx`（同时配 damageRings／destructionRings／workefficiency 等） | 服务端；wereworker 接线 | [覆写](../../../raw/current/scripts/prefabs/woodie.lua#L824-L830) |
 | 默认宿主 | bearger 依赖声明两注册并走默认尘土与中心圈 | 服务端 | [声明](../../../raw/current/scripts/prefabs/bearger.lua#L24-L24) |
 | 资源 | 共用 bank/build=`bearger_ground_fx`（熊獾资源复用），anim=`idle` | 动画时长未核验 | [条目](../../../raw/current/scripts/fx.lua#L866-L878) |
+| 关联 Prefab：groundpoundring_fx | 同一次震地的中心冲击环；本页只覆盖环点落尘，fxRings 控制外圈是否出尘 | — | [[reference/prefabs/groundpoundring_fx]] |
 
 ## 典型接入
 
@@ -77,5 +78,5 @@ inst.components.groundpounder:GroundPound(pt)
 - 源码审阅：2026-10-31，Steam buildid 26230496。两注册配置、groundpounder 入口与逐环派发（fxRings 缺省）、环点陆地／码头门禁、woodie 海狸覆写、bearger 依赖声明核验。未覆盖：groundpoundring_fx 工厂内部、bearger／其他宿主的完整震地调用面、动画资源内容、晚加入时序。
 - 游戏运行：未运行；震地视觉未实测。
 
-返回 [[reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。

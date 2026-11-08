@@ -77,4 +77,4 @@ smoke.Transform:SetPosition(x, y, z)                             -- 落点式，
 - 游戏运行：未运行；validation 保持 source-reviewed。
 - 结构检查：validate_page、validate_source_links --strict 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]。
+返回 [[index/reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]。

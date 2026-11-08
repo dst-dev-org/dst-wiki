@@ -1,7 +1,7 @@
 ---
 title: "migrationmanager"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-11-22"
 type: component
 summary: "世界级种群迁移组件：按拓扑节点建迁移地图，让注册的迁徙生物种群沿节点路径周期移动；变异秃鹫群是唯一原版使用者。"
 aliases: ["种群迁移管理", "生物迁徙", "migrationmanager"]
@@ -53,7 +53,7 @@ OnSave 存各类型种群（uid、实体 GUID 列表、data）与 `lastuid`；Lo
 
 - **`GetEntityFromMigrationNode` 不按节点过滤**：实现遍历该类型所有组取第一个实体并立即出组，`node` 参数未参与筛选（[L311-L318](../../../raw/current/scripts/components/migrationmanager.lua#L311-L318)）；要按节点取实体请自查 `ForEachEntityInMigration`。
 - **无效位置直接删实体**：`EnterMigration` 对定位不到节点的实体执行 `Remove()`（源码 TODO 自认粗糙，[L413-L418](../../../raw/current/scripts/components/migrationmanager.lua#L413-L418)）；先确认实体在有效地形再收编。
-- **迁移中的实体在场景外**：种群移动只改组与节点数据，实体不可见；原版靠 buzzard 的睡眠计时再 `EnterMigration`（[buzzard 消费](../../../raw/current/scripts/prefabs/buzzard.lua#L310-L326)），死亡／出土路径见 [SGbuzzard](../../../raw/current/scripts/stategraphs/SGbuzzard.lua#L95)、[corpses_defs](../../../raw/current/scripts/prefabs/corpses_defs.lua#L312)；类型键为 `MIGRATION_TYPES.MUTATED_BUZZARD_GESTALT`（[constants](../../../raw/current/scripts/constants.lua#L2982-L2984)）。
+- **迁移中的实体在场景外**：种群移动只改组与节点数据，实体不可见；原版靠 buzzard 的睡眠计时再 `EnterMigration`（[buzzard 消费](../../../raw/current/scripts/prefabs/buzzard.lua#L310-L326)），死亡／出土路径见 [SGbuzzard](../../../raw/current/scripts/stategraphs/SGbuzzard.lua#L95)、[corpses_defs](../../../raw/current/scripts/prefabs/corpses_defs.lua#L312)；类型键为 `MIGRATION_TYPES.MUTATED_BUZZARD_GESTALT`（[constants](../../../raw/current/scripts/constants.lua#L2986-L2989)）。
 
 ## 验证记录
 

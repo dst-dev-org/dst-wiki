@@ -19,7 +19,7 @@ status: active
 
 - 职责与适用：主模拟世界的夜间暗影之手调度器，构造即断言 `TheWorld.ismastersim`；原版在洞穴与森林的 master_postinit 安装。按玩家挂任务，在火边生成 `shadowhand`，或在合格船只上放置 `waveyjones_marker`。[断言](../../../raw/current/scripts/components/shadowhandspawner.lua#L7) [洞穴安装](../../../raw/current/scripts/prefabs/cave.lua#L521) [森林安装](../../../raw/current/scripts/prefabs/forest.lua#L661)
 - 优先使用：想改生成节奏只能改文件顶部常量（构造后无可改公开参数）：间隔 `INTERVAL/VARIANCE`、重试 `RETRY_INTERVAL/RETRY_VARIANCE`、首次门槛 `INITIAL_SPAWN_THRESHOLD`、单火上限 `MAX_HANDS_PER_FIRE`。[常量](../../../raw/current/scripts/components/shadowhandspawner.lua#L13-L18)
-- 重要副作用：组件把 `checkwaveyjonestarget` 等方法直接挂到世界实体上，被 waveyjones 手的大脑消费；船只被预留后本生成器不再向该船派 marker。[预留接口](../../../raw/current/scripts/components/shadowhandspawner.lua#L288-L302) [大脑消费](../../../raw/current/scripts/brains/waveyjoneshandbrain.lua#L80)
+- 重要副作用：组件把 `checkwaveyjonestarget` 等方法直接挂到世界实体上，被 waveyjones 手的大脑消费；`_boattargets` 按动作目标 GUID 预约。合格船上已有 `_boats[boat.GUID]` 登记时才会顺延 marker 生成。[预留接口](../../../raw/current/scripts/components/shadowhandspawner.lua#L288-L302) [船只生成门](../../../raw/current/scripts/components/shadowhandspawner.lua#L148-L161) [大脑消费](../../../raw/current/scripts/brains/waveyjoneshandbrain.lua#L80)
 - 修改边界：任务挂在玩家实体上，玩家离开即取消；组件自身无 OnSave/OnLoad、无 OnRemoveFromEntity，移除组件不会撤销已挂任务或已生成实体。[任务生命周期](../../../raw/current/scripts/components/shadowhandspawner.lua#L209-L226)
 
 ## 关键接口
@@ -68,7 +68,7 @@ end
 
 ## 常见陷阱与限制
 
-- **把它当通用夜间刷怪器：** 生成的对象固定为 `shadowhand` 与 `waveyjones_marker`，且不处理伤害、目标选择等后续行为（由各实体/大脑自理）；暗影触手等由 [[reference/components/shadowcreaturespawner]] 负责，不可混用。[生成对象](../../../raw/current/scripts/components/shadowhandspawner.lua#L189) [marker](../../../raw/current/scripts/components/shadowhandspawner.lua#L305)
+- **把它当通用夜间刷怪器：** 生成的对象固定为 `shadowhand` 与 `waveyjones_marker`，且不处理伤害、目标选择等后续行为（由各实体/大脑自理）；两种手的追火与驱散、由武器、弹药和沼泽技能召出的触手，见[[reference/prefabs/shadow-hands-and-tentacle|暗影之手与暗影触手]]。[生成对象](../../../raw/current/scripts/components/shadowhandspawner.lua#L189) [marker](../../../raw/current/scripts/components/shadowhandspawner.lua#L305)
 - **以为改 TUNING 能调频：** 所有节奏常量在构造时从 `TUNING.SEG_TIME`、`TUNING.TOTAL_DAY_TIME` 等取值捕获为局部量，运行中改 TUNING 不回灌；构造后也没有 setter。[常量捕获](../../../raw/current/scripts/components/shadowhandspawner.lua#L13-L18)
 - **地面分支找不到火就完全静默：** 不查看全图火源，只按玩家 60 半径 + 燃料类型标签筛；影火（`shadow_fire`）被排除，营火添燃料类型决定标签命中。无法复现时先核对这些条件再怀疑调度。[找火条件](../../../raw/current/scripts/components/shadowhandspawner.lua#L103-L104) [燃料标签](../../../raw/current/scripts/components/shadowhandspawner.lua#L274-L278)
 - **任务与追踪均不持久化：** 组件无 OnSave/OnLoad；`params.ents`、`_fires`、`_boats`、`_boattargets` 都是内存态，世界重载后重新排队，不会跨存档延续手数或预留。[排程](../../../raw/current/scripts/components/shadowhandspawner.lua#L209-L226) [初始化](../../../raw/current/scripts/components/shadowhandspawner.lua#L273-L286)

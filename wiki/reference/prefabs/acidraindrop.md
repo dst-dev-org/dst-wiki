@@ -45,4 +45,4 @@ status: active
 - 源码审阅：2026-11-02，Steam buildid 26335394；检查两个工厂、池管理和树上的消费者；在 `raw/current/scripts` 全树检索两个完整注册名、`acidraindrop`／`acidsmoke` 与相关重播方法，区分依赖声明、动态池生成和真实调用。动画资源内部及模组动态调用未核验。
 - 游戏运行：未运行；保持 `source-reviewed`。
 
-返回 [[reference/prefabs/fx-world-index|天气、地形与生态痕迹]]。
+返回 [[index/reference/prefabs/fx-world-index|天气、地形与生态痕迹]]。

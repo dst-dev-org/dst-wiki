@@ -44,4 +44,4 @@ size_class: simple
 - 源码审阅：2026-11-01，Steam buildid 26335394；核对注册字段、工厂与上述消费者；scripts 下按完整注册名及 `moon_altar_link` 检索，依赖声明不当生成点。未核验动画资源与模组动态生成。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]。
+返回 [[index/reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]。

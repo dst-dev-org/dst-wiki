@@ -70,5 +70,5 @@ fx.Transform:SetPosition(x, y + math.random() * 2, z)
 - 源码审阅：2026-10-30，Steam buildid 26230496。八条目配置、加载器协议、落叶树 builds／SpawnLeafFX／摇摆周期／砍伐回调、越冬树落叶与砍伐及色表回退、广场树分支逐条核验；.po 名称键定向核验无结果。未覆盖：树色随季节切换的完整状态机、动画资源内容、晚加入时序。
 - 游戏运行：未运行；落叶频率与砍伐飞叶表现未实测。
 
-返回 [[reference/prefabs/fx-world-index|天气、地形与生态痕迹]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-world-index|天气、地形与生态痕迹]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

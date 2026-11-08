@@ -1,12 +1,12 @@
 ---
 title: "blinkstaff"
 created: "2026-10-20"
-updated: "2026-11-01"
+updated: "2026-11-22"
 type: component
 summary: "懒人魔杖短距瞬移的资格、延迟落地与特效／消费回调；区分动作接受、实际移动和 SG 恢复。"
 aliases: ["懒人魔杖关闭瞬移音效", "橙色法杖瞬移", "blinkstaff"]
 tags: [component, item, callback, actions, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["components/blinkstaff.lua", "prefabs/staff.lua", "prefabs/staff_common.lua", "actions.lua", "componentactions.lua", "stategraphs/SGwilson.lua"]
 reliability: verified
 validation: source-reviewed
@@ -31,7 +31,7 @@ status: active
 | `SetFX(front,back)` | 配出发与落地特效；SpawnEffect 在当前 caster 坐标生成，不负责资源注册或 FX 有效性校验。[方法](../../../raw/current/scripts/components/blinkstaff.lua#L11-L34) |
 | `SetSoundFX(pre,post)`／`ResetSoundFX()` | 原默认两端均 staff_blink；nil 或空串可跳过对应声音，Reset 恢复组件默认，不是宿主／SG 的全部声音开关。[设置](../../../raw/current/scripts/components/blinkstaff.lua#L16-L24) [播放](../../../raw/current/scripts/components/blinkstaff.lua#L56-L59) [出发](../../../raw/current/scripts/components/blinkstaff.lua#L72-L75) |
 
-落地任务先恢复显示相关状态，再取动态位置并重新检查；失败不移动，但仍生成落地 FX／声音。不能从返回 true、`onblink` 或播放 FX 推断人物已经到达；可选 `DoGemShine()` 也在落点复查前调用。正常候选还限制地表／平台、船只操控与目的地；26148036 在候选与 BLINK 执行两侧增加物品 `nomagiccast` 拦截，BLINK 也禁用长按连发。这些动作门禁不由组件直调自动补齐。SG 仍在第 8 帧执行动作。[动作](../../../raw/current/scripts/actions.lua#L3574-L3595) [长按](../../../raw/current/scripts/actions.lua#L457)[落地](../../../raw/current/scripts/components/blinkstaff.lua#L36-L60) [候选](../../../raw/current/scripts/componentactions.lua#L2060-L2068) [时点](../../../raw/current/scripts/stategraphs/SGwilson.lua#L17312-L17324)
+落地任务先恢复显示相关状态，再取动态位置并重新检查；失败不移动，但仍生成落地 FX／声音。不能从返回 true、`onblink` 或播放 FX 推断人物已经到达；可选 `DoGemShine()` 也在落点复查前调用。正常候选还限制地表／平台、船只操控与目的地；26148036 在候选与 BLINK 执行两侧增加物品 `nomagiccast` 拦截，BLINK 也禁用长按连发。这些动作门禁不由组件直调自动补齐。SG 仍在第 8 帧执行动作。[动作](../../../raw/current/scripts/actions.lua#L3574-L3595) [长按](../../../raw/current/scripts/actions.lua#L457)[落地](../../../raw/current/scripts/components/blinkstaff.lua#L36-L60) [候选](../../../raw/current/scripts/componentactions.lua#L2060-L2068) [时点](../../../raw/current/scripts/stategraphs/SGwilson.lua#L17326-L17328)
 
 ## 典型接入
 
@@ -64,3 +64,4 @@ end)
 - 结构检查：本批格式、来源、源码引用／行号、大小和登记通过；完整声音配置例通过已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；主机／远端、骑乘／中断、落点失效、耗尽、声音边界和其他模组覆盖待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。

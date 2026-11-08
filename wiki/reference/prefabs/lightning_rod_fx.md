@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：避雷针（注册名 `lightning_rod`，源文件 lightningrod.lua，官方名 "Lightning Rod"／避雷针，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L344125-L344127)）**充电期间**的电弧标记表现，单注册；充电结算、放电与电池接口都在避雷针本体。协议见 [[reference/mechanisms/generic-fx-factory|通用 FX 工厂]]。[条目](../../../raw/current/scripts/fx.lua#L64-L68)
+- 职责与适用：避雷针（注册名 `lightning_rod`，源文件 lightningrod.lua，官方名 "Lightning Rod"／避雷针，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L344210-L344212)）**充电期间**的电弧标记表现，单注册；充电结算、放电与电池接口都在避雷针本体。协议见 [[reference/mechanisms/generic-fx-factory|通用 FX 工厂]]。[条目](../../../raw/current/scripts/fx.lua#L64-L68)
 - 优先使用：查"避雷针特效／电弧动画"选本页；避雷针的免雷击与充电玩法读 lightningrod 本体源码。
 - 重要副作用：无音效——zap 声由避雷针本体在 dozap 内播放（[本体声](../../../raw/current/scripts/prefabs/lightningrod.lua#L34-L34)）。[条目](../../../raw/current/scripts/fx.lua#L64-L68)
 - 修改边界：避雷针位置一次性落点（不父挂）；动画是否重复未核验。[落点](../../../raw/current/scripts/prefabs/lightningrod.lua#L35-L35)
@@ -70,5 +70,5 @@ fx.Transform:SetPosition(rod.Transform:GetWorldPosition())
 - 源码审阅：2026-10-30，Steam buildid 26230496。单注册配置、加载器协议、dozap 与三种触发（雷击充电／读档、日终、取电）、避雷针官方名核验完毕；.po 注册名键定向核验无结果。未覆盖：`lightning_rod_fx` 动画资源内容、避雷针放电／拆除全流程（本体范围）、晚加入时序。
 - 游戏运行：未运行；电弧视觉与周期节奏未实测。
 
-返回 [[reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

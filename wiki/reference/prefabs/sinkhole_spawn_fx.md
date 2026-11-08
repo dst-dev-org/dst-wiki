@@ -1,12 +1,12 @@
 ---
 title: 地陷尘爆与落石预警族（sinkhole_spawn_fx 等三族）
 created: 2026-11-01
-updated: 2026-11-01
+updated: "2026-11-15"
 type: prefab
 summary: "蚁狮地陷袭击链上的 7 个纯表现 FX：地陷尘爆三名（陷坑塌陷/修复、巨兽落坑、翻地补尘）、地面预警小尘三名（表面端袭击倒计时）、洞穴落石碎屑（洞穴端同链警告）；玩法作用全部在生成者。"
 aliases: ["sinkhole_spawn_fx_1", "sinkhole_spawn_fx_2", "sinkhole_spawn_fx_3", "sinkhole_warn_fx_1", "sinkhole_warn_fx_2", "sinkhole_warn_fx_3", "cavein_debris", "地陷尘爆", "落石预警", "洞穴落石碎屑", "蚁狮地陷特效", "塌陷尘土"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["fx.lua", "prefabs/fx.lua", "prefabs/antlion_sinkhole.lua", "prefabs/eyeofterror_sinkhole.lua", "stategraphs/SGeyeofterror.lua", "components/sinkholespawner.lua", "components/caveins.lua", "components/quaker.lua", "stategraphs/SGdaywalker.lua", "stategraphs/SGbearger.lua", "components/autoterraformer.lua", "prefabs/hats.lua", "prefabs/cave.lua", "componentutil.lua", "components/terraformer.lua", "prefabs/pitchfork.lua", "prefabs/farm_plow.lua", "prefabs/fossilized_fx.lua", "prefabs/lavaarena_fossilizing.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -41,6 +41,7 @@ status: active
 | 消费者：SGeyeofterror chomp 25 帧 | 眼魔落地啃咬在落点直出中心 1 枚＋环 7 枚（中心不缩放，环 0.6 起加 0～0.2），与陷坑生成同帧 | 仅 `IsVisualGroundAtPoint` 且不在船上；服务端 SG | [直出段](../../../raw/current/scripts/stategraphs/SGeyeofterror.lua#L875-L892) |
 | 消费者：terraformer 翻地链 | `Terraform` 未设 `onterraformfn` 时走 `HandleDugGround`：原瓦片无对应草皮产物（GroundTiles.turf 映射缺失）则落 1 枚 spawn fx 于改地点 | 服务端；terraformer 组件内默认分支，树内 pitchfork 走该分支；farm_plow 虽挂组件但设置了 `onterraformfn`（[farm_plow L232](../../../raw/current/scripts/prefabs/farm_plow.lua#L230-L232)），`Terraform` 永走该分支不进 `HandleDugGround`（[terraformer L28-L32](../../../raw/current/scripts/components/terraformer.lua#L28-L32)），不产出本 FX；helper 另有 autoterraformer 消费者见下行 | [HandleDugGround](../../../raw/current/scripts/componentutil.lua#L31-L44)、[pitchfork](../../../raw/current/scripts/prefabs/pitchfork.lua#L79-L79) |
 | 消费者：autoterraformer 自动翻地链 | `AutoTerraformer:DoTerraform` 在无可铺草皮、可翻地时调用同一 `HandleDugGround`；戴蚁狮帽（antlionhat）装备且宿主有 locomotor 时 `StartTerraforming`、卸下停止，`onfinishterraforming` 另出 `turf_smoke_fx` | 服务端；仅当原瓦片无草皮映射时 helper 才落本族 spawn fx，不是每次翻地必出 | [DoTerraform](../../../raw/current/scripts/components/autoterraformer.lua#L57-L104)、[antlionhat](../../../raw/current/scripts/prefabs/hats.lua#L2371-L2437)、[HandleDugGround](../../../raw/current/scripts/componentutil.lua#L31-L44) |
+| 关联 Prefab：cavein_dust_low | 同属洞穴落石链：cavein_debris 是蚁狮沉洞警告阶段的地面碎屑，本页收地陷尘爆与落石预警 | —| [[reference/prefabs/cavein_dust_low]] |
 | 资源：anim `sinkhole_spawn_fx.zip`／`cavein_debris_fx.zip` | 两套动画资源（warn 与 spawn 共用前者）；条目 anim zip 由工厂按 build 自动声明（[prefabs/fx.lua](../../../raw/current/scripts/prefabs/fx.lua#L13-L15)），另两文件直接复用同 bank/build 播放：[fossilized_fx](../../../raw/current/scripts/prefabs/fossilized_fx.lua#L63-L64)（碎裂代理）与 [lavaarena_fossilizing](../../../raw/current/scripts/prefabs/lavaarena_fossilizing.lua#L40-L41)（化石化），与本族注册无关 | antlion_sinkhole 等消费者声明的是 prefabs 名单非资产 | 依赖声明例 [antlion_sinkhole](../../../raw/current/scripts/prefabs/antlion_sinkhole.lua#L9-L17) |
 
 ## 典型接入
@@ -81,4 +82,5 @@ end
 - 游戏运行：未运行；validation 维持 source-reviewed。
 - 结构检查：validate_page.py（--format --check-indexes）与 validate_source_links.py --strict 已执行，结果见交付报告。
 
-返回 [[reference/prefabs/fx-world-index|天气、地形与生态痕迹]]。
+返回 [[index/reference/prefabs/fx-world-index|天气、地形与生态痕迹]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

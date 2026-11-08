@@ -1,7 +1,7 @@
 ---
 title: "冲滩浮渣伴生水洼与拾取碎裂（flotsam_puddle 族）"
 created: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-11-18"
 type: prefab
 summary: "海面漂浮物钓获冲滩后父挂在陆上浮渣物品下的贴地水洼（随机朝向缩放），玩家拾取浮渣时落点播放碎裂动画并掉落战利品；两注册纯表现。"
 aliases: ["flotsam_puddle", "flotsam_break", "浮渣水洼", "冲滩水洼", "浮渣碎裂", "漂浮物冲滩"]
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：`fx.lua` 通用表的两注册表现——`flotsam_puddle` 陆上浮渣物品（`oceanfishableflotsam`）脚下的贴地水洼，父挂于物品；`flotsam_break` 拾取浮渣时在原位的碎裂动画。纯表现，战利品由 `OnPicked` 生成。协议见 [[reference/mechanisms/generic-fx-factory|通用 FX 工厂]]。[条目](../../../raw/current/scripts/fx.lua#L2106-L2120)
+- 职责与适用：`fx.lua` 通用表的两注册表现——`flotsam_puddle` 陆上浮渣物品（`oceanfishableflotsam`，宿主页见 [[reference/prefabs/oceanfishableflotsam|海洋残骸]]）脚下的贴地水洼，父挂于物品；`flotsam_break` 拾取浮渣时在原位的碎裂动画。纯表现，战利品由 `OnPicked` 生成。协议见 [[reference/mechanisms/generic-fx-factory|通用 FX 工厂]]。[条目](../../../raw/current/scripts/fx.lua#L2106-L2120)
 - 优先使用：查"浮渣冲滩水洼／浮渣拾取碎裂"选本页；世界刷点与沉没计时读 [[reference/components/flotsamgenerator|flotsamgenerator]]。
 - 重要副作用：无玩法作用；`flotsam_puddle` 是全族唯一带 `sound` 的注册（`dontstarve/creatures/monkey/poopsplat`），父挂语义见工厂页。[条目](../../../raw/current/scripts/fx.lua#L2106-L2114)
 - 修改边界：服务端生成；水洼只在"抛射物落陆"路径出现（父挂式），碎裂为落点式；专用服务器无本地表现。[落陆分支](../../../raw/current/scripts/prefabs/oceanfishableflotsam.lua#L130-L136)
@@ -77,4 +77,4 @@ fx.Transform:SetRotation(math.random() * 360)
 - 游戏运行：未运行；父挂水洼的分层与随动表现未实测。
 - 结构检查：`validate_page.py` 通过（0 issue；80 行、10528 字节，低于 200 行／16 KiB 标准档）；`validate_source_links.py --strict` 通过（errors 0、warnings 0；31 处源码引用，初版 7 处锚点起于结构行，已按 name 行／语句行起点约定修正清零）。正文 Lua 示例另存临时文件经 `parser_probe --syntax-only` 通过（只查 Lua 5.1 语法，未执行）。
 
-返回 [[reference/prefabs/fx-water-index|水面、航海与船件]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-water-index|水面、航海与船件]]、[[index/reference/prefabs/index|Prefab 索引]]。

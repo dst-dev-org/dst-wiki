@@ -1,12 +1,12 @@
 ---
 title: "薇格弗德之魂与战歌特效（wathgrithr_spirit）"
 created: "2026-11-01"
-updated: "2026-11-07"
+updated: "2026-11-08"
 type: prefab
 summary: "通用表 14 注册的薇格弗德战歌表现族：击杀升灵、常驻战歌 attach/detach 与目标侧谱号循环、歌手侧七首歌曲音符、瞬时歌引述；全部一次性动画自删，战歌玩法数值不在本族。"
 aliases: ["wathgrithr_spirit", "battlesong_attach", "battlesong_loop", "battlesong_detach", "battlesong_durability_fx", "battlesong_healthgain_fx", "battlesong_sanitygain_fx", "battlesong_sanityaura_fx", "battlesong_fireresistance_fx", "battlesong_shadowaligned_fx", "battlesong_lunaraligned_fx", "battlesong_instant_electric_fx", "battlesong_instant_taunt_fx", "battlesong_instant_panic_fx", "薇格弗德之魂", "薇格弗德英灵", "武神之魂", "武神英灵", "战歌特效", "战歌buff特效", "战歌音符", "瞬时战歌特效"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["fx.lua", "prefabs/fx.lua", "prefabs/battlesongdefs.lua", "prefabs/battlesongs.lua", "components/singinginspiration.lua", "entityscript.lua", "prefabs/wathgrithr.lua", "prefabs/spawnprotectionbuff.lua", "prefabs/abigail.lua", "stategraphs/SGabigail.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 
 - 职责与适用：`fx.lua` 通用表中薇格弗德（Wathgrithr，俗称武神）战歌体系的 14 个纯表现 FX：击杀升灵 1 名、常驻战歌 attach/loop/detach 3 名、按歌曲命名的音符 7 名、瞬时歌引述 3 名。全部无玩法数值；增减益本体在歌曲定义与 debuff，分工见下文导航。公共工厂协议（网络代理／本地表现、一帧延迟、animover 自删）只在 [[reference/mechanisms/generic-fx-factory|通用 FX 工厂]] 维护，本页不重复。
 - 优先使用：查"击杀后升起的薇格弗德之魂／战歌 buff 头顶音符／歌起歌落的进场退场动画／瞬时歌引述"读本页；查战歌数值、灵感槽位与唱歌流程选 [[reference/components/singinginspiration|singinginspiration]]；查战歌纸物品本体另找 battlesong 条目页（Wiki 待建）。
-- 名称：角色 `STRINGS.NAMES.WATHGRITHR`＝"薇格弗德"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351874-L351877)）；14 个 FX 注册名无 `STRINGS.NAMES` 键，标题其余中文为效果描述，旧称"武神之魂／英灵"保留为别名。
+- 名称：角色 `STRINGS.NAMES.WATHGRITHR`＝"薇格弗德"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351964-L351967)）；14 个 FX 注册名无 `STRINGS.NAMES` 键，标题其余中文为效果描述，旧称"武神之魂／英灵"保留为别名。
 - 重要副作用：仅 `wathgrithr_spirit` 有音效条目（valhalla，延迟 0.2 秒）；其余 13 条无声、无 fn、无染色，走默认四向。[条目](../../../raw/current/scripts/fx.lua#L973-L1060)
 - 修改边界：生成点全在服务端，本地表现由工厂代理在非专服客户端一帧后创建；每条都是一次性动画（animover 自删、代理 1 秒自删），"循环"全靠调用方周期重播。[代理回收](../../../raw/current/scripts/prefabs/fx.lua#L156-L157)、[本地回收](../../../raw/current/scripts/prefabs/fx.lua#L98-L102)
 
@@ -42,7 +42,7 @@ status: active
 | `battlesong_instant_taunt_fx` | 同上协议 | anim `quote_taunt`。[条目](../../../raw/current/scripts/fx.lua#L1050-L1054) |
 | `battlesong_instant_panic_fx` | 同上协议 | anim `quote_panic`；被出生保护与阿比盖尔惊吓复用。[条目](../../../raw/current/scripts/fx.lua#L1056-L1060) |
 
-定向检索 `languages/chinese_s.po`：这 14 个注册名没有 `STRINGS.NAMES` 键（战歌名键 `BATTLESONG_DURABILITY` 等属于歌纸物品 prefab，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L339129-L339172)），标题与正文中文为已核验效果描述，非官方译名。
+定向检索 `languages/chinese_s.po`：这 14 个注册名没有 `STRINGS.NAMES` 键（战歌名键 `BATTLESONG_DURABILITY` 等属于歌纸物品 prefab，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L339214-L339257)），标题与正文中文为已核验效果描述，非官方译名。
 
 ## 关联机制导航
 
@@ -101,6 +101,7 @@ end
 - 结构检查：本页通过 validate_page.py 与 validate_source_links.py（--strict）；Lua 示例经 parser_probe --syntax-only 语法检查。
 - 游戏运行：未运行；升灵触发概率观感、音符轮播节奏与瞬时歌引述表现未实测。
 
-相关：[[reference/mechanisms/generic-fx-factory|通用 FX 工厂]]、[[reference/prefabs/fx-table-index|通用表 FX 索引]]、[[reference/components/singinginspiration|战歌灵感]]。
+相关：[[reference/mechanisms/generic-fx-factory|通用 FX 工厂]]、[[index/reference/prefabs/fx-table-index|通用表 FX 索引]]、[[reference/components/singinginspiration|战歌灵感]]。
 
-返回 [[reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

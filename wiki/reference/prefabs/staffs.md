@@ -1,14 +1,14 @@
 ---
 title: "基础法杖族（staffs）"
 created: "2026-11-07"
-updated: "2026-11-07"
+updated: "2026-12-01"
 type: prefab
 summary: "原版宝石法杖的共用工厂与冰、火、传送、闪现、拆解五类施法效果的实现、消耗与修改入口。"
-aliases: ["staffs", "icestaff", "icestaff2", "icestaff3", "firestaff", "telestaff", "orangestaff", "greenstaff", "冰魔杖", "闪冻魔杖", "深冻魔杖", "火魔杖", "传送魔杖", "懒人魔杖", "拆解魔杖", "冰杖", "火杖", "传送杖", "懒人杖", "拆解杖", "Ice Staff", "Flash Freeze Staff", "Deep Freeze Staff", "Fire Staff", "Telelocator Staff", "The Lazy Explorer", "Deconstruction Staff"]
+aliases: ["staffs", "icestaff", "icestaff2", "icestaff3", "firestaff", "telestaff", "orangestaff", "greenstaff", "冰魔杖", "闪冻魔杖", "深冻魔杖", "火魔杖", "传送魔杖", "懒人魔杖", "拆解魔杖", "冰杖", "火杖", "传送杖", "懒人杖", "拆解杖", "Ice Staff", "Flash Freeze Staff", "Deep Freeze Staff", "Fire Staff", "Telelocator Staff", "The Lazy Explorer", "Deconstruction Staff", "firestaff_bee", "firestaff_chess", "firestaff_flamelash", "firestaff_gungnir", "firestaff_hockey", "firestaff_lance", "firestaff_meteor", "firestaff_northern", "firestaff_rose", "firestaff_rw_swamp", "greenstaff_an", "greenstaff_chess", "greenstaff_clockwork", "greenstaff_planet", "icestaff_bee", "icestaff_chess", "icestaff_gungnir", "icestaff_hockey", "icestaff_icerod", "icestaff_lance", "icestaff_northern", "icestaff_rose", "icestaff_rw_swamp", "orangestaff_ancient", "orangestaff_candycane", "orangestaff_chess", "orangestaff_harlequin", "orangestaff_rodofdiscord", "orangestaff_rose", "orangestaff_sharp", "orangestaff_victorian", "telestaff_chess", "telestaff_crystal", "telestaff_mystical", "telestaff_shadowbeam"]
 tags: [prefab, item, equipment]
 size_class: complex
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/staff.lua", "prefabs/staff_common.lua", "prefabs/staff_projectile.lua", "prefabs/telebase.lua", "prefabs/king_cane.lua", "prefabs/shellweaver.lua", "prefabskin.lua", "prefabskins.lua", "components/spellcaster.lua", "components/blinkstaff.lua", "components/weapon.lua", "components/projectile.lua", "components/combat.lua", "components/freezable.lua", "components/staffsanity.lua", "components/shadowlevel.lua", "components/quaker.lua", "components/weather.lua", "actions.lua", "stategraphs/SGwilson.lua", "componentutil.lua", "recipes.lua", "tuning.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/staff.lua", "prefabs/staff_common.lua", "prefabs/staff_projectile.lua", "prefabs/telebase.lua", "prefabs/telebase_gemsocket.lua", "prefabs/king_cane.lua", "prefabskin.lua", "prefabskins.lua", "components/spellcaster.lua", "components/blinkstaff.lua", "components/weapon.lua", "components/combat.lua", "components/freezable.lua", "components/quaker.lua", "components/weather.lua", "actions.lua", "stategraphs/SGwilson.lua", "componentutil.lua", "tuning.lua", "languages/chinese_s.po", "prefabs/skilltree_willow.lua", "prefabs/skinprefabs.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -45,9 +45,20 @@ status: active
 
 ### 名称核验与皮肤
 
-- 名称键（简中 `languages/chinese_s.po`）：`STRINGS.NAMES.ICESTAFF`“冰魔杖”[L344095-L344097](../../../raw/current/scripts/languages/chinese_s.po#L344095-L344097)、`ICESTAFF2`“闪冻魔杖”[L344100-L344102](../../../raw/current/scripts/languages/chinese_s.po#L344100-L344102)、`ICESTAFF3`“深冻魔杖”[L344105-L344107](../../../raw/current/scripts/languages/chinese_s.po#L344105-L344107)、`FIRESTAFF`“火魔杖”[L342815-L342817](../../../raw/current/scripts/languages/chinese_s.po#L342815-L342817)、`TELESTAFF`“传送魔杖”[L350310-L350312](../../../raw/current/scripts/languages/chinese_s.po#L350310-L350312)、`ORANGESTAFF`“懒人魔杖”／The Lazy Explorer[L346690-L346692](../../../raw/current/scripts/languages/chinese_s.po#L346690-L346692)、`GREENSTAFF`“拆解魔杖”[L343445-L343447](../../../raw/current/scripts/languages/chinese_s.po#L343445-L343447)。“冰杖／火杖／传送杖／懒人杖／拆解杖”为派发任务提供的俗称，一并收入 aliases。
-- 皮肤清单按基础注册名记入 `PREFAB_SKINS`：firestaff 10 款、greenstaff 4 款、icestaff 9 款、orangestaff 8 款、telestaff 4 款；icestaff2／icestaff3 无键即无皮肤。[清单](../../../raw/current/scripts/prefabskins.lua#L842-L854)、[L963-L968](../../../raw/current/scripts/prefabskins.lua#L963-L968)、[L1093-L1103](../../../raw/current/scripts/prefabskins.lua#L1093-L1103)、[L1397-L1406](../../../raw/current/scripts/prefabskins.lua#L1397-L1406)、[L1891-L1896](../../../raw/current/scripts/prefabskins.lua#L1891-L1896)
-- 皮肤初始化共用 `staff_init_fn`／`caststaff_init_fn`（换 build、覆写 grass 符号、按皮肤数据写 `skin_sound`／`skin_castsound` 等音效字段）；orangestaff 皮肤可另换 blink FX 与拖尾，yellowstaff 皮肤写 morph_skin 供月台转换。[共用入口](../../../raw/current/scripts/prefabskin.lua#L3280-L3306)、[音效字段](../../../raw/current/scripts/prefabskin.lua#L20-L51)、[orangestaff](../../../raw/current/scripts/prefabskin.lua#L3308-L3342)。攻击音消费：[火](../../../raw/current/scripts/prefabs/staff_common.lua#L72)、[冰](../../../raw/current/scripts/prefabs/staff_common.lua#L170-L172)；本次未逐款核验皮肤视觉 build。
+- 名称键（简中 `languages/chinese_s.po`）：`STRINGS.NAMES.ICESTAFF`“冰魔杖”[L344180-L344182](../../../raw/current/scripts/languages/chinese_s.po#L344180-L344182)、`ICESTAFF2`“闪冻魔杖”[L344185-L344187](../../../raw/current/scripts/languages/chinese_s.po#L344185-L344187)、`ICESTAFF3`“深冻魔杖”[L344190-L344192](../../../raw/current/scripts/languages/chinese_s.po#L344190-L344192)、`FIRESTAFF`“火魔杖”[L342900-L342902](../../../raw/current/scripts/languages/chinese_s.po#L342900-L342902)、`TELESTAFF`“传送魔杖”[L350400-L350402](../../../raw/current/scripts/languages/chinese_s.po#L350400-L350402)、`ORANGESTAFF`“懒人魔杖”／The Lazy Explorer[L346775-L346777](../../../raw/current/scripts/languages/chinese_s.po#L346775-L346777)、`GREENSTAFF`“拆解魔杖”[L343530-L343532](../../../raw/current/scripts/languages/chinese_s.po#L343530-L343532)。“冰杖／火杖／传送杖／懒人杖／拆解杖”为派发任务提供的俗称，一并收入 aliases。
+以下为 Steam build `26797476` 的物品皮肤，名称取 `STRINGS.SKIN_NAMES.<注册>`。皮肤按实际 `base_prefab` 分组，`icestaff2`／`icestaff3` 是独立冰杖工厂，当前清单仅为 `icestaff` 列出这 9 款。[主体注册](../../../raw/current/scripts/prefabs/staff.lua#L301-L309)
+
+| 实际宿主 | 皮肤注册与简中名 | 证据 |
+|---|---|---|
+| `firestaff` | `firestaff_bee`（怒蜂魔杖）、`firestaff_chess`（烈焰皇家魔杖）、`firestaff_flamelash`（烈焰火鞭）、`firestaff_gungnir`（火焰尖刺魔杖）、`firestaff_hockey`（火焰竞技魔杖）、`firestaff_lance`（火焰螺旋魔杖）、`firestaff_meteor`（地狱火杖）、`firestaff_northern`（北欧火杖）、`firestaff_rose`（玫瑰火魔杖）、`firestaff_rw_swamp`（倒钩火魔杖） | [清单](../../../raw/current/scripts/prefabskins.lua#L860-L869)、[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L5677-L5783)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L397450-L397497) |
+| `greenstaff` | `greenstaff_an`（新拆解器）、`greenstaff_chess`（英勇拆解魔杖）、`greenstaff_clockwork`（发条拆解魔杖）、`greenstaff_planet`（全局解构魔杖） | [清单](../../../raw/current/scripts/prefabskins.lua#L986-L989)、[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6417-L6457)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L397785-L397802) |
+| `icestaff` | `icestaff_bee`（冰蜂魔杖）、`icestaff_chess`（寒冰女王魔杖）、`icestaff_gungnir`（冰冷尖刺魔杖）、`icestaff_hockey`（寒冰竞技魔杖）、`icestaff_icerod`（冰雪魔杖）、`icestaff_lance`（冰冷螺旋魔杖）、`icestaff_northern`（北欧冰杖）、`icestaff_rose`（玫瑰冰魔杖）、`icestaff_rw_swamp`（倒钩冰魔杖） | [清单](../../../raw/current/scripts/prefabskins.lua#L1117-L1125)、[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7206-L7301)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L399115-L399157) |
+| `orangestaff` | `orangestaff_ancient`（远古懒人魔杖）、`orangestaff_candycane`（糖果懒人魔杖）、`orangestaff_chess`（城堡探索者）、`orangestaff_harlequin`（愚人探索手杖）、`orangestaff_rodofdiscord`（混沌传送杖）、`orangestaff_rose`（浪漫旅行者）、`orangestaff_sharp`（腐败魔杖）、`orangestaff_victorian`（华丽懒人魔杖） | [清单](../../../raw/current/scripts/prefabskins.lua#L1424-L1431)、[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L9050-L9149)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L401785-L401822) |
+| `telestaff` | `telestaff_chess`（皇家进军魔杖）、`telestaff_crystal`（巫师法杖）、`telestaff_mystical`（神秘法杖）、`telestaff_shadowbeam`（暗影束） | [清单](../../../raw/current/scripts/prefabskins.lua#L1933-L1936)、[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L12584-L12626)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L407885-L407902) |
+
+- 共用 `staff_init_fn` 换 build、覆写 `grass`，持握由基础工厂按 `GetSkinBuild()` 覆盖。`firestaff_flamelash` 与 `icestaff_icerod` 的 `genericuse` 写入 `skin_sound`，分别在红杖和蓝杖的攻击回调内播放。见 [持握](../../../raw/current/scripts/prefabs/staff.lua#L85-L97)、[换肤](../../../raw/current/scripts/prefabskin.lua#L3332-L3358)、[音效字段](../../../raw/current/scripts/prefabskin.lua#L20-L47)、[火杖攻击](../../../raw/current/scripts/prefabs/staff_common.lua#L63-L77)、[冰杖攻击](../../../raw/current/scripts/prefabs/staff_common.lua#L161-L175)。
+- `orangestaff_ancient` 把闪现的默认沙尘前后景换成暗影前后景，并配置装备拖尾。`orangestaff_chess` 配置拖尾，糖果、愚人、浪漫、腐败、华丽五款配置跟随持握符号的 FX。装备启动拖尾任务或生成跟随 FX，卸下时取消任务并移除跟随实例。`orangestaff_rodofdiscord` 设置闪现前音效，后音设为 `nil`。两次 `SpawnEffect` 和阶段音效的门禁见下文闪现链。见 [配表](../../../raw/current/scripts/prefabs/skinprefabs.lua#L9050-L9149)、[换肤装配](../../../raw/current/scripts/prefabskin.lua#L3360-L3394)、[音效设置](../../../raw/current/scripts/prefabskin.lua#L44-L47)、[装备与卸下](../../../raw/current/scripts/prefabskin.lua#L3215-L3238)。
+- `telestaff_shadowbeam` 的 `cast` 写入 `skin_castsound`，通用 `castspell` 状态读取该字段选施法音，传送结束的玩家分支也用它选择音效。见 [皮肤配置](../../../raw/current/scripts/prefabs/skinprefabs.lua#L12616-L12626)、[施法](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16217-L16238)、[传送结束](../../../raw/current/scripts/prefabs/staff_common.lua#L310-L322)。
 
 ## 关联机制导航
 
@@ -56,7 +67,7 @@ status: active
 | `组件：finiteuses` | commonfn 挂载并设 OnFinished；分色工厂设满次数，各效果回调内 `Use(1)` | 全体主模拟；耗尽碎裂移除 | [[reference/components/finiteuses#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/staff.lua#L74-L75)、[满次数](../../../raw/current/scripts/prefabs/staff.lua#L133-L134) |
 | `组件：weapon` | firestaff/icestaff：damage 0、射程 8/10、弹射物、OnAttack；orangestaff：CANE_DAMAGE 与 walkspeedmult=CANE_SPEED_MULT | 仅红蓝橙挂 weapon；紫绿黄无 weapon（nopunch 只影响攻击表现） | [[reference/components/weapon#关键接口]]；[红](../../../raw/current/scripts/prefabs/staff_common.lua#L141-L157)、[橙武器](../../../raw/current/scripts/prefabs/staff.lua#L260-L263)、[常量](../../../raw/current/scripts/tuning.lua#L373)、[L414](../../../raw/current/scripts/tuning.lua#L414) |
 | `组件：spellcaster` | telestaff：SetSpellFn(teleport_func)＋canuseontargets／frominventory／canonlyuseonlocomotorspvp；greenstaff：SetSpellFn(destroystructure)＋canonlyuseonrecipes | 施法门禁详见组件页“原版法杖的施法模式” | [[reference/components/spellcaster#原版法杖的施法模式]]；[紫](../../../raw/current/scripts/prefabs/staff_common.lua#L469-L479)、[绿](../../../raw/current/scripts/prefabs/staff_common.lua#L770-L784) |
-| `组件：blinkstaff` | orangestaff 挂载，SetFX 沙尘前后景、onblinkfn=onblink（扣精神与次数） | 主模拟；皮肤可换 FX 与音效 | [[reference/components/blinkstaff#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/staff_common.lua#L538-L547)、[onblink](../../../raw/current/scripts/prefabs/staff_common.lua#L483-L497) |
+| `组件：blinkstaff` | 懒人魔杖挂载并配置默认沙尘前后景，`onblinkfn` 扣精神与次数 | 主模拟；皮肤可换 FX 与音效。首次校验通过即触发消耗与起点表现，延时回调再校验位移 | [[reference/components/blinkstaff#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/staff_common.lua#L538-L547)、[消耗](../../../raw/current/scripts/prefabs/staff_common.lua#L483-L497)、[首次校验](../../../raw/current/scripts/components/blinkstaff.lua#L62-L94)、[延时回调](../../../raw/current/scripts/components/blinkstaff.lua#L51-L59) |
 | `组件：shadowlevel` | commonfn 按 hasshadowlevel 挂载，默认等级 STAFF_SHADOW_LEVEL=1 | 除 opal 外全体；供麦斯威尔影子系统与描述文本 | [[reference/components/shadowlevel#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/staff.lua#L107-L110) |
 | `组件：inspectable／inventoryitem／tradable／equippable／floater／hauntable` | 共用物品检视、拾取、交易、穿脱持握（含皮肤）、漂浮与作祟 | 全体；红黄设 floater 水面换装偏移，主模拟 MakeHauntableLaunch 后追加分色稀有作祟反应 | [[reference/components/equippable#关键接口]]；[[reference/components/hauntable#按效果选工厂]]；[作祟示例](../../../raw/current/scripts/prefabs/staff_common.lua#L156) |
 | `组件：reticule／itemmimicconfig` | orange_client 配手柄选点（twinstickrange 15）；greenstaff 加 itemmimicconfig 强制 CASTSPELL 鉴伪 | 客户端／主模拟 | [[reference/components/reticule#关键接口]]；[橙](../../../raw/current/scripts/prefabs/staff_common.lua#L529-L536)、[绿](../../../raw/current/scripts/prefabs/staff_common.lua#L780-L783) |
@@ -64,8 +75,8 @@ status: active
 | `API／数据：ACTIONS.BLINK` | 动作 fn 直接调 `blinkstaff:Blink(act_pos, doer)`，SG 转 quicktele 状态 | 仅持闪现杖右键；动作 distance 36 | [定义](../../../raw/current/scripts/actions.lua#L457)、[fn](../../../raw/current/scripts/actions.lua#L3583-L3585)、[SG 入口](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1345-L1352) |
 | `API／数据：精神与次数` | 施法/攻击统一走 `staffsanity:DoCastingDelta` 优先、否则 `sanity:DoDelta`；共用函数另支持 rechargeable+dodischarge 分支 | 七支普通法杖无 rechargeable，永远走 finiteuses；dodischarge 仅国王魔杖进入腐化态后为 true（`OnCorruptedFn` 置位、`OnUncorruptedFn` 复位） | [[reference/components/staffsanity#关键接口]]；[模式示例](../../../raw/current/scripts/prefabs/staff_common.lua#L483-L497)、[标志](../../../raw/current/scripts/prefabs/king_cane.lua#L195) |
 | `关联 Prefab：ice_projectile／fire_projectile` | weapon 弹射物，速度 50、无伤害；命中生成 shatter（非 freezable 目标）或 fire_fail_fx（未燃烧目标）后自删 | 主模拟生成、本端可见；[定义](../../../raw/current/scripts/prefabs/staff_projectile.lua#L47-L84) | [[reference/prefabs/shatter]]；fire_fail_fx 无页，源码 [staff_projectile.lua](../../../raw/current/scripts/prefabs/staff_projectile.lua#L25-L45) |
-| `关联 Prefab：telebase` | teleport_func 用 FindNearestActiveTelebase(x,y,z,nil,1,"purplegem") 找激活传送台作目的地；到达消耗其一颗宝石 | 未选中时随机传送到地图节点中心；telebase Wiki 待建 | [查找](../../../raw/current/scripts/prefabs/telebase.lua#L84-L112)、[扣宝石 onteleto](../../../raw/current/scripts/prefabs/telebase.lua#L263) |
-| `关联 Prefab：cutgrass／sand_puff_large_*／collapse_small` | 火杖投喂燃料、闪现沙尘、绿杖作祟灰尘 | staff_common prefabs 表声明且实际生成 | [声明](../../../raw/current/scripts/prefabs/staff_common.lua#L1-L48)、[作祟灰尘](../../../raw/current/scripts/prefabs/staff_common.lua#L759) |
+| `关联 Prefab：telebase` | teleport_func 可用 FindNearestActiveTelebase(x,y,z,nil,1,"purplegem") 找激活焦点。移动后仍由所选且有效的焦点逐座尝试碎裂，实际落点可被坐标覆盖。满装的三颗紫宝石会碎，已装传送宝珠碎片留在底座 | 可传送且未指定落点时另走随机落点分支。见 [[reference/prefabs/telelocator-focus#法杖落点与消耗|传送焦点]] | [目的实体](../../../raw/current/scripts/prefabs/staff_common.lua#L431-L448)、[焦点查找](../../../raw/current/scripts/prefabs/telebase.lua#L84-L112)、[坐标与随机分支](../../../raw/current/scripts/prefabs/staff_common.lua#L352-L361)、[随机位置](../../../raw/current/scripts/prefabs/staff_common.lua#L252-L280)、[结算回调](../../../raw/current/scripts/prefabs/staff_common.lua#L283-L286)、[逐座执行](../../../raw/current/scripts/prefabs/telebase.lua#L70-L77)、[碎片防碎](../../../raw/current/scripts/prefabs/telebase_gemsocket.lua#L56-L68) |
+| `关联 Prefab：cutgrass／sand_puff_large_*／collapse_small` | 火杖投喂燃料、懒人魔杖的默认闪现沙尘、绿杖作祟灰尘 | `staff_common` 声明依赖，由各效果的运行入口实际生成 | [声明](../../../raw/current/scripts/prefabs/staff_common.lua#L1-L48)、[沙尘配置](../../../raw/current/scripts/prefabs/staff_common.lua#L542-L544)、[闪现 FX](../../../raw/current/scripts/components/blinkstaff.lua#L26-L34)、[作祟灰尘](../../../raw/current/scripts/prefabs/staff_common.lua#L759) |
 | `关联 Prefab：kingcane` | 换宝石时 cleargemstaff 清效果，再按宝石名从 stafffns 查表装载本族行为（notinit=true）；其传送不走闪电（notlightningteleport），落地改 atrium_portal_fx | 机制见 [[reference/prefabs/staffs-more|法杖补充族]] 的国王魔杖小节；[[reference/prefabs/king_cane_fx]] 为其特效 | [装载](../../../raw/current/scripts/prefabs/king_cane.lua#L148-L171)、[清除](../../../raw/current/scripts/prefabs/staff_common.lua#L887-L906)、[传送标志](../../../raw/current/scripts/prefabs/king_cane.lua#L317-L318) |
 | `资源：staffs／swap_staffs／staff_projectile 动画` | 本体、持握与弹射物；皮肤 build 经 skin 数据替换 | 资源声明与解包内容分开核验 | [声明](../../../raw/current/scripts/prefabs/staff.lua#L1-L6)、[弹射物](../../../raw/current/scripts/prefabs/staff_projectile.lua#L1-L4) |
 
@@ -87,7 +98,11 @@ status: active
 
 ### 闪现链（orangestaff）
 
-右键走 ACTIONS.BLINK：blinkstaff:Blink 校验 `IsTeleportingPermittedFromPointToPoint`（VRS／竞技场屏障，[componentutil.lua](../../../raw/current/scripts/componentutil.lua#L1390-L1408)）与落点可通行后，立即生成沙尘并回调 onblinkfn——即 [onblink](../../../raw/current/scripts/prefabs/staff_common.lua#L483-L497)：扣 SANITY_MED（15）精神与 1 次耐久——并推 `onblink`；位移安排在 0.25 秒后的 `OnBlinked`，届时再次校验落点与屏障，通过才 `Physics:Teleport`，失败则只留下已付消耗。[Blink](../../../raw/current/scripts/components/blinkstaff.lua#L62-L97) 期间 SG 有 onstartblinking/onstopblinking 挂钩；选点圈由 client helper 的 reticule 提供（[blinkstaff_reticuletargetfn](../../../raw/current/scripts/prefabs/staff_common.lua#L525-L527)）。本杖另有手杖武器面：CANE_DAMAGE（=wilson_attack*0.5，即 17）与 1.25 倍移速（[staff.lua L260-L263](../../../raw/current/scripts/prefabs/staff.lua#L260-L263)），并 `SetIgnoreCombatDurabilityLoss(true)` 让近战不耗次数。
+右键触发 `ACTIONS.BLINK`。`blinkstaff:Blink` 首次校验屏障、落点可通行且未被阻挡，随后按当前配置在施法者位置生成特效（默认沙尘）并播放非空前音。它安排 0.25 秒后的 `OnBlinked`，立即执行 `onblinkfn`（懒人魔杖以 `-TUNING.SANITY_MED`［基值 −15］结算精神并扣 1 次耐久）并推 `onblink`。见 [屏障](../../../raw/current/scripts/componentutil.lua#L1390-L1408)、[起点与计时](../../../raw/current/scripts/components/blinkstaff.lua#L62-L97)、[消耗](../../../raw/current/scripts/prefabs/staff_common.lua#L483-L497)。
+
+`OnBlinked` 再查动态落点、地面阻挡与屏障，校验通过才调用 `Physics:Teleport`。回调随后在施法者当时的位置生成当前配置的前后景，并播放非空后音。二次校验失败时仍执行这两项表现，已付消耗照计。见 [延时回调](../../../raw/current/scripts/components/blinkstaff.lua#L36-L59)、[特效取位置](../../../raw/current/scripts/components/blinkstaff.lua#L26-L34)。
+
+期间 SG 有 `onstartblinking`／`onstopblinking` 挂钩，选点圈由 client helper 的 reticule 提供。懒人魔杖兼作手杖武器，`CANE_DAMAGE`（`wilson_attack * 0.5`，即 17）、1.25 倍移速，并通过 `SetIgnoreCombatDurabilityLoss(true)` 使近战免扣次数。见 [选点圈](../../../raw/current/scripts/prefabs/staff_common.lua#L525-L527)、[武器与移速](../../../raw/current/scripts/prefabs/staff.lua#L260-L267)。
 
 ### 拆解链（greenstaff)
 
@@ -95,7 +110,7 @@ spellcaster 限定 `canonlyuseonrecipes`：CanCast 只放行 `AllRecipes[target.
 
 ### 复用与换装（kingcane）
 
-国王魔杖声明 `Asset("SCRIPT", "scripts/prefabs/staff_common.lua")`，合并 staff_common.prefabs 作依赖；玩家嵌入新宝石时按 `GetGemId(item.prefab)` 从 `stafffns` 查表调用对应分色函数（notinit=true）装载行为（含标签），并先把旧宝石返还给玩家；cleargemstaff 恢复手杖本体。本体无 finiteuses，挂 rechargeable：进入腐化态时 `dodischarge=true`（`OnCorruptedFn` 置位、`OnUncorruptedFn` 复位）使共用函数改走 `Discharge(KING_CANE_*_COOLDOWN)`（紫 90 秒、橙 10 秒、绿 120 秒，seg_time=30 推导值），未充能时加 `nomagiccast` 直接禁施法。[装载](../../../raw/current/scripts/prefabs/king_cane.lua#L148-L171)、[清除](../../../raw/current/scripts/prefabs/staff_common.lua#L887-L906)、[充能回调](../../../raw/current/scripts/prefabs/king_cane.lua#L118-L132)、[冷却常量](../../../raw/current/scripts/tuning.lua#L9758-L9763)
+国王魔杖声明 `Asset("SCRIPT", "scripts/prefabs/staff_common.lua")`，合并 staff_common.prefabs 作依赖；玩家嵌入新宝石时按 `GetGemId(item.prefab)` 从 `stafffns` 查表调用对应分色函数（notinit=true）装载行为（含标签），并先把旧宝石返还给玩家；cleargemstaff 恢复手杖本体。本体无 finiteuses，挂 rechargeable：进入腐化态时 `dodischarge=true`（`OnCorruptedFn` 置位、`OnUncorruptedFn` 复位）使共用函数改走 `Discharge(KING_CANE_*_COOLDOWN)`（紫 90 秒、橙 10 秒、绿 120 秒，seg_time=30 推导值），未充能时加 `nomagiccast` 直接禁施法。[装载](../../../raw/current/scripts/prefabs/king_cane.lua#L148-L171)、[清除](../../../raw/current/scripts/prefabs/staff_common.lua#L887-L906)、[充能回调](../../../raw/current/scripts/prefabs/king_cane.lua#L118-L132)、[冷却常量](../../../raw/current/scripts/tuning.lua#L9759-L9764)
 
 ## 典型接入
 
@@ -117,13 +132,18 @@ spellcaster 限定 `canonlyuseonrecipes`：CanCast 只放行 `AllRecipes[target.
 - **边界：传送杖在洞穴仍扣次数**：次数扣除先于洞穴判定，洞穴内结果是一次小型地震而非传送；对 `noteleport`／禁传送区目标同理。[顺序](../../../raw/current/scripts/prefabs/staff_common.lua#L368-L378)
 - **边界：拆解杖不返还宝石**：以 "gem" 结尾的配方材料被跳过（"preciousgem" 例外），且 `no_deconstruction` 配方（如 purplegem、弹射物弹药）不可拆。[过滤](../../../raw/current/scripts/prefabs/staff_common.lua#L667-L673)
 - **边界：火杖对燃烧目标既不引燃也不灭火**：onattack_red 的引燃分支要求目标未燃烧；灭火是冰杖职责。对接受 BURNABLE 燃料的目标（营火等）是投喂 cutgrass。[分支](../../../raw/current/scripts/prefabs/staff_common.lua#L74-L99)
-- **误区：icestaff2/3 是独立 build 或换皮肤**：同 "staffs" build，仅动画后缀与冷度不同；PREFAB_SKINS 无 icestaff2／icestaff3 键，即无皮肤。[分档](../../../raw/current/scripts/prefabs/staff.lua#L149-L182)、[清单键](../../../raw/current/scripts/prefabskins.lua#L1093-L1103)
+- **误区：icestaff2/3 是独立 build 或换皮肤**：同 "staffs" build，仅动画后缀与冷度不同；PREFAB_SKINS 无 icestaff2／icestaff3 键，即无皮肤。[分档](../../../raw/current/scripts/prefabs/staff.lua#L149-L182)、[清单键](../../../raw/current/scripts/prefabskins.lua#L1115-L1125)
 - **边界：orangestaff 的伤害与移速不是 blinkstaff 附带**：weapon(CANE_DAMAGE) 与 walkspeedmult 在 orange 工厂单独挂载；紫绿杖连 weapon 都没有，nopunch 仅改变攻击表现。[挂载](../../../raw/current/scripts/prefabs/staff.lua#L260-L263)
 
 ## 验证记录
+
+- 整页基线为 Steam build `26474873`。本次用 `26797476` 定向核验「名称核验与皮肤」的 35 个注册、归属、简中名、换装和音效，以及「闪现链」的两次校验、消耗、特效与音效时序。
+
+- 2026-11-21，Steam build 26474873。核对传送焦点选择、移动后的宝石消耗和随机落点入口。
 
 - 源码审阅：2026-11-07，Steam buildid 26335394；核验 staff.lua 全部工厂与 9 项注册、staff_common 七支分色工厂与作祟反应（yellow／opal 效果本体只核验到 createlight 归属，不复制到本页）、staff_projectile、telebase 查找／扣宝石、kingcane 装载／清除、皮肤清单与 init、spellcaster／blinkstaff／weapon／projectile／combat／freezable／staffsanity／shadowlevel 消费端、CASTSPELL／BLINK 动作链、洞穴地震与天气事件消费、TUNING、配方与 .po 官方名。
 - 游戏运行：未运行；未审校玩家 SG 施法状态机全文、PVP 传送、皮肤资源包内容、componentactions 动作过滤与模组兼容。
 - 结构检查：validate_page.py 实测 129 行 / 26,983 字节左右（complex 档 480 行 / 64 KiB 内）；validate_source_links.py --strict 0 error 0 warning；validate_source_hashes.py check 通过（基线已由主代理 record）。
 
-返回 [[reference/prefabs/staffs-character-index|法杖与角色道具]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/staffs-character-index|法杖与角色道具]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-12）。

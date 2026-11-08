@@ -73,5 +73,5 @@ fx.Transform:SetPosition(x, y, z)
 - 源码审阅：2026-10-30，Steam buildid 26230496。五条目配置（含两条注释负例）、加载器协议、玩家进出／宠物出生／YOTB／皮牛／沃比／沃尔特生成点逐条核验，tiny 无生成点经全库检索确认；.po 名称键定向核验无结果。未覆盖：`spawn_fx_ocean_static`（同表相邻条目，本批不覆盖）、动画资源内容、晚加入时序。
 - 游戏运行：未运行；烟雾在装载暂停中的实际可见性未实测。
 
-返回 [[reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

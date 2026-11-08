@@ -49,4 +49,4 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394；逐项核验三项 bank／build／anim／sound／fn；对 `raw/current/scripts` 全树检索三全名、`wagdrone_rolling_collide`／`elixir_player_forcefield` 前缀及拼接线索，跟读各生成点、依赖和状态图安装。未核验动画外观、时长、多人及零距离运行表现。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]。
+返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]。

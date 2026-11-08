@@ -1,7 +1,7 @@
 ---
 title: "船尾航迹水花（boat_water_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-18"
 type: prefab
 summary: "船与水上生物身后的水花航迹：非联网动画实体，由 boattrail 组件按里程生成、boattrailmover 组件反向漂移，动画播完或 80 帧兜底移除。"
 aliases: ["boat_water_fx", "船尾水花", "船航迹", "尾流特效", "boat wake fx"]
@@ -35,11 +35,12 @@ status: active
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 组件：boattrail（宿主侧） | 宿主每帧累计位移，每走 `effect_spawn_rate`（船默认 1）单位生成一个本实体：放到行进反方向 `radius` 处、按 `scale_x/scale_z` 缩放、`anim_idx` 在 3 支动画间随机 ±1 走位后覆写播放、boattrailmover:Setup(dir, 0.5, -0.125) | 主模拟船实体（boat，Wiki 待建）；组件随实体睡眠停更；[SpawnEffectPrefab](../../../raw/current/scripts/components/boattrail.lua#L30-L42)、[OnUpdate](../../../raw/current/scripts/components/boattrail.lua#L44-L68) | [[reference/components/boattrail]]；[挂载（非专用）](../../../raw/current/scripts/prefabs/boat.lua#L435-L448) |
+| 组件：boattrail（宿主侧） | 宿主每帧累计位移，每走 `effect_spawn_rate`（船默认 1）单位生成一个本实体：放到行进反方向 `radius` 处、按 `scale_x/scale_z` 缩放、`anim_idx` 在 3 支动画间随机 ±1 走位后覆写播放、boattrailmover:Setup(dir, 0.5, -0.125) | 主模拟船实体（boat，见 [[reference/prefabs/boat#注册与构造|boat 系·注册与构造]]）；组件随实体睡眠停更；[SpawnEffectPrefab](../../../raw/current/scripts/components/boattrail.lua#L30-L42)、[OnUpdate](../../../raw/current/scripts/components/boattrail.lua#L44-L68) | [[reference/components/boattrail]]；[挂载（非专用）](../../../raw/current/scripts/prefabs/boat.lua#L435-L448) |
 | 组件：boattrailmover（本体） | Setup 记反向方向并转体（-舵角+90），逐帧以 velocity 累加 acceleration（船路径 0.5→-0.125，即向前漂并减速）位移自身 | 实体自身组件，随宿主生成时装好即开始更新 | [[reference/components/boattrailmover]]；[Setup](../../../raw/current/scripts/components/boattrailmover.lua#L7-L18)、[OnUpdate](../../../raw/current/scripts/components/boattrailmover.lua#L20-L30) |
 | 生成者：浪（wave） | 浪实体挂 boattrail（rate 2.5、radius 1、scale 0.75）生成小号水花 | 仅非专用机器；组件与实体都在本机 | [浪挂载](../../../raw/current/scripts/prefabs/wave.lua#L122-L127) |
 | 生成者：SGspider_water | 水蜘蛛游泳态 16 帧事件在身后 0.5 距离生成，SetScale(0.7)、转体反向-90 | 主模拟生物状态图；实体仍为本地非联网 | [尾流](../../../raw/current/scripts/stategraphs/SGspider_water.lua#L240-L249) |
 | 资源 | anim/boat_water_fx2.zip（bank `boat_water_fx`） | 声明与使用已核验，包内容未解包 | [资源声明](../../../raw/current/scripts/prefabs/boat_water_fx.lua#L1-L4) |
+| 关联 Prefab：wave_med | 同属海面表现的另一组注册：可升起的网络波浪与岸线 shimmer，本页是 boattrail 生成的航迹 | 主模拟 | [[reference/prefabs/wave_med]] |
 
 ## 典型接入
 
@@ -70,5 +71,5 @@ fx.components.boattrailmover:Setup(dir_x, dir_z, 0.5, -0.125) -- 反向漂移减
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-water-index|水面、航海与船件]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-water-index|水面、航海与船件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。

@@ -1,7 +1,7 @@
 ---
 title: "wintersfeasttable"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-11-22"
 type: component
 summary: "冬季盛宴餐桌的开餐开关：canfeast 同步字段驱动 readyforfeast 标签，开餐按人头消耗食物耐久并回调换菜。"
 aliases: ["wintersfeasttable", "盛宴餐桌", "冬季盛宴开餐"]
@@ -20,7 +20,7 @@ status: active
 
 - 职责与适用：挂在冬季盛宴餐桌上管理"能否开餐"。`canfeast` 是同步字段（netvar 回调注册），其变化自动增删实体 `readyforfeast` 标签——这是玩家端右键 WINTERSFEAST_FEAST 动作的唯一开关；置假同时打断正在开餐的玩家。[canfeast 回调](../../../raw/current/scripts/components/wintersfeasttable.lua#L10-L19)
 - 优先使用：宿主 prefab（`table_winters_feast.lua:490`）负责挂组件、配 `ondepletefoodfn` 并按桌上有无食物等条件翻转 `canfeast`；批量消耗由 feasts 系统按桌组统一调 `DepleteFood`。[宿主挂载](../../../raw/current/scripts/prefabs/table_winters_feast.lua#L490-L492)
-- 重要副作用：开餐状态机在玩家侧——SGwilson 的 `winters_feast_eat` 状态把玩家写进 `current_feasters`，玩家被打断/退出时组件侧 `CancelFeasting` 对每人推 `feastinterrupted`。[玩家注册](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22595-L22596)
+- 重要副作用：开餐状态机在玩家侧——SGwilson 的 `winters_feast_eat` 状态把玩家写进 `current_feasters`，退出状态时移除该玩家。餐桌调用 `CancelFeasting` 时，对名单中的每个有效玩家推 `feastinterrupted`。[登记](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22607-L22608) [退出清理](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22658-L22660) [餐桌打断](../../../raw/current/scripts/components/wintersfeasttable.lua#L55-L63)
 - 修改边界：组件消耗的是 1 号槽食物的 `finiteuses` 耐久而非删除物品；`DepleteFood(feasters)` 的参数实际未使用（人数信息由回调方在 ondepletefoodfn 里自行携带）。[消耗实现](../../../raw/current/scripts/components/wintersfeasttable.lua#L65-L81)
 
 ## 关键接口
@@ -31,8 +31,8 @@ status: active
 | `DepleteFood(feasters)` | feasters: 参数未使用 | 取 `inventory` 1 号槽物品，`finiteuses:Use()` 一次；剩余耐久 >0 调 `ondepletefoodfn`，归零调 `onfinishfoodfn`。依赖宿主有 `inventory` 组件。[实现](../../../raw/current/scripts/components/wintersfeasttable.lua#L65-L81) |
 | `ondepletefoodfn` / `onfinishfoodfn` | `fn(inst)` | 食物被消耗一次/耗尽的回调；原版在宿主里换下一道菜与停止开餐（`table_winters_feast.lua:491` 起）。[配置点](../../../raw/current/scripts/prefabs/table_winters_feast.lua#L490-L492) |
 | `CancelFeasting()` | `-> nil` | 对 `current_feasters` 中每个有效玩家推 `feastinterrupted`（SGwilson 监听退出开餐态），清空名单。[实现](../../../raw/current/scripts/components/wintersfeasttable.lua#L55-L63) |
-| `current_feasters` | table：玩家实体 → true | 由玩家侧状态机写入、组件侧清除；跨端边界属服务端运行期数据。[消费点](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22595-L22596) |
-| `feastinterrupted` | 实体事件（推给玩家） | 开餐被打断的通知；`SGwilson.lua:2423` 监听。[监听方](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2423-L2425) |
+| `current_feasters` | table：玩家实体 → true | 由玩家侧状态机在入态时写入、退出时移除。餐桌也可清空名单，属于服务端运行期数据。[写入](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22607-L22608) [移除](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22658-L22660) [清空](../../../raw/current/scripts/components/wintersfeasttable.lua#L55-L63) |
+| `feastinterrupted` | 实体事件（推给玩家） | 开餐被打断的通知；`SGwilson.lua:2435` 监听。[监听方](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2435-L2440) |
 
 ## 典型接入
 

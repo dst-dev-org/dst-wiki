@@ -68,5 +68,5 @@ fx.Transform:SetPosition(inst.Transform:GetWorldPosition())
 - 源码审阅：2026-10-30，Steam buildid 26230496。单注册配置、加载器协议、maxwelltalker 三分支结构（台词收尾两模式立即／普通出现 Sleep 后／取消延迟任务）、chessjunk 声明辨析核验；.po 名称键定向核验无结果。未覆盖：`max_fx` 动画资源内容、组件宿主实体与端、冒险模式判定在联机的实际走向、晚加入时序。
 - 游戏运行：未运行；烟雾视觉未实测。
 
-返回 [[reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

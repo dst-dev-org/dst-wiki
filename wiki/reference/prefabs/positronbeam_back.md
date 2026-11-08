@@ -1,13 +1,13 @@
 ---
 title: "月亮石充能光束与光柱（positronbeam_back、positronbeam_front、positronpulse）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-11-08"
 type: prefab
 summary: "月亮石满月充能期间的贴地光环前后层与中央光柱：createbeam/createpulse 双工厂、三 FX 随充能时机整组生成、pulse 两档等级与 FinishFX 收束、king_cane 换动画库。"
 aliases: ["positronbeam_back", "positronbeam_front", "positronpulse", "positronbeam", "月亮石光束", "月亮石充能特效", "月亮石光柱"]
 tags: [prefab, fx, server-client]
 size_class: standard
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/positronbeam.lua", "prefabs/moonbase.lua", "tuning.lua", "prefablist.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -22,7 +22,7 @@ status: active
 - 优先使用：想在自定义设施上复刻"持续型充能光束＋可升降级"的表现时，直接 `SpawnPrefab` 三注册并用宿主侧暴露的 `SetStaff`／`SetLevel`／`FinishFX`／`KillFX` 方法驱动；只取一层光环可单用 back 或 front。[典型接入](#在自定义设施上手动播放充能光束组)
 - 重要副作用：纯表现层——无 combat、无伤害、无玩法组件；声音三处：pulse 的 `beam` 参数化循环声（intensity 随等级）＋升级声、front 的收束声 `beam_stop_fail`；三个 FX 的可见状态与等级变化都由月亮石（主模拟）驱动。
 - 修改边界：只覆盖 3 个注册的工厂结构、月亮石侧的生成／停止／收尾时机与 king_cane 换库；月亮石本体玩法（workable 修理、trader 塞杖、moonbeastspawner 月兽、staffcoldlightfx 星光点）只在条目内辨析不展开。
-- 名称：`MOONBASE`＝"月亮石"（[po](../../../raw/current/scripts/languages/chinese_s.po#L345605-L345607)）；3 个 FX 注册名在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键，标题与正文中文为已核验效果描述，非官方译名。
+- 名称：`MOONBASE`＝"月亮石"（[po](../../../raw/current/scripts/languages/chinese_s.po#L345690-L345692)）；3 个 FX 注册名在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键，标题与正文中文为已核验效果描述，非官方译名。
 
 ## 注册与构造
 
@@ -74,7 +74,7 @@ status: active
 | `moonbase` | 宿主设施（月亮石）：唯一生成方；被锤受损／修理／塞杖都经 `ToggleMoonCharge` 重新评估 FX | [注册](../../../raw/current/scripts/prefabs/moonbase.lua#L725) |
 | `staffcoldlightfx` | 塞入 `opalstaff`（唤月者魔杖）后 `ShowColdStar` 生成、取杖时移除的星光点（月亮石的子体） | [L161-L169](../../../raw/current/scripts/prefabs/moonbase.lua#L161-L169) |
 | `shadow_despawn` | 腐蚀 king_cane 充能完成时在月亮石上方生成的消散演出（非本页覆盖） | [L465](../../../raw/current/scripts/prefabs/moonbase.lua#L464-L466) |
-| `yellowstaff`／`opalstaff` | 充能原料与产物：唤星者魔杖（[po](../../../raw/current/scripts/languages/chinese_s.po#L352770-L352772)）→ 唤月者魔杖（[po](../../../raw/current/scripts/languages/chinese_s.po#L346670-L346672)）；`king_cane`（国王魔杖，[po](../../../raw/current/scripts/languages/chinese_s.po#L344210-L344212)）可替换塞入并切换 FX 动画库 | [KEY_STAFF／MORPHED_STAFF](../../../raw/current/scripts/prefabs/moonbase.lua#L20-L21) |
+| `yellowstaff`／`opalstaff` | 充能原料与产物：唤星者魔杖（[po](../../../raw/current/scripts/languages/chinese_s.po#L352860-L352862)）→ 唤月者魔杖（[po](../../../raw/current/scripts/languages/chinese_s.po#L346755-L346757)）；`king_cane`（国王魔杖，[po](../../../raw/current/scripts/languages/chinese_s.po#L344295-L344297)）可替换塞入并切换 FX 动画库 | [KEY_STAFF／MORPHED_STAFF](../../../raw/current/scripts/prefabs/moonbase.lua#L20-L21) |
 
 ## 典型接入
 
@@ -121,7 +121,7 @@ fx.pulse:FinishFX()
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/positronbeam.lua` 与 `prefabs/moonbase.lua` 全文；按需读取 `tuning.lua` 的 `MOONBASE_*` 段（L2144-L2148）与 `seg_time`/`total_day_time` 定义（L19-L20）。全域反查（`grep -rn "positronbeam\|positronpulse" --include=*.lua`）：命中 positronbeam.lua 注册 2 行（L57、L132）、moonbase.lua 依赖 3 行（L13-L15）＋生成 3 行（L90、L97、L104）、prefablist.lua:950（`PREFABFILES` 的**文件名** `positronbeam`，非注册名）——生成点唯一且全在 moonbase.StartFX；`positronbeam_back`／`positronbeam_front`／`positronpulse` 三注册名与工厂返回一致。`positronbeam.lua` 内无清单外 FX 注册。台账批 21 分诊结论复核属实（工厂 L57 一带、pulse L132、moonbase 生成 L90/97/104）。
-- 名称核验：`languages/chinese_s.po` 定向检索——`MOONBASE`＝"月亮石"（msgid "Moon Stone"，[L345605-L345607](../../../raw/current/scripts/languages/chinese_s.po#L345605-L345607)）；`YELLOWSTAFF`＝"唤星者魔杖"（[L352770-L352772](../../../raw/current/scripts/languages/chinese_s.po#L352770-L352772)）、`OPALSTAFF`＝"唤月者魔杖"（[L346670-L346672](../../../raw/current/scripts/languages/chinese_s.po#L346670-L346672)）、`KING_CANE`＝"国王魔杖"（[L344210-L344212](../../../raw/current/scripts/languages/chinese_s.po#L344210-L344212)）；`POSITRONBEAM`／`POSITRONPULSE` 相关键均无 `STRINGS.NAMES` 命中。
+- 名称核验：`languages/chinese_s.po` 定向检索——`MOONBASE`＝"月亮石"（msgid "Moon Stone"，[L345690-L345692](../../../raw/current/scripts/languages/chinese_s.po#L345690-L345692)）；`YELLOWSTAFF`＝"唤星者魔杖"（[L352860-L352862](../../../raw/current/scripts/languages/chinese_s.po#L352860-L352862)）、`OPALSTAFF`＝"唤月者魔杖"（[L346755-L346757](../../../raw/current/scripts/languages/chinese_s.po#L346755-L346757)）、`KING_CANE`＝"国王魔杖"（[L344295-L344297](../../../raw/current/scripts/languages/chinese_s.po#L344295-L344297)）；`POSITRONBEAM`／`POSITRONPULSE` 相关键均无 `STRINGS.NAMES` 命中。
 - 分档说明：`size_class: standard`——3 注册但共用两工厂、需承载月亮石满月充能的完整时机链（满月→预备→生成→两档升级→变形/中断双收尾）与主模拟方法协议；无多形态切换，未升 complex。
 - 未覆盖：月亮石本体修建／修理／月兽防御玩法全貌（moonbeastspawner、moonhound/moonpig）、`staffcoldlightfx` 与 `shadow_despawn` 工厂内部、`intense` 标签全部消费方、动画包实际内容与帧长、`beam` 循环声的跨端参数同步细节；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录（0 error 0 warning 后交付）。
@@ -132,4 +132,5 @@ fx.pulse:FinishFX()
 
 - [[reference/prefabs/moon_device_pillar|月装置支柱、顶盖与裂纹层]]（同属月亮设施的阶段表现族）
 - [[reference/prefabs/cavelight_small|光源实体（洞穴、切斯特、读书、出生与中庭）]]（同为联网光效实体的构造对照）
-- 返回 [[reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]（月亮石）
+- 返回 [[index/reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]（月亮石）
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

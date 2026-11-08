@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：天体英雄（alterguardian_phase1／2／3，官方译名见[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L337939-L337942)）召唤弹幕前的蓝光警示柱：主光柱（FinalOffset 1）＋非专服本地背景层（-1），主模拟逐帧调制灯光。纯表现＋警示，无玩法组件。[工厂](../../../raw/current/scripts/prefabs/alterguardian_summon_fx.lua#L153-L193)、[灯光调制](../../../raw/current/scripts/prefabs/alterguardian_summon_fx.lua#L95-L105)
+- 职责与适用：天体英雄（alterguardian_phase1／2／3，官方译名见[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L338024-L338027)）召唤弹幕前的蓝光警示柱：主光柱（FinalOffset 1）＋非专服本地背景层（-1），主模拟逐帧调制灯光。纯表现＋警示，无玩法组件。[工厂](../../../raw/current/scripts/prefabs/alterguardian_summon_fx.lua#L153-L193)、[灯光调制](../../../raw/current/scripts/prefabs/alterguardian_summon_fx.lua#L95-L105)
 - 优先使用：查"召唤范围警示／蓝光光柱"选本页；三个生成者见关联机制导航。
 - 重要副作用：主光柱动画显式循环，只有生成者推 `endloop` 事件才播 `summon_pst` 并自删；背景层经 `_end_loop` 网络事件同步收尾。[收尾](../../../raw/current/scripts/prefabs/alterguardian_summon_fx.lua#L6-L13)、[endloop 监听](../../../raw/current/scripts/prefabs/alterguardian_summon_fx.lua#L185)
 - 修改边界：亮度任务只在主模拟，背景层只在非专服；工厂不设缩放，由生成者传 1.2／1.3。[任务挂载](../../../raw/current/scripts/prefabs/alterguardian_summon_fx.lua#L187-L188)、[背景层入口](../../../raw/current/scripts/prefabs/alterguardian_summon_fx.lua#L174-L176)
@@ -70,4 +70,4 @@ fx:PushEvent("endloop")
 - 游戏运行：未运行。
 - 结构检查：validate_page、链接 --strict、label-check 通过；本批依据见[[updates/build-26335394/index#wiki-沿用记录]]（批次-2）。
 
-返回 [[reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[index/reference/prefabs/index|Prefab 索引]]。

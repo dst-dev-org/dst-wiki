@@ -67,9 +67,9 @@ fx.Transform:SetPosition(inst.Transform:GetWorldPosition())
 
 ## 验证记录
 
-- 源码审阅：2026-10-30，Steam buildid 26230496；97 行工厂全文（壳、本地 FX、量化与守卫）、SGlavae SpawnMoveFx 与 walk 态、SGchester walktimeline 与 leave_slime 链、lavae／lavae_pet／hutch／chester 接线、译名 po 行（[LAVAE L343999-344002](../../../raw/current/scripts/languages/chinese_s.po#L343999-L344002)、[LAVAE_PET L344019-344022](../../../raw/current/scripts/languages/chinese_s.po#L344019-L344022)、[HUTCH L343424-343427](../../../raw/current/scripts/languages/chinese_s.po#L343424-L343427)、[CHESTER L340944-340947](../../../raw/current/scripts/languages/chinese_s.po#L340944-L340947)）已核验；anim 资源内容、宠物岩浆虫实际行走表现、晚加入时序未覆盖。
+- 源码审阅：2026-10-30，Steam buildid 26230496；97 行工厂全文（壳、本地 FX、量化与守卫）、SGlavae SpawnMoveFx 与 walk 态、SGchester walktimeline 与 leave_slime 链、lavae／lavae_pet／hutch／chester 接线、译名 po 行（[LAVAE L344084-344087](../../../raw/current/scripts/languages/chinese_s.po#L344084-L344087)、[LAVAE_PET L344104-344107](../../../raw/current/scripts/languages/chinese_s.po#L344104-L344107)、[HUTCH L343509-343512](../../../raw/current/scripts/languages/chinese_s.po#L343509-L343512)、[CHESTER L341029-341032](../../../raw/current/scripts/languages/chinese_s.po#L341029-L341032)）已核验；anim 资源内容、宠物岩浆虫实际行走表现、晚加入时序未覆盖。
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

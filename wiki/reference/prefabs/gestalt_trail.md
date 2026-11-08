@@ -36,7 +36,7 @@ status: active
 | `shadow_chester_swirl_fx`（`prefabs/chester.lua`） | `swirl_fn`：Transform／AnimState／Network → `NOCLICK`＋`CLASSIFIED`（注释说明故意不加 `FX`，否则父挂后仍会被鼠标悬停）→ `SetFourFaced` → bank `chester`、build `tophat_fx`、`swirl_pre` → `SetFinalOffset(1)` → Pristine → 客户端早退 → 主模拟 Push `swirl_loop` 循环、`persists=false`、导出 `ReleaseSwirl` | 生成后只 `SetParent`，不设 Follower；`ReleaseSwirl` 解父、写回世界位置与旋转、播 `swirl_pst`，再靠 `animover` 自删。[工厂](../../../raw/current/scripts/prefabs/chester.lua#L725-L755)、[收尾](../../../raw/current/scripts/prefabs/chester.lua#L715-L722)、[注册](../../../raw/current/scripts/prefabs/chester.lua#L760-L761) |
 | `firesuppressor_glow`（`prefabs/firesuppressor.lua`） | `glow_fn`：Transform／AnimState／Follower／Network → `FX`＋`NOCLICK` → bank／build `firefighter_glow`、`green` 循环 → `SetLightOverride(1)`、`SetFinalOffset(3)`、alpha 0 → `net_bool("firesuppressor_glow._ison", "onisondirty")` → `DoTaskInTime(0, oninitglow)` → Pristine → 主模拟 `persists=false` | 无父挂；宿主 `oninit` 调 `FollowSymbol(inst.GUID, "swap_glow", 0, 0, 0)`。`_ison` 由宿主按预警等级设置，`onfade` 周期任务按它淡入／淡出。[工厂](../../../raw/current/scripts/prefabs/firesuppressor.lua#L425-L456)、[宿主接线](../../../raw/current/scripts/prefabs/firesuppressor.lua#L230-L231)、[注册](../../../raw/current/scripts/prefabs/firesuppressor.lua#L488-L489) |
 
-名称：六个注册名在简中 `.po` 均无 `STRINGS.NAMES.*` 键，标题中的中文是已核验的效果描述，不是官方译名。定位宿主时命中官方名：虚影（`GESTALT`，[L343169-L343172](../../../raw/current/scripts/languages/chinese_s.po#L343169-L343172)）、大虚影（`GESTALT_GUARD`，[L343184-L343187](../../../raw/current/scripts/languages/chinese_s.po#L343184-L343187)）、拾荒疯猪（`DAYWALKER2`，[L341984-L341987](../../../raw/current/scripts/languages/chinese_s.po#L341984-L341987)）、幻灵捕获机（`GESTALT_CAGE`，[L343179-L343182](../../../raw/current/scripts/languages/chinese_s.po#L343179-L343182)）、恶液（`GELBLOB`，[L343144-L343147](../../../raw/current/scripts/languages/chinese_s.po#L343144-L343147)）、切斯特（`CHESTER`，[L341539-L341542](../../../raw/current/scripts/languages/chinese_s.po#L341539-L341542)）、雪球发射器（`FIRESUPPRESSOR`，[L342819-L342822](../../../raw/current/scripts/languages/chinese_s.po#L342819-L342822)）。这些名称只用于定位宿主，不把宿主名当作 FX 的官方名。
+名称：六个注册名在简中 `.po` 均无 `STRINGS.NAMES.*` 键，标题中的中文是已核验的效果描述，不是官方译名。定位宿主时命中官方名：虚影（`GESTALT`，[L343254-L343257](../../../raw/current/scripts/languages/chinese_s.po#L343254-L343257)）、大虚影（`GESTALT_GUARD`，[L343269-L343272](../../../raw/current/scripts/languages/chinese_s.po#L343269-L343272)）、拾荒疯猪（`DAYWALKER2`，[L342069-L342072](../../../raw/current/scripts/languages/chinese_s.po#L342069-L342072)）、幻灵捕获机（`GESTALT_CAGE`，[L343264-L343267](../../../raw/current/scripts/languages/chinese_s.po#L343264-L343267)）、恶液（`GELBLOB`，[L343229-L343232](../../../raw/current/scripts/languages/chinese_s.po#L343229-L343232)）、切斯特（`CHESTER`，[L341624-L341627](../../../raw/current/scripts/languages/chinese_s.po#L341624-L341627)）、雪球发射器（`FIRESUPPRESSOR`，[L342904-L342907](../../../raw/current/scripts/languages/chinese_s.po#L342904-L342907)）。这些名称只用于定位宿主，不把宿主名当作 FX 的官方名。
 
 ## 关联机制导航
 
@@ -148,11 +148,11 @@ end
 
 ## 相关链接
 
-- [[reference/prefabs/fx-world-index|特效 Prefab 索引·生物与环境]]、[[reference/prefabs/fx-index|特效 Prefab 索引]]
+- [[index/reference/prefabs/fx-world-index|特效 Prefab 索引·生物与环境]]、[[index/reference/prefabs/fx-index|特效 Prefab 索引]]
 - [[reference/prefabs/king_cane_fx|宿主持有与跟随的附属 FX 族]]（同为多宿主附属 FX，可对照 `AttachToOwner` 与 Follower 用法）
 - [[reference/prefabs/ice_puddle|宿主附属的贴地与贴水 FX 族]]、[[reference/prefabs/fence_gate_anim|宿主挂接的附属表现实体]]（宿主子实体与清理协议对照）
 - [[reference/prefabs/daywalker2_swipe_fx|拾荒疯猪挥击地面特效]]、[[reference/prefabs/gelblob_attach_fx|恶液接触附着黏液]]（同宿主的其他 FX）
 - [[reference/prefabs/lunar_goop_trail_fx|牧者黏液拖尾]]（地面拖尾的另一种生成／回收模式）
 - [[reference/components/transparentonsanity|transparentonsanity]]、[[reference/components/highlight|highlight]]、[[reference/components/colouradder|colouradder]]、[[reference/components/bloomer|bloomer]]、[[reference/components/gestaltcage|gestaltcage]]、[[reference/components/equippable|equippable]]
 
-返回 [[reference/prefabs/fx-shadow-index|暗影生物、裂隙生物与附着]]。
+返回 [[index/reference/prefabs/fx-shadow-index|暗影生物、裂隙生物与附着]]。

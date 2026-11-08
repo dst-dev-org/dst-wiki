@@ -1,12 +1,12 @@
 ---
 title: "探测杖距离环与 WX-78 特效（dr_warm_loop_1 等）"
 created: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: prefab
 summary: "探测杖按距离选用四种着色环，以及 WX-78 音乐电路音符、旧蒸汽特效的注册与生成边界。"
 aliases: ["dr_warm_loop_1", "dr_warm_loop_2", "dr_warmer_loop", "dr_hot_loop", "wx78_heat_steam", "wx78_musicbox_fx", "探测杖距离环", "WX78音乐特效", "WX78蒸汽"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["fx.lua", "prefabs/diviningrod.lua", "tuning.lua", "wx78_moduledefs.lua", "prefabs/wx78_modules.lua"]
 reliability: verified
 validation: source-reviewed
@@ -54,4 +54,5 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394。逐项核对六条 bank／build／anim／sound／fn 和上列生成链。对 `raw/current/scripts` 全树检索六个完整注册名，并查 `dr_`／`wx78_` 前缀、拼名、`EFFECTS` 映射及 `music_spawn_fx` 间接调用；除上述链和声明外，未找到 `wx78_heat_steam` 生成点，检索不等于证明不存在。动画实际外观、长度以及 Follower 在各客户端的呈现未运行核验。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-character-index|角色技能、施法与读书]]。
+返回 [[index/reference/prefabs/fx-character-index|角色技能、施法与读书]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。

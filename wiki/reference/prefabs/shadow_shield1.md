@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：骨头盔甲（注册名 `armorskeleton`，文件 armor_skeleton.lua，官方名 "Bone Armor"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L338209-L338212)）的 resistance 组件吸收伤害时的格挡护盾表现，六注册为三变体×镜像两向；纯表现，格挡结算在护甲本体。协议见 [[reference/mechanisms/generic-fx-factory|通用 FX 工厂]]。[循环注册](../../../raw/current/scripts/fx.lua#L4067-L4079)
+- 职责与适用：骨头盔甲（注册名 `armorskeleton`，文件 armor_skeleton.lua，官方名 "Bone Armor"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L338294-L338297)）的 resistance 组件吸收伤害时的格挡护盾表现，六注册为三变体×镜像两向；纯表现，格挡结算在护甲本体。协议见 [[reference/mechanisms/generic-fx-factory|通用 FX 工厂]]。[循环注册](../../../raw/current/scripts/fx.lua#L4067-L4079)
 - 优先使用：查"骨甲格挡／护盾动画"选本页；护甲的免伤、燃料与冷却选 armor_skeleton 本体源码（[[reference/components/resistance|resistance 组件页]] 记协议）。
 - 重要副作用：无；六注册统一配音效 `dontstarve/creatures/together/stalker/shield`、`FinalOffset 2`。[条目](../../../raw/current/scripts/fx.lua#L4067-L4079)
 - 修改边界：护盾**父挂到骨甲持有者**（随其移动）；动画是否重复未核验。[挂接](../../../raw/current/scripts/prefabs/armor_skeleton.lua#L57-L59)
@@ -70,5 +70,5 @@ fx.entity:SetParent(owner.entity)   -- 父挂持有者，随其移动
 - 源码审阅：2026-10-30，Steam buildid 26230496。六注册循环配置（含镜像 transform）、加载器协议、armor_skeleton 的 PickShield 算法／生成挂接／常量、骨头盔甲官方名核验完毕；.po 六注册名键定向核验无结果。未覆盖：`stalker_shield` 动画资源内容、resistance 组件全流程（组件页范围）、晚加入时序。
 - 游戏运行：未运行；护盾出现频率与镜像视觉未实测。
 
-返回 [[reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

@@ -1,13 +1,13 @@
 ---
 title: "背包（backpack）"
 created: "2026-10-29"
-updated: "2026-11-04"
+updated: "2026-12-01"
 type: prefab
 summary: "原版普通背包的身体槽装备、八格容器、穿脱开关、燃烧掉物与皮肤跟随特效接线入口。"
-aliases: ["backpack", "背包", "普通背包", "Backpack", "背包格子", "背包放冰箱", "穿戴开包", "backpack_swap_fx"]
+aliases: ["backpack", "背包", "普通背包", "Backpack", "背包格子", "背包放冰箱", "穿戴开包", "backpack_swap_fx", "backpack_advent", "圣诞大礼包", "backpack_babybeef", "backpack_basic_blue_catcoon", "backpack_basic_green_olive", "backpack_bat", "backpack_beefalo", "backpack_buckle_grey_pewter", "backpack_buckle_navy_phthalo", "backpack_buckle_red_rook", "backpack_camping_green_viridian", "backpack_camping_orange_carrot", "backpack_camping_red_koalefant", "backpack_carrat", "backpack_catcoon", "backpack_catcoonp", "backpack_chester", "backpack_crab", "backpack_crab_resurrected", "backpack_deerclops", "backpack_deerclops_resurrected", "backpack_dragonfly_fire", "backpack_glommer", "backpack_glommer_resurrected", "backpack_heart", "backpack_hound", "backpack_invisible", "backpack_koalefant", "backpack_labrat", "backpack_mandrake", "backpack_mandrake_resurrected", "backpack_minigolf", "backpack_mushy", "backpack_poop", "backpack_rabbit", "backpack_smallbird", "backpack_spider", "backpack_splumonkey"]
 tags: [prefab, item, equipment, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/backpack.lua", "containers.lua", "components/container.lua", "components/container_replica.lua", "components/inventory.lua", "standardcomponents.lua", "entityscript.lua", "languages/chinese_s.po", "prefabskin.lua", "prefabs/skinprefabs.lua"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/backpack.lua", "containers.lua", "components/container.lua", "components/container_replica.lua", "components/inventory.lua", "standardcomponents.lua", "entityscript.lua", "languages/chinese_s.po", "prefabskin.lua", "prefabs/skinprefabs.lua", "prefabskins.lua", "skins_defs_data.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -29,7 +29,7 @@ status: active
 | `backpack` | `fn` → 公共外观、地图图标、floater → SetPristine → 主模拟容器／装备／燃烧 | `backpack` 标签、BODY 槽、WidgetSetup("backpack")；cangoincontainer=false。[公共构造](../../../raw/current/scripts/prefabs/backpack.lua#L236-L269)、[服务端组装](../../../raw/current/scripts/prefabs/backpack.lua#L271-L294) |
 | `backpack_swap_fx` | `swapfxfn` → Follower／Network／highlightchild → SetPristine → 主模拟 colouradder／bloomer | 非持久化皮肤跟随 FX；bank `backpack1`、build `swap_backpack`、初始动画 `swap14`、FinalOffset 1；按皮肤条件生成，不是另一只背包。[FX 工厂与注册](../../../raw/current/scripts/prefabs/backpack.lua#L297-L329) |
 
-名称键 `STRINGS.NAMES.BACKPACK` 对应“背包”／Backpack。[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L338380-L338382)；未在本工厂覆盖默认名称映射。[默认取名](../../../raw/current/scripts/entityscript.lua#L840-L844)
+名称键 `STRINGS.NAMES.BACKPACK` 对应“背包”／Backpack。[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L339060-L339062)；未在本工厂覆盖默认名称映射。[默认取名](../../../raw/current/scripts/entityscript.lua#L840-L844)
 
 ## 关联机制导航
 
@@ -48,12 +48,57 @@ status: active
 
 ### 皮肤差异与跟随实体
 
-| 皮肤／条件 | 额外关系与生成／清理 | 入口与覆盖 |
-|---|---|---|
-| 共用 backpack_init_fn／clear | 先解除旧皮肤钩子，再安装新 fns，并调用 OnBackpackSkinChanged；主体按 usefollowsymbol 和装备状态切换 backpack_swap_fx | [初始化与恢复](../../../raw/current/scripts/prefabskin.lua#L144-L173)；FX 的注册、组件和清理均保留本页 |
-| backpack_labrat | 雷击／电击、freeze、haunted 等事件切换颜色和 usefollowsymbol；按当前装备状态重建跟随 FX，穿脱／uninitialize 撤销对应监听；颜色通过皮肤钩子存读 | [事件与清理](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1494-L1576)、[存读](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1577-L1605) |
+37 个键都以 `CreatePrefabSkin` 登记为 `type="item"`、`base_prefab="backpack"`，与 `PREFAB_SKINS.backpack` 逐项吻合。穿戴时宿主用皮肤 build 覆盖 `swap_body`，再打开原有八格容器。糖果袋、猪皮包、保鲜背包及专用袋的差异见 [[reference/prefabs/candybag]]、[[reference/prefabs/piggyback]]、[[reference/prefabs/icepack]]、[[reference/prefabs/pouch-bags]]。[清单](../../../raw/current/scripts/prefabskins.lua#L161-L200)、[第一组注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1199-L1489)、[第二组注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1617-L1722)、[穿脱回调与布局](../../../raw/current/scripts/prefabs/backpack.lua#L154-L193)、[组件挂载](../../../raw/current/scripts/prefabs/backpack.lua#L271-L278)
 
-本表只展开已核验的附加逻辑路径，不按每个外观皮肤复制工厂。其余皮肤全集仍未审校；不据共用函数推定每种皮肤都使用跟随 FX。
+| 皮肤／条件 | 实际消费 | 证据 |
+|---|---|---|
+| 共用初始化与清理 | `basic_init_fn` 设置动画 build 与库存图名，漂浮中重入漂浮动画。`backpack_init_fn` 在主模拟撤销旧钩子、安装新钩子并通知宿主。清皮时恢复原 build 和库存图并清理钩子。宿主清除旧 FX 后，只有 `usefollowsymbol` 成立且有皮肤 build 才生成跟随层，未装备时跟随包体，装备时跟随穿戴者。 | [基本回调](../../../raw/current/scripts/prefabskin.lua#L106-L142)、[背包回调](../../../raw/current/scripts/prefabskin.lua#L144-L173)、[宿主切换](../../../raw/current/scripts/prefabs/backpack.lua#L116-L139) |
+| 共用 build 的五个皮肤注册 | `backpack_catcoonp` 使用 `backpack_catcoon`。螃蟹、独眼巨鹿、格罗姆、曼德拉草四个 `_resurrected` 键使用各自去掉后缀的 build。五项各有单独皮肤键，库存图仍由共用回调按 `GetSkinName()` 取名。 | [浣猫至格罗姆](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1352-L1446)、[曼德拉草](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1637-L1646)、[图名](../../../raw/current/scripts/prefabskin.lua#L111-L120) |
+| 可变光谱背包 `backpack_labrat` | 该注册直接传入专用钩子。穿戴者未绝缘时，雷击事件或 `stimuli="electric"` 的受击事件可开启黄色跟随层，已为蓝色则转绿。冻结可开启蓝色层，已为黄色则转绿。作祟可复原，颜色切换也会换库存图。卸装移除穿戴者监听，清皮同时移除包体监听。存读档经宿主皮肤钩子处理 `labrat_colour`。 | [专用注册与钩子](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1491-L1625)、[宿主存读](../../../raw/current/scripts/prefabs/backpack.lua#L224-L234)、[简中键](../../../raw/current/scripts/languages/chinese_s.po#L391520-L391522) |
+
+`backpack_invisible`（拟真背包）和 `backpack_dragonfly_fire`（烈焰背包）也用共用回调。它们的 Lua 注册继续使用普通背包的装备、容器和燃烧流程。[拟真背包](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1469-L1478)、[烈焰背包](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1416-L1425)、[主体组装](../../../raw/current/scripts/prefabs/backpack.lua#L266-L294)
+
+下表按 `PREFAB_SKINS.backpack` 的顺序列出各键的简中显示名。`AddRestrictedBuildFromLua` 的前两个参数依次是 build 与皮肤键，表中的 build 已和该映射逐项核对。稀有度列照录 `rarity`，括号内是注册附带的 `rarity_modifier`。实际获取途径待核验。[皮肤清单](../../../raw/current/scripts/prefabskins.lua#L161-L200)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L391385-L391567)、[受限 build 映射](../../../raw/current/scripts/skins_defs_data.lua#L111-L147)、[第一组注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1199-L1489)、[第二组注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1617-L1722)
+
+| 注册名 | 简中显示名 | 动画 build | 稀有度 |
+|---|---|---|---|
+| `backpack_advent` | 圣诞大礼包 | 同注册名 | `Loyal` |
+| `backpack_babybeef` | 迷你皮弗娄牛旅行包 | 同注册名 | `Elegant`（`Woven`） |
+| `backpack_basic_blue_catcoon` | 背包 | 同注册名 | `Spiffy` |
+| `backpack_basic_green_olive` | 背包 | 同注册名 | `Spiffy` |
+| `backpack_bat` | 蝙蝠背包 | 同注册名 | `Elegant` |
+| `backpack_beefalo` | 皮弗娄旅行包 | 同注册名 | `Elegant` |
+| `backpack_buckle_grey_pewter` | 带扣背包 | 同注册名 | `Spiffy` |
+| `backpack_buckle_navy_phthalo` | 带扣背包 | 同注册名 | `Spiffy` |
+| `backpack_buckle_red_rook` | 带扣背包 | 同注册名 | `Spiffy` |
+| `backpack_camping_green_viridian` | 帆布背包 | 同注册名 | `Spiffy` |
+| `backpack_camping_orange_carrot` | 帆布背包 | 同注册名 | `Spiffy` |
+| `backpack_camping_red_koalefant` | 帆布背包 | 同注册名 | `Spiffy` |
+| `backpack_carrat` | 胡萝卜鼠背包 | 同注册名 | `Elegant`（`Woven`） |
+| `backpack_catcoon` | 浣猫旅行包 | 同注册名 | `Elegant` |
+| `backpack_catcoonp` | 浣猫旅行包 | `backpack_catcoon` | `Elegant`（`Woven`） |
+| `backpack_chester` | 切斯特背包 | 同注册名 | `ProofOfPurchase` |
+| `backpack_crab` | 螃蟹背包 | 同注册名 | `ProofOfPurchase` |
+| `backpack_crab_resurrected` | 螃蟹背包 | `backpack_crab` | `Resurrected` |
+| `backpack_deerclops` | 独眼巨鹿背包 | 同注册名 | `ProofOfPurchase` |
+| `backpack_deerclops_resurrected` | 独眼巨鹿背包 | `backpack_deerclops` | `Resurrected` |
+| `backpack_dragonfly_fire` | 烈焰背包 | 同注册名 | `Elegant` |
+| `backpack_glommer` | 格罗姆背包 | 同注册名 | `ProofOfPurchase` |
+| `backpack_glommer_resurrected` | 格罗姆背包 | `backpack_glommer` | `Resurrected` |
+| `backpack_heart` | 丘比特旅行包 | 同注册名 | `Loyal` |
+| `backpack_hound` | 猎犬背包 | 同注册名 | `Elegant`（`Woven`） |
+| `backpack_invisible` | 拟真背包 | 同注册名 | `Classy`（`Woven`） |
+| `backpack_koalefant` | 考拉象方便小包 | 同注册名 | `Elegant`（`Woven`） |
+| `backpack_labrat` | 可变光谱背包 | 同注册名 | `Loyal` |
+| `backpack_mandrake` | 曼德拉草背包 | 同注册名 | `ProofOfPurchase` |
+| `backpack_mandrake_resurrected` | 曼德拉草背包 | `backpack_mandrake` | `Resurrected` |
+| `backpack_minigolf` | 鸦年华推杆手包 | 同注册名 | `Distinguished`（`Woven`） |
+| `backpack_mushy` | 破旧的背包 | 同注册名 | `Loyal` |
+| `backpack_poop` | 便便袋 | 同注册名 | `Elegant` |
+| `backpack_rabbit` | 兔子背包 | 同注册名 | `Elegant` |
+| `backpack_smallbird` | 小鸟背包 | 同注册名 | `Elegant` |
+| `backpack_spider` | 蜘蛛袋 | 同注册名 | `Elegant` |
+| `backpack_splumonkey` | 穴居猴背包 | 同注册名 | `Elegant`（`Woven`） |
 
 ## 典型接入
 
@@ -77,15 +122,18 @@ onignite／onextinguish 分别置 canbeopened=false／true，onburnt 掉出内�
 
 ## 常见陷阱与限制
 
-- **误区：普通背包能直接塞进冰箱**：cangoincontainer=false 是物品侧限制，冰箱自身过滤还会进一步限制。模组放宽收纳资格后，保鲜仍应按直接 owner 判断，见 [[reference/components/preserver#常见陷阱与限制]]。[普通背包限制](../../../raw/current/scripts/prefabs/backpack.lua#L268-L269)
+- **误区：普通背包能直接塞进冰箱**：cangoincontainer=false 是物品侧限制，[[reference/prefabs/icebox#哪些物品能放进冰箱|冰箱自身过滤]]还会进一步限制。模组放宽收纳资格后，保鲜仍应按直接 owner 判断，见 [[reference/components/preserver#常见陷阱与限制]]。[普通背包限制](../../../raw/current/scripts/prefabs/backpack.lua#L268-L269)
 - **误区：作祟一定掉出第一件内容物**：MakeHauntableLaunchAndDropFirstItem 的掉物分支在本版被注释，实际保留发射路径。[helper](../../../raw/current/scripts/standardcomponents.lua#L1486-L1525)
 - **误区：OnSave／OnLoad 只保存皮肤就丢容器内容**：本文件实体回调确实仅委派皮肤钩子，不能据此代替组件存档检查；容器机制入口见 [[reference/components/container#关键接口]]。[实体回调](../../../raw/current/scripts/prefabs/backpack.lua#L224-L234)
 
 ## 验证记录
 
+- 整页基线 26474873。Steam build 27075228 定向核对37 个皮肤键、受限 build 与译名，复查跟随层条件和本体名称。
+- `dst_build` 记录整页核验基线 Steam buildid 26474873。皮肤章节按 26797476 定向核验。2026-11-29 核对 36 个皮肤键的注册、基底、清单与简中名称，复查共用回调、穿脱及 labrat 的事件、FX 和颜色存读。2026-12-01 补核逐项简中名、受限 build 映射、稀有度及其修饰。
 - 源码审阅：2026-10-29，Steam buildid 26230496；完整读取 backpack.lua，核验 helper 添加组件、八格布局、container／Replica 配置、人物溢出选择、燃烧和皮肤动态关系、两个注册名与中文名称。
-- 皮肤补核：同日读取 backpack_init_fn／clear 与 backpack_labrat 的 fns、定义和色彩辅助函数，补齐事件来源、撤销及存读导航，未核验全部皮肤实现。
-- 游戏运行：未运行；未验证皮肤全集、资源压缩包内容、假人展示、多人开关、存档恢复或其他装备栏模组。未审校每个组件内部行为；无新增 Lua 示例。
+- 皮肤补核：同日读取 backpack_init_fn／clear 与 backpack_labrat 的 fns、定义和色彩辅助函数，补齐事件来源、撤销及存读导航。
+- 本次为源码审阅。资源压缩包内容、假人展示、多人开关、存档恢复和其他装备栏模组待核验。
 
-返回 [[reference/prefabs/storage-heavy-index|背包收纳与重物搬运]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/storage-heavy-index|背包收纳与重物搬运]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。

@@ -110,7 +110,7 @@ GLOBAL.setmetatable(env, {
 
 - **添加配置项、分组标题或区分本地名称**：按需读 [[reference/api/modinfo/configuration#配置项与分组标题|配置与标题]]、[[reference/api/modinfo/configuration#读取配置值|读取配置]] 或 [[reference/api/modinfo/configuration#本地开发名称与多语言|名称与语言]]；起步文件不预填全部选项。
 - **功能变多，需要分模块**：将入口注册代码放入实际需要的文件，再在 `modmain.lua` 按依赖顺序调用 `modimport("modmain/feature.lua")`。路径相对模组根，导入文件共享该模组环境；不要把此规则推到 `require` 或其他加载方式。[mods.lua:301](../../raw/current/scripts/mods.lua#L301
-- **新增道具、装备、角色、建筑或配方**：从 [[cookbook/index|场景导航]] 选择已交付骨架，按该页创建必要文件；尚无骨架时定向查相关原版实现。只在加入对象后按需读 [[reference/components/finiteuses#典型接入|按次消耗]]、[[reference/components/equippable#典型接入|装备效果]] 等机制。
+- **新增道具、装备、角色、建筑或配方**：从 [[index/cookbook/index|场景导航]] 选择已交付骨架，按该页创建必要文件；尚无骨架时定向查相关原版实现。只在加入对象后按需读 [[reference/components/finiteuses#典型接入|按次消耗]]、[[reference/components/equippable#典型接入|装备效果]] 等机制。
 - **接入自定义动画、贴图、声音或详细 API**：在对应对象／接口页确认资源加载与机制；本页无需添加 `Assets`、`PrefabFiles` 或资源制作工具。
 
 ## 边界与验证

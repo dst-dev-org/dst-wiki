@@ -1,12 +1,12 @@
 ---
 title: "龙舟竞赛旗帜、烟花与起跑浮标（boatrace_start_flag、boatrace_fireworks、boatrace_checkpoint_flag、boatrace_start_bobber）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-11-18"
 type: prefab
 summary: "龙舟竞赛（起点塔／检查点玩法）外围的 3 个联网 FX 与 1 个标记实体：终点名次旗与夺冠烟花（旗帜跟随起点塔符号，烟花在塔当时位置独立播放）、检查点缎带旗（跟随检查点符号）、起跑环 10 枚浮标（视觉环兼码头放置阻挡），以及起点塔／检查点两个竞赛控制器的触发链辨析。"
 aliases: ["boatrace_start_flag", "boatrace_fireworks", "boatrace_checkpoint_flag", "boatrace_start_bobber", "龙舟竞赛旗帜", "竞赛烟花", "检查点缎带", "起跑浮标", "起点塔旗帜", "龙年竞速特效"]
 tags: [prefab, fx, building, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/boatrace_start.lua", "prefabs/boatrace_checkpoint.lua", "prefabs/boatrace_common.lua", "stategraphs/SGboatrace_start.lua", "components/map.lua", "entityscript.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,10 +18,10 @@ status: active
 ## 快速判断
 
 - 职责与适用：龙舟竞赛（起点塔＋检查点的世界活动设施）外围的 **3 个纯 FX＋1 个标记实体**——①`boatrace_start_flag` 是终点塔上的名次旗（挂点 1～3、跟随 `flag1/2/3` 符号，旗面图案按选手编号换）；②`boatrace_fireworks` 是夺冠烟花（一次性 `fireworks` 动画，火花符号按选手编号换，不跟随宿主符号）；③`boatrace_checkpoint_flag` 是检查点被触及后挂出的缎带旗（跟随 `ribbon_marker1..8` 符号，缎带编号按选手）；④`boatrace_start_bobber` 是起点塔周围半径 12 的 **10 枚起跑环浮标**——联网标记实体，视觉环之外带 `dockjammer` 玩法作用（阻挡所在瓦片的码头放置）。[旗/烟花/浮标注册](../../../raw/current/scripts/prefabs/boatrace_start.lua#L1091-L1096)、[缎带旗注册](../../../raw/current/scripts/prefabs/boatrace_checkpoint.lua#L301-L304)
-- 本体辨析：`boatrace_start`（官方名"起点塔"，[po](../../../raw/current/scripts/languages/chinese_s.po#L339674-L339677)）与 `boatrace_checkpoint`（官方名"比赛检查点"，[po](../../../raw/current/scripts/languages/chinese_s.po#L339634-L339637)）是竞赛的玩法控制器——SG 状态机、激活、计名次、发奖都在本体上，本页只辨析触发链；两个"套装"投掷物品（`boatrace_start_throwable_deploykit`／`boatrace_checkpoint_throwable_deploykit`）由 [boatrace_common 的套件原型](../../../raw/current/scripts/prefabs/boatrace_common.lua#L209-L301) 动态注册（名字＝产物名＋`_throwable_deploykit`），是部署道具不是 FX。
+- 本体辨析：`boatrace_start`（官方名"起点塔"，[po](../../../raw/current/scripts/languages/chinese_s.po#L339759-L339762)）与 `boatrace_checkpoint`（官方名"比赛检查点"，[po](../../../raw/current/scripts/languages/chinese_s.po#L339719-L339722)）是竞赛的玩法控制器——SG 状态机、激活、计名次、发奖都在本体上，本页只辨析触发链；两个"套装"投掷物品（`boatrace_start_throwable_deploykit`／`boatrace_checkpoint_throwable_deploykit`）由 [boatrace_common 的套件原型](../../../raw/current/scripts/prefabs/boatrace_common.lua#L209-L301) 动态注册（名字＝产物名＋`_throwable_deploykit`），是部署道具不是 FX。
 - 重要副作用：三个 FX 全部 `persists=false` 不存档；旗帜与缎带靠宿主符号跟随，烟花只在塔当时位置播放；浮标同样 `persists=false`，但其 `dockjammer` 标签会被码头部署检查读取（[map.lua 检查一](../../../raw/current/scripts/components/map.lua#L492-L494)、[检查二](../../../raw/current/scripts/components/map.lua#L534-L536)）——**浮标所在的目标瓦片会拒绝码头部署，不能据此推出整个竞赛区禁建**。
 - 修改边界：只覆盖 4 注册的工厂、生成点、父挂／跟随与清理；起点塔计名次／影子船／奖品袋（`redpouch_yotd`）、观赛小龙蝇（`boatrace_spectator_dragonling`）、浮标指示器（`boatrace_checkpoint_indicator`，注册于其独立文件）、影子龙蝇船等竞赛玩法实体只作链条辨析。
-- 名称：4 个覆盖注册名在简中 `chinese_s.po` 均无 `STRINGS.NAMES` 键（检索 `NAMES.BOATRACE` 仅命中起点塔／检查点／套装／浮标指示器等本体名），标题中文为已核验效果描述，非官方译名；宿主 `DRAGONBOAT_BODY`＝"龙蝇船"（[po](../../../raw/current/scripts/languages/chinese_s.po#L342174-L342177)）。
+- 名称：4 个覆盖注册名在简中 `chinese_s.po` 均无 `STRINGS.NAMES` 键（检索 `NAMES.BOATRACE` 仅命中起点塔／检查点／套装／浮标指示器等本体名），标题中文为已核验效果描述，非官方译名；宿主 `DRAGONBOAT_BODY`＝"龙蝇船"（[po](../../../raw/current/scripts/languages/chinese_s.po#L342259-L342262)）。
 
 ## 注册与构造
 
@@ -36,7 +36,7 @@ status: active
 
 ### 起点塔链：名次旗与烟花什么时候挂
 
-起点塔激活（`activatable` → `OnActivated`）后收集 `MAX_BOATRACE_COMPONENT_DISTANCE`(30) 连通域内的检查点、进入 `fuse_on` 点火倒计时；倒计时结束 `do_event_start` 给每艘在 `BOATRACE_START_INCLUSION_PROXIMITY`(12) 内载有玩家的船 `AddChild` 一枚 `boatrace_checkpoint_indicator` 浮标指示器（[updateloop 收船](../../../raw/current/scripts/prefabs/boatrace_start.lua#L253-L330)、[开赛](../../../raw/current/scripts/prefabs/boatrace_start.lua#L398-L474)、[调值](../../../raw/current/scripts/tuning.lua#L8145-L8155)）。选手浮标经检查点时，检查点 `OnBeaconAtCheckpoint` 生成缎带旗并把 `beacon_reached_checkpoint` 推回起点塔（[检查点触及](../../../raw/current/scripts/prefabs/boatrace_checkpoint.lua#L98-L115)）；起点塔 `do_set_placing` 记名次后 `testforwinpresentation` 调 `setflag`——**仅在当前不在 win/prize 时生成一面名次旗并推进 `win`；处于 win/prize 会暂缓，`prizeOver` 再处理排队名次**（[记名次](../../../raw/current/scripts/prefabs/boatrace_start.lua#L657-L671)、[挂旗](../../../raw/current/scripts/prefabs/boatrace_start.lua#L634-L655)）。`win` 状态动画播完回调 `winOver`：生成 `boatrace_fireworks` 于塔位、按 `winid`（选手编号）override 火花符号，并往选手落点投掷奖品袋（[win 回调](../../../raw/current/scripts/stategraphs/SGboatrace_start.lua#L77-L95)、[烟花与奖品](../../../raw/current/scripts/prefabs/boatrace_start.lua#L573-L625)）。
+起点塔激活（`activatable` → `OnActivated`）后收集 `MAX_BOATRACE_COMPONENT_DISTANCE`(30) 连通域内的检查点、进入 `fuse_on` 点火倒计时；倒计时结束 `do_event_start` 给每艘在 `BOATRACE_START_INCLUSION_PROXIMITY`(12) 内载有玩家的船 `AddChild` 一枚 `boatrace_checkpoint_indicator` 浮标指示器（[updateloop 收船](../../../raw/current/scripts/prefabs/boatrace_start.lua#L253-L330)、[开赛](../../../raw/current/scripts/prefabs/boatrace_start.lua#L398-L474)、[调值](../../../raw/current/scripts/tuning.lua#L8146-L8156)）。选手浮标经检查点时，检查点 `OnBeaconAtCheckpoint` 生成缎带旗并把 `beacon_reached_checkpoint` 推回起点塔（[检查点触及](../../../raw/current/scripts/prefabs/boatrace_checkpoint.lua#L98-L115)）；起点塔 `do_set_placing` 记名次后 `testforwinpresentation` 调 `setflag`——**仅在当前不在 win/prize 时生成一面名次旗并推进 `win`；处于 win/prize 会暂缓，`prizeOver` 再处理排队名次**（[记名次](../../../raw/current/scripts/prefabs/boatrace_start.lua#L657-L671)、[挂旗](../../../raw/current/scripts/prefabs/boatrace_start.lua#L634-L655)）。`win` 状态动画播完回调 `winOver`：生成 `boatrace_fireworks` 于塔位、按 `winid`（选手编号）override 火花符号，并往选手落点投掷奖品袋（[win 回调](../../../raw/current/scripts/stategraphs/SGboatrace_start.lua#L77-L95)、[烟花与奖品](../../../raw/current/scripts/prefabs/boatrace_start.lua#L573-L625)）。
 
 缎带旗侧（检查点）：`setflag` 从 `flag_positions`（1..8）随机取一个未用挂点，OverrideSymbol 写缎带编号（=选手浮标 `_index`）、播 `ribbon_pre`＋`ribbon_loop`、`SetParent`＋`FollowSymbol("ribbon_marker"..position)`、`highlightchild` 认主（[检查点挂旗](../../../raw/current/scripts/prefabs/boatrace_checkpoint.lua#L75-L95)）。竞赛结束 `boatrace_finish` 事件 → `OnRaceOver` 延迟 1~2 秒 → `ResetCheckpoint` 给所有已挂缎带播 `ribbon_pst`（[重置](../../../raw/current/scripts/prefabs/boatrace_checkpoint.lua#L126-L143)、[比赛结束](../../../raw/current/scripts/prefabs/boatrace_checkpoint.lua#L146-L149)）。
 
@@ -44,7 +44,7 @@ status: active
 
 起点塔工厂第 0 帧任务 `CLIENT_OnInit`：两端把自身注册进 `TheWorld._boatrace_starts`（[注册](../../../raw/current/scripts/prefabs/boatrace_common.lua#L5-L13)），**主模拟**再调 `CreateBobberRing(inst, SERVER_DeployBobber, true)`——以 `BOATRACE_START_INCLUSION_PROXIMITY`(12) 为半径、每 36° 一枚共 10 枚，逐枚随机延迟落 `SpawnPrefab("boatrace_start_bobber")` 并 `AddChild` 到塔上（[环生成](../../../raw/current/scripts/prefabs/boatrace_start.lua#L799-L822)、[服务端落浮标](../../../raw/current/scripts/prefabs/boatrace_start.lua#L791-L797)）。放置预览（套装 placer）走另一条本地路径：`CLIENT_DeployBobber` 用 `CreateEntity("boatrace_start_bobber")` 造**非网络本地实体**（`CLASSIFIED/DECOR/NOBLOCK/NOCLICK` 标签），这些同名本地实体不是注册 prefab，仅作摆位预览（[本地预览](../../../raw/current/scripts/prefabs/boatrace_start.lua#L750-L789)）。浮标的 `dockjammer` 由 `Map` 的码头部署检查消费：码头目标瓦片上的实体带该标签即拒绝（[消费一](../../../raw/current/scripts/components/map.lua#L492-L494)、[消费二](../../../raw/current/scripts/components/map.lua#L534-L536)）。
 
-起点塔自身布置时另有一个自动撒检查点玩法：建成 33 帧后向四周海面投掷 3 枚 `boatrace_checkpoint_throwable_deploykit`（抛物线、`checkpoint_throw` 状态），落点合法即变成检查点（[自动撒点](../../../raw/current/scripts/prefabs/boatrace_start.lua#L73-L112)、[套件落地](../../../raw/current/scripts/prefabs/boatrace_common.lua#L237-L274)）。
+未铺过检查点的起点塔建成 33 帧后进入 `checkpoint_throw`。它默认在 3 个扇区各找可用水面点，只向找到点的扇区抛一枚 `boatrace_checkpoint_throwable_deploykit`，因此可抛出 0–3 枚；每枚套装仍须通过实际落地检查才会生成检查点。部署细节见 [[reference/prefabs/boatrace-common#取得与投掷部署]]。[自动投掷](../../../raw/current/scripts/prefabs/boatrace_start.lua#L73-L112) [扇区默认值](../../../raw/current/scripts/tuning.lua#L8152-L8156) [套装落地](../../../raw/current/scripts/prefabs/boatrace_common.lua#L237-L274)
 
 ### 清理路径
 
@@ -88,6 +88,7 @@ flag.components.highlightchild:SetOwner(inst)
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/boatrace_start.lua`（六个注册、浮标族全部函数、竞赛控制器主体）、`prefabs/boatrace_checkpoint.lua` 全文、`prefabs/boatrace_common.lua`（套件原型／部署辅助／注册表）、`stategraphs/SGboatrace_start.lua` 全部状态；按需读取 `components/map.lua` 的两个 `dockjammer` 消费点、`tuning.lua` 的 BOATRACE 调值段。对 4 个注册名以完整名在 `raw/current/scripts` 全域反查：`boatrace_start_flag` 命中注册（boatrace_start.lua:1095）、工厂（:1045）、生成（:636 setflag）——**生成点唯一**；`boatrace_fireworks` 命中注册（:1096）、工厂（:1068）、生成（:575 winOver）——生成点唯一；`boatrace_checkpoint_flag` 命中注册（boatrace_checkpoint.lua:304）、依赖（:21）、工厂（:258）、生成（:86 setflag）——生成点唯一；`boatrace_start_bobber` 命中注册（boatrace_start.lua:1094）、工厂（:945）、生成（:792 SERVER_DeployBobber）与同名本地实体（:751 `CreateEntity`，非注册）；`_bobbers` 仅本文件内出现，无外部移除者。台账批 2"3 个纯 FX"复核属实，`boatrace_start_bobber` 按实归类为联网标记实体（`dockjammer` 玩法作用）。未运行游戏。
+- 26474873 源码核验范围包括起点塔的自动铺点计时、各扇区投掷条件及套装落地复核。
 - 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.BOATRACE_START`＝"起点塔"、`STRINGS.NAMES.BOATRACE_CHECKPOINT`＝"比赛检查点"（锚点见"快速判断"）；`NAMES.BOATRACE_*` 无 FLAG／FIREWORKS／BOBBER 键，4 个覆盖注册名标题使用效果描述。
 - 分档说明：`standard`——4 注册两条宿主链（起点塔／检查点）＋一条浮标链；无多变体状态机，各链单层生成／清理。
 - 未覆盖：竞赛计名次／影子船／奖品袋与 `yotd_raceprizemanager` 全链、浮标指示器与观赛小龙蝇本体、套装投掷物品的库存与漂浮细节、动画包内容与观感、客户端对无 SetPristine 联网 FX 的复制细节；未运行游戏。
@@ -98,4 +99,5 @@ flag.components.highlightchild:SetOwner(inst)
 
 ## 相关链接
 
-- 返回 [[reference/prefabs/fx-water-index|水面、航海与船件]]
+- 返回 [[index/reference/prefabs/fx-water-index|水面、航海与船件]]
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-10）。

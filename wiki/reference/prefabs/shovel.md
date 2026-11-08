@@ -1,13 +1,13 @@
 ---
 title: "铲子与黄金铲子（shovel／goldenshovel）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-11-30"
 type: prefab
 summary: "MakeShovel 工厂两注册的基础挖掘工具族：DIG 工具与弱武器、耐久消耗（金铲折算）、HANDS 装备持握与皮肤接线、耗尽即移除的组装入口。"
-aliases: ["shovel", "goldenshovel", "铲子", "黄金铲子", "Shovel", "Regal Shovel", "金铲", "挖掘工具", "铲子挖坑"]
+aliases: ["shovel", "goldenshovel", "铲子", "黄金铲子", "Shovel", "Regal Shovel", "金铲", "挖掘工具", "铲子挖坑", "shovel_feathered", "shovel_heart", "shovel_invisible", "shovel_northern", "shovel_rose", "shovel_spoon", "shovel_victorian", "goldenshovel_advent", "薄荷金铲子", "goldenshovel_invisible", "goldenshovel_northern"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/shovel.lua", "components/equippable.lua", "components/tool.lua", "components/weapon.lua", "components/finiteuses.lua", "actions.lua", "componentactions.lua", "bufferedaction.lua", "entityscript.lua", "standardcomponents.lua", "modutil.lua", "mainfunctions.lua", "constants.lua", "tuning.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/shovel.lua", "components/equippable.lua", "components/tool.lua", "components/weapon.lua", "components/finiteuses.lua", "actions.lua", "componentactions.lua", "bufferedaction.lua", "entityscript.lua", "standardcomponents.lua", "modutil.lua", "mainfunctions.lua", "constants.lua", "tuning.lua", "languages/chinese_s.po", "prefabskins.lua", "prefabskin.lua", "prefabs/skinprefabs.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：原版基础挖掘工具族，`prefabs/shovel.lua` 的单一工厂 `MakeShovel` 注册 `shovel` 与 `goldenshovel`；两者都是可拾取的 HANDS 装备，`tool` 组件提供 DIG，非 quagmire 模式另配耐久与武器伤害。适合借鉴"一工厂＋data＋postinit"的工具组装与折算耐久模式。[工厂](../../../raw/current/scripts/prefabs/shovel.lua#L32-L127)、[注册](../../../raw/current/scripts/prefabs/shovel.lua#L249-L251)
 - 优先使用：改耐久／伤害／单次消耗按"关联机制导航"查组件页；新建同类手持工具查 [[cookbook/equipment/hand]]；查两注册差异与中文名读"注册与构造"。
 - 重要副作用：DIG 成功后统一经 `BufferedAction:Do` 按 `SetConsumption` 扣耐久，耗尽执行 `inst.Remove` 并让持有者收到 `toolbroke`；攻击每次按 `attackwear` 磨损（普通 1、金铲 1/4）。装备／卸装回调维护持握外观并推送皮肤事件。[扣次链](../../../raw/current/scripts/bufferedaction.lua#L22-L37)、[耗尽](../../../raw/current/scripts/components/finiteuses.lua#L64-L79)
-- 修改边界：公共端只有实体基础、标签与漂浮，组件装配在主模拟；quagmire 服务端游戏模式跳过 finiteuses／weapon。本页不覆盖合成配方与获取途径、workable 目标端细节（链接组件页）、皮肤定义端（prefabskin／skinprefabs）与引擎侧 inherent actions 读取。[端分界](../../../raw/current/scripts/prefabs/shovel.lua#L85-L115)
+- 修改边界：公共端只有实体基础、标签与漂浮，组件装配在主模拟；quagmire 服务端游戏模式跳过 finiteuses／weapon。本页不覆盖合成配方与获取途径、workable 目标端细节（链接组件页）与引擎侧 inherent actions 读取。[端分界](../../../raw/current/scripts/prefabs/shovel.lua#L85-L115)
 
 ## 注册与构造
 
@@ -29,11 +29,11 @@ status: active
 | `shovel` | `MakeShovel("shovel", nil, nil, nil, assets)`：data 为 nil 走全默认——bank／build `shovel`、anim `idle`、swap_build／sym_name `swap_shovel`、`maxfiniteuses=TUNING.SHOVEL_USES` | 铲子本体；无 common／master postinit，行为全部来自共同初始化。[调用](../../../raw/current/scripts/prefabs/shovel.lua#L249)、[默认值](../../../raw/current/scripts/prefabs/shovel.lua#L33-L41) |
 | `goldenshovel` | `MakeShovel("goldenshovel", nil, gold_master_postinit, GOLD_DATA, gold_assets)`：共同初始化后追加 master postinit | GOLD_DATA 改 bank／build `goldenshovel`、swap_build／sym_name `swap_goldenshovel`（anim 仍默认 `idle`）；postinit 把 DIG 消耗与攻击磨损折算为 1/`TUNING.GOLDENTOOLFACTOR`，并接装备金音。[GOLD_DATA](../../../raw/current/scripts/prefabs/shovel.lua#L131-L137)、[postinit](../../../raw/current/scripts/prefabs/shovel.lua#L145-L150) |
 
-名称键核验：`STRINGS.NAMES.SHOVEL`＝"铲子"（Shovel）、`STRINGS.NAMES.GOLDENSHOVEL`＝"黄金铲子"（Regal Shovel），均出自本快照 `languages/chinese_s.po`。[SHOVEL](../../../raw/current/scripts/languages/chinese_s.po#L349334-L349337)、[GOLDENSHOVEL](../../../raw/current/scripts/languages/chinese_s.po#L343369-L343372)
+名称键核验：`STRINGS.NAMES.SHOVEL`＝"铲子"（Shovel）、`STRINGS.NAMES.GOLDENSHOVEL`＝"黄金铲子"（Regal Shovel），均出自本快照 `languages/chinese_s.po`。[SHOVEL](../../../raw/current/scripts/languages/chinese_s.po#L349424-L349427)、[GOLDENSHOVEL](../../../raw/current/scripts/languages/chinese_s.po#L343454-L343457)
 
 工厂共同初始化顺序：实体基础＋`MakeInventoryPhysics` → 动画 → 公共端 `AddTag("tool")`、非 quagmire 加 `AddTag("weapon")`、`MakeInventoryFloatable` → `SetPristine` 端分界（客户端到此返回）→ 主模拟 inspectable／inventoryitem／tool →（非 quagmire）finiteuses／weapon → `AddInherentAction(ACTIONS.DIG)` → equippable → `MakeHauntableLaunch` → master postinit。[fn 全文](../../../raw/current/scripts/prefabs/shovel.lua#L57-L124)
 
-> 同文件 `prefabs/shovel.lua` 还注册 `fumaroleshovel`（气孔铲：共用工厂＋fumaroletool 机制与分档外观，官方名"呲啦铲"）；本页不展开，机制见 [[reference/prefabs/fumarole-tools]]。[同文件注册](../../../raw/current/scripts/prefabs/shovel.lua#L251)、[名称键](../../../raw/current/scripts/languages/chinese_s.po#L343074-L343077)
+> 同文件 `prefabs/shovel.lua` 还注册 `fumaroleshovel`（气孔铲：共用工厂＋fumaroletool 机制与分档外观，官方名"呲啦铲"）；本页不展开，机制见 [[reference/prefabs/fumarole-tools]]。[同文件注册](../../../raw/current/scripts/prefabs/shovel.lua#L251)、[名称键](../../../raw/current/scripts/languages/chinese_s.po#L343159-L343162)
 
 ## 关联机制导航
 
@@ -52,7 +52,14 @@ status: active
 
 ### 皮肤接线与持握
 
-默认装备回调（`data.onequipfn` 可覆盖，两注册都用默认）按 `inst:GetSkinBuild()` 分支：有皮肤时向 owner 推送 `equipskinneditem` 并 `OverrideItemSkinSymbol`（皮肤 build，`swap_build` 兜底）；无皮肤时 `OverrideSymbol("swap_object", swap_build, sym_name)`；两分支都 Show `ARM_carry`／Hide `ARM_normal`。默认卸装回调恢复手臂并对皮肤推送 `unequipskinneditem`。[装备](../../../raw/current/scripts/prefabs/shovel.lua#L43-L55)、[卸装](../../../raw/current/scripts/prefabs/shovel.lua#L21-L28)。金铲另监听 equippable 在装备时推送的 `equipped` 事件，在 owner 播 `dontstarve/wilson/equip_item_gold`。[金音](../../../raw/current/scripts/prefabs/shovel.lua#L139-L150)、[事件源](../../../raw/current/scripts/components/equippable.lua#L102)。皮肤实体定义与事件消费端不在本页核验范围。
+默认装备回调按 `inst:GetSkinBuild()` 分支，有皮肤时向持有者推送 `equipskinneditem` 并用 `OverrideItemSkinSymbol` 更新 `swap_object`，否则用 `OverrideSymbol`。卸下时恢复手臂显示，有皮肤时推送 `unequipskinneditem`。金铲另监听物品侧 `equipped` 事件，给装备者播放金装备音。装备事件的记录路径见[[reference/prefabs/axe#同类工具的皮肤接线]]。[装备](../../../raw/current/scripts/prefabs/shovel.lua#L43-L55)、[卸下](../../../raw/current/scripts/prefabs/shovel.lua#L21-L28)、[金装备音](../../../raw/current/scripts/prefabs/shovel.lua#L139-L150)、[物品侧 equipped](../../../raw/current/scripts/components/equippable.lua#L102)
+
+普通与黄金铲的皮肤各自把宿主默认 build 传给 `basic_init_fn`，并按皮肤名更新物品栏图标。两款 `_invisible` 皮肤关闭漂浮 bank 切换，clear 时恢复 bank 切换及默认 build、图标。[普通铲／金铲 init／clear](../../../raw/current/scripts/prefabskin.lua#L969-L989)、[基础接线](../../../raw/current/scripts/prefabskin.lua#L106-L142)
+
+Steam build `27075228` 的注册与简中名如下。
+
+- `shovel`（7 款）包括 `shovel_feathered`（猎人铲子）、`shovel_heart`（红桃铲子）、`shovel_invisible`（拟真铲子）、`shovel_northern`（北欧铲子）、`shovel_rose`（怒放铲子）、`shovel_spoon`（巨人汤匙）、`shovel_victorian`（华丽铲子）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L1736-L1744)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11280-L11353)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L407310-L407342)
+- `goldenshovel`（3 款）依次为 `goldenshovel_advent`（薄荷金铲子）、`goldenshovel_invisible`（拟真黄金铲子）、`goldenshovel_northern`（华丽北欧铲子）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L957-L961)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6289-L6319)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L397730-L397742)
 
 ## 典型接入
 
@@ -87,8 +94,11 @@ end)
 
 ## 验证记录
 
+- 整页基线 26474873。Steam build 27075228 定向核对两种工具的皮肤表、译名、持握和漂浮条件。
 - 源码审阅：2026-11-05，steam-buildid 26335394（`raw/current/BUILD.txt`）。完整读取 `prefabs/shovel.lua`；核验两注册参数、GOLD_DATA、gold postinit、默认装备／卸装与皮肤分支、quagmire 门禁、floater／hauntable／physics helper 调用与实现；核验 equippable 默认 HANDS 与 `equipped` 事件、tool `SetAction`／标签／`toolbroke`、weapon `SetDamage`／`attackwear` 扣次、finiteuses 消耗与耗尽回调、DIG 定义与 `DoToolWork`、componentactions 两处 tool 处理器、bufferedaction 扣次入口、entityscript 登记与同步、modutil 登记＋mainfunctions 调用的 postinit 时序、tuning 三键及基数、`.po` 两个名称键。
-- 游戏运行：未运行。未覆盖：皮肤定义端（prefabskin／skinprefabs）与皮肤事件消费端、合成配方与获取途径、workable 目标端细节（链接组件页）、引擎侧 inherent actions 读取、作祟与漂浮实际表现、quagmire 实际生成点。
+- 皮肤部分（Steam build `26797476`）核验普通与黄金铲的皮肤注册、简中名、持握、物品栏图标及漂浮 bank 门控。
+- 游戏运行：未运行。未覆盖：皮肤动画包、图集与网络表现、合成配方与获取途径、workable 目标端细节（链接组件页）、引擎侧 inherent actions 读取、作祟与漂浮实际表现、quagmire 实际生成点。
 - 结构检查：validate_page.py 与 validate_source_links.py 已实际运行，无 error（详见交付说明）。
 
-返回 [[reference/prefabs/tools-field-index|工具与野外实用]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

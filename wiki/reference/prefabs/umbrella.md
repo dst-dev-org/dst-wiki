@@ -1,13 +1,13 @@
 ---
 title: 伞族（umbrella、grass_umbrella、voidcloth_umbrella、winona_telebrella）
 created: "2026-11-07"
-updated: "2026-11-07"
+updated: "2026-11-30"
 type: prefab
 summary: 四把 HANDS 槽手持伞的工厂、组件组合与消费端：雨伞／花伞的防水保温与 fueled／perishable 两种耐久语义，暗影伞的地面雨罩机（raindome、酸雨免疫、破损修复、跟随 FX），传送伞的温娜技能门禁传送与电池充能；含配方、官方名、皮肤与获取途径。
-aliases: ["umbrella", "grass_umbrella", "voidcloth_umbrella", "winona_telebrella", "voidcloth_umbrella_fx", "winona_telebrella_swap_fx", "雨伞", "花伞", "暗影伞", "传送伞", "Pretty Parasol", "Portasol", "Umbralla", "猪皮伞", "草伞", "温娜传送伞", "雨伞耐久"]
+aliases: ["umbrella", "grass_umbrella", "voidcloth_umbrella", "winona_telebrella", "雨伞", "花伞", "暗影伞", "传送伞", "Pretty Parasol", "Portasol", "Umbralla", "猪皮伞", "草伞", "温娜传送伞", "雨伞耐久", "umbrella_circus", "umbrella_heart", "umbrella_parasol", "umbrella_spider", "parasol_polkadot", "parasol_spring"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/umbrella.lua", "prefabs/voidcloth_umbrella.lua", "prefabs/winona_telebrella.lua", "prefabs/forge_repair_kits.lua", "prefabs/player_common.lua", "prefabs/hermitcrab.lua", "prefabs/skilltree_winona.lua", "prefabs/skinprefabs.lua", "prefabs/charlie_stage.lua", "prefabs/winona_teleport_pad.lua", "components/equippable.lua", "components/fueled.lua", "components/waterproofer.lua", "components/insulator.lua", "components/raindome.lua", "components/remoteteleporter.lua", "components/machine.lua", "components/forgerepair.lua", "components/inventory.lua", "components/inventoryitem.lua", "components/acidlevel.lua", "components/lunarhailmanager.lua", "components/weather.lua", "components/caveweather.lua", "components/sanity.lua", "componentactions.lua", "actions.lua", "recipes.lua", "tuning.lua", "constants.lua", "languages/chinese_s.po", "util/sourcemodifierlist.lua"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/umbrella.lua", "prefabs/voidcloth_umbrella.lua", "prefabs/winona_telebrella.lua", "prefabs/forge_repair_kits.lua", "prefabs/player_common.lua", "prefabs/hermitcrab.lua", "prefabs/skilltree_winona.lua", "prefabs/skinprefabs.lua", "prefabs/charlie_stage.lua", "prefabs/winona_teleport_pad.lua", "components/equippable.lua", "components/fueled.lua", "components/waterproofer.lua", "components/insulator.lua", "components/raindome.lua", "components/remoteteleporter.lua", "components/machine.lua", "components/forgerepair.lua", "components/inventory.lua", "components/inventoryitem.lua", "components/acidlevel.lua", "components/lunarhailmanager.lua", "components/weather.lua", "components/caveweather.lua", "components/sanity.lua", "componentactions.lua", "actions.lua", "recipes.lua", "tuning.lua", "constants.lua", "languages/chinese_s.po", "util/sourcemodifierlist.lua", "prefabskins.lua", "prefabskin.lua", "components/floater.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -29,9 +29,9 @@ status: active
 | `umbrella`（雨伞） | `common_fn("umbrella")` → 主模拟 `pigskin()`：fueled USAGE＋waterproofer HUGE＋装备回调 | item＋equipment；耗尽即移除，无破损形态。工厂 [umbrella.lua#L168-L192](../../../raw/current/scripts/prefabs/umbrella.lua#L168-L192)、注册 [L194-L195](../../../raw/current/scripts/prefabs/umbrella.lua#L194-L195) |
 | `grass_umbrella`（花伞） | `common_fn("parasol")` 同一骨架 → `grass()`：perishable＋waterproofer MED＋可燃 | item＋equipment；bank/build 用 parasol，装备换 `swap_parasol`（[umbrella.lua#L44-L68](../../../raw/current/scripts/prefabs/umbrella.lua#L44-L68)）。工厂 [umbrella.lua#L132-L166](../../../raw/current/scripts/prefabs/umbrella.lua#L132-L166) |
 | `voidcloth_umbrella`（暗影伞） | `UmbrellaFn()` 独立工厂：pristine 标签＋raindome/floater → 主模拟全套组件 | item＋equipment；双形态：完好 ↔ 破损（`isbroken` net_bool 同步，卸装备不可用）。工厂 [voidcloth_umbrella.lua#L335-L435](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L335-L435) |
-| `voidcloth_umbrella_fx`（跟随 FX） | `FollowSymbolFxFn()`：网络化实体，`swap_loop1` 跟随持有者 `swap_object` | fx；装备挂父级、卸下移除；highlightchild＋colouraddersync 接受高亮染色（[voidcloth_umbrella.lua#L437-L523](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L437-L523)） |
+| `voidcloth_umbrella_fx`（跟随 FX） | `FollowSymbolFxFn()`：网络化实体，`swap_loop1` 跟随持有者 `swap_object` | fx；装备挂父级、卸下移除；highlightchild＋colouraddersync 接受高亮染色（[voidcloth_umbrella.lua#L437-L523](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L437-L523)）；工厂与清理归 [[reference/prefabs/voidcloth_boomerang_fx#持握层联网骨架本地帧层的分工]] |
 | `winona_telebrella`（传送伞） | `fn()` 独立工厂：pristine 标签＋remoteteleporter/circuitnode/powerload | item＋equipment；equippable 动态挂——燃料 section>0 才有、为 0 自动卸（[winona_telebrella.lua#L105-L125](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L105-L125)）。工厂 [winona_telebrella.lua#L378-L472](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L378-L472) |
-| `winona_telebrella_swap_fx`（跟随 FX） | `fxfn()`：网络化实体，跟随 `swap_object`，LED 符号 | fx；装备生成两份（`swap1`/`swap20`），技能点亮 LED（[winona_telebrella.lua#L20-L50](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L20-L50)、[L490-L523](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L490-L523)） |
+| `winona_telebrella_swap_fx`（跟随 FX） | `fxfn()`：网络化实体，跟随 `swap_object`，LED 符号 | fx；装备生成两份（`swap1`/`swap20`），技能点亮 LED（[winona_telebrella.lua#L20-L50](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L20-L50)、[L490-L523](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L490-L523)）；两层换装语义归 [[reference/prefabs/winona_battery_high_shatterfx#winonatelebrellaswapfx-的两层换装语义]] |
 
 `common_fn` 共同骨架（[umbrella.lua#L88-L130](../../../raw/current/scripts/prefabs/umbrella.lua#L88-L130)）：inventory physics＋pristine 标签 `nopunch`／`umbrella`／`waterproofer`＋floatable；主模拟挂 tradable／waterproofer／inspectable／inventoryitem／equippable／**insulator `SetSummer()`**＋hauntable。
 
@@ -43,7 +43,7 @@ status: active
 |---|---|---|---|---|---|
 | waterproofer | HUGE 0.9 | MED 0.5 | ABSOLUTE 1.0 | SMALLMED 0.35 | [umbrella.lua#L145](../../../raw/current/scripts/prefabs/umbrella.lua#L145)、[L180](../../../raw/current/scripts/prefabs/umbrella.lua#L180)、[voidcloth_umbrella.lua#L397-L398](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L397-L398)、[winona_telebrella.lua#L419-L420](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L419-L420) |
 | insulator（夏季） | MED 120 秒 | MED 120 秒 | LARGE 240 秒 | 无 | [umbrella.lua#L147](../../../raw/current/scripts/prefabs/umbrella.lua#L147)、[L182](../../../raw/current/scripts/prefabs/umbrella.lua#L182)、[voidcloth_umbrella.lua#L400-L402](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L400-L402) |
-| fueled | USAGE 6 天，装备期耗 | 无 | MAGIC 15 天，装备期耗；开罩 ×1.5 | MAGIC 15 天，装备期耗；电池可充 | [tuning.lua#L7804](../../../raw/current/scripts/tuning.lua#L7804)、[L3704-L3707](../../../raw/current/scripts/tuning.lua#L3704-L3707) |
+| fueled | USAGE 6 天，装备期耗 | 无 | MAGIC 15 天，装备期耗；开罩 ×1.5 | MAGIC 15 天，装备期耗；电池可充 | [tuning.lua#L7804](../../../raw/current/scripts/tuning.lua#L7805)、[L3704-L3707](../../../raw/current/scripts/tuning.lua#L3704-L3707) |
 | perishable | 无 | 2 天全程腐坏 | 无 | 无 | [umbrella.lua#L139-L143](../../../raw/current/scripts/prefabs/umbrella.lua#L139-L143)、[tuning.lua#L1735](../../../raw/current/scripts/tuning.lua#L1735) |
 | dapperness | 无 | +SMALL ≈16／天 | −MED（magic）≈−26.7／天 | 无 | [umbrella.lua#L152](../../../raw/current/scripts/prefabs/umbrella.lua#L152)、[voidcloth_umbrella.lua#L73-L74](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L73-L74) |
 | 独有 | — | fuel＋burnable | machine＋raindome＋shadowlevel 3＋sanityaura（开罩） | remoteteleporter＋circuitnode＋powerload | 各工厂专属段 |
@@ -60,12 +60,12 @@ status: active
 - **雨伞**：fueled USAGE 打 `needssewing` → 缝纫包唯一补给（[fueled.lua#L5-L18](../../../raw/current/scripts/components/fueled.lua#L5-L18)）；装备 `StartConsuming`、卸下／入袋停（[umbrella.lua#L22](../../../raw/current/scripts/prefabs/umbrella.lua#L22)、[L35](../../../raw/current/scripts/prefabs/umbrella.lua#L35)、[L38-L42](../../../raw/current/scripts/prefabs/umbrella.lua#L38-L42)）。耗尽 `onperish`：移除自身并推 `umbrellaranout`，玩家监听后自动装备库存中另一把 `umbrella` 标签同槽物品（[umbrella.lua#L70-L86](../../../raw/current/scripts/prefabs/umbrella.lua#L70-L86)、[player_common.lua#L667](../../../raw/current/scripts/prefabs/player_common.lua#L667)）。
 - **花伞**：perishable 2 天＝960 秒（2×total_day_time，[tuning.lua#L1735](../../../raw/current/scripts/tuning.lua#L1735)），**背包箱内照常计时**，带 `show_spoilage`；另有 fuel（LARGE_FUEL）＋SmallBurnable/Propagator 可当柴烧（[umbrella.lua#L159-L163](../../../raw/current/scripts/prefabs/umbrella.lua#L159-L163)）；耗尽同走 `onperish`。
 - **暗影伞**：FUELTYPE.MAGIC 无对应燃料物品（[constants.lua#L1999](../../../raw/current/scripts/constants.lua#L1999) 注释），不吃任何补给；唯一恢复是虚空修补套件 `voidcloth_kit`（forgerepair 对 fueled 直接回满，[forgerepair.lua#L40-L45](../../../raw/current/scripts/components/forgerepair.lua#L40-L45)、[forge_repair_kits.lua#L57](../../../raw/current/scripts/prefabs/forge_repair_kits.lua#L57)）。破损修复链见[雨罩机](#暗影伞雨罩机)。
-- **传送伞**：同 MAGIC 不可喂燃料；掉地自动连 `engineeringbattery` 电路，通电电池周期 `AddBatteryPower` 推供电窗口，充能期 fueled.rate＝−15——负 rate 经 `DoDelta(-dt*rate*mod)` 变回充（[fueled.lua#L327](../../../raw/current/scripts/components/fueled.lua#L327)），满电自停；快充技能使速率 ×2（[winona_telebrella.lua#L158-L188](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L158-L188)、[tuning.lua#L7268](../../../raw/current/scripts/tuning.lua#L7268)）。供电窗口细节归发电机电池页（Wiki 待建）。
+- **传送伞**：同 MAGIC 不可喂燃料；掉地自动连 `engineeringbattery` 电路，通电电池周期 `AddBatteryPower` 推供电窗口，充能期 fueled.rate＝−15——负 rate 经 `DoDelta(-dt*rate*mod)` 变回充（[fueled.lua#L327](../../../raw/current/scripts/components/fueled.lua#L327)），满电自停；快充技能使速率 ×2（[winona_telebrella.lua#L158-L188](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L158-L188)、[tuning.lua#L7268](../../../raw/current/scripts/tuning.lua#L7269)）。供电窗口细节归发电机电池页（Wiki 待建）。
 
 ### 暗影伞雨罩机
 
 - 开关：machine `SetGroundOnlyMachine(true)` → 右键 TURNON/TURNOFF 只在**地面**可用，持有或漂浮时动作被排除（[componentactions.lua#L528-L545](../../../raw/current/scripts/componentactions.lua#L528-L545)、[machine.lua#L46-L48](../../../raw/current/scripts/components/machine.lua#L46-L48)），冷却 0.5 秒。
-- 开罩（[voidcloth_umbrella.lua#L240-L271](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L240-L271)）：`canbepickedup=false`、fueled.rate＝1.5（罩内 15÷1.5≈10 天）、raindome Enable 半径 16（[tuning.lua#L7806](../../../raw/current/scripts/tuning.lua#L7806)）、临时挂 sanityaura −SANITYAURA_SMALL（约 −200／天，范围 RADIUS²）＋barrier 动画＋本地 WaveFX/DomeFX（经 `net_event` triggerfx 客户端同步）＋循环音效。入袋／上浮自动关罩（[L312-L320](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L312-L320)）。
+- 开罩（[voidcloth_umbrella.lua#L240-L271](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L240-L271)）：`canbepickedup=false`、fueled.rate＝1.5（罩内 15÷1.5≈10 天）、raindome Enable 半径 16（[tuning.lua#L7806](../../../raw/current/scripts/tuning.lua#L7807)）、临时挂 sanityaura −SANITYAURA_SMALL（约 −200／天，范围 RADIUS²）＋barrier 动画＋本地 WaveFX/DomeFX（经 `net_event` triggerfx 客户端同步）＋循环音效。入袋／上浮自动关罩（[L312-L320](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L312-L320)）。
 - raindome 消费端：圈内实体挂 rainimmunity；全局 `IsUnderRainDomeAtXZ` 把罩内点排除在月雹落点（[lunarhail.lua#L169](../../../raw/current/scripts/prefabs/lunarhail.lua#L169)）与洞穴酸雨（[caveacidrain.lua#L226](../../../raw/current/scripts/prefabs/caveacidrain.lua#L226)）之外（[raindome.lua#L29-L59](../../../raw/current/scripts/components/raindome.lua#L29-L59)）。
 - 酸雨免疫：pristine `acidrainimmune` → 装备者酸雨伤害清零（[acidlevel.lua#L156-L157](../../../raw/current/scripts/components/acidlevel.lua#L156-L157)）、`IsAcidSizzling` 恒假（[entityscript.lua#L811-L815](../../../raw/current/scripts/entityscript.lua#L811-L815)）；酸雨期装备回调给 fueled.rate_modifiers 设 −1 修饰（[voidcloth_umbrella.lua#L11-L17](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L11-L17)），见[陷阱](#常见陷阱与限制)。
 - 破损与修复：燃料耗尽 `OnPerish` → 关罩、播 `broken`、移除 equippable（装备中先卸入背包）、`SetIsBroken(true)`、加 `broken` 标签、检查名覆盖 BROKEN_FORGEDITEM（[voidcloth_umbrella.lua#L108-L142](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L108-L142)）；`OnLoad` 空燃料复现破损（[L329-L333](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L329-L333)）。`voidcloth_kit` 修复重挂 equippable 并清破损态（[L144-L152](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L144-L152)）；MakeForgeRepairable 挂 repairable 材料链（[standardcomponents.lua#L1851](../../../raw/current/scripts/standardcomponents.lua#L1851)）。
@@ -75,8 +75,15 @@ status: active
 
 - 动作：右键 REMOTE_TELEPORT（[actions.lua#L660](../../../raw/current/scripts/actions.lua#L660)）；因 pristine `engineering` 标签，动作只有 `handyperson`（温娜）可见（[componentactions.lua#L2865-L2872](../../../raw/current/scripts/componentactions.lua#L2865-L2872)、[L2451-L2458](../../../raw/current/scripts/componentactions.lua#L2451-L2458)）。
 - 技能门禁：`CanActivate` 要求技能 `winona_wagstaff_2` 已激活，否则 "NOSKILL"（[winona_telebrella.lua#L274-L279](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L274-L279)）；该技能锁＝`winona_wagstaff_1` 已激活且未点 `winona_charlie_2`（[skilltree_winona.lua#L471-L490](../../../raw/current/scripts/prefabs/skilltree_winona.lua#L471-L490)）。
-- 目的地：温娜传送 pad 须 `IsPowered()`（[winona_telebrella.lua#L281-L283](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L281-L283)）且路径允许。选台按传送者与 pad 的距离：先取超过 `角色物理半径 + TELEPAD_DETECTION_RADIUS(2)` 的合格台中最近的，外侧没有才取阈值内最远的——变量名 outofcamera／incamera 只是命名，不是镜头判定（[remoteteleporter](../../../raw/current/scripts/components/remoteteleporter.lua#L90-L129)、[阈值](../../../raw/current/scripts/tuning.lua#L7239-L7241)）。传送者与半径 1.84 内可拾取地面物品一起位移；找到目的地也最多扣 1 天（min(1 天, 余量−0.00001)）（[winona_telebrella](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L289-L295)）。
+- 目的地：温娜传送 pad 须 `IsPowered()`（[winona_telebrella.lua#L281-L283](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L281-L283)）且路径允许。选台按传送者与 pad 的距离：先取超过 `角色物理半径 + TELEPAD_DETECTION_RADIUS(2)` 的合格台中最近的，外侧没有才取阈值内最远的——变量名 outofcamera／incamera 只是命名，不是镜头判定（[remoteteleporter](../../../raw/current/scripts/components/remoteteleporter.lua#L90-L129)、[阈值](../../../raw/current/scripts/tuning.lua#L7240-L7242)）。传送者与半径 1.84 内可拾取地面物品一起位移；找到目的地也最多扣 1 天（min(1 天, 余量−0.00001)）（[winona_telebrella](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L289-L295)）。
 - 状态：燃料 section 归零自动卸装备，再充回 section>0 自动重挂（[winona_telebrella.lua#L105-L125](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L105-L125)）；检查状态 CHARGING／CHARGED／OFF／MISSINGSKILL（仅温娜本人可见，[L307-L321](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L307-L321)）。
+
+### 皮肤
+
+- 雨伞 `umbrella`：`umbrella_circus`（马戏团伞顶）、`umbrella_heart`（情人雨伞）、`umbrella_parasol`（不祥蕾丝阳伞）、`umbrella_spider`（蜘蛛伞）。四款共用 `umbrella_init_fn`，清除时恢复 `umbrella` build。手持用皮肤 build 的 `swap_umbrella`，漂浮用 `swap_umbrella_float`。雨伞仍走装备时消耗的 `fueled`。[归属列表](../../../raw/current/scripts/prefabskins.lua#L2075-L2081)、[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L13662-L13703)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L408360-L408377)、[初始化／清除](../../../raw/current/scripts/prefabskin.lua#L991-L992)、[手持](../../../raw/current/scripts/prefabs/umbrella.lua#L9-L36)、[耐久与漂浮](../../../raw/current/scripts/prefabs/umbrella.lua#L175-L189)
+- 花伞 `grass_umbrella`：`parasol_polkadot`（波点阳伞）、`parasol_spring`（玫瑰阳伞）。两款共用 `grass_umbrella_init_fn`，清除时恢复 `parasol` build。手持和漂浮均用皮肤 build 的 `swap_parasol`。花伞仍走构造时启动的 `perishable`。[归属列表](../../../raw/current/scripts/prefabskins.lua#L963-L967)、[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L9193-L9212)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L404385-L404392)、[初始化／清除](../../../raw/current/scripts/prefabskin.lua#L1669-L1670)、[手持](../../../raw/current/scripts/prefabs/umbrella.lua#L44-L68)、[腐烂与漂浮](../../../raw/current/scripts/prefabs/umbrella.lua#L132-L157)
+- 两种初始化都经 `basic_init_fn` 更换物品 build 与皮肤图标，并刷新已漂浮的动画。两把伞的装备／卸下回调各发皮肤穿脱事件。[公共处理](../../../raw/current/scripts/prefabskin.lua#L106-L142)、[漂浮符号](../../../raw/current/scripts/components/floater.lua#L123-L143)
+- 本版 `PREFAB_SKINS` 与 `CreatePrefabSkin` 的宿主定义均未收录暗影伞 `voidcloth_umbrella` 和传送伞 `winona_telebrella` 的物品皮肤。暗影伞的装备回调读 `GetSkinBuild`，有皮肤 build 时覆盖手持符号，否则用 `umbrella_voidcloth` 的 `swap_umbrella`。传送伞的装备回调固定用 `winona_telebrella` 的 `swap_winona_telebrella`，再调用 `SetFxOwner`。[暗影伞装备](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L19-L26)、[传送伞装备](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L52-L65)
 
 ## 典型接入
 
@@ -112,11 +119,6 @@ end)
 
 另有获取：查理舞台奖励池 weather 池含 `umbrella`、tailor 池含 `grass_umbrella`（[charlie_stage.lua#L160-L161](../../../raw/current/scripts/prefabs/charlie_stage.lua#L160-L161)）。
 
-### 皮肤
-
-- `umbrella`：umbrella_circus 马戏团伞顶、umbrella_heart 情人雨伞、umbrella_parasol 不祥蕾丝阳伞、umbrella_spider 蜘蛛伞（[skinprefabs.lua#L13362-L13400](../../../raw/current/scripts/prefabs/skinprefabs.lua#L13362-L13400)）；`grass_umbrella`：parasol_polkadot、parasol_spring（[skinprefabs.lua#L8985-L9003](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8985-L9003)）。
-- `voidcloth_umbrella`／`winona_telebrella`：按 base_prefab 反查无皮肤；装备回调仍预留 `GetSkinBuild` 分支（[voidcloth_umbrella.lua#L20-L26](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L20-L26)），未来加皮肤无需改工厂。
-
 ## 常见陷阱与限制
 
 - **误区：伞能防雷。** 四把伞都没设 `equippable.insulated`（默认 false，[equippable.lua#L39](../../../raw/current/scripts/components/equippable.lua#L39)），闪电照常导电；防雷语义（rainhat／eyebrellahat 的 insulated 链）见 [[reference/prefabs/hats-environment|环境与功能帽族]]。传送伞 `metal` 标签只影响雨声。
@@ -130,8 +132,10 @@ end)
 
 ## 验证记录
 
+- 「皮肤」按 Steam build `26797476` 定向核对雨伞四款、花伞两款的归属、简中名、手持与漂浮符号。整页核验基线为 Steam build `26474873`。
+
 - 源码审阅：2026-11-07（第二轮修订），steam-buildid:26335394。复核 remoteteleporter 的阈值选台、附近物品过滤与失败回调，以及 SGwilson 的 actionfailed／onexit 扣费收尾。早前核验三个本体文件全文、五个核心组件（raindome／remoteteleporter／forgerepair／waterproofer／insulator）及正文引用的消费端／数据文件（锚点见正文）。未覆盖：pad／电池内部、moisture 完整公式、acidlevel 数值、资源内容与运行表现。
-- 名称核验：`languages/chinese_s.po` 按 `STRINGS.NAMES.<KEY>` 检索——UMBRELLA 雨伞 [L351141](../../../raw/current/scripts/languages/chinese_s.po#L351141)、GRASS_UMBRELLA 花伞（Pretty Parasol）[L343406](../../../raw/current/scripts/languages/chinese_s.po#L343406)、VOIDCLOTH_UMBRELLA 暗影伞（Umbralla）[L351366](../../../raw/current/scripts/languages/chinese_s.po#L351366)、WINONA_TELEBRELLA 传送伞（Portasol）[L352106](../../../raw/current/scripts/languages/chinese_s.po#L352106)、VOIDCLOTH_KIT 虚空修补套件 [L351356](../../../raw/current/scripts/languages/chinese_s.po#L351356)；皮肤名 umbrella_circus／umbrella_heart／umbrella_parasol／umbrella_spider 同文件检索命中。
+- 名称核验：`languages/chinese_s.po` 按 `STRINGS.NAMES.<KEY>` 检索——UMBRELLA 雨伞 [L351231](../../../raw/current/scripts/languages/chinese_s.po#L351231)、GRASS_UMBRELLA 花伞（Pretty Parasol）[L343491](../../../raw/current/scripts/languages/chinese_s.po#L343491)、VOIDCLOTH_UMBRELLA 暗影伞（Umbralla）[L351456](../../../raw/current/scripts/languages/chinese_s.po#L351456)、WINONA_TELEBRELLA 传送伞（Portasol）[L352196](../../../raw/current/scripts/languages/chinese_s.po#L352196)、VOIDCLOTH_KIT 虚空修补套件 [L351446](../../../raw/current/scripts/languages/chinese_s.po#L351446)。雨伞四款、花伞两款均按 `STRINGS.SKIN_NAMES.<皮肤键>` 核对简中名，见[皮肤](#皮肤)内各宿主所附的 po 区间。
 - 穷举复核：`grep base_prefab` 确认 umbrella 4 皮肤、grass_umbrella 2 皮肤、另两注册 0 皮肤；`grep OnDepleted` 确认 winona_telebrella.lua 的 OnDepleted（L90-L103）无调用点，耗尽回收实际走 fueled section 回调。
 - 结构检查：validate_page.py 与 strict 均通过。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
@@ -143,4 +147,5 @@ end)
 - [[reference/components/fueled|fueled 组件]]、[[reference/components/perishable|perishable 组件]]（两种耐久语义）
 - [[reference/components/raindome|raindome 组件]]、[[reference/components/machine|machine 组件]]（暗影伞雨罩机）
 - [[reference/components/remoteteleporter|remoteteleporter 组件]]、[[reference/components/circuitnode|circuitnode 组件]]、[[reference/components/powerload|powerload 组件]]（传送伞传送与充能）
-- 返回 [[reference/prefabs/tools-field-index|工具与野外实用]]、[[reference/prefabs/index|原版 Prefab 索引]]
+- 返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|原版 Prefab 索引]]
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 4 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-12）。

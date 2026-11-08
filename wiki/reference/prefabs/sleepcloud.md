@@ -1,13 +1,13 @@
 ---
 title: "睡眠云与孢子云（sleepcloud 与 sporecloud 两族五注册）"
 created: "2026-11-04"
-updated: "2026-11-04"
+updated: "2026-11-15"
 type: prefab
 summary: "两族同构云实体：sleepcloud／sleepcloud_lunar 持续范围催眠，sporecloud 持续范围伤害并加速腐败；各由本地底座、7 片 overlay 与 net_tinybyte 状态组成，逐注册核验生成点、端、父挂与清理。"
 aliases: ["sleepcloud", "sleepcloud_lunar", "sleepcloud_overlay", "sporecloud", "sporecloud_overlay", "睡眠云", "孢子云", "睡眠云特效", "孢子云特效"]
 tags: [prefab, fx, server-client]
 size_class: complex
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/sleepcloud.lua", "prefabs/sporecloud.lua", "prefabs/sleepbomb.lua", "prefabs/moon_mushroom.lua", "prefabs/sporebomb.lua", "prefabs/mushroomsprout.lua", "prefabs/toadstool.lua", "stategraphs/SGtoadstool.lua", "components/aura.lua", "components/combat.lua", "components/perishable.lua", "widgets/fumeover.lua", "widgets/countdownbeta.lua", "prefablist.lua", "fx.lua", "prefabs/alterguardian_phase4_lunarrift.lua", "prefabs/bomb_lunarplant.lua", "prefabs/charliearena_spike.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -77,6 +77,8 @@ status: active
 | 调用方：`SGtoadstool` | 毒菌蟾蜍死亡第 35 帧对 8 单位内的 `sporecloud` 调 `FinishImmediately` | 主模拟；停表并进入消散，不是立即 Remove | [死亡清云](../../../raw/current/scripts/stategraphs/SGtoadstool.lua#L458-L462)、[FinishImmediately](../../../raw/current/scripts/prefabs/sporecloud.lua#L217-L222) |
 | 资源 | `anim/sleepcloud.zip`、`anim/sporecloud.zip`、`anim/sporecloud_base.zip` | 声明与实际 bank/build 一致；包内动画内容未解包 | [睡眠云资源](../../../raw/current/scripts/prefabs/sleepcloud.lua#L1-L5)、[孢子云资源](../../../raw/current/scripts/prefabs/sporecloud.lua#L1-L5) |
 | API／数据：`TUNING` | `TOADSTOOL_SPORECLOUD_DAMAGE`／`ROT`／`RADIUS`／`TICK`／`LIFETIME`；`SLEEPBOMB_DURATION` | 20／.07／3.5／1／60；20 | [孢子云常量](../../../raw/current/scripts/tuning.lua#L2521-L2525)、[睡眠云时长](../../../raw/current/scripts/tuning.lua#L1939) |
+| 关联 Prefab：throwables | 生成方：睡袋命中生成本页睡眠云，南瓜／亮茄炸弹命中后动态挂 explosive | — | [[reference/prefabs/throwables]] |
+| 关联 Prefab：scorchedground | 生成方：附着玩家的 sporebomb 计时到期在目标位置生成 sporecloud，伤害与腐败结算归本页 | — | [[reference/prefabs/scorchedground]] |
 
 ## 典型接入
 
@@ -115,7 +117,8 @@ end
 
 - 源码审阅：2026-11-04，Steam buildid 26335394。5 个注册逐项核对工厂、初始化分界、端、父挂与清理；全 `raw/current/scripts` 的 Lua 逐文件扫描（编码异常按忽略处理）共 77 处命中、13 个文件。主注册生成点仅 `sleepbomb.lua`（L20）、`moon_mushroom.lua`（L38）、`sporebomb.lua`（L79-L81）、`mushroomsprout.lua`（L94）；`sleepcloud_overlay`／`sporecloud_overlay` 只在各自文件的 `SpawnOverlayFX` 生成。`alterguardian_phase4_lunarrift`、`bomb_lunarplant` 仅 `OverrideSymbol("sleepcloud_pre", …)`，`charliearena_spike` 仅对 `sleepcloud_pre` 设符号高光，均不是生成点；`widgets/countdownbeta.lua` 的 UI 烟段已被块注释禁用（死代码），当前不构成生成/复用；`prefablist.lua` 只预载两个主注册。
 - 消费者与宿主：`toadstool.lua` 的 `DoSporeBomb` 与 `SGtoadstool.lua` 的 `sporebomb` 状态、死亡清云、`widgets/fumeover.lua` 的 `sporecloud` 标签 HUD 均已核对；`sleepbomb` 的同点 `sleepbomb_burst` 归 [[reference/prefabs/glass_fx]]。
-- 语言文件：`languages/chinese_s.po` 中 `STRINGS.NAMES.SPORECLOUD`＝“孢子云”（官方名），`sleepcloud` 无名称键，故“睡眠云”是效果描述、不是官方译名；“孢子云”按官方名使用。[名称](../../../raw/current/scripts/languages/chinese_s.po#L349925-L349927)
+- 语言文件：`languages/chinese_s.po` 中 `STRINGS.NAMES.SPORECLOUD`＝“孢子云”（官方名），`sleepcloud` 无名称键，故“睡眠云”是效果描述、不是官方译名；“孢子云”按官方名使用。[名称](../../../raw/current/scripts/languages/chinese_s.po#L350015-L350017)
 - 游戏运行：未运行；动画包内容与时长、父子实体移除的实际时机、睡眠／伤害／腐败在游戏内的表现均未实测。未覆盖：模组侧接入未验证，多语言名称未逐一检索。
 
-返回 [[reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]；相邻条目：[[reference/prefabs/glass_fx|睡眠炸弹爆裂与玻璃化 FX]]。
+返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]；相邻条目：[[reference/prefabs/glass_fx|睡眠炸弹爆裂与玻璃化 FX]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

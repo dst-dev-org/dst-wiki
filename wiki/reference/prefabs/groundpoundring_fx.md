@@ -1,12 +1,12 @@
 ---
 title: "冲击环、爆点与碎块表现特效（groundpoundring_fx 等）"
 created: "2026-11-04"
-updated: "2026-11-04"
+updated: "2026-11-08"
 type: prefab
 summary: "六个手写工厂的冲击／爆点／碎块表现：震地中心环（可缩放＋net_bool 跳帧）、蜻蜓龙火环、地刺爆裂、炸弹爆炸、震地碎块与眼睛炮塔命中音；全为纯表现，端与清理各不相同。"
 aliases: ["groundpoundring_fx", "firering_fx", "charliearena_spike_explode_fx", "ground_chunks_breaking", "fused_shadeling_bomb_death_fx", "eye_charge_hit", "震地中心环", "冲击环", "火环", "爆点特效", "碎块特效", "命中音特效"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/charliearena_spike.lua", "prefabs/fireringfx.lua", "prefabs/groundpoundringfx.lua", "prefabs/ground_chunks_breaking.lua", "prefabs/fused_shadeling_bomb.lua", "prefabs/eye_charge.lua", "components/groundpounder.lua", "prefabs/dragonfly.lua", "prefabs/willow_ember.lua", "prefabs/bearger.lua", "prefabs/wurt_terraform_item.lua", "components/quaker.lua", "prefabs/moon_device.lua", "prefabs/ruins_cavein_obstacle.lua", "prefabs/saddle.lua", "prefabs/shadowmeteor.lua", "prefabs/eyeturret.lua", "languages/chinese_s.po"]
 size_class: complex
 reliability: verified
@@ -36,7 +36,7 @@ status: active
 
 范围辨析：`charliearena_spike`（官方名「绝望石矿苗」）是可工作／战斗本体，`fused_shadeling_bomb`（官方名「绝望螨」）是带 SG／timer 的怪物本体，`eye_charge` 是 `eyeturret`（官方名「眼睛炮塔」）隐藏武器发射的玩法投射物；三者只在此说明关系，行为不写入本页。[本体注册](../../../raw/current/scripts/prefabs/charliearena_spike.lua#L345) [炸弹本体](../../../raw/current/scripts/prefabs/fused_shadeling_bomb.lua#L450) [眼弹注册](../../../raw/current/scripts/prefabs/eye_charge.lua#L100) [炮塔武器](../../../raw/current/scripts/prefabs/eyeturret.lua#L134-L148)
 
-名称：简中 `languages/chinese_s.po` 中六个注册名均无 `STRINGS.NAMES` 键；`CHARLIEARENA_SPIKE`（绝望石矿苗）与 `FUSED_SHADELING_BOMB`（绝望螨）是本体名，不是 FX 名。标题与上表中文为已核验效果描述，非官方译名。[矿苗名](../../../raw/current/scripts/languages/chinese_s.po#L340795-L340797) [绝望螨名](../../../raw/current/scripts/languages/chinese_s.po#L343095-L343097) [炮塔名](../../../raw/current/scripts/languages/chinese_s.po#L342530-L342532)
+名称：简中 `languages/chinese_s.po` 中六个注册名均无 `STRINGS.NAMES` 键；`CHARLIEARENA_SPIKE`（绝望石矿苗）与 `FUSED_SHADELING_BOMB`（绝望螨）是本体名，不是 FX 名。标题与上表中文为已核验效果描述，非官方译名。[矿苗名](../../../raw/current/scripts/languages/chinese_s.po#L340880-L340882) [绝望螨名](../../../raw/current/scripts/languages/chinese_s.po#L343180-L343182) [炮塔名](../../../raw/current/scripts/languages/chinese_s.po#L342615-L342617)
 
 ## 关联机制导航
 
@@ -95,4 +95,5 @@ end
 - 游戏运行：未运行；validation 保持 source-reviewed。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 通过（0 errors／0 warnings）；Lua 片段 `parser_probe.exe --syntax-only` 通过。
 
-返回 [[reference/prefabs/fx-combat-index|攻击、弹道与落点]]。
+返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

@@ -68,5 +68,5 @@ fx.Transform:SetPosition(x, 0, z)   -- 落斑固定地面高度；糖霜声由 D
 - 源码审阅：2026-10-30，Steam buildid 26230496。五注册配置、加载器协议、warg_gooicing 双命中分支（DoSplatFx 落斑、Stick 传 icing 列表、非可钉走伤害）、列表顺序核验。前轮"无生成点"结论系检索截断所致，本轮回填纠正。未覆盖：`warg_gingerbread_*` 动画资源内容、晚加入时序。
 - 游戏运行：未运行；糖霜视觉与钉住表现未实测。
 
-返回 [[reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

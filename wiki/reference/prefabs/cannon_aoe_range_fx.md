@@ -1,7 +1,7 @@
 ---
 title: "船炮瞄准范围圈特效（cannon_aoe_range_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-15"
 type: prefab
 summary: "非联网的地面范围指示圈（OnGround 背景层 SortOrder 3，播 idle）：船炮瞄准时由本地玩家 boatcannonuser 生成，高尔夫球杆充能复用；同文件注册 cannon_reticule_fx（船炮 reticule 准星 prefab）。"
 aliases: ["cannon_aoe_range_fx", "cannon_reticule_fx", "船炮范围圈", "瞄准范围", "船炮准星"]
@@ -39,6 +39,7 @@ status: active
 | 消费者：boatcannonuser | 本地玩家（`inst == ThePlayer`）切到船炮后经 0 帧任务生成于炮位、随炮旋转，`AddPlatformFollower` 跟随炮所在平台；切炮／收炮时 Remove | 组件注释明确 aim_range_fx 是"本地瞄准变量，勿在服务端代码使用"；专服与其他玩家不可见 | [生成](../../../raw/current/scripts/components/boatcannonuser.lua#L66-L84)、[本地变量注释](../../../raw/current/scripts/components/boatcannonuser.lua#L9-L13)、[ThePlayer 限定与清理](../../../raw/current/scripts/components/boatcannonuser.lua#L86-L115)、[[reference/components/boatcannonuser]] |
 | 消费者：golfclub_reticule | 客户端充能时生成于目标点、按持有者朝向旋转、`SetScale(.4)`、挂平台跟随者；收杆清理 | 复用船炮瞄准圈资源做高尔夫充能显示 | [生成](../../../raw/current/scripts/components/golfclub_reticule.lua#L209-L217)、[[reference/components/golfclub_reticule]] |
 | 关联 Prefab：cannon_reticule_fx | boat_cannon 声明依赖并把 reticuleprefab 设为它（准星由 reticule 组件管理） | 准星移动／有效性机制在 reticule 组件侧 | [依赖](../../../raw/current/scripts/prefabs/boat_cannon.lua#L14-L15)、[接线](../../../raw/current/scripts/prefabs/boat_cannon.lua#L293) |
+| 关联 Prefab：reticuleaoe | 同型但不同 bank／build 的瞄准圈族（48 个注册，含联网 target FX） | —| [[reference/prefabs/reticuleaoe]] |
 | 资源 | anim/cannon_aoe_range.zip、anim/cannon_reticule.zip | 声明与使用已核验，包内容未解包 | [声明](../../../raw/current/scripts/prefabs/cannon_aoe_range_fx.lua#L1-L9) |
 
 ## 典型接入
@@ -72,5 +73,5 @@ fx.AnimState:SetScale(.4, .4)
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。

@@ -29,7 +29,7 @@ status: active
 |---|---|---|
 | `beefalo_transform_fx` | 通用表条目，fn=`FinalOffset1`（本地表现 `SetFinalOffset(1)`） | bank／build=`beefalo_fx`，anim=`transform`，sound=`dontstarve/ghost/ghost_haunt`，声效上一行有源码注释 `--#TODO: this one`。[条目](../../../raw/current/scripts/fx.lua#L1132-L1139) |
 
-注册名无简中 `.po` 显示名称键（2026-10-31 定向检索无命中）；标题中"皮弗娄牛"为宿主官方名 [po:339265-339267](../../../raw/current/scripts/languages/chinese_s.po#L339265-L339267)，"驯化变身"为已核验效果描述，非官方特效译名。
+注册名无简中 `.po` 显示名称键（2026-10-31 定向检索无命中）；标题中"皮弗娄牛"为宿主官方名 [po:339350-339352](../../../raw/current/scripts/languages/chinese_s.po#L339350-L339352)，"驯化变身"为已核验效果描述，非官方特效译名。
 
 ## 关联机制导航
 
@@ -75,4 +75,4 @@ local my_state = State{
 - 源码审阅：2026-11-01，Steam buildid 26335394。条目 bank／build／anim／sound／fn 与 TODO 注释逐项核对；`beefalo_transform_fx` 全域反查仅 SGBeefalo 两处生成；触发窗口读到 `domesticated`／`goneferal` 事件置位与 SG 两处入口，野性化事件在 `SetDomesticated(false)` 前推送，故仍能判已驯化并进同一状态；骑乘挂接核对 rider `AddChild`；`BEEFALO` 显示名称键与特效名无键在简中 `.po` 定向核验。未覆盖：动画素材内容与时长、驯化数值流程（[[reference/components/domesticatable|domesticatable]] 页范围）、`RemoveFromScene` 下子树渲染表现。
 - 游戏运行：未运行；特效视觉未实测。
 
-返回 [[reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[index/reference/prefabs/index|Prefab 索引]]。

@@ -1,14 +1,14 @@
 ---
 title: "BODY 槽衣物与背心族（raincoat 等 12 注册）"
 created: "2026-11-07"
-updated: "2026-11-07"
+updated: "2026-12-01"
 type: prefab
-summary: "BODY 槽衣物与背心 12 注册（9 文件）的工厂、组件与消费端：雷电绝缘/防水、夏冬保温、dapperness、装备期 fueled 与常驻腐坏两条耐久链、气球背心挨打即爆、独奏乐器招募与影子等级；含配方、奖品亭兑换、官方名与皮肤。"
-aliases: ["raincoat", "hawaiianshirt", "sweatervest", "reflectivevest", "trunkvest_summer", "trunkvest_winter", "beargervest", "balloonvest", "carnival_vest_a", "carnival_vest_b", "carnival_vest_c", "onemanband", "雨衣", "花衬衫", "犬牙背心", "清凉夏装", "透气背心", "松软背心", "熊皮背心", "充气背心", "叽叽喳喳围巾", "叽叽喳喳斗篷", "叽叽喳喳小披肩", "独奏乐器", "一人乐队", "背心"]
+summary: "BODY 槽衣物与背心 12 注册（9 文件）的工厂、组件与消费端：雷电绝缘/防水、夏冬保温、dapperness、装备期 fueled 与常驻腐坏两条耐久链、气球背心挨打即爆、独奏乐器招募与影子等级；含配方、奖品亭兑换、官方名与皮肤。含花衬衫、考拉象背心、熊皮背心、雨衣和清凉夏装的 13 款物品皮肤。"
+aliases: ["raincoat", "hawaiianshirt", "sweatervest", "reflectivevest", "trunkvest_summer", "trunkvest_winter", "beargervest", "balloonvest", "carnival_vest_a", "carnival_vest_b", "carnival_vest_c", "onemanband", "雨衣", "花衬衫", "犬牙背心", "清凉夏装", "透气背心", "松软背心", "熊皮背心", "充气背心", "叽叽喳喳围巾", "叽叽喳喳斗篷", "叽叽喳喳小披肩", "独奏乐器", "一人乐队", "背心", "torso_hawaiian_blue", "torso_hawaiian_eyeplant", "torso_hawaiian_palmtree1", "torso_hawaiian_palmtree2", "torso_hawaiian_red", "armor_trunkvest_summer_quilted", "armor_trunkvest_winter_quilted", "beargervest_rose", "beargervest_shadow", "beargervest_yule", "raincoat_poncho", "raincoat_western", "reflectivevest_cawnival"]
 tags: [prefab, item, equipment]
 size_class: standard
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/raincoat.lua", "prefabs/hawaiianshirt.lua", "prefabs/sweatervest.lua", "prefabs/reflectivevest.lua", "prefabs/trunkvest.lua", "prefabs/beargervest.lua", "prefabs/balloonvest.lua", "prefabs/carnival_vest.lua", "prefabs/onemanband.lua", "prefabs/balloons_common.lua", "prefabs/balloonspeed.lua", "prefabs/waxwell.lua", "prefabs/hutch.lua", "prefabs/koalefant.lua", "prefabs/carnival_prizebooth.lua", "prefabskins.lua", "recipes.lua", "tuning.lua", "constants.lua", "languages/chinese_s.po", "componentutil.lua", "components/equippable.lua", "components/insulator.lua", "components/waterproofer.lua", "components/fueled.lua", "components/fuel.lua", "components/sanity.lua", "components/temperature.lua", "components/moisture.lua", "components/inventory.lua", "components/hunger.lua", "components/poppable.lua", "components/flotationdevice.lua", "components/leaderrollcall.lua", "components/shadowlevel.lua", "components/drownable.lua", "components/dynamicmusic.lua", "components/playerlightningtarget.lua", "components/burnable.lua", "standardcomponents.lua", "stategraphs/SGwilson.lua", "stategraphs/SGcatcoon.lua", "stategraphs/SGshadowwaxwell.lua", "brains/catcoonbrain.lua"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/raincoat.lua", "prefabs/hawaiianshirt.lua", "prefabs/sweatervest.lua", "prefabs/reflectivevest.lua", "prefabs/trunkvest.lua", "prefabs/beargervest.lua", "prefabs/balloonvest.lua", "prefabs/carnival_vest.lua", "prefabs/onemanband.lua", "prefabs/balloons_common.lua", "prefabs/balloonspeed.lua", "prefabs/waxwell.lua", "prefabs/hutch.lua", "prefabs/koalefant.lua", "prefabs/carnival_prizebooth.lua", "prefabskins.lua", "recipes.lua", "tuning.lua", "constants.lua", "languages/chinese_s.po", "componentutil.lua", "components/equippable.lua", "components/insulator.lua", "components/waterproofer.lua", "components/fueled.lua", "components/fuel.lua", "components/sanity.lua", "components/temperature.lua", "components/moisture.lua", "components/inventory.lua", "components/hunger.lua", "components/poppable.lua", "components/flotationdevice.lua", "components/leaderrollcall.lua", "components/shadowlevel.lua", "components/drownable.lua", "components/dynamicmusic.lua", "components/playerlightningtarget.lua", "components/burnable.lua", "standardcomponents.lua", "stategraphs/SGwilson.lua", "stategraphs/SGcatcoon.lua", "stategraphs/SGshadowwaxwell.lua", "brains/catcoonbrain.lua", "prefabs/skinprefabs.lua", "components/skinner.lua", "clothing.lua", "skinsutils.lua", "prefabskin.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -19,7 +19,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：9 个独立文件注册的 **12 个 BODY 槽装备**：常规服饰 7（raincoat、hawaiianshirt、sweatervest、reflectivevest、trunkvest_summer/winter、beargervest）+奖品亭兑换 3（carnival_vest_a/b/c）+balloonvest+onemanband。可借鉴：雷电绝缘/防水/夏冬保温组合、两条耐久链、气球挨打即爆防御、`band` 标签演奏招募。
-- 优先使用：查组件／耐久／配方用[注册表](#注册与构造)；查消费端用[保温防水与雷电绝缘](#保温防水与雷电绝缘)、[燃料与腐坏链](#燃料与腐坏链)；气球与乐队机制见对应小节。
+- 优先使用：查组件／耐久／配方用[注册表](#注册与构造)；查消费端用[保温防水与雷电绝缘](#保温防水与雷电绝缘)、[燃料与腐坏链](#燃料与腐坏链)；查外观归属 → [装备皮肤](#装备皮肤)。气球与乐队机制见对应小节。
 - 重要副作用：fueled 衣物装备期耗耐久、耗尽自毁（balloonvest 耗尽即爆）；hawaiianshirt 常驻腐坏（背包内也计时）；balloonvest 被打/溺水即爆并攻击 2 格内实体（**骑乘时只停用不炸**）；onemanband 理智负收益随跟随数放大，每秒**招募猪／鱼人、照料作物**（作物不受随从上限）。
 - 修改边界：只覆盖本体组件、配方、官方名、皮肤与消费端标签；动画资源、balloons_common 全量气球行为、Hutch／Maxwell 侧完整机制不在本页。数值均为源码推导值。
 
@@ -27,7 +27,7 @@ status: active
 
 ### 工厂与共同骨架
 
-9 文件各自独立工厂、无共享 helper。12 注册全部 `equipslot = EQUIPSLOTS.BODY`（raincoat [L61](../../../raw/current/scripts/prefabs/raincoat.lua#L61)、hawaiianshirt [L52](../../../raw/current/scripts/prefabs/hawaiianshirt.lua#L52)、sweatervest [L46](../../../raw/current/scripts/prefabs/sweatervest.lua#L46)、reflectivevest [L63](../../../raw/current/scripts/prefabs/reflectivevest.lua#L63)、trunkvest [L77](../../../raw/current/scripts/prefabs/trunkvest.lua#L77)、beargervest [L72](../../../raw/current/scripts/prefabs/beargervest.lua#L72)、balloonvest [L82](../../../raw/current/scripts/prefabs/balloonvest.lua#L82)、carnival_vest [L49](../../../raw/current/scripts/prefabs/carnival_vest.lua#L49)、onemanband [L89](../../../raw/current/scripts/prefabs/onemanband.lua#L89)）。装备表现统一 `OverrideSymbol("swap_body", …)`（onemanband 用 `swap_body_tall`，[L13](../../../raw/current/scripts/prefabs/onemanband.lua#L13)；carnival 另盖 `backpack`，[carnival_vest.lua#L4-L5](../../../raw/current/scripts/prefabs/carnival_vest.lua#L4-L5)）；皮肤走 `GetSkinBuild`。**带 fueled 的装备回调 `StartConsuming`、卸下与入模型 `StopConsuming`**（raincoat [L14](../../../raw/current/scripts/prefabs/raincoat.lua#L14)、[L19](../../../raw/current/scripts/prefabs/raincoat.lua#L19)、[L28](../../../raw/current/scripts/prefabs/raincoat.lua#L28)），燃料只在装备期消耗。
+9 文件各自独立工厂、无共享 helper。12 注册全部 `equipslot = EQUIPSLOTS.BODY`（raincoat [L61](../../../raw/current/scripts/prefabs/raincoat.lua#L62)、hawaiianshirt [L52](../../../raw/current/scripts/prefabs/hawaiianshirt.lua#L53)、sweatervest [L46](../../../raw/current/scripts/prefabs/sweatervest.lua#L46)、reflectivevest [L63](../../../raw/current/scripts/prefabs/reflectivevest.lua#L64)、trunkvest [L77](../../../raw/current/scripts/prefabs/trunkvest.lua#L78)、beargervest [L72](../../../raw/current/scripts/prefabs/beargervest.lua#L73)、balloonvest [L82](../../../raw/current/scripts/prefabs/balloonvest.lua#L82)、carnival_vest [L49](../../../raw/current/scripts/prefabs/carnival_vest.lua#L49)、onemanband [L89](../../../raw/current/scripts/prefabs/onemanband.lua#L89)）。装备表现统一 `OverrideSymbol("swap_body", …)`（onemanband 用 `swap_body_tall`，[L13](../../../raw/current/scripts/prefabs/onemanband.lua#L13)；carnival 另盖 `backpack`，[carnival_vest.lua#L4-L5](../../../raw/current/scripts/prefabs/carnival_vest.lua#L4-L5)）；皮肤走 `GetSkinBuild`。**带 fueled 的装备回调 `StartConsuming`、卸下与入模型 `StopConsuming`**（raincoat [L14](../../../raw/current/scripts/prefabs/raincoat.lua#L14)、[L19](../../../raw/current/scripts/prefabs/raincoat.lua#L19)、[L28](../../../raw/current/scripts/prefabs/raincoat.lua#L28)），燃料只在装备期消耗。
 
 单位换算（[tuning.lua#L2207](../../../raw/current/scripts/tuning.lua#L2207)、[L2214-L2216](../../../raw/current/scripts/tuning.lua#L2214-L2216)、[L2260-L2263](../../../raw/current/scripts/tuning.lua#L2260-L2263)、[L1674](../../../raw/current/scripts/tuning.lua#L1674)、[L1681](../../../raw/current/scripts/tuning.lua#L1681)）：`total_day_time`=480 秒；insulator 值是**秒**（SMALL 60/MED 120/LARGE 240）；dapperness 是**理智/秒**（SMALL ≈16/MED ≈26.7/MED_LARGE ≈35.5 每天合计）；SANITYAURA_SMALL ≈200/天；SMALL_FUEL=15 秒燃料值；SMALL_BURNTIME=7.5 秒。
 
@@ -37,13 +37,13 @@ status: active
 
 | 注册名（官方名） | 组件与关键数值 | 获取与证据 |
 |---|---|---|
-| `raincoat`（雨衣） | **雷电绝缘**（`equippable.insulated=true`）＋防水 SMALL＋冬保温 SMALL＋fueled USAGE 10 天耗尽自毁＋pristine `waterproofer`＋tradable | 配方 2 触手皮+2 绳+2 骨片 SCIENCE_ONE（[recipes.lua#L546](../../../raw/current/scripts/recipes.lua#L546)）；[raincoat.lua#L60-L77](../../../raw/current/scripts/prefabs/raincoat.lua#L60-L77) |
-| `hawaiianshirt`（花衬衫） | dapperness MED＋**夏**保温 LARGE＋perishable 15 天**常驻腐坏**耗尽自毁＋pristine `show_spoilage`（物品格显示腐坏条） | 配方 3 莎草纸+3 蛛丝+5 仙人掌花 SCIENCE_TWO（[recipes.lua#L551](../../../raw/current/scripts/recipes.lua#L551)）；[hawaiianshirt.lua#L51-L64](../../../raw/current/scripts/prefabs/hawaiianshirt.lua#L51-L64) |
+| `raincoat`（雨衣） | **雷电绝缘**（`equippable.insulated=true`）＋防水 SMALL＋冬保温 SMALL＋fueled USAGE 10 天耗尽自毁＋pristine `waterproofer`＋tradable | 配方 2 触手皮+2 绳+2 骨片 SCIENCE_ONE（[recipes.lua#L546](../../../raw/current/scripts/recipes.lua#L546)）；[raincoat.lua#L60-L77](../../../raw/current/scripts/prefabs/raincoat.lua#L61-L78) |
+| `hawaiianshirt`（花衬衫） | dapperness MED＋**夏**保温 LARGE＋perishable 15 天**常驻腐坏**耗尽自毁＋pristine `show_spoilage`（物品格显示腐坏条） | 配方 3 莎草纸+3 蛛丝+5 仙人掌花 SCIENCE_TWO（[recipes.lua#L551](../../../raw/current/scripts/recipes.lua#L551)）；[hawaiianshirt.lua#L51-L64](../../../raw/current/scripts/prefabs/hawaiianshirt.lua#L52-L65) |
 | `sweatervest`（犬牙背心） | dapperness MED＋冬保温 SMALL＋fueled USAGE 10 天＋tradable | 配方 8 猎犬牙+6 蛛丝 SCIENCE_TWO（[recipes.lua#L547](../../../raw/current/scripts/recipes.lua#L547)）；[sweatervest.lua#L45-L59](../../../raw/current/scripts/prefabs/sweatervest.lua#L45-L59) |
-| `reflectivevest`（清凉夏装） | dapperness SMALL＋**夏**保温 MED＋防水 SMALL＋fueled USAGE 8 天＋pristine `waterproofer` | 配方 1 绳+3 红雀羽毛+2 猪皮 SCIENCE_ONE（[recipes.lua#L550](../../../raw/current/scripts/recipes.lua#L550)）；[reflectivevest.lua#L62-L79](../../../raw/current/scripts/prefabs/reflectivevest.lua#L62-L79) |
-| `trunkvest_summer`（透气背心） | dapperness SMALL＋**夏**保温 SMALL＋防水 SMALL＋fueled USAGE 15 天＋pristine `waterproofer`＋tradable | 配方 1 trunk_summer+8 蛛丝 SCIENCE_TWO（[recipes.lua#L548](../../../raw/current/scripts/recipes.lua#L548)）；trunk 出自考拉象掉落（[koalefant.lua#L22-L23](../../../raw/current/scripts/prefabs/koalefant.lua#L22-L23)、[L36](../../../raw/current/scripts/prefabs/koalefant.lua#L36)）；[trunkvest.lua#L95-L110](../../../raw/current/scripts/prefabs/trunkvest.lua#L95-L110) |
-| `trunkvest_winter`（松软背心） | dapperness SMALL＋**冬**保温 LARGE＋无防水＋fueled USAGE 15 天＋tradable | 配方 1 trunk_winter+8 蛛丝+2 牛毛 SCIENCE_TWO（[recipes.lua#L549](../../../raw/current/scripts/recipes.lua#L549)）；[trunkvest.lua#L112-L124](../../../raw/current/scripts/prefabs/trunkvest.lua#L112-L124) |
-| `beargervest`（熊皮背心） | dapperness MED_LARGE＋冬保温 LARGE＋fueled USAGE 7 天＋**装备期持有者饥饿消耗 ×0.75**＋tradable | 配方 1 熊皮+1 犬牙背心+2 绳 SCIENCE_TWO（[recipes.lua#L553](../../../raw/current/scripts/recipes.lua#L553)）；饥饿修饰符 [beargervest.lua#L15-L17](../../../raw/current/scripts/prefabs/beargervest.lua#L15-L17)（消费端 [hunger.lua#L154](../../../raw/current/scripts/components/hunger.lua#L154)）；组件 [L71-L81](../../../raw/current/scripts/prefabs/beargervest.lua#L71-L81) |
+| `reflectivevest`（清凉夏装） | dapperness SMALL＋**夏**保温 MED＋防水 SMALL＋fueled USAGE 8 天＋pristine `waterproofer` | 配方 1 绳+3 红雀羽毛+2 猪皮 SCIENCE_ONE（[recipes.lua#L550](../../../raw/current/scripts/recipes.lua#L550)）；[reflectivevest.lua#L62-L79](../../../raw/current/scripts/prefabs/reflectivevest.lua#L63-L80) |
+| `trunkvest_summer`（透气背心） | dapperness SMALL＋**夏**保温 SMALL＋防水 SMALL＋fueled USAGE 15 天＋pristine `waterproofer`＋tradable | 配方 1 trunk_summer+8 蛛丝 SCIENCE_TWO（[recipes.lua#L548](../../../raw/current/scripts/recipes.lua#L548)）；trunk 出自考拉象掉落（[koalefant.lua#L22-L23](../../../raw/current/scripts/prefabs/koalefant.lua#L22-L23)、[L36](../../../raw/current/scripts/prefabs/koalefant.lua#L36)）；[trunkvest.lua#L95-L110](../../../raw/current/scripts/prefabs/trunkvest.lua#L96-L111) |
+| `trunkvest_winter`（松软背心） | dapperness SMALL＋**冬**保温 LARGE＋无防水＋fueled USAGE 15 天＋tradable | 配方 1 trunk_winter+8 蛛丝+2 牛毛 SCIENCE_TWO（[recipes.lua#L549](../../../raw/current/scripts/recipes.lua#L549)）；[trunkvest.lua#L112-L124](../../../raw/current/scripts/prefabs/trunkvest.lua#L113-L125) |
+| `beargervest`（熊皮背心） | dapperness MED_LARGE＋冬保温 LARGE＋fueled USAGE 7 天＋**装备期持有者饥饿消耗 ×0.75**＋tradable | 配方 1 熊皮+1 犬牙背心+2 绳 SCIENCE_TWO（[recipes.lua#L553](../../../raw/current/scripts/recipes.lua#L553)）；饥饿修饰符 [beargervest.lua#L15-L17](../../../raw/current/scripts/prefabs/beargervest.lua#L15-L17)（消费端 [hunger.lua#L154](../../../raw/current/scripts/components/hunger.lua#L154)）；组件 [L71-L81](../../../raw/current/scripts/prefabs/beargervest.lua#L72-L82) |
 
 **表B 特殊机制（5 注册）**
 
@@ -53,7 +53,20 @@ status: active
 | `carnival_vest_a`/`b`/`c`（叽叽喳喳围巾/斗篷/小披肩） | `MakeVest` 三连注册（[carnival_vest.lua#L75-L89](../../../raw/current/scripts/prefabs/carnival_vest.lua#L75-L89)）：dapperness SMALL＋**夏**保温 a=MED、b/c=LARGE＋fueled USAGE 5 天＋`fuel` 组件（SMALL_FUEL，可喂火）＋MakeSmallBurnable（**可点燃**）＋Propagator | 奖品亭兑换 24/48/48 奖票（[recipes.lua#L1196-L1198](../../../raw/current/scripts/recipes.lua#L1196-L1198)；科技由奖品亭 prototyper 授予 [carnival_prizebooth.lua#L135](../../../raw/current/scripts/prefabs/carnival_prizebooth.lua#L135)） |
 | `onemanband`（独奏乐器） | **dapperfn 动态理智**：−DAPPERNESS_SMALL−净跟随数×SANITYAURA_SMALL（[onemanband.lua#L6-L10](../../../raw/current/scripts/prefabs/onemanband.lua#L6-L10)）＋fueled **ONEMANBAND** 6×seg_time=**180 秒**耗尽自毁＋leaderrollcall（半径 12、上限 10、可照料作物）＋leader＋shadowlevel 1＋pristine `band`/`shadowlevel`＋`SetSinks`＋hauntable | 配方 2 金+4 噩梦燃料+2 猪皮 MAGIC_TWO（[recipes.lua#L520](../../../raw/current/scripts/recipes.lua#L520)）；[onemanband.lua#L79-L108](../../../raw/current/scripts/prefabs/onemanband.lua#L79-L108) |
 
-皮肤（[prefabskins.lua](../../../raw/current/scripts/prefabskins.lua) 逐项检索：[L213-L217](../../../raw/current/scripts/prefabskins.lua#L213-L217)、[L2026-L2032](../../../raw/current/scripts/prefabskins.lua#L2026-L2032)）：raincoat ×2（poncho/western，L1528-1531）、hawaiianshirt ×5（L984-990）、reflectivevest_cawnival（L1558-1560）、beargervest ×3（rose/shadow/yule）、trunkvest 双款 quilted；sweatervest/balloonvest/carnival_vest/onemanband 无皮肤。
+### 装备皮肤
+
+以下为 Steam build `26797476` 的 13 个物品皮肤。五款 `torso_hawaiian_*` 归花衬衫 `hawaiianshirt`，穿戴时应用到 `swap_body`。`clothing.lua` 的 `CLOTHING` 表未登记这五个键，`Skinner:SetClothing` 要求该表中的有效角色服饰键。两款加棉背心分别归透气背心和松软背心。见 [花衬衫皮肤索引](../../../raw/current/scripts/prefabskins.lua#L1005-L1012)、[加棉背心皮肤索引](../../../raw/current/scripts/prefabskins.lua#L2067-L2074)、[角色服饰键判定](../../../raw/current/scripts/skinsutils.lua#L1488-L1490)、[角色服饰应用](../../../raw/current/scripts/components/skinner.lua#L646-L650)。
+
+| 基础注册 | 物品皮肤（简中名） | 皮肤定义与装备回调 |
+|---|---|---|
+| `hawaiianshirt` | `torso_hawaiian_blue`（花衬衣）、`torso_hawaiian_eyeplant`（眼花衬衫）、`torso_hawaiian_palmtree1`（宁静棕榈衬衫）、`torso_hawaiian_palmtree2`（黄昏棕榈衬衫）、`torso_hawaiian_red`（深红茱萸衬衫） | [skinprefabs.lua](../../../raw/current/scripts/prefabs/skinprefabs.lua#L13112-L13165)、[hawaiianshirt.lua](../../../raw/current/scripts/prefabs/hawaiianshirt.lua#L6-L13) |
+| `trunkvest_summer` | `armor_trunkvest_summer_quilted`（加棉透气背心） | [skinprefabs.lua](../../../raw/current/scripts/prefabs/skinprefabs.lua#L992-L1000)、[trunkvest.lua](../../../raw/current/scripts/prefabs/trunkvest.lua#L7-L15) |
+| `trunkvest_winter` | `armor_trunkvest_winter_quilted`（加棉松软背心） | [skinprefabs.lua](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1002-L1010)、[trunkvest.lua](../../../raw/current/scripts/prefabs/trunkvest.lua#L18-L26) |
+| `beargervest` | `beargervest_rose`（玫瑰熊獾背心）、`beargervest_shadow`（血色熊獾背心）、`beargervest_yule`（冬季熊皮背心） | [skinprefabs.lua](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1771-L1800)、[beargervest.lua](../../../raw/current/scripts/prefabs/beargervest.lua#L6-L13) |
+| `raincoat` | `raincoat_poncho`（侦探雨披）、`raincoat_western`（亡命之徒披风） | [skinprefabs.lua](../../../raw/current/scripts/prefabs/skinprefabs.lua#L10123-L10143)、[raincoat.lua](../../../raw/current/scripts/prefabs/raincoat.lua#L6-L13) |
+| `reflectivevest` | `reflectivevest_cawnival`（盛夏背心） | [skinprefabs.lua](../../../raw/current/scripts/prefabs/skinprefabs.lua#L10292-L10301)、[reflectivevest.lua](../../../raw/current/scripts/prefabs/reflectivevest.lua#L6-L13) |
+
+这六件宿主都以 `basic_init_fn` 设置物品动画和图标，穿戴行为见 [[reference/prefabs/armor-classic#装备皮肤|BODY 槽物品皮肤的消费链]]。基础 build 见 [雨衣](../../../raw/current/scripts/prefabskin.lua#L365-L370)、[加棉背心](../../../raw/current/scripts/prefabskin.lua#L1343-L1346)、[熊皮背心与清凉夏装](../../../raw/current/scripts/prefabskin.lua#L1394-L1398)、[花衬衫](../../../raw/current/scripts/prefabskin.lua#L3922-L3927)。简中名见 [加棉背心](../../../raw/current/scripts/languages/chinese_s.po#L391290-L391297)、[熊皮背心](../../../raw/current/scripts/languages/chinese_s.po#L391590-L391602)、[雨衣](../../../raw/current/scripts/languages/chinese_s.po#L406780-L406787)、[盛夏背心](../../../raw/current/scripts/languages/chinese_s.po#L406860-L406862)、[花衬衫](../../../raw/current/scripts/languages/chinese_s.po#L408110-L408132)。`PREFAB_SKINS` 也列出 [熊皮背心](../../../raw/current/scripts/prefabskins.lua#L215-L220)、[雨衣](../../../raw/current/scripts/prefabskins.lua#L1558-L1562)与 [清凉夏装](../../../raw/current/scripts/prefabskins.lua#L1589-L1592)的条目。犬牙背心、充气背心、叽叽喳喳三件奖品和独奏乐器在该索引中没有条目。
 
 ## 关联机制导航
 
@@ -68,7 +81,7 @@ status: active
 ### 燃料与腐坏链
 
 - **fueled**：1 单位=1 秒（rate=1，[fueled.lua#L89](../../../raw/current/scripts/components/fueled.lua#L89)、[L325-L328](../../../raw/current/scripts/components/fueled.lua#L325-L328)）。USAGE 型打 `needssewing`→缝纫包 SEW（[fueled.lua#L10-L16](../../../raw/current/scripts/components/fueled.lua#L10-L16)、[componentactions.lua#L1708-L1713](../../../raw/current/scripts/componentactions.lua#L1708-L1713)）——本族除 hawaiianshirt/balloonvest/onemanband 外均可缝补。`accepting` 默认 false（[fueled.lua#L94](../../../raw/current/scripts/components/fueled.lua#L94)），fuel 物品默认 BURNABLE（[fuel.lua#L13-L21](../../../raw/current/scripts/components/fuel.lua#L13-L21)），MAGIC 注释即"不配燃料"（[constants.lua#L1995-L2007](../../../raw/current/scripts/constants.lua#L1995-L2007)）——**balloonvest/onemanband 不可补耐久**。耗尽本族均 Remove，balloonvest 例外 `FueledDepletedPop`（[balloons_common.lua#L189-L191](../../../raw/current/scripts/prefabs/balloons_common.lua#L189-L191)）。
-- **perishable（仅 hawaiianshirt）**：创建即计时，背包内照常腐坏，耗尽 Remove（[hawaiianshirt.lua#L57-L60](../../../raw/current/scripts/prefabs/hawaiianshirt.lua#L57-L60)）。**两件考拉象背心不是 perishable**——`trunkvest_summer/winter` 是 `FUELTYPE.USAGE` 的 fueled 注册（装备期才耗），别把"衬衫／背心"整体当成腐坏链（[trunkvest 工厂](../../../raw/current/scripts/prefabs/trunkvest.lua#L76-L88)）。
+- **perishable（仅 hawaiianshirt）**：创建即计时，背包内照常腐坏，耗尽 Remove（[hawaiianshirt.lua#L57-L60](../../../raw/current/scripts/prefabs/hawaiianshirt.lua#L58-L61)）。**两件考拉象背心不是 perishable**——`trunkvest_summer/winter` 是 `FUELTYPE.USAGE` 的 fueled 注册（装备期才耗），别把"衬衫／背心"整体当成腐坏链（[trunkvest 工厂](../../../raw/current/scripts/prefabs/trunkvest.lua#L77-L89)）。
 - **dapperness 消费端**：`Sanity:Recalc` 累加装备 dapperness（[sanity.lua#L513-L522](../../../raw/current/scripts/components/sanity.lua#L513-L522)）；`GetDapperness` 中 **dapperfn 覆盖静态值**、浸湿追加 −0.1/秒（[equippable.lua#L196-L211](../../../raw/current/scripts/components/equippable.lua#L196-L211)、[tuning.lua#L2926](../../../raw/current/scripts/tuning.lua#L2926)）。
 
 ### 气球背心链
@@ -89,7 +102,7 @@ status: active
 
 ### 调整原版衣物数值与新建 BODY 背心
 
-- 前提与选择：只调数值用 modmain `AddPrefabPostInit`（mastersim 门禁）改组件字段；新建背心复刻 raincoat 最小集 `inventoryitem`＋`inspectable`＋`equippable BODY`（[raincoat.lua#L31-L79](../../../raw/current/scripts/prefabs/raincoat.lua#L31-L79)）＋按需组件，pristine 标签在 `SetPristine` 前加。
+- 前提与选择：只调数值用 modmain `AddPrefabPostInit`（mastersim 门禁）改组件字段；新建背心复刻 raincoat 最小集 `inventoryitem`＋`inspectable`＋`equippable BODY`（[raincoat.lua#L31-L79](../../../raw/current/scripts/prefabs/raincoat.lua#L31-L80)）＋按需组件，pristine 标签在 `SetPristine` 前加。
 - 生效与撤销：装备期标签随网络同步生效，卸下自动失效；fueled 在装备回调内 Start/StopConsuming（入模型须另传只停耗的回调，[raincoat.lua#L27-L29](../../../raw/current/scripts/prefabs/raincoat.lua#L27-L29)）；postinit 改动随实体存档，卸 mod 后随实体重建消失。
 
 ```lua
@@ -116,6 +129,7 @@ end)
 
 ## 验证记录
 
+- 整页基线为 Steam build `26474873`。本次以 `26797476` 核验「装备皮肤」的逐名注册、基础注册、译名、花衬衫与角色服饰入口的区别，以及六件装备的穿戴消费链。旧装备机制沿原核验范围。
 - 源码审阅：2026-11-07，steam-buildid:26335394。实读 9 个 prefab 文件全文（12 注册逐行）；`recipes.lua` 12 条配方行、`tuning.lua` 全部引用常量行逐行实读；消费端按正文锚点实读：equippable/insulator/waterproofer/fueled/fuel/poppable/leaderrollcall/shadowlevel/flotationdevice 全文，sanity/temperature/moisture/inventory/hunger/drownable/dynamicmusic/playerlightningtarget/burnable/standardcomponents/componentutil/balloons_common 相关段，SGwilson（band 态）、waxwell/SGshadowwaxwell（shadowlevel）、catcoonbrain/SGcatcoon（玩具）、hutch（band 电池）、koalefant（trunk 掉落）、carnival_prizebooth（prototyper 树）、prefabskins（皮肤）、balloonspeed（辨析）。
 - 穷举复核：9 源文件 `grep -i quagmire` 无命中（无 quagmire 分支）；equipslot 逐文件确认全部 BODY；`grep components.fuel.fueltype` 全 prefabs 枚举仅 BURNABLE/CAVE/CHEMICAL/NIGHTMARE/PIGTORCH/WORMLIGHT/LIGHTER 有实物，MAGIC/ONEMANBAND/USAGE 无 fuel 物品。
 - 名称核验：`languages/chinese_s.po` msgctxt 逐键检索（来源 [chinese_s.po](../../../raw/current/scripts/languages/chinese_s.po)）：RAINCOAT 雨衣 L348477、HAWAIIANSHIRT 花衬衫 L343742、SWEATERVEST 犬牙背心 L350182、REFLECTIVEVEST 清凉夏装 L348577、TRUNKVEST_SUMMER 透气背心 L350837、TRUNKVEST_WINTER 松软背心 L350842、BEARGERVEST 熊皮背心 L339227、BALLOONVEST 充气背心 L339017、CARNIVAL_VEST_A 叽叽喳喳围巾 L340612、CARNIVAL_VEST_B 叽叽喳喳斗篷 L340617、CARNIVAL_VEST_C 叽叽喳喳小披肩 L340622、ONEMANBAND 独奏乐器 L346637。
@@ -131,4 +145,5 @@ end)
 - [[reference/components/insulator|insulator]]、[[reference/components/waterproofer|waterproofer]]、[[reference/components/equippable|equippable]]（保温/防水/dapperness）
 - [[reference/components/fueled|fueled]]、[[reference/components/perishable|perishable]]（两条耐久链）
 - [[reference/components/leaderrollcall|leaderrollcall]]、[[reference/components/shadowlevel|shadowlevel]]、[[reference/components/poppable|poppable]]、[[reference/components/flotationdevice|flotationdevice]]（独奏乐器与气球背心专属组件）
-- 返回 [[reference/prefabs/wearables-index|穿戴防具与饰品]]、[[reference/prefabs/index|原版 Prefab 索引]]
+- 返回 [[index/reference/prefabs/wearables-index|穿戴防具与饰品]]、[[index/reference/prefabs/index|原版 Prefab 索引]]
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 14 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-10）。

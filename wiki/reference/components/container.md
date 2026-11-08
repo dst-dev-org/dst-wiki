@@ -1,7 +1,7 @@
 ---
 title: "container"
 created: "2026-10-11"
-updated: "2026-11-01"
+updated: "2026-12-12"
 type: "component"
 summary: "为可拾取容器或建筑配置格子、过滤、开关与内容转移，区分布局和服务端行为。"
 aliases: ["可拾取容器", "容器格子", "背包过滤", "箱子", "容器删除", "container"]
@@ -17,21 +17,21 @@ status: "active"
 
 ## 快速判断
 
-- 职责与适用：实体内部的格子；容器本身能否被拾取由 inventoryitem 决定，携带／装备开关由相应生命周期控制。[prefabs/backpack.lua:268](../../../raw/current/scripts/prefabs/backpack.lua#L268
-- 优先使用：WidgetSetup 设置布局，CanTakeItemInSlot／GiveItem 收纳，Open／Close 管理交互。[components/container.lua:86](../../../raw/current/scripts/components/container.lua#L86
-- 重要副作用：GiveItem 可合并并删除输入实体；itemget／itemlose 在容器宿主上发送。开关回调形参不对称。[components/container.lua:542](../../../raw/current/scripts/components/container.lua#L542 [components/container.lua:658](../../../raw/current/scripts/components/container.lua#L658 [components/container.lua:711](../../../raw/current/scripts/components/container.lua#L711
-- 修改边界：格子／过滤配置必须让两端获得；服务端独有组件不代替客户端布局。保鲜另见 [[reference/components/preserver]]。[components/container_replica.lua:232](../../../raw/current/scripts/components/container_replica.lua#L232
+- 职责与适用：实体内部的格子；容器本身能否被拾取由 inventoryitem 决定，携带／装备开关由相应生命周期控制。[prefabs/backpack.lua:268](../../../raw/current/scripts/prefabs/backpack.lua#L268)
+- 优先使用：WidgetSetup 设置布局，CanTakeItemInSlot／GiveItem 收纳，Open／Close 管理交互。[components/container.lua:86](../../../raw/current/scripts/components/container.lua#L86)
+- 重要副作用：GiveItem 可合并并删除输入实体；itemget／itemlose 在容器宿主上发送。开关回调形参不对称。[components/container.lua:542](../../../raw/current/scripts/components/container.lua#L542) [components/container.lua:658](../../../raw/current/scripts/components/container.lua#L658) [components/container.lua:711](../../../raw/current/scripts/components/container.lua#L711)
+- 修改边界：格子／过滤配置必须让两端获得；服务端独有组件不代替客户端布局。保鲜另见 [[reference/components/preserver]]。[components/container_replica.lua:232](../../../raw/current/scripts/components/container_replica.lua#L232)
 
 ## 关键接口
 
 | 接口／字段 | 约定 | 作用与证据 |
 |---|---|---|
-| `WidgetSetup(prefab?, data?)` | 原版 params 键或完整配置表 | 同步配置对象；WidgetSetup 后 numslots／widget／itemtestfn 等被标为只读，应重设配置而非直接赋值。[components/container.lua:86](../../../raw/current/scripts/components/container.lua#L86 [containers.lua:9](../../../raw/current/scripts/containers.lua#L9 |
-| `itemtestfn` | `(container, item, slot?) -> boolean` | 与 inventoryitem 权限、槽位等共同判断；客户端不能依赖服务端 components。[components/container.lua:269](../../../raw/current/scripts/components/container.lua#L269 |
-| `GiveItem(item, slot?, src_pos?, drop_on_fail?)` | boolean | 不自动脱离旧 owner；拒收默认丢地，false 也可能已接收一部分堆叠。[components/container.lua:447](../../../raw/current/scripts/components/container.lua#L447 [components/container.lua:534](../../../raw/current/scripts/components/container.lua#L534 |
-| `RemoveItem(item, wholestack?, ..., keepoverstacked?)` | 移出对象或 nil | 默认堆叠取一件；RemoveItemBySlot 取整槽；找不到也可能原样返回 item。[components/container.lua:1009](../../../raw/current/scripts/components/container.lua#L1009 [components/container.lua:569](../../../raw/current/scripts/components/container.lua#L569 |
-| `Open(doer)`／`Close(doer?)` | Close 省略参数关闭所有打开者 | Open 本身不检查 canbeopened；业务调用需先检查自己的开门条件。[components/container.lua:617](../../../raw/current/scripts/components/container.lua#L617 [components/container.lua:674](../../../raw/current/scripts/components/container.lua#L674 |
-| `onopenfn`／`onclosefn` | `(inst, {doer=...})`／`(inst, doer)` | 第一位打开者／最后一位关闭者触发；多用户逐次事件另查 onanyopenfn／onanyclosefn。[components/container.lua:658](../../../raw/current/scripts/components/container.lua#L658 [components/container.lua:711](../../../raw/current/scripts/components/container.lua#L711 |
+| `WidgetSetup(prefab?, data?)` | 原版 params 键或完整配置表 | 同步配置对象；WidgetSetup 后 numslots／widget／itemtestfn 等被标为只读，应重设配置而非直接赋值。[components/container.lua:86](../../../raw/current/scripts/components/container.lua#L86) [containers.lua:9](../../../raw/current/scripts/containers.lua#L9) |
+| `itemtestfn` | `(container, item, slot?) -> boolean` | 与 inventoryitem 权限、槽位等共同判断；客户端不能依赖服务端 components。[components/container.lua:269](../../../raw/current/scripts/components/container.lua#L269) |
+| `GiveItem(item, slot?, src_pos?, drop_on_fail?)` | boolean | 不自动脱离旧 owner；拒收默认丢地，false 也可能已接收一部分堆叠。[components/container.lua:447](../../../raw/current/scripts/components/container.lua#L447) [components/container.lua:534](../../../raw/current/scripts/components/container.lua#L534) |
+| `RemoveItem(item, wholestack?, ..., keepoverstacked?)` | 移出对象或 nil | 默认堆叠取一件；RemoveItemBySlot 取整槽；找不到也可能原样返回 item。[components/container.lua:1009](../../../raw/current/scripts/components/container.lua#L1009) [components/container.lua:569](../../../raw/current/scripts/components/container.lua#L569) |
+| `Open(doer)`／`Close(doer?)` | Close 省略参数关闭所有打开者 | Open 本身不检查 canbeopened；业务调用需先检查自己的开门条件。[components/container.lua:617](../../../raw/current/scripts/components/container.lua#L617) [components/container.lua:674](../../../raw/current/scripts/components/container.lua#L674) |
+| `onopenfn`／`onclosefn` | `(inst, {doer=...})`／`(inst, doer)` | 第一位打开者／最后一位关闭者触发；多用户逐次事件另查 onanyopenfn／onanyclosefn。[components/container.lua:658](../../../raw/current/scripts/components/container.lua#L658) [components/container.lua:711](../../../raw/current/scripts/components/container.lua#L711) |
 
 ## 典型接入
 
@@ -73,27 +73,25 @@ AddPrefabPostInit("backpack", function(inst)
 end)
 ```
 
-过滤依据两端可见的 edible_类型 标签（[components/edible.lua:9](../../../raw/current/scripts/components/edible.lua#L9)，原版同类遍历见 [entityscript.lua:727](../../../raw/current/scripts/entityscript.lua#L727），并不证明任意角色都能吃，包括某些角色才吃的木／石等类型；未深拷贝 widget，也不修改它。停用后新实例恢复原过滤。加载旧存档时不合格内容可能被 GiveItem 拒收／丢落；先备份测试，示例不提供内容迁移。也不保证与其他修改同一布局的模组兼容。
+过滤依据两端可见的 edible_类型 标签（[components/edible.lua:9](../../../raw/current/scripts/components/edible.lua#L9)，原版同类遍历见 [entityscript.lua:727](../../../raw/current/scripts/entityscript.lua#L727)），并不证明任意角色都能吃，包括某些角色才吃的木／石等类型；未深拷贝 widget，也不修改它。停用后新实例恢复原过滤。加载旧存档时不合格内容可能被 GiveItem 拒收／丢落；先备份测试，示例不提供内容迁移。也不保证与其他修改同一布局的模组兼容。
 
 ### 新容器的客户端布局
 
-新增 Prefab 时，先在双方加载的代码中注册 `containers.params.<键>`（widget.slotpos、animbank／animbuild、pos、type、过滤）；服务端添加 container 后 WidgetSetup，客户端在 replica 可用时设置同键。自定义键无法从服务端自动传递配置表。新的槽数超过原版最大值时，还须在创建 container_classified 前提高 MAXITEMSLOTS；不能事后补网络槽。此处是接入清单，完整新物品工厂／资源不在本页复制。[containers.lua:9](../../../raw/current/scripts/containers.lua#L9 [containers.lua:2495](../../../raw/current/scripts/containers.lua#L2495 [components/container_replica.lua:22](../../../raw/current/scripts/components/container_replica.lua#L22 [prefabs/container_classified.lua:1057](../../../raw/current/scripts/prefabs/container_classified.lua#L1057
+新增 Prefab 时，先在双方加载的代码中注册 `containers.params.<键>`（widget.slotpos、animbank／animbuild、pos、type、过滤）；服务端添加 container 后 WidgetSetup，客户端在 replica 可用时设置同键。自定义键无法从服务端自动传递配置表。新的槽数超过原版最大值时，还须在创建 container_classified 前提高 MAXITEMSLOTS；不能事后补网络槽。此处是接入清单，完整新物品工厂／资源不在本页复制。[containers.lua:9](../../../raw/current/scripts/containers.lua#L9) [containers.lua:2495](../../../raw/current/scripts/containers.lua#L2495) [components/container_replica.lua:22](../../../raw/current/scripts/components/container_replica.lua#L22) [prefabs/container_classified.lua:1057](../../../raw/current/scripts/prefabs/container_classified.lua#L1057)
 
 ### 可拾取且未装备的容器
 
-本地片段参照（未随库分发，未测游戏／外部 Hook；[版本与文件指纹](../../../docs/reports/w05/local-mod-references-20261017.md)）：三模组中有“携带袋／箱”组合：MCW 的 mcw_gembox.lua:214～230 分别配置 inventoryitem、container、deployable、preserver；Sora 的 sora3chest.lua:66～92 把主栏限制、容器开关、无限堆叠和保鲜分开。这里只作设计参照，不复制其专有管理器／资源，也不把 onpickup 当作入栏成功。
-
-通用实现先用 [[reference/components/inventory#携带范围的选择]] 定义主栏／背包／地面能否打开；格子能力在本页，进出事件顺序在 [[reference/components/inventoryitem#生命周期]]，保鲜在 [[reference/components/preserver]]。携带方式不自动获得原版 backpack 的装备开关逻辑；正常库存开包动作消费 replica.CanBeOpened 等条件，直接 Open 仍须自己校验。[componentactions.lua:2605](../../../raw/current/scripts/componentactions.lua#L2605 [components/container.lua:617](../../../raw/current/scripts/components/container.lua#L617
+通用实现先用 [[reference/components/inventory#携带范围的选择]] 定义主栏／背包／地面能否打开；格子能力在本页，进出事件顺序在 [[reference/components/inventoryitem#生命周期]]，保鲜在 [[reference/components/preserver]]。携带方式不自动获得原版 backpack 的装备开关逻辑；正常库存开包动作消费 replica.CanBeOpened 等条件，直接 Open 仍须自己校验。[componentactions.lua:2606](../../../raw/current/scripts/componentactions.lua#L2606-L2621) [components/container.lua:617](../../../raw/current/scripts/components/container.lua#L617)
 
 ### 超堆叠与删除内容
 
-`EnableInfiniteStackSize(true)` 管容器内物品忽略上限，关闭／取出需处理超堆叠余量；网络显示限制见 [[reference/components/stackable#常见陷阱与限制]]。删除容器实体或移组件的关闭清理不自动 DropEverything；业务若要求散落内容，须在删除前显式调用并检查特殊储存条件。存档由 OnSave／OnLoad 保存和重新 GiveItem 内容。[components/container.lua:1565](../../../raw/current/scripts/components/container.lua#L1565 [components/container.lua:1040](../../../raw/current/scripts/components/container.lua#L1040 [components/container.lua:979](../../../raw/current/scripts/components/container.lua#L979 [components/container.lua:1086](../../../raw/current/scripts/components/container.lua#L1086
+`EnableInfiniteStackSize(true)` 管容器内物品忽略上限，关闭／取出需处理超堆叠余量；网络显示限制见 [[reference/components/stackable#常见陷阱与限制]]。删除容器实体或移组件的关闭清理不自动 DropEverything；业务若要求散落内容，须在删除前显式调用并检查特殊储存条件。存档由 OnSave／OnLoad 保存和重新 GiveItem 内容。[components/container.lua:1565](../../../raw/current/scripts/components/container.lua#L1565) [components/container.lua:1040](../../../raw/current/scripts/components/container.lua#L1040) [components/container.lua:979](../../../raw/current/scripts/components/container.lua#L979) [components/container.lua:1086](../../../raw/current/scripts/components/container.lua#L1086)
 
 ## 常见陷阱与限制
 
-- **给 container 添加 inventoryitem 就自动获得开包逻辑**：只能让宿主可拾取，开关时机仍需设计；原版 backpack 用装备流程，携带包可选择入栏范围。[prefabs/backpack.lua:268](../../../raw/current/scripts/prefabs/backpack.lua#L268
-- **转移只调用目标 GiveItem**：源槽位可能残留；先走原 owner 的移出入口，保留失败／部分接收处理。不要把 false 简化为“完全没动”。[components/container.lua:534](../../../raw/current/scripts/components/container.lua#L534 [components/container.lua:1009](../../../raw/current/scripts/components/container.lua#L1009
-- **把 currentuser 当可靠操作者**：源码明确提示可能 nil 或不正确；操作回调使用实际 doer，并核验权限。[components/container.lua:57](../../../raw/current/scripts/components/container.lua#L57
+- **给 container 添加 inventoryitem 就自动获得开包逻辑**：只能让宿主可拾取，开关时机仍需设计；原版 backpack 用装备流程，携带包可选择入栏范围。[prefabs/backpack.lua:268](../../../raw/current/scripts/prefabs/backpack.lua#L268)
+- **转移只调用目标 GiveItem**：源槽位可能残留；先走原 owner 的移出入口，保留失败／部分接收处理。不要把 false 简化为“完全没动”。[components/container.lua:534](../../../raw/current/scripts/components/container.lua#L534) [components/container.lua:1009](../../../raw/current/scripts/components/container.lua#L1009)
+- **把 currentuser 当可靠操作者**：源码明确提示可能 nil 或不正确；操作回调使用实际 doer，并核验权限。[components/container.lua:57](../../../raw/current/scripts/components/container.lua#L57)
 
 ## 验证记录
 

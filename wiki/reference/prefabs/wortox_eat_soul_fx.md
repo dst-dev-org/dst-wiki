@@ -1,12 +1,12 @@
 ---
 title: "进食灵魂特效（wortox_eat_soul_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: prefab
 summary: "进食灵魂物品时挂在进食者身上的进食动画：纯动画实体，骑乘换 mounted_eat 六面向，动画播完或进食状态退出时删除。"
 aliases: ["wortox_eat_soul_fx", "进食灵魂特效", "吃灵魂特效", "灵魂进食动画"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/wortox_eat_soul_fx.lua", "stategraphs/SGwilson.lua", "stategraphs/SGhermitcrab.lua", "prefabs/wortox_soul.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ size_class: simple
 
 ## 快速判断
 
-- 职责与适用：进食灵魂（wortox_soul，官方译名"灵魂"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L351880-L351882)）时挂在进食者身上的纯动画实体：bank／build `wortox_eat_soul_fx` 播 `eat`，FinalOffset 1；无组件、无伤害／治疗等玩法作用。[工厂](../../../raw/current/scripts/prefabs/wortox_eat_soul_fx.lua#L11-L23)
+- 职责与适用：进食灵魂（wortox_soul，官方译名"灵魂"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L351970-L351972)）时挂在进食者身上的纯动画实体：bank／build `wortox_eat_soul_fx` 播 `eat`，FinalOffset 1；无组件、无伤害／治疗等玩法作用。[工厂](../../../raw/current/scripts/prefabs/wortox_eat_soul_fx.lua#L11-L23)
 - 优先使用：复用进食表现走 `SpawnPrefab → SetParent(进食者)`，骑乘再调 `MakeMounted()`；生成点与清理见下文导航表。
 - 重要副作用：无玩法作用；用 `DECOR`＋`NOCLICK` 而非 `FX` 标签，注释说明是避免 FX 捕获 mouseover。[标签](../../../raw/current/scripts/prefabs/wortox_eat_soul_fx.lua#L25-L26)
 - 修改边界：所有端都有 AnimState（联网复制动画显示）；主模拟侧监听 `animover` 自删并暴露 `MakeMounted`；客户端在 SetPristine 后早退。[构造](../../../raw/current/scripts/prefabs/wortox_eat_soul_fx.lua#L28-L36)
@@ -71,5 +71,6 @@ end
 - 源码审阅：2026-10-30，Steam buildid 26230496；41 行工厂全文、SGwilson eat／float_eat、SGhermitcrab eat 生成与清理点、soul 组件判定、译名检索已核验；动画资源内容、eat 动画时长与清理竞态未核验。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-character-index|角色技能、施法与读书]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-character-index|角色技能、施法与读书]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。

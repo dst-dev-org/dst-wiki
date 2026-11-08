@@ -1,7 +1,7 @@
 ---
 title: "弹弓 AOE 命中圈（slingshot_ice_aoe_fx）"
 created: "2026-10-31"
-updated: "2026-11-01"
+updated: "2026-11-29"
 type: prefab
 summary: "四个通用表元素 AOE 注册（ice/slow/shadow/lunar，tint＋贴地背景层）在本快照内未找到原版生成调用；实际工作路径是专属工厂 slingshot_aoe_fx 单 prefab 五色着色（含无独立注册的 horror），由弹弓魔法增幅弹在命中时落 (x,0,z) 并 SetColorType。"
 aliases: ["slingshot_ice_aoe_fx", "slingshot_slow_aoe_fx", "slingshot_shadow_aoe_fx", "slingshot_lunar_aoe_fx", "slingshot_aoe_fx", "弹弓AOE", "命中圈特效", "弹弓魔法增幅"]
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：弹弓魔法增幅弹命中时地面展开的 AOE 指示圈。四个通用表元素注册已正常注册（三名带 tint）但快照内未找到原版生成调用；当前表现由专属工厂 `slingshot_aoe_fx` 单实体着色完成。通用工厂协议见 [[reference/mechanisms/generic-fx-factory|通用 FX 工厂]]。[元素条目](../../../raw/current/scripts/fx.lua#L3842-L3887)
 - 优先使用：查"弹弓 AOE／命中圈特效"到本页；常规命中表现读 [[reference/prefabs/slingshotammo_hitfx_rock|弹弓弹药命中表现]]。
 - 重要副作用：hub 本体播 `target_fx_pst` 贴地动画并携带本地渐隐圆盘，颜色经 net_tinybyte 同步。[hub 工厂](../../../raw/current/scripts/prefabs/slingshotaoefx.lua#L143-L186)
-- 修改边界：五处消费全部在 `inst.magicamplified` 门禁内——未增幅的弹药不出圈；hub 与蓄力前后层属同文件兄弟注册，不在通用表。[门禁](../../../raw/current/scripts/prefabs/slingshotammo.lua#L299-L308)
+- 修改边界：五处命中圈生成调用均在 `inst.magicamplified` 门禁内。[门禁](../../../raw/current/scripts/prefabs/slingshotammo.lua#L299-L308)
 
 ## 注册与构造
 
@@ -31,7 +31,7 @@ status: active
 | `slingshot_shadow_aoe_fx` | 同上协议 | tint=黑(0,0,0)。**无生成点**。[条目](../../../raw/current/scripts/fx.lua#L3866-L3875) |
 | `slingshot_lunar_aoe_fx` | 同上协议，无 tint | 白色本体。**无生成点**。[条目](../../../raw/current/scripts/fx.lua#L3878-L3887) |
 | `slingshot_aoe_fx`（专属工厂） | slingshotaoefx.lua `aoefn`：本体 target_fx_pst 贴地、`SetColorType` 五色着色、本地圆盘 target_fx_ring 渐隐、animover 自删 | 非通用表；horror 有色无独立元素注册。[工厂](../../../raw/current/scripts/prefabs/slingshotaoefx.lua#L143-L186) |
-| `slingshot_powerup_fx`／`_mounted_fx`（同文件兄弟） | MakePowerup：蓄力前后两层（FinalOffset 2／-2、半透明、骑乘六面向） | 非通用表。[工厂](../../../raw/current/scripts/prefabs/slingshotaoefx.lua#L258-L260) |
+| `slingshot_powerup_fx`／`slingshot_powerup_mounted_fx`（同文件关联注册） | 两名由 `MakePowerup` 注册。 | 生成门禁、徒步和骑乘表现见 [[reference/prefabs/slingshot-powerup-effects|弹弓连发提速亮效]]。[注册](../../../raw/current/scripts/prefabs/slingshotaoefx.lua#L259-L260) |
 
 四名通用表注册在简中 .po 均无 `STRINGS.NAMES` 键；标题中文为已核验的效果描述，非官方译名。
 
@@ -70,8 +70,8 @@ fx:SetColorType("ice")                 -- ice/slow/shadow/horror/lunar 五选一
 
 ## 验证记录
 
-- 源码审阅：2026-10-31，Steam buildid 26230496。四元素注册配置与 tint、hub 工厂（本体／圆盘／五色／net 同步）、slingshotammo 五处 magicamplified 消费与落点、命中列表引用、负向检索（元素注册全库无生成点）核验。未覆盖：动画资源内容、slingshot_powerup 两兄弟注册的蓄力接线、晚加入时序。
+- 源码审阅：2026-10-31，Steam buildid 26230496。四元素注册配置与 tint、hub 工厂（本体／圆盘／五色／net 同步）、slingshotammo 五处 magicamplified 消费与落点、命中列表引用、负向检索（元素注册全库无生成点）核验。未覆盖：动画资源内容、晚加入时序。
 - 游戏运行：未运行；命中圈视觉未实测。
 
-返回 [[reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。

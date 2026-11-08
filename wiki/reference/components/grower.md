@@ -20,7 +20,7 @@ status: active
 - 职责与适用：旧农场设施侧保存作物集合、相对种植点和肥力轮次，生成 plant_normal 子实体；不是现代 farming_manager 的地块水分／三养分。[PlantItem](../../../raw/current/scripts/components/grower.lua#L110-L147) 现代地块见 [[reference/components/farming-manager]]。
 - 优先使用：正常旧农场种植走 ACTIONS.PLANT，由其从 inventory 取一颗，再 PlantItem；配置 croppoints、growrate、cycles_left 时核对旧宿主工厂。[动作](../../../raw/current/scripts/actions.lua#L2632-L2649) [工厂配置](../../../raw/current/scripts/prefabs/farmplot.lua#L327-L336)
 - 重要副作用：PlantItem 仅先检查种子有 plantable，随后立即 Reset 清旧作物；不检查空位／肥力。growrate 是生长**时长乘数**，调小才快。[执行顺序](../../../raw/current/scripts/components/grower.lua#L110-L142)
-- 修改边界：本页服务端旧结构。farmplot 脚本仍在加载清单且工厂返回 slow_farmplot／fast_farmplot；recipes 将其列作旧结构的拆解配方，不据此宣称当前正常制作菜单能建。[脚本清单](../../../raw/current/scripts/prefablist.lua#L417) [注册](../../../raw/current/scripts/prefabs/farmplot.lua#L375-L379) [旧拆解记录](../../../raw/current/scripts/recipes.lua#L1701-L1704)
+- 修改边界：本页服务端旧结构。farmplot 脚本仍在加载清单且工厂返回 slow_farmplot／fast_farmplot；recipes 将其列作旧结构的拆解配方，不据此宣称当前正常制作菜单能建。[脚本清单](../../../raw/current/scripts/prefablist.lua#L418) [注册](../../../raw/current/scripts/prefabs/farmplot.lua#L375-L379) [旧拆解记录](../../../raw/current/scripts/recipes.lua#L1701-L1704)
 
 ## 关键接口
 

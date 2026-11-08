@@ -41,7 +41,7 @@ status: active
 
 资源与参数：两工厂都用宿主整张 `assets` 表，不只是 `anim/fossilized.zip`——巨猪表含 `anim/lavaarena_beetletaur.zip`（`rock` 符号覆盖来源）与 `anim/fossilized.zip` 等（[L1-L10](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L1-L10)）；犀牛表用 `assets`、不含 `assets_alt`，因此 `rhinodrill2` 的衣服 build 不会被本族 FX 加载（[L1-L18](../../../raw/current/scripts/prefabs/lavaarena_rhinodrill.lua#L1-L18)）。工厂不设 `SetScale`（本体为 1.05／1.15，[L212-L213](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L212-L213)、[L139-L140](../../../raw/current/scripts/prefabs/lavaarena_rhinodrill.lua#L139-L140)）、不设 `SetFinalOffset`／bloom、无声音组件；只有 `FX` 标签。
 
-七个注册名都没有 `STRINGS.NAMES` 条目（全语言 .po／`strings.pot` 定向检索无命中）；`NAMES.BEETLETAUR`＝“地狱独眼巨猪”、`NAMES.RHINODRILL`／`RHINODRILL2`＝“后扣帽犀牛兄弟”／“平檐帽犀牛兄弟”只是本体名（[BEETLETAUR](../../../raw/current/scripts/languages/chinese_s.po#L339369-L339372)、[RHINODRILL](../../../raw/current/scripts/languages/chinese_s.po#L348634-L348637)、[RHINODRILL2](../../../raw/current/scripts/languages/chinese_s.po#L348639-L348642)）。标题中文为已核验效果描述，非官方译名。
+七个注册名都没有 `STRINGS.NAMES` 条目（全语言 .po／`strings.pot` 定向检索无命中）；`NAMES.BEETLETAUR`＝“地狱独眼巨猪”、`NAMES.RHINODRILL`／`RHINODRILL2`＝“后扣帽犀牛兄弟”／“平檐帽犀牛兄弟”只是本体名（[BEETLETAUR](../../../raw/current/scripts/languages/chinese_s.po#L339454-L339457)、[RHINODRILL](../../../raw/current/scripts/languages/chinese_s.po#L348724-L348727)、[RHINODRILL2](../../../raw/current/scripts/languages/chinese_s.po#L348729-L348732)）。标题中文为已核验效果描述，非官方译名。
 
 ## 关联机制导航
 
@@ -86,4 +86,4 @@ end
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、parser_probe --syntax-only 均通过（2026-11-04 实际执行）。
 
-返回 [[reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]（上级 [[reference/prefabs/index|Prefab 索引]]）。
+返回 [[index/reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]（上级 [[index/reference/prefabs/index|Prefab 索引]]）。

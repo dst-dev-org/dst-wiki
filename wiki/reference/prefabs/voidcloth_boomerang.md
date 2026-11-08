@@ -1,12 +1,12 @@
 ---
 title: "阴郁回旋镖（voidcloth_boomerang）"
 created: "2026-11-06"
-updated: "2026-11-07"
+updated: "2026-11-15"
 type: prefab
 summary: "原版虚布武器 voidcloth_boomerang：充能时 weapon:SetProjectile 发射代理投射物（本体不离手、不可接回），武器/位面伤害随飞行尺寸 5→27.2 缩放、对月相 ×1.25；在场弹体 3 枚（套装 4）即放电退化近战，耐久掷出与放电近战都磨、耗尽残破可修复。"
 aliases: ["voidcloth_boomerang", "阴郁回旋镖", "Gloomerang", "虚布回旋镖", "投掷武器"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/voidcloth_boomerang.lua", "prefabs/forge_repair_kits.lua", "prefabs/voidcloth.lua", "prefabs/shadow_forge.lua", "prefabs/walter.lua", "prefabs/wolfgang.lua", "components/weapon.lua", "components/projectile.lua", "components/equippable.lua", "components/finiteuses.lua", "components/planardamage.lua", "components/damagetypebonus.lua", "components/rechargeable.lua", "components/shadowlevel.lua", "components/forgerepairable.lua", "components/forgerepair.lua", "components/spdamageutil.lua", "components/combat.lua", "components/sanity.lua", "components/locomotor.lua", "componentactions.lua", "actions.lua", "standardcomponents.lua", "constants.lua", "tuning.lua", "recipes.lua", "recipes_filter.lua", "fx.lua", "widgets/itemtile.lua", "brains/wx78_possessedbodybrain.lua", "entityscript.lua", "mods.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -34,7 +34,7 @@ status: active
 
 本体共同初始化（[fn](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L233-L327)）：`MakeInventoryPhysics`→`RemovePhysicsColliders`→bank＝build `boomerang_voidcloth`＋`idle`→公共端标签 `shadow_item`/`magicweapon`/`rangedweapon`/`show_broken_ui`/`weapon`/`shadowlevel`/`rechargeable`→floater＋`isbroken` net_bool＋`SetIsBroken(false)`→`SetPristine`（非主模拟只听 `isbrokendirty`）→主模拟：随机帧同步 fx（[L290-L297](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L290-L297)）→SetupComponents（equippable）→inspectable→inventoryitem→finiteuses(85)→weapon(射程＋投射物)→rechargeable→shadowlevel→`OnPreLoad`→`MakeForgeRepairable`→`MakeHauntableLaunch`。[equippable 默认 HANDS](../../../raw/current/scripts/components/equippable.lua#L29)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.VOIDCLOTH_BOOMERANG`＝阴郁回旋镖（Gloomerang）；配方描述＝"它会一直回来！"；残破态检视名 `BROKEN_FORGEDITEM`＝"它破损了，但是我可以把它修好。"。[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L351349-L351352)、[RECIPE_DESC](../../../raw/current/scripts/languages/chinese_s.po#L359519-L359521)、[BROKEN](../../../raw/current/scripts/languages/chinese_s.po#L9959-L9961)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.VOIDCLOTH_BOOMERANG`＝阴郁回旋镖（Gloomerang）；配方描述＝"它会一直回来！"；残破态检视名 `BROKEN_FORGEDITEM`＝"它破损了，但是我可以把它修好。"。[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L351439-L351442)、[RECIPE_DESC](../../../raw/current/scripts/languages/chinese_s.po#L359609-L359611)、[BROKEN](../../../raw/current/scripts/languages/chinese_s.po#L9959-L9961)
 
 数值（tuning 键＋实际值；`wilson_attack`＝34×倍率 1，[tuning.lua#L31-L37](../../../raw/current/scripts/tuning.lua#L31-L37)）：
 
@@ -47,7 +47,7 @@ status: active
 | 武器射程 | `..._ATTACK_DIST`＝10/`..._ATTACK_DIST_MAX`＝14 | weapon `attackrange`/`hitrange`（[设置](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L311)） |
 | 弹体速度 | `..._PROJECTILE.LAUNCH_SPEED`/`RETURN_SPEED` | 15（去程）/7.5（回程起步，随时间 ×max(1, t/3) 加速） |
 | 在场弹体上限 | `..._PROJECTILE.MAX_ACTIVE`/`SETBONUS_MAX_ACTIVE` | 3/4（套装） |
-| 套装伤害 | `WEAPONS_VOIDCLOTH_SETBONUS_DAMAGE_MULT`/`..._PLANAR_DAMAGE` | 伤害 ×1.1、位面 +5（[调值](../../../raw/current/scripts/tuning.lua#L7818-L7819)） |
+| 套装伤害 | `WEAPONS_VOIDCLOTH_SETBONUS_DAMAGE_MULT`/`..._PLANAR_DAMAGE` | 伤害 ×1.1、位面 +5（[调值](../../../raw/current/scripts/tuning.lua#L7819-L7820)） |
 | 装备理智 | `dapperness`＝−`DAPPERNESS_MED`（[tuning.lua#L2215](../../../raw/current/scripts/tuning.lua#L2215)） | ≈−0.056/秒（约 −26.7/游戏天）；`is_magic_dapperness`＝true（Walter 也受影响） |
 | 移速倍率 | `TUNING.VOIDCLOTH_BOOMERANG_SPEEDMULT` | 1.1（equippable.walkspeedmult） |
 | 影子等级 | `TUNING.VOIDCLOTH_BOOMERANG_SHADOW_LEVEL` | 3（[调值](../../../raw/current/scripts/tuning.lua#L2884)） |
@@ -56,7 +56,7 @@ status: active
 
 | 途径 | 证据 |
 |---|---|
-| 配方（唯一）：纯粹恐惧（horrorfuel）×4＋暗影碎布（voidcloth）×2，`TECH.SHADOWFORGING_TWO`（＝{SHADOWFORGING=2}，[constants.lua#L1335](../../../raw/current/scripts/constants.lua#L1335)），`station_tag="shadow_forge"`＋`nounlock=true` → 需暗影术基座（树 `PROTOTYPER_TREES.SHADOW_FORGE`，[tuning.lua#L1452-L1454](../../../raw/current/scripts/tuning.lua#L1452-L1454)、[接线](../../../raw/current/scripts/prefabs/shadow_forge.lua#L152)） | [配方](../../../raw/current/scripts/recipes.lua#L870)、[过滤分组](../../../raw/current/scripts/recipes_filter.lua#L455-L463)、[原料名锚点](../../../raw/current/scripts/languages/chinese_s.po#L351340-L351342) |
+| 配方（唯一）：纯粹恐惧（horrorfuel）×4＋暗影碎布（voidcloth）×2，`TECH.SHADOWFORGING_TWO`（＝{SHADOWFORGING=2}，[constants.lua#L1335](../../../raw/current/scripts/constants.lua#L1335)），`station_tag="shadow_forge"`＋`nounlock=true` → 需暗影术基座（树 `PROTOTYPER_TREES.SHADOW_FORGE`，[tuning.lua#L1452-L1454](../../../raw/current/scripts/tuning.lua#L1452-L1454)、[接线](../../../raw/current/scripts/prefabs/shadow_forge.lua#L152)） | [配方](../../../raw/current/scripts/recipes.lua#L870)、[过滤分组](../../../raw/current/scripts/recipes_filter.lua#L455-L463)、[原料名锚点](../../../raw/current/scripts/languages/chinese_s.po#L351430-L351432) |
 
 ## 关联机制导航
 
@@ -89,12 +89,13 @@ status: active
 | 组件：inspectable/inventoryitem/hauntable | 检视（残破换 BROKEN_FORGEDITEM 名）；拾取/掉落；`MakeHauntableLaunch` | 主模拟 | [[reference/components/inspectable#关键接口]]、[[reference/components/inventoryitem#关键接口]]、[[reference/components/hauntable#按效果选工厂]]；[挂载](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L303-L304) |
 | 同步：netvar | `isbroken`（isbrokendirty→双端 floater 两档）；fx 的 `equiptoggle` | 公共端声明、双端消费 | [isbroken](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L264)、[[reference/prefabs/voidcloth_boomerang_fx]] |
 | API/数据：标签 | `magicweapon`→被 Wolfgang 位面技能加成门排除（该门还要求 item 自带 planardamage，本武器位面在弹体上）；`rangedweapon`→远程攻击豁免虚空断档（同 boomerang）；`show_broken_ui`→物品栏耐久/残破 UI；`weapon`/`projectile`/`rechargeable`/`shadowlevel` 为 pristine 镜像 | 运行时读取 | [wolfgang.lua#L568-L585](../../../raw/current/scripts/prefabs/wolfgang.lua#L568-L585)、[combat.lua#L815](../../../raw/current/scripts/components/combat.lua#L815)、[itemtile.lua#L601](../../../raw/current/scripts/widgets/itemtile.lua#L601) |
-| API/数据：`_bonusenabled` 套装门禁 | `SetBuffOwner` 监听持有者 HEAD 槽 equip/unequip：装备 `voidclothhat`（按注册名判定）→上限 3→4；弹体掷出时复制标记加位面 +5、伤害 ×1.1 | 主模拟；换戴其他头饰/摘帽即取消 | [[reference/prefabs/shadow-battleaxe#装备副作用与虚空风帽套装]]（同套装模式）；[SetBuffOwner](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L49-L89)、[帽名](../../../raw/current/scripts/languages/chinese_s.po#L351344-L351347) |
+| API/数据：`_bonusenabled` 套装门禁 | `SetBuffOwner` 监听持有者 HEAD 槽 equip/unequip：装备 `voidclothhat`（按注册名判定）→上限 3→4；弹体掷出时复制标记加位面 +5、伤害 ×1.1 | 主模拟；换戴其他头饰/摘帽即取消 | [[reference/prefabs/shadow-battleaxe#装备副作用与虚空风帽套装]]（同套装模式）；[SetBuffOwner](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L49-L89)、[帽名](../../../raw/current/scripts/languages/chinese_s.po#L351434-L351437) |
 | 消费端：WX-78 附身机体脑 | `#GLOOMERANG_HACK`：附身机体持此武器按 `ATTACK_DIST` 判攻击距离，放电时不主动攻击 | 宿主为被附身机体；读 rechargeable:IsCharged | [脑](../../../raw/current/scripts/brains/wx78_possessedbodybrain.lua#L589-L594)、[L707-L709](../../../raw/current/scripts/brains/wx78_possessedbodybrain.lua#L707-L709) |
 | 关联 Prefab：`voidcloth_boomerang_proj` | 唯一生成点＝weapon `LaunchProjectile`；`OnRemoveEntity` 从 `_projectiles` 注销并重算充能；`OnEntitySleep` 离屏 Stop＋Remove | 主模拟；`persists = false` 不存档 | [生成](../../../raw/current/scripts/components/weapon.lua#L129-L145)、[注销](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L339-L345)、[休眠](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L470-L473) |
 | 关联 Prefab：launch_fx/impact_fx | OnThrown 在攻击者朝目标一侧生成 launch；OnHit 在目标身后偏移生成 impact（Miss 不生成） | 主模拟；均为 fx.lua 表代理 | [[reference/prefabs/voidcloth_boomerang_launch_fx]]；[OnThrown](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L460-L467)、[OnHit](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L364-L375) |
-| 关联 Prefab：`voidcloth_kit` | 修复材料（材质 voidcloth，耗 1 个）；暗影碎布原料**无** forgerepair 组件、不能直接修 | 主模拟；REPAIR 动作 | [MakeKit](../../../raw/current/scripts/prefabs/forge_repair_kits.lua#L56-L58)、[原料](../../../raw/current/scripts/prefabs/voidcloth.lua#L27-L33)、[Kit 名](../../../raw/current/scripts/languages/chinese_s.po#L351354-L351357) |
+| 关联 Prefab：`voidcloth_kit` | 修复材料（材质 voidcloth，耗 1 个）；暗影碎布原料**无** forgerepair 组件、不能直接修 | 主模拟；REPAIR 动作 | [MakeKit](../../../raw/current/scripts/prefabs/forge_repair_kits.lua#L56-L58)、[原料](../../../raw/current/scripts/prefabs/voidcloth.lua#L27-L33)、[Kit 名](../../../raw/current/scripts/languages/chinese_s.po#L351444-L351447) |
 | 资源：anim | `boomerang_voidcloth.zip`（bank＝build，含 idle/projectile/broken/swap_loop_*/launch_fx/impact_fx） | 静态声明；皮肤贴图未注册（prefabskin/skinprefabs 无条目，OnEquip 无皮肤接线） | [assets](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L1-L4)、[prefabs 声明](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L6-L12) |
+| 关联 Prefab：voidcloth_scythe／voidcloth_boomerang | 同族同材质的裂隙武器，共用 voidcloth_kit 与残破双态；本页只覆盖各自的攻击形态 | 主模拟 | [[reference/prefabs/voidcloth_scythe]] |
 
 ## 典型接入
 
@@ -136,4 +137,5 @@ end)
 - 游戏运行：未运行。27.2 上限、返程加速曲线、−0.056 理智/秒等均为源码推导，非运行测量。
 - 结构检查：validate_page.py 通过（139 行／24643 字节，standard 档内）；validate_source_links.py --strict 通过（0 error 0 warning）。
 
-返回 [[reference/prefabs/weapons-combat-index|武器与战斗]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/weapons-combat-index|武器与战斗]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-12）。

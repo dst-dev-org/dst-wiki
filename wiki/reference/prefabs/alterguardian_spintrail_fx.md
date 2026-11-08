@@ -1,10 +1,10 @@
 ---
 title: "天体英雄与月脉冲特效（alterguardian_spintrail_fx 等）"
 created: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-11-21"
 type: prefab
-summary: "天体英雄轨迹与尖刺、月装置破裂、陷阱结束及月脉冲的七个通用表表现。"
-aliases: ["alterguardian_spike_breakfx", "alterguardian_spintrail_fx", "alterguardian_phase1fallfx", "alterguardian_phase3trappst", "moon_geyser_explode", "moonpulse_fx", "moonpulse2_fx", "天体英雄轨迹", "月脉冲特效"]
+summary: "七个通用表注册覆盖天体英雄轨迹、尖刺、月装置破裂、陷阱消散与月脉冲波纹。月脉冲另有联网投放体与本地控制器。"
+aliases: ["alterguardian_spike_breakfx", "alterguardian_spintrail_fx", "alterguardian_phase1fallfx", "alterguardian_phase3trappst", "moon_geyser_explode", "moonpulse_fx", "moonpulse2_fx", "moonpulse", "moonpulse_spawner", "天体英雄轨迹", "月脉冲特效"]
 tags: [prefab, fx]
 dst_build: "steam-buildid:26335394"
 sources: ["fx.lua", "simutil.lua", "prefabs/alterguardian_phase2spike.lua", "prefabs/alterguardian_phase3trap.lua", "prefabs/moon_device.lua", "prefabs/moonpulse.lua", "stategraphs/SGalterguardian_phase1.lua", "stategraphs/SGalterguardian_phase2.lua"]
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 七个通用表注册名覆盖天体英雄战斗与月装置演出：尖刺受阻、旋转轨迹、装置破裂和两种月脉冲。伤害、刷怪及屏幕后处理由生成方负责。工厂代理与各端本地表现的共同协议见 [[reference/mechanisms/generic-fx-factory#关键流程]]。
+- 七个通用表注册名覆盖天体英雄战斗与月装置演出：尖刺受阻、旋转轨迹、装置破裂和两种月脉冲波纹。联网的 `moonpulse_spawner` 与本地 `moonpulse` 负责投放与演出，实际战斗伤害和刷怪由各宿主负责。工厂代理与各端本地表现的共同协议见 [[reference/mechanisms/generic-fx-factory#关键流程]]。
 - 中文为按条目及调用语境核验的效果描述，非官方译名；`languages/chinese_s.po` 定向检索七名无显示名键。实际动画外观与时长未作游戏验证。
 
 ## 注册与构造
@@ -43,7 +43,7 @@ status: active
 | 二阶段 SG `spawn_spintrail` | 旋转状态更新中按时间窗口周期调用，在 Boss 当前位置生成同一轨迹和月玻璃效果；伤害由 SG 另行处理。 | [生成](../../../raw/current/scripts/stategraphs/SGalterguardian_phase2.lua#L49-L53)、[更新一](../../../raw/current/scripts/stategraphs/SGalterguardian_phase2.lua#L311-L318)、[更新二](../../../raw/current/scripts/stategraphs/SGalterguardian_phase2.lua#L436-L443) |
 | 月装置 `breaksequence` | 装置位置生成 `alterguardian_phase1fallfx`；9 帧后 `break_device` 执行三阶段破裂，其中 stage1 在 x/z、y=0 生成 `moon_geyser_explode`，再延迟 1 帧生成 Boss。 | [落下与延时](../../../raw/current/scripts/prefabs/moon_device.lua#L329-L334)、[破裂与 Boss](../../../raw/current/scripts/prefabs/moon_device.lua#L320-L325)、[爆发落点](../../../raw/current/scripts/prefabs/moon_device.lua#L289-L295) |
 | 三阶段陷阱移除 | 主模拟 `onremove` 清理存留的 pulse FX、掉落战利品，并在陷阱位置生成 `alterguardian_phase3trappst`；寿命计时也是移除的入口之一。 | [回调](../../../raw/current/scripts/prefabs/alterguardian_phase3trap.lua#L262-L277)、[监听](../../../raw/current/scripts/prefabs/alterguardian_phase3trap.lua#L318-L325) |
-| `moonpulse` 本地效果 | `moonpulse_spawner` 非专服侧创建无网络 `moonpulse`；三阶段进入 0.18 秒后分别生成小、小、大波，即 `moonpulse_fx` 两次和 `moonpulse2_fx` 一次，落在 pulse 的 x/z、y=0。屏幕闪光、镜头摇动与声音由 `moonpulse` 另管。 | [端与创建](../../../raw/current/scripts/prefabs/moonpulse.lua#L190-L204)、[spawner](../../../raw/current/scripts/prefabs/moonpulse.lua#L223-L240)、[三阶段](../../../raw/current/scripts/prefabs/moonpulse.lua#L78-L100)、[小波](../../../raw/current/scripts/prefabs/moonpulse.lua#L44-L55)、[大波](../../../raw/current/scripts/prefabs/moonpulse.lua#L58-L75) |
+| `moonpulse_spawner` 与 `moonpulse` | 联网投放体在非专用端创建无网络的本地 `moonpulse`，主模拟的投放体 1 秒后移除。本地效果分三阶段，各自在阶段进入 0.18 秒后分别生成小、小、大波，即 `moonpulse_fx` 两次和 `moonpulse2_fx` 一次，落在 pulse 的 x/z、y=0。屏幕闪光、镜头摇动与声音由 `moonpulse` 另管。 | [端与创建](../../../raw/current/scripts/prefabs/moonpulse.lua#L190-L204)、[spawner](../../../raw/current/scripts/prefabs/moonpulse.lua#L223-L255)、[三阶段](../../../raw/current/scripts/prefabs/moonpulse.lua#L78-L100)、[两个注册](../../../raw/current/scripts/prefabs/moonpulse.lua#L257-L258)、[小波](../../../raw/current/scripts/prefabs/moonpulse.lua#L44-L55)、[大波](../../../raw/current/scripts/prefabs/moonpulse.lua#L58-L75) |
 
 ## 常见陷阱与限制
 
@@ -53,7 +53,8 @@ status: active
 
 ## 验证记录
 
-- 源码审阅：2026-11-01，Steam buildid 26335394；逐项核验表项 bank/build/anim/sound/fn 与轨迹 animqueue。递归检索 `raw/current/scripts` 中七个完整注册名与 `alterguardian_spike`、`alterguardian_spintrail`、`alterguardian_phase1fall`、`alterguardian_phase3trap`、`moon_geyser`、`moonpulse` 前缀，检查动态拼名；命中调用按上表列出，依赖声明不计生成。未检查资源动画帧或游戏演出。
+- 页头 `dst_build` 的 Steam build `26335394` 对应 2026-11-01 的整页源码审阅。逐项核验表项 bank/build/anim/sound/fn 与轨迹 animqueue。递归检索 `raw/current/scripts` 中七个完整注册名与 `alterguardian_spike`、`alterguardian_spintrail`、`alterguardian_phase1fall`、`alterguardian_phase3trap`、`moon_geyser`、`moonpulse` 前缀，检查动态拼名；命中调用按上表列出，依赖声明不计生成。未检查资源动画帧或游戏演出。
+- 定向源码审阅（2026-11-21，Steam build `26474873`）：仅核 `moonpulse_spawner` 与 `moonpulse` 两个注册的分端生成与清理。其他特效断言沿上列核验范围。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]。
+返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]。

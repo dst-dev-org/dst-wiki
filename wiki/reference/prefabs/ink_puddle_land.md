@@ -75,4 +75,4 @@ fx.Transform:SetPosition(x, y, z)   -- 贴地洼底动画；animover 自删
 - 游戏运行：未运行；洼地视觉与分层未实测。
 - 结构检查：`validate_page.py` 通过（0 issue；78 行、8220 字节，低于 200 行／16 KiB 标准档）；`validate_source_links.py --strict` 通过（errors 0、warnings 0；22 处源码引用，初版 8 处锚点起于 fx.lua 条目 `{` 行，已按 name 行起点约定修正清零）。正文 Lua 示例另存临时文件经 `parser_probe --syntax-only` 通过（只查 Lua 5.1 语法，未执行）。
 
-返回 [[reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[index/reference/prefabs/index|Prefab 索引]]。

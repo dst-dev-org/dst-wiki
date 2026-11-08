@@ -1,13 +1,13 @@
 ---
 title: "暗夜剑（nightsword）"
 created: "2026-11-06"
-updated: "2026-11-07"
+updated: "2026-11-30"
 type: prefab
 summary: "原版暗影操控器武器 nightsword：HANDS 槽近战武器，伤害 68、耐久 100 仅攻击磨损，装备期持续扣理智（魔法系，Maxwell 免疫），影子等级 2 供 Maxwell 影像随从增伤；耗尽整实体移除，5 皮肤各配装备跟随攻击爆发 FX。"
-aliases: ["nightsword", "暗夜剑", "Dark Sword", "暗影武器"]
+aliases: ["nightsword", "暗夜剑", "Dark Sword", "暗影武器", "nightsword_cotl", "咩咩之刃", "nightsword_curve", "扭曲匕首", "nightsword_lightsbane", "魔光剑", "nightsword_sharp", "腐败刀锋", "nightsword_wizard", "诅咒之剑"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/nightsword.lua", "prefabs/nightsword_cotl_fx.lua", "prefabs/shadowchesspieces.lua", "prefabs/skinprefabs.lua", "prefabs/magicprototyper.lua", "prefabs/waxwell.lua", "prefabs/wanda.lua", "prefabs/walter.lua", "prefabs/gestalt_guard.lua", "prefabs/hats.lua", "components/weapon.lua", "components/finiteuses.lua", "components/equippable.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/sanity.lua", "components/shadowlevel.lua", "components/combat.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua", "stategraphs/SGshadowwaxwell.lua", "standardcomponents.lua", "prefabskin.lua", "tuning.lua", "constants.lua", "recipes.lua", "recipes_filter.lua", "map/boons.lua", "worldgen_main.lua", "wx78_moduledefs.lua", "scenarios/chest_insanity.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/nightsword.lua", "prefabs/nightsword_cotl_fx.lua", "prefabs/shadowchesspieces.lua", "prefabs/skinprefabs.lua", "prefabs/magicprototyper.lua", "prefabs/waxwell.lua", "prefabs/wanda.lua", "prefabs/walter.lua", "prefabs/gestalt_guard.lua", "prefabs/hats.lua", "components/weapon.lua", "components/finiteuses.lua", "components/equippable.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/sanity.lua", "components/shadowlevel.lua", "components/combat.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua", "stategraphs/SGshadowwaxwell.lua", "standardcomponents.lua", "prefabskin.lua", "tuning.lua", "constants.lua", "recipes.lua", "recipes_filter.lua", "map/boons.lua", "worldgen_main.lua", "wx78_moduledefs.lua", "scenarios/chest_insanity.lua", "languages/chinese_s.po", "prefabskins.lua", "prefabs/nightsword_curve_fx.lua", "prefabs/nightsword_lightsbane_fx.lua", "prefabs/nightsword_sharp_fx.lua", "prefabs/nightsword_wizard_fx.lua", "prefabs/player_common.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -26,11 +26,11 @@ status: active
 
 | 注册名／变体 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
-| `nightsword` | 无包装工厂：`fn()` 直接构造，无 postinit | 物品＋装备；皮肤经 `nightsword_init_fn`（带 equipped 监听，见[皮肤](#皮肤装备跟随-fx)）。[注册](../../../raw/current/scripts/prefabs/nightsword.lua#L89)、[皮肤 init](../../../raw/current/scripts/prefabskin.lua#L3238-L3253) |
+| `nightsword` | 无包装工厂：`fn()` 直接构造，无 postinit | 物品＋装备；皮肤经 `nightsword_init_fn`（带 equipped 监听，见[皮肤](#皮肤装备跟随-fx)）。[注册](../../../raw/current/scripts/prefabs/nightsword.lua#L89)、[皮肤 init](../../../raw/current/scripts/prefabskin.lua#L3290-L3305) |
 
 共同初始化（[nightsword.lua#L28-L87](../../../raw/current/scripts/prefabs/nightsword.lua#L28-L87)）：实体组件＋`MakeInventoryPhysics` → `SetBank("nightmaresword")`＋`SetBuild("nightmaresword")`＋`PlayAnimation("idle")` → 公共端标签 `shadow_item`／`shadow`／`sharp`／`weapon`（[pristine 镜像注释](../../../raw/current/scripts/prefabs/nightsword.lua#L46-L47)）／`shadowlevel`（[pristine 镜像注释](../../../raw/current/scripts/prefabs/nightsword.lua#L49-L50)）→ `MakeInventoryFloatable("med", 0.05, {1.0, 0.4, 1.0}, true, -17.5, {sym_build = "swap_nightmaresword", bank = "nightmaresword"})` → `SetPristine`（非主模拟返回）→ 主模拟依次 weapon → finiteuses → inspectable → inventoryitem → equippable → shadowlevel → `MakeHauntableLaunch`。装备槽不逐 prefab 设置，用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)、[EQUIPSLOTS.HANDS](../../../raw/current/scripts/constants.lua#L656)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.NIGHTSWORD`＝暗夜剑（Dark Sword）。[.po](../../../raw/current/scripts/languages/chinese_s.po#L346179-L346182)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.NIGHTSWORD`＝暗夜剑（Dark Sword）。[.po](../../../raw/current/scripts/languages/chinese_s.po#L346264-L346267)
 
 数值（tuning 键＋实际值；`wilson_attack`＝34×倍率 1，[tuning.lua#L31-L37](../../../raw/current/scripts/tuning.lua#L31-L37)）：
 
@@ -53,7 +53,7 @@ status: active
 
 配方过滤归 crafting 菜单 WEAPONS 与 MAGIC 两类。[WEAPONS](../../../raw/current/scripts/recipes_filter.lua#L1035)、[MAGIC](../../../raw/current/scripts/recipes_filter.lua#L1452)
 
-配方原料中文名经 .po 核验：Nightmare Fuel=噩梦燃料（[L346150-L346152](../../../raw/current/scripts/languages/chinese_s.po#L346150-L346152)）、Living Log=活木头（[L344755-L344757](../../../raw/current/scripts/languages/chinese_s.po#L344755-L344757)）。
+配方原料中文名经 .po 核验：Nightmare Fuel=噩梦燃料（[L346235-L346237](../../../raw/current/scripts/languages/chinese_s.po#L346235-L346237)）、Living Log=活木头（[L344840-L344842](../../../raw/current/scripts/languages/chinese_s.po#L344840-L344842)）。
 
 ## 关联机制导航
 
@@ -70,7 +70,7 @@ status: active
 | API／数据：`sharp` 标签 | `Combat:GetImpactSound` 按武器 `sharp` 切命中音效档 | 命中穿甲结算时读取 | [[reference/components/combat#关键接口]]；[消费](../../../raw/current/scripts/components/combat.lua#L745-L747) |
 | API／数据：`shadow` 标签 | 装备态攻击呼啸音换 `dontstarve/wilson/attack_nightsword`（服务端 SG 与客户端预测各一处） | 持握攻击时读取 | [服务端](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10921)、[客户端](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L5160) |
 | API／数据：`shadow_item` 标签 | 消费端：Maxwell／Wanda 理智减免（见上）；Wanda 装备 shadow_item 武器时攻击伤害乘年龄系数（老×1.75／中×1.2／青×1，经 `customdamagemultfn`，作用于武器伤害 68）＋命中影子 FX；gestalt_guard 对装备者仇恨升到 3 级；voidcloth 套装 buff 条件之一（另需 `planardamage` 组件，本剑不满足） | 各自消费时机判定 | [Wanda 乘数](../../../raw/current/scripts/prefabs/wanda.lua#L271-L285)、[乘数与 FX 接线](../../../raw/current/scripts/prefabs/wanda.lua#L431-L432)、[Wanda FX](../../../raw/current/scripts/prefabs/wanda.lua#L287-L305)、[gestalt_guard](../../../raw/current/scripts/prefabs/gestalt_guard.lua#L63)、[voidcloth 条件](../../../raw/current/scripts/prefabs/hats.lua#L4006-L4011) |
-| 关联 Prefab：shadowwaxwell 系影像随从（Wiki 待建） | shadowlevel 消费：protector 形态伤害＝20＋4×领导者装备 shadowlevel 总和（本剑装备态贡献 2）；Maxwell 装备时按 level 播报 | Maxwell 专属；只统计装备槽内物品 | [protector 增伤](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L144-L160)、[20＋4/级](../../../raw/current/scripts/tuning.lua#L2805-L2806)、[装备播报](../../../raw/current/scripts/prefabs/waxwell.lua#L225-L241) |
+| 关联 Prefab：[[reference/prefabs/shadowwaxwell|暗影傀儡]]系影像随从 | shadowlevel 消费：protector 形态伤害＝20＋4×领导者装备 shadowlevel 总和（本剑装备态贡献 2）；Maxwell 装备时按 level 播报 | Maxwell 专属；只统计装备槽内物品 | [protector 增伤](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L144-L160)、[20＋4/级](../../../raw/current/scripts/tuning.lua#L2805-L2806)、[装备播报](../../../raw/current/scripts/prefabs/waxwell.lua#L225-L241) |
 | 关联 Prefab：shadow_rook／shadow_knight／shadow_bishop | 等级 ≥3 时 `lootsetfn` 把 nightsword 加入掉落 | 影子棋子被击杀时，主模拟 | [掉落分支](../../../raw/current/scripts/prefabs/shadowchesspieces.lua#L59-L61) |
 | 皮肤 | 5 种 Elegant／Woven 皮肤，各配独立 `*_fx` 攻击爆发 FX；中文名与接线见下小节 | 装备态跟随宿主 | 见[皮肤小节](#皮肤装备跟随-fx) |
 | 资源：anim／swap 动画包 | nightmaresword.zip（bank＋build）／swap_nightmaresword.zip（持握符号） | 静态声明 | [声明](../../../raw/current/scripts/prefabs/nightsword.lua#L1-L5) |
@@ -99,15 +99,15 @@ end)
 
 ## 皮肤（装备跟随 FX）
 
-皮肤接线与常见手持物一致：`GetSkinBuild()` 非空时装备／卸装推 `equipskinneditem`／`unequipskinneditem`，持握贴图用 `OverrideItemSkinSymbol`（[onequip](../../../raw/current/scripts/prefabs/nightsword.lua#L7-L17)）。已注册 5 种皮肤，`nightsword_init_fn` 在主模拟额外监听 equipped／unequipped／onremove：装备时生成该皮肤的 `fx_prefab` 实体、`FollowSymbol` 挂到持有者 `swap_object` 符号（偏移常量 `NIGHTSWORD_FX_OFFSETS`），卸装／移除时删除；FX 在宿主攻击动画 `atk` 0.13 秒处一次性爆发粒子（[init](../../../raw/current/scripts/prefabskin.lua#L3220-L3253)、[常量](../../../raw/current/scripts/constants.lua#L2944)）。各 FX 构造细节见互链 FX 页（已建 5 页）；`nightsword_curve_fx` 全文已核验，其余 4 个 FX 文件未逐行审阅。
+五款皮肤均列于 `nightsword` 的皮肤表。装备时以 `swap_nightmaresword` 显示皮肤持握外观；主模拟端的 `equipped` 监听生成对应 `fx_prefab`，跟随装备者的 `swap_object`，偏移 `(0, -100, 0)`，卸下或武器移除时清理。五个 FX 的本地发射器共用动画门禁。回调在装备者当前播放 `atk`、已播放时间超过 0.13 秒且 `burst_state` 为 0 时触发一次爆发，状态随后记为 2；回调观察到非 `atk` 动画后才复位。发射器的端与骑乘条件见下文。[皮肤表](../../../raw/current/scripts/prefabskins.lua#L1375-L1382) [持握](../../../raw/current/scripts/prefabs/nightsword.lua#L7-L17) [跟随与清理](../../../raw/current/scripts/prefabskin.lua#L3272-L3305)
 
 | 皮肤（官方简中名） | fx_prefab | 注册与名称证据 |
 |---|---|---|
-| 咩咩之刃（nightsword_cotl，CotL 联动） | `nightsword_cotl_fx` | [[reference/prefabs/nightsword_cotl_fx]]；[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8667-L8678)、[名](../../../raw/current/scripts/languages/chinese_s.po#L401360-L401362) |
-| 扭曲匕首（nightsword_curve） | `nightsword_curve_fx` | [[reference/prefabs/nightsword_curve_fx]]；[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8680-L8691)、[名](../../../raw/current/scripts/languages/chinese_s.po#L401365-L401367) |
-| 魔光剑（nightsword_lightsbane） | `nightsword_lightsbane_fx` | [[reference/prefabs/nightsword_lightsbane_fx]]；[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8693-L8704)、[名](../../../raw/current/scripts/languages/chinese_s.po#L401370-L401372) |
-| 腐败刀锋（nightsword_sharp） | `nightsword_sharp_fx` | [[reference/prefabs/nightsword_sharp_fx]]；[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8706-L8717)、[名](../../../raw/current/scripts/languages/chinese_s.po#L401375-L401377) |
-| 诅咒之剑（nightsword_wizard） | `nightsword_wizard_fx` | [[reference/prefabs/nightsword_wizard_fx]]；[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8719-L8730)、[名](../../../raw/current/scripts/languages/chinese_s.po#L401380-L401382) |
+| 咩咩之刃 `nightsword_cotl` | `nightsword_cotl_fx` | [[reference/prefabs/nightsword_cotl_fx]]；[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8875-L8886)、[名](../../../raw/current/scripts/languages/chinese_s.po#L401705-L401707) [发射](../../../raw/current/scripts/prefabs/nightsword_cotl_fx.lua#L168-L185) |
+| 扭曲匕首 `nightsword_curve` | `nightsword_curve_fx` | [[reference/prefabs/nightsword_curve_fx]]；[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8888-L8899)、[名](../../../raw/current/scripts/languages/chinese_s.po#L401710-L401712) [发射](../../../raw/current/scripts/prefabs/nightsword_curve_fx.lua#L243-L261) |
+| 魔光剑 `nightsword_lightsbane` | `nightsword_lightsbane_fx` | [[reference/prefabs/nightsword_lightsbane_fx]]；[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8901-L8912)、[名](../../../raw/current/scripts/languages/chinese_s.po#L401715-L401717) [发射](../../../raw/current/scripts/prefabs/nightsword_lightsbane_fx.lua#L174-L191) |
+| 腐败刀锋 `nightsword_sharp` | `nightsword_sharp_fx` | [[reference/prefabs/nightsword_sharp_fx]]；[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8914-L8925)、[名](../../../raw/current/scripts/languages/chinese_s.po#L401720-L401722) [发射](../../../raw/current/scripts/prefabs/nightsword_sharp_fx.lua#L233-L251) |
+| 诅咒之剑 `nightsword_wizard` | `nightsword_wizard_fx` | [[reference/prefabs/nightsword_wizard_fx]]；[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8927-L8938)、[名](../../../raw/current/scripts/languages/chinese_s.po#L401725-L401727) [发射](../../../raw/current/scripts/prefabs/nightsword_wizard_fx.lua#L172-L189) |
 
 ## 常见陷阱与限制
 
@@ -116,13 +116,16 @@ end)
 - **边界：耐久耗尽即整个实体 Remove**：`SetOnFinished(inst.Remove)`，无残骸掉落；`OnSave` 只在当前数≠上限时存 `uses`。[回调](../../../raw/current/scripts/prefabs/nightsword.lua#L69)、[存档](../../../raw/current/scripts/components/finiteuses.lua#L48-L52)
 - **边界：影子等级无普适加成**：`shadowlevel` 在快照内只被 Maxwell 影像随从增伤、装备播报与 `shadowmagic` 角色检视描述附加播报消费（[stringutil.lua#L343](../../../raw/current/scripts/stringutil.lua#L343)），普通角色装备无效果，不要当通用暗影伤害加成。[消费](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L154-L159)
 - **边界：不触发暗影碎布（voidcloth）套装 buff**：套装条件要求 HANDS 槽武器带 `shadow_item` 标签**且**有 `planardamage` 组件，nightsword 无 planardamage，不满足。[条件](../../../raw/current/scripts/prefabs/hats.lua#L4006-L4011)
-- **边界：皮肤 FX 是"装备跟随"型而非"命中挂目标"型**：FX 装备时挂宿主 `swap_object`，随攻击动画自爆发；与 batbat 那类 `SKIN_FX_PREFAB` 命中 FX（挂目标）是两套协议，改哪把武器就查哪套接线。[接线](../../../raw/current/scripts/prefabskin.lua#L3220-L3229)
+- **发射器构造与骑乘门禁。** 五个 FX 在专用服务器均提前返回，粒子由有发射器的端本地生成。回调要求存在父实体；父实体有 `components.rider` 且 `GetMount()` 返回坐骑时，跳过整段动画判断与发射。原版玩家只在主模拟挂载该组件，纯客户端的玩家实体仍按动画门禁判断。[专服分界（咩咩之刃）](../../../raw/current/scripts/prefabs/nightsword_cotl_fx.lua#L123-L130) [回调示例](../../../raw/current/scripts/prefabs/nightsword_cotl_fx.lua#L168-L185) [玩家端分界](../../../raw/current/scripts/prefabs/player_common.lua#L2611-L2615) [rider 挂载](../../../raw/current/scripts/prefabs/player_common.lua#L2803-L2804)
 - **边界：`weapon`／`shadowlevel` 标签是公共端手打的 pristine 镜像**（客户端优化用）；同文件无 `GetServerGameMode` 调用，quagmire 下组件照常挂载。[注释](../../../raw/current/scripts/prefabs/nightsword.lua#L46-L50)
 
 ## 验证记录
+
+- 局部源码复核（2026-11-30）。整页基线为 Steam build `26474873`，本次以 `26797476` 核对五款皮肤的登记、简中名称、装备跟随与本地发射器的动画、端及骑乘门禁。
 
 - 源码审阅：2026-11-07（第三轮检视修订：复核 dapperness 湿装叠加，示例改为基础值归零）。早前 2026-11-06，Steam buildid 26335394（raw/current/BUILD.txt）。核验 prefabs/nightsword.lua 全文（fn 组装、onequip／onunequip 皮肤事件、五组件接线、floater／MakeHauntableLaunch 参数）；weapon／finiteuses／equippable／inspectable／inventoryitem／shadowlevel 关键方法；sanity Recalc 的装备 dapperness 消费与四角色覆盖（Walter／Waxwell／Wanda／WX-78 电路，含各自接线行）；shadowlevel 消费（SGshadowwaxwell protector 增伤、waxwell 装备播报、stringutil shadowmagic 检视附加）；`sharp`（GetImpactSound）／`shadow`（SGwilson 攻击音＋客户端）／`shadow_item`（Wanda 乘数与 FX、gestalt_guard 仇恨、voidcloth 套装条件）消费端；tuning 五键与 `wilson_attack`／`day_time` 基值；配方行、`TECH.MAGIC_THREE` 与暗影操控器（researchlab3）科技树；影子棋子掉落分支与三注册；Level4Boon 与 worldgen 放置链；`chest_insanity` scenario loot；5 皮肤注册、官方中文名与 prefabskin 事件接线（`nightsword_cotl_fx` 全文已核验，其余 4 个 FX 文件未逐行审阅，另有 5 个已建 FX 页互链）；recipes_filter 两分类。名称键以 chinese_s.po `msgctxt` 定向核验。同日独立复审修正三处：demo 补 `GLOBAL.TheWorld` 前缀、dapperness 运行时改 `TUNING` 只影响新实例、Wanda 影子武器伤害为乘数而非改写。
 - 游戏运行：未运行。未覆盖：实机伤害与理智消耗速率、皮肤实装外观与粒子观感、影子棋子掉落实机概率与等级获取路径、boon 实际落点与频率；68／−0.333／20＋4×2 均为源码推导，非运行测量。
 - 结构检查：validate_page.py 0 error（128 行／21743 字节，standard 档）与 validate_source_links.py --strict（88 条源码引用、29 个源文件，0 error 0 warning）实际执行通过；一个 lua 围栏语法完整。
 
-返回 [[reference/prefabs/weapons-combat-index|武器与战斗]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/weapons-combat-index|武器与战斗]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

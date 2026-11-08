@@ -1,12 +1,12 @@
 ---
 title: "猴诅咒与变形特效（monkey_cursed_pre_fx 等）"
 created: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-11-15"
 type: prefab
 summary: "猴诅咒施加与消退、玩家变猴和恢复的六个通用表动画及触发边界。"
 aliases: ["monkey_morphin_power_players_fx", "monkey_de_morphin_fx", "monkey_cursed_pre_fx", "monkey_cursed_pst_fx", "monkey_deform_pre_fx", "monkey_deform_pst_fx", "猴诅咒特效", "变猴特效", "解除猴诅咒"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["fx.lua", "curse_monkey_util.lua", "components/cursable.lua", "stategraphs/SGwilson.lua", "prefabs/player_common.lua", "prefabs/cursed_monkey_token.lua", "prefabs/wonkey.lua"]
 reliability: verified
 validation: source-reviewed
@@ -41,6 +41,7 @@ status: active
 | 变形调度 | `trytransform` 在 nomorph、silentmorph、busy、pinned、dead 状态延后；变猴时伍迪特殊形态也延后。周期任务调用 `monkeychanger_pre`，骑乘时先下骑再选择变猴或恢复状态。[门禁](../../../raw/current/scripts/curse_monkey_util.lua#L3-L23)、[骑乘](../../../raw/current/scripts/stategraphs/SGwilson.lua#L23125-L23158) |
 | 变猴状态 | `changetomonkey` 进入时在玩家当前位置生成 cursed_pre；动画结束调用 `ChangeToMonkey`。`changetomonkey_pst` 进入时生成 cursed_pst；两者均落点式。[前段](../../../raw/current/scripts/stategraphs/SGwilson.lua#L23177-L23206)、[后段](../../../raw/current/scripts/stategraphs/SGwilson.lua#L23221-L23230)、[交换入口](../../../raw/current/scripts/prefabs/player_common.lua#L2348-L2351) |
 | 恢复状态 | `changefrommonkey` 进入时在玩家当前位置生成 deform_pre；动画结束调用 `ChangeFromMonkey`。`changefrommonkey_pst` 进入时生成 deform_pst；两者均落点式。[前段](../../../raw/current/scripts/stategraphs/SGwilson.lua#L23255-L23284)、[后段](../../../raw/current/scripts/stategraphs/SGwilson.lua#L23299-L23308) |
+- 关联 Prefab：monkey-holo | 对照见 [[reference/prefabs/monkey-holo]] | 同层同族；本页只保留自身差异 | [[reference/prefabs/monkey-holo]]
 
 ## 常见陷阱与限制
 
@@ -52,4 +53,5 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394；逐项核对六条 bank/build/anim/sound/fn，在 `raw/current/scripts` 全树检索完整注册名、`monkey_cursed`／`monkey_deform`／`curse_monkey_util` 与选名调用，区分生成、状态与依赖声明。未解包动画资源或核验其他模组调用。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]。
+返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。

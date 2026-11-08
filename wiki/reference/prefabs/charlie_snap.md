@@ -68,5 +68,5 @@ fx.Transform:SetPosition(x, 2, z)   -- 呈现高度 y=2
 - 源码审阅：2026-10-30，Steam buildid 26230496。两注册配置（含 fn 延迟音效）、加载器协议、燃料呈现链分派与升级／洞穴条件、charlieresidue 声明辨析核验；.po 名称键定向核验无结果。未覆盖：`charliesnap` 动画资源内容、呈现链之外的潜在调用、晚加入时序。
 - 游戏运行：未运行；拍指视觉与延迟音效未实测。
 
-返回 [[reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

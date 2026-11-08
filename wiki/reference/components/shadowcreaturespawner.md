@@ -1,13 +1,13 @@
 ---
 title: "shadowcreaturespawner"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: component
-summary: "世界级暗影生物（爬行梦魇/恐怖之喙/海洋梦魇）按玩家理智的人口管理器：目标人口渐进调整、离屏即删、影怪自我进化自动换跟踪。"
+summary: "按玩家理智管理爬行恐惧、恐怖尖喙与恐怖利爪的目标人口，处理离屏移除与海陆换体的名册接续。"
 aliases: ["shadowcreaturespawner", "暗影生物生成器", "梦魇生成", "影怪人口"]
 tags: [component, creature, lifecycle]
-dst_build: "steam-buildid:26335394"
-sources: ["components/shadowcreaturespawner.lua", "prefabs/shadowcreature.lua", "prefabs/cave.lua", "prefabs/forest.lua", "tuning.lua"]
+dst_build: "steam-buildid:26474873"
+sources: ["components/shadowcreaturespawner.lua", "prefabs/shadowcreature.lua", "prefabs/oceanshadowcreature.lua", "prefabs/cave.lua", "prefabs/forest.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -17,8 +17,8 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：洞穴与森林世界都安装的主模拟组件（[洞穴](../../../raw/current/scripts/prefabs/cave.lua#L520) [森林](../../../raw/current/scripts/prefabs/forest.lua#L660)），为每个玩家维护一个目标人口并渐进逼近：理智 >0.5 无怪、0.1～0.5 最多 1 只、≤0.1 最多 2 只（查理竞技场 3 只），精神疯狂（induced）最多 5 只。仅生成爬行梦魇/恐怖之喙/海洋梦魇，不管 [[reference/components/shadowhandspawner]] 的手与 waveyjones。[断言](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L7)
-- 优先使用：调节奏改 `TUNING.SANITYMONSTERS_*`（人口上限、增减概率、间隔）；主动触发走 `SpawnShadowCreature(player, params?)`。[生成入口](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L100-L142) [调参](../../../raw/current/scripts/tuning.lua#L6127-L6147)
+- 职责与适用：洞穴和森林都安装的主模拟组件，为每名玩家维护并渐进调整目标人口。普通分支用疯狂模式下的理智比例，其他模式按 1 计。比例 `>0.5` 的目标上限为 0；`>0.1` 且不在查理竞技场为 1；其余是普通低理智上限 2 或查理竞技场上限 3。疯狂模式的 `inducedinsanity` 分支上限另为 5。本组件生成[[reference/prefabs/nightmare-creatures|爬行恐惧、恐怖尖喙和恐怖利爪]]，世界暗影之手与 Wavey Jones 由[[reference/components/shadowhandspawner|暗影之手调度器]]负责。[洞穴挂载](../../../raw/current/scripts/prefabs/cave.lua#L520) [森林挂载](../../../raw/current/scripts/prefabs/forest.lua#L660) [人口上限分支](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L189-L259) [常数](../../../raw/current/scripts/tuning.lua#L6128-L6133) [竞技场上限](../../../raw/current/scripts/tuning.lua#L9780) [爬行恐惧译名](../../../raw/current/scripts/languages/chinese_s.po#L341895-L341897) [恐怖尖喙译名](../../../raw/current/scripts/languages/chinese_s.po#L350460-L350462) [恐怖利爪译名](../../../raw/current/scripts/languages/chinese_s.po#L346645-L346647)
+- 优先使用：调节奏改 `TUNING.SANITYMONSTERS_*`（人口上限、增减概率、间隔）；主动触发走 `SpawnShadowCreature(player, params?)`。[生成入口](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L100-L142) [调参](../../../raw/current/scripts/tuning.lua#L6128-L6148)
 - 重要副作用：生成的怪带 `spawnedforplayer` 标记；离屏（entitysleep）下一 tick 即被移除；人口调低时随机挑怪标记 `wantstodespawn`+`persists=false` 由其自行消失；玩家移除时其所有怪同样处置。[离屏移除](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L63-L65) [人口收缩](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L153-L169)
 - 修改边界：无 OnSave/OnLoad——人口与跟踪关系不持久化；任务挂玩家实体，玩家离开即取消。[玩家生命周期](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L326-L344)
 
@@ -26,13 +26,13 @@ status: active
 
 | 接口 | 条件、作用与证据 |
 |---|---|
-| `SpawnShadowCreature(player, params?)` | params 缺省取该玩家注册表。船+理智 <0.1 → 船半径+3～11 找海面生成 `oceanhorror`，连败 4 次改在可通行点生成陆地怪；陆地按 15 半径 8 次找可行走点生成 `crawlinghorror` 或（理智 <0.1 且运气 0.5）`terrorbeak`。[实现](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L87-L142) [运气回合](../../../raw/current/scripts/tuning.lua#L6147) |
-| `ms_exchangeshadowcreature`（世界事件） | 影怪/ocean 影怪自我交换（变体/升级）时推送；组件把跟踪对象从旧怪换成新怪，人口计数不变。[处理](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L74-L85) [推送](../../../raw/current/scripts/prefabs/shadowcreature.lua#L217) |
+| `SpawnShadowCreature(player, params?)` | `params` 缺省取该玩家注册表。当前平台带 `boat` 且理智 `<0.1` 时，以船半径加 `3`～不足 `11` 抽点，海面出 `oceanhorror`；共享计数达到 4 次失败后，仅当次非海落点可通行时才出陆体。普通陆地分支以距离 15 和尝试数 8 找点，给 `crawlinghorror`，或当理智 `<0.1` 且通过基础 50% 的幸运掷点时给 `terrorbeak`。[实现](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L87-L142) [运气回合](../../../raw/current/scripts/tuning.lua#L6148) |
+| `ms_exchangeshadowcreature`（世界事件） | 恐怖尖喙和恐怖利爪成功生成换体对象后发事件。组件只在原体的归属玩家名册确有原体时先把新体加入，旧体移除回调再注销旧条目。找点失败仍可移除旧体，此时没有换体事件。[登记与注销](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L40-L85) [陆转海](../../../raw/current/scripts/prefabs/shadowcreature.lua#L193-L223) [海转陆](../../../raw/current/scripts/prefabs/oceanshadowcreature.lua#L286-L316) |
 | `GetDebugString()` | 输出当前管理的影怪总数。[实现](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L364-L372) |
 
 ### 人口节奏（UpdatePopulation）
 
-每玩家 poptask 循环：疯狂状态走快速 5～6 秒档、目标上限 5；普通状态按理智分档（[分档](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L220-L261)、[上限与概率](../../../raw/current/scripts/tuning.lua#L6127-L6147)），每次至多 ±1 并经 `TryLuckRoll` 掷增减概率；查理竞技场单独 3 只上限与专属概率、7±7 秒节奏；vault 密室房间 0.2±0.1 秒快速档；非疯狂时 0.1±0.1 秒快速清理档（[节奏调度](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L283-L295)）。目标变化才启动 spawntask，按 `SANITYMONSTERS_SPAWN_INTERVAL(5)+方差(10)` 逐只补齐或收缩（[UpdateSpawn](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L144-L174)）。`inducedinsanity`/`sanitymodechanged` 事件重置计时立即重评（[重置](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L317-L324)）。
+每玩家 poptask 循环：疯狂状态走快速 5～6 秒档、目标上限 5；普通状态按理智分档（[分档](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L220-L261)、[上限与概率](../../../raw/current/scripts/tuning.lua#L6128-L6148)），每次至多 ±1 并经 `TryLuckRoll` 掷增减概率；查理竞技场单独 3 只上限与专属概率、7±7 秒节奏；vault 密室房间 0.2±0.1 秒快速档；非疯狂时 0.1±0.1 秒快速清理档（[节奏调度](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L283-L295)）。目标变化才启动 spawntask，按 `SANITYMONSTERS_SPAWN_INTERVAL(5)+方差(10)` 逐只补齐或收缩（[UpdateSpawn](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L144-L174)）。`inducedinsanity`/`sanitymodechanged` 事件重置计时立即重评（[重置](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L317-L324)）。
 
 ## 典型接入
 
@@ -56,7 +56,7 @@ TUNING.SANITYMONSTERS_CHANCES = {                -- 对应两档的增减概率
 
 - **读档后旧怪脱管：** 组件无 OnLoad，重绑不了 `spawnedforplayer` 与 entitysleep 移除监听；读档后旧怪成为“野生”个体（不会自动消失也不计入人口），组件按目标另开新怪。刷怪类模组要自处理野生清理。[无重绑](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L53-L72)
 - **wantstodespawn 不是即时删除：** 收缩人口只设标记，实际移除由影怪自身逻辑完成；测试清场时别指望立刻消失。[标记语义](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L162-L166)
-- **海上生成有 4 次失败回落：** 连续 4 次找不到海面才尝试陆地落点，且该计数是全组件共享（不分玩家）；近海战斗场景的刷怪位置可能落到岸上。[回落逻辑](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L104-L131)
+- **海点失败共享计数**：计数达到 4 后检查的是本次非海抽点，若该点不可通行则继续累积，下一次仍先抽船外点。海面成功、非海后备成功或进入普通陆地分支才归零。[回落逻辑](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L104-L141)
 - **terrorbeak 概率只在极低理智掷：** 生成分支先判理智 <0.1 再掷 0.5 运气；0.1～0.5 区间永远 crawlinghorror。[选怪分支](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L87-L94)
 - **竞技场豁免高理智清怪：** 理智 0.1～0.5 时查理竞技场不适用 1 只上限分支（走 ≤0.1 的 3 只规则）；但 >0.5 的清怪分支在竞技场同样生效。[分档注释](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L228-L239)
 
@@ -66,3 +66,4 @@ TUNING.SANITYMONSTERS_CHANCES = {                -- 对应两档的增减概率
 
 相关：[[reference/components/shadowhandspawner]]、[[reference/components/brightmarespawner]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 3 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09-rest）。

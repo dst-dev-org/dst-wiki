@@ -1,13 +1,13 @@
 ---
 title: "晨星锤（nightstick）"
 created: "2026-11-06"
-updated: "2026-11-06"
+updated: "2026-11-30"
 type: prefab
 summary: "原版手持电击装备 nightstick（官方中文名晨星锤）：HANDS 槽电属性近战武器，装备时由 nightstickfire 跟随 FX 提供照明并按 fueled 计时耗电，耗尽整件销毁，可在 Winona 电池／避雷针等 battery 电源上 CHARGE_FROM 回充燃料。"
-aliases: ["nightstick", "晨星锤", "Morning Star", "光杖", "电击照明武器", "电池充电武器"]
+aliases: ["nightstick", "晨星锤", "Morning Star", "光杖", "电击照明武器", "电池充电武器", "nightstick_swamp", "原始晨星锤"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/nightstick.lua", "prefabs/nightstickfire.lua", "prefabs/sparks.lua", "prefabs/player_common.lua", "prefabskins.lua", "prefabs/skinprefabs.lua", "prefabs/winona_battery_high.lua", "prefabs/winona_battery_low.lua", "prefabs/lightningrod.lua", "prefabs/scienceprototyper.lua", "components/weapon.lua", "components/equippable.lua", "components/fueled.lua", "components/burnable.lua", "components/batteryuser.lua", "components/battery.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/inventory.lua", "components/combat.lua", "components/wildfires.lua", "componentutil.lua", "componentactions.lua", "actions.lua", "standardcomponents.lua", "mainfunctions.lua", "entityscript.lua", "tuning.lua", "recipes.lua", "constants.lua", "mods.lua", "skin_strings.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/nightstick.lua", "prefabs/nightstickfire.lua", "prefabs/sparks.lua", "prefabs/player_common.lua", "prefabskins.lua", "prefabs/skinprefabs.lua", "prefabs/winona_battery_high.lua", "prefabs/winona_battery_low.lua", "prefabs/lightningrod.lua", "prefabs/scienceprototyper.lua", "components/weapon.lua", "components/equippable.lua", "components/fueled.lua", "components/burnable.lua", "components/batteryuser.lua", "components/battery.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/inventory.lua", "components/combat.lua", "components/wildfires.lua", "componentutil.lua", "componentactions.lua", "actions.lua", "standardcomponents.lua", "mainfunctions.lua", "entityscript.lua", "tuning.lua", "recipes.lua", "constants.lua", "mods.lua", "skin_strings.lua", "languages/chinese_s.po", "prefabskin.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -30,7 +30,7 @@ status: active
 
 共同初始化（[nightstick.lua#L124-L196](../../../raw/current/scripts/prefabs/nightstick.lua#L124-L196)）：实体组件＋`MakeInventoryPhysics` → bank `nightstick`＋build `nightstick`＋`idle` → 公共端标签 `wildfireprotected`／`batteryuser`／`weapon` → `MakeInventoryFloatable("med", 0.05, {1.1,0.4,1.1}, swap_bank, -19, {sym_build="swap_nightstick"})` → `SetPristine`（非主模拟返回）→ 主模拟依次 weapon → inventoryitem → equippable → inspectable → burnable → fueled → batteryuser → `MakeHauntableLaunch` → `OnRemoveEntity`。装备槽用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.NIGHTSTICK`＝晨星锤（英文 msgid "Morning Star"）；通用检视语＝"它带电！"（"It's electric!"）。[.po 名称](../../../raw/current/scripts/languages/chinese_s.po#L346174-L346177)、[.po 检视语](../../../raw/current/scripts/languages/chinese_s.po#L16494-L16496)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.NIGHTSTICK`＝晨星锤（英文 msgid "Morning Star"）；通用检视语＝"它带电！"（"It's electric!"）。[.po 名称](../../../raw/current/scripts/languages/chinese_s.po#L346259-L346262)、[.po 检视语](../../../raw/current/scripts/languages/chinese_s.po#L16494-L16496)
 
 数值（tuning 键＋实际值；`seg_time`＝30 秒、`night_time`＝30×2＝60 秒、`wilson_attack`＝34×倍率 1，[tuning.lua#L19-L37](../../../raw/current/scripts/tuning.lua#L19-L37)）：
 
@@ -68,7 +68,11 @@ status: active
 
 ### nightstickfire（照明 FX 实体，同页简述）
 
-`Prefab("nightstickfire", fn)` 单文件注册（[nightstickfire.lua#L27](../../../raw/current/scripts/prefabs/nightstickfire.lua#L27)）：纯 FX 实体（`FX` 标签、无 AnimState），`Transform`＋`Light`＋`Network`；主模拟端 `persists=false` 不进存档（[L22](../../../raw/current/scripts/prefabs/nightstickfire.lua#L22)）。Light 参数在 `SetPristine` 前硬编码、两端构造时同样执行（见[数值表](#注册与构造)照明行）。生命周期：onequip 时 `SpawnPrefab` 并互设引用（`inst.fire`／`fire.nightstick`），`ListenForEvent("onremove")` 清引用，`fire.entity:SetParent(owner.entity)` 引擎父子挂宿主；onunequip、onequiptomodel、本体 `OnRemoveEntity` 均 `fire:Remove()`（[onequip](../../../raw/current/scripts/prefabs/nightstick.lua#L39-L44)、[清理](../../../raw/current/scripts/prefabs/nightstick.lua#L47-L76)）。因此照明严格随装备存在：卸下／入袋／耗尽销毁即灭，重进世界不保留 fire，重新装备时重建。皮肤仅换 build（`equipskinneditem`／`unequipskinneditem` 事件＋`OverrideItemSkinSymbol`，[onequip](../../../raw/current/scripts/prefabs/nightstick.lua#L25-L31)），无 FX 变体名单；唯一皮肤 `nightstick_swamp`（"Primal Morning Star"，Woven Elegant，item 类）。[皮肤名单](../../../raw/current/scripts/prefabskins.lua#L1346-L1349)、[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8656-L8665)、[皮肤名](../../../raw/current/scripts/skin_strings.lua#L2563)
+`Prefab("nightstickfire", fn)` 单文件注册（[nightstickfire.lua#L27](../../../raw/current/scripts/prefabs/nightstickfire.lua#L27)）：纯 FX 实体（`FX` 标签、无 AnimState），`Transform`＋`Light`＋`Network`；主模拟端 `persists=false` 不进存档（[L22](../../../raw/current/scripts/prefabs/nightstickfire.lua#L22)）。Light 参数在 `SetPristine` 前硬编码、两端构造时同样执行（见[数值表](#注册与构造)照明行）。生命周期：onequip 时 `SpawnPrefab` 并互设引用（`inst.fire`／`fire.nightstick`），`ListenForEvent("onremove")` 清引用，`fire.entity:SetParent(owner.entity)` 引擎父子挂宿主；onunequip、onequiptomodel、本体 `OnRemoveEntity` 均 `fire:Remove()`（[onequip](../../../raw/current/scripts/prefabs/nightstick.lua#L39-L44)、[清理](../../../raw/current/scripts/prefabs/nightstick.lua#L47-L76)）。因此照明严格随装备存在：卸下／入袋／耗尽销毁即灭，重进世界不保留 fire，重新装备时重建。
+
+### 皮肤
+
+原始晨星锤 `nightstick_swamp` 经 `nightstick_init_fn` 设置本体外观与物品栏图标，装备时读取 `swap_nightstick`。同一装备回调仍生成并挂接固定的 `nightstickfire` 照明实体。[皮肤表](../../../raw/current/scripts/prefabskins.lua#L1371-L1374) [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8864-L8873) [初始化](../../../raw/current/scripts/prefabskin.lua#L3916-L3921) [装备与照明](../../../raw/current/scripts/prefabs/nightstick.lua#L22-L45) [简中](../../../raw/current/scripts/languages/chinese_s.po#L401700-L401702)
 
 ## 典型接入
 
@@ -88,7 +92,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **误区：可以像火把一样点燃或续燃料**：`canlight=false`→无 `canlight` 标签，LIGHT 收集与闪电等外部点火路径都触不到它；`fueled.accepting=false`→无 `burnable_fueled` 标签，ADDFUEL 不可用；fueltype 默认 `BURNABLE`（非 `USAGE`）也不会加 `needssewing`，无缝补修复。补能只有电池回充一条路。[标签设置](../../../raw/current/scripts/components/burnable.lua#L6-L8)、[接受判定](../../../raw/current/scripts/components/fueled.lua#L169-L175)、[配置](../../../raw/current/scripts/prefabs/nightstick.lua#L174-L180)
+- **误区：可以像火把一样点燃或续燃料**：`canlight=false`→无 `canlight` 标签，LIGHT 收集与闪电等外部点火路径都触不到它；`fueled.accepting=false`→无 `BURNABLE_fueled` 标签，ADDFUEL 不可用；fueltype 默认 `BURNABLE`（非 `USAGE`）也不会加 `needssewing`，无缝补修复。补能只有电池回充一条路。[标签设置](../../../raw/current/scripts/components/burnable.lua#L6-L8)、[接受判定](../../../raw/current/scripts/components/fueled.lua#L169-L175)、[配置](../../../raw/current/scripts/prefabs/nightstick.lua#L174-L180)
 - **边界：照明与耗电都严格随装备态**：`nightstickfire` 不进存档、只由 onequip 生成；卸下／入袋／本体移除即灭即停耗，装回重建。改照明必须落在 FX 实体或两端 postinit，只改本体无效。[生命周期](#nightstickfire照明-fx-实体同页简述)
 - **边界：攻击无磨损**：无 finiteuses，`weapon:OnAttack` 的耐久分支不触达，攻击不耗耐久也不额外耗燃料；唯一消耗是装备时每秒 1 燃料。[OnAttack 分支](../../../raw/current/scripts/components/weapon.lua#L111-L120)
 - **边界：电伤加成取决于目标**：带 `electricdamageimmune` 标签或背包绝缘（`inventory:IsInsulated`）的目标无乘区且火花换免疫版；湿目标乘区最高 ×2.5（`GetWetMultiplier` 返回 0~1）。[免疫判定](../../../raw/current/scripts/componentutil.lua#L22-L24)、[湿度系数](../../../raw/current/scripts/entityscript.lua#L770-L791)
@@ -97,8 +101,11 @@ end)
 
 ## 验证记录
 
+- 局部源码复核（2026-11-30）。整页基线为 Steam build `26474873`，本次以 `26797476` 核对原始晨星锤的登记、简中名称、外观和共用的照明实体。
+
 - 源码审阅：2026-11-06，Steam buildid 26335394。核验 prefabs/nightstick.lua 全文、nightstickfire.lua 全文；weapon／equippable／fueled 全文与 burnable（Ignite/Extinguish/标签）、batteryuser／battery 全文、inspectable 全文、inventoryitem 头部 replica 接线；CHARGE_FROM 定义与 SCENE/USEITEM/EQUIPPED 三条收集路径；combat 电伤乘区、IsEntityElectricImmune、GetWetMultiplier；SpawnElectricHitSparks 与 sparks.lua 注册；tuning 键值与换算（seg_time/night_time/wilson_attack/TURNON/ELECTRIC_*）、配方行与科技档（constants、scienceprototyper、PROTOTYPER_TREES）；名称与检视语 po 键；player_common OnItemRanOut；皮肤注册三处；充电宿主 battery 挂载（winona_battery_low/high、lightningrod）与 G.E.M.erator gems 接受测试；scripts 顶层与 prefabs 目录 grep `nightstick` 复核无其他玩法消费端。未覆盖：battery 宿主完整供电机制（归 [[reference/components/battery]]）、G.E.M.erator 供电细节、皮肤实装外观。
 - 游戏运行：未运行。360 秒燃尽、干燥 ×1.5／湿 ×2.5 伤害为源码推导而非运行测量；光圈观感与充电实机流程未测。
 - 结构检查：2026-11-06 validate_page.py 0 error（104 行／20120 字节，standard）与 validate_source_links.py --strict 0 error 0 warning（74 条源码引用、28 个来源文件）通过。
 
-返回 [[reference/prefabs/tools-field-index|工具与野外实用]]、[[reference/prefabs/index|Prefab 索引]]；同批照明对照 [[reference/prefabs/torch|火炬]]、[[reference/prefabs/lighter|薇洛的打火机]]；充电机制详见 [[reference/components/batteryuser]]、[[reference/components/battery]]。
+返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]；同批照明对照 [[reference/prefabs/torch|火炬]]、[[reference/prefabs/lighter|薇洛的打火机]]；充电机制详见 [[reference/components/batteryuser]]、[[reference/components/battery]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

@@ -1,13 +1,13 @@
 ---
 title: "暖石（heatrock）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-30"
 type: prefab
 summary: "原版暖石的温差分档、携带与地面换热、耐久和随持有者移动的灯光接线入口。"
-aliases: ["heatrock", "暖石", "Thermal Stone", "暖石发光", "暖石耐久", "携带取暖", "暖石降温"]
+aliases: ["heatrock", "heatrocklight", "暖石", "Thermal Stone", "暖石发光", "暖石耐久", "携带取暖", "暖石降温", "heatrock_fantasy", "heatrock_fire", "heatrock_planet"]
 tags: [prefab, item, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/heatrock.lua", "components/heater.lua", "components/temperature.lua", "components/inventory.lua", "standardcomponents.lua", "tuning.lua", "entityscript.lua", "languages/chinese_s.po", "prefabskin.lua", "prefabs/skinprefabs.lua"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/heatrock.lua", "components/heater.lua", "components/temperature.lua", "components/inventory.lua", "standardcomponents.lua", "tuning.lua", "entityscript.lua", "languages/chinese_s.po", "prefabskin.lua", "prefabs/skinprefabs.lua", "prefabskins.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -29,7 +29,7 @@ status: active
 | `heatrock` | `fn` → 公共动画／物理／标签／floater → SetPristine → 主模拟组件和回调 | 初始 current 取世界温度，但图标先设第 3 档；之后监听 temperaturedelta 更新。[初始化](../../../raw/current/scripts/prefabs/heatrock.lua#L237-L270)、[注册](../../../raw/current/scripts/prefabs/heatrock.lua#L301-L302) |
 | `heatrocklight` | `lightfn` → 公共 Light／Network → 主模拟 persists=false | 独立网络灯实体，默认关闭，由暖石显式生成和移除；不是另一种可拾取暖石。[灯工厂](../../../raw/current/scripts/prefabs/heatrock.lua#L275-L298)、[生成](../../../raw/current/scripts/prefabs/heatrock.lua#L257-L260)、[清理](../../../raw/current/scripts/prefabs/heatrock.lua#L31-L36) |
 
-名称键为 `STRINGS.NAMES.HEATROCK`，当前简中译为“暖石”、英文为 Thermal Stone。[本地化条目](../../../raw/current/scripts/languages/chinese_s.po#L343145-L343147)；本工厂没有名称覆盖，默认注册名映射见 [SetPrefabName](../../../raw/current/scripts/entityscript.lua#L840-L844)。
+暖石沿默认注册名映射使用 `STRINGS.NAMES.HEATROCK`，当前简中为「暖石」，英文为 Thermal Stone。附属灯以独立注册键 `heatrocklight` 检索，生命周期见[皮肤差异与附属灯](#皮肤差异与附属灯)。[本地化条目](../../../raw/current/scripts/languages/chinese_s.po#L343850-L343852)、[SetPrefabName](../../../raw/current/scripts/entityscript.lua#L840-L844)
 
 ## 关联机制导航
 
@@ -47,7 +47,8 @@ status: active
 
 ### 皮肤差异与附属灯
 
-heatrock_fantasy／heatrock_fire／heatrock_planet 共用 heatrock_init_fn，只设置皮肤 build 和当前档位图标；clear 恢复原 build／图标。所读三个定义及该初始化路径没有额外生成皮肤专属实体，仍复用本页的 heatrocklight 工厂与灯光管理。[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6567-L6596)、[初始化与恢复](../../../raw/current/scripts/prefabskin.lua#L3369-L3380)
+- `heatrock_fantasy`（魔力暖石）、`heatrock_fire`（变形火焰）、`heatrock_planet`（烈焰核心）均绑定 `heatrock`。三者共用主模拟的 `heatrock_init_fn` 设置皮肤 build，再用皮肤名和 `currentTempRange` 拼当前档位图标。`heatrock_clear_fn` 恢复 `heat_rock` build 与相应档位图标。[归属列表](../../../raw/current/scripts/prefabskins.lua#L1013-L1018)、[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6731-L6760)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L398900-L398912)、[初始化与恢复](../../../raw/current/scripts/prefabskin.lua#L3421-L3432)
+- 温度换档时，宿主的 `UpdateImages` 播相应数字动画并重算皮肤档位图标，第 5 档才打开 bloom 和 `heatrocklight`。三款皮肤共用宿主所建的附属灯和强度逻辑。[温度与光照](../../../raw/current/scripts/prefabs/heatrock.lua#L78-L112)、[灯的创建](../../../raw/current/scripts/prefabs/heatrock.lua#L251-L263)
 
 ## 典型接入
 
@@ -89,9 +90,12 @@ TemperatureChange 在最冷／最热档记录 lowTemp／highTemp，变档后需 
 
 ## 验证记录
 
+- 「皮肤差异与附属灯」按 Steam build `26797476` 定向核对归属、简中名、档位图标与宿主灯。整页核验基线为 Steam build `26474873`。
+
 - 源码审阅：2026-10-29，Steam buildid 26230496；完整读取 heatrock.lua，核验分档、耐久、归属链、两个工厂、必要 helper、温度携带消费者及名称条目。关联组件仅按本页需要核验，不声称审校所有容器或全部热源。
 - 皮肤补核：同日读取上述三种皮肤定义及共用 init／clear，仅覆盖已声明路径；附属灯保留同页说明，不另建简单 FX 页。
 - 游戏运行：未运行；多层转移、口袋容器、存档重载、锁温与环境变化后的灯光／耐久表现未实测。未核验资源压缩包实际内容或皮肤全集；无新增 Lua 示例。
 
-返回 [[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

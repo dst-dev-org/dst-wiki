@@ -1,13 +1,13 @@
 ---
 title: "唤月者魔杖（opalstaff）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-30"
 type: prefab
 summary: "唤月／冷星／极光法杖这一施法物品的 50 次地点召唤、月台转换来源，以及与极光实体和皮肤 build 的区分。"
-aliases: ["opalstaff", "唤月者魔杖", "唤月", "冷星", "极光", "唤月法杖", "Moon Caller's Staff", "召唤极光"]
+aliases: ["opalstaff", "唤月者魔杖", "唤月", "冷星", "极光", "唤月法杖", "Moon Caller's Staff", "召唤极光", "moonstaff_chess", "moonstaff_crystal", "moonstaff_portal", "moonstaff_relic", "moonstaff_swamp"]
 tags: [prefab, item, equipment, callback, server-client]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/staff.lua", "prefabs/staff_common.lua", "prefabs/stafflight.lua", "prefabs/moonbase.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "standardcomponents.lua", "tuning.lua", "entityscript.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/staff.lua", "prefabs/staff_common.lua", "prefabs/stafflight.lua", "prefabs/moonbase.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "standardcomponents.lua", "tuning.lua", "entityscript.lua", "languages/chinese_s.po", "prefabskins.lua", "stategraphs/SGwilson.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -28,7 +28,7 @@ status: active
 |---|---|---|
 | `opalstaff` | opal → commonfn("opal", …, true, false) → opal_client → 主模拟 opal 与 50 次 finiteuses | 普通／皮肤持握由 commonfn 处理；注册位于 staff.lua，非 opalstaff.lua。[共用构造](../../../raw/current/scripts/prefabs/staff.lua#L31-L113)、[月杖工厂](../../../raw/current/scripts/prefabs/staff.lua#L272-L298)、[注册](../../../raw/current/scripts/prefabs/staff.lua#L309) |
 
-名称键 `STRINGS.NAMES.OPALSTAFF` 为“唤月者魔杖”／Moon Caller's Staff。[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L346045-L346047)、[默认名称](../../../raw/current/scripts/entityscript.lua#L840-L844)
+名称键 `STRINGS.NAMES.OPALSTAFF` 为“唤月者魔杖”／Moon Caller's Staff。[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L346130-L346132)、[默认名称](../../../raw/current/scripts/entityscript.lua#L840-L844)
 
 ## 关联机制导航
 
@@ -40,13 +40,15 @@ status: active
 | reticule／spellcaster | 手柄选点与主模拟地点施法，陆地点／水面均配置允许 | helper 位于 staff_common，reticule 不代替最终地点验证 | [[reference/components/reticule#关键接口]]；[[reference/components/spellcaster#关键接口]]；[选点](../../../raw/current/scripts/prefabs/staff_common.lua#L855-L863)、[效果绑定](../../../raw/current/scripts/prefabs/staff_common.lua#L865-L879) |
 | 生成物：staffcoldlight | createlight 显式生成并放到 pos | 由本法杖 prefab 标识选中，不靠 skin_build 选中 | [[reference/prefabs/staffcoldlight]]；[实际创建](../../../raw/current/scripts/prefabs/staff_common.lua#L788-L790) |
 | 来源：yellowstaff／moonbase | 月台转换分支移除原杖并生成 opalstaff，可携带 morph_skin／skin_id | 月台 Wiki 待建；本页不覆盖整场启动与防守 | [[reference/prefabs/yellowstaff#皮肤差异与转换对应]]；[转换](../../../raw/current/scripts/prefabs/moonbase.lua#L459-L489) |
-| 资源／皮肤 | staffs／swap_staffs 资源，共用持握／音效皮肤初始化 | 皮肤标识和视觉 build 可不同 | [资源](../../../raw/current/scripts/prefabs/staff.lua#L1-L9)、[持握](../../../raw/current/scripts/prefabs/staff.lua#L85-L104)、[皮肤共用入口](../../../raw/current/scripts/prefabskin.lua#L3280-L3306) |
+| 关联 Prefab：staffs | 共用施法工厂（同文件 yellow／opal 两工厂）与效果实现 | —| [[reference/prefabs/staffs]] |
+| 关联 Prefab：staffs-more | 法杖补充族，同族施法物品对照 | —| [[reference/prefabs/staffs-more]] |
+| 资源／皮肤 | staffs／swap_staffs 资源，共用持握／音效皮肤初始化 | 皮肤标识和视觉 build 可不同 | [资源](../../../raw/current/scripts/prefabs/staff.lua#L1-L9)、[持握](../../../raw/current/scripts/prefabs/staff.lua#L85-L104)、[皮肤共用入口](../../../raw/current/scripts/prefabskin.lua#L3332-L3358) |
 
 ### 皮肤差异与 build 对应
 
-`moonstaff_chess`／`moonstaff_crystal`／`moonstaff_portal`／`moonstaff_relic`／`moonstaff_swamp` 的 base_prefab 均为 opalstaff，但 build_name_override 指向对应 `starstaff_*`，init 也传该 build。名称、build 与生成 Prefab 应分开判断。[五种定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8446-L8504)
+Steam build `26797476` 中，`opalstaff` 的五个皮肤为 `moonstaff_chess`（主教月光魔杖）、`moonstaff_crystal`（棱镜唤月者魔杖）、`moonstaff_portal`（月亮魔杖）、`moonstaff_relic`（扭曲唤月者魔杖）、`moonstaff_swamp`（原始唤月者魔杖）。各项 `base_prefab` 均为 `opalstaff`，各自的 `build_name_override` 与 init 参数取同后缀的 `starstaff_*`。名称取 `STRINGS.SKIN_NAMES.<注册>`。见 [清单](../../../raw/current/scripts/prefabskins.lua#L1410-L1414)、[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8654-L8712)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L401490-L401512)。
 
-opalstaff_init_fn／clear 是 caststaff_init_fn／clear 的别名；moonstaff_portal 额外配置 cast 音效。本次所读分支没有为这些皮肤另选星体实体，仍生成 staffcoldlight。[共用函数](../../../raw/current/scripts/prefabskin.lua#L3355-L3356)、[专属音效](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8469-L8480)、[生成选择](../../../raw/current/scripts/prefabs/staff_common.lua#L788-L790)
+月亮魔杖 `moonstaff_portal` 配置 `cast` 音效。共用 `caststaff_init_fn` 按实例皮肤名读取音效配置，因此即便使用 `starstaff_portal` build，通用玩家 `castspell` 状态仍按月杖的 `skin_castsound` 播放。`createlight` 按 `staff.prefab` 选 `staffcoldlight`。见 [配置](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8677-L8688)、[共用初始化](../../../raw/current/scripts/prefabskin.lua#L3349-L3358)、[字段写入](../../../raw/current/scripts/prefabskin.lua#L20-L43)、[状态的音效消费](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16217-L16238)、[生成选择](../../../raw/current/scripts/prefabs/staff_common.lua#L788-L790)。
 
 ## 典型接入
 
@@ -60,14 +62,17 @@ opalstaff_init_fn／clear 是 caststaff_init_fn／clear 的别名；moonstaff_po
 
 ## 常见陷阱与限制
 
-- **误区：moonstaff_* 是实际 SpawnPrefab 的法杖名**：它们是皮肤标识；实际法杖注册名为 opalstaff，且视觉 build 可以用 starstaff_*。[定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8446-L8504)、[注册](../../../raw/current/scripts/prefabs/staff.lua#L309)
+- **误区：moonstaff_* 是实际 SpawnPrefab 的法杖名**：它们是皮肤标识；实际法杖注册名为 opalstaff，且视觉 build 可以用 starstaff_*。[定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8654-L8712)、[注册](../../../raw/current/scripts/prefabs/staff.lua#L309)
 - **误区：staffcoldlightfx 就是这支法杖平时召出的冷星**：createlight 明确生成 staffcoldlight。staffcoldlightfx 是同族另一个工厂，已在 [[reference/prefabs/staffcoldlight#月台附属变体-staffcoldlightfx]] 区分。
 - **误区：改名或换皮肤能改变召唤类型**：共用函数判断 staff.prefab 是否为 opalstaff；修改时须分清注册名与皮肤字段。[分支](../../../raw/current/scripts/prefabs/staff_common.lua#L788-L790)
 
 ## 验证记录
 
+- 整页基线为 Steam build `26474873`。本次用 `26797476` 定向核验「皮肤差异与 build 对应」的五个注册、简中名、共用 build 与月亮魔杖音效。
+
 - 源码审阅：2026-10-29，Steam buildid 26230496；核验 staff 共用／月杖工厂、staff_common 选点与效果配置、五种 moonstaff 皮肤、月台转换分支、星体实际注册和中文名称。消费流程与组件行为按已核验公共页复用。
 - 游戏运行：未运行；未审校月台完整生命周期、全部施法动作／SG／重皮肤调用、资源包或模组兼容。无新增 Lua 示例。
 
-返回 [[reference/prefabs/staffs-character-index|法杖与角色道具]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/staffs-character-index|法杖与角色道具]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

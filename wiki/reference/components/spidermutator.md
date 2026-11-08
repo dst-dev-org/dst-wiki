@@ -54,7 +54,7 @@ end)
 ## 常见陷阱与限制
 
 - **CanMutate 只比 prefab 名**：目标名必须与蜘蛛实体 prefab 完全一致；同 prefab 判定不可变异，需要绕过时只能自行调 Mutate。
-- **mutate 事件无原版监听者**：自由蜘蛛路径只推事件（[推送](../../../raw/current/scripts/components/spidermutator.lua#L31)），全库未发现监听方；原版变异效果全靠"直接替换实体"完成，事件仅留给宿主脚本扩展。
+- **mutate 事件的原版监听者是两套蜘蛛 SG**：SGspider／SGspider_water 的 `EventHandler("mutate")` 转 `mutate` 状态完成自由蜘蛛换体（[SGspider 监听](../../../raw/current/scripts/stategraphs/SGspider.lua#L106-L110)、[mutate 状态](../../../raw/current/scripts/stategraphs/SGspider.lua#L593-L644)、[SGspider_water 监听](../../../raw/current/scripts/stategraphs/SGspider_water.lua#L69-L73)）；自由路径只推事件并写入目标字段（[推送](../../../raw/current/scripts/components/spidermutator.lua#L31)），「直接替换实体」只发生在收容路径（[收容路径](../../../raw/current/scripts/components/spidermutator.lua#L14-L25)）。SG 的 EAT 拦截传 `skip_event=true` 直接进状态、不走事件（[拦截](../../../raw/current/scripts/stategraphs/SGspider.lua#L5-L12)），两条路径在 mutate 状态汇合。
 - **收容路径假定新蜘蛛有 follower 组件**：`new_spider.components.follower:SetLeader(giver)` 无 nil 检查（[调用](../../../raw/current/scripts/components/spidermutator.lua#L25)），变异目标 prefab 必须带 follower。
 
 ## 验证记录
@@ -62,6 +62,7 @@ end)
 - 源码审阅：2026-10-28，Steam buildid 26230496；覆盖组件全文、spider_mutators 宿主挂接、MUTATE_SPIDER 候选与执行、蜘蛛 oneat 与 SGspider 两条触发路径、`mutate` 事件全库检索。
 - 结构检查：本批 validate_page、validate_source_links 及示例 lua 语法探测（见批级记录）。
 - 游戏运行：未运行。
+- 2026-11-11 Steam build 26474873 定向复核（B15 批内检视 P1-3 裁定）：mutate 事件监听者已核实，修正 L57 旧断言（旧断言基于 26230496 检索）。
 
 相关：[[reference/components/follower]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。

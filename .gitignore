@@ -1,11 +1,13 @@
 .idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
 .venv/
 __pycache__/
 *.py[cod]
-raw/*
-!raw/current/
-raw/current/*
-!raw/current/BUILD.txt
+raw/
+/wiki/log.md
+/wiki/log-archive/
 output/
 dst-wiki.local.json
 *.po

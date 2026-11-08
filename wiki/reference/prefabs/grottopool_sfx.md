@@ -1,7 +1,7 @@
 ---
 title: "洞穴水池瀑布声发射器（grottopool_sfx）"
 created: "2026-11-02"
-updated: "2026-11-07"
+updated: "2026-11-21"
 type: prefab
 summary: "洞穴水声控制器使用的非联网声音实体：构造、移动淡变及清理边界。"
 aliases: ["grottopool_sfx", "洞穴水池声音", "格罗托瀑布声发射器"]
@@ -29,6 +29,8 @@ status: active
 
 ## 关联机制导航
 
+- 大小水池的子实体与登记入口见 [[reference/prefabs/grotto-pools#子实体读档与附近音效|玻璃绿洲的子实体、读档与附近音效]]。
+
 | 类型／对象 | 实际关系与边界 | 证据 |
 |---|---|---|
 | 水声控制器 | 洞穴世界在非专用服分支添加 `grottowaterfallsoundcontroller`；其初始化用零延时任务创建 3 个发射器，之后每 5 帧处理一次。客户端与非专用主机各有本地实体，不由该 prefab 网络同步。 | [安装](../../../raw/current/scripts/prefabs/cave.lua#L339-L350)、[生成与周期](../../../raw/current/scripts/components/grottowaterfallsoundcontroller.lua#L189-L197) |
@@ -43,7 +45,9 @@ status: active
 
 ## 验证记录
 
+- 2026-11-21，Steam build 26474873。核对大小池发出瀑布声登记事件的入口。
+
 - 源码审阅：2026-11-02，Steam buildid 26335394。核验工厂、控制器生成与播声分支、`fader` 调用和洞穴端分界；在 `raw/current/scripts` 全树检索完整注册名及 `grottopool` 前缀，区分真正生成、资源依赖与 prefab 清单。未核验引擎卸载时资源回收、其他模组动态生成及声音素材内容。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-light-index|灯光、火焰与音效代理]]。
+返回 [[index/reference/prefabs/fx-light-index|灯光、火焰与音效代理]]。

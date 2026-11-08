@@ -1,12 +1,12 @@
 ---
 title: "appraisable"
 created: "2026-10-22"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: component
 summary: "让物品通过 APPRAISE 动作委托目标进行评价，区分动作展示、可用性检查与实际评价。"
 aliases: ["物品评价", "牛玩偶鉴评", "APPRAISE", "appraisable"]
 tags: [component, callback, actions, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["components/appraisable.lua", "componentactions.lua", "actions.lua", "prefabs/yotb_beefalo_dolls.lua", "prefabs/yotb_stage.lua", "components/yotb_stager.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua", "stategraphs/SGyotb_stage.lua"]
 reliability: verified
 validation: source-reviewed
@@ -38,7 +38,7 @@ status: active
 这是原版业务接入参照，无需额外模组代码或资源：
 
 1. `yotb_beefalo_dolls.lua` 的 `make` 工厂注册 `yotb_beefalo_doll_war` 等九种玩偶，主模拟端安装 `appraisable`，绑定检查／执行回调，并保存 `category`。[安装与类别](../../../raw/current/scripts/prefabs/yotb_beefalo_dolls.lua#L60-L88) [注册名](../../../raw/current/scripts/prefabs/yotb_beefalo_dolls.lua#L91-L99)
-2. 目标是注册名 `yotb_stage` 的实体；它在公共构造中加 `appraiser` 标签，主模拟端安装 `yotb_stager` 和 `SGyotb_stage`。[标签与端门禁](../../../raw/current/scripts/prefabs/yotb_stage.lua#L81-L100) [目标组件与状态图](../../../raw/current/scripts/prefabs/yotb_stage.lua#L104-L123) [注册](../../../raw/current/scripts/prefabs/yotb_stage.lua#L230-L233)
+2. 目标是注册名 `yotb_stage` 的实体；它在公共构造中加 `appraiser` 标签，主模拟端安装 `yotb_stager` 和 `SGyotb_stage`。[标签与端门禁](../../../raw/current/scripts/prefabs/yotb_stage.lua#L81-L100) [目标组件与状态图](../../../raw/current/scripts/prefabs/yotb_stage.lua#L104-L123) [注册](../../../raw/current/scripts/prefabs/yotb_stage.lua#L230-L233) 裁判席设施页：[[reference/prefabs/yotb-stage]]
 3. 玩家端和服务端都将 `APPRAISE` 映射到 `give`；服务端在动画第 13 帧执行缓冲动作。动作此时检查目标状态，玩偶要求 `target.sg` 带 `ready` 状态标签，否则返回 `NOTNOW`。[双方动作处理](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L556-L559) [服务端映射](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1274-L1277) [执行时间](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12332-L12345) [检查回调](../../../raw/current/scripts/prefabs/yotb_beefalo_dolls.lua#L26-L32)
 4. 执行回调调用目标的 `yotb_stager:appraisedoll(inst)`；接收方读取 `doll.category`，禁用锤击工作并启动评价队列，结束时恢复工作、比赛启动标签并移除语音实体。这条路径未消费玩偶。[转交](../../../raw/current/scripts/prefabs/yotb_beefalo_dolls.lua#L20-L24) [开始评价](../../../raw/current/scripts/components/yotb_stager.lua#L1229-L1261) [结束恢复](../../../raw/current/scripts/components/yotb_stager.lua#L1317-L1323)
 
@@ -58,3 +58,4 @@ status: active
 - 结构检查：本页元数据、大小、链接与源码行号经定向校验；无新增 Lua 示例。
 - 游戏运行：未运行；客户端展示、忙碌期间失败提示及评价时序待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。

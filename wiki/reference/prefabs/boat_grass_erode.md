@@ -1,12 +1,12 @@
 ---
 title: "草／海带船侵蚀与垫料特效（boat_grass_erode 族）"
 created: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-11-26"
 type: prefab
 summary: "草船与海獭窝船的沉没侵蚀残影、垫料受击碎屑与水草补丁到期断裂：通用表 7 注册的生成点、触发窗口与端边界。"
 aliases: ["boat_grass_erode", "boat_grass_erode_water", "boat_otterden_erode", "boat_otterden_erode_water", "fx_grass_boat_fluff", "fx_kelp_boat_fluff", "repaired_kelp_timeout_fx", "船体侵蚀特效", "垫料碎屑", "草船沉没特效", "海獭窝船沉没", "水草补丁到期"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["fx.lua", "prefabs/boat.lua", "prefabs/cookiecutter.lua", "prefabs/boatpatch.lua", "prefabs/anchor.lua", "prefabs/alterguardian_laser.lua", "prefabs/cannonballs.lua", "prefabs/mortarball.lua", "prefabs/crabking.lua", "prefabs/gnarwail.lua", "prefabs/trident.lua", "prefabs/waterplant_seed.lua", "prefabs/waterpump.lua", "prefabs/winch.lua", "prefabs/fish_box.lua", "stategraphs/SGboat.lua", "stategraphs/SGcookiecutter.lua", "stategraphs/SGcrabking_cannontower.lua", "stategraphs/SGeyeofterror.lua", "stategraphs/SGalterguardian_phase2.lua", "components/boatleak.lua", "components/hullhealth.lua", "components/cookiecutterdrill.lua", "scheduler.lua", "tuning.lua", "debugkeys.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 
 - 职责与适用：`fx.lua` 通用表中草／海带材质船与水草修补物的 **7 个一次性表现注册**：草船／海獭窝船沉没后的侵蚀残影 4 名（成对生成）、垫料受击碎屑 2 名、水草补丁到期断裂 1 名；全部纯视觉无玩法作用，代理与本地实体分工见 [[reference/mechanisms/generic-fx-factory|通用 FX 工厂]]。
 - 优先使用：查"草船／海獭窝船沉没残留""啃船草屑／海带屑""水草补丁到期断裂"读本页；沉没开裂／码头／海冰的 crackle-pop 声画在姊妹页 [[reference/prefabs/fx_boat_crackle|海洋平台破坏声画]]；水草补丁状态机正文在 [[reference/components/boatleak]]。
-- 重要副作用：erode 对在沉没结算落点生成、不随船，船本体随即 `Remove`；`erode_water` 18 帧淡出；水草补丁到期 fx 落点生成后漏点回 `med_leak` 重新漏水。[postsinkfn](../../../raw/current/scripts/prefabs/boat.lua#L860-L867)、[到期链](../../../raw/current/scripts/components/boatleak.lua#L33-L60)
+- 重要副作用：erode 对在沉没结算落点生成、不随船，船本体随即 `Remove`；`erode_water` 18 帧淡出。海带补丁正常到期时先把漏洞状态字段记为 `med_leak`，延时后再刷断裂特效、恢复漏水表现。[postsinkfn](../../../raw/current/scripts/prefabs/boat.lua#L860-L867)、[到期链](../../../raw/current/scripts/components/boatleak.lua#L33-L60)
 - 修改边界：生成者全在服务端模拟（SG／组件／postsinkfn），各模拟端按工厂各自建本地表现；不父挂宿主、不入存档；船体自磨碎屑走另一注册 `degrade_fx_grass`（见陷阱）。
 
 ## 注册与构造
@@ -55,7 +55,7 @@ status: active
 ### 水草补丁到期（repaired_kelp_timeout_fx）
 
 - **动态拼名**：boatleak 按 `SpawnPrefab(current_state.."_timeout_fx")` 生成（[boatleak.lua L38](../../../raw/current/scripts/components/boatleak.lua#L38)）；`SetRepairedTime` 由 `repaired_kelp` 分支、动态 leak 存档恢复（boatleak OnLoad）、碰撞 leak 读档（`HullHealth:LoadPostPass`）与 `LongUpdate` 重排调用（[L251-L257](../../../raw/current/scripts/components/boatleak.lua#L251-L257)、[L306-L319](../../../raw/current/scripts/components/boatleak.lua#L306-L319)、[hullhealth L272-L288](../../../raw/current/scripts/components/hullhealth.lua#L272-L288)、[LongUpdate L323-L337](../../../raw/current/scripts/components/boatleak.lua#L323-L337)），快照内实际拼出的只有本名。
-- **链条（正常定时到期）**：REPAIR_LEAK 动作用水草补丁（`boatpatch_kelp` 设 `patch_type = "kelp"`，[boatpatch.lua L109](../../../raw/current/scripts/prefabs/boatpatch.lua#L109)）→ `BoatLeak:Repair` → `SetState("repaired_kelp")` 挂到期任务（中漏 0.5 天／小漏 0.75 天，[tuning](../../../raw/current/scripts/tuning.lua#L8255-L8256)）→ 到期漏点播 `pre_timeout`，动画长 +2 帧后在漏点位置落本 fx，漏点回 `med_leak`。**LongUpdate 补算到期**是另一条直接路径：剩余时间大于零时重排任务，否则跳过 `pre_timeout` 与延迟，直接 `set_repair_timeout_state` 落 fx 并回 `med_leak`。[LongUpdate 实现](../../../raw/current/scripts/components/boatleak.lua#L323-L337) 之外的状态机与动作条件正文见 [[reference/components/boatleak]]。
+- **断裂表现何时生成。** 海带补丁切入 `repaired_kelp` 时挂到期任务，时长分支见 [[reference/prefabs/boat-leak#海带补丁到期与读档|漏洞的到期与读档]]。定时到期时播 `pre_timeout` 并立即把 `current_state` 记成 `med_leak`，等动画长度加 2 帧才在漏洞位置生成断裂特效并经 `SetState` 恢复漏水表现。`LongUpdate` 判剩余时间耗尽时直接调用该回调，跳过 `pre_timeout` 和延迟。[海带补丁类型](../../../raw/current/scripts/prefabs/boatpatch.lua#L109) [修复态计时](../../../raw/current/scripts/components/boatleak.lua#L251-L260) [定时到期](../../../raw/current/scripts/components/boatleak.lua#L33-L60) [LongUpdate](../../../raw/current/scripts/components/boatleak.lua#L323-L337)
 - **检索范围**：字面名全域无 SpawnPrefab（仅注册与 boatpatch.lua 依赖声明），生成完全经动态拼名；`.."_timeout_fx"` 拼接模式仅此一处。
 
 ## 关联机制导航
@@ -63,7 +63,7 @@ status: active
 | 类型／对象 | 本族如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 工厂协议：`MakeFx`（prefabs/fx.lua） | 7 条目均按公共工厂展开为网络代理＋各端本地动画实体 | 专服只有代理；本地实体 animover 自删 | [[reference/mechanisms/generic-fx-factory|通用 FX 工厂]] |
-| 宿主 Prefab：`boat_grass`／`boat_otterden` | `postsinkfn` 字段挂两条沉没终局路径；`material` 字段门禁草屑 | 服务端构造段赋值；两船均走默认 SGboat（data 无 stategraph 键，[绑定](../../../raw/current/scripts/prefabs/boat.lua#L586-L586)）；Wiki 待建 | [grass_fn](../../../raw/current/scripts/prefabs/boat.lua#L806-L870)、[otterden_fn](../../../raw/current/scripts/prefabs/boat.lua#L1167-L1269) |
+| 宿主 Prefab：`boat_grass`／`boat_otterden` | `postsinkfn` 字段挂两条沉没终局路径；`material` 字段门禁草屑 | 服务端构造段赋值；两船均走默认 SGboat（data 无 stategraph 键，[绑定](../../../raw/current/scripts/prefabs/boat.lua#L586-L586)）；宿主沉没链见 [[reference/prefabs/boat#损毁与沉没|boat 系·损毁与沉没]] | [grass_fn](../../../raw/current/scripts/prefabs/boat.lua#L806-L870)、[otterden_fn](../../../raw/current/scripts/prefabs/boat.lua#L1167-L1269) |
 | 组件：hullhealth | 草船／海獭窝船 `leakproof`（不出漏点实体）；草船自磨 `SetSelfDegrading(5)` 周期落 `degrade_fx_grass` | 服务端 | [[reference/components/hullhealth]]；[leakproof 分支](../../../raw/current/scripts/components/hullhealth.lua#L110-L113)、[碎屑生成](../../../raw/current/scripts/components/hullhealth.lua#L224-L235) |
 | 组件：boatleak／boatpatch | 水草补丁到期链的状态机宿主与材料来源 | 服务端；到期 fx 是 boatleak 状态机的产物 | [[reference/components/boatleak]]、[[reference/components/boatpatch]] |
 | 生成者：SGcookiecutter | `drill` 态按目标 material 周期落屑 | 服务端生物 SG，宿主 cookiecutter | [drill 态](../../../raw/current/scripts/stategraphs/SGcookiecutter.lua#L547-L593) |
@@ -105,8 +105,10 @@ end)
 
 ## 验证记录
 
+- Steam build 26474873 补核：海带补丁正常／时间跳跃到期与特效生成的先后。游戏运行未执行。
 - 源码审阅：2026-11-01，steam-buildid:26335394。fx.lua 7 条目区段全文；生成者 boat.lua（grass／otterden fn、两 postsinkfn、InstantlyBreakBoat、漏点事件处理）、SGboat `popping`、SGcookiecutter `drill`、boatleak 修复与正常到期链及 LongUpdate 补算直接落 fx 路径、hullhealth leakproof／degradefx 与碰撞 leak 读档 SetRepairedTime、tuning 数值、scheduler period-0 语义核验；`spawnnewboatleak` 事件源全域 17 处全量反查；7 名全域反查（含 `.."_timeout_fx"` 动态拼名追踪）无遗漏生成点。未核验：动画包内部时长与循环性、多客户端表现。
 - 游戏运行：未运行。
 - 结构检查：validate_page 通过（0 issue；112 行、13955 字节，standard 档内）；validate_source_links --strict 通过（34 处引用、0 error／0 warning）；Lua 示例另存临时文件经 parser_probe --syntax-only 通过（只查语法，未执行，临时文件已删）。
 
-返回 [[reference/prefabs/fx-water-index|水面、航海与船件]]。
+返回 [[index/reference/prefabs/fx-water-index|水面、航海与船件]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-10）。

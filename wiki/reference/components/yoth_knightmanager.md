@@ -1,13 +1,13 @@
 ---
 title: "yoth_knightmanager"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-11-29"
 type: component
 summary: "马年活动（YOTH）世界宿主组件：登记激活的骑士神殿与公主帽，按冷却与在场判定从公主帽 petleash 生成 shadow 剑士 knight_yoth，供神殿与舞台协作读取。"
 aliases: ["yoth_knightmanager", "马年骑士管理器", "骑士神殿管理器", "YOTH knight manager"]
 tags: [component, callback, event]
 dst_build: "steam-buildid:26335394"
-sources: ["components/yoth_knightmanager.lua", "prefabs/forest.lua", "prefabs/hats.lua", "prefabs/yoth_knightshrine.lua"]
+sources: ["components/yoth_knightmanager.lua", "prefabs/forest.lua", "prefabs/hats.lua", "prefabs/yoth_knightshrine.lua", "simutil.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -30,10 +30,10 @@ status: active
 | `GetActiveKnightShrines()` | 返回 shrine 集合表 | 直接返回内部 `shrines` 表（键为实体）；[[reference/components/yoth_hecklermanager]] 洗牌后选落点。([yoth_knightmanager.lua:39-41](../../../raw/current/scripts/components/yoth_knightmanager.lua#L39-L41) |
 | 神殿登记 | 世界事件驱动 | `ms_knightshrineactivated`／`ms_knightshrinedeactivated` 由 yoth_knightshrine 的仪式状态推送（[yoth_knightshrine.lua:79](../../../raw/current/scripts/prefabs/yoth_knightshrine.lua#L79)、[131](../../../raw/current/scripts/prefabs/yoth_knightshrine.lua#L131)）。([yoth_knightmanager.lua:18-33](../../../raw/current/scripts/components/yoth_knightmanager.lua#L18-L33) |
 | `RegisterPrincess(owner, hat)` | 实体, 公主帽实体 | 经世界事件 `ms_register_yoth_princess`（由公主帽 onequip 侧推送，[hats.lua:6343](../../../raw/current/scripts/prefabs/hats.lua#L6343）；登记后短延迟尝试生成，冷却中且近旁无骑士则推 `yoth_oncooldown` 供 wisecracker 用。([yoth_knightmanager.lua:168-180](../../../raw/current/scripts/components/yoth_knightmanager.lua#L168-L180) |
-| `IsOnCooldown(owner)` | 返回 boolean | 玩家看 `yoth_princesscooldown_buff` debuff；非实体主人按"9 距离内最近玩家"追责，对象（如箱子）一律视为冷却中。([yoth_knightmanager.lua:50-67](../../../raw/current/scripts/components/yoth_knightmanager.lua#L50-L67) |
+| `IsOnCooldown(owner)` | 返回 boolean | 玩家持有者直接查 `yoth_princesscooldown_buff`。持有者为非玩家时，按距离筛查距持有者不足 9 单位、存活且可见的玩家，有任一玩家无此状态便返回 false，否则返回 true。状态的附加与保存见 [[reference/prefabs/year-knight-princess-cooldown|公主套装召骑士冷却]]。[冷却判定](../../../raw/current/scripts/components/yoth_knightmanager.lua#L50-L67) · [查找过滤](../../../raw/current/scripts/simutil.lua#L116-L141) |
 | `TryToSpawnKnights(owner)` | 返回 boolean | 门禁：有公主帽、非冷却、32 距内无 `gilded_knight`、主人不在船上平台、帽下无现存 knight_yoth；成功则在 6-20 距离找落点调 `SpawnKnights`。([yoth_knightmanager.lua:128-166](../../../raw/current/scripts/components/yoth_knightmanager.lua#L128-L166) |
 | `SpawnKnights(hat, pos)` | 帽实体, 位置 | 临时改写 `petleash` 的 onspawnfn 设骑士名（`SetHorsemanOfTheAporkalypse`），`SpawnPetAt("knight_yoth")` 后隐藏，按 0.75s＋序号间隔 `RevealKnight`；先播 `yothknightwarningsound`。([yoth_knightmanager.lua:81-110](../../../raw/current/scripts/components/yoth_knightmanager.lua#L81-L110) |
-| `RescheduleSpawnKnights(owner, timetocheck)` | 实体, 秒(可选) | 取消旧任务后按默认 5-6s 重试；`TryToSpawnKnights` 无论成败都会自续。([yoth_knightmanager.lua:116-125](../../../raw/current/scripts/components/yoth_knightmanager.lua#L116-L125) |
+| `RescheduleSpawnKnights(owner, timetocheck)` | 实体，秒（可选） | 取消旧任务后按传入时长或默认 5～6 秒重排。`TryToSpawnKnights` 在缺少已登记公主面具或面具无 `petleash` 时直接返回，通过这一步才会重排。其后的冷却等门槛即使未通过，已排任务也会继续。[调度](../../../raw/current/scripts/components/yoth_knightmanager.lua#L116-L125) · [入口顺序](../../../raw/current/scripts/components/yoth_knightmanager.lua#L128-L138) |
 
 ## 典型接入
 
@@ -68,6 +68,7 @@ end
 ## 验证记录
 
 - 源码审阅：2026-10-28，steam-buildid:26230496，通读 components/yoth_knightmanager.lua 全文，核验 forest.lua 挂载、hats.lua 公主帽事件源、yoth_knightshrine.lua 神殿事件配对及三个读取消费者。
+- 局部源码审阅：2026-11-29，Steam buildid 26797476。核对 `IsOnCooldown` 的非玩家分支及玩家查找过滤、`TryToSpawnKnights` 的提前返回与重排次序。对应实现与本页 26335394 基准版逐字节一致。
 - 游戏运行：未运行。
 - 结构检查：未执行。
 

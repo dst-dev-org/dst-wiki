@@ -1,12 +1,12 @@
 ---
 title: "wx78_abilitycooldowns"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-11-29"
 type: component
 summary: "WX-78 技能冷却组件：以哈希为键管理 wx78_abilitycooldown 冷却实体，服务端重启／停止，双端查询并驱动 UI。"
 aliases: ["WX78技能冷却", "技能冷却", "wx78_abilitycooldowns"]
 tags: [component, network, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26797476"
 sources: ["components/wx78_abilitycooldowns.lua", "prefabs/wx78.lua", "prefabs/wx78_abilitycooldown.lua", "stategraphs/SGwx78_common.lua", "prefabs/wx78_common.lua", "widgets/upgrademodulesdisplay.lua", "prefabs/wx78_shadow_fuel_debuff.lua"]
 reliability: verified
 validation: source-reviewed
@@ -49,15 +49,18 @@ if wx:IsInCooldown("my_module") then                  -- 双端可查
 end
 ```
 
-- 调整与验证：冷却实体 prefab 自带 net classified（`SetClassifiedTarget` 指向宿主），客户端读百分比走 replica；`GetLength/GetPercent` 在 ([wx78_abilitycooldown.lua:7-15](../../../raw/current/scripts/prefabs/wx78_abilitycooldown.lua#L7-L15)。
+- 调整与验证：冷却实体带 `CLASSIFIED` 标签和三个净变量（`_name`＝net_hash、`_pct`＝net_byte、`_len`＝net_ushortint）；`SetClassifiedTarget(宿主)` 不是 prefab 自己设的，而是生成方 `RestartAbilityCooldown` 在 `SpawnPrefab` 后调用。客户端**没有 replica**：`wx78_abilitycooldowns` 在 `common_postinit` 里就作为普通组件挂到玩家身上，冷却实体的 `_name` 收到值时触发 `namedirty` → `ThePlayer.components.wx78_abilitycooldowns:RegisterAbilityCooldown(cd)`，`_pct` 的 `pctdirty` 回调把字节值 ÷180 写回本地 `pct`，`GetPercent()` 直接返回该字段。`GetLength/GetPercent` 在 ([wx78_abilitycooldown.lua:7-15](../../../raw/current/scripts/prefabs/wx78_abilitycooldown.lua#L7-L15))，登记与定向在 ([wx78_abilitycooldowns.lua:35-46](../../../raw/current/scripts/components/wx78_abilitycooldowns.lua#L35-L46)、[:51-66](../../../raw/current/scripts/components/wx78_abilitycooldowns.lua#L51-L66))。
 
 ## 常见陷阱与限制
 
-- **键是哈希数值不是字符串**：内部 `cooldowns` 以 `hash(abilityname)` 为键；直接遍历或索引要用 GetHash 转换（UI 也先转换再读，([upgrademodulesdisplay.lua:663-672](../../../raw/current/scripts/widgets/upgrademodulesdisplay.lua#L663-L672)）。
+- **键是哈希数值不是字符串**：内部 `cooldowns` 以 `hash(abilityname)` 为键；直接遍历或索引要用 GetHash 转换。HUD 对占位芯片做同样的哈希查询。[HUD 读取](../../../raw/current/scripts/widgets/upgrademodulesdisplay.lua#L665-L675)。
 - **abilityname==0 只打印不拒绝**：注册非法名仅输出日志且不注册，调用方拿不到错误返回（[实现](../../../raw/current/scripts/components/wx78_abilitycooldowns.lua#L37-L40)）。
-- **专用 UI 直读内部表**：upgrademodulesdisplay 直接 `pairs(cooldowns)` 绕过封装（[直读](../../../raw/current/scripts/widgets/upgrademodulesdisplay.lua#L663)），改动组件内部结构会破坏该 widget。
+- **专用 UI 直读内部表**：upgrademodulesdisplay 直接 `pairs(cooldowns)` 绕过封装（[直读](../../../raw/current/scripts/widgets/upgrademodulesdisplay.lua#L665-L667)），改动组件内部结构会破坏该 widget。
 
 ## 验证记录
+
+- 2026-11-29，Steam build 26797476 定向复核并改写「调整与验证」的客户端读法：本组件是 `common_postinit`（[wx78.lua:715](../../../raw/current/scripts/prefabs/wx78.lua#L715)）挂的普通组件，全仓无 `wx78_abilitycooldowns` replica；客户端靠冷却实体的 `namedirty`（[prefab:1-5](../../../raw/current/scripts/prefabs/wx78_abilitycooldown.lua#L1-L5)）登记进该表、靠 `pctdirty`（[prefab:48-50](../../../raw/current/scripts/prefabs/wx78_abilitycooldown.lua#L48-L50)）更新本地百分比，`SetClassifiedTarget` 的调用方改记为 `RestartAbilityCooldown`（[组件:51-66](../../../raw/current/scripts/components/wx78_abilitycooldowns.lua#L51-L66)）。
+- 2026-11-28，Steam build `26797476` 定点复核。核对 HUD 冷却表读取和事件监听，前者引用后移两行。芯片位置动画改动见报告，冷却组件的接口、事件与参照示例以旧页快照对照沿用。 [复查记录](../../updates/build-26797476/index.md#wiki-沿用记录)。
 
 - 源码审阅：2026-10-28，Steam buildid 26230496；覆盖组件全文、两个挂接点、SG 与 wx78_common 查询、UI 监听与直读、暗影燃料借道、冷却实体 prefab。
 - 结构检查：本批 validate_page、validate_source_links 及示例 lua 语法探测（见批级记录）。

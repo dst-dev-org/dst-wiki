@@ -1,13 +1,13 @@
 ---
 title: "回旋镖（boomerang）"
 created: "2026-11-06"
-updated: "2026-11-07"
+updated: "2026-12-01"
 type: prefab
 summary: "原版手持投掷武器 boomerang：武器本体即投射物，攻击脱手飞出追踪命中，命中／脱靶都飞回（仅命中时掷出者为鬼魂才落地）；CATCH 提示需弹体 catchable 与操作者 cancatch，接取后仅在背包开启时自动装备（HANDS 空闲）或入包；伤害 27.2、耐久 10、耗尽不返回原地移除。"
-aliases: ["boomerang", "回旋镖", "Boomerang", "飞去来器", "投掷武器"]
+aliases: ["boomerang", "回旋镖", "Boomerang", "飞去来器", "投掷武器", "boomerang_advent", "槲寄镖", "boomerang_bananarang", "香蕉回旋镖", "boomerang_bandedwood", "残月回旋镖", "boomerang_tiger", "老虎回旋镖"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/boomerang.lua", "components/projectile.lua", "components/weapon.lua", "components/combat.lua", "components/catcher.lua", "components/finiteuses.lua", "components/equippable.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/inventory.lua", "components/wisecracker.lua", "components/builder.lua", "widgets/widgetutil.lua", "prefabs/player_common.lua", "prefabs/charlie_boss.lua", "prefabs/voidcloth_boomerang.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua", "componentactions.lua", "actions.lua", "tuning.lua", "constants.lua", "recipes.lua", "recipes_filter.lua", "prefabs/scienceprototyper.lua", "standardcomponents.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "map/boons.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/boomerang.lua", "components/projectile.lua", "components/weapon.lua", "components/combat.lua", "components/catcher.lua", "components/finiteuses.lua", "components/equippable.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/inventory.lua", "components/wisecracker.lua", "components/builder.lua", "widgets/widgetutil.lua", "prefabs/player_common.lua", "prefabs/charlie_boss.lua", "prefabs/voidcloth_boomerang.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua", "componentactions.lua", "actions.lua", "tuning.lua", "constants.lua", "recipes.lua", "recipes_filter.lua", "prefabs/scienceprototyper.lua", "standardcomponents.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "map/boons.lua", "languages/chinese_s.po", "prefabskins.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -30,7 +30,7 @@ status: active
 
 共同初始化（[boomerang.lua#L89-L115](../../../raw/current/scripts/prefabs/boomerang.lua#L89-L115)）：实体组件＋`MakeInventoryPhysics`→`RemovePhysicsColliders`（全程无物理碰撞，飞行只靠 projectile 逐帧距离判定）→bank／build `boomerang`＋`idle`＋`SetRayTestOnBB(true)`→公共端标签 `thrown`／`weapon`／`projectile`（[pristine 镜像注释](../../../raw/current/scripts/prefabs/boomerang.lua#L104-L110)）→`MakeInventoryFloatable("small", 0.18, {0.8, 0.9, 0.8}, true, -6, {sym_build = "swap_boomerang"})`→`SetPristine`（非主模拟返回）→主模拟依次 weapon→finiteuses→inspectable→projectile→inventoryitem→equippable→`MakeHauntableLaunch`。装备槽用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.BOOMERANG`＝回旋镖（Boomerang）。[.po](../../../raw/current/scripts/languages/chinese_s.po#L339949-L339952)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.BOOMERANG`＝回旋镖（Boomerang）。[.po](../../../raw/current/scripts/languages/chinese_s.po#L340034-L340037)
 
 数值（tuning 键＋实际值；`wilson_attack`＝34×倍率 1，[tuning.lua#L31-L38](../../../raw/current/scripts/tuning.lua#L31-L38)）：
 
@@ -50,6 +50,10 @@ status: active
 | 世界生成：WeaponBoon 恩惠布局 `item_area` 从 4 件武器（含 boomerang）PickSome 1 件；`worldgen_main` 按森林倍率随机抽 3–8 个 Sandbox 布局、登记到对应任务区，故可随世界生成落地（落点与频率未核验） | [boons.lua#L150-L155](../../../raw/current/scripts/map/boons.lua#L150-L155)、[抽取](../../../raw/current/scripts/worldgen_main.lua#L300-L317)、[布点](../../../raw/current/scripts/worldgen_main.lua#L368-L373) |
 | 特殊消费端：Charlie boss 监听弹体 `weapononattack`，对飞行的 boomerang `Deflect`（`SetKeepOnDeflect(true)` 保证实体不被移除）并朝攻击者反弹 | [charlie_boss.lua#L260-L285](../../../raw/current/scripts/prefabs/charlie_boss.lua#L260-L285) |
 
+### 皮肤
+
+槲寄镖 `boomerang_advent`、香蕉回旋镖 `boomerang_bananarang`、残月回旋镖 `boomerang_bandedwood`、老虎回旋镖 `boomerang_tiger` 共用 `boomerang_init_fn`，设置本体外观与物品栏图标。装备读取 `swap_boomerang`。投出与返航都用同一实体的 `spin_loop`，命中表现沿用 `impact`。[皮肤表](../../../raw/current/scripts/prefabskins.lua#L375-L381) [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2619-L2659) [初始化](../../../raw/current/scripts/prefabskin.lua#L105-L128) [持握](../../../raw/current/scripts/prefabs/boomerang.lua#L12-L22) [飞行与命中](../../../raw/current/scripts/prefabs/boomerang.lua#L39-L78) [简中](../../../raw/current/scripts/languages/chinese_s.po#L394890-L394907)
+
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
@@ -64,8 +68,8 @@ status: active
 | API／数据：`projectile` 标签（武器侧） | `DoAttack` 据此走 DropItem＋Throw 投掷分支；玩家远程攻击豁免虚空断档检查 | 主模拟 | [投掷分支](../../../raw/current/scripts/components/combat.lua#L1168-L1175)、[远程豁免](../../../raw/current/scripts/components/combat.lua#L813-L824) |
 | API／数据：`ANNOUNCE_BOOMERANG` 播报 | 玩家被 `attacked` 且 `data.weapon.prefab == "boomerang"`（回程弹自伤）→talker 播报 | 客户端表现；wisecracker 组件挂玩家 | [wisecracker.lua#L80-L84](../../../raw/current/scripts/components/wisecracker.lua#L80-L84)、[.po 键](../../../raw/current/scripts/languages/chinese_s.po#L5969-L5972) |
 | 关联 Prefab：`impact` | OnHit 命中有效目标时生成，`AddFollower` 跟随目标 `hiteffectsymbol` 做受击特效 | 主模拟；目标无 combat 则不生成 | [[reference/prefabs/impact]]；[OnHit 内](../../../raw/current/scripts/prefabs/boomerang.lua#L71-L78) |
-| 关联 Prefab：`voidcloth_boomerang`（阴郁回旋镖） | 同族另一注册：装备时 `weapon:SetProjectile("voidcloth_boomerang_proj")` 发射代理投射物，而非本体脱手 | 另册注册（[recipes.lua#L870](../../../raw/current/scripts/recipes.lua#L870)）；名称 [po](../../../raw/current/scripts/languages/chinese_s.po#L351349-L351352) | [[reference/prefabs/voidcloth_boomerang]]；[接线对照](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L208-L209) |
-| 皮肤 | bananarang（香蕉回旋镖）／bandedwood（残月回旋镖）／tiger（老虎回旋镖）共 3 种 | 统一 `boomerang_init_fn`（basic_init_fn，build `boomerang`） | [注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2599-L2620)、[init](../../../raw/current/scripts/prefabskin.lua#L196-L197)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L394634-L394647) |
+| 关联 Prefab：`voidcloth_boomerang`（阴郁回旋镖） | 同族另一注册：装备时 `weapon:SetProjectile("voidcloth_boomerang_proj")` 发射代理投射物，而非本体脱手 | 另册注册（[recipes.lua#L870](../../../raw/current/scripts/recipes.lua#L870)）；名称 [po](../../../raw/current/scripts/languages/chinese_s.po#L351439-L351442) | [[reference/prefabs/voidcloth_boomerang]]；[接线对照](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L208-L209) |
+| 皮肤 | 四款皮肤共用本体的投掷与返航路径 | 持握、地面及飞行表现 | [皮肤](#皮肤) |
 | 资源：anim／swap 动画包 | boomerang.zip（bank `boomerang`）／swap_boomerang.zip（build＋持握符号） | 静态声明 | [声明](../../../raw/current/scripts/prefabs/boomerang.lua#L1-L5) |
 
 ## 典型接入
@@ -102,8 +106,12 @@ end)
 
 ## 验证记录
 
+- 整页基线 26474873。Steam build 27075228 定向核对四款皮肤的注册、译名与持握、飞行回调。
+- 局部源码复核（2026-11-30）。整页基线为 Steam build `26474873`，本次以 `26797476` 核对三款皮肤的登记、简中名称、地面／持握外观与飞行态沿用本体。
+
 - 源码审阅：2026-11-06，Steam buildid 26335394。核验 prefabs/boomerang.lua 全文（156 行）；components/projectile.lua 全文（Throw／Hit／Miss／Catch／OnUpdate／CheckStuck／CheckTarget／Deflect）；weapon.lua OnAttack／LaunchProjectile 路径；finiteuses.lua 全文；catcher.lua 全文；combat.lua DoAttack 投掷分支／GetAttackRange／CanHitTarget 远程豁免／OnAttack 调用点；inventory DropItem→RemoveItem 强制卸装链；equippable 默认 HANDS；SGwilson throw／catch_pre／catch 状态与动画选择、客户端镜像；CATCH 动作定义与 componentactions 生成；wisecracker 播报；tuning 三键＋wilson_attack；配方行、科技树与两台原型机映射、配方过滤器；名称／播报／皮肤 po 键；boons 与 charlie_boss 消费端；voidcloth_boomerang 代理接线对照；treasurechest.lua 中 boomerang 核为 scrapbook 依赖数据。2026-11-07 第四轮复检：接回承诺（脱靶返航、命中鬼魂才落地、背包开启与 HANDS 空闲）、`hitdist` 判定与三条脱靶路径、WeaponBoon 经 `worldgen_main` 抽取落地。未覆盖：皮肤贴图内容、voidcloth_boomerang 自身机制（仅核对照点）。
 - 游戏运行：未运行。27.2 伤害、接取半径 2、往返最多扣 2 耐久等均为源码推导，非运行测量。
 - 结构检查：validate_page.py 通过（109 行／19321 字节，standard 档内）；validate_source_links.py --strict 通过（0 error 0 warning）。
 
-返回 [[reference/prefabs/weapons-combat-index|武器与战斗]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/weapons-combat-index|武器与战斗]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。

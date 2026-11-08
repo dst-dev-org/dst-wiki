@@ -68,5 +68,5 @@ inst.components.pinnable:SpawnShatterFX(ratio)
 - 源码审阅：2026-10-30，Steam buildid 26230496。五注册配置、加载器协议、spat 弹命中落斑、pinnable 默认列表与碎裂算法（含 ratio 覆盖行为）、spat 弹依赖声明核验。前轮"splat 本名无生成点"系检索截断（head 截断 spat.lua 后段）所致，本轮回填纠正。未覆盖：`spat_splat`／`spat_splash` 动画资源内容、pinnable 使用者的完整列表（shatterfx.md 已记辨析）、晚加入时序。
 - 游戏运行：未运行；溅斑视觉与 AddChild 表现未实测。
 
-返回 [[reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

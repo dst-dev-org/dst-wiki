@@ -65,5 +65,5 @@ fx.Transform:SetPosition(x, y, z)   -- 命中点落点；animover 自删
 - 源码审阅：2026-10-30，Steam buildid 26230496。单注册配置、加载器协议、OnHitInk 全链（洼地分流与上墨遍历）、依赖声明、.po 名称键核验完毕。未覆盖：`squid_watershoot` 动画资源内容、晚加入时序。
 - 游戏运行：未运行；溅落视觉未实测。
 
-返回 [[reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

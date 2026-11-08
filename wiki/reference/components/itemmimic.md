@@ -1,12 +1,12 @@
 ---
 title: "itemmimic：拟态物品现形与 TurnEvil"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: component
-summary: "把物品登记为拟态：按装备槽/持有状态监听使用事件，到点或自动到期时现形替换为 itemmimic_revealed 并惊吓掉落者。"
+summary: "把物品登记为拟态。使用事件和到期任务分别触发现形判定，显形时换成 itemmimic_revealed，可向有效且带状态图的目标发惊吓事件。"
 aliases: [物品拟态, 拟态物品现形, itemmimic, 拟怪物品]
 tags: [component, callback, item, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["components/itemmimic.lua", "components/itemmimicconfig.lua", "componentutil.lua", "components/shadowthrall_mimics.lua", "components/builder.lua", "actions.lua", "components/trader.lua", "components/hauntable.lua", "components/pocketwatch_dismantler.lua", "prefabs/staff_common.lua", "prefabs/wx78_mimicspawner.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,16 +17,16 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在拟态物品上的服务端行为组件。自动现形倒计时（默认一天＋随机一天）内按"怎么被用"决定是否提前现形：手持使用/攻击、头身装备挨打、容器内非白名单动作、机器交互都会触发判定；现形即 `TurnEvil`——弹出持有者背包、替换为 `itemmimic_revealed` 并惊吓掉精神（[TurnEvil](../../../raw/current/scripts/components/itemmimic.lua#L201-L229)）。
+- 职责与适用：挂在拟态物品上的服务端行为组件。自动判断倒计时（默认一天＋随机一天）到期会重新判定；手持使用或攻击、头身装备挨打、容器内非白名单动作和机器交互也能提前触发判定。显形由 `TurnEvil` 执行，尝试经最外层持有者的库存或容器丢出物品，再替换成拟态蠕虫。惊吓和理智扣减的条件见下表。[到期判定](../../../raw/current/scripts/components/itemmimic.lua#L80-L89) [显形](../../../raw/current/scripts/components/itemmimic.lua#L201-L229)
 - 优先使用：原版影子暗影拟怪来源在 `shadowthrall_mimics` 组件（[挂载](../../../raw/current/scripts/components/shadowthrall_mimics.lua#L59)）；自制拟态物品 `AddComponent("itemmimic")`，要动作级强制揭示再加 [[reference/components/itemmimicconfig]]。
-- 重要副作用：非装备类拟态物入包后 8~12 秒必现形（[入包](../../../raw/current/scripts/components/itemmimic.lua#L59-L71)）；`pausesources` 非空时暂停自动现形并记录剩余时间（[暂停](../../../raw/current/scripts/components/itemmimic.lua#L178-L185)）。
+- 重要副作用：非装备类拟态物入包后排 8 至不足 12 秒的任务。到期用入包时取得的持有者重新判定；只读容器或使用者门仍可阻止显形。`pausesources` 非空时暂停自动现形倒计时并记录剩余时间。[排程与回调](../../../raw/current/scripts/components/itemmimic.lua#L43-L71) [判定门](../../../raw/current/scripts/componentutil.lua#L2331-L2363) [暂停](../../../raw/current/scripts/components/itemmimic.lua#L178-L185)
 - 修改边界：组件处理"何时现形"，动作级白名单由 itemmimicconfig＋全局 `ShouldItemMimicBeRevealedFor` 判定链决定（[门禁](../../../raw/current/scripts/componentutil.lua#L2339)）；单独挂本组件不产生强制揭示。
 
 ## 关键接口
 
 | 接口／字段 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
-| `TurnEvil(target)` | target 为使用者实体或 nil | 从所有者容器 `DropItem`，`ReplacePrefab("itemmimic_revealed")`，对新实体 `PushEvent("jump", target)`；target 有效则 `startled`，判定通过再扣 `SANITY_SMALL`(10)（[实现](../../../raw/current/scripts/components/itemmimic.lua#L201-L229)）。 |
+| `TurnEvil(target)` | target 为使用者实体或 nil | 若物品有最外层持有者，尝试经其库存或容器 `DropItem`。换成 `itemmimic_revealed` 并向新实体发 `jump`。target 有效且有状态图才发 `startled`；还须重新判定通过、目标有理智组件且模式未禁用理智，才扣 `SANITY_SMALL`。[实现](../../../raw/current/scripts/components/itemmimic.lua#L201-L229) |
 | `AddPauseSource(source, reason)` | 源实体＋理由串 | 记入 `pausesources`（SourceModifierList 布尔表），并取消自动现形任务、把剩余时间存 `reveal_time_remaining`（[实现](../../../raw/current/scripts/components/itemmimic.lua#L178-L185)）。 |
 | `RemovePauseSource(source, reason)` | 同上 | 全部暂停源解除后按剩余时间重启自动现形（[实现](../../../raw/current/scripts/components/itemmimic.lua#L187-L199)）。 |
 | `SetNoLoot(noloot)` | 布尔 | 存档字段；TurnEvil 后转给 revealed 实体（[SetNoLoot](../../../raw/current/scripts/components/itemmimic.lua#L231-L233)）。 |
@@ -58,7 +58,7 @@ inst.components.itemmimic:SetNoLoot(true)  -- 现形怪不掉该物品承载的�
 inst:RemoveComponent("itemmimic")
 ```
 
-- 调整与验证：自动现形周期为 `ITEMMIMIC_AUTO_REVEAL_BASE + rand×RAND`（各一天，[调谐](../../../raw/current/scripts/tuning.lua#L8518-L8519)）；现形实体与惊吓表现由 `itemmimic_revealed` prefab 决定，本页未核验。
+- 调整与验证：自动判定周期为 `ITEMMIMIC_AUTO_REVEAL_BASE + rand×RAND`（各一天，[调谐](../../../raw/current/scripts/tuning.lua#L8519-L8520)）。显形后的跳跃、踩散与重新伪装见[[reference/prefabs/mimics|拟态蠕虫]]。
 
 ## 常见陷阱与限制
 
@@ -74,3 +74,4 @@ inst:RemoveComponent("itemmimic")
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 通过；lua 示例通过 parser_probe 语法检查。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-08）。

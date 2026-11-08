@@ -1,12 +1,12 @@
 ---
 title: "浆果与多汁浆果的生熟两态（berries、berries_juicy 与各自 _cooked）"
 created: "2026-11-08"
-updated: "2026-11-08"
+updated: "2026-11-09"
 type: prefab
 summary: "veggies.lua 的 4 个无种子浆果注册：生熟三维、6／3 天与 2／1 天保质、BERRY 次级食性、可作一次性海钓拟饵，以及三种浆果丛的采摘、撞落与采后再生差异。"
-aliases: ["berries", "berries_cooked", "berries_juicy", "berries_juicy_cooked", "浆果", "烤浆果", "多汁浆果", "烤多汁浆果", "浆果丛", "多汁浆果丛"]
+aliases: ["berries", "berries_cooked", "berries_juicy", "berries_juicy_cooked", "浆果", "烤浆果", "多汁浆果", "烤多汁浆果"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/veggies.lua", "prefabs/berrybush.lua", "prefabs/tumbleweed.lua", "prefabs/oceanfishingrod.lua", "prefabs/oceanfish.lua", "prefabs/oceanfishdef.lua", "prefabs/smallbird.lua", "containers.lua", "cooking.lua", "standardcomponents.lua", "components/pickable.lua", "components/edible.lua", "components/eater.lua", "components/perishable.lua", "components/stackable.lua", "components/cookable.lua", "components/bait.lua", "components/oceanfishingtackle.lua", "components/oceanfishingrod.lua", "components/snowmandecoratable.lua", "stategraphs/SGwilson.lua", "map/forest_map.lua", "map/customize.lua", "tuning.lua", "constants.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：`prefabs/veggies.lua` 的 `MakeVeggie` 为 `VEGGIES` 每项生成生／熟两件物品；本页覆盖 `berries`、`berries_juicy` 及各自 `_cooked` 共 4 个可食物品注册，来自 `SEEDLESS` 表内的两个 `VEGGIES` 键；因此没有种子、巨型与称重导出。[表项](../../../raw/current/scripts/prefabs/veggies.lua#L85-L101)、[SEEDLESS](../../../raw/current/scripts/prefabs/veggies.lua#L160-L168)、[注册循环](../../../raw/current/scripts/prefabs/veggies.lua#L1102-L1108)
 - 优先使用：端分界、生熟公共组件集合、`cookable` 接线与堆叠／新鲜度通则见 [[reference/prefabs/farm-crops-staple#共用工厂与生熟两态]]；本页只写四键差异、获得路径与拟饵字段。三维与保质见[生熟两态数值](#生熟两态数值)。
 - 重要副作用：两键都写 `secondaryfoodtype = FOODTYPE.BERRY`，生熟都带 `edible_BERRY` 次级标签；生件带 `oceanfishing_lure` tag 与 `oceanfishingtackle`，可装进海钓杆鱼饵格，中鱼后按 `single_use` 销毁；`berries_juicy` 采摘是抛出 3 颗而不是一叠入包。[写入](../../../raw/current/scripts/prefabs/veggies.lua#L595-L600)、[拟饵 tag](../../../raw/current/scripts/prefabs/veggies.lua#L585-L587)、[抛落](../../../raw/current/scripts/prefabs/berrybush.lua#L353-L360)
-- 修改边界：不含种子注册、巨型／打蜡变体与农田生长，也不含烹饪锅食谱；浆果丛实体的施肥、枯萎与雪覆盖只写与采摘有关的分支。
+- 修改边界：不含种子注册、巨型／打蜡变体与农田生长，也不含烹饪锅食谱；浆果丛实体的施肥、枯萎与雪覆盖只写与采摘有关的分支（丛本体、挖起与回种见 [[reference/prefabs/berry-bushes]]）。同为无种子的野外采集食物，香蕉／无花果／仙人掌肉见 [[reference/prefabs/tropical-gathered-fruits]]。
 
 ## 注册与构造
 
@@ -133,8 +133,8 @@ retune("berries_juicy_cooked", nil, 3 * GLOBAL.TUNING.TOTAL_DAY_TIME)
 ## 验证记录
 
 - 源码审阅：2026-11-08，Steam buildid 26335394。核对 `veggies.lua` 全文（`MakeVegStats` 位序、两键表项、`fn`／`fn_cooked`、拟饵与资源分支、导出与注册段、`SEEDLESS`）、`berrybush.lua` 全文（三件注册、`normal_postinit`／`juicy_postinit`、挖起与火鸡分支）、`pickable` 的 `SetUp`／`Pick`／`SpawnProductLoot`、`edible` 的标签写入器与腐坏结算、`eater` 的 `TestFood`、`stackable`／`perishable`／`cookable`／`bait` 的相关分支、`oceanfishingtackle`／`oceanfishingrod` 的拟饵读取与消耗、`containers` 的鱼饵槽判定、`oceanfish`／`oceanfishdef`／`smallbird` 的饮食、`tumbleweed` 的战利品抽取、`cooking` 的食材表、`snowmandecoratable` 的装饰映射、`tuning` 的基准与 `PERISH_*`／`CALORIES_*`／`HEALING_*`／`BERRY_*` 再生常量、`constants` 的 `FOODTYPE`，以及简中 4 个名称键。
-  名称核验：`NAMES.BERRIES`＝浆果、`BERRIES_COOKED`＝烤浆果、`BERRIES_JUICY`＝多汁浆果、`BERRIES_JUICY_COOKED`＝烤多汁浆果。[BERRIES](../../../raw/current/scripts/languages/chinese_s.po#L339395-L339397)、[BERRIES_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L339400-L339402)、[BERRIES_JUICY](../../../raw/current/scripts/languages/chinese_s.po#L339405-L339407)、[BERRIES_JUICY_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L339410-L339412)
-  相关实体同批核对：`berrybush`／`berrybush2`＝浆果丛、`berrybush_juicy`＝多汁浆果丛、`perd`＝火鸡。[BERRYBUSH](../../../raw/current/scripts/languages/chinese_s.po#L339415-L339417)、[BERRYBUSH2](../../../raw/current/scripts/languages/chinese_s.po#L339420-L339422)、[BERRYBUSH_JUICY](../../../raw/current/scripts/languages/chinese_s.po#L339425-L339427)、[PERD](../../../raw/current/scripts/languages/chinese_s.po#L346800-L346802)
+  名称核验：`NAMES.BERRIES`＝浆果、`BERRIES_COOKED`＝烤浆果、`BERRIES_JUICY`＝多汁浆果、`BERRIES_JUICY_COOKED`＝烤多汁浆果。[BERRIES](../../../raw/current/scripts/languages/chinese_s.po#L339480-L339482)、[BERRIES_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L339485-L339487)、[BERRIES_JUICY](../../../raw/current/scripts/languages/chinese_s.po#L339490-L339492)、[BERRIES_JUICY_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L339495-L339497)
+  相关实体同批核对：`berrybush`／`berrybush2`＝浆果丛、`berrybush_juicy`＝多汁浆果丛、`perd`＝火鸡。[BERRYBUSH](../../../raw/current/scripts/languages/chinese_s.po#L339500-L339502)、[BERRYBUSH2](../../../raw/current/scripts/languages/chinese_s.po#L339505-L339507)、[BERRYBUSH_JUICY](../../../raw/current/scripts/languages/chinese_s.po#L339510-L339512)、[PERD](../../../raw/current/scripts/languages/chinese_s.po#L346885-L346887)
   未覆盖：浆果丛的皮肤／打蜡外观、施肥与雪覆盖的完整行为、火鸡 `perd` 的后续行为、quagmire 事件数据；生成点检索只覆盖 `pickable` 产品、挖起掉落与风滚草表，未穷举动态选名与模组注入。
 - 游戏运行：未运行。三维、天数与秒数均为 tuning 推导（`CALORIES_TINY`＝75/8＝9.375、`PERISH_FAST`＝6×480 秒），撞取与抛落是代码路径推导。
 - 结构检查：`validate_page.py` 通过（standard 档内）；`validate_source_links.py --strict` 0 错 0 警。
@@ -145,4 +145,5 @@ retune("berries_juicy_cooked", nil, 3 * GLOBAL.TUNING.TOTAL_DAY_TIME)
 - 采摘与食用：[[reference/components/pickable]]、[[reference/components/edible]]、[[reference/components/eater]]
 - 海钓与装饰：[[reference/components/oceanfishingtackle]]、[[reference/components/snowmandecor]]
 
-返回 [[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/crops-seeds-gathered-index|作物、种子与采集物]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

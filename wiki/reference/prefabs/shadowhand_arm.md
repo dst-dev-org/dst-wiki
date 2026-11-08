@@ -22,7 +22,7 @@ status: active
 - 优先使用：做"固定起点＋移动端点"的拉长视觉（触手、影子、绳索类贴地表现）时复用这套结构；直接借用 `shadowhand_arm` 时只需给它 `stretcher` 目标并自行清理。[典型接入](#给自定义宿主生成拉伸手臂)
 - 重要副作用：手臂**没有伤害、没有碰撞、没有自删**；`NOCLICK`＋`FX` 标签，`persists=false`。手臂的 `LightWatcher` 触发 `enterlight` 时，普通／遮蔽手部会经各自监听消散；手臂没有自己的光照监听，而是在手部退场时被驱动播放 `arm_scare`，再由手部移除。[手臂工厂](../../../raw/current/scripts/prefabs/shadowhand.lua#L222-L252)、[手部监听](../../../raw/current/scripts/prefabs/shadowhand.lua#L180-L182)
 - 修改边界：只覆盖两只手臂的工厂、两种 build、生成点、拉伸接线与由宿主负责的清理；`shadowhand`／`shadowhand_shrouded` 本体的追火、熄灭、理智光环与玩家邻近逻辑只作辨析；`shadowhand_fx` 是 `fx.lua` 的另一注册，不属本页。
-- 名称：`STRINGS.NAMES.SHADOWHAND`＝"暗影之手"、`STRINGS.NAMES.SHADOWHAND_SHROUDED`＝"恐惧之手"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349134-L349142)）；两只手臂注册名均无 `STRINGS.NAMES` 键，标题中的"伸缩手臂"是已核验效果描述。
+- 名称：`STRINGS.NAMES.SHADOWHAND`＝"暗影之手"、`STRINGS.NAMES.SHADOWHAND_SHROUDED`＝"恐惧之手"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349224-L349232)）；两只手臂注册名均无 `STRINGS.NAMES` 键，标题中的"伸缩手臂"是已核验效果描述。
 
 ## 注册与构造
 
@@ -120,7 +120,7 @@ end
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/shadowhand.lua`（348 行）；按需读取 `prefabs/charlie_hand.lua`（生成 L118-L128、清理 L181-L185、读档重建 L153-L179）、`components/stretcher.lua` 全文、`components/highlightchild.lua`（L1-L55）、`components/shadowhandspawner.lua`（L176-L198）、`prefabs/lightsout_trial.lua`（L242-L251）、`prefabs/charlie_boss_trial.lua`（L337-L355）、`fx.lua`（`shadowhand_fx` 条目 L2239-L2242）。全域反查（`grep -rn "shadowhand_arm" --include=*.lua`）：仅 `shadowhand.lua` 的依赖／注册／`armprefab` 与 `charlie_hand.lua:119` 字面生成；`shadowhand_arm_shrouded` 只在 `shadowhand.lua` 注册与 `armprefab` 链出现，无独立生成语句。台账分诊结论（2 注册、生成 shadowhand.lua:170 动态＋charlie_hand.lua:119、NOCLICK+FX、stretcher）复核属实；补充实核：手臂无自删、普通手部不设 highlight owner、`charlie_hand` 只生成普通手臂、`shadowhand_fx` 另属 `fx.lua`。
-- 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.SHADOWHAND`＝"暗影之手"（msgid "Shadow Hand"，[L349134-L349137](../../../raw/current/scripts/languages/chinese_s.po#L349134-L349137)）、`STRINGS.NAMES.SHADOWHAND_SHROUDED`＝"恐惧之手"（msgid "Horror Hand"，[L349139-L349142](../../../raw/current/scripts/languages/chinese_s.po#L349139-L349142)）；两只手臂注册名无 `STRINGS.NAMES` 键。
+- 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.SHADOWHAND`＝"暗影之手"（msgid "Shadow Hand"，[L349224-L349227](../../../raw/current/scripts/languages/chinese_s.po#L349224-L349227)）、`STRINGS.NAMES.SHADOWHAND_SHROUDED`＝"恐惧之手"（msgid "Horror Hand"，[L349229-L349232](../../../raw/current/scripts/languages/chinese_s.po#L349229-L349232)）；两只手臂注册名无 `STRINGS.NAMES` 键。
 - 分档说明：`size_class: standard`——两注册同构，但需承载两条生成链、拉伸／高亮／光照三套接线与"无自删"清理边界；无多状态生命周期，未升 complex。
 - 未覆盖：手部本体的追火／熄灭／`playerprox` 行为、`charlie_hand` 的施工演出全流程、`stretcher` 的跨端缩放同步细节、`shadow_creatures_ground_shrouded` 动画包内容；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录。
@@ -130,4 +130,4 @@ end
 
 - [[reference/components/stretcher|stretcher：朝目标拉伸动画图像]]（拉伸公式与组件边界）
 - [[reference/prefabs/waterplant_destroy|暗影手／水流／水植特效]]（`shadowhand_fx` 通用表注册的既有承载页）
-- 返回 [[reference/prefabs/fx-shadow-index|暗影生物、裂隙生物与附着]]（暗影之手／恐惧之手）
+- 返回 [[index/reference/prefabs/fx-shadow-index|暗影生物、裂隙生物与附着]]（暗影之手／恐惧之手）

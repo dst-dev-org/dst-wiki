@@ -1,12 +1,12 @@
 ---
 title: "沃拓克斯传送、灵魂与分身特效（wortox_soul_spawn_fx 等）"
 created: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: prefab
 summary: "沃拓克斯复活传送上下动画、灵魂生成、分身爆裂／消退与抵抗表现的七种通用表注册。"
 aliases: ["wortox_teleport_reviver_top", "wortox_teleport_reviver_bottom", "wortox_soul_spawn_fx", "wortox_decoy_explode_fx", "wortox_decoy_fizzle_fx", "wortox_decoy_expire_fx", "wortox_resist_fx", "沃拓克斯灵魂特效", "灵魂分身特效", "沃拓克斯抵抗特效"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["fx.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwortox_decoy.lua", "prefabs/wortox_reviver.lua", "prefabs/wortox.lua", "prefabs/panflute.lua", "prefabs/skilltree_wortox.lua", "prefabs/hats.lua", "prefabs/armor_lunarplant.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 七名均为通用表表现；传送、灵魂实体、分身伤害和抵抗判定在生成方。代理、本地动画及回收见 [[reference/mechanisms/generic-fx-factory#关键流程]]。
-- 效果中文为根据动画和调用语境核验的描述，非官方译名；七个注册名的 NAMES 键未命中，角色 Wortox 官方简中名为沃拓克斯。[角色名称](../../../raw/current/scripts/languages/chinese_s.po#L352480-L352482)
+- 效果中文为根据动画和调用语境核验的描述，非官方译名；七个注册名的 NAMES 键未命中，角色 Wortox 官方简中名为沃拓克斯。[角色名称](../../../raw/current/scripts/languages/chinese_s.po#L352570-L352572)
 
 ## 注册与构造
 
@@ -54,4 +54,5 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394。逐项核对注册字段，在 `raw/current/scripts` 全树检索七个完整名称及 `wortox_decoy_`／`wortox_teleport_reviver_` 等前缀，区分依赖声明与生成。未解包动画资源，未核验其他模组调用。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-character-index|角色技能、施法与读书]]。
+返回 [[index/reference/prefabs/fx-character-index|角色技能、施法与读书]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。

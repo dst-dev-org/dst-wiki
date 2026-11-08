@@ -1,13 +1,13 @@
 ---
 title: "boatcannon"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-11-18"
 type: component
 summary: "船载炮的弹药与开火组件：装填炮弹 prefab、被玩家瞄准占用、按状态图时序发射 complexprojectile 并给船体后坐力。"
 aliases: ["船炮", "船载加农炮", "boatcannon"]
 tags: [component, actions]
-dst_build: "steam-buildid:26335394"
-sources: ["components/boatcannon.lua", "components/boatcannonuser.lua", "prefabs/boat_cannon.lua", "stategraphs/SGboatcannon.lua", "actions.lua", "tuning.lua"]
+dst_build: "steam-buildid:26474873"
+sources: ["components/boatcannon.lua", "components/boatcannonuser.lua", "prefabs/boat_cannon.lua", "stategraphs/SGboatcannon.lua", "actions.lua", "tuning.lua", "components/complexprojectile.lua", "prefabs/cannonballs.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在船炮建筑（`boat_cannon` prefab）上，管理"装了什么弹、谁在瞄、怎么发射"；发射逻辑与弹道由 `complexprojectile` 承担。[构造](../../../raw/current/scripts/components/boatcannon.lua#L9-L23)
+- 职责与适用：挂在船炮建筑（`boat_cannon` prefab）上，管理装弹、瞄准占用和开火。开火时设置弹体的发射点与目标点，弹体的 `complexprojectile` 负责计算弹道。[构造](../../../raw/current/scripts/components/boatcannon.lua#L9-L23)、[发射](../../../raw/current/scripts/components/boatcannon.lua#L95-L108)、[弹道](../../../raw/current/scripts/components/complexprojectile.lua#L156-L172)
 - 优先使用：装填 `LoadAmmo(projectileprefab)`、查询 `IsAmmoLoaded()`、发射 `Shoot()`；瞄准占用由 `boatcannonuser:SetCannon` 间接触发 `StartAiming`／`StopAiming`，模组一般不直接调。[LoadAmmo](../../../raw/current/scripts/components/boatcannon.lua#L78-L81)
 - 重要副作用：`loadedammo` 赋值联动 `ammoloaded` tag（客户端动作过滤可见）；装/卸弹推 `ammoloaded`／`ammounloaded` 事件；`StartAiming` 加 `occupied` tag。[tag 联动](../../../raw/current/scripts/components/boatcannon.lua#L1-L7)
 - 修改边界：服务端组件（瞄准方 `boatcannonuser:SetCannon` 内有 mastersim 断言）；不存操作者，只存 `loadedammo`；弹药槽只有一个。[OnSave](../../../raw/current/scripts/components/boatcannon.lua#L25-L31)
@@ -30,7 +30,7 @@ status: active
 | `LoadAmmo(projectileprefab)` | 无返回 | 设值并推 `ammoloaded`／`ammounloaded` 事件；装填动作校验物品带 `boatcannon_ammo` tag 后传入其 `projectileprefab`。[L78-L81](../../../raw/current/scripts/components/boatcannon.lua#L78-L81)、[动作](../../../raw/current/scripts/actions.lua#L5043-L5055) |
 | `IsAmmoLoaded()` | 布尔 | 状态图刷新与装填动作的前置判断。[L74-L76](../../../raw/current/scripts/components/boatcannon.lua#L74-L76)、[SG](../../../raw/current/scripts/stategraphs/SGboatcannon.lua#L21-L25) |
 | `StartAiming(operator)`／`StopAiming()` | 无返回 | 记录操作者、加/摘 `occupied` tag、回调 `onstartfn`／`onstopfn`；操作者被移除时自动停止。[L41-L62](../../../raw/current/scripts/components/boatcannon.lua#L41-L62) |
-| `Shoot()` | 无返回 | 无弹直接返回；按朝向 0.5 单位偏移、`PROJECTILE_INITIAL_HEIGHT=1.1` 生成弹体，以 `-rotation` 为水平角、`RANGE=20` 为落点距离 `complexprojectile:Launch`，随后清弹并给所在船 `boatphysics:ApplyForce(1)` 后坐。[L83-L120](../../../raw/current/scripts/components/boatcannon.lua#L83-L120)、[tuning](../../../raw/current/scripts/tuning.lua#L4284-L4288) |
+| `Shoot()` | 无返回 | 无弹直接返回。生成弹体后，将其放到炮身前方 0.5 单位、上方 1.1 单位处，再从炮身沿朝向取 20 单位作为传给 `complexprojectile:Launch` 的水平目标距离。发射后清弹，炮在船上时对船体施加后坐力，力参数为 1。[发射](../../../raw/current/scripts/components/boatcannon.lua#L83-L120)、[tuning](../../../raw/current/scripts/tuning.lua#L4284-L4288) |
 | `onstartfn`／`onstopfn` | 回调字段 | `SetOnStartAimingFn`／`SetOnStopAimingFn` 注入，参数 `(inst, operator)`。[L33-L39](../../../raw/current/scripts/components/boatcannon.lua#L33-L39) |
 
 ## 典型接入
@@ -74,13 +74,13 @@ end)
 ## 常见陷阱与限制
 
 - `StopAiming` 里对操作者注册的是 `ListenForEvent("onremove", ...)` 而非移除监听（疑为笔误）：反复瞄准/停止会累积同名回调；因回调先判 `operator == self.operator` 且之后 operator 已清空，实际表现为无害空转，但依赖监听计数的行为会失真。[L52-L56](../../../raw/current/scripts/components/boatcannon.lua#L52-L56)
-- `Shoot` 生成的弹体位置固定在炮口偏移 0.5 单位、高度 1.1，落点固定为朝向 × `RANGE=20`：修改射程只能覆盖 `TUNING.BOAT.BOATCANNON.RANGE` 或包装 `Shoot`。[L99-L108](../../../raw/current/scripts/components/boatcannon.lua#L99-L108)
+- **发射目标与实际落点**。 `TUNING.BOAT.BOATCANNON.RANGE`（20）设置从炮身量起的水平目标距离。石质炮弹以速度 20、重力 −40 发射，弹体起点前移 0.5 单位后距目标 19.5 单位。按发射高度 1.1 和目标高度 0 解算，判别式为负，`complexprojectile` 改用 30° 仰角。以静止平台且途中未提前命中为例，连续弹道估算约 0.59 秒到地面，水平飞行约 10.3 单位（从弹体发射点量起）。实际命中位置还受平台速度和途中碰撞影响。[目标构造](../../../raw/current/scripts/components/boatcannon.lua#L95-L108)、[石质炮弹参数](../../../raw/current/scripts/prefabs/cannonballs.lua#L254-L266)、[数值](../../../raw/current/scripts/tuning.lua#L4302-L4308)、[弹道回退](../../../raw/current/scripts/components/complexprojectile.lua#L106-L131)、[平台速度](../../../raw/current/scripts/components/complexprojectile.lua#L156-L172)、[落地检查](../../../raw/current/scripts/components/complexprojectile.lua#L198-L209)、[途中命中](../../../raw/current/scripts/prefabs/cannonballs.lua#L142-L172)
 - 弹药槽单发且只存 prefab 名：`SpawnPrefab` 失败时自动清弹返回，装填动作并不校验 prefab 有效性。[L88-L93](../../../raw/current/scripts/components/boatcannon.lua#L88-L93)
 - 组件被移除时若有人在瞄，优先走操作者的 `boatcannonuser:SetCannon(nil)`，否则本地 `StopAiming`；模组强拆组件要先确认无人占用。[OnRemoveFromEntity](../../../raw/current/scripts/components/boatcannon.lua#L64-L72)
 
 ## 验证记录
 
-- 源码审阅：2026-10-28，steam-buildid:26230496。覆盖 boatcannon.lua 全文（含 OnSave/OnLoad 与全部回调）；核对 boat_cannon 挂载/弹药还原、SGboatcannon 装填态刷新与 shoot 时序、三个动作、boatcannonuser 的 SetCannon 交互与 tuning 数值；未覆盖弹丸落点伤害结算与客户端准星 UI。
+- 源码审阅：Steam build 26230496 覆盖 boatcannon.lua 全文（含 OnSave/OnLoad 与全部回调）、boat_cannon 挂载与弹药还原、SGboatcannon 装填态刷新与 shoot 时序、三个动作、boatcannonuser 的 SetCannon 交互和 tuning 数值。Steam build 26474873 核验发射目标、石质炮弹参数与不可达目标的弹道回退。未覆盖实际落点、落点伤害结算和客户端准星 UI。
 - 游戏运行：未运行；本页结论均来自源码静态核验。
 - 结构检查：`validate_page.py`、`validate_source_links.py --strict` 与示例 Lua 语法检查通过（见批记录）。
 
@@ -90,3 +90,4 @@ end)
 ## 相关链接
 
 - [[reference/components/boatcannonuser]]：玩家船炮瞄准端：服务端权威与客户端准星。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。

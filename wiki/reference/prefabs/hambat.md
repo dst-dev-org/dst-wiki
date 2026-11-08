@@ -1,13 +1,13 @@
 ---
 title: "火腿棒（hambat）"
 created: "2026-11-06"
-updated: "2026-11-07"
+updated: "2026-12-01"
 type: prefab
 summary: "原版手持武器 hambat：单注册 HANDS 槽近战武器，无耐久上限，伤害随新鲜度在 59.5→29.75 生命值线性衰减，0 新鲜度时整体替换为腐坏食物；可借鉴『新鲜度驱动武器伤害』组装。"
-aliases: ["hambat", "火腿棒", "Ham Bat", "火腿武器", "新鲜度武器", "火腿棒伤害"]
+aliases: ["hambat", "火腿棒", "Ham Bat", "火腿武器", "新鲜度武器", "火腿棒伤害", "hambat_nautical", "海鱼棒", "hambat_potroast", "锅烤肉棒", "hambat_spiralcut", "普格纳的火腿棒"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/hambat.lua", "components/weapon.lua", "components/perishable.lua", "components/equippable.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/forcecompostable.lua", "components/combat.lua", "components/inventory.lua", "standardcomponents.lua", "mathutil.lua", "tuning.lua", "constants.lua", "recipes.lua", "prefabs/compostingbin.lua", "prefabs/spoiledfood.lua", "containers.lua", "widgets/itemtile.lua", "map/boons.lua", "worldgen_main.lua", "screens/redux/scrapbookdata.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "skin_gifts.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/hambat.lua", "components/weapon.lua", "components/perishable.lua", "components/equippable.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/forcecompostable.lua", "components/combat.lua", "components/inventory.lua", "standardcomponents.lua", "mathutil.lua", "tuning.lua", "constants.lua", "recipes.lua", "prefabs/compostingbin.lua", "prefabs/spoiledfood.lua", "containers.lua", "widgets/itemtile.lua", "map/boons.lua", "worldgen_main.lua", "screens/redux/scrapbookdata.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "skin_gifts.lua", "languages/chinese_s.po", "prefabskins.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -30,7 +30,7 @@ status: active
 
 共同初始化（[hambat.lua#L43-L105](../../../raw/current/scripts/prefabs/hambat.lua#L43-L105)）：实体组件＋`MakeInventoryPhysics` → `SetBank("ham_bat")`＋`SetBuild("ham_bat")`＋`PlayAnimation("idle")` → 公共端标签 `show_spoilage`、`icebox_valid`、`weapon`（[pristine 镜像注释](../../../raw/current/scripts/prefabs/hambat.lua#L59-L60)）→ `MakeInventoryFloatable("med", nil, {1.0, 0.5, 1.0}, true, -13, {sym_build="swap_ham_bat", bank="ham_bat"})` → `SetPristine`（非主模拟返回）→ 主模拟依次 perishable → weapon → forcecompostable → `inst.OnLoad = OnLoad` → inspectable → inventoryitem → `MakeHauntableLaunchAndPerish` → equippable。装备槽用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)、[inspectable 构造挂标签](../../../raw/current/scripts/components/inspectable.lua#L2-L5)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.HAMBAT`=火腿棒（Ham Bat）。[.po](../../../raw/current/scripts/languages/chinese_s.po#L343699-L343702)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.HAMBAT`=火腿棒（Ham Bat）。[.po](../../../raw/current/scripts/languages/chinese_s.po#L343784-L343787)
 
 伤害公式（`UpdateDamage`，[hambat.lua#L7-L13](../../../raw/current/scripts/prefabs/hambat.lua#L7-L13) 原文）：
 
@@ -52,7 +52,7 @@ inst.components.weapon:SetDamage(dmg)
 | 腐坏总时长 | `TUNING.PERISH_MED`=10×`total_day_time`×`perish_warp` | 4800 秒＝10 游戏日（total_day_time=480、perish_warp=1，[L19-L20](../../../raw/current/scripts/tuning.lua#L19-L20)、[L47](../../../raw/current/scripts/tuning.lua#L47)、[L2048](../../../raw/current/scripts/tuning.lua#L2048)） |
 | 耐久 | 不挂 finiteuses；`TUNING.HAMBAT_USES`=100 | 全 scripts 无消费者（[tuning.lua#L179](../../../raw/current/scripts/tuning.lua#L179)，单机版遗留）；每次攻击磨损分支因 finiteuses 判空跳过（[weapon.lua#L111-L120](../../../raw/current/scripts/components/weapon.lua#L111-L120)） |
 
-佐证：图鉴数据条 `hambat` 记 `weapondamage=59.5`、`perishable=4800`，与源码推导一致。[scrapbookdata.lua#L673](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L673)
+佐证：图鉴数据条 `hambat` 记 `weapondamage=59.5`、`perishable=4800`，与源码推导一致。[scrapbookdata.lua#L673](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L677)
 
 更新时机：`UpdateDamage` 只在装备（[onequip](../../../raw/current/scripts/prefabs/hambat.lua#L19-L20)）、卸装（[onunequip](../../../raw/current/scripts/prefabs/hambat.lua#L33-L34)）、每次攻击结算（`SetOnAttack`，[hambat.lua#L76-L78](../../../raw/current/scripts/prefabs/hambat.lua#L76-L78)）与读档（[OnLoad](../../../raw/current/scripts/prefabs/hambat.lua#L15-L17)）触发；`Combat:DoAttack` 先 `CalcDamage` 取 `weapon.damage` 结算伤害、后调 `weapon:OnAttack`（[combat.lua#L1212](../../../raw/current/scripts/components/combat.lua#L1212)、[L1224](../../../raw/current/scripts/components/combat.lua#L1224)），即每次攻击用的是上一次更新点的快照，连续攻击近似实时。
 
@@ -63,7 +63,11 @@ inst.components.weapon:SetDamage(dmg)
 | 配方：猪皮 1＋树枝 2＋肉 2，`TECH.SCIENCE_TWO`（={SCIENCE=2}） | [配方](../../../raw/current/scripts/recipes.lua#L480)、[TECH](../../../raw/current/scripts/constants.lua#L1246) |
 | 世界生成：Rare 组 `Level4Boon` 的 `item_area` 从 8 件武器随机抽 1（含 hambat）；抽到 Rare 组约 2% 概率保留 | [boons](../../../raw/current/scripts/map/boons.lua#L163-L166)、[Boons 组装](../../../raw/current/scripts/map/boons.lua#L171-L174)、[Rare 98% 跳过](../../../raw/current/scripts/worldgen_main.lua#L271)、[AddSingleSetPeice](../../../raw/current/scripts/worldgen_main.lua#L300-L307)、[数量循环](../../../raw/current/scripts/worldgen_main.lua#L368-L372) |
 
-原料中文名经 .po 核验：Pig Skin=猪皮（[L346941](../../../raw/current/scripts/languages/chinese_s.po#L346941)）、Twigs=树枝（[L351126](../../../raw/current/scripts/languages/chinese_s.po#L351126)）、Meat=肉（[L345251](../../../raw/current/scripts/languages/chinese_s.po#L345251)）。
+原料中文名经 .po 核验：Pig Skin=猪皮（[L347026](../../../raw/current/scripts/languages/chinese_s.po#L347026)）、Twigs=树枝（[L351216](../../../raw/current/scripts/languages/chinese_s.po#L351216)）、Meat=肉（[L345336](../../../raw/current/scripts/languages/chinese_s.po#L345336)）。
+
+### 皮肤
+
+海鱼棒 `hambat_nautical`、锅烤肉棒 `hambat_potroast`、普格纳的火腿棒 `hambat_spiralcut` 共用 `hambat_init_fn`，设置本体外观与物品栏图标。装备换 `swap_ham_bat` 并照常重算新鲜度伤害。海鱼棒在礼物来源表中标为 `TWITCH_DROP`。[皮肤表](../../../raw/current/scripts/prefabskins.lua#L991-L996) [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6459-L6489) [初始化](../../../raw/current/scripts/prefabskin.lua#L105-L128) [装备](../../../raw/current/scripts/prefabs/hambat.lua#L19-L31) [简中](../../../raw/current/scripts/languages/chinese_s.po#L397805-L397817) [礼物来源](../../../raw/current/scripts/skin_gifts.lua#L40)
 
 ## 关联机制导航
 
@@ -79,7 +83,7 @@ inst.components.weapon:SetDamage(dmg)
 | API／数据：`show_spoilage` 标签 | 物品栏 itemtile 按标签显示腐坏度小部件 | 客户端 UI，物品在栏内时 | [消费](../../../raw/current/scripts/widgets/itemtile.lua#L737) |
 | API／数据：`icebox_valid` 标签 | 冰箱 `itemtestfn` 直接放行；入带 `fridge` 标签的容器（冰箱、保鲜背包）后走 `fridge` 分支 ×`PERISH_FRIDGE_MULT`=0.5 | 放入判定与腐坏速率 | [itemtestfn](../../../raw/current/scripts/containers.lua#L1019-L1022)、[fridge 分支](../../../raw/current/scripts/components/perishable.lua#L81-L86)、[值](../../../raw/current/scripts/tuning.lua#L2079)、[icebox 挂 fridge 标签](../../../raw/current/scripts/prefabs/icebox.lua#L59) |
 | 关联 Prefab：spoiled_food | `onperishreplacement`：腐坏瞬间 SpawnPrefab 替换；优先按原格转移（`GiveItem(goop, slot)`）；装备中 `GetItemSlot` 只查 itemslots 查不到，slot 传 nil 时由 `GiveItem` 自动找可用槽（可并入同类堆叠），找不到合适位置按 `GiveItem` 回退 | 腐坏时，主模拟 | [替换](../../../raw/current/scripts/components/perishable.lua#L293-L318)、[注册](../../../raw/current/scripts/prefabs/spoiledfood.lua#L263)、[GetItemSlot](../../../raw/current/scripts/components/inventory.lua#L592-L598)、[空槽回退](../../../raw/current/scripts/components/inventory.lua#L1094-L1096) |
-| 皮肤 | `hambat_nautical`（TWITCH_DROP）／`hambat_potroast`／`hambat_spiralcut` 共 3 种，统一 `basic_init_fn(inst, build, "ham_bat")` | 装备/卸装时推事件并换持握符号 | [注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6295-L6325)、[init](../../../raw/current/scripts/prefabskin.lua#L190-L191)、[gifts](../../../raw/current/scripts/skin_gifts.lua#L40) |
+| 皮肤 | 三款外观沿用本体的新鲜度伤害 | 持握外观、物品栏图标与礼物来源 | [皮肤](#皮肤) |
 | 资源：anim／swap 动画包 | ham_bat.zip（bank＋build）／swap_ham_bat.zip（持握符号） | 静态声明 | [声明](../../../raw/current/scripts/prefabs/hambat.lua#L1-L5) |
 
 ## 典型接入
@@ -122,8 +126,11 @@ end)
 
 ## 验证记录
 
+- 局部源码复核（2026-11-30）。整页基线为 Steam build `26474873`，本次以 `26797476` 核对三款皮肤的登记、简中名称、持握与地面外观，以及海鱼棒的掉宝来源标记。
+
 - 源码审阅：2026-11-07（第三轮检视修订：复核 OnLoad 漏项、fridge 倍率叠加与非冰箱容器、替换落点）。早前 2026-11-06，Steam buildid 26335394。核验 prefabs/hambat.lua 全文（fn 组装、UpdateDamage、onequip/onunequip、edible 注释块）；weapon/perishable 关键方法（GetPercent、Update 修正链、Perish 替换）；equippable 默认 HANDS；combat DoAttack 结算顺序；Remap 定义；forcecompostable→compostingbin 消费；icebox_valid／show_spoilage 消费端；配方行与原料 .po 名；boons→worldgen 放置链；`HAMBAT_USES` 全 scripts grep 仅 tuning.lua 定义一处；3 种皮肤注册与 gifts 来源；名称键以 chinese_s.po `msgctxt` 定向核验；scrapbookdata 的 59.5／4800 与源码推导互证。
 - 游戏运行：未运行。未覆盖：实机腐坏节奏与冰箱／季节修正、装备中腐坏的替换落点、boon 实际落点与频率、皮肤实装外观；59.5／29.75／44.625／4800 均为源码推导，非运行测量。
 - 结构检查：validate_page.py 0 error（129 行／17337 字节，standard 档）与 validate_source_links.py --strict（74 条源码引用、25 个源文件，0 error 0 warning）实际执行通过；两个 lua 围栏语法完整。
 
-返回 [[reference/prefabs/weapons-combat-index|武器与战斗]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/weapons-combat-index|武器与战斗]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-11）。

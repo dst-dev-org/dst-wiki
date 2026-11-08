@@ -52,4 +52,4 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394；核对四条注册、工厂及上述生成链；scripts 下按完整注册名、`shadow_teleport`、`spore_moon`、`archive_lockbox_player_fx` 检索，依赖声明不作为生成。第 7 轮复核明确交换搜索的 30 是循环变量上限而非实际搜索半径，宝盒计时从开始播放 `activation` 起算。未核验动画资源内部及其他模组动态生成。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]。
+返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]。

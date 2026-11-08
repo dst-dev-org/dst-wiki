@@ -70,5 +70,5 @@ fx:SetVariation(2)
 - 源码审阅：2026-10-30，Steam buildid 26230496；62 行工厂全文、PlantTick 生成规则与落点校验、fullbloom 门控与任务启动、变体轮换、译名检索已核验；动画资源内容、各变体动画时长、plantpool 初值填充未核验。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-character-index|角色技能、施法与读书]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-character-index|角色技能、施法与读书]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。

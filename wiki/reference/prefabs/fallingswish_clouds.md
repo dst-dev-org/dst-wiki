@@ -47,4 +47,4 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394。逐条核验 bank/build/anim/sound/fn；递归检索 `raw/current/scripts` 三个完整名及 `fallingswish` 前缀，追查 VOID 数组的消费者。未验证动画包与游戏中表现。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]。
+返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]。

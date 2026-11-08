@@ -72,7 +72,7 @@ status: active
 | 资源 | `anim/lavaarena_hits_splash.zip`、`anim/gooball_fx.zip`，均在 assets 声明 | 声明即核验范围；包内容与帧长未解包 | [L1-L5](../../../raw/current/scripts/prefabs/goosplash.lua#L1-L5) |
 | 关联 Prefab：`peghook_splashfx` | 同文件的独立注册，也用 `lavaarena_hits_splash`，但播 `aoe_hit`、缩放 .54，工厂与本族不同 | 本快照无直接 `SpawnPrefab`，生成可能同样落在事件数据 | [注册](../../../raw/current/scripts/prefabs/lavaarena_peghook.lua#L313-L318)、[工厂](../../../raw/current/scripts/prefabs/lavaarena_peghook.lua#L249-L279) |
 | 关联 Prefab：`peghook_hitfx` | 第四参依赖表含 `goosplash` 与 `peghook_splashfx`；主模拟收尾调 `event_server_data("lavaarena", ...).hitfx_postinit` | 依赖不是生成；postinit 文件不在 `scripts` 快照 | [依赖表](../../../raw/current/scripts/prefabs/lavaarena_peghook.lua#L32-L36)、[收尾](../../../raw/current/scripts/prefabs/lavaarena_peghook.lua#L242) |
-| 加载：`PREFABFILES` | `prefablist.lua` 收录 `goosplash`；`gamelogic.lua` 分批 `LoadPrefabFile("prefabs/" .. file)` | 只证明文件被读取，不证明被生成 | [清单](../../../raw/current/scripts/prefablist.lua#L517)、[加载](../../../raw/current/scripts/gamelogic.lua#L203-L204) |
+| 加载：`PREFABFILES` | `prefablist.lua` 收录 `goosplash`；`gamelogic.lua` 分批 `LoadPrefabFile("prefabs/" .. file)` | 只证明文件被读取，不证明被生成 | [清单](../../../raw/current/scripts/prefablist.lua#L518)、[加载](../../../raw/current/scripts/gamelogic.lua#L203-L204) |
 
 ### 生成缺口与依赖
 
@@ -115,4 +115,4 @@ end
 - 结构检查：`validate_page.py` 通过（0 issue；118 行、standard 档内）；`validate_source_links.py --strict` 通过（0 error／0 warning）；Lua 片段 `parser_probe.exe --syntax-only` 通过（只查语法、未执行）。
 - 未覆盖与分档：动画包实际内容与帧长、客户端实际演出、晚加入／专服观感、`flip` 晚同步、动画缺失或被打断时的本地层清理、熔炉事件数据中的生成点、其他模组调用。9 个注册共用单一工厂，无组件、状态切换或多阶段生命周期，按默认 `standard` 档成页，未升 `complex`。
 
-返回 [[reference/prefabs/fx-combat-index|攻击、弹道与落点]]；落点类对照 [[reference/prefabs/impact|impact（命中与落点表现）]]。
+返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]；落点类对照 [[reference/prefabs/impact|impact（命中与落点表现）]]。

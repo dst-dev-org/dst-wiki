@@ -32,7 +32,7 @@ status: active
 | `oldager_become_younger_front_fx_mount`／`_back_fx_mount` | 同上协议，fn 同名 | bank／build 换 `wanda_time_fx_mount`。[条目](../../../raw/current/scripts/fx.lua#L2509-L2523) |
 | `oldager_become_older_fx_mount` | 同上协议 | 同 mount 资源，anim=`older`。[条目](../../../raw/current/scripts/fx.lua#L2525-L2531) |
 
-六名在简中 .po 均无 `STRINGS.NAMES` 键；标题中文为已核验的效果描述，非官方译名。旺达官方名见 [po:351100-351102](../../../raw/current/scripts/languages/chinese_s.po#L351100-L351102)。
+六名在简中 .po 均无 `STRINGS.NAMES` 键；标题中文为已核验的效果描述，非官方译名。旺达官方名见 [po:351190-351192](../../../raw/current/scripts/languages/chinese_s.po#L351190-L351192)。
 
 ## 关联机制导航
 
@@ -81,5 +81,5 @@ end
 - 源码审阅：2026-10-31，Steam buildid 26230496。六注册配置（两资源三 anim 与 FinalOffset）、PlayAgingFx 后缀与父挂、onhealthchange 提前返回／静默判定／按当前档分派与四条转换路径、oldager 组件折算链、po 旺达名核验。未覆盖：动画资源内容、wanda_time_fx 资源构成、watch 道具侧的换档入口、forcesilent 调用方、晚加入时序。
 - 游戏运行：未运行；年龄转换视觉未实测。
 
-返回 [[reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

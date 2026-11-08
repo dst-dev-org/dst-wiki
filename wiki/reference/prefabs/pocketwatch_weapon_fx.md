@@ -1,12 +1,12 @@
 ---
 title: "警钟暗影微粒特效（pocketwatch_weapon_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: prefab
 summary: "旺达警钟充能态的环绕暗影微粒：装备且有燃料时挂在持用者身上跟随武器符号，按移动与旺达年龄阶段连续发射，攻击时停发。"
 aliases: ["pocketwatch_weapon_fx", "警钟特效", "警钟", "Alarming Clock", "旺达武器特效"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/pocketwatch_weapon_fx.lua", "prefabs/pocketwatch_weapon.lua", "prefabs/wanda.lua", "prefabs/cane_victorian_fx.lua", "stategraphs/SGwilson.lua", "stategraph.lua", "fx.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -28,7 +28,7 @@ status: active
 |---|---|---|
 | `pocketwatch_weapon_fx` | fn：Transform＋Network＋FX 标签 → SetPristine → 专服早退 → 注册 envelope 并配 VFXEffect（1 发射器）→ EmitterManager 回调 | 单一注册。sparkle 发射器：fx/pocketwatch.tex＋add 着色器＋bloom（BlendMode 为 AlphaBlended），5 帧 UV（0-3 表盘、4 齿轮，齿轮角速度为 ±11 再加 [-2,2] 扰动，其余 [-5,5]），上限 256、寿命 0.75s；发射按 PPS 累积而非爆发。[构造](../../../raw/current/scripts/prefabs/pocketwatch_weapon_fx.lua#L98-L113)、[粒子形态](../../../raw/current/scripts/prefabs/pocketwatch_weapon_fx.lua#L57-L77)、[注册](../../../raw/current/scripts/prefabs/pocketwatch_weapon_fx.lua#L158) |
 
-`STRINGS.NAMES.POCKETWATCH_WEAPON` 官方译名“警钟”（msgid Alarming Clock）；未发现该 FX 注册名的 NAMES 翻译条目，标题中“暗影微粒特效”为已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L346470-L346472)
+`STRINGS.NAMES.POCKETWATCH_WEAPON` 官方译名“警钟”（msgid Alarming Clock）；未发现该 FX 注册名的 NAMES 翻译条目，标题中“暗影微粒特效”为已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L346555-L346557)
 
 ## 关联机制导航
 
@@ -62,5 +62,6 @@ status: active
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。

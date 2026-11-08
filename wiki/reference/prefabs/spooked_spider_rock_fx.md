@@ -1,7 +1,7 @@
 ---
 title: "惊吓蜘蛛虫群特效（spooked_spider_rock_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-21"
 type: prefab
 summary: "万圣夜工作惊吓的表现层 FX：挖矿碎裂蹦蜘蛛动画、挖坟蠕虫动画，由 spooked 组件 TryCustomSpook/TryForcingCustomSpook 在工作物位置生成，联网可见、动画播完自删。"
 aliases: ["spooked_spider_rock_fx", "spooked_worms_fx", "spooked_fx", "惊吓特效", "万圣夜惊吓", "挖矿惊吓"]
@@ -30,14 +30,14 @@ status: active
 | `spooked_spider_rock_fx` | MakeFx 共同工厂：CreateEntity → Transform＋AnimState＋SoundEmitter＋Network → bank/build＝build 参数、播 anim（单参）→ FX/NOCLICK 标签 → SetPristine → 主模拟侧 OnEntityWake/OnEntitySleep＋animover Remove＋persists=false | build/bank `spider_rock_fx`、anim `spiders_spawn`、音效 `hallowednights2025/spooks/spiders`；挖矿破坏点用。[注册](../../../raw/current/scripts/prefabs/spooked_fx.lua#L53) |
 | `spooked_worms_fx` | 同工厂 | build/bank `worms_fx`、anim `worms_spawn`、音效 `hallowednights2025/spooks/worms`；挖坟/翻叶堆用。[注册](../../../raw/current/scripts/prefabs/spooked_fx.lua#L54) |
 
-两注册名均无 NAMES 条目，标题中文为已核验效果描述，非官方译名。注意文件名 spooked_fx.lua 与 prefablist 登记的 "spooked_fx"（[prefablist.lua:1211](../../../raw/current/scripts/prefablist.lua#L1211)）都不是实际注册名。
+两注册名均无 NAMES 条目，标题中文为已核验效果描述，非官方译名。注意文件名 spooked_fx.lua 与 prefablist 登记的 "spooked_fx"（[prefablist.lua:1213](../../../raw/current/scripts/prefablist.lua#L1213)）都不是实际注册名。
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 组件：spooked（被吓者侧） | TryCustomSpook(source, fxprefab, mult)：抽中后在 source 位置生成指定 fx、10 帧后推 `spooked` 事件并清零积累；TryForcingCustomSpook 绕过抽取强制生成（免疫检查先行） | 组件挂在玩家（服务端）；fx 生成与事件推送都在主模拟 | [[reference/components/spooked]]；[TryCustomSpook](../../../raw/current/scripts/components/spooked.lua#L102-L117)、[TryForcingCustomSpook](../../../raw/current/scripts/components/spooked.lua#L119-L129) |
-| 生成者：挖矿系 | spiderhole 岩壳变档（LOW 倍率）与挖穿（HIGH 倍率）两次调用 | 工作者需有 spooked 组件；抽不中则无 fx | [spiderhole L70](../../../raw/current/scripts/prefabs/spiderhole.lua#L66-L81)；其余挖矿点见组件页消费者表 |
+| 生成者：挖矿系 | [[reference/prefabs/spiderhole-rock#蛛网岩裸岩|蛛网岩]]岩壳变档（LOW 倍率）与挖穿（HIGH 倍率）两次调用 | 工作者需有 spooked 组件；抽不中则无 fx | [spiderhole L70](../../../raw/current/scripts/prefabs/spiderhole.lua#L66-L81)；其余挖矿点见组件页消费者表 |
 | 生成者：挖掘系 | mound 挖坟回调（DIG 倍率）；leafpile 翻找在 trick 掉落前先掷 LEAFPILE_TRICK_SPOOK_CHANCE，命中才强制触发 | leafpile 走 TryForcingCustomSpook、无视积累门槛 | [mound](../../../raw/current/scripts/prefabs/mound.lua#L123-L126)、[leafpile](../../../raw/current/scripts/prefabs/leafpile.lua#L228-L232) |
 | 资源 | anim/spider_rock_fx.zip、anim/worms_fx.zip；音效 hallowednights2025/spooks/spiders 与 /worms | 声明与使用已核验，包内容未解包 | [注册行](../../../raw/current/scripts/prefabs/spooked_fx.lua#L53-L54) |
 
@@ -67,9 +67,11 @@ end
 
 ## 验证记录
 
+- 2026-11-21，Steam build 26474873。核对挖动裸岩与挖穿时触发惊吓表现的入口。
+
 - 源码审阅：2026-10-30，Steam buildid 26230496；55 行工厂全文、spooked 组件两个自定义接口、spiderhole/mound/leafpile 生成点、prefablist 登记名、NAMES 检索（无命中）已核验；动画包内容、stalagmite/rocks/tree_rocks 等其余挖矿点仅 grep 命中未逐行读、晚加入时序未核验。
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-shadow-index|暗影生物、裂隙生物与附着]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-shadow-index|暗影生物、裂隙生物与附着]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。

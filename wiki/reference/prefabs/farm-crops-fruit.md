@@ -1,16 +1,17 @@
 ---
 title: "蔬果作物与熟食（eggplant、durian、pomegranate、dragonfruit、watermelon、tomato 及各自 _cooked）"
 created: "2026-11-08"
-updated: "2026-11-08"
+updated: "2026-11-15"
 type: prefab
 summary: "六个农田蔬果与烤制形态共 12 个注册：三维与新鲜度、生熟堆叠 20／40、榴莲的料理分类、西瓜生食降温的速率与门禁、火龙果的万圣月变异，以及番茄的 Gorge 图标与农田来源。"
 aliases: ["eggplant", "durian", "pomegranate", "dragonfruit", "watermelon", "tomato", "eggplant_cooked", "durian_cooked", "pomegranate_cooked", "dragonfruit_cooked", "watermelon_cooked", "tomato_cooked", "茄子", "榴莲", "石榴", "火龙果", "西瓜", "番茄", "烤茄子", "超臭榴莲", "切片熟石榴", "熟火龙果", "烤西瓜", "烤番茄", "蔬果作物"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/veggies.lua", "prefabs/farm_plants.lua", "prefabs/farm_plant_defs.lua", "map/layouts.lua", "map/rooms/forest/blockers.lua", "prefabs/fruitdragon.lua", "prefabs/halloweenpotion_moon.lua", "prefabs/quagmire_plantables.lua", "prefabs/seeds.lua", "prefabs/wobysmall.lua", "prefabs/wobybig.lua", "prefabs/polly_rogers.lua", "cooking.lua", "preparedfoods.lua", "components/halloweenmoonmutable.lua", "components/halloweenpotionmoon.lua", "components/edible.lua", "components/eater.lua", "components/temperature.lua", "components/perishable.lua", "components/stackable.lua", "components/cookable.lua", "components/inventoryitem.lua", "actions.lua", "componentactions.lua", "recipes.lua", "tuning.lua", "constants.lua", "entityscript.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
 status: active
+size_class: complex
 ---
 
 # 蔬果作物与熟食（eggplant、durian、pomegranate、dragonfruit、watermelon、tomato 及各自 _cooked）
@@ -20,7 +21,7 @@ status: active
 - 职责与适用：`prefabs/veggies.lua` 的 `VEGGIES` 表为每项生成生／熟两件可食物品。本页覆盖 `eggplant`、`durian`、`pomegranate`、`dragonfruit`、`watermelon`、`tomato` 及各自 `_cooked`，共 12 个 `inventoryitem` 食物注册。可借鉴：按名单点分支。[VEGGIES 表](../../../raw/current/scripts/prefabs/veggies.lua#L39-L155)、[注册循环](../../../raw/current/scripts/prefabs/veggies.lua#L1102-L1110)
 - 优先使用：查三维、新鲜度与堆叠取[生熟两态数值](#生熟两态数值)；生／熟的公共骨架、端分界、堆叠与新鲜度通则、食用与烹饪接线见 [[reference/prefabs/farm-crops-staple#共用工厂与生熟两态]]；农田来源与种子权重见[获得与种子权重](#获得与种子权重)；巨型形态见 [[reference/prefabs/giant-crops]]。
 - 重要副作用：生茄、生榴莲、生西瓜走 `stackable` 默认上限 20，其余 40；榴莲在锅里同时给 `fruit` 与 `monster`；西瓜生食带 −40／5 秒的体温项；生火龙果被月亮精华液选中会变成生物 `fruitdragon`；番茄生熟图标都换 Gorge 版。
-- 修改边界：不覆盖 `<name>_seeds`（另属种子注册）、三件 `<name>_oversized*`（见 [[reference/prefabs/giant-crops]]）与种植／生长（见 [[reference/components/crop]]、[[reference/components/farmplantable]]）；熟件没有 `cookable`，不能再烤一次。
+- 修改边界：不覆盖 `<name>_seeds`（见 [[reference/prefabs/farm-crop-seeds]]）、三件 `<name>_oversized*`（见 [[reference/prefabs/giant-crops]]）与种植／生长（见 [[reference/components/crop]]、[[reference/components/farmplantable]]）；熟件没有 `cookable`，不能再烤一次。
 
 ## 注册与构造
 
@@ -82,12 +83,12 @@ status: active
 
 | 生／熟注册 | 简中显示名 | 名称证据 |
 |---|---|---|
-| `eggplant`／`eggplant_cooked` | 茄子／烤茄子 | [EGGPLANT、EGGPLANT_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L342450-L342457) |
-| `durian`／`durian_cooked` | 榴莲／超臭榴莲 | [DURIAN、DURIAN_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L342395-L342402) |
-| `pomegranate`／`pomegranate_cooked` | 石榴／切片熟石榴 | [POMEGRANATE、POMEGRANATE_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L347120-L347127) |
-| `dragonfruit`／`dragonfruit_cooked` | 火龙果／熟火龙果 | [DRAGONFRUIT、DRAGONFRUIT_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L342215-L342222) |
-| `watermelon`／`watermelon_cooked` | 西瓜／烤西瓜 | [WATERMELON](../../../raw/current/scripts/languages/chinese_s.po#L351800-L351802)、[WATERMELON_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L351815-L351817) |
-| `tomato`／`tomato_cooked` | 番茄／烤番茄 | [TOMATO、TOMATO_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L350445-L350452) |
+| `eggplant`／`eggplant_cooked` | 茄子／烤茄子 | [EGGPLANT、EGGPLANT_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L342535-L342542) |
+| `durian`／`durian_cooked` | 榴莲／超臭榴莲 | [DURIAN、DURIAN_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L342480-L342487) |
+| `pomegranate`／`pomegranate_cooked` | 石榴／切片熟石榴 | [POMEGRANATE、POMEGRANATE_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L347205-L347212) |
+| `dragonfruit`／`dragonfruit_cooked` | 火龙果／熟火龙果 | [DRAGONFRUIT、DRAGONFRUIT_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L342300-L342307) |
+| `watermelon`／`watermelon_cooked` | 西瓜／烤西瓜 | [WATERMELON](../../../raw/current/scripts/languages/chinese_s.po#L351890-L351892)、[WATERMELON_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L351905-L351907) |
+| `tomato`／`tomato_cooked` | 番茄／烤番茄 | [TOMATO、TOMATO_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L350535-L350542) |
 
 ## 逐键机制
 
@@ -100,11 +101,13 @@ status: active
 
 具体落到消费者：锅里的判定按「食材名对应的标签总量」累加后逐菜跑 `test(cooker, names, tags)`。[累加](../../../raw/current/scripts/cooking.lua#L217-L231)、[筛选](../../../raw/current/scripts/cooking.lua#L238-L266)
 
+榴莲用在花式回旋块茎时，见 [[reference/prefabs/crockpot-potato-dishes#配料门槛与基础收益|怪物值上限]]。
+
 | 情形 | 结果与证据 |
 |---|---|
-| 一份菜里放两个以上榴莲 | `tags.monster >= 2` 且 `not tags.inedible` 时 `monsterlasagna` 成立（`priority = 10` 只参与通过后的排序）；加树枝（`inedible = 1`）即可挡掉。[monsterlasagna](../../../raw/current/scripts/preparedfoods.lua#L308-L321)、[树枝](../../../raw/current/scripts/cooking.lua#L134-L135) |
-| 放一个榴莲 | 只让 `monster = 1`；`kabobs` 等 `monster <= 1` 的菜仍可成立，`not tags.monster` 的菜被排除。[kabobs](../../../raw/current/scripts/preparedfoods.lua#L145)、[not monster 示例](../../../raw/current/scripts/preparedfoods.lua#L459) |
-| 以水果身份用 | `fruitmedley` 只要求 `fruit >= 3` 且无 meat／veggie，一个榴莲算 1 份水果；多加榴莲会同时抬高 `monster`，但两者门禁独立——两个榴莲＋一个石榴＋树枝仍可成果盘。[fruitmedley](../../../raw/current/scripts/preparedfoods.lua#L265-L279) |
+| 一份菜里放两个以上榴莲 | `tags.monster >= 2` 且 `not tags.inedible` 时 `monsterlasagna` 成立（`priority = 10` 只参与通过后的排序）；加树枝（`inedible = 1`）即可挡掉。[monsterlasagna](../../../raw/current/scripts/preparedfoods.lua#L308-L321)、[树枝](../../../raw/current/scripts/cooking.lua#L134-L135)。成品见 [[reference/prefabs/crockpot-rabbit-and-monster-meats#怪物千层饼的竞争与食者结算|怪物千层饼]]。 |
+| 放一个榴莲 | 只让 `monster = 1`；`kabobs` 等 `monster <= 1` 的菜仍可成立，`not tags.monster` 的菜被排除。[kabobs](../../../raw/current/scripts/preparedfoods.lua#L145)、[not monster 示例](../../../raw/current/scripts/preparedfoods.lua#L459)。完整门槛见 [[reference/prefabs/crockpot-skewers-and-poultry#配料门槛与基础收益|肉串]]。 |
+| 以水果身份用 | `fruitmedley` 只要求 `fruit >= 3` 且无 meat／veggie，一个榴莲算 1 份水果；多加榴莲会同时抬高 `monster`，但两者门禁独立——两个榴莲＋一个石榴＋树枝仍可做成[[reference/prefabs/crockpot-jam-and-fruit-medley#配方与基础收益|水果圣代]]。[fruitmedley](../../../raw/current/scripts/preparedfoods.lua#L265-L279) |
 
 进食侧另有一条：`edible_MONSTER` 参与「喂食」候选——目标带 `<TYPE>_eater` 才出 `FEED`，且还要 `critter`／`woby`／`handfed` 且为跟随者；把 `MONSTER` 写进 `SetDiet` 的只有 Woby 两形态与 `polly_rogers`，实际只有 Woby 满足。[喂食候选](../../../raw/current/scripts/componentactions.lua#L1146-L1163)、[wobysmall](../../../raw/current/scripts/prefabs/wobysmall.lua#L762)、[polly](../../../raw/current/scripts/prefabs/polly_rogers.lua#L240)。**边界**：`strongstomach` 认 `monstermeat` 标签，榴莲没有，故不减免 −3 生命／−5 理智。[判定](../../../raw/current/scripts/components/eater.lua#L166-L170)
 
@@ -115,6 +118,8 @@ status: active
 门禁与单位：[食用结算](../../../raw/current/scripts/components/edible.lua#L202-L208) 只在 `temperaturedelta ~= 0`、`duration ~= 0`、`chill < 1`（`chill` 只对升温食物累加）且吃者带 `temperature` 组件时调用 `temperature:SetTemperatureInBelly(delta, duration)`；该函数写入 `bellytemperaturedelta`／`bellytime` 并设到期任务，值随吃者存档（`OnSave` 写剩余时长）。[入胃](../../../raw/current/scripts/components/temperature.lua#L94-L101)、[存档](../../../raw/current/scripts/components/temperature.lua#L119-L131)。由于 `edible` 只在主模拟挂载（`fn` 在 `SetPristine` 后对客户端提前返回），这套计算只发生在服务端，客户端看到的是同步后的体温。[端分界](../../../raw/current/scripts/prefabs/veggies.lua#L589-L593)、[同步](../../../raw/current/scripts/components/temperature.lua#L7-L11)
 
 **−40 不是「一口降 40 ℃」**。`Temperature:OnUpdate` 把它加进本帧的温差项 `self.delta`，且只在体温高于 `COLD_FOOD_CHILLING_THRESHOLD`（12）时加入；随后按环境与保温换算成速率：暖环境降温幅度上限 1／秒（`WARM_DEGREES_PER_SEC`），体温 ≥ `OVERHEAT_TEMP`（70）时 5／秒（`THAW_DEGREES_PER_SEC`），冷环境上限 `SEG_TIME/(SEG_TIME+保温)`；实际速率取 `max(delta, -上限)`，可以更慢。故降幅随体温与环境变化，5 秒窗口不是固定 5 ℃，`-40` 与 `-20` 也不总等效；熟西瓜没有这一段。[叠加](../../../raw/current/scripts/components/temperature.lua#L417-L423)、[夹取](../../../raw/current/scripts/components/temperature.lua#L488-L514)、[常量](../../../raw/current/scripts/tuning.lua#L2301-L2307)、[门槛](../../../raw/current/scripts/tuning.lua#L2329)
+
+用西瓜下锅时可查 [[reference/prefabs/crockpot-ice-cream-and-watermelonicle#配料门槛与基础收益|西瓜冰棍的配料与成品]]。
 
 ### 火龙果的万圣月变异
 
@@ -147,9 +152,11 @@ status: active
 | 组件：halloweenmoonmutable | `prefab_mutated = "fruitdragon"`，被月亮精华液选中时整件换生物 | 仅 `dragonfruit` 生件；主模拟 | [[reference/components/halloweenmoonmutable#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/veggies.lua#L672-L677)、[Mutate](../../../raw/current/scripts/components/halloweenmoonmutable.lua#L28-L83) |
 | API／数据：inventoryitem.imagename | 生熟图标换 Gorge 版并同步 replica | 仅 `tomato`（同表还有 onion，见 [[reference/prefabs/farm-crops-spice]]） | [替换](../../../raw/current/scripts/prefabs/veggies.lua#L641-L643)、[同步](../../../raw/current/scripts/components/inventoryitem.lua#L5-L7) |
 | API／数据：烹饪食材量 | 六键在锅里的身份：`eggplant`／`tomato`＝`veggie 1`；`pomegranate`／`dragonfruit`／`watermelon`＝`fruit 1`；`durian`＝`fruit 1`＋`monster 1` | 生熟同表，见[榴莲的怪物食性](#榴莲的怪物食性) | [食材表](../../../raw/current/scripts/cooking.lua#L85-L101)、[西瓜](../../../raw/current/scripts/cooking.lua#L141) |
-| 关联 Prefab：`fruitdragon` | 火龙果变异的产物：生物，成熟时掉 `dragonfruit`、未成熟掉 `plantmeat` | 仅 `dragonfruit` 被药水命中时生成 | [工厂](../../../raw/current/scripts/prefabs/fruitdragon.lua#L375-L493)、[掉落](../../../raw/current/scripts/prefabs/fruitdragon.lua#L16-L24) |
+| 关联 Prefab：`fruitdragon` | 火龙果变异的产物：生物，成熟时掉 `dragonfruit`、未成熟掉 `plantmeat` | 物品变异入口仅接生火龙果 `dragonfruit`，药水命中后生成 | [[reference/prefabs/fruitdragon|沙拉蝾螈]]；[工厂](../../../raw/current/scripts/prefabs/fruitdragon.lua#L375-L493)、[掉落](../../../raw/current/scripts/prefabs/fruitdragon.lua#L16-L24) |
 | 关联 Prefab：`<name>_oversized*` | 巨型与腐烂形态，本页六键各有三件 | 巨型植株收获或巨型腐坏时生成 | [[reference/prefabs/giant-crops]]；[导出](../../../raw/current/scripts/prefabs/veggies.lua#L1086-L1091) |
 | 关联 Prefab：`farm_plant_<name>` | 常规来源植株，`grow_time` 与适种季节取自 `PLANT_DEFS` | 世界实体；种植见 [[reference/components/farmplantable]] | [定义循环](../../../raw/current/scripts/prefabs/farm_plants.lua#L930-L935)、[字段](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L21-L57) |
+
+用茄子下锅时可查 [[reference/prefabs/crockpot-ratatouille-and-eggplant|酿茄子]]，用番茄可查 [[reference/prefabs/crockpot-asparagus-soup-and-veg-stinger|蔬菜鸡尾酒]] 与 [[reference/prefabs/crockpot-salsa-and-pepper-poppers|生鲜萨尔萨酱]]，用火龙果可查 [[reference/prefabs/crockpot-dragonpie-and-pumpkin-cookie|火龙果派]]。
 
 ## 典型接入
 
@@ -192,6 +199,7 @@ end)
 - 源码审阅：2026-11-08，Steam buildid 26335394。核对 `veggies.lua` 全文（`VEGGIES` 六键实参、`fn`／`fn_cooked`、图标替换、堆叠例外、降温、变异与导出循环）、`farm_plants.lua` 的选种与战利品、`farm_plant_defs.lua` 的字段与适种季节、`cooking.lua`／`preparedfoods.lua` 的食材分类与菜品判定、`halloweenmoonmutable`／`halloweenpotionmoon`／`fruitdragon.lua` 的变异链、`actions.lua`／`componentactions.lua` 的动作与喂食候选、`quagmire_plantables.lua` 的番茄注册、`seeds.lua` 的加权、`tuning.lua` 的基准与常量、`constants.lua` 的 `FOODTYPE`、`edible`／`eater`／`temperature`／`perishable`／`stackable`／`cookable`／`inventoryitem` 的相关分支、简中 12 个名称键。
   未覆盖：`fruitdragon` 的战斗与睡眠状态机、`fruit_dragon_ripe` 掉率的运行时表现、月亮精华液的活动门禁、`quagmire_event_server` 事件数据；其它生成点、动态选名与模组注入未穷举。
 - 游戏运行：未运行。三维、天数与秒数均为 tuning 推导（`CALORIES_TINY`＝75/8＝9.375、`PERISH_FAST`＝6×480 秒），降温是速率夹取推导，不是运行测量。
+- 分档：12 注册（6 键生熟）跨烹饪分类、体温、万圣变异、Gorge 图标与种子权重五条机制，需按族整体说明，取 `complex` 档（480 行／64 KiB）。
 - 结构检查：`validate_page.py` 通过（203 行／32,673 字节，standard 档内）；`validate_source_links.py --strict` 0 错 0 警（135 处锚点）。
 
 ## 相关链接
@@ -200,4 +208,6 @@ end)
 - 巨型形态与打蜡：[[reference/prefabs/giant-crops]]
 - 种植与生长：[[reference/components/crop]]、[[reference/components/farmplantable]]、[[reference/components/farming-manager]]
 
-返回 [[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/crops-seeds-gathered-index|作物、种子与采集物]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 同类数据表驱动的生熟两态：[[reference/prefabs/mushrooms]]

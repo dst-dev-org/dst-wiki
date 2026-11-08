@@ -1,12 +1,12 @@
 ---
 title: "灵魂跳跃出入场特效（wortox_portal_jumpin_fx／wortox_portal_jumpout_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: prefab
 summary: "沃拓克斯灵魂跳跃（Soul Hop）在起跳点与落点生成的一次性门形动画：bank wilson／build wortox_portal，入场与出场两注册，跳跃位移与无敌由宿主状态图承担。"
 aliases: ["wortox_portal_fx", "wortox_portal_jumpin_fx", "wortox_portal_jumpout_fx", "灵魂跳跃特效", "灵魂回声", "Soul Hop", "soulhop"]
 tags: [prefab, fx, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/wortox_portal_fx.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua", "actions.lua", "prefabs/wortox.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：沃拓克斯（官方译名"沃拓克斯"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L351850-L351852)）灵魂跳跃动作链在**起跳点**与**落点**各生成一个一次性动画：bank `wilson`／build `wortox_portal`，FinalOffset 3；无组件、无玩法作用，位移、无敌与消耗都由宿主状态承担。[工厂](../../../raw/current/scripts/prefabs/wortox_portal_fx.lua#L10-L21)
+- 职责与适用：沃拓克斯（官方译名"沃拓克斯"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L351940-L351942)）灵魂跳跃动作链在**起跳点**与**落点**各生成一个一次性动画：bank `wilson`／build `wortox_portal`，FinalOffset 3；无组件、无玩法作用，位移、无敌与消耗都由宿主状态承担。[工厂](../../../raw/current/scripts/prefabs/wortox_portal_fx.lua#L10-L21)
 - 优先使用：查"灵魂跳跃／Soul Hop 特效"选本页；动作链入口是灵魂物品驱动的 `ACTIONS.BLINK`（无物品、`soulstealer` 标签分支），见下文导航表。
 - 重要副作用：FX 自身无副作用；生成它的宿主状态在跳跃中段给玩家无敌、关 DynamicShadow、加 `noattack`。[状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L21018-L21030)
 - 修改边界： allegiance 技能染色由状态图在生成后对 FX 实例设置，不在工厂内；动画播完后延迟 2 帧自删。[退场](../../../raw/current/scripts/prefabs/wortox_portal_fx.lua#L6-L8)
@@ -74,5 +74,6 @@ fx.AnimState:SetMultColour(0.6, 0.6, 0.6, 1) -- 模拟 shadow allegiance
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-character-index|角色技能、施法与读书]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-character-index|角色技能、施法与读书]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。

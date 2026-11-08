@@ -1,12 +1,12 @@
 ---
 title: "诅咒之剑攻击暗影微粒特效（nightsword_wizard_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: prefab
 summary: "暗夜剑诅咒之剑皮肤的挥击暗色微粒爆发：攻击动画 0.13 秒处一次喷出 5 烟与 3 颗海绵纹理暗色微粒，两路都走 reveal 着色器。"
 aliases: ["nightsword_wizard_fx", "诅咒之剑特效", "诅咒之剑", "Cursed Sabre", "暗夜剑皮肤特效"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/nightsword_wizard_fx.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "constants.lua", "emitters.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -28,14 +28,14 @@ status: active
 |---|---|---|
 | `nightsword_wizard_fx` | fn：Transform＋Network＋FX 标签 → SetPristine → 专服早退 → 注册 envelope 并配 VFXEffect（2 发射器）→ EmitterManager 回调 | 单一注册。烟（0 号，上限 32，寿命 0.75s，animsmoke.tex＋reveal）、微粒（1 号，上限 32，寿命 1.5s，animsponge.tex＋reveal＋UV(1,1)＋旋转）；envelope `nightsword_wizard_*`，微粒色标深灰（100,100,100,0）→（50,50,50,200）→（0,0,0,100），缩放恒 0.6。[构造](../../../raw/current/scripts/prefabs/nightsword_wizard_fx.lua#L134-L161)、[注册](../../../raw/current/scripts/prefabs/nightsword_wizard_fx.lua#L217) |
 
-皮肤 `STRINGS.SKIN_NAMES.nightsword_wizard` 官方译名“诅咒之剑”（msgid Cursed Sabre）；未发现该 FX 注册名的 NAMES 翻译条目，标题中“攻击暗影微粒特效”为已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L400750-L400752)
+皮肤 `STRINGS.SKIN_NAMES.nightsword_wizard` 官方译名“诅咒之剑”（msgid Cursed Sabre）；未发现该 FX 注册名的 NAMES 翻译条目，标题中“攻击暗影微粒特效”为已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L401070-L401072)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 来源皮肤 nightsword_wizard | fx_prefab 单项存入 SKIN_FX_PREFAB；皮肤 init_fn 仅主模拟读第 1 项存 inst.vfx_fx 并挂 equipped／unequipped／onremove 监听 | 监听在武器实体上；联网实体复制到各端 | [皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8719-L8730)、[映射保存](../../../raw/current/scripts/prefabskin.lua#L4094-L4096)、[初始化](../../../raw/current/scripts/prefabskin.lua#L3238-L3254) |
-| 宿主装备协议 | equipped 时 SpawnPrefab → SetParent(data.owner) → FollowSymbol(owner, "swap_object", 0, -100, 0)；unequipped／onremove 直接 Remove | FX 挂持剑者；再装备生成新实例 | [equipped](../../../raw/current/scripts/prefabskin.lua#L3220-L3229)、[清理](../../../raw/current/scripts/prefabskin.lua#L3231-L3236) |
+| 来源皮肤 nightsword_wizard | fx_prefab 单项存入 SKIN_FX_PREFAB；皮肤 init_fn 仅主模拟读第 1 项存 inst.vfx_fx 并挂 equipped／unequipped／onremove 监听 | 监听在武器实体上；联网实体复制到各端 | [皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8927-L8938)、[映射保存](../../../raw/current/scripts/prefabskin.lua#L4146-L4148)、[初始化](../../../raw/current/scripts/prefabskin.lua#L3290-L3306) |
+| 宿主装备协议 | equipped 时 SpawnPrefab → SetParent(data.owner) → FollowSymbol(owner, "swap_object", 0, -100, 0)；unequipped／onremove 直接 Remove | FX 挂持剑者；再装备生成新实例 | [equipped](../../../raw/current/scripts/prefabskin.lua#L3272-L3281)、[清理](../../../raw/current/scripts/prefabskin.lua#L3283-L3288) |
 | 发射驱动：EmitterManager | AddEmitter(inst, nil, fn) 无限寿命注册，每 tick 调回调；实体移除时自动反注册 | 非专服各端独立运行；无父级时空转 | [AddEmitter](../../../raw/current/scripts/emitters.lua#L16-L31)、[回调](../../../raw/current/scripts/prefabs/nightsword_wizard_fx.lua#L172-L212) |
 | 攻击门禁与骑乘 | 宿主 "atk" 动画时间 > 0.13 时 burst_state 0→1→2 发射一次；mount 非 nil 跳过整段 | 门禁读宿主动画；骑乘抑制仅主模拟有效 | [门禁](../../../raw/current/scripts/prefabs/nightsword_wizard_fx.lua#L177-L186)、[骑乘](../../../raw/current/scripts/prefabs/nightsword_wizard_fx.lua#L175) |
 | 朝向与偏移 | 仅挥向右（facing 1）时发射点加 NIGHTSWORD_FX_OFFSETS 相机偏移，其余朝向无特判、无错误兜底 | 常量 RIGHT=0.75、DOWN=2.9 | [偏移](../../../raw/current/scripts/prefabs/nightsword_wizard_fx.lua#L194-L198)、[常量](../../../raw/current/scripts/constants.lua#L2944-L2947) |
@@ -59,5 +59,6 @@ status: active
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。

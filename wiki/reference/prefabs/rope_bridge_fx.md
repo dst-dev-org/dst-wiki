@@ -1,13 +1,13 @@
 ---
 title: "绳桥与藤桥的桥面表现（rope_bridge_fx、vine_bridge_fx、vine_bridge_decor_fx）"
 created: "2026-11-05"
-updated: "2026-11-05"
+updated: "2026-11-28"
 type: prefab
 summary: "两条桥面表现链：绳桥（洞穴玩家套件搭建，双绳本地子实体＋netvar 位编码同步，地震可打坏）与藤桥（温妮玫瑰眼镜的临时桥，主桥＋装饰子实体，创建即排定约 18 秒警告与约 20⅓ 秒真正拆除）；可通行面是地图瓦片，FX 实体只是视觉层，均由世界管理器生成与销毁。"
 aliases: ["rope_bridge_fx", "vine_bridge_fx", "vine_bridge_decor_fx", "绳桥", "藤桥", "桥面贴片", "绳桥 FX", "藤桥装饰"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/rope_bridge.lua", "prefabs/vine_bridge.lua", "components/ropebridgemanager.lua", "components/vinebridgemanager.lua", "componentutil.lua", "components/roseinspectableuser.lua", "prefabs/winona.lua", "prefabs/cave.lua", "prefabs/world.lua", "prefabs/dock_damage.lua", "tuning.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/rope_bridge.lua", "prefabs/vine_bridge.lua", "components/ropebridgemanager.lua", "components/vinebridgemanager.lua", "componentutil.lua", "components/roseinspectableuser.lua", "prefabs/winona.lua", "prefabs/cave.lua", "prefabs/world.lua", "prefabs/dock_damage.lua", "tuning.lua", "languages/chinese_s.po", "datagrid.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -18,9 +18,9 @@ status: active
 ## 快速判断
 
 - 职责与适用：本页收拢 **3 个桥面表现注册**，分属两个工厂：`rope_bridge_fx` 是洞穴绳桥的桥面＋双绳表现（玩家用 `rope_bridge_kit` 搭建、可被地震打坏）；`vine_bridge_fx`＋`vine_bridge_decor_fx` 是地表藤桥的桥面＋散落藤叶装饰（温妮玫瑰眼镜的临时桥，创建时就排定警告与拆除时点）。可通行面都不是 FX 实体——管理器先把地图瓦片改成 `WORLD_TILES.ROPE_BRIDGE`／`CHARLIE_VINE`，FX 只是瓦片上的视觉层。[绳桥注册](../../../raw/current/scripts/prefabs/rope_bridge.lua#L583)、[藤桥注册](../../../raw/current/scripts/prefabs/vine_bridge.lua#L160-L161)
-- 重要副作用：两座桥的 FX 实体都 `persists=false`——存档只存管理器的格子数据，读档按瓦片重铺 FX；绳桥的双绳、藤桥的装饰都是**非专用端本地或宿主子实体**，跨端同步只靠宿主身上的小 netvar。
+- 重要副作用：两座桥的 FX 实体都 `persists=false`。存档保留管理器的格子数据，读档用表格式记录重铺桥面，绳桥的纯数值旧记录只走损伤贴片恢复。绳桥的双绳、藤桥的装饰都是**非专用端本地或宿主子实体**，跨端同步只靠宿主身上的小 netvar。
 - 修改边界：只覆盖 3 个注册的工厂、生成点、父挂与清理；瓦片寻路属性（`IsValidTileForRopeBridgeAtPoint` 等）、地震系统与玫瑰眼镜技能树不展开。
-- 名称：套件有官方名 `STRINGS.NAMES.ROPE_BRIDGE_KIT`＝"洞穴探险者的桥梁套件"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348789-L348792)）；`ROPE_BRIDGE_FX`／`VINE_BRIDGE_FX`／`VINE_BRIDGE_DECOR_FX` 无 `STRINGS.NAMES.*` 键，标题中的"绳桥""藤桥""藤叶装饰"是已核验的效果描述，**非官方译名**。
+- 名称：套件有官方名 `STRINGS.NAMES.ROPE_BRIDGE_KIT`＝"洞穴探险者的桥梁套件"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348879-L348882)）；`ROPE_BRIDGE_FX`／`VINE_BRIDGE_FX`／`VINE_BRIDGE_DECOR_FX` 无 `STRINGS.NAMES.*` 键，标题中的"绳桥""藤桥""藤叶装饰"是已核验的效果描述，**非官方译名**。
 
 ## 注册与构造
 
@@ -37,7 +37,7 @@ status: active
 | 生成点 | 涉及注册 | 端、条件与调用 | 证据 |
 |---|---|---|---|
 | `ropebridgemanager:SpawnBridgeAnim` | `rope_bridge_fx` | 主模拟；`CreateRopeBridgeAtTile` 改瓦片后按格子生成（全库唯一生成点），写位置／按方向旋转／`SetIconOffset`，存进 `bridge_anims_grid`；世界生成期（POPULATING）改调 `SkipPre` 跳过放置动画 | [生成](../../../raw/current/scripts/components/ropebridgemanager.lua#L309-L327)、[改瓦片](../../../raw/current/scripts/components/ropebridgemanager.lua#L134-L167) |
-| `rope_bridge_kit` 的 `OnDeploy` | `rope_bridge_fx`（间接） | 主模拟；套件（绳×2＋木板×4 配方）部署时按落点串逐格 `QueueCreateRopeBridgeAtPoint`（延时 0.25s/格），管理器再走上表生成 | [部署](../../../raw/current/scripts/prefabs/rope_bridge.lua#L321-L355)、[排队](../../../raw/current/scripts/components/ropebridgemanager.lua#L169-L184) |
+| `rope_bridge_kit` 的 `OnDeploy` | `rope_bridge_fx`（间接） | 主模拟；套件（绳×2＋木板×4 配方）部署时按落点串逐格 `QueueCreateRopeBridgeAtPoint`（延时 0.25s/格），管理器再走上表生成；套件侧细则见 [[reference/prefabs/rope-bridge|洞穴探险者的桥梁套件]] | [部署](../../../raw/current/scripts/prefabs/rope_bridge.lua#L321-L355)、[排队](../../../raw/current/scripts/components/ropebridgemanager.lua#L169-L184) |
 | `vinebridgemanager:SpawnBridgeAnim` | `vine_bridge_fx` | 主模拟；`CreateVineBridgeAtTile` 改瓦片后生成（全库唯一生成点）；旋转映射与绳桥不同（x→±90、z→180/0） | [生成](../../../raw/current/scripts/components/vinebridgemanager.lua#L251-L268)、[改瓦片](../../../raw/current/scripts/components/vinebridgemanager.lua#L71-L107) |
 | 玫瑰眼镜 "Vine Bridge" 玫瑰点 | `vine_bridge_fx`（间接） | 主模拟；只有温妮装 `roseinspectableuser`，对查理残留激活玫瑰点 → `RosePoint_VineBridge_Do` 逐格 `QueueCreateVineBridgeAtPoint` 并**同时**排定 `QueueDestroyForVineBridgeAtPoint`：`fxtime`＝18s＋0.25s×i 时警告，`destroytime`＝警告后 70 帧（相对该格生成约 20⅓ 秒）真正销毁 | [玫瑰点配置](../../../raw/current/scripts/componentutil.lua#L655-L690)、[激活入口](../../../raw/current/scripts/components/roseinspectableuser.lua#L113-L135)、[温妮装配](../../../raw/current/scripts/prefabs/winona.lua#L205) |
 | 藤桥 `SpawnDecor` | `vine_bridge_decor_fx` | 主模拟；桥生成后 0.9–1.1s，4–6 枚装饰 `SpawnPrefab`＋`SetParent(桥)`＋随机偏移 (−2..2)，索引存回 `inst.decor` | [SpawnDecor](../../../raw/current/scripts/prefabs/vine_bridge.lua#L14-L20)、[排队](../../../raw/current/scripts/prefabs/vine_bridge.lua#L109-L112) |
@@ -49,8 +49,8 @@ status: active
 | 绳索子实体（非注册 prefab） | 客户端 `OnAnimData` 首次收数据时造两个 `CreateRope` 本地实体（`NOCLICK`＋`decor`、非联网），`SetParent` 到桥上，局部偏移 (−0.1,0,±2.6) | 只在非专用端存在；`animdata` 位编码：绳 1 变体（bit 5–6）＋绳 2 变体（bit 3–4）＋动画 id（bit 1–2，place/idle/shake/break），按变体播 `rope_place_`／`rope_support_`／`rope_shake_`／`rope_break_` | [OnAnimData](../../../raw/current/scripts/prefabs/rope_bridge.lua#L77-L111)、[CreateRope](../../../raw/current/scripts/prefabs/rope_bridge.lua#L39-L57)、[位表](../../../raw/current/scripts/prefabs/rope_bridge.lua#L64-L75) |
 | 小地图图标（非注册 prefab） | 主模拟 `SetIconOffset` 写 `iconoffset`（0 无／1 居中／2 偏移 (2,0,0)），`OnIconOffset` 建／删 `CreateMinimapIcon`（非联网 `CLASSIFIED` 图标，父挂桥上） | 专用服务器也执行一次以缓存图标；netvar 名字符串源码即拼作 `"rope_bridge_fx.iconffset"`（拼写如此，非本页笔误） | [图标](../../../raw/current/scripts/prefabs/rope_bridge.lua#L189-L221)、[netvar](../../../raw/current/scripts/prefabs/rope_bridge.lua#L250) |
 | 藤桥装饰父子 | 装饰是联网实体、引擎子体挂藤桥；`inst.decor` 表**先存任务后存实体**——未到时的槽位是 `DoTaskInTime` 句柄，宿主 API 用 `is_a(EntityScript)` 区分 | SkipPre 遇到未到时槽位会 `Cancel` 任务并重新 `SpawnDecor`；KillFX 对未到时槽位只取消不补生成 | [SkipPre](../../../raw/current/scripts/prefabs/vine_bridge.lua#L22-L38)、[KillFX](../../../raw/current/scripts/prefabs/vine_bridge.lua#L40-L59) |
-| 管理器数据 | 两管理器都是世界组件；绳桥只在洞穴装配，藤桥组件在共同 `MakeWorld` 的主模拟分支无地表条件挂载，地表与洞穴都会装上。用 `duration_grid`（血量＋方向）／`marked_for_delete_grid`／`bridge_anims_grid` 按瓦片记账，OnSave／OnLoad 存读格子后重铺 FX | `ropebridgemanager` 只在 [cave.lua](../../../raw/current/scripts/prefabs/cave.lua#L556) 装配；`vinebridgemanager` 在 [world.lua](../../../raw/current/scripts/prefabs/world.lua#L586) 的共同工厂装配，`cave.lua` 也 [调用 `MakeWorld`](../../../raw/current/scripts/prefabs/cave.lua#L581-L586)，组件可用范围不限于地表；当前已核验的原版藤桥触发场景仍是地表玫瑰点。绳桥读档另铺 `dock_damage` 损伤层 | [绳桥读档](../../../raw/current/scripts/components/ropebridgemanager.lua#L342-L379)、[藤桥读档](../../../raw/current/scripts/components/vinebridgemanager.lua#L283-L320) |
-| 伤害与修理 | 绳桥：地震推 `startquake` 后按保护扫描 `DamageRopeBridgeAtPoint`（每次 50，血量 200），相邻船坞损伤层可修理（负伤害）；藤桥：`DamageVineBridgeAtPoint` 脚本域无调用者，损伤层生成代码被注释禁用，血量仅记账 | 血量 0 → `QueueDestroy`：无自定义 breakdata 时警告立即发生，销毁延时为 `2+(70+math.random(0,10))*FRAMES`（约 4.3～4.7 秒），并非固定 2 秒；自定义 breakdata 则按 `shaketime`／`fxtime`／`destroytime` 排警告与销毁 | [地震](../../../raw/current/scripts/components/ropebridgemanager.lua#L89-L109)、[损伤层](../../../raw/current/scripts/components/ropebridgemanager.lua#L289-L307)、[修理](../../../raw/current/scripts/prefabs/dock_damage.lua#L15-L17)、[藤桥伤害未接线](../../../raw/current/scripts/components/vinebridgemanager.lua#L231-L249) |
+| 管理器数据 | 两管理器都是世界组件；绳桥只在洞穴装配，藤桥组件在共同 `MakeWorld` 的主模拟分支无地表条件挂载，地表与洞穴都会装上。用 `duration_grid`（血量＋方向）／`marked_for_delete_grid`／`bridge_anims_grid` 按瓦片记账 | `ropebridgemanager` 只在 [cave.lua](../../../raw/current/scripts/prefabs/cave.lua#L556) 装配；`vinebridgemanager` 在 [world.lua](../../../raw/current/scripts/prefabs/world.lua#L586) 的共同工厂装配，`cave.lua` 也 [调用 `MakeWorld`](../../../raw/current/scripts/prefabs/cave.lua#L581-L586)。绳桥读到表项时重铺桥面并按血量生成受损贴片；纯数值旧项只走贴片分支，网格内仍保留原数字 | [绳桥读档](../../../raw/current/scripts/components/ropebridgemanager.lua#L362-L378)、[网格载入](../../../raw/current/scripts/datagrid.lua#L47-L49)、[藤桥读档](../../../raw/current/scripts/components/vinebridgemanager.lua#L283-L320) |
+| 伤害与修理 | 绳桥：地震推 `startquake` 后按保护扫描 `DamageRopeBridgeAtPoint`（每次 50，血量 200）。[[reference/prefabs/dock-kits#损伤贴片与修复|dock_damage]] 以负伤害修复本格和连续的轴向绳桥格（表项且血量大于零）。若其中一格仍为旧式数值，读取 `tile_data[1]` 会报错，材料在回调前已消耗。藤桥：`DamageVineBridgeAtPoint` 脚本域无调用者，损伤层生成代码被注释禁用，血量仅记账 | 血量 0 → `QueueDestroy`：无自定义 breakdata 时警告立即发生，销毁延时为 `2+(70+math.random(0,10))*FRAMES`（约 4.3～4.7 秒）；自定义 breakdata 则按 `shaketime`／`fxtime`／`destroytime` 排警告与销毁 | [地震](../../../raw/current/scripts/components/ropebridgemanager.lua#L89-L109)、[损伤层](../../../raw/current/scripts/components/ropebridgemanager.lua#L289-L307)、[取血量](../../../raw/current/scripts/components/ropebridgemanager.lua#L265-L276)、[修理](../../../raw/current/scripts/prefabs/dock_damage.lua#L15-L45)、[藤桥伤害未接线](../../../raw/current/scripts/components/vinebridgemanager.lua#L231-L249) |
 | 资源 | `anim/rope_bridge.zip`、`anim/vine_bridge.zip`；音效 `rifts4/rope_bridge/*` 与 `meta4/charlie_residue/vine_bridge_*` | 只核验声明与工厂字符串；包内帧数未解包 | [绳桥资源](../../../raw/current/scripts/prefabs/rope_bridge.lua#L3-L12)、[藤桥资源](../../../raw/current/scripts/prefabs/vine_bridge.lua#L1-L4) |
 
 ### 清理路径
@@ -96,6 +96,7 @@ end
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/rope_bridge.lua`、`prefabs/vine_bridge.lua`、`components/ropebridgemanager.lua`、`components/vinebridgemanager.lua`，按需读取 `componentutil.lua` 玫瑰点段、`roseinspectableuser.lua` 激活入口、`dock_damage.lua` 修理段与两处世界装配行。对 3 个完整注册名以 `grep -rn "注册名" --include=*.lua` 在 `raw/current/scripts` 全域反查：`rope_bridge_fx` 命中 5 处（注册、kit 依赖表、cave.lua 依赖表、工厂内两 netvar 字符串、`ropebridgemanager:312` 生成点）；`vine_bridge_fx` 命中 4 处（注册、world.lua 依赖表、`vinebridgemanager:254` 生成点、netvar 无）；`vine_bridge_decor_fx` 命中 3 处（注册、`vine_bridge_fx` 依赖表、`vine_bridge.lua:15` 生成点）——三注册名均无其他生成点。调试命令（`debugcommands.lua`）对绳桥的批量拆除为非玩法入口，本页不展开。`TUNING.ROPEBRIDGE_HEALTH=200`、`ROPEBRIDGE_LENGTH_TILES=6`、`ROPEBRIDGE_EARTHQUAKE_DAMAGE_TAKEN=50`、`ROPEBRIDGE_EARTHQUAKE_TIMETOBREAK=3`、`VINEBRIDGE_DURATION=18`、`VINEBRIDGE_HEALTH=200`、`SKILLS.WINONA.CHARLIE_VINEBRIDGE_LENGTH_TILES=3` 已核对；另核对 `QueueCreateRopeBridgeAtPoint` 默认 `base_time=0.5`／`random_time=0.3`、玫瑰点 `fxtime`／`destroytime`，以及两管理器无自定义 data 时的默认销毁延时 `2+(70+math.random(0,10))*FRAMES`。
 - 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.ROPE_BRIDGE_KIT`＝"洞穴探险者的桥梁套件"（锚点见"快速判断"）；`ROPE_BRIDGE_FX`／`VINE_BRIDGE_FX`／`VINE_BRIDGE_DECOR_FX` 无 `STRINGS.NAMES.*` 键，标题使用效果描述。
+- 2026-11-28 定向源码审阅（Steam build 26797476）：复核绳桥贴片的生成、表格式与纯数值记录的读档分支，以及相应木质修复边界。
 - 分档说明：`size_class: standard`（3 注册、两座管理器驱动的桥、本地重建与引擎同步两种策略、多条清理路径，单页可承载），实测行数与字节见结构检查。
 - 未覆盖：瓦片寻路与 `IsValidTileFor*` 地图函数；地震系统全貌与 `quake_blocker` 保护；玫瑰眼镜技能树与查理残留玩法；绳索／装饰动画包内容与观感；读档重铺时 POPULATING 分支的完整时序。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录（0 error 0 warning 后入库）。
@@ -106,4 +107,5 @@ end
 - [[reference/prefabs/ice_crack_grid_fx|海冰网格裂纹]]（同为管理器按瓦片铺贴片；对照查重与清除策略）
 - [[reference/prefabs/explode_small|小爆裂、换装烟与火药爆裂]]（同为一次性／多注册的贴地表现族）
 - [[reference/components/undertile|undertile]]（桥拆除时瓦片还原的协作组件）
-- 返回 [[reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]
+- 返回 [[index/reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

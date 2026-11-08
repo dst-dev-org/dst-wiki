@@ -1,12 +1,12 @@
 ---
 title: "触手尖刺（tentaclespike）"
 created: "2026-11-06"
-updated: "2026-11-07"
+updated: "2026-11-08"
 type: prefab
 summary: "原版掉落型手持武器 tentaclespike：无配方，击杀触手（0.5）与大触手（0.50）掉落；伤害 51、耐久 100 仅攻击磨损，耗尽整个实体移除；无 onattack、无皮肤，可借鉴最小武器组装与掉落获取。"
 aliases: ["tentaclespike", "触手尖刺", "Tentacle Spike", "触手掉落武器"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 size_class: simple
 sources: ["prefabs/tentaclespike.lua", "prefabs/tentacle.lua", "prefabs/tentacle_pillar.lua", "scenarios/chest_random_good.lua", "scenarios/chestfunctions.lua", "components/weapon.lua", "components/equippable.lua", "components/finiteuses.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/floater.lua", "components/combat.lua", "standardcomponents.lua", "tuning.lua", "constants.lua", "screens/redux/scrapbookdata.lua", "languages/chinese_s.po"]
 reliability: verified
@@ -31,7 +31,7 @@ status: active
 
 共同初始化（[tentaclespike.lua#L18-L65](../../../raw/current/scripts/prefabs/tentaclespike.lua#L18-L65)）：实体组件＋`MakeInventoryPhysics` → `SetBank("spike")`＋`SetBuild("tentacle_spike")`＋`PlayAnimation("idle")` → 公共端标签 `sharp`、`weapon`（[pristine 镜像注释](../../../raw/current/scripts/prefabs/tentaclespike.lua#L31-L32)）→ `MakeInventoryFloatable("med", 0.05, {0.9, 0.5, 0.9}, true, -17, {sym_build = "swap_spike", bank = "spike"})` → `SetPristine`（非主模拟返回）→ 主模拟依次 weapon → finiteuses → inspectable → inventoryitem → equippable → `MakeHauntableLaunch`。装备槽用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)、[EQUIPSLOTS.HANDS](../../../raw/current/scripts/constants.lua#L656)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.TENTACLESPIKE`＝触手尖刺（Tentacle Spike）。[.po](../../../raw/current/scripts/languages/chinese_s.po#L350329-L350332)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.TENTACLESPIKE`＝触手尖刺（Tentacle Spike）。[.po](../../../raw/current/scripts/languages/chinese_s.po#L350419-L350422)
 
 ### 数值与获取
 
@@ -40,7 +40,7 @@ status: active
 | 项 | 键 | 实际值 |
 |---|---|---|
 | 耐久上限 | `TUNING.SPIKE_USES` | 100（[tuning.lua#L169](../../../raw/current/scripts/tuning.lua#L169)） |
-| 武器伤害 | `TUNING.SPIKE_DAMAGE`＝`wilson_attack`×1.5 | 51 生命值（源码推导，[tuning.lua#L352](../../../raw/current/scripts/tuning.lua#L352)；图鉴数据同值佐证，[scrapbookdata.lua#L1503](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L1503)） |
+| 武器伤害 | `TUNING.SPIKE_DAMAGE`＝`wilson_attack`×1.5 | 51 生命值（源码推导，[tuning.lua#L352](../../../raw/current/scripts/tuning.lua#L352)；图鉴数据同值佐证，[scrapbookdata.lua#L1503](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L1507)） |
 | 每次攻击磨损 | weapon `attackwear`（从未赋值） | 1 耐久点/次，且为唯一消耗路径（无 tool、无 `SetConsumption`；[OnAttack 结算](../../../raw/current/scripts/components/weapon.lua#L111-L120)） |
 
 获取途径（全 scripts `grep tentaclespike` 复核；`SpawnPrefab("tentaclespike")` 无直接命中，仅下表 scenario 经 chestfunctions 间接生成）：
@@ -64,7 +64,7 @@ status: active
 | 组件：floater | 公共端 `MakeInventoryFloatable("med", 0.05, {0.9, 0.5, 0.9}, true, -17, swap_data)` | 公共端；浮水播 bank `spike` 并用 `swap_spike` 覆写 `swap_spear` 符号（floater 固定符号名） | [[reference/components/floater#关键接口]]；[调用](../../../raw/current/scripts/prefabs/tentaclespike.lua#L36-L37)、[符号覆写](../../../raw/current/scripts/components/floater.lua#L133-L139)、[bank 切换](../../../raw/current/scripts/components/floater.lua#L198-L205) |
 | 组件：hauntable | `MakeHauntableLaunch`：被作祟按 `HAUNT_CHANCE_ALWAYS` 弹飞 | 主模拟 | [[reference/components/hauntable#按效果选工厂]]；[调用](../../../raw/current/scripts/prefabs/tentaclespike.lua#L62)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1053-L1069) |
 | API／数据：`sharp` 标签 | `Combat:GetImpactSound` 按武器有无 `sharp` 切命中音效档 | 命中结算时读取 | [[reference/components/combat#关键接口]]；[消费](../../../raw/current/scripts/components/combat.lua#L745) |
-| 关联 Prefab：触手（tentacle）／大触手（tentacle_pillar，Wiki 待建） | 掉落来源：击杀各自按共享掉落表 0.5／0.50 概率掉本武器 | 击杀结算时 | [tentacle 表](../../../raw/current/scripts/prefabs/tentacle.lua#L15-L21)、[pillar 表](../../../raw/current/scripts/prefabs/tentacle_pillar.lua#L20-L26) |
+| 关联 Prefab：[[reference/prefabs/tentacle-creatures|触手与大触手]]（tentacle／tentacle_pillar） | 掉落来源：击杀各自按共享掉落表 0.5／0.50 概率掉本武器 | 击杀结算时 | [tentacle 表](../../../raw/current/scripts/prefabs/tentacle.lua#L15-L21)、[pillar 表](../../../raw/current/scripts/prefabs/tentacle_pillar.lua#L20-L26) |
 | 资源：anim／swap 动画包 | tentacle_spike.zip（bank `spike`）／swap_spike.zip（build＋持握符号） | 静态声明 | [声明](../../../raw/current/scripts/prefabs/tentaclespike.lua#L1-L5) |
 
 ## 典型接入
@@ -100,4 +100,5 @@ end)
 - 游戏运行：未运行。未覆盖：51 伤害与 0.5 掉率为源码推导，非运行测量；触手／大触手实机掉落频率、chest_random_good 实机生成路径未验证。
 - 结构检查：validate_page.py 与 validate_source_links.py --strict 实际执行通过（实测 104 行／12075 字节）。
 
-返回 [[reference/prefabs/weapons-combat-index|武器与战斗]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/weapons-combat-index|武器与战斗]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-12）。

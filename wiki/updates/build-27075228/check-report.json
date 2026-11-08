@@ -1,0 +1,588 @@
+{
+  "from_build": "26797476",
+  "to_build": "27075228",
+  "old_scripts": "raw/archive/build-26797476/scripts",
+  "new_scripts": "raw/current/scripts",
+  "diff": "git diff --no-index --name-status",
+  "counts": {
+    "M": 46,
+    "D": 1,
+    "A": 3
+  },
+  "missing": [],
+  "extra": [],
+  "files": {
+    "constants.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 1,
+      "coverage": [
+        "script-1",
+        "script-2",
+        "script-3",
+        "script-23",
+        "script-24"
+      ]
+    },
+    "debugcommands.lua": {
+      "status": "M",
+      "added_lines": 2,
+      "removed_lines": 0,
+      "coverage": [
+        "script-4"
+      ]
+    },
+    "item_blacklist.lua": {
+      "status": "M",
+      "added_lines": 5,
+      "removed_lines": 0,
+      "coverage": [
+        "script-5"
+      ]
+    },
+    "languages/chinese_s.po": {
+      "status": "M",
+      "added_lines": 899,
+      "removed_lines": 9,
+      "coverage": [
+        "localization"
+      ]
+    },
+    "languages/chinese_t.po": {
+      "status": "M",
+      "added_lines": 899,
+      "removed_lines": 9,
+      "coverage": [
+        "localization"
+      ]
+    },
+    "languages/french.po": {
+      "status": "M",
+      "added_lines": 1140,
+      "removed_lines": 240,
+      "coverage": [
+        "localization"
+      ]
+    },
+    "languages/german.po": {
+      "status": "M",
+      "added_lines": 1140,
+      "removed_lines": 240,
+      "coverage": [
+        "localization"
+      ]
+    },
+    "languages/italian.po": {
+      "status": "M",
+      "added_lines": 1140,
+      "removed_lines": 240,
+      "coverage": [
+        "localization"
+      ]
+    },
+    "languages/japanese.po": {
+      "status": "M",
+      "added_lines": 1137,
+      "removed_lines": 237,
+      "coverage": [
+        "localization"
+      ]
+    },
+    "languages/korean.po": {
+      "status": "M",
+      "added_lines": 1136,
+      "removed_lines": 236,
+      "coverage": [
+        "localization"
+      ]
+    },
+    "languages/polish.po": {
+      "status": "M",
+      "added_lines": 1140,
+      "removed_lines": 240,
+      "coverage": [
+        "localization"
+      ]
+    },
+    "languages/portuguese_br.po": {
+      "status": "M",
+      "added_lines": 1140,
+      "removed_lines": 240,
+      "coverage": [
+        "localization"
+      ]
+    },
+    "languages/russian.po": {
+      "status": "M",
+      "added_lines": 1140,
+      "removed_lines": 240,
+      "coverage": [
+        "localization"
+      ]
+    },
+    "languages/spanish.po": {
+      "status": "M",
+      "added_lines": 1140,
+      "removed_lines": 240,
+      "coverage": [
+        "localization"
+      ]
+    },
+    "languages/strings.pot": {
+      "status": "M",
+      "added_lines": 895,
+      "removed_lines": 5,
+      "coverage": [
+        "localization"
+      ]
+    },
+    "nul": {
+      "status": "D",
+      "added_lines": 0,
+      "removed_lines": 0,
+      "coverage": [
+        "archive-only"
+      ]
+    },
+    "prefablist.lua": {
+      "status": "M",
+      "added_lines": 3,
+      "removed_lines": 0,
+      "coverage": [
+        "script-6"
+      ]
+    },
+    "prefabs/brush.lua": {
+      "status": "M",
+      "added_lines": 11,
+      "removed_lines": 1,
+      "coverage": [
+        "prefab-1",
+        "prefab-2"
+      ]
+    },
+    "prefabs/cartography_prototyper.lua": {
+      "status": "M",
+      "added_lines": 12,
+      "removed_lines": 0,
+      "coverage": [
+        "prefab-3",
+        "prefab-4"
+      ]
+    },
+    "prefabs/cartographydesk_advent_glow_fx.lua": {
+      "status": "A",
+      "added_lines": 31,
+      "removed_lines": 0,
+      "coverage": [
+        "prefab-8"
+      ]
+    },
+    "prefabs/icebox_advent_fx.lua": {
+      "status": "A",
+      "added_lines": 48,
+      "removed_lines": 0,
+      "coverage": [
+        "prefab-9"
+      ]
+    },
+    "prefabs/phonograph.lua": {
+      "status": "M",
+      "added_lines": 2,
+      "removed_lines": 2,
+      "coverage": [
+        "prefab-5"
+      ]
+    },
+    "prefabs/rabbithouse_yule_glow_fx.lua": {
+      "status": "M",
+      "added_lines": 7,
+      "removed_lines": 5,
+      "coverage": [
+        "prefab-6",
+        "prefab-7"
+      ]
+    },
+    "prefabs/skinprefabs.lua": {
+      "status": "M",
+      "added_lines": 312,
+      "removed_lines": 0,
+      "coverage": [
+        "prefab-11",
+        "prefab-12",
+        "prefab-13",
+        "prefab-14",
+        "prefab-15"
+      ]
+    },
+    "prefabs/torchfire_advent.lua": {
+      "status": "A",
+      "added_lines": 252,
+      "removed_lines": 0,
+      "coverage": [
+        "prefab-10"
+      ]
+    },
+    "prefabskin.lua": {
+      "status": "M",
+      "added_lines": 58,
+      "removed_lines": 6,
+      "coverage": [
+        "script-9",
+        "script-10",
+        "script-11",
+        "script-12",
+        "script-13",
+        "script-14"
+      ]
+    },
+    "prefabskins.lua": {
+      "status": "M",
+      "added_lines": 42,
+      "removed_lines": 0,
+      "coverage": [
+        "script-7",
+        "script-8"
+      ]
+    },
+    "skin_assets.lua": {
+      "status": "M",
+      "added_lines": 54,
+      "removed_lines": 0,
+      "coverage": [
+        "script-15"
+      ]
+    },
+    "skin_strings.lua": {
+      "status": "M",
+      "added_lines": 66,
+      "removed_lines": 1,
+      "coverage": [
+        "script-16",
+        "script-17"
+      ]
+    },
+    "skins_defs_data.lua": {
+      "status": "M",
+      "added_lines": 63,
+      "removed_lines": 3,
+      "coverage": [
+        "script-18",
+        "script-19",
+        "script-20"
+      ]
+    },
+    "speech_walter.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-28"
+      ]
+    },
+    "speech_wanda.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-29"
+      ]
+    },
+    "speech_warly.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-30"
+      ]
+    },
+    "speech_wathgrithr.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-31"
+      ]
+    },
+    "speech_waxwell.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-32"
+      ]
+    },
+    "speech_webber.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-33"
+      ]
+    },
+    "speech_wendy.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-34"
+      ]
+    },
+    "speech_wickerbottom.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-35"
+      ]
+    },
+    "speech_willow.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-36"
+      ]
+    },
+    "speech_wilson.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-37"
+      ]
+    },
+    "speech_winona.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-38"
+      ]
+    },
+    "speech_wolfgang.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-39"
+      ]
+    },
+    "speech_woodie.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-40"
+      ]
+    },
+    "speech_wormwood.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-41"
+      ]
+    },
+    "speech_wortox.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-42"
+      ]
+    },
+    "speech_wurt.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-43"
+      ]
+    },
+    "speech_wx78.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 0,
+      "coverage": [
+        "script-44"
+      ]
+    },
+    "strings.lua": {
+      "status": "M",
+      "added_lines": 110,
+      "removed_lines": 4,
+      "coverage": [
+        "script-25",
+        "script-26",
+        "script-27"
+      ]
+    },
+    "versioning_prefabs.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 1,
+      "coverage": [
+        "script-21"
+      ]
+    },
+    "versioning_skins.lua": {
+      "status": "M",
+      "added_lines": 1,
+      "removed_lines": 1,
+      "coverage": [
+        "script-22"
+      ]
+    }
+  },
+  "localization_by_msgctxt": {
+    "languages/chinese_s.po": {
+      "old": 89232,
+      "new": 89410,
+      "added": 178,
+      "removed": 0,
+      "changed_msgid": 5,
+      "changed_msgstr": 4,
+      "changed_both": 3,
+      "empty_msgstr_on_new_keys": 1
+    },
+    "languages/chinese_t.po": {
+      "old": 89232,
+      "new": 89410,
+      "added": 178,
+      "removed": 0,
+      "changed_msgid": 5,
+      "changed_msgstr": 4,
+      "changed_both": 3,
+      "empty_msgstr_on_new_keys": 2
+    },
+    "languages/french.po": {
+      "old": 89230,
+      "new": 89410,
+      "added": 180,
+      "removed": 0,
+      "changed_msgid": 5,
+      "changed_msgstr": 235,
+      "changed_both": 3,
+      "empty_msgstr_on_new_keys": 2
+    },
+    "languages/german.po": {
+      "old": 89230,
+      "new": 89410,
+      "added": 180,
+      "removed": 0,
+      "changed_msgid": 5,
+      "changed_msgstr": 235,
+      "changed_both": 3,
+      "empty_msgstr_on_new_keys": 2
+    },
+    "languages/italian.po": {
+      "old": 89230,
+      "new": 89410,
+      "added": 180,
+      "removed": 0,
+      "changed_msgid": 5,
+      "changed_msgstr": 235,
+      "changed_both": 3,
+      "empty_msgstr_on_new_keys": 2
+    },
+    "languages/japanese.po": {
+      "old": 89230,
+      "new": 89410,
+      "added": 180,
+      "removed": 0,
+      "changed_msgid": 5,
+      "changed_msgstr": 232,
+      "changed_both": 3,
+      "empty_msgstr_on_new_keys": 2
+    },
+    "languages/korean.po": {
+      "old": 89230,
+      "new": 89410,
+      "added": 180,
+      "removed": 0,
+      "changed_msgid": 5,
+      "changed_msgstr": 231,
+      "changed_both": 3,
+      "empty_msgstr_on_new_keys": 2
+    },
+    "languages/polish.po": {
+      "old": 89230,
+      "new": 89410,
+      "added": 180,
+      "removed": 0,
+      "changed_msgid": 5,
+      "changed_msgstr": 235,
+      "changed_both": 3,
+      "empty_msgstr_on_new_keys": 2
+    },
+    "languages/portuguese_br.po": {
+      "old": 89230,
+      "new": 89410,
+      "added": 180,
+      "removed": 0,
+      "changed_msgid": 5,
+      "changed_msgstr": 235,
+      "changed_both": 3,
+      "empty_msgstr_on_new_keys": 2
+    },
+    "languages/russian.po": {
+      "old": 89230,
+      "new": 89410,
+      "added": 180,
+      "removed": 0,
+      "changed_msgid": 5,
+      "changed_msgstr": 235,
+      "changed_both": 3,
+      "empty_msgstr_on_new_keys": 2
+    },
+    "languages/spanish.po": {
+      "old": 89230,
+      "new": 89410,
+      "added": 180,
+      "removed": 0,
+      "changed_msgid": 5,
+      "changed_msgstr": 235,
+      "changed_both": 3,
+      "empty_msgstr_on_new_keys": 2
+    },
+    "languages/strings.pot": {
+      "old": 89232,
+      "new": 89410,
+      "added": 178,
+      "removed": 0,
+      "changed_msgid": 5,
+      "changed_msgstr": 0,
+      "changed_both": 0,
+      "empty_msgstr_on_new_keys": 178
+    }
+  },
+  "initial_source_hash_check": {
+    "phase": "before migration acceptance",
+    "counts": {
+      "pages": 2537,
+      "pages_with_sources": 2386,
+      "pages_without_sources": 151,
+      "archived_pages": 0,
+      "removed_archived": 0,
+      "comparisons": 32913,
+      "unchanged": 30369,
+      "changed": 2544,
+      "line_ending_only": 0,
+      "case_mismatch": 0,
+      "sources_changed": 0,
+      "deleted": 0,
+      "unrecorded_pages": 0,
+      "stale_entries": 0,
+      "legacy_frontmatter": 0,
+      "stripped": 0,
+      "already_recorded": 0,
+      "recorded": 0,
+      "refreshed": 0,
+      "affected_pages": 1285,
+      "pages_skipped_missing_files": 0,
+      "missing_files": 0,
+      "invalid_pages": 0
+    }
+  }
+}

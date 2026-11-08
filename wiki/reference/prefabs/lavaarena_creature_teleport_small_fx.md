@@ -31,7 +31,7 @@ status: active
 | `lavaarena_spawnerdecor_fx_small` | makespawndecorfx(2, name, {spark_small_pre, spark_small_loop, spark_small_loop, spark_small_pst})：同壳非专服 PlayDecor（bank/build `lavaarena_wrestling_sparks`、DECOR＋NOCLICK 标签、可随父级、首段 PlayAnimation 其余 PushAnimation 显式 false、animqueueover 自删）＋RegisterInstance 页 2 → 主模拟 persists=false＋1 秒自清 | 无出生烟、无 spawn 声（用 `spawner_decor` 声）。[工厂](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L151-L182)、[PlayDecor](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L113-L149)、[注册](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L188) |
 | `lavaarena_spawnerdecor_fx_1`／`_2`／`_3` | 同工厂（实例页 3），anims `{spark_N_pre, spark_N_pst}`（N＝1/2/3） | 三种火花样式。[注册](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L189-L191) |
 
-页名取首个注册名。六个注册名均无 NAMES 条目，标题中文为已核验效果描述，非官方译名。注意 prefablist 登记的 "lavaarena_creature_spawn_fx"（[L636](../../../raw/current/scripts/prefablist.lua#L636)）是文件名条目，不是注册名。
+页名取首个注册名。六个注册名均无 NAMES 条目，标题中文为已核验效果描述，非官方译名。注意 prefablist 登记的 "lavaarena_creature_spawn_fx"（[L638](../../../raw/current/scripts/prefablist.lua#L638)）是文件名条目，不是注册名。
 
 ## 关联机制导航
 
@@ -71,5 +71,5 @@ fx.Transform:SetPosition(x, y, z)
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。

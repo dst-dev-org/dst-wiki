@@ -1,13 +1,13 @@
 ---
 title: "愚人手杖彩纸特效（cane_harlequin_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: prefab
 summary: "愚人手杖的五色彩纸粒子：向上初速度、位移发射门槛、通道取整与主体跟随清理。"
 aliases: ["cane_harlequin_fx", "愚人手杖彩纸特效", "手杖彩纸特效", "彩纸粒子", "cane_harlequin"]
 tags: [prefab, fx, lifecycle, server-client]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/cane_harlequin_fx.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "emitters.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,20 +29,20 @@ status: active
 |---|---|---|
 | `cane_harlequin_fx` | fn → Transform／Network／FX → SetPristine → persists=false → 非专服包络与 VFX | InitEmitters(6)，实际配置／发射为 0～4 五路，不是六路。[构造与配置](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L111-L150)、[注册](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L187-L190) |
 
-`STRINGS.SKIN_NAMES.cane_harlequin` 为“愚人手杖”；本次未发现对应 FX 注册名的直接 NAMES 翻译条目；标题中文部分是已核验的效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L394150-L394152)
+`STRINGS.SKIN_NAMES.cane_harlequin` 为“愚人手杖”；本次未发现对应 FX 注册名的直接 NAMES 翻译条目；标题中文部分是已核验的效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L394400-L394402)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 来源：cane_harlequin | fx_prefab 第 1 项，装备时由主模拟生成并添加 Follower，卸装 Remove | 跟随 swap_object；存在期由主体管理 | [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止]]；[定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2943-L2955)、[创建／清理](../../../raw/current/scripts/prefabskin.lua#L3163-L3186) |
+| 来源：cane_harlequin | fx_prefab 第 1 项，装备时由主模拟生成并添加 Follower，卸装 Remove | 跟随 swap_object；存在期由主体管理 | [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止]]；[定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2994-L3006)、[创建／清理](../../../raw/current/scripts/prefabskin.lua#L3215-L3238) |
 | VFXEffect／EnvelopeManager | 五色、四帧 UV、缩放交替压扁，GroundPhysics、加速度 -0.8、drag=0.1 | 非专服；初速度 y=py×0.75+0.3，随后受下落配置影响 | 独立机制 Wiki 待建；[形状](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L66-L81)、[初速度](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L91-L109)、[渲染](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L133-L150) |
 | EmitterManager／球面 helper | 半径 0.25 采样，nil lifetime 调度；实体 onremove 注销 | 按 FX 位移触发，未查玩家 SG | [调度](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L158-L185)、[管理器](../../../raw/current/scripts/emitters.lua#L16-L40)、[球面 helper](../../../raw/current/scripts/emitters.lua#L139-L155) |
 | 资源 | fx/confetti.tex、shaders/vfx_particle.ksh，Premultiplied／Bloom | 仅源码声明／使用核验 | [声明](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L7-L17)、[使用](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L135-L146) |
 
 ## 典型接入
 
-原版由 [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止|手杖装备回调]] 创建并跟随持有者，卸装 Remove。每个已配置通道 SetMaxNumParticles(i,200)；num_emitters=4 是循环上界，0～4 共五路；本工厂未调用 SetKillOnEntityDeath。[创建／清理](../../../raw/current/scripts/prefabskin.lua#L3163-L3186)、[通道配置](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L130-L150)
+原版由 [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止|手杖装备回调]] 创建并跟随持有者，卸装 Remove。每个已配置通道 SetMaxNumParticles(i,200)；num_emitters=4 是循环上界，0～4 共五路；本工厂未调用 SetKillOnEntityDeath。[创建／清理](../../../raw/current/scripts/prefabskin.lua#L3215-L3238)、[通道配置](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L130-L150)
 
 ### 彩纸门槛、粒子寿命与花瓣区别
 
@@ -60,5 +60,6 @@ status: active
 - 源码审阅：2026-10-29，Steam buildid 26230496；完整工厂、五通道颜色与循环、皮肤定义／译名、主体装备清理和管理器／随机 helper 已核验；与花瓣页按实际差异互链，主体已补链。
 - 游戏运行：未运行；未验证最终彩纸图像、实际帧率与密度、零寿命粒子处理或骨骼位移触发效果。无新增 Lua 示例。
 
-返回 [[reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。

@@ -1,7 +1,7 @@
 ---
 title: "喷气孔地面特效（cave_vent_ground_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-21"
 type: prefab
 summary: "洞穴喷气孔（Fumarole）配套的地面红晕动画实体：联网、可存档（animnum 与朝向持久化），但当前版本原版代码没有运行时生成点。"
 aliases: ["cave_vent_ground_fx", "喷气孔地面特效", "喷气孔红晕", "cave vent ground fx"]
@@ -29,16 +29,17 @@ status: active
 |---|---|---|
 | `cave_vent_ground_fx` | fn：Transform＋AnimState（bank/build `cave_vent_ground`、播 `idle1`、OnGround 背景层 SortOrder 3、bloom、MultColour(1,0.5,0.5,1)）→ FX／NOCLICK 标签 → SetPristine → 主模拟：随机朝向、随机 animnum(1-2)（非 1 重播 `idle{animnum}`）、savedrotation 组件、OnSave/OnLoad 存 animnum | 单一注册；客户端共享动画与标签，朝向与变体由主模拟定。[工厂](../../../raw/current/scripts/prefabs/cave_vent_ground_fx.lua#L71-L115)、[存读](../../../raw/current/scripts/prefabs/cave_vent_ground_fx.lua#L60-L68) |
 
-宿主岩石的官方译名为"喷气孔"（NAMES.CAVE_VENT_ROCK，[译名](../../../raw/current/scripts/languages/chinese_s.po#L340174-L340177)）；本 FX 注册名无 NAMES 条目，标题"喷气孔地面特效"是已核验效果描述（借宿主官方名），非官方译名。
+宿主岩石的官方译名为"喷气孔"（NAMES.CAVE_VENT_ROCK，[译名](../../../raw/current/scripts/languages/chinese_s.po#L340259-L340262)）；本 FX 注册名无 NAMES 条目，标题"喷气孔地面特效"是已核验效果描述（借宿主官方名），非官方译名。
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 布置意图（死代码）：checkspawn | 按自身朝向取 8 距离外一点，地面校验失败即放弃；否则按 POSITIONS[animnum] 的 3 个偏移再生成 3 个自身并继承角度修正 | 仅被注释掉的 `DoTaskInTime(3, ...)` 调用过；POSITIONS 两组各 3 点 | [checkspawn](../../../raw/current/scripts/prefabs/cave_vent_ground_fx.lua#L26-L58)、[POSITIONS](../../../raw/current/scripts/prefabs/cave_vent_ground_fx.lua#L13-L24) |
-| 宿主：cave_vent_rock | prefabs 依赖声明；喷雾时播 `full_geyser` 等宿主动画、走 miasmamanager 造雾，均不经本实体 | MIASMA 型气孔加 `miasma_venter` 标签、按 timer 周期造瘴气 | [依赖声明](../../../raw/current/scripts/prefabs/cave_vents.lua#L8-L17)、[喷雾](../../../raw/current/scripts/prefabs/cave_vents.lua#L179-L189)、[[reference/components/miasmamanager]] |
+| 宿主：[[reference/prefabs/cave-rock-obstacles#喷气孔|cave_vent_rock]] | prefabs 依赖声明；喷雾时播 `full_geyser` 等宿主动画、走 miasmamanager 造雾，均不经本实体 | MIASMA 型气孔加 `miasma_venter` 标签、按 timer 周期造瘴气 | [依赖声明](../../../raw/current/scripts/prefabs/cave_vents.lua#L8-L17)、[喷雾](../../../raw/current/scripts/prefabs/cave_vents.lua#L179-L189)、[[reference/components/miasmamanager]] |
 | 持久化 | savedrotation 组件存朝向；OnSave/OnLoad 存 animnum | 主模拟；工厂 persists 默认开启（未显式关闭） | [OnSave/OnLoad](../../../raw/current/scripts/prefabs/cave_vent_ground_fx.lua#L60-L68)、[savedrotation](../../../raw/current/scripts/prefabs/cave_vent_ground_fx.lua#L104) |
 | 资源 | anim/cave_vent_ground.zip（bank/build 同名），动画含 idle/open/close/end 系列（文件头注释） | 声明与使用已核验，包内容未解包 | [资源声明](../../../raw/current/scripts/prefabs/cave_vent_ground_fx.lua#L1-L11) |
+| 关联 Prefab：miasma_cloud | 同一宿主（cave_vents）的瘴气本体；本页只是喷气孔地面红晕，当前版本无运行时生成点 | — | [[reference/prefabs/miasma_cloud]] |
 
 ## 典型接入
 
@@ -65,9 +66,11 @@ fx.anglemod = 0                     -- checkspawn 继承字段（模组复用时
 
 ## 验证记录
 
+- 2026-11-21 定向源码审阅（Steam build 26474873）。核对喷气孔工厂对地面特效的依赖声明及宿主入口。
+
 - 源码审阅：2026-10-30，Steam buildid 26230496；117 行工厂全文、cave_vents.lua 宿主全文、全库 `cave_vent_ground`／`checkspawn` 引用检索已核验（仅 prefablist 登记、宿主声明与死代码自引用）；动画包内容、若启用 checkspawn 的实际表现、晚加入时序未核验。
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-world-index|天气、地形与生态痕迹]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-world-index|天气、地形与生态痕迹]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

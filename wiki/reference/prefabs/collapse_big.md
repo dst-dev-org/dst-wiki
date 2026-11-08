@@ -30,7 +30,7 @@ status: active
 | `collapse_big` | makefn("collapse_large")：Transform＋Network＋NOCLICK/FX → net_tinybyte material（"collapse_fx.material"）→ 非专服延迟 1 帧 playfx → SetPristine → 主模拟暴露 SetMaterial＋persists=false＋1 秒自清 | playfx 建非联网实体：SetFromProxy 定位、播 anim＋FinalOffset 3、按 material 播声、animover 自删。[工厂](../../../raw/current/scripts/prefabs/structure_collapse_fx.lua#L60-L92)、[playfx](../../../raw/current/scripts/prefabs/structure_collapse_fx.lua#L24-L54) |
 | `collapse_small` | 同工厂，anim `collapse_small` | 小型设施／原木堆等用。[注册](../../../raw/current/scripts/prefabs/structure_collapse_fx.lua#L94-L95) |
 
-两注册名均无 NAMES 条目；标题中文为已核验效果描述，非官方译名。注意 prefablist 登记的 "structure_collapse_fx"（[L1245](../../../raw/current/scripts/prefablist.lua#L1245)）与文件名都不是实际注册名。
+两注册名均无 NAMES 条目；标题中文为已核验效果描述，非官方译名。注意 prefablist 登记的 "structure_collapse_fx"（[L1247](../../../raw/current/scripts/prefablist.lua#L1247)）与文件名都不是实际注册名。
 
 ## 关联机制导航
 
@@ -74,4 +74,4 @@ end
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）；本批依据见[[updates/build-26335394/index#wiki-沿用记录]]（批次-1）。
 
-返回 [[reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]、[[index/reference/prefabs/index|Prefab 索引]]。

@@ -1,24 +1,24 @@
 ---
-title: "gelblobspawner：暗影裂隙软泥怪生成管理"
+title: "gelblobspawner：暗影裂隙恶液生成管理"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-11-22"
 type: component
-summary: "洞穴世界组件：暗影裂隙激活后在 gelblobspawningground 周期为玩家生成 gelblob 软泥怪，管理总上限、点冷却与裂隙关闭回收。"
-aliases: [软泥怪生成器, gelblobspawner, 软泥怪管理, 裂隙软泥怪]
+summary: "洞穴世界组件：暗影裂隙激活时在标记点尝试生成恶液，管理名册、上限、点冷却及关闭后的回收。"
+aliases: [gelblobspawner, 恶液生成器, 裂隙恶液生成, 软泥怪生成器, 软泥怪管理, 裂隙软泥怪]
 tags: [component, lifecycle, callback]
-dst_build: "steam-buildid:26335394"
-sources: ["components/gelblobspawner.lua", "prefabs/cave.lua", "prefabs/gelblob.lua", "tuning.lua"]
+dst_build: "steam-buildid:26474873"
+sources: ["components/gelblobspawner.lua", "prefabs/cave.lua", "prefabs/gelblob.lua", "tuning.lua", "components/shadowparasitemanager.lua", "componentutil.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
 status: active
 ---
 
-# gelblobspawner（暗影裂隙软泥怪生成管理）
+# gelblobspawner（暗影裂隙恶液生成管理）
 
 ## 快速判断
 
-- 职责与适用：`cave` 世界挂载的服务端组件（[cave.lua:557](../../../raw/current/scripts/prefabs/cave.lua#L557），载入一帧后 `AddCaveGelSpawns` 撒点生成 `gelblobspawningground` 标记实体（([cave.lua:555-558](../../../raw/current/scripts/prefabs/cave.lua#L555-L558)、[撒点](../../../raw/current/scripts/prefabs/cave.lua#L479)）。世界事件 `ms_registergelblobspawningground`（由 [gelblob.lua:959](../../../raw/current/scripts/prefabs/gelblob.lua#L959 推送）登记生成点；`riftspawner` 暗影门户激活时 `StartGelBlobs`，关闭时 `StopGelBlobs` 并逐只回收（[裂隙联动](../../../raw/current/scripts/components/gelblobspawner.lua#L32-L41)）。
-- 优先使用：调整数量与节奏 → 改调谐值（每点 5~10 只、全图上限 100、冷却 5 天，([tuning.lua:8362-8370](../../../raw/current/scripts/tuning.lua#L8362-L8370)）；模组要注入生成点 → `TryToRegisterSpawningPoint(spawnpoint)`（源内注明"为模组保留"）。
+- 职责与适用：洞穴世界的主模拟组件，调度[[reference/prefabs/gelblob|恶液]]（旧称软泥怪）。挂载后另排零延时任务 `AddCaveGelSpawns` 补 `gelblobspawningground` 标记，标记构造时发送 `ms_registergelblobspawningground` 供组件登记。暗影门户激活时启用生成，关闭时转入回收。 [正式译名](../../../raw/current/scripts/languages/chinese_s.po#L343230-L343232) · [洞穴挂载及排程](../../../raw/current/scripts/prefabs/cave.lua#L557-L558) · [创建标记](../../../raw/current/scripts/prefabs/cave.lua#L478-L483) · [标记事件](../../../raw/current/scripts/prefabs/gelblob.lua#L949-L961) · [裂隙联动](../../../raw/current/scripts/components/gelblobspawner.lua#L27-L42)
+- 优先使用：每点尝试 5–10 只，落点逐只筛选，全图名册上限 100。点冷却为 `5 × day_time`，默认白昼 300 秒，合 1500 秒。模组可用 `TryToRegisterSpawningPoint(spawnpoint)` 为带扫描标签的标记去重登记。 [世界调谐](../../../raw/current/scripts/tuning.lua#L8363-L8371) · [白昼时长](../../../raw/current/scripts/tuning.lua#L19-L29) · [登记](../../../raw/current/scripts/components/gelblobspawner.lua#L49-L62)
 - 重要副作用：生成受 `shadowparasitemanager:OverrideBlobSpawn` 劫持——被劫持时不生成但消耗该点冷却（[劫持](../../../raw/current/scripts/components/gelblobspawner.lua#L121-L126)）。
 - 修改边界：整个组件在 `TUNING.SPAWN_GELBLOBS`（世界设置）为假时不注册任何事件（[总开关](../../../raw/current/scripts/components/gelblobspawner.lua#L27)）。
 
@@ -27,38 +27,39 @@ status: active
 | 接口／字段 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
 | `TryToRegisterSpawningPoint(spawnpoint)` | 实体 → 布尔 | 去重后 `RegisterGelBlobSpawningPoint` 入表并监听其移除（[实现](../../../raw/current/scripts/components/gelblobspawner.lua#L55-L62)）。 |
-| `StartGelBlobs()`／`StopGelBlobs()` | 无参 | 置 `enabled` 并启停更新循环（[开始](../../../raw/current/scripts/components/gelblobspawner.lua#L92-L103)）。 |
-| `SpawnGelBlobFromSpawner(spawner, player)` | 实体、实体或 nil → 布尔 | 该点未占用且未冷却才生成；数量 `random(MIN, MAX_GELBLOBS_PER_SPAWNER)`，超全图上限直接失败；位置在点周围 `MAX_GELBLOB_DIST_FROM_SPAWNER`(12) 内 `FindWalkableOffset` 搜索且彼此间距 ≥3（[生成](../../../raw/current/scripts/components/gelblobspawner.lua#L116-L192)）。 |
+| `StartGelBlobs()`／`StopGelBlobs()` | 无参 | 开始设置 `enabled` 并启动更新。停止只置其为假，更新负责退场，空册后才停更。 [开关](../../../raw/current/scripts/components/gelblobspawner.lua#L92-L103) · [清场结束](../../../raw/current/scripts/components/gelblobspawner.lua#L214-L230) |
+| `SpawnGelBlobFromSpawner(spawner, player)` | 标记实体、建议传玩家实体 → 布尔 | 点未占用且未冷却才试寄生替代，随后才查恶液批量上限与落点。成功替代或实际生成至少一只均为真。以标记周围搜通行偏移，尝试混合玩家偏移，本批落点彼此至少距 3。绕过替代分支后才以标记兜底空玩家。若传 nil 且寄生分支通过运气判定，会在写入玩家目标表时报错。 [生成入口](../../../raw/current/scripts/components/gelblobspawner.lua#L113-L133) · [落点](../../../raw/current/scripts/components/gelblobspawner.lua#L135-L192) · [替代分支](../../../raw/current/scripts/components/shadowparasitemanager.lua#L338-L356) · [空对象运气判定](../../../raw/current/scripts/componentutil.lua#L2237-L2250) |
 | `IsGelBlobbed(spawner)`／`IsCooldowned(spawner)` | 实体 → 布尔 | 查占用/冷却表（[查询](../../../raw/current/scripts/components/gelblobspawner.lua#L105-L111)）。 |
-| `TryRemovingGelBlobs()` | 无参 | 取一只存活 gelblob 调 `DoDespawn`（[回收](../../../raw/current/scripts/components/gelblobspawner.lua#L209-L212)）。 |
-| `OnUpdate(dt)` | 组件更新 | 递减点冷却；每 1s 逻辑跳调 `CheckGelBlobs`（未满生成/超编回收）；`LongUpdate` 同实现（[更新](../../../raw/current/scripts/components/gelblobspawner.lua#L232-L243)）。 |
-| `OnSave/LoadPostPass` | 存读钩子 | 存 gelblob↔spawner GUID 对与点冷却；读回重建监听与冷却（[存读](../../../raw/current/scripts/components/gelblobspawner.lua#L247-L298)）。 |
+| `TryRemovingGelBlobs()` | 无参 | 取名册当前一项调 `DoDespawn`。已死仍未移除者可能在册，调用时只对未死实体处理。 [回收](../../../raw/current/scripts/components/gelblobspawner.lua#L209-L212) · [移除退册](../../../raw/current/scripts/components/gelblobspawner.lua#L70-L89) · [主体门](../../../raw/current/scripts/prefabs/gelblob.lua#L330-L335) |
+| `OnUpdate(dt)` | 组件更新 | 递减点冷却。累积时间严格超过 1 秒时清零并调用 `CheckGelBlobs`。`LongUpdate` 同实现。 [阈值](../../../raw/current/scripts/components/gelblobspawner.lua#L24-L25) · [更新](../../../raw/current/scripts/components/gelblobspawner.lua#L232-L243) |
+| `OnSave/LoadPostPass` | 存读钩子 | 保存恶液与标记的 GUID 对以及点冷却。读回有恶液但缺标记时，用恶液本体作名册的标记键。冷却只恢复可找到的标记。 [存读](../../../raw/current/scripts/components/gelblobspawner.lua#L247-L298) |
 
-生成逻辑 `CheckGelBlobs`（[实现](../../../raw/current/scripts/components/gelblobspawner.lua#L214-L230)）：enabled 且未达上限 → 对每个存活玩家在 12 单位内找 `gelblobspawningground` 标签实体尝试生成；disabled → 每次逻辑跳回收一只，清零后停更新并清冷却表。
+`CheckGelBlobs` 在启用且未满编时，于每个存活且非鬼魂的玩家附近 12 单位内按标签找标记，首次尝试返回真即结束此玩家本轮搜索。关闭时每次逻辑检查尝试回收当前一项，等名册为空才清冷却表并停止更新。 [搜索和回收](../../../raw/current/scripts/components/gelblobspawner.lua#L194-L230) · [范围](../../../raw/current/scripts/tuning.lua#L8368)
 
 ## 典型接入
 
 ### 模组注入自定义生成点
 
-- 前提与选择：服务端、洞穴世界（组件在 cave 挂载）；生成点须是任意有 Transform 的实体，组件只在其位置搜点。
-- 生效与撤销：注册即生效；实体被移除时经监听自动出表（[出表](../../../raw/current/scripts/components/gelblobspawner.lua#L45-L53)）。
+- 前提与选择：服务端洞穴世界。标记需有 Transform，按玩家位置自动搜索时还要有 `gelblobspawningground` 标签。直接登记只入表并挂移除监听。 [搜索标签](../../../raw/current/scripts/components/gelblobspawner.lua#L194-L206) · [登记](../../../raw/current/scripts/components/gelblobspawner.lua#L49-L62)
+- 生效与撤销：注册即登记，标记被移除时自动出表。自动扫描仍要求标记带 `gelblobspawningground` 标签。 [出表](../../../raw/current/scripts/components/gelblobspawner.lua#L45-L53) · [扫描标签](../../../raw/current/scripts/components/gelblobspawner.lua#L194-L207)
 
 ```lua
 -- 服务端，洞穴世界可用后
 local ground = SpawnPrefab("gelblobspawningground")  -- 自带注册事件
 ground.Transform:SetPosition(x, 0, z)
--- 或对已有实体直接登记（不走事件，可自定义标记实体）：
-TheWorld.components.gelblobspawner:TryToRegisterSpawningPoint(ground)
+-- 或为另一个已有 Transform 的标记设置搜索标签，再直接登记。
+-- custom_ground:AddTag("gelblobspawningground")
+-- TheWorld.components.gelblobspawner:TryToRegisterSpawningPoint(custom_ground)
 ```
 
-- 调整与验证：gelblob 落地后进 `spawndelay` 状态延迟 0.25~1.25s（[调谐](../../../raw/current/scripts/tuning.lua#L8368-L8369)）；裂隙关闭时每秒回收一只而非瞬间清场。
+- 调整与验证：恶液创建后先定位再进 `spawndelay`，延时 0.25 秒至小于 1.25 秒。关闭后各次逻辑检查尝试退场，实际移除才从名册扣除。 [定位与入态](../../../raw/current/scripts/components/gelblobspawner.lua#L178-L185) · [调谐](../../../raw/current/scripts/tuning.lua#L8369-L8370) · [逻辑检查](../../../raw/current/scripts/components/gelblobspawner.lua#L214-L241) · [移除](../../../raw/current/scripts/components/gelblobspawner.lua#L70-L89)
 
 ## 常见陷阱与限制
 
 - **只在洞穴世界工作**：挂载点在 cave prefab；地表世界没有该组件（[挂载](../../../raw/current/scripts/prefabs/cave.lua#L557)）。
 - **玩家存活判定**：`TrySpawningGelBlobs` 跳过死亡与鬼魂玩家（[筛选](../../../raw/current/scripts/components/gelblobspawner.lua#L196-L206)），无活人时不生成。
-- **冷却按"该点已无软泥怪"触发**：某点的最后一只被移除才进入 `COOLDOWN_GELBLOB_SPAWNER_TIME`(5 天) 冷却，占用中不受冷却限制（[冷却入表](../../../raw/current/scripts/components/gelblobspawner.lua#L85-L88)）。
-- **总上限先于单点数量**：`GetGelBlobCount() + spawncount > MAX_GELBLOBS_TOTAL_IN_WORLD` 直接返回 false，点内不产出（[上限](../../../raw/current/scripts/components/gelblobspawner.lua#L129-L131)）。
+- **冷却入口**：最后一只在册恶液移除或该点成功走寄生替代时写入点冷却。点占用与冷却均会阻止生成尝试。 [移除入冷却](../../../raw/current/scripts/components/gelblobspawner.lua#L74-L89) · [替代入冷却](../../../raw/current/scripts/components/gelblobspawner.lua#L116-L126)
+- **批量上限**：先抽取本批尝试数，再用整批数量检查名册上限。超过上限就结束此次恶液生成，落点筛选未开始。 [抽数和上限](../../../raw/current/scripts/components/gelblobspawner.lua#L128-L131)
 
 ## 验证记录
 
@@ -66,3 +67,4 @@ TheWorld.components.gelblobspawner:TryToRegisterSpawningPoint(ground)
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 通过；lua 示例通过 parser_probe 语法检查。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-08）。

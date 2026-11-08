@@ -1,13 +1,13 @@
 ---
 title: "WX-78 电击蓄能爆发（wx78_taser_projectile_fx）"
 created: "2026-11-05"
-updated: "2026-11-05"
+updated: "2026-11-08"
 type: prefab
 summary: "WX-78 电击模块的常驻电壳与蓄满爆发：电壳父挂玩家、按蓄能百分比切三档动画并闪白；爆发时脱父挂定爆点，以玩家（或对友军时以 FX）为 attacker 直接结算电击范围伤害。"
 aliases: ["wx78_taser_projectile_fx", "WX-78 电击爆发", "电击蓄能特效", "WX78 电壳", "电击模块爆发"]
 tags: [prefab, fx, server-client]
 size_class: standard
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/wx78_taser_projectile.lua", "components/wx78_taserbuildup.lua", "wx78_moduledefs.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -22,7 +22,7 @@ status: active
 - 优先使用：查"WX-78 电击模块的壳／爆发"看本页；需要复刻"常驻壳＋一次爆发"时，重点是 `SetFXOwner`／`DoFlash`／`Explode` 三个接口与 `showbase`／`baseradius` 两个 netvar。[接口](../../../raw/current/scripts/prefabs/wx78_taser_projectile.lua#L181-L187)
 - 重要副作用：爆发伤害**不是** `owner.components.combat:DoAttack`；代码直接对每个受击者调 `v.components.combat:GetAttacked(attacker, damage, nil, "electric", inst.spdmg)`。attacker 通常是玩家；若受击者跟随玩家，则 attacker 换成 FX 自身（避免友军把账记到玩家头上）。[结算](../../../raw/current/scripts/prefabs/wx78_taser_projectile.lua#L96-L107)
 - 修改边界：只覆盖该注册的工厂、壳／爆发状态、伤害循环与组件挂载；WX-78 技能树、模块数量、蓄能增长／衰减与熔炉事件不展开。
-- 名称：`STRINGS.NAMES.WX78`＝"WX-78"（[po](../../../raw/current/scripts/languages/chinese_s.po#L352534-L352537)）；`wx78_taser_projectile_fx` 无 `STRINGS.NAMES` 键，标题中的"电击蓄能爆发"是已核验效果描述。
+- 名称：`STRINGS.NAMES.WX78`＝"WX-78"（[po](../../../raw/current/scripts/languages/chinese_s.po#L352624-L352627)）；`wx78_taser_projectile_fx` 无 `STRINGS.NAMES` 键，标题中的"电击蓄能爆发"是已核验效果描述。
 
 ## 注册与构造
 
@@ -88,7 +88,7 @@ inst.Transform:SetPosition(x, y, z)
 | `组件：wx78_taserbuildup` | 生成／父挂／闪白／爆发／重生的驱动者 | 由 `wx78_moduledefs` 的 taser 技能按模块挂载 | [组件](../../../raw/current/scripts/components/wx78_taserbuildup.lua#L2-L31)、[挂载](../../../raw/current/scripts/wx78_moduledefs.lua#L690-L696) |
 | `组件：colouradder`（owner） | 闪白颜色叠加 | `DoFlash` 时按需添加 | [闪白](../../../raw/current/scripts/prefabs/wx78_taser_projectile.lua#L239-L250) |
 | `组件：combat`（FX） | `CanTarget`／`IsAlly` 与默认伤害字段；实际伤害由 `Explode` 参数直接传入 | 只在主模拟挂 | [挂载](../../../raw/current/scripts/prefabs/wx78_taser_projectile.lua#L293-L296) |
-| `TUNING.SKILLS.WX78.TASER_*` | 基础伤害 50、基础半径 2、单模块 +1 半径、上限 100 等 | 模块激活后按 `n×50` 与 `2+n` 覆盖；满蓄能才取满值，低蓄能再乘百分比 | [调值](../../../raw/current/scripts/tuning.lua#L7503-L7516)、[模块覆盖](../../../raw/current/scripts/wx78_moduledefs.lua#L667-L674) |
+| `TUNING.SKILLS.WX78.TASER_*` | 基础伤害 50、基础半径 2、单模块 +1 半径、上限 100 等 | 模块激活后按 `n×50` 与 `2+n` 覆盖；满蓄能才取满值，低蓄能再乘百分比 | [调值](../../../raw/current/scripts/tuning.lua#L7504-L7517)、[模块覆盖](../../../raw/current/scripts/wx78_moduledefs.lua#L667-L674) |
 | `Prefab：wx78` | 名称覆写目标（死亡通告） | `SetPrefabNameOverride("wx78")` 只改显示名 | [覆写](../../../raw/current/scripts/prefabs/wx78_taser_projectile.lua#L275-L275) |
 
 ## 典型接入
@@ -120,7 +120,7 @@ fx:Explode(50, 2)             -- 手动绝对参数：50 伤害、2 半径；原
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/wx78_taser_projectile.lua`（311 行）与 `components/wx78_taserbuildup.lua`（246 行）；按需读取 `wx78_moduledefs.lua` 的 taser 技能挂载（L680-L700）、`tuning.lua` 的 `TASER_*`／电系倍率（L659-L660、L7503-L7516）。全域反查：`wx78_taser_projectile_fx` 仅 `components/wx78_taserbuildup.lua:121` 生成；`spellmastery` 无关。台账分诊结论（1 注册、生成组件 L121、SetFXOwner、showbase／baseradius、18 帧窗口、po 无 NAMES）复核属实；补充实核：伤害直接 `GetAttacked`、attacker 双分支、电免疫取 1 倍而非减半、实际伤害来自 `Explode` 参数而非 combat 默认值；原版模块按 n 覆盖 `blast_damage=n×50`、`blast_radius=2+n`，1 模块满蓄能 50／3、2 模块 100／4。
-- 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.WX78`＝"WX-78"（[L352534-L352537](../../../raw/current/scripts/languages/chinese_s.po#L352534-L352537)）；`wx78_taser_projectile_fx` 无 `STRINGS.NAMES` 键。
+- 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.WX78`＝"WX-78"（[L352624-L352627](../../../raw/current/scripts/languages/chinese_s.po#L352624-L352627)）；`wx78_taser_projectile_fx` 无 `STRINGS.NAMES` 键。
 - 分档说明：`size_class: standard`——单注册，但需承载常驻壳／闪白／爆发三段、两种 attacker 分支与 `showbase` 本地底座；无多变体，未升 complex。
 - 未覆盖：WX-78 技能树与模块数量、蓄能增长／衰减曲线、电击状态在玩家 SG 的表现、`colouradder` 工厂、动画包实际帧长；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录。
@@ -129,4 +129,5 @@ fx:Explode(50, 2)             -- 手动绝对参数：50 伤害、2 半径；原
 ## 相关链接
 
 - [[reference/prefabs/shadow_despawn|暗影消散、舞台影手与暗影憎恶光束]]（同为"混合 FX 直接结算伤害"的对照）
-- 返回 [[reference/prefabs/fx-combat-index|攻击、弹道与落点]]（WX-78 电击模块）
+- 返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]（WX-78 电击模块）
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处，tuning.lua 常量段 +1 行；CRLF 页按原字节格式宿主编辑），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-01）。

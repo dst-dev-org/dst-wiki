@@ -1,16 +1,17 @@
 ---
 title: "基础粮菜四作物的生熟两态（carrot、corn、pumpkin、potato 与各自 _cooked）"
 created: "2026-11-08"
-updated: "2026-11-08"
+updated: "2026-11-21"
 type: prefab
-summary: "veggies.lua 同一工厂产出的基础粮菜八注册：MakeVegStats 的 16 位参数、MakeVeggie 的导出集合与主模拟端分界，四键生熟两态的三维／新鲜度／堆叠／漂浮差异，以及农田收获、野生胡萝卜、巨型作物与活动掉落等获得路径。"
-aliases: ["carrot", "carrot_cooked", "corn", "corn_cooked", "pumpkin", "pumpkin_cooked", "potato", "potato_cooked", "胡萝卜", "烤胡萝卜", "玉米", "爆米花", "南瓜", "烤南瓜", "土豆", "烤土豆", "基础粮菜", "农田作物"]
+summary: "veggies.lua 同一工厂产出的基础粮菜八注册：MakeVegStats 的 16 位参数、MakeVeggie 的导出集合与主模拟端分界，四键生熟两态的三维／新鲜度／堆叠／漂浮差异，以及野生胡萝卜（carrot_planted）的采摘与再生、农田收获、巨型作物与活动掉落。"
+aliases: ["carrot", "carrot_cooked", "carrot_planted", "corn", "corn_cooked", "pumpkin", "pumpkin_cooked", "potato", "potato_cooked", "胡萝卜", "烤胡萝卜", "野生胡萝卜", "玉米", "爆米花", "南瓜", "烤南瓜", "土豆", "烤土豆", "基础粮菜", "农田作物"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/veggies.lua", "prefabs/farm_plants.lua", "prefabs/farm_plant_defs.lua", "prefabs/carrot.lua", "prefabs/seeds.lua", "prefabs/pigking.lua", "prefabs/armor_carrotlure.lua", "prefabs/carrat.lua", "prefabs/halloweenpotion_moon.lua", "prefabs/wormwood_carrat.lua", "brains/cozy_bunnymanbrain.lua", "prefabs/bunnyman.lua", "components/perishable.lua", "components/edible.lua", "components/cookable.lua", "components/stackable.lua", "components/bait.lua", "components/tradable.lua", "components/weighable.lua", "components/repairer.lua", "components/repairable.lua", "components/activatable.lua", "components/halloweenmoonmutable.lua", "components/halloweenpotionmoon.lua", "components/pickable.lua", "components/snowmandecor.lua", "components/regrowthmanager.lua", "entityscript.lua", "standardcomponents.lua", "tuning.lua", "constants.lua", "actions.lua", "componentactions.lua", "simutil.lua", "gamelogic.lua", "map/layouts.lua", "map/forest_map.lua", "map/rooms/forest/blockers.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
 status: active
+size_class: complex
 ---
 
 # 基础粮菜四作物的生熟两态（carrot、corn、pumpkin、potato 与各自 _cooked）
@@ -19,8 +20,8 @@ status: active
 
 - 职责与适用：`prefabs/veggies.lua` 的 `MakeVeggie` 工厂为 `VEGGIES` 表每一项生成「生 + 熟」两件可食物品。本页覆盖 `carrot`、`corn`、`pumpkin`、`potato` 及各自 `_cooked` 共 8 个注册。可借鉴：同一数据表驱动的生熟双注册。[VEGGIES 表](../../../raw/current/scripts/prefabs/veggies.lua#L39-L155)、[注册循环](../../../raw/current/scripts/prefabs/veggies.lua#L1102-L1110)
 - 优先使用：改三维／保质／堆叠先看[生熟两态数值](#生熟两态数值)；寿命与腐坏产物查 [[reference/components/perishable#关键接口]]、烹饪产物查 [[reference/components/cookable#关键接口]]；巨型形态与打蜡查 [[reference/prefabs/giant-crops]]。
-- 重要副作用：生土豆设 `health=-3`、`sanity=-5`，`edible` 赋值即打 `badfood` 标签；生南瓜保质期按万圣夜活动期取 20 天、否则 10 天，加载时定死。[badfood](../../../raw/current/scripts/components/edible.lua#L1-L7)、[南瓜分支](../../../raw/current/scripts/prefabs/veggies.lua#L56-L58)
-- 修改边界：只讲物品形态的构造、数值与获得；`_seeds`（[[reference/prefabs/farm-crop-seeds|作物种子]]）、三件 `_oversized*`、田间生长与压力、烹饪配方不在本页。
+- 重要副作用：生土豆设 `health=-3`、`sanity=-5`，`edible` 赋值即打 `badfood` 标签；构造作物表时若万圣夜已启用，生南瓜保质期取 20 天，否则取 10 天。[badfood](../../../raw/current/scripts/components/edible.lua#L1-L7)、[南瓜分支](../../../raw/current/scripts/prefabs/veggies.lua#L56-L58)
+- 修改边界：本页说明八件物品的构造、数值与获得，并承接[野生胡萝卜植株](#野生胡萝卜的采摘与再生)。`_seeds` 见 [[reference/prefabs/farm-crop-seeds|作物种子]]，三件 `_oversized*` 见 [[reference/prefabs/giant-crops|巨型作物]]。
 
 ## 注册与构造
 
@@ -49,6 +50,14 @@ status: active
 三条入栏链不同：**农田成熟**走 `pickable` 的 lootdropper，逐件 `inventory:GiveItem(item, nil, pt)`，收不下才落地（[product 交付](../../../raw/current/scripts/components/pickable.lua#L463-L491)、[农田接线](../../../raw/current/scripts/prefabs/farm_plants.lua#L303-L322)）；**野生胡萝卜**走单产物分支 `SpawnPrefab("carrot")`＋`GiveItem`，植株 `remove_when_picked`（[野生注册](../../../raw/current/scripts/prefabs/carrot.lua#L35-L40)、[单产物](../../../raw/current/scripts/components/pickable.lua#L493-L512)）；**巨型作物**是 `workable(HAMMER)` 完成回调 `DropLoot`＋`Remove`，先落地再拾取（[锤碎](../../../raw/current/scripts/prefabs/veggies.lua#L221-L224)）。
 
 掉种子看路径：农田按压力给 0～2 包（低／无压力 `{作物, 种子×2}`、中等 `{作物, 种子}`、高压仅作物、非巨型腐烂株只给 `spoiled_food`，[SetupLoot](../../../raw/current/scripts/prefabs/farm_plants.lua#L344-L362)）；巨型锤碎固定 2 本体＋2 包种子，第 5 件 75% 再给本体、否则给种子（[掉落表](../../../raw/current/scripts/prefabs/veggies.lua#L231-L235)）。`<name>_seeds` 归种子注册。
+
+### 野生胡萝卜的采摘与再生
+
+`carrot_planted` 是 `prefabs/carrot.lua` 单独注册的地面植株。默认名称取本注册对应的 `NAMES.CARROT_PLANTED`，简中同样显示「胡萝卜」。主模拟为它设置可快速采摘的 `pickable`，产物为一件 `carrot`。[注册](../../../raw/current/scripts/prefabs/carrot.lua#L54-L57) [取名](../../../raw/current/scripts/entityscript.lua#L840-L844) [译名](../../../raw/current/scripts/languages/chinese_s.po#L340760-L340762) [采摘配置](../../../raw/current/scripts/prefabs/carrot.lua#L31-L40) [数量默认](../../../raw/current/scripts/components/pickable.lua#L222-L227)
+
+- 非 `nil` 的采摘者可以触发产物生成。有物品栏时经 `GiveItem` 交付，无物品栏时放在植株位置。采摘完成发出 `picked`，随后移除原植株，取消该实体的待执行任务。[产物门禁](../../../raw/current/scripts/components/pickable.lua#L450-L457) [单产物](../../../raw/current/scripts/components/pickable.lua#L493-L512) [采摘顺序](../../../raw/current/scripts/components/pickable.lua#L551-L579) [移除时清理](../../../raw/current/scripts/entityscript.lua#L1739-L1746)
+- 移除监听向世界提交 `beginregrowth`。基准计时为 `day_time × 20`（6000 秒），夜间、冬季、积雪深度大于零时暂停；到期后管理器尝试在原位置附近生成新株，落点仍受地皮、可种植性、道路、周围实体和玩家距离判定限制。[移除监听](../../../raw/current/scripts/standardcomponents.lua#L1834-L1846) [计时基数](../../../raw/current/scripts/tuning.lua#L19-L27) [再生常量](../../../raw/current/scripts/tuning.lua#L3169-L3170) [计时门禁](../../../raw/current/scripts/components/regrowthmanager.lua#L151-L153) [选点](../../../raw/current/scripts/components/regrowthmanager.lua#L59-L105) [到期处理](../../../raw/current/scripts/components/regrowthmanager.lua#L225-L257)
+- 世界生成可从地表资源表的 `carrot` 项选出这株植株。施用月亮精华液走独立的变异路径，植株配置的目标是 `carrat_planted`，细节见 [[reference/prefabs/carrat|胡萝卜鼠与月化萝卜丛]]。[地表资源表](../../../raw/current/scripts/map/forest_map.lua#L186) [植株变异目标](../../../raw/current/scripts/prefabs/carrot.lua#L46-L47)
 
 ## 共用工厂与生熟两态
 
@@ -86,7 +95,7 @@ status: active
 | `carrot_cooked` | 12.5／3／0 | 6 天（2880 秒） | 40 |
 | `corn` | 25／3／0（`CALORIES_MED`） | 10 天（4800 秒） | 40 |
 | `corn_cooked` | 12.5／3／0（`CALORIES_SMALL`） | 15 天（7200 秒，`PERISH_SLOW`） | 40 |
-| `pumpkin` | 37.5／3／0（`CALORIES_LARGE`） | 活动期 20 天（9600 秒）／否则 10 天（4800 秒） | 未设→组件默认 20 |
+| `pumpkin` | 37.5／3／0（`CALORIES_LARGE`） | 作物表求值时万圣夜已启用则为 20 天（9600 秒）／否则 10 天（4800 秒） | 未设→组件默认 20 |
 | `pumpkin_cooked` | 37.5／8／0（`HEALING_MEDSMALL`） | 6 天（2880 秒） | 40 |
 | `potato` | 12.5／**−3**／**−5**（`−HEALING_SMALL`／`−SANITY_TINY`） | 10 天（4800 秒） | 40 |
 | `potato_cooked` | 25／20／0（`CALORIES_MED`／`HEALING_MED`） | 6 天（2880 秒） | 40 |
@@ -111,13 +120,13 @@ status: active
 | 组件：snowmandecor | 空标记组件，行为在 `componentactions` 里按 tag 接入雪人装饰 | 仅 `carrot`（本页四键） | [[reference/components/snowmandecor]]；[挂载](../../../raw/current/scripts/prefabs/veggies.lua#L679-L681) |
 | 组件：floater | 经 `MakeInventoryFloatable` 的 `size`／`offset`／`scale` 三参控制水面漂浮 | 生熟各一套参数 | [[reference/components/floater#关键接口]]；[helper](../../../raw/current/scripts/standardcomponents.lua#L1772-L1791) |
 | API／数据：`plant_def` | 农田侧取自 `PLANT_DEFS[name]` 的 `product`／`product_oversized`／`seed`／`build`，决定收获与巨型产物 | 主模拟；世界生成与农田共用 | [默认填充](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L254-L270)、[产品字段](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L265-L267) |
-| 关联 Prefab：`carrot_planted` | 野生胡萝卜植株；`pickable:SetUp("carrot", 10)` 的 10 秒因 `remove_when_picked` 不生效，摘后由再生管理器按 `CARROT_REGROWTH_TIME`（`day_time`×20＝6000 秒）补种 | 森林／洞穴房间与世界生成摆放 | [carrot.lua](../../../raw/current/scripts/prefabs/carrot.lua#L35-L40)、[再生常量](../../../raw/current/scripts/tuning.lua#L3169-L3169)、[生成表](../../../raw/current/scripts/map/forest_map.lua#L186-L186) |
+| 本页 Prefab：`carrot_planted` | 野生胡萝卜植株，采摘产出 `carrot` 并移除植株 | 主模拟上的 `pickable` 与世界再生管理器各管一段 | [野生胡萝卜的采摘与再生](#野生胡萝卜的采摘与再生) |
 | 关联 Prefab：`carrot_spinner` | 旋转结束后附在胡萝卜上的特效；工厂把它写进 `prefabs` 依赖 | 仅 `carrot` | [依赖](../../../raw/current/scripts/prefabs/veggies.lua#L424-L426)、[生成](../../../raw/current/scripts/prefabs/veggies.lua#L377-L379) |
 | 资源：anim 包 | `anim/<name>.zip` 内含 `idle`（生）与 `cooked`（熟）两个动画名；生件 bank／build＝`name`，熟件沿用同一 bank／build 只换动画名 | 8 个注册共用同两个动画名 | [动画设置](../../../raw/current/scripts/prefabs/veggies.lua#L553-L555) |
 
 ### 南瓜的活动期分支
 
-`pumpkin` 的生鲜期是一个三元表达式：`IsSpecialEventActive(SPECIAL_EVENTS.HALLOWED_NIGHTS) and TUNING.PERISH_PRESERVED or TUNING.PERISH_MED`。它在 **`veggies.lua` 被 `LoadPrefabFile` 执行、`VEGGIES` 表构造的那一刻**求值一次：`IsSpecialEventActive` 读 `WORLD_SPECIAL_EVENT`／`WORLD_EXTRA_EVENTS`；这两个全局在 `PopulateWorld` 里由 `ApplySpecialEvent`／`ApplyExtraEvent` 按存档覆盖项改写（`default` 不改写；新进程为 `constants.lua` 的 `HALLOWED_NIGHTS`），但 prefab 文件在此前的 `LoadAssets` 已重载，构造时读到的是加载前的全局值：新进程即上述默认值；同进程内切换世界时读到什么未核验。[分支](../../../raw/current/scripts/prefabs/veggies.lua#L56-L56)、[判定](../../../raw/current/scripts/constants.lua#L1095-L1097)、[默认值](../../../raw/current/scripts/constants.lua#L858-L859)、[应用](../../../raw/current/scripts/simutil.lua#L635-L647)、[装载顺序](../../../raw/current/scripts/gamelogic.lua#L1041-L1042)、[PopulateWorld](../../../raw/current/scripts/gamelogic.lua#L364-L373)
+`pumpkin` 的生鲜期是一个三元表达式：`IsSpecialEventActive(SPECIAL_EVENTS.HALLOWED_NIGHTS) and TUNING.PERISH_PRESERVED or TUNING.PERISH_MED`。它在 **`veggies.lua` 被 `LoadPrefabFile` 执行、`VEGGIES` 表构造的那一刻**求值一次：`IsSpecialEventActive` 读 `WORLD_SPECIAL_EVENT`／`WORLD_EXTRA_EVENTS`；这两个全局在 `PopulateWorld` 里由 `ApplySpecialEvent`／`ApplyExtraEvent` 按存档覆盖项改写，其中 `default` 保留当时主项。Steam 的 `LoadAssets` 在此前重载 prefab 文件。Steam build `27075228` 新进程若保留初值 `none` 和空额外表，生南瓜取 10 天。即使随后在 `PopulateWorld` 启用额外万圣夜，也不会回改本次求值。同进程切换世界时的实际全局值未核验。[分支](../../../raw/current/scripts/prefabs/veggies.lua#L56-L56)、[判定](../../../raw/current/scripts/constants.lua#L1095-L1097)、[默认值](../../../raw/current/scripts/constants.lua#L858-L859)、[应用](../../../raw/current/scripts/simutil.lua#L635-L659)、[后端重载](../../../raw/current/scripts/gamelogic.lua#L257-L262)、[初入后端](../../../raw/current/scripts/gamelogic.lua#L298-L302)、[装载顺序](../../../raw/current/scripts/gamelogic.lua#L1041-L1042)、[PopulateWorld](../../../raw/current/scripts/gamelogic.lua#L364-L373)
 
 该值在**每次加载世界重跑 prefab 文件时重新求值**；每个实例构造时用 `perishable:SetPerishTime(VEGGIES[name].perishtime)` 把当时数值抄进 `perishtime`／`perishremainingtime`，故切换活动事件不改已生成实例，也不改下一次加载前的取值。[抄写](../../../raw/current/scripts/prefabs/veggies.lua#L602-L605)、[`SetPerishTime`](../../../raw/current/scripts/components/perishable.lua#L188-L194)
 
@@ -157,7 +166,7 @@ retune("pumpkin", GLOBAL.TUNING.STACK_SIZE_SMALLITEM, GLOBAL.TUNING.PERISH_MED)
 retune("pumpkin_cooked", GLOBAL.TUNING.STACK_SIZE_SMALLITEM, GLOBAL.TUNING.PERISH_FAST)
 ```
 
-- 调整与验证：单位为个与秒；改 `maxsize` 影响新构造实例。示例把堆叠统一到 40（生南瓜原为默认 20），保质期分别设为 10／6 天——活动期生南瓜的 20 天也会被改成 10 天。
+- 调整与验证：单位为个与秒；改 `maxsize` 影响新构造实例。示例把堆叠统一到 40（生南瓜原为默认 20），保质期分别设为 10／6 天——若加载时已按万圣夜取了 20 天，也会改为 10 天。
 
 ## 常见陷阱与限制
 
@@ -171,16 +180,23 @@ retune("pumpkin_cooked", GLOBAL.TUNING.STACK_SIZE_SMALLITEM, GLOBAL.TUNING.PERIS
 
 ## 验证记录
 
+- 整页基线为 Steam build `26474873`。在 `27075228` 定向核对九个名称键、活动初值与生南瓜保质期的求值时机。
 - 源码审阅：2026-11-08，Steam buildid 26335394。核对 `veggies.lua` 全文（`MakeVegStats` 位序、`VEGGIES` 四键、`fn`／`fn_cooked`、`fn_seeds`／`fn_dried`、导出与注册段）、`farm_plants.lua` 的 `MakePickable`／`SetupLoot`、`farm_plant_defs.lua` 的产物与种子填充、`carrot.lua` 全文，以及 `perishable`／`edible`／`cookable`／`stackable`／`bait`／`tradable`／`weighable`／`repairer`／`repairable`／`activatable`／`halloweenmoonmutable`／`pickable`／`regrowthmanager`／`inventory`／`eater` 的相关分支；`standardcomponents` 三个 helper、`tuning` 的基准与 `PERISH_*`／`CALORIES_*` 等常量、`constants` 的 `MATERIALS.CARROT`／`FOODTYPE`／`SPECIAL_EVENTS`、`actions`／`componentactions` 的 ACTIVATE、`simutil`／`gamelogic` 的活动事件覆盖与加载顺序、`pigking` 的 `AcceptTest`、`armor_carrotlure`、`bunnyman` 与 `carrat` 掉落、`halloweenpotion_moon`／`halloweenmoonmutable` 变异链、`cozy_bunnymanbrain`／`wormwood_carrat` 的胡萝卜环节、`map/layouts` 与 `map/forest_map` 的生成落点、简中 8 个名称键。
-  名称核验：`NAMES.CARROT`=胡萝卜、`CARROT_COOKED`=烤胡萝卜、`CORN`=玉米、`CORN_COOKED`=爆米花、`PUMPKIN`=南瓜、`PUMPKIN_COOKED`=烤南瓜、`POTATO`=土豆、`POTATO_COOKED`=烤土豆。[CARROT](../../../raw/current/scripts/languages/chinese_s.po#L340655-L340657)、[CARROT_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L340660-L340662)、[CORN](../../../raw/current/scripts/languages/chinese_s.po#L341690-L341692)、[CORN_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L341695-L341697)、[PUMPKIN](../../../raw/current/scripts/languages/chinese_s.po#L347300-L347302)、[PUMPKIN_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L347345-L347347)、[POTATO](../../../raw/current/scripts/languages/chinese_s.po#L347225-L347227)、[POTATO_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L347245-L347247)
-  未覆盖：`corn`／`potato`／`pumpkin` 的生成点检索只覆盖 `SpawnPrefab("<name>")`、`SetLoot`／`SetChanceLootTable` 直接引用、世界生成布局与房间表，未穷举动态选名、模组注入与活动脚本；`carrot_spinner` 表现、quagmire 节日数据、`_seeds` 与三件巨型变体不在本页。
+  名称核验：`NAMES.CARROT`=胡萝卜、`CARROT_COOKED`=烤胡萝卜、`CORN`=玉米、`CORN_COOKED`=爆米花、`PUMPKIN`=南瓜、`PUMPKIN_COOKED`=烤南瓜、`POTATO`=土豆、`POTATO_COOKED`=烤土豆。[CARROT](../../../raw/current/scripts/languages/chinese_s.po#L340740-L340742)、[CARROT_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L340745-L340747)、[CORN](../../../raw/current/scripts/languages/chinese_s.po#L341775-L341777)、[CORN_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L341780-L341782)、[PUMPKIN](../../../raw/current/scripts/languages/chinese_s.po#L347385-L347387)、[PUMPKIN_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L347430-L347432)、[POTATO](../../../raw/current/scripts/languages/chinese_s.po#L347310-L347312)、[POTATO_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L347330-L347332)
+  `carrot_planted` 按 Steam buildid 26474873 核对注册、名称、采摘交付与再生管理器。
+  未覆盖：`corn`／`potato`／`pumpkin` 的生成点检索只覆盖 `SpawnPrefab("<name>")`、`SetLoot`／`SetChanceLootTable` 直接引用、世界生成布局与房间表，未穷举动态选名、模组注入与活动脚本；未穷举野生胡萝卜各世界预设的房间和布局，`carrot_spinner` 表现、quagmire 节日数据、`_seeds` 与三件巨型变体不在本页。
 - 游戏运行：未运行。三维、天数与秒数均为 tuning 推导（`CALORIES_SMALL`=12.5、`PERISH_MED`=10×480 秒），非运行测量。
+- 分档：8 注册（4 键生熟）且承载 `MakeVegStats` 16 位参数、导出集合与南瓜／胡萝卜分支等跨文件协作，需按族整体说明，取 `complex` 档（480 行／64 KiB）。
 - 结构检查：`validate_page.py` 通过（186 行／32,694 字节，standard 档内）；`validate_source_links.py --strict` 0 错 0 警（125 处锚点）。
 
 ## 相关链接
 
+- 玉米与爆米花入锅见 [[reference/prefabs/crockpot-jellybeans-and-powdercake#配料门槛与基础收益|粉末蛋糕]]。
+- 土豆与烤土豆的锅料理见 [[reference/prefabs/crockpot-potato-dishes#配料门槛与基础收益|奶油土豆泥与花式回旋块茎]]，南瓜与烤南瓜的锅料理见 [[reference/prefabs/crockpot-dragonpie-and-pumpkin-cookie|南瓜饼干]]。
 - 同一工厂的另外两类：[[reference/prefabs/farm-crops-fruit]]（蔬果 6 键及熟态）、[[reference/prefabs/farm-crops-spice]]（辛香 4 键及熟态）
 - 巨型形态与打蜡：[[reference/prefabs/giant-crops]]
 - 种植与生长：[[reference/components/crop]]、[[reference/components/farmplantable]]、[[reference/components/farming-manager]]
 
-返回 [[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/crops-seeds-gathered-index|作物、种子与采集物]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。
+- 同类数据表驱动的生熟两态：[[reference/prefabs/mushrooms]]、[[reference/prefabs/farm-crops-fruit]]、[[reference/prefabs/farm-crops-spice]]

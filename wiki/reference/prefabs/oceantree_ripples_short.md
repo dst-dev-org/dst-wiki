@@ -1,13 +1,13 @@
 ---
 title: "海树波纹、根须、倒伏与落叶表现（oceantree FX 族）"
 created: "2026-11-04"
-updated: "2026-11-05"
+updated: "2026-11-21"
 type: prefab
 size_class: complex
 summary: "海树（疙瘩树）、树干柱与大树干的 12 个表现子注册：三档水面涟漪／水下根影、倒伏树干、柱体涟漪／根影与柱体落叶、大树干涟漪／根影；逐项记录工厂、端、生成点、父挂与清理。"
-aliases: ["oceantree_ripples_short", "oceantree_ripples_normal", "oceantree_ripples_tall", "oceantree_roots_short", "oceantree_roots_normal", "oceantree_roots_tall", "oceantree_falling", "oceantree_pillar_ripples", "oceantree_pillar_roots", "oceantree_pillar_leaves", "watertree_pillar_ripples", "watertree_pillar_roots", "海树", "疙瘩树", "高出平均值的树干", "大树干", "海树波纹", "海树根须", "海树落叶", "倒伏树干"]
+aliases: ["oceantree_ripples_short", "oceantree_ripples_normal", "oceantree_ripples_tall", "oceantree_roots_short", "oceantree_roots_normal", "oceantree_roots_tall", "oceantree_falling", "oceantree_pillar_ripples", "oceantree_pillar_roots", "oceantree_pillar_leaves", "watertree_pillar_ripples", "watertree_pillar_roots", "海树", "疙瘩树", "高出平均值的树干", "大树干涟漪", "大树干根影", "海树波纹", "海树根须", "海树落叶", "倒伏树干"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/oceantree.lua", "prefabs/oceantree_pillar.lua", "prefabs/watertree_pillar.lua", "prefabs/waxed_plants.lua", "prefabs/waxed_plant_common.lua", "fx.lua", "entityscript.lua", "components/growable.lua", "componentactions.lua", "map/waterlog_worldgen.lua", "tuning.lua", "constants.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：`prefabs/oceantree.lua`、`prefabs/oceantree_pillar.lua` 与 `prefabs/watertree_pillar.lua` 里 12 个 `FX` 子注册——海树三档水面涟漪／水下根影（`oceantree_ripples_*`／`_roots_*`）、倒伏树干（`oceantree_falling`）、树干柱的涟漪／根影／落叶（`oceantree_pillar_ripples`／`_roots`／`_leaves`）、大树干的涟漪／根影（`watertree_pillar_ripples`／`_roots`）。都是纯表现注册，不挂玩法组件；树的生长、砍伐、倒伏结算和柱体遮阳／引雷、大树干栖息等本体玩法不在本页。[树注册](../../../raw/current/scripts/prefabs/oceantree.lua#L926-L941)、[柱注册](../../../raw/current/scripts/prefabs/oceantree_pillar.lua#L726-L729)、[大树干注册](../../../raw/current/scripts/prefabs/watertree_pillar.lua#L580-L582)
-- 优先使用：按名字直达——三档涟漪／根影的档位由宿主阶段选；倒伏表现读 `oceantree_falling`；柱体三件套读对应 `_pillar_*`；大树干涟漪／根影读 `watertree_pillar_*`。生成点、父挂与清理见“关联机制导航”；海树、柱体与大树干本体注册只用于辨析。[阶段选择](../../../raw/current/scripts/prefabs/oceantree.lua#L87-L93)、[倒伏](../../../raw/current/scripts/prefabs/oceantree.lua#L843-L895)
+- 优先使用：按名字直达——三档涟漪／根影的档位由宿主阶段选；倒伏表现读 `oceantree_falling`；柱体三件套读对应 `_pillar_*`；大树干涟漪／根影读 `watertree_pillar_*`。生成点、父挂与清理见“关联机制导航”；船撞、栖息与读档见 [[reference/prefabs/ocean-tree-pillar|大树干本体]]。[阶段选择](../../../raw/current/scripts/prefabs/oceantree.lua#L87-L93)、[倒伏](../../../raw/current/scripts/prefabs/oceantree.lua#L843-L895)
 - 重要副作用：自身无伤害／掉落；`oceantree_falling` 播 `dontstarve/forest/treefall`、在落点调用 `ShakeAllCameras`，并在落点判定为海面时生成 `splash_green_large`（阶段 2/3）或 `splash_green`（阶段 1）后自删；`oceantree_pillar_leaves` 在非可视地面改播落水动画并补 `splash/medium` 声；涟漪调用海洋混色 0.6，根影在水下层。[落水选档](../../../raw/current/scripts/prefabs/oceantree.lua#L843-L872)、[落叶水陆](../../../raw/current/scripts/prefabs/oceantree_pillar.lua#L705-L712)、[混色常量](../../../raw/current/scripts/tuning.lua#L4407-L4412)
 - 修改边界：全部在服务端设 `persists=false`，服务端专属逻辑在守卫之后；客户端是否可见取决于联网实体与引擎动画同步，未运行核验。树涟漪／根影用裸 `entity:SetParent`，不登记 `EntityScript.children`；柱体在 `OnRemoveEntity` 里显式删。[树父挂](../../../raw/current/scripts/prefabs/oceantree.lua#L89-L93)、[柱清理](../../../raw/current/scripts/prefabs/oceantree_pillar.lua#L353-L360)、[children 循环](../../../raw/current/scripts/entityscript.lua#L1779-L1784)
 
@@ -42,7 +42,7 @@ status: active
 | `watertree_pillar_ripples` | `ripples_fn`：Transform／AnimState／Network → `FX`／`NOCLICK` → bank=`oceantree_pillar`、build=`oceantree_pillar_build1`＋`AddOverrideBuild("oceantree_pillar_build2")`、循环 `root_ripple`、`SetOceanBlendParams(TUNING.OCEAN_SHADER.EFFECT_TINT_AMOUNT)` → `SetPristine` → 客户端早退 → 服务端 `persists=false`。 | 与柱体涟漪同构；bank／build 用大树干一代资源（`oceantree_pillar`，非 `_small`），混色取同一调值常量（0.6）；无音效、无自删。[工厂](../../../raw/current/scripts/prefabs/watertree_pillar.lua#L523-L549)、[注册](../../../raw/current/scripts/prefabs/watertree_pillar.lua#L581)、[混色常量](../../../raw/current/scripts/tuning.lua#L4407-L4412) |
 | `watertree_pillar_roots` | `roots_fn(data)`：Transform／AnimState／Network → `FX`／`NOCLICK` → 同 bank=`oceantree_pillar`、build=`…_build1`＋override build2、非循环 `root_shadow`、`UNDERWATER` 排序＋`LAYER_WIP_BELOW_OCEAN` → `SetPristine` → 客户端早退 → 服务端 `persists=false`。 | 与柱体根影同构（`data` 形参未用）；水下排序值 0、层值 2；无音效、无自删。[工厂](../../../raw/current/scripts/prefabs/watertree_pillar.lua#L551-L578)、[注册](../../../raw/current/scripts/prefabs/watertree_pillar.lua#L582)、[层常量](../../../raw/current/scripts/constants.lua#L1644-L1650) |
 
-简中 `languages/chinese_s.po` 定向检索这 12 个注册名均无 `STRINGS.NAMES`／显示名键；标题与表内中文为已核验效果描述，非官方译名。宿主官方名可查：`OCEANTREE`＝疙瘩树、`OCEANTREE_PILLAR`＝高出平均值的树干、`WATERTREE_PILLAR`＝大树干；`海树` 是页内统称／别名。[疙瘩树](../../../raw/current/scripts/languages/chinese_s.po#L346564-L346567)、[树干柱](../../../raw/current/scripts/languages/chinese_s.po#L346574-L346577)、[大树干](../../../raw/current/scripts/languages/chinese_s.po#L351859-L351862)
+简中 `languages/chinese_s.po` 定向检索这 12 个注册名均无 `STRINGS.NAMES`／显示名键；标题与表内中文为已核验效果描述，非官方译名。宿主官方名可查：`OCEANTREE`＝疙瘩树、`OCEANTREE_PILLAR`＝高出平均值的树干、`WATERTREE_PILLAR`＝大树干；`海树` 是页内统称／别名。[疙瘩树](../../../raw/current/scripts/languages/chinese_s.po#L346649-L346652)、[树干柱](../../../raw/current/scripts/languages/chinese_s.po#L346659-L346662)、[大树干](../../../raw/current/scripts/languages/chinese_s.po#L351949-L351952)
 
 ## 关联机制导航
 
@@ -97,15 +97,19 @@ return AttachOceanTreeFx
 - **误区：`oceantree_pillar_leaves` 不是叶片飘落 FX**：它是柱体落叶的地面／水面落地动画；柱体每次砍伐以 0.58 概率生成的 `oceantree_leaf_fx_fall` 是 `fx.lua` 的另一注册，`small_ram_products` 里也是它。两者名字相近但归属不同。[柱体落叶](../../../raw/current/scripts/prefabs/oceantree_pillar.lua#L687-L712)、[砍伐叶飘](../../../raw/current/scripts/prefabs/oceantree_pillar.lua#L106-L111)、[通用表条目](../../../raw/current/scripts/fx.lua#L2636-L2651)、[[reference/prefabs/sugarwood_leaf_fx]]
 - **边界：柱体涟漪／根影没有自删**：循环动画且只随柱体 `OnRemoveEntity` 清理；单独生成或被别的宿主拿走时，需要自己保存引用并显式删除。[生成](../../../raw/current/scripts/prefabs/oceantree_pillar.lua#L613-L617)、[清理](../../../raw/current/scripts/prefabs/oceantree_pillar.lua#L353-L360)
 - **边界：大树干两 FX 无自删、且宿主没有倒伏／烧毁的手动清理调用**：大树干不可砍倒／烧毁，`OnRemoveEntity` 只由宿主 `Remove` 触发；柱体在开始倒伏／烧毁时会先手动调用一次清理，大树干没有对应路径，单独生成或换宿主时同样要自管引用。[生成](../../../raw/current/scripts/prefabs/watertree_pillar.lua#L509-L513)、[清理](../../../raw/current/scripts/prefabs/watertree_pillar.lua#L353-L370)
-- **边界：大树干（`watertree_pillar`）本体不是本页对象**：它是不可砍／烧的世界实体（官方名"大树干"），玩法为草鳄鱼栖息、船撞掉落坚果与枝叶、遮阴树冠、引雷转移与水草茧再生；本页只收其涟漪／根影两个表现子注册，本体玩法待建页后互链。[宿主 fn](../../../raw/current/scripts/prefabs/watertree_pillar.lua#L406-L521)、[官方名](../../../raw/current/scripts/languages/chinese_s.po#L351859-L351862)
+- **边界：大树干（`watertree_pillar`）本体不是本页对象**：它是不可砍／烧的世界实体（官方名"大树干"），玩法为草鳄鱼栖息、船撞掉落坚果与枝叶、遮阴树冠、引雷转移与水草茧再生；本页只收其涟漪／根影两个表现子注册，本体玩法待建页后互链。[宿主 fn](../../../raw/current/scripts/prefabs/watertree_pillar.lua#L406-L521)、[官方名](../../../raw/current/scripts/languages/chinese_s.po#L351949-L351952)
 - **边界：树 FX 的资产不在自己的注册里**：`make_ripples`／`make_roots` 与 `oceantree_falling` 都不传 assets，bank／build 依赖 `oceantree` 的动画包；柱体三件套则复用柱体 assets。独立复用前先确认对应 build 已加载，否则只是名字存在。[树资产](../../../raw/current/scripts/prefabs/oceantree.lua#L1-L14)、[柱注册](../../../raw/current/scripts/prefabs/oceantree_pillar.lua#L726-L729)
 
 ## 验证记录
 
+- 2026-11-21，Steam build 26474873。核对大树干的涟漪与根影登记者、生成点及主体导航。
+
 - 源码审阅：2026-11-04，steam-buildid:26335394。逐项核验 12 个注册的返回位置、工厂、端分界、生成点、父挂与清理：`make_ripples`／`make_roots`／`falling_tree_fn`／柱体 `ripples_fn`／`roots_fn`／`leaves_fn`／大树干 `ripples_fn`／`roots_fn` 全文；`update_ripples_roots` 的阶段映射与 `SetParent`；`chop_down_tree` 的倒伏生成与落水选档；柱体 `fn`／`OnRemoveEntity`／`Dropleaves`；`waxed_plants` 的 `OceanTree_OnConfigure` 与 `waxed_plant_common` 的 `Configure` 链；`growable` 的 OnSave／OnLoad／SetStage。以 `grep -rn --include='*.lua'` 对 12 个完整名在 `raw/current/scripts` 全域反查：除自身注册、依赖表与上述生成点外，仅另有 `watertree_pillar.lua` 注释中的同源资产行与 `waxed_plants` 的拼接后缀；`stategraphs/` 无命中，未发现树生长／砍伐／倒伏 SG 引用。`.po` 对 12 个注册名定向检索为 0 命中；`OCEANTREE`／`OCEANTREE_PILLAR`／`WATERTREE_PILLAR` 的官方名已核。未运行游戏。
-- 分档说明：覆盖 12 个注册、3 个工厂文件、8 个工厂函数、3 类宿主与多种清理路径（父挂循环、显式删除、落地自删、animover 自删），并含读档缺口与涂抹海树的 `SpawnChild` 父挂复用，按 `complex` 档保留整体对照。
-- 结构检查：`validate_page.py` 通过（0 issue；111 行、29,685 字节，低于 complex 档 400 行／32 KiB）；`validate_source_links.py --strict` 通过（117 处源码引用、0 error／0 warning、85 个唯一目标、13 个源文件）；正文 1 段 Lua 示例经 `parser_probe.exe --syntax-only` 通过（542 字节，只查语法、未执行，临时文件已删）。
+- 表现范围包括海树、大树干及倒伏变体的涟漪、根影、落叶和各自的挂接与清理。
+- 示例仅做 Lua 语法检查。
 - 未覆盖：动画包实际帧数与循环标记、倒伏树的客户端动画同步、直挂子实体的引擎级联回收、同会话树桩残留表现、柱体落叶在真实海面／陆地的落点观感；未运行游戏。
 - 2026-11-05 增补：并入 `prefabs/watertree_pillar.lua` 的 2 个注册 `watertree_pillar_ripples`／`watertree_pillar_roots`（注册 [L581/L582](../../../raw/current/scripts/prefabs/watertree_pillar.lua#L580-L582)，生成点唯一：宿主 `fn` 末尾 [L509/L512](../../../raw/current/scripts/prefabs/watertree_pillar.lua#L509-L513)）。本次完整读取 `watertree_pillar.lua` 全文并复读 `oceantree_pillar.lua` 的工厂／注册／生成／清理对照段；以完整名全域 grep 反查两名，除注册、宿主生成外无其他命中，`stategraphs/` 无命中。复核确认两 FX 与柱体两件同构，差异在 bank／build（`oceantree_pillar` 一代资源 vs 柱体 `oceantree_pillar_small`）、混色取 `TUNING.OCEAN_SHADER.EFFECT_TINT_AMOUNT`（0.6）与宿主无倒伏／烧毁手动清理路径；台账批 9"同 bank"的表述据此修正为"同名同动画、不同 bank"。`.po` 对两名定向检索 0 命中，`WATERTREE_PILLAR`＝"大树干"已核。页面注册数 10→12，aliases 增补两名与"大树干"，summary 同步扩充，`sources` 原已列 `watertree_pillar.lua`、新增 `map/waterlog_worldgen.lua`。未覆盖新增项：动画包帧数与视觉、宿主本体玩法（另页主题）、两 FX 在读档时的引擎级联回收；未运行游戏。
 
-返回 [[reference/prefabs/fx-water-index|水面、航海与船件]]；倒伏落水水花见 [[reference/prefabs/splash_green|海面绿花与冲滩水洼]]，海树叶飘落／砍伐叶响见 [[reference/prefabs/sugarwood_leaf_fx|特殊树叶与死亡烟]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。
+
+返回 [[index/reference/prefabs/fx-water-index|水面、航海与船件]]；倒伏落水水花见 [[reference/prefabs/splash_green|海面绿花与冲滩水洼]]，海树叶飘落／砍伐叶响见 [[reference/prefabs/sugarwood_leaf_fx|特殊树叶与死亡烟]]。

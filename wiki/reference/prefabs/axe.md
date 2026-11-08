@@ -1,13 +1,13 @@
 ---
 title: "斧头族（axe、goldenaxe、moonglassaxe）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-11-30"
 type: prefab
 summary: "同文件 MakeAxe 工厂注册的三把手持斧：基础斧、黄金斧（消耗折算）与月光玻璃斧（对纯影目标低磨损），覆盖耐久消耗方向、伤害、获取途径与 Woodie 的 Lucy 替换交互。"
-aliases: ["axe", "goldenaxe", "moonglassaxe", "斧头", "斧子", "黄金斧头", "黄金斧", "月光玻璃斧", "Luxury Axe", "Moon Glass Axe", "斧头族", "砍树工具", "斧头耐久"]
+aliases: ["axe", "goldenaxe", "moonglassaxe", "斧头", "斧子", "黄金斧头", "黄金斧", "月光玻璃斧", "Luxury Axe", "Moon Glass Axe", "斧头族", "砍树工具", "斧头耐久", "axe_feathered", "axe_heart", "axe_invisible", "axe_northern", "axe_rose", "axe_victorian", "goldenaxe_advent", "薄荷金斧头", "goldenaxe_invisible", "goldenaxe_northern"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/axe.lua", "components/equippable.lua", "components/tool.lua", "components/weapon.lua", "components/finiteuses.lua", "components/damagetypebonus.lua", "components/possessedaxe.lua", "prefabs/woodie.lua", "componentutil.lua", "standardcomponents.lua", "tuning.lua", "constants.lua", "recipes.lua", "actions.lua", "bufferedaction.lua", "entityscript.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "prefabs/moon_altar.lua", "map/layouts.lua", "map/rooms/forest/terrain_moonisland.lua", "map/static_layouts/moontreehiddenaxe.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/axe.lua", "components/equippable.lua", "components/tool.lua", "components/weapon.lua", "components/finiteuses.lua", "components/damagetypebonus.lua", "components/possessedaxe.lua", "prefabs/woodie.lua", "componentutil.lua", "standardcomponents.lua", "tuning.lua", "constants.lua", "recipes.lua", "actions.lua", "bufferedaction.lua", "entityscript.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "prefabs/moon_altar.lua", "map/layouts.lua", "map/rooms/forest/terrain_moonisland.lua", "map/static_layouts/moontreehiddenaxe.lua", "languages/chinese_s.po", "prefabskins.lua", "components/floater.lua", "components/inventoryitem.lua", "components/worldoverseer.lua", "prefabs/reskin_tool.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -32,7 +32,7 @@ status: active
 
 共同初始化（`fn`，[axe.lua#L63-L130](../../../raw/current/scripts/prefabs/axe.lua#L63-L130)）：实体组件与 `MakeInventoryPhysics` → bank／build／动画 → 公共端标签 `sharp`、`possessable_axe`、`tool`（非 quagmire 另打 `weapon`）→ `MakeInventoryFloatable("small", 0.05, {1.2, 0.75, 1.2}, true, -11, swap_data)` → `common_postinit` → `SetPristine`（非主模拟返回）→ 主模拟依次 `inspectable`、`inventoryitem`、`equippable`、`tool`（CHOP 效率 1）→ 非 quagmire 时 `finiteuses`（上限＝当前＝data.maxfiniteuses 或 `AXE_USES`，耗尽回调 `inst.Remove`，CHOP 消耗 1）与 `weapon`（伤害 `AXE_DAMAGE`）→ `MakeHauntableLaunch` → `master_postinit`。data 还支持 `nofiniteuses`（关耐久）与 `onequipfn`／`onunequipfn`（换装备回调），本文件四注册均未用。装备槽不逐 prefab 设置，用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)、[EQUIPSLOTS.HANDS](../../../raw/current/scripts/constants.lua#L656)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.AXE`=斧头（Axe）、`NAMES.GOLDENAXE`=黄金斧头（Luxury Axe）、`NAMES.MOONGLASSAXE`=月光玻璃斧（Moon Glass Axe）。[AXE](../../../raw/current/scripts/languages/chinese_s.po#L338964-L338967)、[GOLDENAXE](../../../raw/current/scripts/languages/chinese_s.po#L343354-L343357)、[MOONGLASSAXE](../../../raw/current/scripts/languages/chinese_s.po#L345634-L345637)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.AXE`=斧头（Axe）、`NAMES.GOLDENAXE`=黄金斧头（Luxury Axe）、`NAMES.MOONGLASSAXE`=月光玻璃斧（Moon Glass Axe）。[AXE](../../../raw/current/scripts/languages/chinese_s.po#L339049-L339052)、[GOLDENAXE](../../../raw/current/scripts/languages/chinese_s.po#L343439-L343442)、[MOONGLASSAXE](../../../raw/current/scripts/languages/chinese_s.po#L345719-L345722)
 
 数值与消耗（tuning 键＋实际值；`wilson_attack`=34×倍率 1，[tuning.lua#L32-L37](../../../raw/current/scripts/tuning.lua#L32-L37)）：
 
@@ -73,7 +73,18 @@ status: active
 | 关联 Prefab：lucy（possessedaxe） | Woodie 监听自身 `working`（CHOP 目标）消费 `possessable_axe`：目标动作匹配且身上无 lucy 时，SpawnPrefab("lucy")、记录 `revert_prefab`／`revert_uses`，Remove 当前斧并装备 lucy；lucy 还原时按注册名重生并恢复耐久（math.max(1, uses)） | 三注册都被覆盖；服务端 woodcutter 专属交互；lucy 侧行为见 [[reference/prefabs/lucy]] | [[reference/components/possessedaxe#关键接口]]；[消费](../../../raw/current/scripts/prefabs/woodie.lua#L681-L702)、[Revert](../../../raw/current/scripts/components/possessedaxe.lua#L167-L173) |
 | 资源：anim／swap 动画包 | axe.zip／swap_axe.zip、goldenaxe.zip／swap_goldenaxe.zip、glassaxe.zip／swap_glassaxe.zip | 按 data.bank／build／swap_build 对应 | [资源声明](../../../raw/current/scripts/prefabs/axe.lua#L1-L17) |
 
-皮肤接线（工厂内，[axe.lua#L49-L59](../../../raw/current/scripts/prefabs/axe.lua#L49-L59)、[axe.lua#L29-L36](../../../raw/current/scripts/prefabs/axe.lua#L29-L36)）：`GetSkinBuild()` 非空时装备／卸装推送 `equipskinneditem`／`unequipskinneditem` 事件，并用 `OverrideItemSkinSymbol("swap_object", skin_build, sym_name, GUID, swap_build)` 换持握贴图，否则普通 `OverrideSymbol`。已注册皮肤：`axe` 6 种（feathered／heart／invisible／northern／rose／victorian）、`goldenaxe` 2 种（invisible／northern），`moonglassaxe` 未检索到皮肤注册（prefabskin.lua／skinprefabs.lua 按 prefab 名 grep 无结果）；invisible 皮肤会关 floater 换 bank。[axe 皮肤](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1124-L1187)、[goldenaxe 皮肤](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6080-L6105)、[init／clear](../../../raw/current/scripts/prefabskin.lua#L877-L922)
+### 同类工具的皮肤接线
+
+以下皮肤按 Steam build `27075228` 核对。换肤工具以目标基础名读 `PREFAB_SKINS` 取得候选，皮肤的实际宿主来自 `CreatePrefabSkin` 的 `base_prefab`。应用皮肤时 `basic_init_fn` 更新动画 build，并以 `GetSkinName()` 设置物品栏图标名；清除时恢复默认 build、清除图标名。`ChangeImageName` 会推送 `imagechange`。[换肤候选](../../../raw/current/scripts/prefabs/reskin_tool.lua#L128-L177)、[皮肤注册](../../../raw/current/scripts/prefabskin.lua#L4067-L4085)、[clear 分发](../../../raw/current/scripts/prefabskin.lua#L4150-L4154)、[基础接线](../../../raw/current/scripts/prefabskin.lua#L106-L142)、[图标变更](../../../raw/current/scripts/components/inventoryitem.lua#L470-L473)
+
+三把斧共用持握回调。装备时 `GetSkinBuild()` 非空则用 `OverrideItemSkinSymbol` 更新 `swap_object` 并向持有者推送 `equipskinneditem`；无皮肤时走 `OverrideSymbol`。卸下时恢复手臂显示，有皮肤时推送 `unequipskinneditem`。世界挂载 `worldoverseer` 时，该组件监听这两个事件登记装备起止时间，持握图由装备回调直接更新。[持握](../../../raw/current/scripts/prefabs/axe.lua#L49-L59)、[卸下](../../../raw/current/scripts/prefabs/axe.lua#L29-L36)、[监听](../../../raw/current/scripts/components/worldoverseer.lua#L328-L336)、[登记](../../../raw/current/scripts/components/worldoverseer.lua#L245-L270)
+
+斧与黄金斧的 `_invisible` 皮肤应用时置 `floater.do_bank_swap = false`，清除时恢复 `true`。该字段控制漂浮时是否切换到 `floating_item` 动画 bank。月光玻璃斧在本版 `PREFAB_SKINS` 与皮肤注册里均无对应条目。[各自的 init／clear](../../../raw/current/scripts/prefabskin.lua#L877-L887)、[黄金斧](../../../raw/current/scripts/prefabskin.lua#L914-L923)、[浮水动画分支](../../../raw/current/scripts/components/floater.lua#L123-L143)
+
+- `axe`（6 款）包括 `axe_feathered`（猎人斧）、`axe_heart`（心斧）、`axe_invisible`（拟真斧头）、`axe_northern`（北欧斧头）、`axe_rose`（怒放斧）、`axe_victorian`（华丽斧头）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L152-L159)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1134-L1197)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L391355-L391382)
+- `goldenaxe`（3 款）依次为 `goldenaxe_advent`（薄荷金斧头）、`goldenaxe_invisible`（拟真黄金斧头）、`goldenaxe_northern`（华丽北欧斧头）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L940-L944)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6204-L6234)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L397690-L397702)
+
+其他工具的持握符号与皮肤差异见 [[reference/prefabs/pickaxe#为镐族接入皮肤时的接线检查点|鹤嘴锄]]、[[reference/prefabs/shovel#皮肤接线与持握|铲子]]、[[reference/prefabs/farm-hoe#皮肤接线与金音|园艺锄]]。
 
 ## 典型接入
 
@@ -127,8 +138,11 @@ end)
 
 ## 验证记录
 
+- 整页基线 26474873。Steam build 27075228 定向核对两种工具的皮肤表、译名、持握和漂浮条件。
 - 源码审阅：2026-11-05，Steam buildid 26335394。核验 prefabs/axe.lua 全文（MakeAxe 工厂、三注册与 fumaroleaxe 注册行、gold／glass master postinit、皮肤事件接线）、equippable 默认 HANDS 槽、tool／weapon／finiteuses／damagetypebonus 关键方法、tuning 各键值、quagmire 分支、floater 与 MakeHauntableLaunch helper、三注册配方与 moonglassaxe 的月岛静态布局生成点、`PURE_SHADOW_TARGET_TAGS` 定义与消费、`possessable_axe` 消费者（woodie 自身 working→possessedaxe Revert）。名称键以 chinese_s.po `msgctxt` 定向核验（任务提示中的 `NAMES.MOOMGLASSAXE` 键不存在，实际键为 `NAMES.MOONGLASSAXE`）。
+- 皮肤部分（Steam build `26797476`）核验斧与黄金斧的皮肤注册、简中名、持握与物品栏显示、漂浮 bank 门控和装备事件消费端。
 - 游戏运行：未运行。未覆盖：quagmire 实机行为、皮肤实装外观、Lucy 替换与还原的运行时序、月岛 setpiece 实际落点；27.2／42.5 等伤害数值为源码推导（wilson_attack=34×倍率 1），非运行测量。
 - 结构检查：validate_page.py 与 strict 均通过。
 
-返回 [[reference/prefabs/tools-field-index|工具与野外实用]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。

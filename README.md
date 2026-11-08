@@ -1,52 +1,40 @@
 # DST Wiki 知识资产
 
-为 DST 模组开发提供共享 cookbook 骨架、原版机制／接口知识和源码证据。截至本轮合并，337 篇已登记组件、三篇 modinfo、五篇 cookbook，共 345 篇已登记知识页及 16 篇导航；本轮补齐料理记录／节庆大餐、飞鸟吸引／生成、幸运物品／幸运来源六页，第 92～110 组 43 页（含接收）已由另一 AI 复核登记；源码审阅与结构检查不等于游戏运行，准确 token 收益仍待真实任务测量。
-
-## 使用与安装
-
-本仓是数据，Skill 可安装在任意 harness 的 Skill 目录，无需与本仓相邻。普通开发安装 dst-mod-dev-skill；独立查询／维护共享知识安装 dst-wiki-skill。两者不互为前置，工程提取／批量校验才按需取得 dst-toolbox。
-
-把本仓放到任意可访问位置，在用户主目录 `.dst-wiki/config.json` 填实际绝对路径，例如：
-
-```json
-{
-  "knowledge_root": "D:/Code/dst-wiki-develop/dst-wiki"
-}
-```
-
-可选 toolbox_root 指向独立工具箱。本次明确路径优先于用户配置；第一版不设项目覆盖配置。配置需使用者确认，不写入已安装 SKILL.md，更新 Skill 不覆盖个人设置。两个 Skill 内置同一定位约定，基础查询／案例维护无需 Python、Rust、LuaLS 或 fork。
-
-首次使用可通过所用 Skill 的 scripts/setup_raw.ps1 -KnowledgeRoot <实际本仓绝对路径> 准备本地 Steam 源码；脚本不依赖 Python／工具箱，检查版本未变则跳过，更新先校验再保留旧快照。其他平台按 Skill 的快照约定人工准备；没有源码仍读 Wiki并明确无法核验范围。游戏源码只读，不提供下载或远程分发。
+《饥荒联机版》（Don't Starve Together）模组开发知识库。可以按中文名找到原版物品的注册名和组装方式，查组件的接口与生效条件，也可以从模组起步骨架开始。知识页注明核验所用的游戏版本，并在验证记录中说明源码审阅和实际运行各自覆盖的范围。
 
 ## 知识入口
 
-- [知识根导航](wiki/index.md) 保留分类与有限 Top 30；已知名称可直达章节。
-- [cookbook](wiki/cookbook/index.md) 提供通用任务骨架，扩展直达必要机制。
-- [reference](wiki/reference/index.md) 当前提供 components 和 modinfo API；Prefab／状态机／内部机制随首篇有效内容再建分类，案例与陷阱留具体页。
+| 想解决的问题 | 从哪里开始 |
+|---|---|
+| 给模组加一个可拾取物品、一件手持装备或一件护甲，代码放在哪些文件？ | [Cookbook 场景与组装骨架](index/cookbook/index.md) |
+| 原版物品或生物怎样注册、由哪些组件组装？某种特效由谁生成？ | [原版 Prefab](index/reference/prefabs/index.md) · [FX 主题索引](index/reference/prefabs/fx-index.md) |
+| 工具耐久怎么按次扣除？容器、战斗或温度用哪个组件接入？ | [组件索引](index/reference/components/index.md) · [按次消耗的 finiteuses 组件](wiki/reference/components/finiteuses.md) |
+| 如何在 `modinfo.lua` 中声明配置项和游戏模式？ | [模组声明与 API](index/reference/api/index.md) |
+| 雨棚怎样影响雨滴特效？有哪些组件和系统共同参与判定？ | [跨组件内部机制](index/reference/mechanisms/index.md) |
+| 从一个游戏版本升级到另一个版本，哪些模组接入点可能受影响？ | [按起止版本查更新报告](wiki/updates/index.md) |
 
-开发先确认目标模组约定和实现；新增未知组装筛骨架，再按缺口查机制与源码，局部机制问题可直接定位。模组自身 Wiki 随模组项目，通用经验经明确整理进入本仓，不自动双写。
+已知组件或注册名时，可以直接搜文件名、标题或别名。手头只有游戏显示名时，可先查[简中名与 Prefab 注册名对照](wiki/assets/README.md)。按需求浏览从 [Wiki 总导航](index/index.md) 开始。
 
-```text
-dst-wiki/
-├── wiki/             # 提交：知识与导航；updates/ 存版本更新总结；log 只追加；source-baseline.json 为源码哈希基线
-├── raw/current/      # 本地：scripts 与 BUILD.txt；游戏源码不提交
-├── raw/archive/      # 本地：保留旧快照
-├── output/           # 本地：facts、索引和验收缓存
-├── docs/             # 总体设计、决策、知识建设检视
-├── references/       # 本仓工程维护规则
-└── PLAN.md           # 知识建设进度与后续工作
-```
+人工维护的导航位于与 `wiki/` 同级的 [index/](index/)，按知识页的分类组织。例如 [API 索引](index/reference/api/index.md) 对应 `wiki/reference/api/`。角色页从[玩家角色索引](index/reference/prefabs/player-characters-index.md)进入。
 
-## 工程建设
+## 使用与安装
 
-总体边界见 [设计](docs/design.md)，分仓与自包含依据见 [决策](docs/decisions/repository-split.md)，进度见 [PLAN](PLAN.md)。工具／类型验收和机器契约随独立工具箱；知识格式和模板随知识库 Skill。普通查询和知识增修不读这些工程入口。
+用浏览器或 Markdown 编辑器即可阅读。通过 AI 查询或增修知识时，将本仓下载或克隆到宿主能访问的位置，再将独立发布的 [dst-wiki-skill](https://github.com/dst-dev-org/dst-wiki-skill) 安装到宿主的 Skill 目录。
 
-主要宿主的查询／局部维护样本、前一百一十批及通用 C01～C48 已登记，存量修整和主题导航已完成。当前按当轮授权分批建设，记录实际来源、验证范围和缺口；覆盖与认领见 PLAN。历史报告保留，工具和 Skill 的工程计划由各自仓库维护，日常查询无需读取工程记录。
+第一次提问可以直接给出本仓的实际绝对路径，例如：
 
-Full Moon AST 仅用于内部解析，默认不落盘；精简 facts／源码索引输出本地 output，可按源码／生产者／契约版本重建，Git 忽略。远程只保存值得维护的知识、规则、工具、版本配置和必要测试样本，不提交全量 AST／facts、游戏源码或本地产物。
+> 用 `<知识仓绝对路径>` 查询工具耐久怎样按次消耗，给出接入位置和依据。
 
-不同 harness 的目录访问与真实自主路由仍待实际验收；不因文件分仓就宣称全面兼容。历史日志保留旧路径，历史报告按当时版本解释；当前命令以各包说明为准。
+示例中的路径换成知识仓根目录。常用知识库可以保存在用户级 `~/.dst-wiki/config.json` 的 `knowledge_root` 字段，本次提问明确给出的路径优先。Skill 和知识库可以分别安装、独立更新。
+
+需要回查实现时，再用本地游戏安装准备对应版本的源码快照。Windows／Steam 可使用 Skill 随附的 `scripts/setup_raw.ps1`（传 `-KnowledgeRoot`），macOS／Linux／Steam 可使用 `scripts/setup_raw.sh`（传 `--knowledge-root`）指定本仓。当前快照位于 `raw/current/`，历史快照位于 `raw/archive/`。游戏源码仅在本地使用。
+
+## 维护与贡献
+
+从[维护说明](docs/README.md)了解知识页、导航和版本证据的分工。AI 任务按 [AGENTS.md](AGENTS.md) 选择流程。近期范围与待核验项见[维护计划](PLAN.md)。
+
+本仓保存可复用的知识与核验依据。源码链接指向读者自行准备的本地快照，历史版本可能需要对应归档。缺少快照时仍可浏览知识页和更新报告。个人操作日志、批次分工与工具输出留在本地。
 
 ## 许可证
 
-原创 Wiki、文档和示例采用 [CC BY-SA 4.0](LICENSE)：可商用，须署名并以同一许可共享改作；授权范围、署名方式与例外见 [NOTICE](NOTICE)。DST 游戏源码／资源、引用的游戏或第三方片段及依赖保留原授权，不随本仓授权转授。独立 lsp-dst fork 保留上游 MIT-0，正式 reviews 和声明仍在那里维护。外部贡献按 [贡献约定](CONTRIBUTING.md) 接收。
+本仓原创知识页、文档和示例使用 CC BY-SA 4.0，允许商用，分发改作时须署名并按相同许可共享。游戏源码、资源及引用的第三方材料保留各自授权。详见[许可证](LICENSE)、[署名与例外](NOTICE)及[贡献约定](CONTRIBUTING.md)。

@@ -1,14 +1,14 @@
 ---
 title: "wanderingtraderspawner"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-11-22"
 type: component
 summary: "流浪商人生成调度世界组件：登记玩家出生点作生成点，世界初始化时按世界设置开关生成或移除唯一的 wanderingtrader，并跨存档维护其引用。"
 aliases: ["流浪商人生成器", "流浪商人调度", "wanderingtraderspawner"]
 tags: [component, creature, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 size_class: simple
-sources: ["components/wanderingtraderspawner.lua", "prefabs/forest.lua", "prefabs/spawnpoint_multiplayer.lua", "tuning.lua", "worldsettings_overrides.lua"]
+sources: ["components/wanderingtraderspawner.lua", "prefabs/forest.lua", "prefabs/spawnpoint_multiplayer.lua", "tuning.lua", "worldsettings_overrides.lua", "map/customize.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -21,13 +21,13 @@ status: active
 - 职责与适用：挂 forest 世界（prefabs/forest.lua:737），仅服务器（assert，components/wanderingtraderspawner.lua:6）；生成点来自 `ms_registerspawnpoint` 世界事件（:95）——由 spawnpoint_multiplayer/spawnpoint_master 在世界生成时推送（prefabs/spawnpoint_multiplayer.lua:13）。
 - 优先使用：外部生成入口是 `TryToSpawnWanderingTrader()`（有商人在场或无点时返回 false，:26-44）；世界 `DoTaskInTime(0)` 的 OnWorldPostInit 按 `TUNING.WANDERINGTRADER_ENABLED` 生成或移除（:98-106）。
 - 重要副作用：商人 onremove 自动清引用（:12-18）；随机洗牌后优先普通出生点、无则 master 出生点。
-- 修改边界：OnSave 记商人 GUID，LoadPostPass 重建引用（:53-69）；`TUNING.WANDERINGTRADER_ENABLED` 默认 true，受世界设置 wanderingtrader 控制（tuning.lua:8744、worldsettings_overrides.lua:3081-3085）。
+- `OnSave` 记商人 GUID，`LoadPostPass` 重建引用。地表世界设置键为 `wanderingtrader_enabled`，默认 `always` 对应基础调值 `true`，设为 `none` 时将 `TUNING.WANDERINGTRADER_ENABLED` 覆写为 `false`。巡游与交易见[[reference/prefabs/wanderingtrader|流浪商人实体]]。 [存取引用](../../../raw/current/scripts/components/wanderingtraderspawner.lua#L53-L69) · [设置键](../../../raw/current/scripts/map/customize.lua#L604) · [基础调值](../../../raw/current/scripts/tuning.lua#L8745) · [调值覆写](../../../raw/current/scripts/worldsettings_overrides.lua#L3213-L3226)
 
 ## 关键接口
 
 | 接口/字段 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
-| `TryToSpawnWanderingTrader` | `() -> boolean` | `wanderingtrader` 不在场且至少一个生成点才执行；洗牌取点后 `Transform:SetPosition` 对齐。:26-44 |
+| `TryToSpawnWanderingTrader` | `() -> false 或 nil` | 已登记商人或没有生成点时返回 `false`。通过生成门后先洗牌取点，再生成并调用 `Transform:SetPosition` 对齐，没有显式返回值，按 `nil` 处理。 [生成门和落点](../../../raw/current/scripts/components/wanderingtraderspawner.lua#L26-L44) |
 | `SpawnWanderingTrader`/`RemoveWanderingTrader` | `() -> entity/nil` | 底层生成（直接 SpawnPrefab）与移除；注释要求外部走 TryToSpawn。:20-24、:46-50 |
 | `OnRegisterSpawnPoint` | `(inst, spawnpoint) -> nil` | 按 `spawnpoint.master` 分两组登记并挂 onremove 反注册。:79-93 |
 | `OnSave`/`LoadPostPass` | 常规存取 | GUID 跨存档重挂，`newents` 未命中则静默丢弃。:53-69 |
@@ -64,3 +64,4 @@ end)
 - 源码审阅：2026-10-28，steam-buildid:26230496，通读组件全部 108 行，核验挂载（forest.lua:737）、生成点事件源（spawnpoint_multiplayer.lua:13）与开关取值（tuning.lua:8744、worldsettings_overrides.lua:3081-3085）；全库无其他 TryToSpawn 调用者。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。

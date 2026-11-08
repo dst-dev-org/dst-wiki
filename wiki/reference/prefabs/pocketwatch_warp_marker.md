@@ -1,13 +1,13 @@
 ---
 title: "怀表与传送门附属表现 FX 族（pocketwatch_warp_marker 等 5 注册）"
 created: "2026-11-04"
-updated: "2026-11-04"
+updated: "2026-11-15"
 type: prefab
 summary: "两个宿主文件里的五个 FX 子注册：倒走表历史标记与溯源表标记，以及时间裂缝入口的前／地下叠层和到达落地表现；逐项核验工厂、端分界、全部生成点、父挂与清理。"
 aliases: ["pocketwatch_warp_marker", "pocketwatch_recall_marker", "pocketwatch_portal_entrance_overlay", "pocketwatch_portal_entrance_underlay", "pocketwatch_portal_exit_fx", "怀表与传送门附属表现", "时间裂缝传送门表现", "怀表标记特效", "传送门落地特效"]
 tags: [prefab, fx, network-sync, server-client]
 size_class: complex
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/pocketwatch.lua", "prefabs/pocketwatch_portal.lua", "prefabs/pocketwatch_common.lua", "prefabs/wanda.lua", "components/positionalwarp.lua", "components/teleporter.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilsonghost.lua", "entityscript.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -23,7 +23,7 @@ status: active
 - 重要副作用：两个 marker 用 `Network:SetClassifiedTarget` 只复制给目标玩家，并在本地主机用 alpha 0 隐藏；overlay／underlay 用 `SetParent` 挂到 entrance（未 `AddChild`，引擎级联未核验）；exit_fx 自带 Light 与两个 netvar，没有父挂。五个注册都不结算伤害、不执行传送。
 - 修改边界：物品与传送门玩法（施法、冷却、分片迁移、入口 10 秒计时）不在本页；本页只到工厂、端分界、生成点、父挂与清理。怀表主体见 [[reference/components/pocketwatch|pocketwatch]]、[[reference/components/recallmark#关键接口|recallmark]]，传送见 [[reference/components/teleporter#生命周期|teleporter]]。
 
-名称核验：五个注册名在 `languages/chinese_s.po` 的 `STRINGS.NAMES` 中均无键，标题与别名是已核验效果描述。可作定位的只有宿主名：`pocketwatch_portal_entrance` 与 `pocketwatch_portal_exit` 同译“时间裂缝”、`pocketwatch_recall`“溯源表”、`pocketwatch_warp`“倒走表”（[L347064-L347092](../../../raw/current/scripts/languages/chinese_s.po#L347064-L347092)）。`pocketwatch_portal_exit_fx` 在工厂里 `SetPrefabNameOverride("pocketwatch_portal_exit")`（[L484](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L484)），显示名解析会命中宿主键；这不是该 FX 注册自己的官方名（[解析顺序](../../../raw/current/scripts/entityscript.lua#L687-L691)）。
+名称核验：五个注册名在 `languages/chinese_s.po` 的 `STRINGS.NAMES` 中均无键，标题与别名是已核验效果描述。可作定位的只有宿主名：`pocketwatch_portal_entrance` 与 `pocketwatch_portal_exit` 同译“时间裂缝”、`pocketwatch_recall`“溯源表”、`pocketwatch_warp`“倒走表”（[L347149-L347177](../../../raw/current/scripts/languages/chinese_s.po#L347149-L347177)）。`pocketwatch_portal_exit_fx` 在工厂里 `SetPrefabNameOverride("pocketwatch_portal_exit")`（[L484](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L484)），显示名解析会命中宿主键；这不是该 FX 注册自己的官方名（[解析顺序](../../../raw/current/scripts/entityscript.lua#L687-L691)）。
 
 ## 注册与构造
 
@@ -65,6 +65,7 @@ status: active
 | 关联 Prefab：`pocketwatch_portal_exit`（传送实体，Wiki 待建） | entrance 的 `SpawnExit` 生成非联网 teleporter 并写到达态；它不是本页的 exit_fx。 | 主模拟；同分片才配普通出口，跨分片走迁移。 | [SpawnExit](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L205-L220)、[到达态](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L428) |
 | 对照：父挂式传送门投影 | `impact` 页的 `lunarrift_portal_shadow`、`multiplayer_portal_moonrock_fx` 也由 portal 生成并父挂；本页 overlay／underlay 同属父挂，exit_fx 则是无父挂的玩家落地表现。 | — | [[reference/prefabs/impact#生成点父挂与清理|impact 的父挂投影]] |
 | 资源 | 两个 marker 共用 `anim/pocketwatch_warp_marker.zip`；portal 子注册共用 `anim/pocketwatch_portal_fx.zip`。exit_fx 播放 `wanda1/wanda/portal_exit_pre`、`wanda2/characters/wanda/watch/portal_LP`、`wanda1/wanda/portal_exit_pst`。 | 声明与播放点已核验；快照无 `anim/` 目录，包内容、符号与帧长未解包。 | [marker assets](../../../raw/current/scripts/prefabs/pocketwatch.lua#L427-L429)、[portal assets](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L17-L20)、[音效](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L441-L442) |
+| 关联 Prefab：pocketwatch | 上游：倒走表历史标记、溯源表标记与裂缝出入口由该页 common_fn 注册的五只怀表生成 | — | [[reference/prefabs/pocketwatch]] |
 
 ## 典型接入
 
@@ -100,7 +101,7 @@ end
 - **边界：exit_fx 是五者中唯一没有 `persists=false` 的**：它靠 `animqueueover` 后 1 秒 Remove，`Remove` 才会把 `persists` 置 false；播放期间存档或休眠后的恢复未核验。[默认持久化](../../../raw/current/scripts/entityscript.lua#L222)、[移除置 false](../../../raw/current/scripts/entityscript.lua#L1793-L1797)、[工厂未设置](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L450-L505)
 - **边界：exit_fx 的灯在客户端靠 `lightdirty` 启动**：工厂初始 `_islighton=true`，但渐亮任务只在 dirty 回调里建立；专用服务器客户端能否在首次复制时收到该 dirty，未运行核验。[netvar](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L477-L482)、[客户端监听](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L486-L492)
 - **误区：用 `prefabs` 依赖表反推生成点**：warp marker 被怀表依赖表声明却只由旺达的 positionalwarp 生成；recall marker 与 exit_fx 都不在对应文件的依赖表里，仍分别由怀表 helper 与玩家 SG 生成。[依赖声明](../../../raw/current/scripts/prefabs/pocketwatch.lua#L13-L24)、[portal 依赖](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L22-L27)
-- **名称边界**：五个注册名都没有 `STRINGS.NAMES` 键；`exit_fx` 的显示名经 `SetPrefabNameOverride` 借宿主 `pocketwatch_portal_exit` 的“时间裂缝”，不能把它当成本注册的官方名。[po](../../../raw/current/scripts/languages/chinese_s.po#L347064-L347092)
+- **名称边界**：五个注册名都没有 `STRINGS.NAMES` 键；`exit_fx` 的显示名经 `SetPrefabNameOverride` 借宿主 `pocketwatch_portal_exit` 的“时间裂缝”，不能把它当成本注册的官方名。[po](../../../raw/current/scripts/languages/chinese_s.po#L347149-L347177)
 
 ## 验证记录
 
@@ -111,4 +112,5 @@ end
 
 相关页面：[[reference/prefabs/impact|命中与落点伤害表现及传送门投影 FX 族]]（父挂式传送门投影对照）。
 
-返回 [[reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]。
+返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。

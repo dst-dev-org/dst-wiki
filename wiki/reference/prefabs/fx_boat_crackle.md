@@ -1,7 +1,7 @@
 ---
 title: "海洋平台破坏开裂与爆裂声画（fx_boat_crackle 族）"
 created: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-11-18"
 type: prefab
 summary: "船沉、码头拆除与海冰破碎共用的 crackle 开裂预警与 pop 爆裂声画：通用表 5 注册的生成管线、boat_crackle 选名字段与端边界。"
 aliases: ["fx_boat_crackle", "fx_boat_pop", "fx_dock_crackle", "fx_dock_pop", "fx_ice_crackle", "开裂预警", "码头拆除声画", "海冰破碎", "船沉爆裂"]
@@ -45,7 +45,7 @@ status: active
 
 ### 码头：crackle 预警 → 延迟拆除 → pop
 
-- **生成链**：`dockmanager:QueueDestroyForDockAtPoint(x, y, z)` 在给定点落 `fx_dock_crackle`，同帧排 `(70 + random(0,10))*FRAMES` 后的拆除任务（[dockmanager.lua L322-L331](../../../raw/current/scripts/components/dockmanager.lua#L322-L331)）；到点 `DestroyDockAtPoint` 还瓦片、对台上实体推 `onsink`；`dont_toss_loot` 不为真时才落 `fx_dock_pop` 与木板／木段碎片（[L307-L317](../../../raw/current/scripts/components/dockmanager.lua#L307-L317)）。
+- **生成链**：`dockmanager:QueueDestroyForDockAtPoint(x, y, z)` 在给定点落 `fx_dock_crackle`，同帧排 `(70 + random(0,10))*FRAMES` 后的拆除任务（[dockmanager.lua L322-L331](../../../raw/current/scripts/components/dockmanager.lua#L322-L331)）；到点 `DestroyDockAtPoint` 还瓦片、对台上实体推 `onsink`；`dont_toss_loot` 不为真时才落 `fx_dock_pop` 与木板／木段碎片（[L307-L317](../../../raw/current/scripts/components/dockmanager.lua#L307-L317)）；码头部署与拆除机制见 [[reference/prefabs/dock-kits|码头套装与码头桩]]。
 - **入口**：瓦片耐久归零 `DamageDockAtTile`（炸弹 [explosive.lua L55](../../../raw/current/scripts/components/explosive.lua#L55)、炮弹 [cannonballs.lua L136](../../../raw/current/scripts/prefabs/cannonballs.lua#L136)、迫击炮 [mortarball.lua L157](../../../raw/current/scripts/prefabs/mortarball.lua#L157) 经 `DamageDockAtPoint` 进入）；相邻断连级联 `_TestForBreaking`（[dockmanager.lua L292-L305](../../../raw/current/scripts/components/dockmanager.lua#L292-L305)，经 `start_destroy_for_tile` 延迟 1～10 帧回到排队入口）。
 - **船体复用**：蟹王炮塔 `breach_thrust` 撞击船平台时直接在炮塔位置落 `fx_dock_crackle` 并扣船血（[SGcrabking_cannontower.lua L215-L224](../../../raw/current/scripts/stategraphs/SGcrabking_cannontower.lua#L215-L224)）——码头预警表现复用于船体受创。
 
@@ -59,7 +59,7 @@ status: active
 | 类型／对象 | 本族如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 工厂协议：`MakeFx`（prefabs/fx.lua） | 5 条目均按公共工厂展开为网络代理＋各端本地动画实体 | 专服只有代理；本地实体 animover 自删 | [[reference/mechanisms/generic-fx-factory|通用 FX 工厂]] |
-| 宿主 Prefab：`boat` 系 | `boat_crackle` 字段选名 + `postsinkfn` 落 pop，均挂 SGboat／SGboat_ice 沉没序 | 服务端；默认 SG 绑定 [L586](../../../raw/current/scripts/prefabs/boat.lua#L586-L586)、冰船经 data 指定 SGboat_ice（[L1316](../../../raw/current/scripts/prefabs/boat.lua#L1316-L1316)）；boat 系 Wiki 待建 | [注册段](../../../raw/current/scripts/prefabs/boat.lua#L1639-L1660) |
+| 宿主 Prefab：`boat` 系 | `boat_crackle` 字段选名 + `postsinkfn` 落 pop，均挂 SGboat／SGboat_ice 沉没序 | 服务端；默认 SG 绑定 [L586](../../../raw/current/scripts/prefabs/boat.lua#L586-L586)、冰船经 data 指定 SGboat_ice（[L1316](../../../raw/current/scripts/prefabs/boat.lua#L1316-L1316)）；宿主船体见 [[reference/prefabs/boat#损毁与沉没|boat 系·损毁与沉没]] | [注册段](../../../raw/current/scripts/prefabs/boat.lua#L1639-L1660) |
 | 组件：dockmanager | crackle 排队与 pop 拆除的执行者 | 世界组件，服务端 | [[reference/components/dockmanager]] |
 | 组件：oceanicemanager | 海冰 crackle、裂纹与延迟破坏的执行者 | 世界组件，服务端 | [[reference/components/oceanicemanager]] |
 | 关联 Prefab：`ice_crack_grid_fx` | 海冰预警伴随裂纹（本批外注册） | `QueueDestroyForIceAtPoint` 按临陆方向铺设，去重后落点 | [spawncracks](../../../raw/current/scripts/components/oceanicemanager.lua#L383-L412)；见 [[reference/prefabs/ice_crack_grid_fx|海冰网格裂纹]] |
@@ -104,4 +104,4 @@ end)
 - 游戏运行：未运行。
 - 结构检查：validate_page 通过（0 issue；100 行、13678 字节，standard 档内）；validate_source_links --strict 通过（38 处引用、0 error／0 warning，两处越界锚点已修正后复检）；Lua 示例另存临时文件经 parser_probe --syntax-only 通过（只查语法，未执行，临时文件已删）。
 
-返回 [[reference/prefabs/fx-water-index|水面、航海与船件]]。
+返回 [[index/reference/prefabs/fx-water-index|水面、航海与船件]]。

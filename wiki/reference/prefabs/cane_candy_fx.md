@@ -1,13 +1,13 @@
 ---
 title: "拐杖糖雪花特效（cane_candy_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: prefab
 summary: "拐杖糖手杖的雪花跟随特效：雪花纹理、粒子寿命、移动增量发射及装备端创建／卸装清理。"
 aliases: ["cane_candy_fx", "拐杖糖雪花特效", "手杖雪花特效", "雪花粒子", "cane_candycane"]
 tags: [prefab, fx, lifecycle, server-client]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/cane_candy_fx.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "emitters.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,20 +29,20 @@ status: active
 |---|---|---|
 | `cane_candy_fx` | fn → Transform／Network／FX → SetPristine → persists=false → 非专服初始化包络与 VFX | 单一注册，无独立雪花子 Prefab。[工厂](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L68-L88)、[返回](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L133-L136) |
 
-`STRINGS.SKIN_NAMES.cane_candycane` 为“拐杖糖”；本次未发现对应 FX 注册名的直接 NAMES 翻译条目；标题中文部分是已核验的效果描述，非官方译名。[皮肤译名](../../../raw/current/scripts/languages/chinese_s.po#L394140-L394142)
+`STRINGS.SKIN_NAMES.cane_candycane` 为“拐杖糖”；本次未发现对应 FX 注册名的直接 NAMES 翻译条目；标题中文部分是已核验的效果描述，非官方译名。[皮肤译名](../../../raw/current/scripts/languages/chinese_s.po#L394390-L394392)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 来源：cane_candycane | fx_prefab 第 1 项由主模拟装备回调生成，添加 Follower 并跟随 owner 的 swap_object | 跟随载体；卸装由主体 Remove | [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止]]；[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2915-L2927)、[创建／撤销](../../../raw/current/scripts/prefabskin.lua#L3163-L3186) |
+| 来源：cane_candycane | fx_prefab 第 1 项由主模拟装备回调生成，添加 Follower 并跟随 owner 的 swap_object | 跟随载体；卸装由主体 Remove | [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止]]；[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2966-L2978)、[创建／撤销](../../../raw/current/scripts/prefabskin.lua#L3215-L3238) |
 | VFXEffect／EnvelopeManager | 一个发射器，白色雪花渐入／淡出、缩小，8 帧 UV 随机选择 | 非专服；不挂 SG、Brain 或玩法组件 | 独立机制 Wiki 待建；[包络](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L20-L44)、[发射](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L49-L65)、[渲染](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L87-L102) |
 | EmitterManager | nil lifetime 注册持续更新；实体 onremove 自动注销调度 | 非专服；管理器不替本实体设置退出时间 | [注册与注销](../../../raw/current/scripts/emitters.lua#L16-L40)、[本体注册](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L117-L131) |
 | 资源 | wintersnow_cane.tex、vfx_particle.ksh；GroundPhysics、Premultiplied | 仅核验声明／使用，未解包纹理 | [资源](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L1-L12)、[渲染配置](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L90-L102) |
 
 ## 典型接入
 
-原版由 [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止|手杖装备回调]] 创建并跟随持有者，卸装 Remove。渲染器设置 SetMaxNumParticles(0,512)；本工厂未调用 SetKillOnEntityDeath，不据此推定引擎默认的残留策略。[创建／清理](../../../raw/current/scripts/prefabskin.lua#L3163-L3186)、[渲染配置](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L87-L102)
+原版由 [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止|手杖装备回调]] 创建并跟随持有者，卸装 Remove。渲染器设置 SetMaxNumParticles(0,512)；本工厂未调用 SetKillOnEntityDeath，不据此推定引擎默认的残留策略。[创建／清理](../../../raw/current/scripts/prefabskin.lua#L3215-L3238)、[渲染配置](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L87-L102)
 
 ### 雪花寿命与移动发射
 
@@ -50,7 +50,7 @@ status: active
 
 每次更新取 FX 自身位移，clamp(move×6,0,1) 插值低／高发射基准 3／50，再乘 tick_time 和 random×3，累计量大于 1 才发射。它不是固定每秒 50 片，也不是通过玩家 moving 标签开关。[实际算法](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L106-L131)
 
-复用时保留父实体／Follower 和卸装清理，由主体管理存在期；单独生成本实体不会自动附着手杖或按粒子寿命销毁。CreateBoxEmitter 的参数也不能直接当空间最小／最大边界，其实现使用 [-1,1] 的 UnitRand。[主体生命周期](../../../raw/current/scripts/prefabskin.lua#L3163-L3186)、[发射位置](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L114-L115)、[helper 实现](../../../raw/current/scripts/emitters.lua#L157-L167)
+复用时保留父实体／Follower 和卸装清理，由主体管理存在期；单独生成本实体不会自动附着手杖或按粒子寿命销毁。CreateBoxEmitter 的参数也不能直接当空间最小／最大边界，其实现使用 [-1,1] 的 UnitRand。[主体生命周期](../../../raw/current/scripts/prefabskin.lua#L3215-L3238)、[发射位置](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L114-L115)、[helper 实现](../../../raw/current/scripts/emitters.lua#L157-L167)
 
 ## 常见陷阱与限制
 
@@ -62,5 +62,6 @@ status: active
 - 源码审阅：2026-10-29，Steam buildid 26230496；完整读取本工厂，定向核验皮肤定义、装备／卸装、粒子 helper 与管理器注销及皮肤译名；主体与特效已互链。
 - 游戏运行：未运行；未验证纹理图像、具体跟随观感、晚加入／换肤时序和引擎粒子销毁后的残留表现。无新增 Lua 示例。
 
-返回 [[reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。

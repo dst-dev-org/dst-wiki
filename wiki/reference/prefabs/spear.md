@@ -1,13 +1,13 @@
 ---
 title: "长矛（spear）"
 created: "2026-11-06"
-updated: "2026-11-07"
+updated: "2026-11-30"
 type: prefab
 summary: "原版基础手持武器 spear：单注册 HANDS 槽近战武器，伤害 34、耐久 150 仅攻击磨损，耗尽整个实体移除；可借鉴最小武器组装。"
-aliases: ["spear", "长矛", "Spear", "基础武器"]
+aliases: ["spear", "长矛", "Spear", "基础武器", "spear_bee", "蜂矛", "spear_chess", "皇家长矛", "spear_forge_gungnir", "尖齿矛", "spear_forge_lance", "螺旋矛", "spear_hockey", "曲棍球棒", "spear_northern", "北欧长矛", "spear_ragged", "风霜长矛", "spear_rose", "玫瑰刺", "spear_rw_swamp", "倒钩长矛", "spear_simple", "精致长矛"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/spear.lua", "components/weapon.lua", "components/equippable.lua", "components/finiteuses.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/combat.lua", "components/retrofitforestmap_anr.lua", "standardcomponents.lua", "tuning.lua", "constants.lua", "recipes.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "prefabs/hutch.lua", "prefabs/charlie_stage.lua", "prefabs/hound.lua", "map/layouts.lua", "map/pointsofinterest.lua", "map/levels/forest.lua", "worldgen_main.lua", "map/static_layouts/cave_base_1.lua", "map/static_layouts/chessy_1.lua", "map/static_layouts/teleportato_box_layout.lua", "map/static_layouts/skeleton_warrior.lua", "map/static_layouts/skeleton_hunter.lua", "map/static_layouts/skeleton_hunter_swamp.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/spear.lua", "components/weapon.lua", "components/equippable.lua", "components/finiteuses.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/combat.lua", "components/retrofitforestmap_anr.lua", "standardcomponents.lua", "tuning.lua", "constants.lua", "recipes.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "prefabs/hutch.lua", "prefabs/charlie_stage.lua", "prefabs/hound.lua", "map/layouts.lua", "map/pointsofinterest.lua", "map/levels/forest.lua", "worldgen_main.lua", "map/static_layouts/cave_base_1.lua", "map/static_layouts/chessy_1.lua", "map/static_layouts/teleportato_box_layout.lua", "map/static_layouts/skeleton_warrior.lua", "map/static_layouts/skeleton_hunter.lua", "map/static_layouts/skeleton_hunter_swamp.lua", "languages/chinese_s.po", "prefabskins.lua", "skinsutils.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -30,7 +30,7 @@ status: active
 
 共同初始化（[spear.lua#L28-L77](../../../raw/current/scripts/prefabs/spear.lua#L28-L77)）：实体组件＋`MakeInventoryPhysics` → `SetBank("spear")`＋`SetBuild("swap_spear")`＋`PlayAnimation("idle")` → 公共端标签 `sharp`／`pointy`／`weapon`（[pristine 镜像注释](../../../raw/current/scripts/prefabs/spear.lua#L44-L45)）→ `MakeInventoryFloatable("med", 0.05, {1.1, 0.5, 1.1}, true, -9)` → `SetPristine`（非主模拟返回）→ 主模拟依次 weapon → finiteuses → inspectable → inventoryitem → equippable → `MakeHauntableLaunch`。装备槽用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)、[EQUIPSLOTS.HANDS](../../../raw/current/scripts/constants.lua#L656)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.SPEAR`=长矛（Spear）。[.po](../../../raw/current/scripts/languages/chinese_s.po#L349745-L349747)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.SPEAR`=长矛（Spear）。[.po](../../../raw/current/scripts/languages/chinese_s.po#L349835-L349837)
 
 数值（tuning 键＋实际值；`wilson_attack`=34×倍率 1，[tuning.lua#L31-L37](../../../raw/current/scripts/tuning.lua#L31-L37)）：
 
@@ -63,8 +63,25 @@ status: active
 | 组件：hauntable | `MakeHauntableLaunch`：被作祟按 `HAUNT_CHANCE_ALWAYS` 弹飞 | 主模拟 | [[reference/components/hauntable#按效果选工厂]]；[调用](../../../raw/current/scripts/prefabs/spear.lua#L74)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1053-L1069) |
 | API／数据：`sharp` 标签 | `Combat:GetImpactSound` 按武器 `sharp` 切命中音效档 | 命中结算时读取 | [消费](../../../raw/current/scripts/components/combat.lua#L745) |
 | API／数据：`pointy` 标签 | Hutch 的伤害反弹电池（`DamageReflectBattery`），FUGU 形态条件含 pointy | 放进 Hutch 时判定 | [电池](../../../raw/current/scripts/prefabs/hutch.lua#L138-L140)、[FUGU](../../../raw/current/scripts/prefabs/hutch.lua#L320-L323) |
-| 皮肤 | bee／chess／forge_gungnir／forge_lance／hockey／northern／ragged／rose／rw_swamp／simple 共 10 种 | 统一 `basic_init_fn(inst, build, "swap_spear")` | [注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11415-L11533)、[init](../../../raw/current/scripts/prefabskin.lua#L756-L757) |
+| 皮肤 | 地面／持握外观及关联配发见[长矛皮肤](#长矛皮肤) | 十款归 `spear` | [皮肤表](../../../raw/current/scripts/prefabskins.lua#L1799-L1811) |
 | 资源：anim／swap 动画包 | spear.zip（bank `spear`）／swap_spear.zip（build＋持握符号） | 静态声明 | [声明](../../../raw/current/scripts/prefabs/spear.lua#L1-L5) |
+
+### 长矛皮肤
+
+十款共用 `spear_init_fn`，设置本体外观与物品栏图标；装备以 `swap_spear` 显示持握。尖齿矛和螺旋矛在这里是 `spear` 皮肤，同名的熔炉武器另见[[reference/prefabs/event-weapons#forge-分诊|Forge 分诊]]。表中配发字段是 `granted_items`，皮肤界面读取其对应宿主并列出适用物品。[初始化](../../../raw/current/scripts/prefabskin.lua#L756-L757) [持握](../../../raw/current/scripts/prefabs/spear.lua#L7-L17) [界面消费](../../../raw/current/scripts/skinsutils.lua#L680-L716) [简中](../../../raw/current/scripts/languages/chinese_s.po#L407490-L407537)
+
+| 长矛皮肤 | 关联配发的法杖皮肤 | 证据 |
+|---|---|---|
+| 蜂矛 `spear_bee` | `firestaff_bee`、`icestaff_bee` | [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11694-L11704) |
+| 皇家长矛 `spear_chess` | `firestaff_chess`、`icestaff_chess` | [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11706-L11716) |
+| 尖齿矛 `spear_forge_gungnir` | `firestaff_gungnir`、`icestaff_gungnir` | [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11718-L11728) |
+| 螺旋矛 `spear_forge_lance` | `firestaff_lance`、`icestaff_lance` | [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11730-L11740) |
+| 曲棍球棒 `spear_hockey` | `firestaff_hockey`、`icestaff_hockey` | [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11742-L11752) |
+| 北欧长矛 `spear_northern` | `firestaff_northern`、`icestaff_northern` | [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11754-L11764) |
+| 风霜长矛 `spear_ragged` | — | [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11766-L11775) |
+| 玫瑰刺 `spear_rose` | `firestaff_rose`、`icestaff_rose` | [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11777-L11787) |
+| 倒钩长矛 `spear_rw_swamp` | `firestaff_rw_swamp`、`icestaff_rw_swamp` | [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11789-L11798) |
+| 精致长矛 `spear_simple` | — | [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11800-L11809) |
 
 ## 典型接入
 
@@ -95,8 +112,11 @@ end)
 
 ## 验证记录
 
+- 局部源码复核（2026-11-30）。整页基线为 Steam build `26474873`，本次以 `26797476` 核对十款皮肤的登记、简中名称、持握与地面外观，以及八款的关联皮肤配发字段与界面读取。
+
 - 源码审阅：2026-11-07（第三轮检视修订：复核 PostInit 仅在构造／读档重建执行、存档 uses 覆盖当前值）。早前 2026-11-06，Steam buildid 26335394。核验 prefabs/spear.lua 全文、六组件关键方法、tuning 两键与 wilson_attack、配方行与 5 处原料消费、6 个布局放置点与消费链（Chessy_1→levels；skeleton→POI；CaveBase／TeleportatoBox 仅注册）、charlie_stage REWARDPOOL→hedgehound 掉落链与 retrofit 接入、sharp／pointy 消费端、10 种皮肤注册与 init。名称键以 chinese_s.po `msgctxt` 定向核验；hound.lua 的 spear 清单另核为 scrapbook 依赖数据（非生成点）。
 - 游戏运行：未运行。未覆盖：布局实际落点与频率、charlie_stage 新世界生成路径与事件期实机奖励、皮肤实装外观；34 伤害为源码推导，非运行测量。
 - 结构检查：validate_page.py 0 error（103 行，simple）与 validate_source_links.py --strict 0 error 0 warning 通过。
 
-返回 [[reference/prefabs/weapons-combat-index|武器与战斗]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/weapons-combat-index|武器与战斗]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

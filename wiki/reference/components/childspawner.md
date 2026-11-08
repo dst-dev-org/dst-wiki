@@ -1,10 +1,10 @@
 ---
 title: "childspawner"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-11-21"
 type: component
 summary: "管理巢内储备、在外子体、补员与回巢；含洞穴／地表洞口蝙蝠的昼夜出巢接线。"
-aliases: ["蜂箱多两只蜜蜂", "巢穴生成生物", "子体回巢", "洞穴黄昏刷新蝙蝠", "蝙蝠出巢", "洞口蝙蝠", "batcave", "cave_entrance", "childspawner"]
+aliases: ["蜂箱多两只蜜蜂", "巢穴生成生物", "子体回巢", "洞穴黄昏刷新蝙蝠", "蝙蝠出巢", "洞口蝙蝠", "洞内蝙蝠洞出巢", "地表洞口蝙蝠出巢", "childspawner"]
 tags: [component, creature, building, lifecycle, server-client]
 dst_build: "steam-buildid:26335394"
 sources: ["components/childspawner.lua", "components/homeseeker.lua", "prefabs/beebox.lua", "prefabs/beehive.lua", "prefabs/batcave.lua", "prefabs/cave_entrance.lua", "worldsettingsutil.lua", "actions.lua", "modutil.lua"]
@@ -93,6 +93,8 @@ end)
 - **把头注释 delay／newchilddelay 当现行 API**：实际构造和计时接口是 spawnperiod／regenperiod、两个开关及可选外部计时；按实现配置，不按旧注释推断 nil 的禁用语义。[旧注释](../../../raw/archive/build-26148036/scripts/components/childspawner.lua#L1-L6) [实际初值](../../../raw/archive/build-26148036/scripts/components/childspawner.lua#L69-L99)
 
 ## 验证记录
+
+- 2026-11-21，Steam build 26474873。定向核对蝙蝠洞及地表开口的巢组件接线，组件检索词收窄为出巢用途。
 
 - 局部增补：2026-10-27，Steam buildid 26148036；核验 batcave 与 cave_entrance 的服务端组件配置、iscaveday／isday 开关、地表迁移器门禁及洞内靠近释放；通用计数、门禁和计时复用本页既有依据。未运行游戏，未据此审校全部巢穴或迁移器内部。
 - 版本增量复核：2026-10-25，Steam buildid 26148036；漂移文件 actions.lua、prefabs/beehive.lua 对照 R-01/R-04 hunk 地图逐条核验：GOHOME 动作（spawner→childspawner→hideout 分发）逐行未变，beehive 仅移除 lifedrainable 标签（:169，与出巢／补员／应急池无关）；锚点重定位 2 处、结论无修订；未覆盖：运行验证。

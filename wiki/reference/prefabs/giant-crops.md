@@ -1,14 +1,14 @@
 ---
 title: "巨型作物 heavy 持握（oversized／waxed／rotten 三变体工厂）"
 created: "2026-11-07"
-updated: "2026-11-08"
+updated: "2026-11-21"
 type: prefab
 size_class: standard
-summary: "veggies.lua 的 14 种有种子蔬菜×3 变体共 42 个 BODY heavy 注册：oversized／oversized_waxed／oversized_rotten 的工厂、0.15 减速与不可入容器、常温×4 腐烂三分支、蜂蜡无缝换手、gymweight 与 HAMMER 1 掉落；无种子 6 种不注册。"
-aliases: ["oversized", "waxed", "rotten", "veggies 巨型作物", "巨型作物", "超大作物", "打蜡巨型作物", "腐烂巨型作物", "carrot_oversized", "carrot_oversized_waxed", "carrot_oversized_rotten", "巨型胡萝卜", "巨型腐烂胡萝卜", "Trophy Scale 巨型作物"]
+summary: "14 种巨型作物的普通、腐烂、打蜡三态及 42 个注册，逐种列出简中名、保鲜期和称重区间，并区分农田植株腐烂、离株腐烂、蜂蜡转换、运送和锤碎结算。"
+aliases: ["oversized","waxed","rotten","veggies 巨型作物","巨型作物","超大作物","打蜡巨型作物","腐烂巨型作物","Trophy Scale 巨型作物","巨型作物腐烂后变成什么","巨型作物称重","巨型作物怎么敲碎","carrot_oversized","carrot_oversized_rotten","carrot_oversized_waxed","巨型胡萝卜","巨型腐烂胡萝卜","打过蜡的 巨型胡萝卜","corn_oversized","corn_oversized_rotten","corn_oversized_waxed","巨型玉米","巨型腐烂玉米","打过蜡的 巨型玉米","potato_oversized","potato_oversized_rotten","potato_oversized_waxed","巨型土豆","巨型腐烂土豆","打过蜡的 巨型土豆","pumpkin_oversized","pumpkin_oversized_rotten","pumpkin_oversized_waxed","巨型南瓜","巨型腐烂南瓜","打过蜡的 巨型南瓜","asparagus_oversized","asparagus_oversized_rotten","asparagus_oversized_waxed","巨型芦笋","巨型腐烂芦笋","打过蜡的 巨型芦笋","garlic_oversized","garlic_oversized_rotten","garlic_oversized_waxed","巨型大蒜","巨型腐烂大蒜","打过蜡的 巨型大蒜","onion_oversized","onion_oversized_rotten","onion_oversized_waxed","巨型洋葱","巨型腐烂洋葱","打过蜡的 巨型洋葱","pepper_oversized","pepper_oversized_rotten","pepper_oversized_waxed","巨型辣椒","巨型腐烂辣椒","打过蜡的 巨型辣椒","dragonfruit_oversized","dragonfruit_oversized_rotten","dragonfruit_oversized_waxed","巨型火龙果","巨型腐烂火龙果","打过蜡的 巨型火龙果","durian_oversized","durian_oversized_rotten","durian_oversized_waxed","巨型榴莲","巨型腐烂榴莲","打过蜡的 巨型榴莲","eggplant_oversized","eggplant_oversized_rotten","eggplant_oversized_waxed","巨型茄子","巨型腐烂茄子","打过蜡的 巨型茄子","pomegranate_oversized","pomegranate_oversized_rotten","pomegranate_oversized_waxed","巨型石榴","巨型腐烂石榴","打过蜡的 巨型石榴","tomato_oversized","tomato_oversized_rotten","tomato_oversized_waxed","巨型番茄","巨型腐烂番茄","打过蜡的 巨型番茄","watermelon_oversized","watermelon_oversized_rotten","watermelon_oversized_waxed","巨型西瓜","巨型腐烂西瓜","打过蜡的 巨型西瓜"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/veggies.lua", "components/equippable.lua", "components/inventoryitem.lua", "components/heavyobstaclephysics.lua", "components/perishable.lua", "components/waxable.lua", "components/wax.lua", "components/weighable.lua", "components/mightygym.lua", "components/symbolswapdata.lua", "components/workable.lua", "components/lootdropper.lua", "standardcomponents.lua", "constants.lua", "tuning.lua", "strings.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/veggies.lua", "prefabs/farm_plant_defs.lua", "prefabs/farm_plants.lua", "prefabs/beeswax.lua", "prefabs/trophyscale_oversizedveggies.lua", "components/equippable.lua", "components/inventory.lua", "components/inventoryitem.lua", "components/heavyobstaclephysics.lua", "components/perishable.lua", "components/waxable.lua", "components/wax.lua", "components/weighable.lua", "components/trophyscale.lua", "components/mightygym.lua", "components/symbolswapdata.lua", "components/workable.lua", "components/lootdropper.lua", "components/pickable.lua", "components/pumpkincarvable.lua", "components/inspectable.lua", "components/burnable.lua", "actions.lua", "componentactions.lua", "entityscript.lua", "widgets/hoverer.lua", "widgets/itemtile.lua", "stringutil.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -18,63 +18,97 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：`veggies.lua` 在 `MakeVeggie` 工厂内为**有种子**蔬菜追加三件 BODY heavy 变体——`<base>_oversized`、`<base>_oversized_waxed`、`<base>_oversized_rotten`。20 种蔬菜中 14 种有种子，故 42 个注册；`SEEDLESS` 的 6 种（浆果、香蕉、仙人掌肉、多汁浆果、无花果、海带叶）不注册。
-- 优先使用：BODY heavy 的通用物理与装备链查 [[reference/prefabs/heavy-items]] 与 [[reference/components/heavyobstaclephysics]]；腐烂／打蜡／称重分别查 [[reference/components/perishable]]、[[reference/components/waxable]]、[[reference/components/weighable]]。
-- 重要副作用：占 BODY 槽、`walkspeedmult=0.15`、不可入容器、沉水；普通 oversized 常温保鲜期×4；腐烂时按持有者/地面/健身架三分支处理；打蜡时若正被 heavy 持握会**卸下并直接装备蜡制版**，不是原地替换。蜡制版**没有 perishable**，不会腐坏；腐烂版带 `pickable`，锤或采摘均可取出。
-- 修改边界：本页只覆盖三件 oversized 变体；普通蔬菜、种子、农田与 `wurt_swamp_terraformer` 地形主体不展开（普通物品形态见 [[reference/prefabs/farm-crops-staple]]、[[reference/prefabs/farm-crops-fruit]]、[[reference/prefabs/farm-crops-spice]]）。蜡制版只掉 spoiled_food，腐烂版掉 `loot_oversized_rot`，都不是原作物。
+- 14 种有种子蔬菜各有普通巨型、巨型腐烂、打过蜡的巨型三件可搬运重物。查精确注册、简中名、基础重量和保鲜期见[逐作物登记](#逐作物登记)。
+- 成熟巨型植株收获时给普通巨型产物。植株若留在地里腐烂，收获取得腐烂掉落清单。采收后的普通巨型重物若届满，按地面、持有者或健身架分支结算。[农田收获](#从植株到巨型产物)、[腐烂三分支](#腐烂三分支)
+- 三态都占 BODY 槽，基础步速倍率 0.15。普通巨型可以称重或涂蜂蜡，蜡制重物可长期摆放，腐烂重物可采取腐烂战利品。[搬运](#装备与-heavy-物理)、[打蜡和称重](#打蜡换手与称重)、[锤击和采摘](#工作与战利品)
+- 本页负责离株的巨型重物及其获得。普通作物的生熟物品、农田植株与专用种子见各自入口。[[reference/prefabs/farm-crops-staple]]、[[reference/prefabs/farm-crops-spice]]、[[reference/prefabs/farm-crops-fruit]]、[[reference/prefabs/farm-plants]]、[[reference/prefabs/farm-crop-seeds]]
 
 ## 注册与构造
 
-| 注册名／变体 | 工厂与初始化分界 | 差异与证据 |
-|---|---|---|
-| `<base>_oversized` | `fn_oversized`：公共端 heavy＋`MakeHeavyObstaclePhysics` → 主模拟 perishable、inspectable、inventoryitem（不可入容器/沉水）、equippable(BODY)、workable(HAMMER 1)、waxable、submersible、symbolswapdata、weighable、lootdropper | 基础巨型作物；外观按 `plant_def.build` 覆盖 `swap_body`；`gymweight=4`。[工厂](../../../raw/current/scripts/prefabs/veggies.lua#L835-L926)、[装配](../../../raw/current/scripts/prefabs/veggies.lua#L886-L895) |
-| `<base>_oversized_waxed` | `fn_oversized_waxed`：同骨架，但 `SetPrefabNameOverride(base.."_oversized")`、打蜡外观、无 `perishable`／`waxable`；创建、`ondropped`、`OnEntityWake` 各安排 **20～40 秒后播一次**打蜡动画，入包/睡眠 `CancelWaxTask`；掉落只有 spoiled_food | 蜡制版：普通蜂蜡 WAX 的 `dowaxfn` 生成；若玩家正 heavy 持握，先卸下再 `Equip(waxedveggie)`，否则原地播打蜡动画。[蜡制工厂](../../../raw/current/scripts/prefabs/veggies.lua#L928-L1006)、[换手](../../../raw/current/scripts/prefabs/veggies.lua#L290-L309) |
-| `<base>_oversized_rotten` | `fn_oversized_rotten`：同骨架，腐烂外观／`swap_body_rotten`、`gymweight=3`、掉落 `loot_oversized_rot` | 腐烂版由普通 oversized 的 `oversized_onperish` 生成：非健身架持有者掉 spoiled_food；无持有者/健身架则原地 Spawn 腐烂版，健身架内转 rotten 并 `LoadWeight` 保持配重。[腐烂工厂](../../../raw/current/scripts/prefabs/veggies.lua#L1008-L1082)、[onperish](../../../raw/current/scripts/prefabs/veggies.lua#L237-L264) |
+`MakeVeggie` 遍历 `VEGGIES`，仅当对应键未列在 `SEEDLESS` 时导出三态。无种子的浆果、香蕉、仙人掌肉、多汁浆果、无花果、海带叶跳过这三件。三态的公共构造使用 `PLANT_DEFS[name]` 的 bank／build、`heavy` 标签、重型障碍物理和网络，主模拟装配物品及交互组件。[蔬菜数据](../../../raw/current/scripts/prefabs/veggies.lua#L39-L154)、[无种子表](../../../raw/current/scripts/prefabs/veggies.lua#L160-L168)、[选择并导出](../../../raw/current/scripts/prefabs/veggies.lua#L1086-L1110)
 
-工厂覆盖由 `MakeVeggie` 的 `SEEDLESS` 判定与导出循环决定：只有 `not SEEDLESS[name]` 才把三件 Prefab 插入 `exported_prefabs`，并附带种子资源。[SEEDLESS](../../../raw/current/scripts/prefabs/veggies.lua#L160-L168)、[遍历](../../../raw/current/scripts/prefabs/veggies.lua#L1102-L1110)、[导出](../../../raw/current/scripts/prefabs/veggies.lua#L1086-L1091)
+| 形态 | 主模拟差异 | 证据 |
+|---|---|---|
+| 普通 `<作物>_oversized` | 挂 `perishable`、`waxable`、`weighable`。健身架配重 4。 | [普通工厂](../../../raw/current/scripts/prefabs/veggies.lua#L835-L926) |
+| 腐烂 `<作物>_oversized_rotten` | 腐烂动画与搬运符号，增加采摘入口，读取 `loot_oversized_rot`。健身架配重 3。 | [腐烂工厂](../../../raw/current/scripts/prefabs/veggies.lua#L1008-L1082) |
+| 打蜡 `<作物>_oversized_waxed` | 可锤碎，省去腐烂、打蜡、称重组件。健身架配重 4。 | [打蜡工厂](../../../raw/current/scripts/prefabs/veggies.lua#L928-L1006) |
+
+## 逐作物登记
+
+打蜡工厂把基础名称覆写到本作物的 `_oversized`，界面在基础名之前加 `STRINGS.UI.HUD.WAXED` 的「打过蜡的」。地面与物品格悬停都调用 `GetDisplayName`，腐烂态的基础名取各自 `_oversized_rotten` 的名称键。腐烂工厂还把 `inspectable.nameoverride` 设为 `VEGGIE_OVERSIZED_ROTTEN`，让角色检视时使用同一类台词。三态保有独立注册。表中保鲜时间只用于普通巨型物品，是 `VEGGIES` 对应生件基准乘 4。重量的双抽概率是构造时选取两次均匀抽样求平均的概率，其余情况抽一次。[打蜡名称](../../../raw/current/scripts/prefabs/veggies.lua#L949-L952)、[基础名解析](../../../raw/current/scripts/entityscript.lua#L687-L692)、[附加词](../../../raw/current/scripts/prefabs/veggies.lua#L286-L288)、[简中前缀](../../../raw/current/scripts/languages/chinese_s.po#L432180-L432182)、[地面悬停](../../../raw/current/scripts/widgets/hoverer.lua#L89-L93)、[物品格悬停](../../../raw/current/scripts/widgets/itemtile.lua#L457-L465)、[腐烂态检视设置](../../../raw/current/scripts/prefabs/veggies.lua#L1041-L1042)、[检视组件](../../../raw/current/scripts/components/inspectable.lua#L69-L79)、[检视选键](../../../raw/current/scripts/stringutil.lua#L364-L376)、[保鲜乘数](../../../raw/current/scripts/prefabs/veggies.lua#L29-L31)、[读取基准](../../../raw/current/scripts/prefabs/veggies.lua#L875-L879)、[基础时长](../../../raw/current/scripts/tuning.lua#L2044-L2051)、[称重抽样](../../../raw/current/scripts/prefabs/veggies.lua#L204-L210)
+
+### 基础粮菜
+
+| 精确注册（普通／腐烂／打蜡） | 对应简中名 | 普通巨型基准保鲜（世界日） | 重量范围／双抽概率 | 依据 |
+|---|---|---|---|---|
+| `carrot_oversized`、`carrot_oversized_rotten`、`carrot_oversized_waxed` | 巨型胡萝卜／巨型腐烂胡萝卜／打过蜡的 巨型胡萝卜 | 40 | 361.51–506.04／0.28 | [名称](../../../raw/current/scripts/languages/chinese_s.po#L340750-L340757)、[作物](../../../raw/current/scripts/prefabs/veggies.lua#L45)、[重量](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L158) |
+| `corn_oversized`、`corn_oversized_rotten`、`corn_oversized_waxed` | 巨型玉米／巨型腐烂玉米／打过蜡的 巨型玉米 | 40 | 384.90–444.47／0.34 | [名称](../../../raw/current/scripts/languages/chinese_s.po#L341785-L341792)、[作物](../../../raw/current/scripts/prefabs/veggies.lua#L53)、[重量](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L159) |
+| `potato_oversized`、`potato_oversized_rotten`、`potato_oversized_waxed` | 巨型土豆／巨型腐烂土豆／打过蜡的 巨型土豆 | 40 | 340.20–582.64／0.48 | [名称](../../../raw/current/scripts/languages/chinese_s.po#L347335-L347342)、[作物](../../../raw/current/scripts/prefabs/veggies.lua#L128)、[重量](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L160) |
+| `pumpkin_oversized`、`pumpkin_oversized_rotten`、`pumpkin_oversized_waxed` | 巨型南瓜／巨型腐烂南瓜／打过蜡的 巨型南瓜 | 40，万圣夜 80，普通与打蜡态可雕刻 | 424.55–659.01／0.39 | [名称](../../../raw/current/scripts/languages/chinese_s.po#L347440-L347447)、[作物](../../../raw/current/scripts/prefabs/veggies.lua#L56)、[重量](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L165) |
+
+### 辛香作物
+
+| 精确注册（普通／腐烂／打蜡） | 对应简中名 | 普通巨型基准保鲜（世界日） | 重量范围／双抽概率 | 依据 |
+|---|---|---|---|---|
+| `asparagus_oversized`、`asparagus_oversized_rotten`、`asparagus_oversized_waxed` | 巨型芦笋／巨型腐烂芦笋／打过蜡的 巨型芦笋 | 24 | 323.11–398.46／0.06 | [名称](../../../raw/current/scripts/languages/chinese_s.po#L338990-L338997)、[作物](../../../raw/current/scripts/prefabs/veggies.lua#L132)、[重量](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L163) |
+| `garlic_oversized`、`garlic_oversized_rotten`、`garlic_oversized_waxed` | 巨型大蒜／巨型腐烂大蒜／打过蜡的 巨型大蒜 | 60 | 421.89–510.10／0.15 | [名称](../../../raw/current/scripts/languages/chinese_s.po#L343205-L343212)、[作物](../../../raw/current/scripts/prefabs/veggies.lua#L144)、[重量](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L170) |
+| `onion_oversized`、`onion_oversized_rotten`、`onion_oversized_waxed` | 巨型洋葱／巨型腐烂洋葱／打过蜡的 巨型洋葱 | 60 | 463.85–518.73／0.32 | [名称](../../../raw/current/scripts/languages/chinese_s.po#L346735-L346742)、[作物](../../../raw/current/scripts/prefabs/veggies.lua#L140)、[重量](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L171) |
+| `pepper_oversized`、`pepper_oversized_rotten`、`pepper_oversized_waxed` | 巨型辣椒／巨型腐烂辣椒／打过蜡的 巨型辣椒 | 60 | 368.55–486.32／0.11 | [名称](../../../raw/current/scripts/languages/chinese_s.po#L346870-L346877)、[作物](../../../raw/current/scripts/prefabs/veggies.lua#L148)、[重量](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L172) |
+
+### 蔬果作物
+
+| 精确注册（普通／腐烂／打蜡） | 对应简中名 | 普通巨型基准保鲜（世界日） | 重量范围／双抽概率 | 依据 |
+|---|---|---|---|---|
+| `dragonfruit_oversized`、`dragonfruit_oversized_rotten`、`dragonfruit_oversized_waxed` | 巨型火龙果／巨型腐烂火龙果／打过蜡的 巨型火龙果 | 24 | 384.59–662.77／0.18 | [名称](../../../raw/current/scripts/languages/chinese_s.po#L342310-L342317)、[作物](../../../raw/current/scripts/prefabs/veggies.lua#L76)、[重量](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L168) |
+| `durian_oversized`、`durian_oversized_rotten`、`durian_oversized_waxed` | 巨型榴莲／巨型腐烂榴莲／打过蜡的 巨型榴莲 | 40 | 525.14–592.92／0.21 | [名称](../../../raw/current/scripts/languages/chinese_s.po#L342490-L342497)、[作物](../../../raw/current/scripts/prefabs/veggies.lua#L68)、[重量](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L169) |
+| `eggplant_oversized`、`eggplant_oversized_rotten`、`eggplant_oversized_waxed` | 巨型茄子／巨型腐烂茄子／打过蜡的 巨型茄子 | 40 | 372.82–465.65／0.26 | [名称](../../../raw/current/scripts/languages/chinese_s.po#L342545-L342552)、[作物](../../../raw/current/scripts/prefabs/veggies.lua#L60)、[重量](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L164) |
+| `pomegranate_oversized`、`pomegranate_oversized_rotten`、`pomegranate_oversized_waxed` | 巨型石榴／巨型腐烂石榴／打过蜡的 巨型石榴 | 24 | 404.38–547.80／0.48 | [名称](../../../raw/current/scripts/languages/chinese_s.po#L347215-L347222)、[作物](../../../raw/current/scripts/prefabs/veggies.lua#L72)、[重量](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L173) |
+| `tomato_oversized`、`tomato_oversized_rotten`、`tomato_oversized_waxed` | 巨型番茄／巨型腐烂番茄／打过蜡的 巨型番茄 | 24 | 328.14–455.31／0.22 | [名称](../../../raw/current/scripts/languages/chinese_s.po#L350545-L350552)、[作物](../../../raw/current/scripts/prefabs/veggies.lua#L124)、[重量](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L161) |
+| `watermelon_oversized`、`watermelon_oversized_rotten`、`watermelon_oversized_waxed` | 巨型西瓜／巨型腐烂西瓜／打过蜡的 巨型西瓜 | 24 | 462.37–688.45／0.93 | [名称](../../../raw/current/scripts/languages/chinese_s.po#L351910-L351917)、[作物](../../../raw/current/scripts/prefabs/veggies.lua#L114)、[重量](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L166) |
 
 ## 机制
 
+### 从植株到巨型产物
+
+- 进入成熟阶段前，`force_oversized` 可直接置巨型，普通路径需要 `no_oversized` 未置位且最终压力为 `NONE`。成熟巨型植株的收获表只有一件 `product_oversized`，掉落事件为物品设置 `from_plant`。创建产物时，`LootDropper` 先切换重物物理，再抛出物品。[成熟判定](../../../raw/current/scripts/prefabs/farm_plants.lua#L514-L530)、[收获表和采收入口](../../../raw/current/scripts/prefabs/farm_plants.lua#L303-L322)、[选择产物](../../../raw/current/scripts/prefabs/farm_plants.lua#L344-L362)、[植株字段](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L265-L270)、[来源标记](../../../raw/current/scripts/prefabs/farm_plants.lua#L686-L691)、[标记监听](../../../raw/current/scripts/prefabs/farm_plants.lua#L915)、[生成掉落](../../../raw/current/scripts/components/lootdropper.lua#L382-L409)
+- 采摘随后调用 `GiveItem`。普通巨型的 `cangoincontainer=false`，常规玩家物品栏及指针手持位都拒收，产物通常落地。玩家另行执行 PICKUP 后，满足拾取与装备条件的巨型产物才走 BODY 搬运入口。允许绕过标记的特殊库存或自定义剩余物处理可改变收获去向。[采摘交付](../../../raw/current/scripts/components/pickable.lua#L472-L490)、[重物限制](../../../raw/current/scripts/prefabs/veggies.lua#L882-L890)、[槽位检查](../../../raw/current/scripts/components/inventory.lua#L231-L252)、[交付失败处理](../../../raw/current/scripts/components/inventory.lua#L1166-L1210)、[指针手持位](../../../raw/current/scripts/components/inventory.lua#L1250-L1264)、[拾取条件](../../../raw/current/scripts/actions.lua#L894-L918)、[穿戴分支](../../../raw/current/scripts/actions.lua#L934-L961)
+- 巨型植株成熟后默认可收 6 个世界日，`long_life` 时乘 1.5。未及时收获进入腐烂态，巨型株停生长，保持可采。此时直接按 `loot_oversized_rot` 结算 3 腐烂食物、1 对应作物种子、2 果蝇。已经采下的巨型物品另走下面的腐烂计时。[成熟时长](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L32-L35)、[计时选择](../../../raw/current/scripts/prefabs/farm_plants.lua#L386-L388)、[长寿倍率](../../../raw/current/scripts/tuning.lua#L5796)、[腐烂阶段](../../../raw/current/scripts/prefabs/farm_plants.lua#L537-L566)、[腐烂收获表](../../../raw/current/scripts/prefabs/farm_plants.lua#L344-L354)、[清单](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L270)
+
 ### 装备与 heavy 物理
 
-三件变体都显式 `equipslot=EQUIPSLOTS.BODY`、`walkspeedmult=TUNING.HEAVY_SPEED_MULT`（0.15）、`inventoryitem.cangoincontainer=false`、`SetSinks(true)`，并带 `submersible`。装备时 `oversized_onequip` 用 `symbolswapdata` 的 build 覆盖 owner 的 `swap_body`；卸装清符号。`heavyobstaclephysics` 负责 item/obstacle 双态：装备进 inventory 切 item 物理，丢地 0.5 秒后切回障碍态。
-
-[装备槽](../../../raw/current/scripts/prefabs/veggies.lua#L886-L890)、[onequip](../../../raw/current/scripts/prefabs/veggies.lua#L212-L219)、[不可入包/沉水](../../../raw/current/scripts/prefabs/veggies.lua#L882-L884)、[常量](../../../raw/current/scripts/tuning.lua#L417)
+三态都设 BODY、基础步速倍率 0.15、禁止入容器，允许落水时沉没。装备时由 `symbolswapdata` 覆写搬运者的 `swap_body`，卸下清除。主模拟 `heavyobstaclephysics` 监听入库存和丢地，切为物品状态或在 0.5 秒后切回障碍状态。未被持有且满足唤醒回落条件的浮空重物也会恢复物理并由重力下落。最终角色移速、落水位置和浮空回落条件见通用页。[[reference/prefabs/heavy-items]]、[[reference/components/heavyobstaclephysics]]、[三态装备](../../../raw/current/scripts/prefabs/veggies.lua#L882-L890)、[蜡制](../../../raw/current/scripts/prefabs/veggies.lua#L968-L977)、[腐烂](../../../raw/current/scripts/prefabs/veggies.lua#L1055-L1068)、[物品外观](../../../raw/current/scripts/prefabs/veggies.lua#L212-L219)、[持握符号数据](../../../raw/current/scripts/components/symbolswapdata.lua#L5-L9)、[基础速度](../../../raw/current/scripts/tuning.lua#L417)、[装备速度结算](../../../raw/current/scripts/components/equippable.lua#L126-L144)、[延迟障碍化](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L113-L125)、[唤醒与监听](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L214-L231)
 
 ### 腐烂三分支
 
-`oversized_onperish` 先取 `inventoryitem:GetGrandOwner()`，并以 owner 是否带 `gym` 标签分流：
+普通巨型产物拿到前文的基准保鲜时间。无持有者的地面结算以 ×1.5 腐烂速率起算，温湿、酸雨、持有者等可进一步改变实耗时间。到期执行 `oversized_onperish`，取 `inventoryitem:GetGrandOwner()` 后检查其 `gym` 标签。[基准](../../../raw/current/scripts/prefabs/veggies.lua#L875-L879)、[速率](../../../raw/current/scripts/components/perishable.lua#L60-L129)、[地面倍率](../../../raw/current/scripts/tuning.lua#L2083)、[最外层持有者](../../../raw/current/scripts/components/inventoryitem.lua#L501-L506)
 
-1. **有持有者、非健身架**：把 lootdropper 的每项替换成 `spoiled_food`，`DropLoot` 后移除。
-2. **无持有者或健身架**：在原地 Spawn `inst.prefab.."_rotten"`；如果是健身架，记录原槽位。
-3. **健身架**：Spawn 腐烂版后调用 `gym.components.mightygym:LoadWeight(rot, slot)`，保持配重槽位。
+| 到期时 | 回调结算 |
+|---|---|
+| 有最外层持有者且它无 `gym` 标签 | 把普通巨型掉落表的五项逐个改成 `spoiled_food`，走 `DropLoot()` 后移除原物。 |
+| 无最外层持有者 | 原地生成同作物的 `_oversized_rotten`，移除原物。 |
+| 最外层持有者有 `gym` 标签 | 先生成同作物的腐烂态并读取原槽，移除原物后调用 `LoadWeight(rot, slot)`。有槽号就按该槽装回，配重值从 4 变为 3。 |
 
-腐烂版自身 `gymweight=3`（普通 4），`loot_oversized_rot` 由工厂配置。[腐烂分流](../../../raw/current/scripts/prefabs/veggies.lua#L237-L264)、[腐烂装配](../../../raw/current/scripts/prefabs/veggies.lua#L1025-L1025)
+[普通表五项](../../../raw/current/scripts/prefabs/veggies.lua#L231-L235)、[腐烂回调](../../../raw/current/scripts/prefabs/veggies.lua#L237-L264)、[健身架装载](../../../raw/current/scripts/components/mightygym.lua#L159-L177)、[腐烂配重](../../../raw/current/scripts/prefabs/veggies.lua#L1024-L1025)
 
 ### 打蜡换手与称重
 
-普通蜂蜡的 `waxable:SetWaxfn(dowaxfn)` 生成 `inst.prefab.."_waxed"`。若 `doer` 正在 heavy lifting 且 BODY 装备就是该作物，`dowaxfn` 先 `Unequip(BODY)` 再 `Equip(waxedveggie)`，实现无缝换手；否则把蜡制版放原地并播 `wax_oversized` 动画。蜡制版**没有 perishable**（不会腐坏），也没有 `waxable`；它的动画是**一次性延迟**而非周期：创建、`ondropped`、`OnEntityWake` 各排一个 20～40 秒的 `DoTaskInTime`，到点只播 `wax_oversized`；`PlayWaxAnimation` 既不清 `_waxtask` 也不续排，要等 `CancelWaxTask`（入包/睡眠）把句柄清空，下一次 `ondropped`/唤醒才会重排一次。锤毁只掉 spoiled_food。
-
-普通 oversized 另有 `weighable`，用 `TROPHYSCALE_TYPES.OVERSIZEDVEGGIES` 初始化重量区间，再按 `oversized_calcweightcoefficient` 取 Lerp 值；三件的 `gymweight` 为普通/蜡制 4、腐烂 3，供 `mightygym` 计重。
-
-[打蜡挂接](../../../raw/current/scripts/prefabs/veggies.lua#L897-L898)、[蜡制装配](../../../raw/current/scripts/prefabs/veggies.lua#L973-L977)、[蜡制状态](../../../raw/current/scripts/prefabs/veggies.lua#L997-L1003)、[称重](../../../raw/current/scripts/prefabs/veggies.lua#L904-L909)、[gymweight](../../../raw/current/scripts/prefabs/veggies.lua#L851-L851)
+- WAX 发现要求目标有 `waxable`，并且目标 `needswaxspray` 与工具 `waxspray` 的有无一致。普通巨型保留 `needs_spray=false`，因此普通蜂蜡匹配。服务器动作取目标的 `waxable` 并检查拟态道具，然后调用 `Wax`。组件在目标需要喷雾且工具挂了普通 `wax` 时拒绝，随后按回调结果决定是否消耗工具。裸蜂蜡带 `stackable`，成功时扣栈一件。[[reference/prefabs/wrapping-supplies]]、[发现](../../../raw/current/scripts/componentactions.lua#L1932-L1936)、[手持工具发现](../../../raw/current/scripts/componentactions.lua#L2564-L2568)、[动作执行](../../../raw/current/scripts/actions.lua#L5547-L5554)、[目标默认字段](../../../raw/current/scripts/components/waxable.lua#L17-L24)、[工具默认与喷雾标签](../../../raw/current/scripts/components/wax.lua#L1-L17)、[回调与扣件](../../../raw/current/scripts/components/waxable.lua#L38-L59)、[蜂蜡组件](../../../raw/current/scripts/prefabs/beeswax.lua#L59-L67)
+- 蜡封回调先生成 `_oversized_waxed`。操作者正在搬重物且 BODY 正装备原物时，依次调用 `Unequip` 和 `Equip`。若旧装备阻止卸下，或新重物命中装备限制，调用可能失败。回调继续迁移南瓜雕刻、删除原物并返回成功。地面放置和立即播放打蜡动画只在未进入 BODY 分支时执行。[[reference/prefabs/pumpkin-carvers]]、[换形](../../../raw/current/scripts/prefabs/veggies.lua#L290-L309)、[卸下门槛](../../../raw/current/scripts/components/inventory.lua#L1219-L1227)、[装备门槛](../../../raw/current/scripts/components/inventory.lua#L1266-L1281)、[南瓜字段](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L6-L9)、[迁移实现](../../../raw/current/scripts/components/pumpkincarvable.lua#L463-L477)
+- 蜡制版没有 `perishable` 与 `waxable`。构造、落地或醒来时，`not inst.inlimbo` 且 `_waxtask` 为空才排一次 20–40 秒延时动画。到点只播放，仍保留任务句柄。入包或睡眠取消并清句柄，之后的落地或唤醒可以重新调度。[延时动画](../../../raw/current/scripts/prefabs/veggies.lua#L313-L329)、[蜡制组件](../../../raw/current/scripts/prefabs/veggies.lua#L961-L1006)
+- 三态里只有普通巨型挂 `weighable`。出厂把抽样系数在线性重量区间插值，组件向下截到两位小数并保存重量。右键发现要求操作者正在搬重物、未骑乘、BODY 槽物品的最外层持有者是操作者，且物品和农产品秤的类型标签匹配。执行优先用 `act.invobject`，为空才取标有 `heavy` 的 BODY 装备。服务器回调核对物品有 `weighable`、目标有 `trophyscale` 且接受新件、秤未起火或烧毁，并再次匹配两侧类型标签。打蜡和腐烂物品依然有健身架配重值。[[reference/prefabs/trophyscale_fish]]、[重量赋值](../../../raw/current/scripts/prefabs/veggies.lua#L904-L909)、[精度与保存](../../../raw/current/scripts/components/weighable.lua#L53-L89)、[右键发现](../../../raw/current/scripts/componentactions.lua#L896-L909)、[执行门槛](../../../raw/current/scripts/actions.lua#L4647-L4677)
+- 空秤或旧展品无正重时可收通过门禁的新件，已有正重时仅接受严格更重的新件。成功后保存展品数据，移除提交实体，通用堆叠分支只取一件，随后发送 `onnewtrophy`。返还按记录另建实体并恢复重量，农产品秤还回填保存的鲜度和南瓜切割数据。替换旧件时将恢复的展品放到秤外 1.5 世界单位。原物的采收日和图鉴合照门槛见秤页。[[reference/prefabs/trophyscale_fish]]、[比较与提交](../../../raw/current/scripts/components/trophyscale.lua#L57-L90)、[通用恢复](../../../raw/current/scripts/components/trophyscale.lua#L96-L117)、[采样](../../../raw/current/scripts/prefabs/trophyscale_oversizedveggies.lua#L205-L235)、[回填](../../../raw/current/scripts/prefabs/trophyscale_oversizedveggies.lua#L82-L94)、[落点](../../../raw/current/scripts/prefabs/trophyscale_oversizedveggies.lua#L34-L59)、[替换](../../../raw/current/scripts/prefabs/trophyscale_oversizedveggies.lua#L128-L137)
 
 ### 工作与战利品
 
-`workable` 为 HAMMER、`OVERSIZED_MAXWORK=1`；`oversized_onfinishwork` 调 `lootdropper` 掉 `product×2＋seeds×2＋(75% product|seeds)`，腐烂版走 `loot_oversized_rot`。可燃体为 `MakeMediumBurnable`，烧毁走 `oversized_onburnt`（不属于装备链）。[战利品生成](../../../raw/current/scripts/prefabs/veggies.lua#L231-L235)、[workable](../../../raw/current/scripts/prefabs/veggies.lua#L892-L895)
-
-## 常见陷阱与限制
-
-- **14×3 不是 20×3**：`SEEDLESS` 的 6 种蔬菜没有 oversized 系；把“所有蔬菜都有巨型作物”当作事实会多算 18 个注册。[SEEDLESS](../../../raw/current/scripts/prefabs/veggies.lua#L160-L168)
-- **蜡制版是“固定形态”，不是“耐腐版”**：它没有 `perishable`（不会腐烂），也没有 `waxable`；锤毁只掉 spoiled_food，别按“可继续种植/收获”写。[蜡制工厂](../../../raw/current/scripts/prefabs/veggies.lua#L928-L1006)
-- **腐烂版不是原作物**：`_oversized_rotten` 的 `gymweight=3`、掉落 `loot_oversized_rot`，带 `pickable`（`remove_when_picked`）且用 `inspectable.nameoverride="VEGGIE_OVERSIZED_ROTTEN"`，获取路径与普通/蜡制版不同。[腐烂工厂](../../../raw/current/scripts/prefabs/veggies.lua#L1008-L1082)
-- **打蜡不是原地换模型**：正被 heavy 持握时会先卸装再直接装备蜡制版；写 mod 替换逻辑时要按 `dowaxfn` 的分支处理，不能假定只换 AnimState。[换手](../../../raw/current/scripts/prefabs/veggies.lua#L290-L309)
-- **锤 1 下是拆巨型作物，不是拆普通作物**：掉落含种子与产品，腐烂版另走 loot_oversized_rot；不要与普通蔬菜收获混用。[workable](../../../raw/current/scripts/prefabs/veggies.lua#L892-L895)
+- 三态都用 1 工作点的 HAMMER，有效完成调用 `DropLoot()` 再删除本体。以烧毁转换前的基表计，普通巨型固定 2 作物加 2 种子，第五件在构造时以 75% 概率抽作物，其余抽种子。打蜡态基表是 1 腐烂食物。腐烂态使用 `loot_oversized_rot` 的 3 腐烂食物、1 本作物种子、2 果蝇。[工作门槛](../../../raw/current/scripts/actions.lua#L1693-L1737)、[锤击配置](../../../raw/current/scripts/prefabs/veggies.lua#L892-L895)、[工作量与完成回调](../../../raw/current/scripts/components/workable.lua#L130-L166)、[结算与抽样](../../../raw/current/scripts/prefabs/veggies.lua#L221-L235)、[普通表附着](../../../raw/current/scripts/prefabs/veggies.lua#L911-L915)、[打蜡基表](../../../raw/current/scripts/prefabs/veggies.lua#L988-L992)、[腐烂基表](../../../raw/current/scripts/prefabs/veggies.lua#L1070-L1076)、[共享内容](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L270)
+- 锤击沿通用工作门槛，目标着火时仍可完成。锤完和烧尽都调用 `DropLoot()`。烧毁转换适用于带 `burnt` 标签的实体，也适用于正在燃烧且满足燃料判断的实体（无 `fueled` 组件或 `burnable.ignorefuel` 为真）。先查覆盖表，14 种专用种子在此变成烤种子，再尝试匹配熟品。常规燃烧下，巨型重物的其余掉落变灰。受控燃烧保留未命中转换的掉落，带可燃组件的产物生成后还会尝试进入阴燃。[HAMMER 接线](../../../raw/current/scripts/actions.lua#L1780-L1791)、[工作有效性](../../../raw/current/scripts/actions.lua#L1740-L1746)、[烧毁回调](../../../raw/current/scripts/prefabs/veggies.lua#L226-L229)、[转换门槛与顺序](../../../raw/current/scripts/components/lootdropper.lua#L414-L445)、[种子覆盖表](../../../raw/current/scripts/tuning.lua#L4511-L4526)、[受控燃烧生成](../../../raw/current/scripts/components/lootdropper.lua#L399-L407)、[阴燃条件](../../../raw/current/scripts/components/burnable.lua#L251-L256)
+- 腐烂态重物可采摘。它与田间的腐烂巨型株都让 `pickable` 直接从基表 `GenerateLoot` 并逐件 `SpawnLootPrefab`，成功采完移除本体。上文的烧毁改写在 `DropLoot()` 中执行。[腐烂采摘设置](../../../raw/current/scripts/prefabs/veggies.lua#L1049-L1053)、[农田采摘设置](../../../raw/current/scripts/prefabs/farm_plants.lua#L303-L322)、[默认采摘字段](../../../raw/current/scripts/components/pickable.lua#L51-L54)、[采摘的掉落](../../../raw/current/scripts/components/pickable.lua#L450-L490)、[采完清理](../../../raw/current/scripts/components/pickable.lua#L575-L581)
 
 ## 验证记录
 
-- 源码审阅：2026-11-07，Steam buildid 26335394。实读 `veggies.lua` 的工厂、`SEEDLESS`、`oversized`/`waxed`/`rotten` 三段、导出循环与 `oversized_onperish`/`dowaxfn`/`oversized_makeloots`；核验 14×3=42 注册、0.15 减速、不可入容器/沉水、常温×4、腐烂三分支、蜡制换手、gymweight 4/3、HAMMER 1 掉落；官方名按 `chinese_s.po` 的 `CARROT_OVERSIZED` 等键抽查。
-- 游戏运行：未运行；`LoadWeight` 的健身架表现、蜡制动画时长未做运行时验证。
-- 结构检查：`validate_page.py`（含 `--check-indexes`）通过；standard 档上限 240 行／32768 字节；`validate_source_links.py --strict` 0 error 0 warning。
+- 源码审阅于 2026-11-21 按 Steam build `26474873` 核对 14 种作物的 42 个注册、简中名称、保鲜和重量参数、成熟与腐烂植株的产出、三态工厂、装备、打蜡、称重及掉落处理。
+- 未覆盖极端环境下的实际保鲜计时、特殊角色搬运与溺水表现、多人操作争用及秤的完整展示流程。
+- 游戏运行未执行。
 
-返回 [[reference/prefabs/storage-heavy-index|背包收纳与重物搬运]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/storage-heavy-index|背包收纳与重物搬运]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

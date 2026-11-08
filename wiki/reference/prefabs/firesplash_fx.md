@@ -1,12 +1,12 @@
 ---
 title: 龙蝇火系与暗影斩击特效（firesplash_fx 等）
 created: 2026-10-31
-updated: 2026-10-31
+updated: 2026-11-08
 type: prefab
 summary: 熔炉（The Forge）资产出身、本体战斗复用的 6 个通用表 FX：龙蝇重击火环、三状态火焰（吐息代理由状态 onexit 移除）、麦斯威尔暗影突袭斩击二名随机选一；表现与伤害判定分属不同实体。
 aliases: ["firesplash_fx", "tauntfire_fx", "attackfire_fx", "vomitfire_fx", "shadowstrike_slash_fx", "shadowstrike_slash2_fx", "龙蝇", "龙蝇火焰特效", "蜻蜓龙", "蜻蜓龙火焰特效", "重击火环", "暗影斩击", "影袭斩击", "暗影突袭特效"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["fx.lua", "stategraphs/SGdragonfly.lua", "components/groundpounder.lua", "prefabs/dragonfly.lua", "stategraphs/SGshadowwaxwell.lua", "prefabs/shadowwaxwell.lua", "prefabs/waxwell_shadowstriker.lua", "prefabs/willow_ember.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -33,7 +33,7 @@ status: active
 | `shadowstrike_slash_fx` | 同上；fn=`FinalOffset1`（`SetFinalOffset(1)`，[定义](../../../raw/current/scripts/fx.lua#L1-L3)） | bank/build `lavaarena_shadow_lunge_fx`，anim `line`（直线斩），`transform` 字段做 1.25 倍三轴缩放，eightfaced。[注册](../../../raw/current/scripts/fx.lua#L926-L932) |
 | `shadowstrike_slash2_fx` | 同上，与 `_fx` 仅 anim 不同 | 同 bank/build 与缩放，anim `curve`（弧线斩）。[注册](../../../raw/current/scripts/fx.lua#L935-L941) |
 
-六个注册名均无 `nameoverride`／NAMES 条目，`languages/chinese_s.po` 定向检索无对应显示名键；宿主 `DRAGONFLY` 的官方译名为「龙蝇」（[po](../../../raw/current/scripts/languages/chinese_s.po#L342199-L342202)），`WAXWELL_SHADOWSTRIKER` 键译作「暗影」（[po](../../../raw/current/scripts/languages/chinese_s.po#L351914-L351917)）。标题用官方宿主名「龙蝇」，「蜻蜓龙」仅保留为检索别名；六个 FX 本身仍是已核验效果描述，非官方译名。`tauntfire`／`attackfire` 等命名沿用龙蝇动画段名，不自动代表嘲讽／攻击玩法归属。
+六个注册名均无 `nameoverride`／NAMES 条目，`languages/chinese_s.po` 定向检索无对应显示名键；宿主 `DRAGONFLY` 的官方译名为「龙蝇」（[po](../../../raw/current/scripts/languages/chinese_s.po#L342284-L342287)），`WAXWELL_SHADOWSTRIKER` 键译作「暗影」（[po](../../../raw/current/scripts/languages/chinese_s.po#L352004-L352007)）。标题用官方宿主名「龙蝇」，「蜻蜓龙」仅保留为检索别名；六个 FX 本身仍是已核验效果描述，非官方译名。`tauntfire`／`attackfire` 等命名沿用龙蝇动画段名，不自动代表嘲讽／攻击玩法归属。
 
 ## 关联机制导航
 
@@ -84,4 +84,5 @@ inst.components.groundpounder:GroundPound()
 - 游戏运行：未运行；validation 保持 source-reviewed。
 - 结构检查：validate_page、validate_source_links --strict 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]。
+返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

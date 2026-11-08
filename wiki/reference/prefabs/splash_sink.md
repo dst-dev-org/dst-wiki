@@ -1,12 +1,12 @@
 ---
 title: "沉没与单点水花（splash_sink 族）"
 created: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-11-21"
 type: prefab
 summary: "实体沉没水花 splash_sink（SINKENTITY 选档协议）、海洋漩涡传送门水花 oceanwhirlportal_splash 与 pigshrine 泥花 mudpuddle_splash 三个单触发系统注册。"
 aliases: ["splash_sink", "oceanwhirlportal_splash", "mudpuddle_splash", "沉没水花", "下沉水花", "漩涡传送门水花", "泥坑水花"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["fx.lua", "ocean_util.lua", "prefabs/world.lua", "prefabs/oceanwhirlbigportal.lua", "prefabs/oceanwhirlportal.lua", "prefabs/bootleg.lua", "stategraphs/SGwilson.lua", "prefabs/tumbleweed.lua", "prefabs/monkeyhut.lua", "prefabs/waterplant_seed.lua", "components/flotsamgenerator.lua", "components/floater.lua", "components/oceanwhirlportalphysics.lua", "components/wagpunk_arena_manager.lua", "prefabs/wagpunk_floor_kit.lua", "prefabs/pigshrine.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -30,7 +30,7 @@ status: active
 | `oceanwhirlportal_splash` | 同上协议 | 复用 `merm_king_splash` 资源（同名独立注册另有条目 [L2055-L2059](../../../raw/current/scripts/fx.lua#L2055-L2059)）；fn 蓝染 `SetMultColour(0.5,0.5,1,1)`＋FinalOffset1＋OceanBlend。[条目](../../../raw/current/scripts/fx.lua#L2030-L2039) |
 | `mudpuddle_splash` | 同上协议 | bank/build=`mudsplash`，anim=`anim`，音效 `dontstarve/creatures/pengull/splash`，fn=FinalOffset3。[条目](../../../raw/current/scripts/fx.lua#L1816-L1822) |
 
-简中 `languages/chinese_s.po` 定向检索无这 3 个注册名的显示名键；标题中文为已核验效果描述，非官方译名。
+简中 [译名表](../../../raw/current/scripts/languages/chinese_s.po) 定向检索无这 3 个注册名的显示名键；标题中文为已核验效果描述，非官方译名。
 
 ## 关联机制导航
 
@@ -54,7 +54,7 @@ status: active
 | 消费者：pigshrine | 建成 onbuilt、被砸 onhammered、被敲 workleft>0 的 onhit 三处于建筑位置落泥花 | 服务端建筑事件；当前唯一消费者 | [onbuilt](../../../raw/current/scripts/prefabs/pigshrine.lua#L142-L152)、[onhammered](../../../raw/current/scripts/prefabs/pigshrine.lua#L155-L166)、[onhit](../../../raw/current/scripts/prefabs/pigshrine.lua#L169-L180) |
 | 资源 | `splash_water_drop`、`merm_king_splash`（共享）、`mudsplash` 三组 bank/build | 动画时长与循环性未核验 | [条目](../../../raw/current/scripts/fx.lua#L1868-L1874) |
 
-pigshrine 尚无 Wiki 页（Wiki 待建），源码入口 prefabs/pigshrine.lua；oceanwhirlportal 亦无本体页，机制侧见 [[reference/components/oceanwhirlportalphysics|漩涡物理组件]]。
+pigshrine 尚无 Wiki 页（Wiki 待建），源码入口 prefabs/pigshrine.lua。漩涡传送门本体见 [[reference/prefabs/ocean-whirlpools#漩涡传送门|选船与落点]]，机制侧见 [[reference/components/oceanwhirlportalphysics|漩涡物理组件]]。
 
 ## 典型接入
 
@@ -88,7 +88,10 @@ end
 
 ## 验证记录
 
+- 2026-11-21 定向源码审阅（Steam build 26474873）。核对漩涡传送门主体入口及三个水花注册的简中名称检索。
+
 - 源码审阅：2026-11-01，Steam buildid 26335394。三条目配置、SinkEntity 协议链（表／选档／SinkEntity／world 预载／大传送门复用）、SGwilson 两个浮具状态（含两分支门禁）、tumbleweed／monkeyhut／waterplant_seed／flotsamgenerator、漩涡与 wagpunk 三处重定位、oceanwhirlportal 传送流程（含出口 tracker blocker 与受阻后的偏移搜索）、bootleg 来源、pigshrine 三触发逐点核验；简中 .po 定向核验 3 注册名无显示名键；动画时长未核验。
 - 游戏运行：未运行；下沉视觉、传送门蓝花与泥花音效未实测。
 
-返回 [[reference/prefabs/fx-water-index|水面、航海与船件]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-water-index|水面、航海与船件]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。

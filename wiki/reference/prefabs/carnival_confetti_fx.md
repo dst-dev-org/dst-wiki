@@ -1,7 +1,7 @@
 ---
 title: "狂欢节庆典特效族（carnival_confetti_fx 等）"
 created: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-11-29"
 type: prefab
 summary: "狂欢节活动七名通用表一次性动画特效：炮庆三连（彩纸／闪光／彩带，条目自带炮声）、盲盒雕塑开包三连（按赛季动态拼名）与射击游戏投射物伴生特效；全部主模拟落点生成，表现协议归通用 FX 工厂。"
 aliases: ["carnival_confetti_fx", "carnival_sparkle_fx", "carnival_streamer_fx", "carnival_unwrap_fx", "carnival_unwrap_fx_s2", "carnival_unwrap_fx_s3", "carnivalgame_shooting_projectile_fx", "狂欢节特效", "狂欢节彩纸", "彩带特效", "开包特效"]
@@ -42,10 +42,10 @@ status: active
 
 | 生成者 | 触发窗口 | 落点与端 | 证据 |
 |---|---|---|---|
-| 狂欢节炮 `carnivalcannon_confetti`／`_sparkle`／`_streamer`（Wiki 待建，源码见证据列） | `FireCannon` 后 10 帧（约 0.33 秒）调 `SpawnFx`；开炮由玩家激活（activatable）或投入 `carnival_gametoken`（trader）触发，随后 4 秒冷却 | 炮位落点；主模拟（组件在 ismastersim 分界后安装） | [defs→fx 名](../../../raw/current/scripts/prefabs/carnival_cannons.lua#L4-L16)、[延时生成](../../../raw/current/scripts/prefabs/carnival_cannons.lua#L50-L57)、[激活两路](../../../raw/current/scripts/prefabs/carnival_cannons.lua#L65-L72)、[端分界](../../../raw/current/scripts/prefabs/carnival_cannons.lua#L123-L125) |
+| 狂欢节炮 `carnivalcannon_confetti`／`_sparkle`／`_streamer`（见 [[reference/prefabs/carnival-cannons|鸦年华礼炮]]，源码见证据列） | `FireCannon` 后 10 帧（约 0.33 秒）调 `SpawnFx`；开炮由玩家激活（activatable）或投入 `carnival_gametoken`（trader）触发，随后 4 秒冷却 | 炮位落点；主模拟（组件在 ismastersim 分界后安装） | [defs→fx 名](../../../raw/current/scripts/prefabs/carnival_cannons.lua#L4-L16)、[延时生成](../../../raw/current/scripts/prefabs/carnival_cannons.lua#L50-L57)、[激活两路](../../../raw/current/scripts/prefabs/carnival_cannons.lua#L65-L72)、[端分界](../../../raw/current/scripts/prefabs/carnival_cannons.lua#L123-L125) |
 | 高尔夫道具回传 `GolfPropItem:TeleportBack`（[[reference/components/golfpropitem#典型接入]]） | 道具滚出边界：组件先累计随机相位（初始 `math.random(15)*FRAMES`），累计满 0.5 秒后每帧检查且累计值不重置；球体在球座发射后 `StopUpdating`，落地停稳分支另显式 `CheckTeleport` | 回传点（记存的 teleport 点或边界中心，y=0）；主模拟（组件仅主模拟侧安装，[例](../../../raw/current/scripts/prefabs/carnivalgame_golf_tee.lua#L123-L130)） | [回传生成](../../../raw/current/scripts/components/golfpropitem.lua#L53-L56)、[出界检查](../../../raw/current/scripts/components/golfpropitem.lua#L59-L62)、[累计更新](../../../raw/current/scripts/components/golfpropitem.lua#L66-L77)、[球停稳调用](../../../raw/current/scripts/prefabs/carnivalgame_golfball.lua#L97-L104) |
-| 小鸡赛跑夺冠 SGcarnivalgame_herding_chick（Wiki 待建，源码见证据列） | 状态 `arived_home`（小鸡归栏获胜）timeline 第 28 帧（约 0.93 秒） | 小鸡位置落点；主模拟 SG | [状态](../../../raw/current/scripts/stategraphs/SGcarnivalgame_herding_chick.lua#L55-L55)、[生成帧](../../../raw/current/scripts/stategraphs/SGcarnivalgame_herding_chick.lua#L72-L72)、[SG 安装](../../../raw/current/scripts/prefabs/carnivalgame_herding.lua#L344-L358) |
-| 盲盒雕塑 `carnivaldecor_figure`／`_season2`／`_season3`（Wiki 待建，源码见证据列） | kit 部署成功，`deployablekititem_ondeploy` 推 `onbuilt` | 雕塑位置落点；主模拟（部署回调） | [拼名生成](../../../raw/current/scripts/prefabs/carnivaldecor_figure.lua#L146-L147)、[onbuilt](../../../raw/current/scripts/prefabs/carnivaldecor_figure.lua#L139-L149)、[onbuilt 推送](../../../raw/current/scripts/prefabutil.lua#L67-L73) |
+| 小鸡赛跑夺冠 SGcarnivalgame_herding_chick（见 [[reference/prefabs/carnivalgame-herding#关联机制导航|追蛋小游戏·状态机]]，源码见证据列） | 状态 `arived_home`（小鸡归栏获胜）timeline 第 28 帧（约 0.93 秒） | 小鸡位置落点；主模拟 SG | [状态](../../../raw/current/scripts/stategraphs/SGcarnivalgame_herding_chick.lua#L55-L55)、[生成帧](../../../raw/current/scripts/stategraphs/SGcarnivalgame_herding_chick.lua#L72-L72)、[SG 安装](../../../raw/current/scripts/prefabs/carnivalgame_herding.lua#L344-L358) |
+| 盲盒雕塑 `carnivaldecor_figure`／`_season2`／`_season3`（见 [[reference/prefabs/carnivaldecor-figure|鸦年华小雕像与神秘盒]]，源码见证据列） | kit 部署成功，`deployablekititem_ondeploy` 推 `onbuilt` | 雕塑位置落点；主模拟（部署回调） | [拼名生成](../../../raw/current/scripts/prefabs/carnivaldecor_figure.lua#L146-L147)、[onbuilt](../../../raw/current/scripts/prefabs/carnivaldecor_figure.lua#L139-L149)、[onbuilt 推送](../../../raw/current/scripts/prefabutil.lua#L67-L73) |
 | 射击游戏投射物 `carnivalgame_shooting_projectile`（弹体生成链见 [[reference/components/carnivalgameshooter#快速判断]]） | 命中回调 `projectile_OnHit` 立即生成；回合结束余弹监听 `carnivalgame_endofround` 后延时 0.2～0.8 秒 `self_destruct` 时生成 | 弹体当前位置；主模拟（complexprojectile 回调） | [命中](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L805-L811)、[自毁](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L796-L798)、[回合事件](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L288-L295) |
 
 unwrap 拼名规则：`"carnival_unwrap_fx"..suffix`，suffix 由雕塑注册时的 `carnival_season`（1／2／3）决定为 `""`／`"_s2"`／`"_s3"`；三名各自先在其 Prefab 的 prefabs 数组声明。[季赋值](../../../raw/current/scripts/prefabs/carnivaldecor_figure.lua#L209-L209)、[三工厂](../../../raw/current/scripts/prefabs/carnivaldecor_figure.lua#L241-L250)、[三声明](../../../raw/current/scripts/prefabs/carnivaldecor_figure.lua#L17-L29)、[三注册](../../../raw/current/scripts/prefabs/carnivaldecor_figure.lua#L270-L276)
@@ -85,4 +85,4 @@ end
 - 游戏运行：未运行。
 - 结构检查：2026-10-31 历史检查：validate_page.py 页面级通过（当时 standard 档，86 行／11.2 KiB，旧上限 200 行／16 KiB）；validate_source_links.py --strict 通过（36 引用 0 错 0 警）；叶级索引当时待办、未执行。2026-11-06 复核：页面通过（当前 standard 240 行／24 KiB），`fx-table-index` 第 26 行已登记；严格引用与来源基线见本批交付报告。Lua 示例经 parser_probe --syntax-only 解析通过。
 
-返回 [[reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]。
+返回 [[index/reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]。

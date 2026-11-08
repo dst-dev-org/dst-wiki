@@ -1,12 +1,12 @@
 ---
 title: "催长剂起子与超级催长剂（soil_amender／soil_amender_fermented）"
 created: "2026-11-08"
-updated: "2026-11-08"
+updated: "2026-11-16"
 type: prefab
 summary: "原版园艺肥料族参照：soil_amender 用 perishable 作 3 游戏日发酵计时并按三态分档肥力，到时替换为独立构造的 soil_amender_fermented（finiteuses 5 次，替换物尝试回填原位置／持有格）；两态部署到可耕土壤按养分表加地块养分（也可走普通 FERTILIZE 动作），施用完返还空瓶子，全程不可堆叠、不可食用。"
 aliases: ["soil_amender", "soil_amender_fermented", "催长剂起子", "超级催长剂", "已发酵催长剂", "正在发酵的催长剂", "发酵计时", "Growth Formula Starter", "Super Growth Formula"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/soil_amender.lua", "prefabs/fertilizer_nutrient_defs.lua", "prefabs/wormwood.lua", "components/perishable.lua", "components/fertilizer.lua", "components/finiteuses.lua", "components/inventoryitem.lua", "components/farming_manager.lua", "components/pickable.lua", "components/crop.lua", "components/grower.lua", "standardcomponents.lua", "widgets/itemtile.lua", "componentactions.lua", "mainfunctions.lua", "entityscript.lua", "actions.lua", "recipes.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：`prefabs/soil_amender.lua` 同文件注册的两个物品类肥料（[注册](../../../raw/current/scripts/prefabs/soil_amender.lua#L251-L252)）：`soil_amender`（催长剂起子）挂 `perishable` 当 3 游戏日的发酵计时用，按 fresh／stale／spoiled 三态给出低／中／高三档肥力，计时结束后替换为独立构造、无新鲜度的 `soil_amender_fermented`（超级催长剂，5 次施用；替换物尝试回填原位置／持有格）；两态都不可堆叠、不可食用，主用途是部署到可耕土壤给农田地块加养分，也可经普通 FERTILIZE 动作喂给符合条件的旧目标（未成熟作物、贫瘠采集物等）或自肥者（沃姆伍德挂 `fertilizable` 组件，[wormwood.lua#L845-L846](../../../raw/current/scripts/prefabs/wormwood.lua#L845-L846)）。
 - 优先使用：给农田补养分、复刻"物品随时间发酵升级"或"施用返还容器"时参照本页；改发酵时长与替换物读[注册与构造](#注册与构造)与[典型接入](#典型接入)；肥料数值如何被消费见 [[reference/components/fertilizer]]。
 - 重要副作用：每次施用完成都触发 `bottlereturnfn`，最后一次施用移除本体并返还 1 个 `messagebottleempty`——优先交给有物品栏组件的使用者，否则在目标或物品位置生成（[返还](../../../raw/current/scripts/prefabs/soil_amender.lua#L41-L53)、[消费](../../../raw/current/scripts/components/fertilizer.lua#L30-L48)）；soil_amender 的"spoiled"态只是三档中肥力最高的一档，不会产生腐烂食物。
-- 修改边界：本页覆盖两注册的工厂、三态发酵链、部署施肥与返还链；farm_plant 作物生长消费、堆肥桶转化等下游设施只给入口不展开；客户端只读 `fertilizer_index` 净变量与标签，施肥结算全在服务端（[部署](../../../raw/current/scripts/standardcomponents.lua#L1797-L1810)）。
+- 修改边界：本页覆盖两注册的工厂、三态发酵链、部署施肥与返还链；farm_plant 作物生长消费、堆肥桶转化等下游设施只给入口不展开（作物侧数值见 [[reference/prefabs/farm-crops-staple]]、种子侧见 [[reference/prefabs/farm-crop-seeds]]）；客户端只读 `fertilizer_index` 净变量与标签，施肥结算全在服务端（[部署](../../../raw/current/scripts/standardcomponents.lua#L1797-L1810)）。
 
 ## 注册与构造
 
@@ -31,7 +31,7 @@ status: active
 
 两态均不挂 `stackable`——整文件无 `AddComponent("stackable")`，已全文检索（也见[验证记录](#验证记录)），两态均 `MakeInventoryFloatable`＋`MakeHauntableLaunch`；assets 共用同一张表（`soil_amender.zip` 动画＋`soil_amender_stale`／`_spoiled` 两个 `INV_IMAGE`）（[assets](../../../raw/current/scripts/prefabs/soil_amender.lua#L1-L7)）。
 
-名称（简中 `.po` `msgctxt` 定向核验，[L349714-L349737](../../../raw/current/scripts/languages/chinese_s.po#L349714-L349737)）：`SOIL_AMENDER`＝催长剂起子（配方与默认键）；`_FRESH`＝催长剂起子；`_STALE`＝正在发酵的催长剂；`_SPOILED`＝已发酵催长剂；`SOIL_AMENDER_FERMENTED`＝超级催长剂。`soil_amender` 实显名走 `displaynamefn` 按新鲜度标签在 FRESH／STALE／SPOILED 三键间切换（[getdisplayname](../../../raw/current/scripts/prefabs/soil_amender.lua#L59-L63)）。
+名称（简中 `.po` `msgctxt` 定向核验，[L349804-L349827](../../../raw/current/scripts/languages/chinese_s.po#L349804-L349827)）：`SOIL_AMENDER`＝催长剂起子（配方与默认键）；`_FRESH`＝催长剂起子；`_STALE`＝正在发酵的催长剂；`_SPOILED`＝已发酵催长剂；`SOIL_AMENDER_FERMENTED`＝超级催长剂。`soil_amender` 实显名走 `displaynamefn` 按新鲜度标签在 FRESH／STALE／SPOILED 三键间切换（[getdisplayname](../../../raw/current/scripts/prefabs/soil_amender.lua#L59-L63)）。
 
 ### 三态发酵链
 
@@ -73,9 +73,12 @@ status: active
 | API／数据：`show_spoilage` 标签 | 让 soil_amender 起子的物品栏腐坏条无视"不可食用"照常显示（fermented 无此标签与保质阶段标签，栏内显示耐久） | 公共端标签；itemtile 结合 fresh/stale/spoiled 标签判定 | [标签](../../../raw/current/scripts/prefabs/soil_amender.lua#L153)、[判定](../../../raw/current/scripts/widgets/itemtile.lua#L732-L747) |
 | API／数据：`fertilizer_ondeploy` | 部署点取地块坐标，`farming_manager:AddTileNutrients` 加养分，再 `Fertilizer:OnApplied` 结算消耗与返还 | 主模拟；目标须 `IsFarmableSoilAtPoint` | [[reference/components/fertilizer#典型接入]]；[实现](../../../raw/current/scripts/standardcomponents.lua#L1797-L1810)、[加养分](../../../raw/current/scripts/components/farming_manager.lua#L394-L398) |
 | API／数据：FERTILIZE 动作 | 对 crop/grower/pickable 目标施肥的旧路径：分别消费 `fertilizervalue`／`soil_cycles`／`withered_cycles`；也是自肥者（fertilizable）的喂食入口 | 主模拟；宿主为遗留作物（plant_normal）、遗留农田（farmplot）、可枯萎采集物、自肥者（沃姆伍德 [wormwood.lua#L845-L846](../../../raw/current/scripts/prefabs/wormwood.lua#L845-L846)） | [[reference/components/fertilizable]]；[动作](../../../raw/current/scripts/actions.lua#L1812-L1842)、[收集器](../../../raw/current/scripts/componentactions.lua#L1241-L1254)、[crop](../../../raw/current/scripts/components/crop.lua#L89-L104)、[grower](../../../raw/current/scripts/components/grower.lua#L68-L84)、[pickable](../../../raw/current/scripts/components/pickable.lua#L259-L277) |
-| 关联 Prefab：`messagebottleempty` | 施用完毕返还的空瓶子（配方原料可循环） | 最后一次施用时生成并 `GiveItem` 入栏，无主时落地 | [返还](../../../raw/current/scripts/prefabs/soil_amender.lua#L41-L53)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L345414-L345417) |
+| 关联 Prefab：`messagebottleempty` | 施用完毕返还的空瓶子（配方原料可循环） | 最后一次施用时生成并 `GiveItem` 入栏，无主时落地 | [返还](../../../raw/current/scripts/prefabs/soil_amender.lua#L41-L53)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L345499-L345502) |
 | 关联 Prefab：`poopcloud`／`gridplacer_farmablesoil` | poopcloud 仅 `prefabs` 依赖声明（本文件无生成调用）；gridplacer 为部署网格 placer | 依赖声明不等于生成 | [声明](../../../raw/current/scripts/prefabs/soil_amender.lua#L9-L14) |
 | 资源：anim `soil_amender.zip` | bank／build `soil_amender`；fresh/stale/spoiled/fermented 四组 idle／pre／loop 动画＋`percolate` 随机间隔循环 | 静态声明；`INV_IMAGE` 两枚切图标 | [assets](../../../raw/current/scripts/prefabs/soil_amender.lua#L1-L7)、[percolate](../../../raw/current/scripts/prefabs/soil_amender.lua#L18-L39) |
+| 关联 Prefab：fertilizer-materials | 同 fertilizer 组件族的基础肥料五件（堆肥／鸟粪／粪肥／嗡嗡肥料＋便便桶），养分表与部署门禁共用；便便桶按次计耗、无燃料链 | — | [[reference/prefabs/fertilizer-materials]] |
+| 关联 Prefab：spoiled-food | 同为可部署施肥件（腐烂物走 fertilizer 数值表），fertilizable 消费端共用 | — | [[reference/prefabs/spoiled-food]] |
+| 关联 Prefab：treegrowthsolution | 同为部署施肥件；本页按养分表加分，它按 ADVANCE_TREE_GROWTH／FERTILIZE／REPAIR_LEAK 多入口 | — | [[reference/prefabs/treegrowthsolution]] |
 
 ## 典型接入
 
@@ -102,7 +105,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **边界：三态名字里的"已发酵"不是超级催长剂**：`soil_amender` 的 spoiled 态显示"已发酵催长剂"（`SOIL_AMENDER_SPOILED`），仍是可继续用的起子（高档肥、单次施用）；只有 perishable 走完 3 日替换出的 `soil_amender_fermented` 才是"超级催长剂"（5 次施用）。两键语义易混。[.po](../../../raw/current/scripts/languages/chinese_s.po#L349714-L349737)
+- **边界：三态名字里的"已发酵"不是超级催长剂**：`soil_amender` 的 spoiled 态显示"已发酵催长剂"（`SOIL_AMENDER_SPOILED`），仍是可继续用的起子（高档肥、单次施用）；只有 perishable 走完 3 日替换出的 `soil_amender_fermented` 才是"超级催长剂"（5 次施用）。两键语义易混。[.po](../../../raw/current/scripts/languages/chinese_s.po#L349804-L349827)
 - **边界：施用返还的是空瓶子不是起子**：`bottlereturnfn` 只在最后一次施用（`final_use`）返还 `messagebottleempty`；起子单次施用即耗尽并返还，超级催长剂第 5 次才返还，前 4 次物品留在栏内继续可换格／掉落。[返还](../../../raw/current/scripts/prefabs/soil_amender.lua#L41-L53)、[OnApplied](../../../raw/current/scripts/components/fertilizer.lua#L30-L48)
 - **边界：发酵替换的落点由收纳规则决定**：`Perishable:Perish` 在旧实例坐标生成替换物，库存态把旧槽传给对应库存或容器的 `GiveItem` 尝试回填，能否落回原槽由收纳规则决定；两态都不可堆叠，不存在跨堆叠转移数量。[替换](../../../raw/current/scripts/components/perishable.lua#L293-L318)
 - **边界：部署点限可耕土壤**：`fertilizer_candeploy` 只认 `IsFarmableSoilAtPoint`，placer 为 `gridplacer_farmablesoil`；对非土壤目标（未成熟作物、贫瘠旧农田、贫瘠采集物、自肥者）走 FERTILIZE 动作路径而非部署路径，两条路径消费同一 fertilizer 组件。[candeploy](../../../raw/current/scripts/standardcomponents.lua#L1812-L1821)、[FERTILIZE](../../../raw/current/scripts/actions.lua#L1812-L1842)、[收集器](../../../raw/current/scripts/componentactions.lua#L1241-L1254)
@@ -114,6 +117,7 @@ end)
 - 游戏运行：未运行。未覆盖：三态动画与音效实际表现、发酵在冰箱／冬季的实际速率、部署网格交互与施肥实际耗时、`fertilizervalue` 等旧路径对遗留农田实体的现网生效范围；37.5／150／450 秒与 1440 秒为源码推导值。
 - 结构检查：validate_page.py（standard 档）与 validate_source_links.py 实际执行通过（见交付说明）。
 - 修订：2026-11-08（独立检视意见，主代理回源码复核采纳）：删除正文 I07 内部台账编号引用，改为"整文件无 `AddComponent("stackable")`，已全文检索"的源码表述；全文检索依据已记于上文源码审阅条。
-- 外部复检修订：2026-11-08（docs/reports/w05/prefab-inventory-review-b01-20261108，主代理逐项回源码核实采纳）：典型接入"生效与撤销"按读档顺序重写——SpawnSaveRecord 先 SpawnPrefab 跑 postinit、随后 SetPersistData 逐组件 OnLoad 把存档剩余秒数与暂停态覆盖回 perishable（mainfunctions.lua:394-503、entityscript.lua:2002-2008、perishable.lua:337-348），存量实例为"上限取 postinit 新值、剩余秒数取存档值"，既不清回起子态也不保比例，`SetNewMaxPerishTime` 同样被 OnLoad 覆盖；"只经部署施肥"扩展为部署＋FERTILIZE 动作双路径（补收集器 componentactions.lua:1241-1254 与自肥者沃姆伍德 wormwood.lua:845-846）；还瓶表述改为"优先交给有物品栏组件的使用者，否则在目标或物品位置生成"；"原位替换／优先回填原持有格"统一改为"尝试回填、落点由收纳规则决定"；腐坏条归属改准为仅 soil_amender 起子（fermented 无 perishable、栏内显示耐久）；frontmatter sources 补 prefabs/wormwood.lua、componentactions.lua、mainfunctions.lua、entityscript.lua。
+- 源码复核（2026-11-08）：典型接入"生效与撤销"按读档顺序重写——SpawnSaveRecord 先 SpawnPrefab 跑 postinit、随后 SetPersistData 逐组件 OnLoad 把存档剩余秒数与暂停态覆盖回 perishable（mainfunctions.lua:394-503、entityscript.lua:2002-2008、perishable.lua:337-348），存量实例为"上限取 postinit 新值、剩余秒数取存档值"，既不清回起子态也不保比例，`SetNewMaxPerishTime` 同样被 OnLoad 覆盖；"只经部署施肥"扩展为部署＋FERTILIZE 动作双路径（补收集器 componentactions.lua:1241-1254 与自肥者沃姆伍德 wormwood.lua:845-846）；还瓶表述改为"优先交给有物品栏组件的使用者，否则在目标或物品位置生成"；"原位替换／优先回填原持有格"统一改为"尝试回填、落点由收纳规则决定"；腐坏条归属改准为仅 soil_amender 起子（fermented 无 perishable、栏内显示耐久）；frontmatter sources 补 prefabs/wormwood.lua、componentactions.lua、mainfunctions.lua、entityscript.lua。
 
-返回 [[reference/prefabs/tools-field-index|工具与野外实用]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

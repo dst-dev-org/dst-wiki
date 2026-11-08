@@ -1,12 +1,12 @@
 ---
 title: "蜂蜜飞溅、蜂群烟与病害蝇群烟（bee_poof 族）"
 created: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: prefab
 summary: "fx.lua 通用表相邻四注册：巨大蜂窝受击蜂蜜飞溅、蜂王护卫聚焦变身烟与图书召蜂烟、病害关联的蝇群腾起烟（当前无生成点缺口）。"
 aliases: ["bee_poof_big", "bee_poof_small", "honey_splash", "disease_puff", "蜂群烟", "蜂群出巢烟", "蜂蜜飞溅", "蜂王护卫变身烟", "病害特效", "病害蝇群烟", "蝇群烟"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["fx.lua", "prefabs/fx.lua", "prefabs/beeguard.lua", "prefabs/books.lua", "prefabs/beequeenhive.lua", "stategraphs/SGbeequeen.lua", "prefabs/grass.lua", "components/diseaseable.lua", "prefabs/grassgekko.lua", "prefabs/honey_trail.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -32,7 +32,7 @@ status: active
 | `honey_splash` | 同上协议 | bank/build=`honey_splash`，anim=`anim`，`nofaced`（不设朝向组件）；1.4 缩放；fn=FinalOffset1；无声。[条目](../../../raw/current/scripts/fx.lua#L1534-L1541)、[FinalOffset1](../../../raw/current/scripts/fx.lua#L1-L3) |
 
 - [L1491-L1511](../../../raw/current/scripts/fx.lua#L1491-L1511) 的 `disease_fx_small`／`disease_fx`／`disease_fx_tall` 三条目整块处于 Lua 块注释中，未注册、不可生成；同段仅 `disease_puff` 生效。
-- 简中 `languages/chinese_s.po` 定向检索无这 4 个注册名的显示名键；标题中文为已核验效果描述，非官方译名。宿主名核对：BEEQUEEN=蜂王、BEEGUARD=嗡嗡蜜蜂（Grumble Bee）、BOOK_BEES=养蜂笔记（Apicultural Notes）。[BEEGUARD](../../../raw/current/scripts/languages/chinese_s.po#L339314-L339317)、[BOOK_BEES](../../../raw/current/scripts/languages/chinese_s.po#L339849-L339852)
+- 简中 `languages/chinese_s.po` 定向检索无这 4 个注册名的显示名键；标题中文为已核验效果描述，非官方译名。宿主名核对：BEEQUEEN=蜂王、BEEGUARD=嗡嗡蜜蜂（Grumble Bee）、BOOK_BEES=养蜂笔记（Apicultural Notes）。[BEEGUARD](../../../raw/current/scripts/languages/chinese_s.po#L339399-L339402)、[BOOK_BEES](../../../raw/current/scripts/languages/chinese_s.po#L339934-L339937)
 
 ## 关联机制导航
 
@@ -78,4 +78,5 @@ end
 - 游戏运行：未运行；烟团／飞溅视觉与声音未实测。
 - 结构检查：2026-11-01 `validate_page.py`（本页 0 问题，81 行／11 KiB 内，standard 档；未登记叶级索引属预期，另有同状态既有页）与 `validate_source_links.py --strict`（0 错误 0 警告）通过；Lua 示例经 parser_probe `--syntax-only` 可解析。
 
-返回 [[reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。

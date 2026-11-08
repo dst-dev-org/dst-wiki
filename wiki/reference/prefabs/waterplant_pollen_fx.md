@@ -1,12 +1,12 @@
 ---
 title: "海草花粉喷云与海面诱饵云（waterplant_pollen_fx 等 2 注册）"
 created: "2026-11-05"
-updated: "2026-11-05"
+updated: "2026-11-08"
 type: prefab
 summary: "海草（Sea Weed）喷粉玩法的 2 个表现注册：空中花粉云（35 帧后在其位置放出海面诱饵云并触发宿主放鱼）与海面诱饵云（挂 chum 标签吸引鱼群、每 1 秒维护最多 5 个 chumpiece，25 秒后 2 秒淡出自删）；含与鱼食袋 chum_aoe 的同源参数辨析。"
 aliases: ["waterplant_pollen_fx", "waterplant_pollen_fx_ocean", "海草花粉", "花粉喷云", "落海烟", "诱饵云", "鱼饵云", "chum 云", "海草喷粉"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/waterplant_pollen.lua", "prefabs/waterplant.lua", "prefabs/chum_aoe.lua", "prefabs/chum.lua", "brains/waterplantbrain.lua", "brains/oceanfishbrain.lua", "stategraphs/SGwaterplant.lua", "entityscript.lua", "tuning.lua", "constants.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 优先使用：查"海草喷的那团粉是什么/什么时候放鱼"用①号链；查"海面上那滩引鱼的云雾怎么来的、鱼为什么围过去"用②号链；查"鱼食袋扔出来的那滩"是另一注册 `chum_aoe`，归 [[reference/prefabs/eye_charge|眼睛炮塔弹体与诱鱼区页]]。
 - 重要副作用：②号不是纯视觉——`chum` 标签被海鱼脑用于索饵（FindClosest `chum`），`chumpiece` 挂 `edible`（次食类型 MEAT）可被进食；①号自身无玩法。②号默认持久（`persists` 保持 true 直到 disperse 计时），会存档。[鱼脑索饵](../../../raw/current/scripts/brains/oceanfishbrain.lua#L219-L220)、[disperse 置 persists=false](../../../raw/current/scripts/prefabs/waterplant_pollen.lua#L120-L132)
 - 修改边界：只覆盖 2 注册的工厂、生成点、端分界、淡出与清理；海草本体（生长/战斗/ barnacle/口水鱼 childspawner）与 `chumpiece` 的进食消费端不展开。
-- 名称：宿主 `WATERPLANT`＝"海草"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351834-L351837)，`Sea Weed`；与"海带叶"（KELP Fronds）不是同一注册）；被引鱼 `OCEANFISH_SMALL_9`＝"口水鱼"（[po](../../../raw/current/scripts/languages/chinese_s.po#L346549-L346552)）。`WATERPLANT_POLLEN_FX`／`WATERPLANT_POLLEN_FX_OCEAN`／`CHUMPIECE` 在简中 `chinese_s.po` 均无 `STRINGS.NAMES` 显示名键，标题与表内中文为已核验效果描述，非官方译名。
+- 名称：宿主 `WATERPLANT`＝"海草"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351924-L351927)，`Sea Weed`；与"海带叶"（KELP Fronds）不是同一注册）；被引鱼 `OCEANFISH_SMALL_9`＝"口水鱼"（[po](../../../raw/current/scripts/languages/chinese_s.po#L346634-L346637)）。`WATERPLANT_POLLEN_FX`／`WATERPLANT_POLLEN_FX_OCEAN`／`CHUMPIECE` 在简中 `chinese_s.po` 均无 `STRINGS.NAMES` 显示名键，标题与表内中文为已核验效果描述，非官方译名。
 
 ## 注册与构造
 
@@ -111,4 +111,5 @@ inst:DoPeriodicTask(1.0, inst._spawn_piece)
 
 - [[reference/prefabs/eye_charge|眼睛炮塔弹体、诱鱼区与速爆弹]]（`chum_aoe`／`chumpiece` 同源链的主要页）
 - [[reference/prefabs/oceantree_ripples_short|海树波纹、根须与落叶表现]]（贴地／水下分层渲染的另一组海面 FX）
-- 返回 [[reference/prefabs/fx-water-index|水面、航海与船件]]
+- 返回 [[index/reference/prefabs/fx-water-index|水面、航海与船件]]
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

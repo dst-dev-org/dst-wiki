@@ -66,5 +66,5 @@ fx.Transform:SetPosition(x, y, z)
 - 源码审阅：2026-10-30，Steam buildid 26230496。两组循环注册、加载器协议、hotspring 生成分派与启停链、.po 名称键核验完毕；未覆盖：动画资源内容、温泉 bathbombable 组件全流程、晚加入时序。
 - 游戏运行：未运行；蒸汽出现频率与视觉表现未实测。
 
-返回 [[reference/prefabs/fx-world-index|天气、地形与生态痕迹]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-world-index|天气、地形与生态痕迹]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

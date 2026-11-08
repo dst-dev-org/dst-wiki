@@ -1,12 +1,12 @@
 ---
 title: 玻璃化、灰烬消散与睡眠炸弹爆裂（glass_fx 等三族）
 created: 2026-11-01
-updated: 2026-11-01
+updated: "2026-11-15"
 type: prefab
 summary: "三条互不相关的单注册表现 FX：glass_fx 沙晶点燃后的玻璃化转场起爆、erode_ash 化石尖刺到期消散的灰烬团、sleepbomb_burst 睡眠炸弹命中爆裂；同页仅为本批零散 FX 归档，无共享资源或机制。"
 aliases: ["glass_fx", "erode_ash", "sleepbomb_burst", "玻璃化特效", "灰烬消散", "睡眠炸弹爆裂"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["fx.lua", "prefabs/sand_spike.lua", "stategraphs/SGantlion_angry.lua", "prefabs/fossil_spike.lua", "prefabs/fossil_spike2.lua", "prefabs/moonspider_spike.lua", "prefabs/stalker.lua", "prefabs/sleepbomb.lua", "prefabs/sleepcloud.lua", "recipes.lua", "simutil.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -57,6 +57,7 @@ status: active
 - **误区：`moonspider_spike` 声明 erode_ash 即月蛛尖刺消散会出灰烬**：依赖声明不证明生成；其消散走 spike_pst＋Remove。全 scripts 检索 erode_ash 生成点仅 fossil_spike／fossil_spike2 两处（范围见验证记录）。
 - **边界：glass_fx 与玻璃化产物各自调度**：fx 由点燃后 22 帧的任务落点，尖刺由 `_transform` 动画 animover 换成 glassspike/glassblock；动画包未核验，不能从调度推出固定先后，也不能假设 fx 出现瞬间产物已存在。
 - **边界：sleepbomb_burst 不带睡眠**：睡眠作用在同点生成的 sleepcloud；不要给 fx 实体加组件实现玩法。
+- 关联 Prefab：[[reference/prefabs/fossilspike_base]]——同层同族，本页只保留自身差异（对照见对方页）
 
 ## 验证记录
 
@@ -64,4 +65,5 @@ status: active
 - 语言文件：三条目均无 `nameoverride`／`description` 字段，不可检视，`languages/chinese_s.po` 无对应显示名键；标题为非官方效果描述。
 - 结构检查：validate_page.py（--format --check-indexes）与 validate_source_links.py --strict 已执行，结果见交付报告。
 
-返回 [[reference/prefabs/fx-combat-index|攻击、弹道与落点]]。
+返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

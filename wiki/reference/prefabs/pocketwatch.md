@@ -1,14 +1,14 @@
 ---
 title: "旺达怀表族（pocketwatch_heal、pocketwatch_warp 等 11 注册）"
 created: "2026-11-06"
-updated: "2026-11-06"
+updated: "2026-11-20"
 type: prefab
 summary: "旺达专属时间机制的工厂族：共享工厂 common_fn 注册的五只功能怀表（回春/复活/倒走/溯源/裂缝）、警钟武器、时间碎片、钟表匠工具、时间裂缝出入口与跨分片复活媒介，覆盖施法门禁、冷却、配方与拆解。"
 aliases: ["pocketwatch_heal", "pocketwatch_revive", "pocketwatch_revive_reviver", "pocketwatch_warp", "pocketwatch_recall", "pocketwatch_weapon", "pocketwatch_parts", "pocketwatch_dismantler", "pocketwatch_portal", "pocketwatch_portal_entrance", "pocketwatch_portal_exit", "不老表", "第二次机会表", "倒走表", "溯源表", "裂缝表", "警钟", "时间碎片", "钟表匠工具", "时间裂缝", "旺达怀表", "怀表族", "Ageless Watch", "Second Chance Watch", "Backstep Watch", "Backtrek Watch", "Rift Watch", "Alarming Clock", "Time Pieces", "Clockmaker's Tools", "Time Rift"]
 tags: [prefab, item, equipment]
 size_class: complex
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/pocketwatch.lua", "prefabs/pocketwatch_common.lua", "prefabs/pocketwatch_weapon.lua", "prefabs/pocketwatch_parts.lua", "prefabs/pocketwatch_portal.lua", "prefabs/pocketwatch_dismantler.lua", "components/pocketwatch.lua", "components/pocketwatch_dismantler.lua", "components/recallmark.lua", "components/rechargeable.lua", "components/positionalwarp.lua", "components/equippable.lua", "components/weapon.lua", "components/oldager.lua", "components/builder.lua", "components/lootdropper.lua", "recipe.lua", "prefabs/wanda.lua", "prefabs/player_common_extensions.lua", "recipes.lua", "prefabs/staffcastfx.lua", "constants.lua", "actions.lua", "componentactions.lua", "stategraphs/SGwilson.lua", "fx.lua", "stringutil.lua", "tuning.lua", "strings.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/pocketwatch.lua", "prefabs/pocketwatch_common.lua", "prefabs/pocketwatch_weapon.lua", "prefabs/pocketwatch_parts.lua", "prefabs/pocketwatch_portal.lua", "prefabs/pocketwatch_dismantler.lua", "components/pocketwatch.lua", "components/pocketwatch_dismantler.lua", "components/recallmark.lua", "components/rechargeable.lua", "components/positionalwarp.lua", "components/equippable.lua", "components/weapon.lua", "components/oldager.lua", "components/builder.lua", "components/lootdropper.lua", "recipe.lua", "prefabs/wanda.lua", "prefabs/player_common_extensions.lua", "recipes.lua", "prefabs/staffcastfx.lua", "constants.lua", "actions.lua", "componentactions.lua", "stategraphs/SGwilson.lua", "fx.lua", "stringutil.lua", "tuning.lua", "strings.lua", "languages/chinese_s.po", "prefablist.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -24,6 +24,8 @@ status: active
 - 修改边界：施法动作只对带 `pocketwatchcaster` 的角色可见，配方／拆解只对 `clockmaker` 开放，两标签原版只在 wanda.lua 授予（[门禁](#角色门禁)）；治疗表的 `DoCastSpell` 无守卫解引用 `doer.components.oldager`，普通角色拿到标签后施放治疗表会报错（[陷阱](#常见陷阱与限制)）；本页不展开 FX 工厂内部与警钟粒子发射参数。
 
 ## 注册与构造
+
+生成怀表时使用下表的具体注册名，例如 `pocketwatch_heal`。`prefablist.lua` 的 `pocketwatch` 是文件加载项，文件返回七个具体注册。`pocketwatch` 也用于施法组件、宿主标签与动画 bank。`pocketwatch_common.lua` 由怀表和裂缝表加载，导出 `common_fn` 与 `MakeRecallMarkable`。钟表匠工具 `pocketwatch_dismantler` 则有独立 Prefab，宿主上挂同名拆解组件。[文件清单](../../../raw/current/scripts/prefablist.lua#L935-L940)、[返回的注册](../../../raw/current/scripts/prefabs/pocketwatch.lua#L423-L429)、[怀表加载](../../../raw/current/scripts/prefabs/pocketwatch.lua#L26)、[裂缝表加载](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L2)、[工厂导出](../../../raw/current/scripts/prefabs/pocketwatch_common.lua#L162-L165)、[拆解工具](../../../raw/current/scripts/prefabs/pocketwatch_dismantler.lua#L33-L50)
 
 共享工厂 `PocketWatchCommon.common_fn(bank, build, DoCastSpell, cast_from_inventory, tags, common_postinit, master_postinit)`（[pocketwatch_common.lua#L31-L93](../../../raw/current/scripts/prefabs/pocketwatch_common.lua#L31-L93)）：实体组件＋`MakeInventoryPhysics` → bank/build＋`idle` → `scrapbook_deps` → `MakeInventoryFloatable("small", 0.05, {1.2, 0.75, 1.2})` → 公共端标签 `pocketwatch`、`cattoy`（`cast_from_inventory=true` 另加 `pocketwatch_castfrominventory`；`tags` 逐个追加）→ `common_postinit` → `SetPristine`（客户端早退）→ 主模拟依次 `lootdropper` → `inventoryitem`（`SetOnDroppedFn`）→ `rechargeable` → `pocketwatch`（注入 `DoCastSpell`）→ `inspectable`（充能中检视返回 RECHARGING）→ `MakeHauntableLaunch` → `master_postinit`。
 
@@ -45,7 +47,7 @@ status: active
 
 注册尾（[pocketwatch.lua#L423-L429](../../../raw/current/scripts/prefabs/pocketwatch.lua#L423-L429)、[pocketwatch_portal.lua#L509-L514](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L509-L514)、[pocketwatch_weapon.lua#L189](../../../raw/current/scripts/prefabs/pocketwatch_weapon.lua#L189)、[pocketwatch_parts.lua#L93](../../../raw/current/scripts/prefabs/pocketwatch_parts.lua#L93)、[pocketwatch_dismantler.lua#L50](../../../raw/current/scripts/prefabs/pocketwatch_dismantler.lua#L50)）：6 文件合计 16 注册，其中 5 个 FX 注册归 [[reference/prefabs/pocketwatch_warp_marker]]。无 quagmire 分支、skinprefabs.lua 中无本族皮肤注册（grep 无结果）。
 
-名称键经简中 .po `msgctxt` 逐个核验：`POCKETWATCH_HEAL`=不老表（Ageless Watch）、`POCKETWATCH_REVIVE`／`POCKETWATCH_REVIVE_REVIVER`=第二次机会表（Second Chance Watch）、`POCKETWATCH_WARP`=倒走表（Backstep Watch）、`POCKETWATCH_RECALL`=溯源表（Backtrek Watch）、`POCKETWATCH_PORTAL`／`POCKETWATCH_PORTAL_ENTRANCE`／`POCKETWATCH_PORTAL_EXIT`=裂缝表／时间裂缝（Rift Watch／Time Rift）、`POCKETWATCH_WEAPON`=警钟（Alarming Clock）、`POCKETWATCH_PARTS`=时间碎片（Time Pieces）、`POCKETWATCH_DISMANTLER`=钟表匠工具（Clockmaker's Tools）。[NAMES 键区](../../../raw/current/scripts/languages/chinese_s.po#L347045-L347097)
+名称键经简中 .po `msgctxt` 逐个核验：`POCKETWATCH_HEAL`=不老表（Ageless Watch）、`POCKETWATCH_REVIVE`／`POCKETWATCH_REVIVE_REVIVER`=第二次机会表（Second Chance Watch）、`POCKETWATCH_WARP`=倒走表（Backstep Watch）、`POCKETWATCH_RECALL`=溯源表（Backtrek Watch）、`POCKETWATCH_PORTAL`／`POCKETWATCH_PORTAL_ENTRANCE`／`POCKETWATCH_PORTAL_EXIT`=裂缝表／时间裂缝（Rift Watch／Time Rift）、`POCKETWATCH_WEAPON`=警钟（Alarming Clock）、`POCKETWATCH_PARTS`=时间碎片（Time Pieces）、`POCKETWATCH_DISMANTLER`=钟表匠工具（Clockmaker's Tools）。[NAMES 键区](../../../raw/current/scripts/languages/chinese_s.po#L347130-L347182)
 
 ### 数值与冷却
 
@@ -108,6 +110,7 @@ status: active
 | 关联 Prefab：施法 FX | `pocketwatch_cast_fx(_mount)`／`pocketwatch_warpback_fx`／`_out_fx` 由 staffcastfx.lua 的 MakeStaffFX 注册；`pocketwatch_heal_fx(_mount)`／`pocketwatch_ground_fx` 在 fx.lua 通用表 | SG 与施法函数按骑乘/场景生成；本文件只声明依赖 | [staffcastfx 注册](../../../raw/current/scripts/prefabs/staffcastfx.lua#L69-L72)、[fx.lua heal/ground](../../../raw/current/scripts/fx.lua#L2570-L2590)、[[reference/prefabs/pocketwatch_weapon_fx|警钟微粒]] |
 | 关联 Prefab：`brokentool` | 拆解产物与复活表被作祟自毁的残骸 | 生成后独立存在 | [拆解](../../../raw/current/scripts/components/pocketwatch_dismantler.lua#L29)、[作祟自毁](../../../raw/current/scripts/prefabs/pocketwatch.lua#L135-L144) |
 | 资源：anim | 怀表五 build（pocketwatch/pocketwatch_marble/_recall/_warp/_wood 共用 bank `pocketwatch`）、pocketwatch_weapon、pocketwatch_parts、pocketwatch_dismantler、pocketwatch_portal_fx、pocketwatch_warp_marker | 声明与播放点已核验；包内容未解包 | [怀表 assets](../../../raw/current/scripts/prefabs/pocketwatch.lua#L2-L11)、[weapon](../../../raw/current/scripts/prefabs/pocketwatch_weapon.lua#L2-L5)、[parts](../../../raw/current/scripts/prefabs/pocketwatch_parts.lua#L1-L4)、[portal](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L4-L10) |
+| 关联 Prefab：wanda_attack_pocketwatch_old_fx | 表现端：攻击命中爆发／不老表治疗环绕／复活倒流圈，由本页施法与命中链生成 | — | [[reference/prefabs/wanda_attack_pocketwatch_old_fx]] |
 
 ## 典型接入
 
@@ -200,4 +203,5 @@ TUNING.POCKETWATCH_DEPLETED_DAMAGE = 34
 
 相关页面：[[reference/prefabs/pocketwatch_warp_marker|怀表与传送门附属表现 FX 族]]（同文件的 5 个 FX 注册）、[[reference/prefabs/pocketwatch_weapon_fx|警钟暗影微粒特效]]、[[reference/components/pocketwatch|pocketwatch 组件]]。
 
-返回 [[reference/prefabs/staffs-character-index|法杖与角色道具]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/staffs-character-index|法杖与角色道具]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

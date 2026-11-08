@@ -1,12 +1,12 @@
 ---
 title: "岩甲 Boss 剪击冲刺特效与枯萎变体（rocky_snip_fx、rocky_dash_fx、rocky_boss_shadow、worm_boss_dirt_ground_fx）"
 created: "2026-11-05"
-updated: "2026-11-05"
+updated: "2026-11-08"
 type: prefab
 summary: "Boss 战表现的 4 个登记：石虾 Boss 的 SG 生成攻击 FX（snip 剪击弧与 dash 起跳残影，均为宿主驱动的纯视觉、伤害留在宿主状态机）、其枯萎变体本体（完整 Boss 实体，本页只记客户端火层与 netvar 淡入淡出层）与洞穴蠕虫 Boss 的地面裂纹贴片（宿主单槽引用管理清理）。"
 aliases: ["rocky_snip_fx", "rocky_dash_fx", "rocky_boss_shadow", "worm_boss_dirt_ground_fx", "剪击特效", "冲刺残影", "枯萎岩石大师", "地面裂纹", "Boss 战表现 FX"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/rocky_boss.lua", "stategraphs/SGrocky.lua", "stategraphs/commonstates.lua", "components/corruption.lua", "components/rockybossspawner.lua", "prefabs/worm_boss.lua", "prefabs/worm_boss_util.lua", "componentutil.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 本体辨析：`rocky_boss`（岩石大师）与 `worm_boss`（巨大洞穴蠕虫）本体是 Boss 玩法实体，不在本页覆盖；`rocky_boss` 由 `rockybossspawner` 把普通石虾 `ReplacePrefab` 升级而来（[升级](../../../raw/current/scripts/components/rockybossspawner.lua#L70-L77)），战斗规则不展开。
 - 重要副作用：`rocky_dash_fx` **没有自删路径**，靠宿主 `dash_attack` 状态 `onexit` 移除；两个攻击 FX 的伤害由宿主 SG 的 `DoAOEAttack` 结算，FX 实体自身零组件；裂纹贴片靠宿主的 `new_crack` 单槽引用清理，自身无移除钩子。四者均 `persists=false`（裂纹、snip、dash）或为持久 Boss 实体（shadow 本体）。
 - 修改边界：只覆盖 4 个登记的工厂、生成点、父挂／跟随与清理；`rocky_boss` 的战斗状态机全貌、蠕虫 Boss 的分段移动算法、屏幕失真着色器实现与动画包内容不展开。
-- 名称：宿主官方名 `STRINGS.NAMES.ROCKY_BOSS`＝"岩石大师"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348684-L348687)）、`STRINGS.NAMES.ROCKY_BOSS_SHADOW`＝"枯萎岩石大师"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348694-L348697)）、`STRINGS.NAMES.WORM_BOSS`＝"巨大洞穴蠕虫"（[po](../../../raw/current/scripts/languages/chinese_s.po#L352459-L352462)）；`ROCKY_SNIP_FX`／`ROCKY_DASH_FX`／`WORM_BOSS_DIRT_GROUND_FX` 无 `STRINGS.NAMES.*` 键，标题中的"剪击特效""冲刺残影""地面裂纹"是已核验的效果描述，**非官方译名**。
+- 名称：宿主官方名 `STRINGS.NAMES.ROCKY_BOSS`＝"岩石大师"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348774-L348777)）、`STRINGS.NAMES.ROCKY_BOSS_SHADOW`＝"枯萎岩石大师"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348784-L348787)）、`STRINGS.NAMES.WORM_BOSS`＝"巨大洞穴蠕虫"（[po](../../../raw/current/scripts/languages/chinese_s.po#L352549-L352552)）；`ROCKY_SNIP_FX`／`ROCKY_DASH_FX`／`WORM_BOSS_DIRT_GROUND_FX` 无 `STRINGS.NAMES.*` 键，标题中的"剪击特效""冲刺残影""地面裂纹"是已核验的效果描述，**非官方译名**。
 
 ## 注册与构造
 
@@ -112,4 +112,5 @@ end
 - [[reference/prefabs/warg_mutated_breath_fx|附身座狼喷焰与灼烬]]（同为 Boss SG 生成的攻击 FX 族；对照伤害归属写法）
 - [[reference/prefabs/deerclops_icespike_fx|独眼巨鹿冰刺]]（同为池化地面攻击 FX）
 - [[reference/prefabs/fossilized_break_fx|化石碎裂与化石化特效]]（同为本地代理＋联网壳的双层结构）
-- 返回 [[reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]
+- 返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

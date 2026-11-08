@@ -1,12 +1,12 @@
 ---
 title: "一角鲸的角（gnarwail_horn）"
 created: "2026-11-06"
-updated: "2026-11-06"
+updated: "2026-11-08"
 type: prefab
 summary: "原版海洋施法物 gnarwail_horn：一角鲸掉落的可装备吹奏号角，右键点海面从目标两侧生成即时激活的 wave_med 攻击浪并顺带照料农田，耐久 10 次、耗尽即碎；不是武器（无 weapon 组件），也是 TECH.LOST 蓝图配方 trident 的原料（需 3 个）。"
 aliases: ["gnarwail_horn", "一角鲸的角", "Gnarwail Horn", "海号角", "海号角武器"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/gnarwail_horn.lua", "prefabs/gnarwail.lua", "prefabs/wave.lua", "prefabs/pigking.lua", "ocean_util.lua", "messagebottletreasures.lua", "components/messagebottlemanager.lua", "components/spellcaster.lua", "components/equippable.lua", "components/finiteuses.lua", "components/farmplanttendable.lua", "components/combat.lua", "components/playeractionpicker.lua", "components/playercontroller.lua", "standardcomponents.lua", "componentactions.lua", "actions.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua", "mods.lua", "tuning.lua", "recipes.lua", "screens/redux/scrapbookdata.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：`prefabs/gnarwail_horn.lua` 顶层 `fn` 注册的单注册可拾取施法物（物品＋装备）：equippable HANDS 槽持握展示、finiteuses 耐久 10、spellcaster 右键点海面施法（`canuseonpoint_water`）；实体字段 `spelltype = "MUSIC"`，动作文案走"演奏"。**不是武器**：无 weapon 组件、不提供伤害（combat 只认带 weapon 组件的 HANDS 物品），`nopunch` 标签只把攻击表现从拳击改成挥击；同文件无 quagmire 分支，`MakeHauntableLaunch` 可作祟弹射。[工厂](../../../raw/current/scripts/prefabs/gnarwail_horn.lua#L81-L153)、[注册](../../../raw/current/scripts/prefabs/gnarwail_horn.lua#L156)
 - 优先使用：复刻"点水吹奏施法"按[吹奏施法链](#吹奏施法链)抄 spellcaster＋reticule＋SG 接线；改耐久／施法参数查[数值与消耗](#数值与消耗)；给玩家 SG 加吹奏类动作查 play_gnarwail_horn 条目；制作 trident 需要 3 个本物，见 [[reference/prefabs/trident]]；从零造同类物品查 [[cookbook/equipment/hand]]。
 - 重要副作用：吹奏时在目标点两侧各尝试生成 1 道 wave_med 攻击浪（即时激活：推船、冲开地面物品、泼湿加 9 湿度，见 [[reference/prefabs/wave_med]]），**至少一道浪生成成功才扣 1 耐久**；无论是否成浪，只要持有者非空就以持有者为中心照料 20 范围内可照料农田；耐久耗尽给持有者推 `toolbroke` 后整体 `Remove`。[扣耐久](../../../raw/current/scripts/prefabs/gnarwail_horn.lua#L68-L69)、[照料](../../../raw/current/scripts/prefabs/gnarwail_horn.lua#L73-L75)
-- 修改边界：标签、reticule、floater 挂公共端，组件挂主模拟（[分界](../../../raw/current/scripts/prefabs/gnarwail_horn.lua#L111-L114)）；吹奏动作状态同时存在于服务端 SGwilson 与客户端 SGwilson_client（`server_states` 接线），改动作须两端同步；本页不覆盖 wave_med 内部机制（归 [[reference/prefabs/wave_med]]）与一角鲸 AI／掉落细节（`prefabs/gnarwail.lua`，Wiki 待建）。
+- 修改边界：标签、reticule、floater 挂公共端，组件挂主模拟（[分界](../../../raw/current/scripts/prefabs/gnarwail_horn.lua#L111-L114)）；吹奏动作状态同时存在于服务端 SGwilson 与客户端 SGwilson_client（`server_states` 接线），改动作须两端同步；本页不覆盖 wave_med 内部机制（归 [[reference/prefabs/wave_med]]）与一角鲸 AI／掉落细节（`prefabs/gnarwail.lua`，见 [[reference/prefabs/gnarwail|一角鲸]]）。
 
 ## 注册与构造
 
@@ -30,7 +30,7 @@ status: active
 
 共同初始化（[gnarwail_horn.lua#L81-L153](../../../raw/current/scripts/prefabs/gnarwail_horn.lua#L81-L153)）：Transform／AnimState／Network → `MakeInventoryPhysics` → 公共端标签 `gnarwail_horn`／`nopunch`／`allow_action_on_impassable` → 实体字段 `spelltype = "MUSIC"` → reticule（目标点玩家前方 3.5、双摇杆参数、`validfn` 限海面且非阻挡）→ `SetBank("gnarwail_horn")`＋`SetBuild("gnarwail_horn")`＋`idle` → `MakeInventoryFloatable("med", 0, {1, 0.6, 1})` → `SetPristine`（非主模拟返回）→ 主模拟依次 floater `SetBankSwapOnFloat(true, -16, swap_gnarwailhorn_float)` → `MakeHauntableLaunch` → inspectable → inventoryitem → tradable → finiteuses → equippable → `inst.playsound` → spellcaster。装备槽不逐 prefab 设置，用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.GNARWAIL_HORN`＝一角鲸的角（Gnarwail Horn），掉落者 `STRINGS.NAMES.GNARWAIL`＝一角鲸；检视文案"不可思议！"；施法动作文案 `STRINGS.ACTIONS.CASTSPELL.MUSIC`＝演奏。[.po 名称](../../../raw/current/scripts/languages/chinese_s.po#L343340-L343342)、[.po 一角鲸](../../../raw/current/scripts/languages/chinese_s.po#L343335-L343337)、[.po 检视](../../../raw/current/scripts/languages/chinese_s.po#L13324-L13327)、[.po 动作](../../../raw/current/scripts/languages/chinese_s.po#L475-L477)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.GNARWAIL_HORN`＝一角鲸的角（Gnarwail Horn），掉落者 `STRINGS.NAMES.GNARWAIL`＝一角鲸；检视文案"不可思议！"；施法动作文案 `STRINGS.ACTIONS.CASTSPELL.MUSIC`＝演奏。[.po 名称](../../../raw/current/scripts/languages/chinese_s.po#L343425-L343427)、[.po 一角鲸](../../../raw/current/scripts/languages/chinese_s.po#L343420-L343422)、[.po 检视](../../../raw/current/scripts/languages/chinese_s.po#L13324-L13327)、[.po 动作](../../../raw/current/scripts/languages/chinese_s.po#L475-L477)
 
 ### 数值与消耗
 
@@ -68,7 +68,7 @@ status: active
 | API／数据：`nopunch` 标签 | SGwilson attack 状态：装备物无 weapon 组件且有 `nopunch` 时攻击仍走"挥击"表现分支；combat `GetWeapon` 只认 weapon 组件，持本物攻击按徒手伤害结算 | 服务端表现＋伤害端；客户端同型分支镜像 | [attack 分支](../../../raw/current/scripts/stategraphs/SGwilson.lua#L8655-L8661)、[GetWeapon](../../../raw/current/scripts/components/combat.lua#L853-L863) |
 | API／数据：`toolbroke` 事件 | 耐久耗尽回调推给持有者，SGwilson 监听后进 `toolbroke` 状态（工具碎裂演出） | 服务端事件 | [推事件](../../../raw/current/scripts/prefabs/gnarwail_horn.lua#L20-L25)、[监听](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2299-L2302) |
 | 关联 Prefab：`wave_med`／`wave_splash` | 水花在角传入的 `wp` 点生成，浪在再前推 1.5 的最终点生成；wave_med `instant_rise` 态即激活（`waveactive=true`），碰撞推船（boatphysics ApplyForce）、冲开 `_inventoryitem` 物品、泼湿 +9 湿度，到陆地即消失 | 海面限定：`SpawnAttackWaves` 仅在 `IsPassableAtPoint` 失败（即海面）处生成 | [[reference/prefabs/wave_med]]；[海面判定](../../../raw/current/scripts/ocean_util.lua#L51)、[即时激活](../../../raw/current/scripts/ocean_util.lua#L65)、[推船](../../../raw/current/scripts/prefabs/wave.lua#L35-L40)、[推物](../../../raw/current/scripts/prefabs/wave.lua#L65-L66)、[泼湿](../../../raw/current/scripts/prefabs/wave.lua#L16-L18)、[到岸消失](../../../raw/current/scripts/prefabs/wave.lua#L47-L52)、[wave_splash 注册](../../../raw/current/scripts/prefabs/wave.lua#L195-L196) |
-| 关联 Prefab：`gnarwail`（一角鲸）／`gnarwail_attack_horn` | 掉落来源（本体击杀／打断船袭角），见[获取途径](#获取途径) | 主模拟；一角鲸行为 Wiki 待建 | [掉落方](../../../raw/current/scripts/prefabs/gnarwail.lua#L137)、[L29](../../../raw/current/scripts/prefabs/gnarwail.lua#L29) |
+| 关联 Prefab：`gnarwail`（一角鲸）／`gnarwail_attack_horn` | 掉落来源（本体击杀／打断船袭角），见[获取途径](#获取途径) | 主模拟；行为见[[reference/prefabs/gnarwail|一角鲸]] | [掉落方](../../../raw/current/scripts/prefabs/gnarwail.lua#L137)、[L29](../../../raw/current/scripts/prefabs/gnarwail.lua#L29) |
 | 关联 Prefab：`trident`／沉没宝箱 `sunkenchest` | trident 配方原料×3；traveler 沉没宝箱保底 1 个 | 制作链／宝箱链 | [[reference/prefabs/trident]]；[配方](../../../raw/current/scripts/recipes.lua#L491)、[宝箱预设](../../../raw/current/scripts/messagebottletreasures.lua#L64-L76) |
 | API／数据：`tendable_farmplant` 标签＋`farmplanttendable:TendTo` | 吹奏时以持有者为中心 20 范围搜索并对可照料作物 `TendTo`；作物侧 `tendable` 且 `ontendtofn` 成功才结算并清 `tendable` | 主模拟；与浪是否生成无关 | [[reference/components/farmplanttendable#关键接口]]；[搜索](../../../raw/current/scripts/prefabs/gnarwail_horn.lua#L73-L75)、[TendTo](../../../raw/current/scripts/components/farmplanttendable.lua#L26-L31) |
 | 资源：anim／音效 | gnarwail_horn.zip（bank＋build＋`swap_gnarwailhorn`／`swap_gnarwailhorn_float` 符号）、INV_IMAGE `gnarwail_horn`；吹奏音效 `hookline/creatures/gnarwail/horn` | 静态声明 | [声明](../../../raw/current/scripts/prefabs/gnarwail_horn.lua#L1-L10)、[音效](../../../raw/current/scripts/prefabs/gnarwail_horn.lua#L147) |
@@ -119,4 +119,5 @@ TUNING.GNARWAIL_HORN_FARM_PLANT_INTERACT_RANGE = 30
 - 游戏运行：未运行。未覆盖：浪的实机观感（推船力度、泼湿范围、±1.5 落点）、17 帧音效实机对位、照料半径实测、"环合法但两浪落空"的实机边界。
 - 结构检查：validate_page.py（0 error，122 行／24029 字节，standard 档）与 validate_source_links.py --strict（96 条源码引用、23 个源文件，0 error 0 warning）实际执行通过。
 
-返回 [[reference/prefabs/staffs-character-index|法杖与角色道具]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/staffs-character-index|法杖与角色道具]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

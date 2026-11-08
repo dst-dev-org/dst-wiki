@@ -1,13 +1,13 @@
 ---
 title: 矿物原料与幸运金块（flint、nitre、rocks、marble、goldnugget、lucky_goldnugget）
 created: "2026-11-08"
-updated: "2026-11-08"
+updated: "2026-11-21"
 type: prefab
 summary: 玩家物品栏形态的五种矿物原料与活动货币幸运金块：注册名与文件名的关系（物品态 vs 世界态）、挖矿／活动产出路径、堆叠／可食／燃料／进贡实际接线与 lucky_goldnugget 的专属消费链。
 aliases: ["flint", "nitre", "rocks", "marble", "goldnugget", "lucky_goldnugget", "燧石", "硝石", "石头", "大理石", "金块", "幸运金块", "矿物原料", "inv_rocks", "inv_marble"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/flint.lua", "prefabs/nitre.lua", "prefabs/inv_rocks.lua", "prefabs/inv_marble.lua", "prefabs/goldnugget.lua", "prefabs/rocks.lua", "prefabs/marbletree.lua", "prefabs/pigking.lua", "prefabs/antlion.lua", "prefabs/knight.lua", "prefabs/chessjunk.lua", "prefabs/kitcoonden.lua", "prefabs/boatrace_start.lua", "prefabs/oceanfishdef.lua", "prefabs/mermking.lua", "prefabs/bundle.lua", "prefabs/worm.lua", "prefabs/worm_boss.lua", "prefabs/shadowthrall_mouth.lua", "brains/molebrain.lua", "components/yotb_stager.lua", "components/yotc_raceprizemanager.lua", "components/quaker.lua", "recipes.lua", "tuning.lua", "constants.lua", "components/stackable.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/flint.lua", "prefabs/nitre.lua", "prefabs/inv_rocks.lua", "prefabs/inv_marble.lua", "prefabs/goldnugget.lua", "prefabs/rocks.lua", "prefabs/marbletree.lua", "prefabs/pigking.lua", "prefabs/antlion.lua", "prefabs/knight.lua", "prefabs/chessjunk.lua", "prefabs/kitcoonden.lua", "prefabs/boatrace_start.lua", "prefabs/oceanfishdef.lua", "prefabs/mermking.lua", "prefabs/bundle.lua", "prefabs/worm.lua", "prefabs/worm_boss.lua", "prefabs/shadowthrall_mouth.lua", "brains/molebrain.lua", "components/yotb_stager.lua", "components/yotc_raceprizemanager.lua", "components/quaker.lua", "recipes.lua", "tuning.lua", "constants.lua", "components/stackable.lua", "languages/chinese_s.po", "brains/pigelitebrain.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -43,7 +43,7 @@ status: active
 
 | 注册名 | 产出（已核验） |
 |---|---|
-| `flint`／`nitre`／`rocks` | 挖巨砾：`SetSharedLootTable('rock1')`（石头×3＋硝石＋燧石概率）、`'rock2'`（石头×3＋金块＋燧石）、`'rock_flintless*'`（纯石头）、`'rock_moon'`（石头＋燧石＋月岩 `moonrocknugget`）、`'rock_petrified_tree*'`（石头／硝石／燧石），OnWork 按 loot 表 DropLoot。 [loot 表](../../../raw/current/scripts/prefabs/rocks.lua#L65-L166)、[OnWork](../../../raw/current/scripts/prefabs/rocks.lua#L168-L200)、[月岩名称](../../../raw/current/scripts/languages/chinese_s.po#L345669-L345672) |
+| `flint`／`nitre`／`rocks` | 挖巨砾：`SetSharedLootTable('rock1')`（石头×3＋硝石＋燧石概率）、`'rock2'`（石头×3＋金块＋燧石）、`'rock_flintless*'`（纯石头）、`'rock_moon'`（石头＋燧石＋月岩 `moonrocknugget`，见 [[reference/prefabs/moonrocknugget]]）、`'rock_petrified_tree*'`（石头／硝石／燧石），OnWork 按 loot 表 DropLoot。 [loot 表](../../../raw/current/scripts/prefabs/rocks.lua#L65-L166)、[OnWork](../../../raw/current/scripts/prefabs/rocks.lua#L168-L200)、[月岩名称](../../../raw/current/scripts/languages/chinese_s.po#L345754-L345757) |
 | `marble` | 挖大理石树 `marbletree`：loot 表 `'marble_tree'`（marble×1.0、×0.5）。大理石柱／雕像等其他来源本页未逐一枚举。 [loot 表](../../../raw/current/scripts/prefabs/marbletree.lua#L14-L17)、[接线](../../../raw/current/scripts/prefabs/marbletree.lua#L86) |
 | `goldnugget` | 金脉巨砾 `'rock2'` loot 表；猪王 `cointoss`：按进贡物 `goldvalue` 每点 SpawnPrefab("goldnugget")；**非 YOTP（猪年）活动期**作为猪王小游戏投掷物——`MINIGAME_ITEM` 仅在 `IsSpecialEventActive(SPECIAL_EVENTS.YOTP)` 时切为 lucky_goldnugget，其他 YOT 活动（YOTB/YOTC/YOTH 等）期间仍是普通金块。 [rock2 表](../../../raw/current/scripts/prefabs/rocks.lua#L76-L85)、[cointoss](../../../raw/current/scripts/prefabs/pigking.lua#L74-L77)、[MINIGAME_ITEM 切换](../../../raw/current/scripts/prefabs/pigking.lua#L540) |
 | `lucky_goldnugget` | 活动季专属：猪王 YOTP 小游戏（`MINIGAME_ITEM` 切换，[pigking.lua#L540](../../../raw/current/scripts/prefabs/pigking.lua#L540)、[投掷生成](../../../raw/current/scripts/prefabs/pigking.lua#L414-L428)）；幸运骑士掉落 redpouch_yoth 包 4 枚（[knight.lua#L290-L299](../../../raw/current/scripts/prefabs/knight.lua#L290-L299)）；棋子残骸 redpouch_yoth 包 1 枚（[chessjunk.lua#L147-L155](../../../raw/current/scripts/prefabs/chessjunk.lua#L147-L155)）；猫猫窝扔红包（[kitcoonden.lua#L119-L122](../../../raw/current/scripts/prefabs/kitcoonden.lua#L119-L122)）；赛船奖励（[boatrace_start.lua#L117-L123](../../../raw/current/scripts/prefabs/boatrace_start.lua#L117-L123)）；胡萝卜鼠赛跑奖品（YOTC=`year_of_the_carrat`，[constants.lua#L850](../../../raw/current/scripts/constants.lua#L850)；[yotc_raceprizemanager.lua#L32](../../../raw/current/scripts/components/yotc_raceprizemanager.lua#L32)）；牛王赛马奖品（[yotb_stager.lua#L995-L1009](../../../raw/current/scripts/components/yotb_stager.lua#L995-L1009)）；YOT 活动海鱼 `oceanfish_medium_6/7`：`SpecialEventSetup` 接线 loot／heavy_loot／oncooked_fn（[oceanfishdef.lua#L1089-L1094](../../../raw/current/scripts/prefabs/oceanfishdef.lua#L1089-L1094)）、烤鱼产物函数 `MEDIUM_YOT_ONCOOKED_FN` 烤出 2 枚（[oceanfishdef.lua#L149-L153](../../../raw/current/scripts/prefabs/oceanfishdef.lua#L149-L153)）；鱼人王收活动鱼付幸运金块（[mermking.lua#L132-L137](../../../raw/current/scripts/prefabs/mermking.lua#L132-L137)）；蠕虫／影口 chance loot（[worm.lua#L261-L263](../../../raw/current/scripts/prefabs/worm.lua#L261-L263)、[shadowthrall_mouth.lua#L225-L229](../../../raw/current/scripts/prefabs/shadowthrall_mouth.lua#L225-L229)）、蠕虫 Boss 幸运掉落（[worm_boss.lua#L480](../../../raw/current/scripts/prefabs/worm_boss.lua#L480)）。基础红包 `redpouch` 内含 1 枚（[bundle.lua#L684](../../../raw/current/scripts/prefabs/bundle.lua#L684)）。 |
@@ -65,7 +65,7 @@ tuning 基准：`STACK_SIZE_SMALLITEM`=40、`STACK_SIZE_MEDITEM`=20（默认档�
 
 `FUELTYPE.CHEMICAL` 的实际消费者（核验过的文件）：灭火器 `firesuppressor`、冷火 `coldfire`／`coldfirepit`、Winona 低档发电机 `winona_battery_low`。[FUELTYPE 定义](../../../raw/current/scripts/constants.lua#L2004)、[nitre fuel](../../../raw/current/scripts/prefabs/nitre.lua#L41-L43)
 
-名称键经简中 .po `msgctxt` 核验：`NAMES.FLINT`=燧石、`NAMES.NITRE`=硝石、`NAMES.ROCKS`=石头、`NAMES.MARBLE`=大理石、`NAMES.GOLDNUGGET`=金块、`NAMES.LUCKY_GOLDNUGGET`=幸运金块。[FLINT](../../../raw/current/scripts/languages/chinese_s.po#L342890-L342892)、[NITRE](../../../raw/current/scripts/languages/chinese_s.po#L346190-L346192)、[ROCKS](../../../raw/current/scripts/languages/chinese_s.po#L348675-L348677)、[MARBLE](../../../raw/current/scripts/languages/chinese_s.po#L345020-L345022)、[GOLDNUGGET](../../../raw/current/scripts/languages/chinese_s.po#L343380-L343382)、[LUCKY_GOLDNUGGET](../../../raw/current/scripts/languages/chinese_s.po#L344845-L344847)
+名称键经简中 .po `msgctxt` 核验：`NAMES.FLINT`=燧石、`NAMES.NITRE`=硝石、`NAMES.ROCKS`=石头、`NAMES.MARBLE`=大理石、`NAMES.GOLDNUGGET`=金块、`NAMES.LUCKY_GOLDNUGGET`=幸运金块。[FLINT](../../../raw/current/scripts/languages/chinese_s.po#L342975-L342977)、[NITRE](../../../raw/current/scripts/languages/chinese_s.po#L346275-L346277)、[ROCKS](../../../raw/current/scripts/languages/chinese_s.po#L348765-L348767)、[MARBLE](../../../raw/current/scripts/languages/chinese_s.po#L345105-L345107)、[GOLDNUGGET](../../../raw/current/scripts/languages/chinese_s.po#L343465-L343467)、[LUCKY_GOLDNUGGET](../../../raw/current/scripts/languages/chinese_s.po#L344930-L344932)
 
 ## 关联机制导航
 
@@ -84,8 +84,8 @@ tuning 基准：`STACK_SIZE_SMALLITEM`=40、`STACK_SIZE_MEDITEM`=20（默认档�
 | API／数据：`knockbackdropped` 事件 | lucky 监听弹飞事件，按 `delayinteraction`／`delayplayerinteraction` 临时加 `knockbackdelayinteraction`／`NOCLICK`，防落点秒拾秒点；推送方：猪王抛币（pigking.lua#L328）、牛王领奖（yotb_stager.lua#L986）等 | 仅 lucky；主模拟监听 | [监听与回调](../../../raw/current/scripts/prefabs/goldnugget.lua#L78-L112)、[猪王推送](../../../raw/current/scripts/prefabs/pigking.lua#L328)、[牛王推送](../../../raw/current/scripts/components/yotb_stager.lua#L986) |
 | API／数据：`quakedebris` 标签 | 地震落石（quaker）把带此标签的邻近物品直接砸毁（Remove＋碎裂 FX） | flint／nitre／rocks／marble／goldnugget；lucky 不带 | [quaker 消费](../../../raw/current/scripts/components/quaker.lua#L195-L230) |
 | API／数据： loot 表 `SetSharedLootTable` | 巨砾族按表掉落本页物品；`SetSinks`+`quakedebris` 是余震清场组合 | 世界态 rock1/rock2 等与物品态的关系见[注册与构造](#注册与构造) | [[reference/components/lootdropper#关键接口]]；[rocks.lua loot 表](../../../raw/current/scripts/prefabs/rocks.lua#L65-L166) |
-| 关联 Prefab：rock1／rock2／rock_flintless*／rock_moon*／rock_petrified_tree* | 巨砾世界实体（挖矿来源），注册在 prefabs/rocks.lua，Wiki 待建 | 世界态；被 MINE 工作挖毁后 DropLoot | [注册](../../../raw/current/scripts/prefabs/rocks.lua#L524-L536)、[baserock_fn](../../../raw/current/scripts/prefabs/rocks.lua#L243-L313) |
-| 关联 Prefab：marbletree | 大理石树（挖矿来源），Wiki 待建 | 世界态 | [marbletree loot 接线](../../../raw/current/scripts/prefabs/marbletree.lua#L86) |
+| 关联 Prefab：rock1／rock2／rock_flintless*／rock_moon*／rock_petrified_tree* | 巨砾世界实体（挖矿来源），注册在 prefabs/rocks.lua，见 [[reference/prefabs/world-rocks#采掘与掉落]] | 世界态；被 MINE 工作挖毁后 DropLoot | [注册](../../../raw/current/scripts/prefabs/rocks.lua#L524-L536)、[baserock_fn](../../../raw/current/scripts/prefabs/rocks.lua#L243-L313) |
+| 关联 Prefab：marbletree | [[reference/prefabs/marble-plants#大理石树的采掘|大理石树（挖矿来源）]] | 世界态 | [marbletree loot 接线](../../../raw/current/scripts/prefabs/marbletree.lua#L86) |
 | 关联 Prefab：cutstone／gunpowder 等配方产物 | rocks→cutstone（石砖×3）、nitre→火药等精炼与配方消费 | 建造端 | [[reference/prefabs/basic-refined-materials]]、[cutstone 配方](../../../raw/current/scripts/recipes.lua#L460) |
 | 关联 Prefab：redpouch／redpouch_yoth | lucky 的红包载体：基础 redpouch 内含 1 枚；活动掉落红包由 knight／chessjunk WrapItems 装入 | YOT 活动季 | [bundle.lua#L684](../../../raw/current/scripts/prefabs/bundle.lua#L684)、[knight](../../../raw/current/scripts/prefabs/knight.lua#L290-L299) |
 | API／数据：YOT 活动配方族 | lucky 是全部 `PERDOFFERING`／季别 OFFERING 科技配方的通用货币（floatinglantern、dragonboat_pack、kitcoonden_kit、nightcaphat 等约 60 条），部分建筑拆除按 `DeconstructRecipe` 返还 | recipes.lua L1098-L1190／L1604-L1668；活动期科技 | [配方段](../../../raw/current/scripts/recipes.lua#L1098-L1190)、[拆除返还](../../../raw/current/scripts/recipes.lua#L1641-L1649) |
@@ -121,10 +121,13 @@ end
 
 ## 验证记录
 
+- 2026-11-21 定向源码审阅（Steam build 26474873）。核对大理石树、巨砾的来源入口，以及猪王随从查找小游戏物品的标签。
+
 - 源码审阅：2026-11-08，Steam buildid 26335394。核验 flint／nitre／inv_rocks／inv_marble／goldnugget 五文件全文（六个注册名、组件接线、shine／knockback 机制、动画变体存档）、世界态产出（rocks.lua loot 表与注册、marbletree loot）、猪王 cointoss／MINIGAME_ITEM／AcceptTest、lucky 的消费者与产出（knight／chessjunk／kitcoonden／boatrace_start／yotc_raceprizemanager／yotb_stager／oceanfishdef／mermking／bundle／worm／worm_boss／shadowthrall_mouth、YOT 配方族）、quakedebris／minigameitem／knockbackdelayinteraction 标签的实际消费方、CHEMICAL 燃料消费者、tuning 实际取值、简中名称键。未覆盖：marble 除 marbletree 外的生成点、flint 的 `renewable` 标签消费链、ELEMENTAL 食用者生物清单、YOT 活动配方科技门内部实现、quagmire 模式 inv_rocks postinit 内容。
 - 游戏运行：未运行。堆叠／燃料／修补数值为 tuning 源码推导，非运行测量；"约 60 条"配方为 recipes.lua L1098-L1190 区段行数统计，非精确计数承诺。
 - 结构检查：validate_page.py 与 validate_source_links.py 通过。
 - 修订：2026-11-08，主代理独立检视回源码复核后修订五处：①rock_moon loot 产物名更正为"月岩（`moonrocknugget`）"，官方简中名核验 chinese_s.po msgctxt `MOONROCKNUGGET`（#L345669-L345672）；②"卡位车"更正为胡萝卜鼠赛跑（YOTC=`year_of_the_carrat`，constants.lua#L850；CARRAT=胡萝卜鼠，po #L340635-L340637）；③"蠕虫宝箱"改写为蠕虫 Boss 幸运掉落（worm_boss.lua 为巨大洞穴蠕虫实体）；④oceanfishdef 两处锚点标注改准——#L1089-L1094 为 `SpecialEventSetup` 的 loot／heavy_loot／oncooked_fn 接线，#L149-L153 为烤鱼产物函数 `MEDIUM_YOT_ONCOOKED_FN` 定义；⑤hauntable 行计数改准（flint／nitre／rocks／marble 四矿物＋goldnugget 共 5 注册）；⑥sources 补记正文实际核验的 worm.lua／worm_boss.lua／shadowthrall_mouth.lua／brains/molebrain.lua。
-- 外部复检修订：2026-11-08，按外部复检报告（docs/reports/w05/prefab-inventory-review-b01-20261108.md R13，主代理回源码验证成立）修订两处：①goldnugget 行"YOT 活动期外作为猪王小游戏投掷物"收窄为"非 YOTP（猪年）活动期"——`MINIGAME_ITEM` 仅在 `IsSpecialEventActive(SPECIAL_EVENTS.YOTP)` 时切为 lucky_goldnugget（pigking.lua#L540），其他 YOT 活动期仍是普通金块；②补记幸运金兑换的玩家门禁：`AcceptTest` 要求 `goldvalue>0` 且 merm 角色递非 pig_token 直接拒绝（pigking.lua#L598-L606），nav 表 AcceptTest 锚同步扩到含 merm 分支的完整函数。
+- 源码复核（2026-11-08）：修订两处：①goldnugget 行"YOT 活动期外作为猪王小游戏投掷物"收窄为"非 YOTP（猪年）活动期"——`MINIGAME_ITEM` 仅在 `IsSpecialEventActive(SPECIAL_EVENTS.YOTP)` 时切为 lucky_goldnugget（pigking.lua#L540），其他 YOT 活动期仍是普通金块；②补记幸运金兑换的玩家门禁：`AcceptTest` 要求 `goldvalue>0` 且 merm 角色递非 pig_token 直接拒绝（pigking.lua#L598-L606），nav 表 AcceptTest 锚同步扩到含 merm 分支的完整函数。
 
-返回 [[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/base-and-mineral-materials-index|基础与矿物材料]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。

@@ -50,4 +50,4 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394；核对四注册字段、工厂与上述消费者，在 scripts 树检索完整注册名和 `spell_fire`、`fire_throw`。未核验动画资源内部、其他模组动态调用。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-character-index|角色技能、施法与读书]]。
+返回 [[index/reference/prefabs/fx-character-index|角色技能、施法与读书]]。

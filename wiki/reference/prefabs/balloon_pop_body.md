@@ -69,5 +69,5 @@ fx.Transform:SetPosition(balloon.Transform:GetWorldPosition())
 - 源码审阅：2026-10-30，Steam buildid 26230496。两注册配置、加载器协议、DoPop 全分支（选槽／骑乘豁免／仇恨／无主回退）、赛船海堆直落点、依赖声明、.po 名称键核验完毕。未覆盖：`balloon_pop` 动画资源内容、气球全玩法（balloons 页面范围）、晚加入时序。
 - 游戏运行：未运行；爆裂视觉与范围攻击未实测。
 
-返回 [[reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。

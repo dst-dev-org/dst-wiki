@@ -1,13 +1,13 @@
 ---
 title: "暗影囚牢·影柱法术体系（shadow_pillar）"
 created: "2026-11-04"
-updated: "2026-11-04"
+updated: "2026-11-20"
 type: prefab
 summary: "麦斯威尔暗影秘典“暗影囚牢”法术的四个注册：玩法柱、柱底地面贴片、非联网定身辅助与 CLASSIFIED 扫描实体的工厂、端、父挂、生成点和清理。"
 aliases: ["shadow_pillar", "shadow_pillar_base_fx", "shadow_pillar_target", "shadow_pillar_spell", "暗影囚牢", "Shadow Prison", "影柱", "暗影柱", "影柱法术", "暗影柱法术", "影柱地面贴片"]
 tags: [prefab, fx, server-client]
 size_class: complex
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/shadow_pillar.lua", "prefabs/waxwelljournal.lua", "prefabs/shadow_trap.lua", "prefabs/trap_vines.lua", "prefablist.lua", "components/rooted.lua", "stategraphs/SGshadow_trap.lua", "stategraphs/SGshrouden.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,11 +21,11 @@ status: active
 - 职责与适用：`prefabs/shadow_pillar.lua` 末尾一次返回四个注册，构成暗影秘典“暗影囚牢”法术的整条实体链——`shadow_pillar_spell` 在 4 距离内扫描目标并布柱，`shadow_pillar` 是围住目标的玩法柱，`shadow_pillar_base_fx` 是柱底地面贴片（海面另加客户端涟漪），`shadow_pillar_target` 是隐藏的非联网辅助，给目标临时装 `rooted` 做零移速／零物理质量。[注册](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L777-L780)、[扫描](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L719-L742)、[定身](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L482-L486)
 - 优先使用：查“影柱／暗影柱／暗影囚牢／影柱定身／影柱地面贴片”选本页。影陷阱与 `shadow_trap_debuff_fx` 归 `shadow_trap.lua` 的另行建页，本页只记共用关系；`rooted` 组件的接口与多来源回收见 [[reference/components/rooted]]；秘典施法时的瞄准圈与联网落点见 [[reference/prefabs/reticuleaoe]]。
 - 重要副作用：柱体**故意不加 `FX` 标签**（源码注释：否则 walkableplatform 检测不到），默认带 `ignorewalkableplatforms`；目标在平台上时 `SetTarget` 会移除该标签，让柱子随船移动。扫描时对每个首次命中的目标，布柱前会先推 `dispell_shadow_pillars`，并补一次 0 伤害 `attacked`。[标签](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L293-L298)、[平台](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L227-L231)、[驱散](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L671-L673)
-- 修改边界：本页只写实体工厂、端、父挂、生成与清理。施法成本与秘典条目归 waxwelljournal 物品页（Wiki 待建）与 [[reference/components/aoespell|aoespell]]；定身物理归 [[reference/components/rooted|rooted]]；陷阱玩法归 shadow_trap 页。动画包内容、客户端观感、专服实测未核验。
+- 修改边界：本页只写实体工厂、端、父挂、生成与清理。施法成本与秘典条目见 [[reference/prefabs/waxwelljournal#轮盘法术与扣减|暗影秘典]] 和 [[reference/components/aoespell|aoespell]]。定身物理见 [[reference/components/rooted|rooted]]。陷阱玩法见 shadow_trap 页。动画包内容、客户端观感、专服实测未核验。
 
 ## 注册与构造
 
-四个注册同在一个文件末尾返回，工厂全部是 `CreateEntity` 手工组装，没有 `MakeX` 包装：`shadow_pillar` 与 `shadow_pillar_base_fx` 联网（`AddNetwork`＋`SetPristine`），`shadow_pillar_target` 是唯一不调用 `AddNetwork` 的实体（无动画、无 `SetPristine`），`shadow_pillar_spell` 加 `CLASSIFIED` 标签（同文件注释称其为 hidden entity）。只有 `shadow_pillar` 进 `prefablist.lua`（:1113），另外三名由预制依赖表与 `SpawnPrefab` 按需加载。[返回](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L777-L780)、[依赖表](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L13-L27)、[prefablist](../../../raw/current/scripts/prefablist.lua#L1113-L1113)
+四个注册同在一个文件末尾返回，工厂全部是 `CreateEntity` 手工组装，没有 `MakeX` 包装：`shadow_pillar` 与 `shadow_pillar_base_fx` 联网（`AddNetwork`＋`SetPristine`），`shadow_pillar_target` 是唯一不调用 `AddNetwork` 的实体（无动画、无 `SetPristine`），`shadow_pillar_spell` 加 `CLASSIFIED` 标签（同文件注释称其为 hidden entity）。只有 `shadow_pillar` 进 `prefablist.lua`（:1113），另外三名由预制依赖表与 `SpawnPrefab` 按需加载。[返回](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L777-L780)、[依赖表](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L13-L27)、[prefablist](../../../raw/current/scripts/prefablist.lua#L1115-L1115)
 
 | 注册名／变体 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
@@ -34,7 +34,7 @@ status: active
 | `shadow_pillar_target` | `target_fn`：只有 Transform＋`ignorewalkableplatforms`（**无网络、无 AnimState、无 SetPristine**）→ `entitytracker`＋`timer`（`delay` 0）→ `timerdone` 监听，暴露 `SetDelay`／`SetTarget` 与存档三回调。 | 非联网隐藏辅助。`SetTarget` 时给目标补 `rooted` 并 `AddSource(inst)`，按 1 秒周期结算攻击者；目标死亡／传送／进 limbo／被驱散／切到带 `flight`／`invisible` 的状态都会 Remove。[工厂](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L568-L592)、[监听与结算](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L482-L522) |
 | `shadow_pillar_spell` | `spell_fn`：Transform＋SoundEmitter＋Network＋`CLASSIFIED` → `SetPristine` → 非主模拟早退；主模拟播 `shadow_goop_ground` 循环、`StartFX` 每 2 帧试一个环状落点、每 .25 秒 `DoPillars` 扫描、1.25 秒停任务并杀 loop、1.5 秒 Remove、`persists=false`。 | 施法扫描实体（半径 4、只取 `locomotor`；非 PVP 排除 player，PVP 允许玩家目标）；对每个首次命中的目标先推 `dispell_shadow_pillars` 再围一圈柱子；同一施法内每个目标只布一次（`targets` 表跨周期保留）。[工厂](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L749-L773)、[布柱](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L671-L717)、[排除标签](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L720-L723) |
 
-名称核验：简中 `.po` 没有 `STRINGS.NAMES.SHADOW_PILLAR*`（四个注册名均无），唯一命中是法术条目 `STRINGS.SPELLS.SHADOW_PILLARS`＝“暗影囚牢”（msgid “Shadow Prison”）。故标题取官方法术名＋已核验效果描述；正文“影柱”是效果描述，不是官方 prefab 名，`_base_fx`／`_target`／`_spell` 三个内部名也没有官方译名。[po](../../../raw/current/scripts/languages/chinese_s.po#L415349-L415352)
+名称核验：简中 `.po` 没有 `STRINGS.NAMES.SHADOW_PILLAR*`（四个注册名均无），唯一命中是法术条目 `STRINGS.SPELLS.SHADOW_PILLARS`＝“暗影囚牢”（msgid “Shadow Prison”）。故标题取官方法术名＋已核验效果描述；正文“影柱”是效果描述，不是官方 prefab 名，`_base_fx`／`_target`／`_spell` 三个内部名也没有官方译名。[po](../../../raw/current/scripts/languages/chinese_s.po#L415764-L415767)
 
 ### 生成点与清理
 
@@ -64,6 +64,7 @@ status: active
 | `关联机制：reticuleaoe` | 秘典施法的持续瞄准环／点击提示／联网落点由该族提供，不是影柱实体。 | 客户端环＋服务端落点。 | [[reference/prefabs/reticuleaoe]]；[配置](../../../raw/current/scripts/prefabs/waxwelljournal.lua#L316-L319) |
 | `标签／端` | `shadow_pillar` 故意不加 `FX`、`shadow_pillar_target` 故意不加 `CLASSIFIED`，以免被 walkableplatform 过滤；`shadow_pillar_base_fx` 反而带 `FX`。辅助目标没有网络副本，客户端只能看到柱与贴片。 | 柱／贴片联网，辅助目标非联网，法术 `CLASSIFIED`。 | [柱注释](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L293-L298)、[目标注释](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L571-L574) |
 | `资源` | 动画：`shadow_pillar.zip`（柱，6 个 pre／idle 变体＋pst＋shake）、`shadow_pillar_fx.zip`（贴片，`ALT_RENDERPATH`）、`splash_weregoose_fx.zip`＋`splash_water_drop.zip`（涟漪）；音效：`maxwell_rework/shadow_pillar/pre`、`rumble`、`dontstarve/sanity/shadowrock_down`、`maxwell_rework/shadow_magic/shadow_goop_ground`。 | 声明与播放已核验；包内容与时长未解包。 | [资源表](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L1-L11) |
+| 关联 Prefab：shadow_despawn | 暗影秘典法术链的消散表现；影陷阱在解除时生成它，与本页同批 | — | [[reference/prefabs/shadow_despawn]] |
 
 ## 典型接入
 
@@ -106,4 +107,5 @@ inst.base:DoTaskInTime(2 * FRAMES, inst.base.KillFX)
 - 结构检查：`validate_page.py` 通过（0 issue；109 行、约 23 KiB，`complex` 档内）；`validate_source_links.py --strict` 通过（70 处行引用、0 error／0 warning）；Lua 片段 `parser_probe.exe --syntax-only` 通过（只查语法、未执行，临时文件已删）。
 - 未覆盖：动画 zip 内容与时长、客户端实际观感、专服与晚加入、读档中途表现、法术周期内实际扫描次数与客户端涟漪帧对齐、秘典 UI 与图标。
 
-返回 [[reference/prefabs/fx-shadow-index|暗影生物、裂隙生物与附着]]、[[reference/prefabs/index|Prefab 索引]]；其他生物演出见 [[reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]。
+返回 [[index/reference/prefabs/fx-shadow-index|暗影生物、裂隙生物与附着]]、[[index/reference/prefabs/index|Prefab 索引]]；其他生物演出见 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

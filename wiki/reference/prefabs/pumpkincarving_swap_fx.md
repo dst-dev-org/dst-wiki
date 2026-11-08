@@ -1,7 +1,7 @@
 ---
 title: "南瓜雕刻换装代理（pumpkincarving_swap_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-15"
 type: prefab
 summary: "UGC 换装的 CLASSIFIED 数据代理实体：net_string 携带南瓜雕刻数据，挂到穿戴者／健身房／绞车／展示架后由 ApplyCuts 生成非联网切口 pieces 贴在宿主 swap_body 符号上；同文件同工厂注册 snowmandecorating_swap_fx（雪人装饰）。"
 aliases: ["pumpkincarving_swap_fx", "snowmandecorating_swap_fx", "ugc_swap_fx", "南瓜雕刻", "雪人装饰", "UGC 换装", "换装代理"]
@@ -29,7 +29,7 @@ status: active
 | `pumpkincarving_swap_fx` | MakeUgcSwapFx：Transform＋Network＋CLASSIFIED → colouraddersync＋pieces 表＋net_string data（"datadirty"）＋net_bool flag → SetPristine → 客户端监听 datadirty 早退 → 主模拟暴露 SetData＋persists=false → master_postinit 把 _ondatadirtyfn 换成 server 版（追加昼夜 LightOverride 与 OnRemove 恢复） | apply 调 `PumpkinCarvable.ApplyCuts(data, pieces, owner, followsymbol, swapframe, 0, -145)`；无 common_postinit。[注册](../../../raw/current/scripts/prefabs/ugc_swap_fx.lua#L137)、[server 链](../../../raw/current/scripts/prefabs/ugc_swap_fx.lua#L97-L121) |
 | `snowmandecorating_swap_fx` | 同工厂；common_postinit 增加 net_tinybyte size（默认 `STACK_IDS.large`），无 master_postinit | apply 调 `SnowmanDecoratable.ApplyDecor(..., inst.size:value(), ...)`；无昼夜逻辑。[注册](../../../raw/current/scripts/prefabs/ugc_swap_fx.lua#L138)、[size](../../../raw/current/scripts/prefabs/ugc_swap_fx.lua#L130-L133) |
 
-页名取消费面更广的 `pumpkincarving_swap_fx`。两注册名均无 NAMES 条目，标题中文为已核验效果描述，非官方译名。注意文件名 ugc_swap_fx.lua 与 prefablist 登记的 "ugc_swap_fx"（[L1323](../../../raw/current/scripts/prefablist.lua#L1323)）都不是实际注册名。
+页名取消费面更广的 `pumpkincarving_swap_fx`。两注册名均无 NAMES 条目，标题中文为已核验效果描述，非官方译名。注意文件名 ugc_swap_fx.lua 与 prefablist 登记的 "ugc_swap_fx"（[L1326](../../../raw/current/scripts/prefablist.lua#L1326)）都不是实际注册名。
 
 ## 关联机制导航
 
@@ -40,6 +40,7 @@ status: active
 | pieces 生成 | ApplyCuts 解码后两遍放置：切口实体（bank/build `farm_plant_pumpkin`，非联网 FX）经 `Follower:FollowSymbol` 贴到宿主符号的指定帧；雪人 ApplyDecor 按 ITEM_DATA 哈希放置装饰 | 只在 not IsDedicated 执行；专服无 pieces（纯数据同步） | [ApplyCuts](../../../raw/current/scripts/components/pumpkincarvable.lua#L225-L241)、[CreateCut](../../../raw/current/scripts/components/pumpkincarvable.lua#L129-L177)、[FollowSymbol](../../../raw/current/scripts/components/pumpkincarvable.lua#L199-L223)、[ApplyDecor](../../../raw/current/scripts/components/snowmandecoratable.lua#L223-L239) |
 | 昼夜光效（南瓜路径） | server 版 OnDataDirty 后 WatchWorldState isday：夜间宿主 `inst.followsymbol` 设 SymbolLightOverride 0.12（普通宿主为 swap_body，gym 为 swap_item／swap_item2），白天清零；OnRemoveEntity_Server 恢复 0 | 仅主模拟；pieces 自身另有昼夜高亮处理（组件页） | [server 链](../../../raw/current/scripts/prefabs/ugc_swap_fx.lua#L97-L117)、[常量](../../../raw/current/scripts/components/pumpkincarvable.lua#L39) |
 | 换色同步 | 非专服在应用成功后注册 colouraddersync 回调：代理自身 colouraddersync 收到颜色变化后逐 piece 更新；宿主到代理的颜色传递需另有挂接，不是本文件监听宿主颜色 | 客户端与非专服服务端各自生效 | [ColourChanged](../../../raw/current/scripts/prefabs/ugc_swap_fx.lua#L4-L8)、[挂接](../../../raw/current/scripts/prefabs/ugc_swap_fx.lua#L34-L36) |
+| 关联 Prefab：pumpkincarving_shatter_fx | 同流程的另一注册：雕刻会话定稿瞬间播放的一次性碎裂，两注册互不替代 | —| [[reference/prefabs/pumpkincarving_shatter_fx]] |
 | 消费者 | 穿戴：pumpkincarvable／snowmandecoratable 的 OnEquipped_Server（有数据才生成、SetParent 到装备者、卸下 Remove）；健身房放杠铃片（flag＝slot==2）；绞车吊起雕刻重物（两处）；超大蔬菜展示架（两处，含读档恢复） | veggies 把本名列入可雕刻 oversized 蔬菜的 prefab 依赖；snowman 依赖 snowmandecorating_swap_fx | [南瓜组件](../../../raw/current/scripts/components/pumpkincarvable.lua#L283-L297)、[雪人组件](../../../raw/current/scripts/components/snowmandecoratable.lua#L309-L324)、[健身房](../../../raw/current/scripts/components/mightygym.lua#L147-L154)、[绞车](../../../raw/current/scripts/prefabs/winch.lua#L284-L291)、[第二处](../../../raw/current/scripts/prefabs/winch.lua#L416-L423)、[展示架](../../../raw/current/scripts/prefabs/trophyscale_oversizedveggies.lua#L226-L234)、[读档](../../../raw/current/scripts/prefabs/trophyscale_oversizedveggies.lua#L345-L349)、[依赖](../../../raw/current/scripts/prefabs/veggies.lua#L441)、[snowman](../../../raw/current/scripts/prefabs/snowman.lua#L10) |
 
 ## 典型接入
@@ -72,5 +73,5 @@ fx:SetData(cutdata)               -- 第二参 flag 可选（gym 路径区分槽
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。

@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：`fx.lua` 是纯数据表，每项描述一个动画特效；`prefabs/fx.lua` 加载器 `require("fx")` 后逐项 `MakeFx`，把整表打包成一批 Prefab 返回。[加载器](../../../raw/current/scripts/prefabs/fx.lua#L165-L172)、[表收尾](../../../raw/current/scripts/fx.lua#L4203-L4203) 生成后服务端只存在一个隐形网络代理，各非专服模拟一帧后自行创建本地动画实体；本页是这份公共协议的唯一正文，具体特效族的成员与生成者见同族页。
-- 优先使用：查"某通用特效如何生成／如何借用或新增动画特效"读本页；查具体特效（水花、烟团、树叶、蒸汽、生成烟雾等）选对应同族页：[[reference/prefabs/splash|splash 族]]、[[reference/prefabs/sand_puff|sand_puff 族]]、[[reference/prefabs/green_leaves|green_leaves 族]]、[[reference/prefabs/spawn_fx_small|spawn_fx 族]]、[[reference/prefabs/crater_steam_fx1|温泉蒸汽族]]；索引见 [[reference/prefabs/fx-table-index|通用表 FX 索引]]。
+- 优先使用：查"某通用特效如何生成／如何借用或新增动画特效"读本页；查具体特效（水花、烟团、树叶、蒸汽、生成烟雾等）选对应同族页：[[reference/prefabs/splash|splash 族]]、[[reference/prefabs/sand_puff|sand_puff 族]]、[[reference/prefabs/green_leaves|green_leaves 族]]、[[reference/prefabs/spawn_fx_small|spawn_fx 族]]、[[reference/prefabs/crater_steam_fx1|温泉蒸汽族]]；索引见 [[index/reference/prefabs/fx-table-index|通用表 FX 索引]]。
 - 重要副作用：主模拟代理生成 1 秒后自删；本地实体挂 animover／animqueueover 自删；本地实体创建时 `TheWorld:PushEvent("fx_spawned", inst)`。[自删监听](../../../raw/current/scripts/prefabs/fx.lua#L98-L102)、[事件](../../../raw/current/scripts/prefabs/fx.lua#L116-L118)
 - 修改边界：专用服务器不创建本地动画（只有代理）；本地实体无 Network、不同步、`persists=false`；`update_while_paused` 条目全部改走静态任务并 `AnimateWhilePaused(true)`。[非专服分支](../../../raw/current/scripts/prefabs/fx.lua#L127-L136)、[无 Network 实体](../../../raw/current/scripts/prefabs/fx.lua#L20-L35)
 
@@ -101,5 +101,5 @@ table.insert(fx, {
 - 源码审阅：2026-10-30，Steam buildid 26230496。加载器 prefabs/fx.lua 全文、fx.lua 表结构与顶部 helper、G01～G05 全部 36 个条目及代表生成者／消费者核验；静态任务链读到 entityscript／scheduler／update 的调度驱动。未逐条核验其余约 468 个注册条目；各条目动画时长与循环性、晚加入时序未核验。
 - 游戏运行：未运行；上表流程为源码审阅结论，未实测暂停边界与多客户端表现。
 
-返回 [[reference/mechanisms/index|机制索引]]。
+返回 [[index/reference/mechanisms/index|机制索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。

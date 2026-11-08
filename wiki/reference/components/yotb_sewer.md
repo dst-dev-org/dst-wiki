@@ -1,13 +1,13 @@
 ---
 title: "yotb_sewer"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-11-19"
 type: component
-summary: "猫年缝纫机组件：按容器内服装配方缝制新服装，支持拒绝退料、火中保产物与断线续缝。"
+summary: "牛年缝纫机组件：按容器内服装配方缝制新服装，拒绝配方会退料。有效配方的未完成任务可随存档续缝；提供 StopSewing 火中投放已定产物的接口（reason 为 fire），但原版缝纫机设施未接线——宿主烧毁不取消缝制任务，正常配方任务到点仍抛出产物（随后写已被移除的容器报错）、拒绝任务在 DropEverything 访问缺失容器报错。"
 aliases: ["缝纫机", "yotb_sewer", "服装缝制", "缝纫配方"]
 tags: [component]
 dst_build: "steam-buildid:26335394"
-sources: ["components/yotb_sewer.lua", "prefabs/yotb_sewingmachine.lua", "actions.lua", "yotb_sewing.lua"]
+sources: ["components/yotb_sewer.lua", "components/container.lua", "prefabs/yotb_sewingmachine.lua", "actions.lua", "yotb_sewing.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -19,7 +19,7 @@ status: active
 
 - 职责与适用：挂在带 `container` 的缝纫机实体上：容器装满且关闭时打 `readytosew` 标签，执行 YOTB_SEW 动作后按 `yotb_sewing.lua` 配方结算产物（[监听](../../../raw/current/scripts/components/yotb_sewer.lua#L26-L30)、[配方](../../../raw/current/scripts/yotb_sewing.lua#L51-L63)）。
 - 优先使用：动作层用 `CanSew`/`IsSewing`/`StartSewing`（[动作](../../../raw/current/scripts/actions.lua#L5580-L5596)）；宿主 prefab 只需注册四个表现回调（[注册](../../../raw/current/scripts/prefabs/yotb_sewingmachine.lua#L179-L183)）。
-- 重要副作用：`StartSewing` 会 `DestroyContents()` 清空容器并临时禁止打开（[清空](../../../raw/current/scripts/components/yotb_sewer.lua#L113-L122)）；完成时产物带随机速度弹出。
+- 重要副作用：有效配方开缝时用 `DestroyContents()` 消耗原料，拒绝流程保留原料等任务退回。两条路径开缝时都关闭容器并暂时禁止打开。正常缝完时产物带随机速度弹出。[启动两分支](../../../raw/current/scripts/components/yotb_sewer.lua#L90-L122)、[产物](../../../raw/current/scripts/components/yotb_sewer.lua#L38-L58)、[拒绝](../../../raw/current/scripts/components/yotb_sewer.lua#L60-L72)
 - 修改边界：配方无效时进入 `TUNING.REJECTION_SEWING_TIME` 拒绝流程并把原料全部丢出（[拒绝](../../../raw/current/scripts/components/yotb_sewer.lua#L116-L117)、[doreject](../../../raw/current/scripts/components/yotb_sewer.lua#L60-L72)）。
 
 ## 关键接口
@@ -37,7 +37,7 @@ status: active
 
 ### 给自定义容器接入缝纫
 
-- 前提与选择：实体须有 `container` 组件且容器 widget 槽位与配方原料匹配；配方数据在 `yotb_costumes.lua` 的 costumes 集。
+- 前提与选择：以下是 Prefab 构造片段。公共构造在 `SetPristine` 前加 `sewingmachine` 标签，进入主模拟后先装配 `container`、widget 与原料筛选，并准备片段所用的两个表现回调。需要和原版一样提供容器按钮时，也要在 widget 里接入 `YOTB_SEW`。[原版构造](../../../raw/current/scripts/prefabs/yotb_sewingmachine.lua#L157-L183)
 - 生效与撤销：`itemget`/`onclose` 与 `itemlose`/`onopen` 自动维护 `readytosew` 标签（[标签维护](../../../raw/current/scripts/components/yotb_sewer.lua#L3-L13)）；完成后 `canbeopened` 恢复 true。
 - 原版依据：缝纫机唯一挂载点并注册回调（[挂载](../../../raw/current/scripts/prefabs/yotb_sewingmachine.lua#L179-L183)）；产物以物理速度向上弹出（[dosew](../../../raw/current/scripts/components/yotb_sewer.lua#L46-L52)）。
 
@@ -45,7 +45,7 @@ status: active
 inst:AddComponent("yotb_sewer")
 inst.components.yotb_sewer.onstartsewing = OnStartSewing
 inst.components.yotb_sewer.ondonesewing = OnDoneSewing
--- 缝纫由 ACTIONS.YOTB_SEW 触发（目标须有 "sewingmachine" 标签）
+-- 主模拟构造片段。动作由场景候选或容器按钮发起。
 ```
 
 - 调整与验证：缝制时长来自配方的 `time`（缺省 1 秒，[配方](../../../raw/current/scripts/yotb_sewing.lua#L62)）；动作入口要求目标带 `sewingmachine` 标签（[动作](../../../raw/current/scripts/actions.lua#L5581)）。
@@ -53,7 +53,7 @@ inst.components.yotb_sewer.ondonesewing = OnDoneSewing
 ## 常见陷阱与限制
 
 - `StartSewing` 前提是 `targettime == nil`：缝纫中重复触发动作会被 `IsSewing` 短路（[动作](../../../raw/current/scripts/actions.lua#L5582-L5585)），但直接调用组件会跳过该守卫的前提判断（组件内只查 targettime，[实现](../../../raw/current/scripts/components/yotb_sewer.lua#L91)）。
-- OnLoad 依赖 `data.product ~= nil` 才恢复；拒绝流程（product 为 nil）不存档，重载后容器保持锁定为 `canbeopened=false`（[OnLoad 尾部](../../../raw/current/scripts/components/yotb_sewer.lua#L195-L197)），需依赖宿主表现回调补救。
+- 存读档按 `data.product` 分流。保存了产物且仍处于缝制时，组件可按剩余时间重排任务并锁住容器。普通拒绝流程的产物为空，读档跳过整个恢复分支，包括 `canbeopened=false`。在未烧毁的缝纫机上，尚未退回的原料随容器存读，容器恢复为初始可打开状态。[组件存读](../../../raw/current/scripts/components/yotb_sewer.lua#L149-L198)、[容器初始状态](../../../raw/current/scripts/components/container.lua#L28-L31)、[原料存读](../../../raw/current/scripts/components/container.lua#L979-L1005)
 
 ## 验证记录
 

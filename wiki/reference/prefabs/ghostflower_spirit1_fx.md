@@ -30,7 +30,7 @@ status: active
 | `ghostflower_spirit1_fx` | 通用表条目，无 fn：bank=`build`=`ghostflower`、anim=`fx1`、sound=`.../small_ghost/wisp` | 两注册条目数据完全同构，唯一差异是注册名。[条目](../../../raw/current/scripts/fx.lua#L1141-L1146) |
 | `ghostflower_spirit2_fx` | 同上协议 | 数据与 1 号逐字段相同（同 bank／build／anim／sound），仅注册名不同；两名的分工只在生成方选名逻辑。[条目](../../../raw/current/scripts/fx.lua#L1148-L1154) |
 
-两注册名在简中 .po 无 `STRINGS.NAMES` 显示名键；标题中文为已核验效果描述、非官方译名。宿主物品名 `STRINGS.NAMES.GHOSTFLOWER`="哀悼荣耀"见 [po:343199-343202](../../../raw/current/scripts/languages/chinese_s.po#L343199-L343202)。
+两注册名在简中 .po 无 `STRINGS.NAMES` 显示名键；标题中文为已核验效果描述、非官方译名。宿主物品名 `STRINGS.NAMES.GHOSTFLOWER`="哀悼荣耀"见 [po:343284-343287](../../../raw/current/scripts/languages/chinese_s.po#L343284-L343287)。
 
 ## 关联机制导航
 
@@ -55,4 +55,4 @@ status: active
 - 游戏运行：未运行；飘光视觉与音效未实测。
 - 结构检查：2026-10-31 validate_page.py 与 validate_source_links.py --strict 通过（见本页文件）。
 
-返回 [[reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[index/reference/prefabs/index|Prefab 索引]]。

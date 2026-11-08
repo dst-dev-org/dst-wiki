@@ -1,12 +1,12 @@
 ---
 title: "突刺与装备跟随电光（spear_gungnir_lungefx、spear_wathgrithr_lightning_lunge_fx 等 3 注册）"
 created: "2026-11-05"
-updated: "2026-11-05"
+updated: "2026-11-29"
 type: prefab
 summary: "两把突刺长矛文件的 3 个 FX 注册：尖齿矛（熔炉事件包本体）的突刺烟（快照内 0 生成点的诚实缺口，FastForward 快进接口在）、奔雷矛突刺的一次性八向落点光（aoeweapon_lunge → SGwilson combat_lunge 链生成）与充能奔雷矛的装备跟随光层（本体持有、SetFxOwner 换绑）。"
-aliases: ["spear_gungnir_lungefx", "spear_wathgrithr_lightning_lunge_fx", "spear_wathgrithr_lightning_fx", "尖齿矛", "奔雷矛", "充能奔雷矛", "突刺特效", "突刺烟", "装备跟随电光", "沃特格里斯长矛", "战场女武神长矛"]
+aliases: ["spear_gungnir_lungefx", "spear_wathgrithr_lightning_lunge_fx", "spear_wathgrithr_lightning_fx", "突刺特效", "突刺烟", "装备跟随电光", "沃特格里斯长矛", "战场女武神长矛"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/spear_gungnir.lua", "prefabs/spear_wathgrithr.lua", "prefabs/lavaarena.lua", "components/aoeweapon_lunge.lua", "stategraphs/SGwilson.lua", "componentutil.lua", "entityscript.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 载体模式：①**一次性自删落点**（gungnir lungefx 按动画长度＋2 帧定时自删；wathgrithr lunge fx 等动画结束与灯光归零两条件都完成后退场；都 `persists=false`）；②**宿主持有的常驻跟随层**（wathgrithr fx——不设自删，通过 `SetFxOwner` 在"矛本体"与"持有者"之间换绑父级与跟随符号）。
 - **诚实缺口**：`spear_gungnir_lungefx` 在本快照 `raw/current/scripts` 内 **0 生成点**——尖齿矛本体的主模拟装配整段来自熔炉事件包 `event_server_data("lavaarena", "prefabs/spear_gungnir").master_postinit`（[L95](../../../raw/current/scripts/prefabs/spear_gungnir.lua#L95-L95)），事件包文件不在快照内；事件包可能是消费方，具体生成调用未核验。检索模式与范围见[验证记录](#验证记录)。
 - 修改边界：只覆盖 3 个 FX 注册的工厂、生成链、端模型与清理；两把长矛本体（武器数值、奔雷矛升级链、充能玩法）只作链路背景不展开。对照页：瞄准圈（reticuleline 系列）与电击火花（`electrichitsparks`）各有页面。
-- 名称：官方名 `STRINGS.NAMES.SPEAR_GUNGNIR`＝"尖齿矛"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349749-L349752)）、`SPEAR_WATHGRITHR`＝"战斗长矛"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349759-L349762)）、`SPEAR_WATHGRITHR_LIGHTNING`＝"奔雷矛"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349764-L349767)）、`SPEAR_WATHGRITHR_LIGHTNING_CHARGED`＝"充能奔雷矛"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349769-L349772)）；3 个 FX 注册名均无 `STRINGS.NAMES.*` 键，标题与正文效果描述**非官方译名**。
+- 名称：官方名 `STRINGS.NAMES.SPEAR_GUNGNIR`＝"尖齿矛"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349839-L349842)）、`SPEAR_WATHGRITHR`＝"战斗长矛"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349849-L349852)）、`SPEAR_WATHGRITHR_LIGHTNING`＝"奔雷矛"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349854-L349857)）、`SPEAR_WATHGRITHR_LIGHTNING_CHARGED`＝"充能奔雷矛"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349859-L349862)）；3 个 FX 注册名均无 `STRINGS.NAMES.*` 键，标题与正文效果描述**非官方译名**。
 
 ## 注册与构造
 
@@ -35,7 +35,7 @@ status: active
 
 工厂 `LungueTrailFxFn`（[L600-L645](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L600-L645)）：Transform／AnimState／Network／**Light**（半径 3.5、衰减 1.5、初始强度 0.9、色 237,237,209），标签 `FX`／`NOCLICK`，`SetEightFaced()` 八向（[L617](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L617-L617)）；bank／build `elec_lunge_fx`、播 `fx`、泛光＋LightOverride 1。主模拟随机缩放 1.4–1.7、`persists=false`，并以 1/20 秒周期跑 `FX_OnUpdate`（[L578-L589](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L578-L589)）：光强按 `i = i - dt*2` 线性衰减到 0。退场是**双路协同**（[FX_OnAnimOver](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L591-L598)）：`animover` 先到时若更新任务还在则只置 `killfx=true`，由更新循环在光强归零后 `Remove`；更新先结束则由 `animover` 直接删。
 
-生成链（[Lightning_OnLunged](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L174-L182)）：`SpawnPrefab` 落在突刺目标点 `targetpos`、`SetRotation(施放者朝向)`、`rechargeable:Discharge` 进冷却——挂接在 `aoeweapon_lunge` 组件的 `SetOnLungedFn`（[L486](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L481-L490)），普通／充能两把奔雷矛共用。冷却 3 秒／充能 1.5 秒（[tuning](../../../raw/current/scripts/tuning.lua#L8057-L8070)）。
+生成链（[Lightning_OnLunged](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L174-L182)）：`SpawnPrefab` 落在突刺目标点 `targetpos`、`SetRotation(施放者朝向)`、`rechargeable:Discharge` 进冷却——挂接在 `aoeweapon_lunge` 组件的 `SetOnLungedFn`（[L486](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L481-L490)），普通／充能两把奔雷矛共用。冷却 3 秒／充能 1.5 秒（[tuning](../../../raw/current/scripts/tuning.lua#L8058-L8071)）。
 
 ### spear_wathgrithr_lightning_fx（充能矛的装备跟随电光层）
 
@@ -109,7 +109,7 @@ end
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/spear_gungnir.lua`、`prefabs/spear_wathgrithr.lua` 全文（本体与 3 FX 工厂、换绑、突刺回调链）；按需读取 `components/aoeweapon_lunge.lua` 的 DoLunge 与两个回调注册、`stategraphs/SGwilson.lua` 的 CASTAOE ActionHandler 与 combat_lunge_start／combat_lunge 状态、`componentutil.lua` 的 SpawnElectricHitSparks、`entityscript.lua` 的 event_server_data、`tuning.lua` 的 `SPEAR_WATHGRITHR_LIGHTNING_*` 与熔炉配装表。全 `raw/current/scripts` 反查（`grep -rn "spear_gungnir" --include=*.lua`）：命中 spear_gungnir.lua 全部自身行（依赖 L16、注册 L151、event_server_data L95）、prefablist.lua:1188（文件清单）、tuning.lua:3484（熔炉配装表）、lavaarena.lua:46（依赖表）——无任何 SpawnPrefab／动态拼名命中；`grep -rn "_lungefx"` 全库仅命中 gungnir 两行。`grep -rn "spear_wathgrithr_lightning_lunge_fx\|spear_wathgrithr_lightning_fx"`：lunge_fx 命中依赖表 L32/L40、生成 L175、注册 L695；fx 命中依赖表 L41、生成 L524、注册 L696——各唯一生成点。
-- 名称核验：`languages/chinese_s.po` 定向检索——`SPEAR_GUNGNIR`＝"尖齿矛"（msgid "Pith Pike"，[L349749-L349752](../../../raw/current/scripts/languages/chinese_s.po#L349749-L349752)）、`SPEAR_WATHGRITHR`＝"战斗长矛"（[L349759-L349762](../../../raw/current/scripts/languages/chinese_s.po#L349759-L349762)）、`SPEAR_WATHGRITHR_LIGHTNING`＝"奔雷矛"（msgid "Elding Spear"，[L349764-L349767](../../../raw/current/scripts/languages/chinese_s.po#L349764-L349767)）、`SPEAR_WATHGRITHR_LIGHTNING_CHARGED`＝"充能奔雷矛"（[L349769-L349772](../../../raw/current/scripts/languages/chinese_s.po#L349769-L349772)）；`SPEAR_WATHGRITHR_LIGHTNING_LUNGE_FX`／`_FX`／`SPEAR_GUNGNIR_LUNGEFX` 均无 `STRINGS.NAMES.*` 键，标题与正文 FX 描述为已核验效果描述。
+- 名称核验：`languages/chinese_s.po` 定向检索——`SPEAR_GUNGNIR`＝"尖齿矛"（msgid "Pith Pike"，[L349839-L349842](../../../raw/current/scripts/languages/chinese_s.po#L349839-L349842)）、`SPEAR_WATHGRITHR`＝"战斗长矛"（[L349849-L349852](../../../raw/current/scripts/languages/chinese_s.po#L349849-L349852)）、`SPEAR_WATHGRITHR_LIGHTNING`＝"奔雷矛"（msgid "Elding Spear"，[L349854-L349857](../../../raw/current/scripts/languages/chinese_s.po#L349854-L349857)）、`SPEAR_WATHGRITHR_LIGHTNING_CHARGED`＝"充能奔雷矛"（[L349859-L349862](../../../raw/current/scripts/languages/chinese_s.po#L349859-L349862)）；`SPEAR_WATHGRITHR_LIGHTNING_LUNGE_FX`／`_FX`／`SPEAR_GUNGNIR_LUNGEFX` 均无 `STRINGS.NAMES.*` 键，标题与正文 FX 描述为已核验效果描述。
 - 分档说明：`size_class: standard`——3 注册、两条清晰的宿主链（gungnir 缺口判定＋wathgrithr 突刺/换绑）；无多状态多生命周期，一页可整体承载。
 - 未覆盖：熔炉事件包内容（`lavaarena_event_server/prefabs/spear_gungnir.lua` 不在快照，lungefx 生成与本体战斗数值无法核验）、奔雷矛技能树解锁与 aoetargeting 准星细节（[[reference/prefabs/reticuleaoe|瞄准圈与 AoE 目标指示]]）、`electrichitsparks` 系注册（电击表现页）、皮肤资产内容、动画观感。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录。
@@ -120,4 +120,5 @@ end
 - [[reference/prefabs/reticuleaoe|瞄准圈与 AoE 目标指示]]（两把矛的 CASTAOE 直线准星 reticuleline 系）
 - [[reference/prefabs/electrocute_fx|电击表现与连锁闪电]]（奔雷矛命中触发的 electrichitsparks 与 electrocute 表现）
 - [[reference/prefabs/hitsparks_fx|命中火花特效]]（同属战斗反馈的命中类 FX）
-- 返回 [[reference/prefabs/fx-combat-index|攻击、弹道与落点]]
+- 返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-12）。

@@ -66,5 +66,5 @@ fx.Transform:SetPosition(plant.Transform:GetWorldPosition())
 - 源码审阅：2026-10-30，Steam buildid 26230496。单注册配置（含注释音效）、加载器协议、farm_plants dig_fx 生成与依赖收集、喂鸡小游戏直落点、与 small_puff 的同 build 辨析核验；.po 名称键定向核验无结果。未覆盖：`smoke_puff_small` 动画资源内容、farm_plants 全阶段清单、晚加入时序。
 - 游戏运行：未运行；烟团视觉未实测。
 
-返回 [[reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

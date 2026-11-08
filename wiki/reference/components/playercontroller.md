@@ -1,14 +1,14 @@
 ---
 title: "playercontroller"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-12"
 type: component
 summary: "玩家输入枢纽组件：缓存并执行左右键与动作按钮动作，把本地输入转成预测 + RPC 发往主机重推导校验；本页聚焦动作按钮与鼠标主链路，移动/攻击/建造等系统只给流程索引。"
-aliases: ["玩家控制器", "动作按钮", "playercontroller"]
+aliases: ["玩家控制器", "动作按钮", "playercontroller", "空格拾取"]
 tags: [component, callback, network-sync]
 size_class: complex
-dst_build: "steam-buildid:26335394"
-sources: ["components/playercontroller.lua", "prefabs/player_common.lua", "components/rider_replica.lua", "actions.lua"]
+dst_build: "steam-buildid:27075228"
+sources: ["components/playercontroller.lua", "prefabs/player_common.lua", "components/rider_replica.lua", "actions.lua", "prefabskins.lua", "networkclientrpc.lua", "components/inventory_replica.lua", "components/inventory.lua", "components/stackable.lua", "prefabs/flint.lua", "prefabs/axe.lua", "components/equippable.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -28,7 +28,7 @@ status: active
 | 接口／字段 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
 | `GetActionButtonAction(force_target)` | `-> BufferedAction 或 nil` | 动作按钮（空格）主查询：门禁（远端按住中／`IsEnabled`／`IsBusy`／force_target 可见性）→ `actionbuttonoverride` → 满手拦截 → 幽灵 HAUNT、捕虫网、gestalt 捕捉、月光静态捕捉、CATCH、UNPIN、复活尸体等专项 → 白名单 FindEntities（直接行走 3 否则 6）逐个 `GetPickupAction`（[L2098-L2283](../../../raw/current/scripts/components/playercontroller.lua#L2098-L2283)）。 |
-| `GetPickupAction(self, target, tool)`（文件内 local） | `-> ACTION 或 nil` | 拾取优先级链：smolder→SMOTHER；`TOOLACTIONS` 标签对（目标 `k.."_workable"` + 工具 `k.."_tool"` → `ACTIONS[k]`）；陷阱/矿；inactive→ACTIVATE；可拾取→PICKUP（需格子）；pickable→PICK；harvestable/readyforharvest→HARVEST；unsaddler/brush 工具；corpse→REVIVE_CORPSE；sweeper 工具+sweepable→SWEEP（[L2005-L2067](../../../raw/current/scripts/components/playercontroller.lua#L2005-L2067)）。 |
+| `GetPickupAction(self, target, tool)`（文件内 local） | `-> ACTION 或 nil` | 拾取优先级链：smolder→SMOTHER；`TOOLACTIONS` 标签对（目标 `k.."_workable"` + 工具 `k.."_tool"` → `ACTIONS[k]`）；陷阱/矿；inactive→ACTIVATE；可拾取→PICKUP（`HasItemSlots` 缓存 `replica.inventory:GetNumSlots() > 0`，判断主栏总格数，主模拟取 `maxslots`；目标有 `equippable` 副本也可通过该项）；pickable→PICK；harvestable/readyforharvest→HARVEST；unsaddler/brush 工具；corpse→REVIVE_CORPSE；sweeper 工具+sweepable→SWEEP。[动作分支](../../../raw/current/scripts/components/playercontroller.lua#L2005-L2067) [缓存槽数](../../../raw/current/scripts/components/playercontroller.lua#L31-L39) [副本槽数](../../../raw/current/scripts/components/inventory_replica.lua#L197-L203) [主模拟总格数](../../../raw/current/scripts/components/inventory.lua#L588-L590) |
 | `DoActionButton()` | `-> nil` | 有 placer 走 `MakeRecipeAtPoint`；否则 `GetActionButtonAction()`：主机 `locomotor:PushAction`；无 locomotor 客户端先 `pre_action_cb` 再 `RemoteActionButton`；预测客户端挂 `preview_cb` 后 `PreviewAction`（[L2285-L2326](../../../raw/current/scripts/components/playercontroller.lua#L2285-L2326)）。 |
 | `RemoteActionButton(action, isreleased)` | `-> nil` | 客户端发送：`SendRPCToServer(RPC.ActionButton, actioncode, target, isreleased, noforce, mod_name)`，并写 `remote_controls[CONTROL_ACTION]` 冷却（[L2353-L2360](../../../raw/current/scripts/components/playercontroller.lua#L2353-L2360)）。 |
 | `OnRemoteActionButton(actioncode, target, ...)` | 主机 RPC 入口 | `SetClientRequestedAction(actioncode, mod_name)` 后重跑 `GetActionButtonAction(target)`，**仅当重推导结果的 code＋mod_name 与客户端声明一致才执行**，`canforce` 时可强制目标点（[L2328-L2351](../../../raw/current/scripts/components/playercontroller.lua#L2328-L2351)；[SetClientRequestedAction](../../../raw/current/scripts/actions.lua#L281)）。 |
@@ -43,9 +43,20 @@ status: active
 
 ## 典型接入
 
+### 空格与鼠标左键拾取地面的普通斧头
+
+让存活且未骑乘的威尔逊保持空闲，清空手部装备和光标物品。把一把普通斧头放在照明足够的地面，距离玩家少于 3，附近只留这一个可交互目标。每次将斧头放回原处后再换一种输入试一次。
+
+- **本地选目标。** 没有建造预览时，`DoActionButton` 无参调用 `GetActionButtonAction()`。通过控制器的启用与忙碌检查后，若 `actionbuttonoverride` 接管，直接采用其返回值。默认链遇到 `IsFloaterHeld()`、未骑乘的 `IsHeavyLifting()` 或 `IsDoingOrWorking()` 为真时，搜索前即返回 `nil`。进入默认拾取搜索后，以玩家为中心，半径在 `directwalking` 时为 3，否则为 6，按搜索返回顺序取首个通过实体可见性、玩家视野检查且 `GetPickupAction` 给出动作的目标。因此光标停在空地上时，空格仍可选到身旁的斧头。鼠标悬停斧头时，picker 从该实体的 `SCENE` 候选取左键 `PICKUP`；单击读已缓存的左键动作。[查询门禁与接管](../../../raw/current/scripts/components/playercontroller.lua#L2098-L2114) [满手和状态检查](../../../raw/current/scripts/components/playercontroller.lua#L2119-L2132) [空格搜索](../../../raw/current/scripts/components/playercontroller.lua#L2264-L2279) [本地派发](../../../raw/current/scripts/components/playercontroller.lua#L2285-L2308) [鼠标缓存](../../../raw/current/scripts/components/playercontroller.lua#L2830) [单击读取](../../../raw/current/scripts/components/playercontroller.lua#L4783-L4787) [[reference/api/actions/add-action#非即时对照原版拾取何时结算|斧头的场景候选]]
+- **远端发送。** `RPC.ActionButton` 的动作请求带 `PICKUP` 编号、缓冲动作的目标实体，以及释放、强制和模组相关的可选字段。客户端无 `locomotor` 时直接发送，有预测且 `CanLocomote()` 时装好 `preview_cb` 再调用 `PreviewAction`，由预演回调发出。客户端走到 `DoActionButton` 收尾时，若 `remote_controls[CONTROL_ACTION]` 仍为 `nil`，便发无参 `RemoteActionButton()`。这也涵盖没选到候选或 `CanLocomote()` 为假而未进入预演的情况。预测左键在注册预演回调和调用 `DoAction` 前，若 `remote_controls[CONTROL_PRIMARY]` 为 `nil`，先发无参 `RPC.LeftClick`；其预演回调发动作编号及点击当时已保存的坐标和悬停实体。主模拟启用控制器且由远端操作时，空格无参通知将 `remote_controls[CONTROL_ACTION]` 置 0。左键无参通知先清除战斗目标，再将 `remote_controls[CONTROL_PRIMARY]` 置 0 并返回。两路均从带动作编号的请求开始重算候选。空格抬起时若客户端仍有按键记录，会发送 `RPC.StopControl` 让主模拟清除该记录。[空格动作发送](../../../raw/current/scripts/components/playercontroller.lua#L2290-L2308) [空格按下通知](../../../raw/current/scripts/components/playercontroller.lua#L2322-L2325) [空格载荷](../../../raw/current/scripts/components/playercontroller.lua#L2353-L2359) [左键点击采样](../../../raw/current/scripts/components/playercontroller.lua#L4851-L4853) [左键通知与预演回调](../../../raw/current/scripts/components/playercontroller.lua#L4863-L4872) [左键执行入口](../../../raw/current/scripts/components/playercontroller.lua#L4878) [空格主模拟入口](../../../raw/current/scripts/components/playercontroller.lua#L2328-L2335) [左键主模拟入口](../../../raw/current/scripts/components/playercontroller.lua#L4893-L4905) [抬起空格](../../../raw/current/scripts/components/playercontroller.lua#L622-L625) [发送清除](../../../raw/current/scripts/components/playercontroller.lua#L560-L565) [主模拟清除](../../../raw/current/scripts/components/playercontroller.lua#L546-L550)
+- **主模拟定向复核。** 空格请求带斧头实体时，`GetActionButtonAction(target)` 用主模拟此刻的控制器状态、玩家到斧头的距离（`directwalking` 时至多 3，否则至多 6）、目标实体的 `IsVisible()`、`INLIMBO`／`NOCLICK` 标签和拾取资格复核这把斧头。重算出的 `code` 与 `mod_name` 匹配才把同一实体的缓冲动作交给移动器，复核失败则结束本次请求。左键先检查玩家到点击点的水平距离是否在 64 以内，再把请求的位置和实体交给 `DoGetMouseActions` 重算，匹配后走 `DoAction`。[空格目标门禁](../../../raw/current/scripts/components/playercontroller.lua#L2098-L2116) [空格距离计算入口](../../../raw/current/scripts/components/playercontroller.lua#L2131-L2132) [空格复核资格](../../../raw/current/scripts/components/playercontroller.lua#L2032-L2039) [指定目标分支](../../../raw/current/scripts/components/playercontroller.lua#L2276-L2280) [编号匹配](../../../raw/current/scripts/components/playercontroller.lua#L2328-L2340) [左键距离函数](../../../raw/current/scripts/networkclientrpc.lua#L43-L45) [左键坐标门禁](../../../raw/current/scripts/networkclientrpc.lua#L95-L107) [左键重算](../../../raw/current/scripts/components/playercontroller.lua#L4904-L4917) [左键匹配及派发](../../../raw/current/scripts/components/playercontroller.lua#L4940-L4959)
+- **最终效果。** 两路通过选取并达到动作执行距离后，这一例都由主模拟在 `doshortaction` 第 6 帧尝试执行 `PICKUP`。普通斧头使用 `equippable` 的默认手槽。手槽为空且斧头允许装备时，`PICKUP.fn` 调用 `Equip`。以主模拟的手槽实际登记这把斧头为成功判据。动画已播放而斧头仍在原处时，先核对主模拟重算是否同意这次请求，再查执行帧与拾取校验。[斧头装备组件](../../../raw/current/scripts/prefabs/axe.lua#L103-L105) [默认手槽](../../../raw/current/scripts/components/equippable.lua#L29) [拾取装备分支](../../../raw/current/scripts/actions.lua#L936-L951) [装备槽写入](../../../raw/current/scripts/components/inventory.lua#L1364-L1366) [[reference/api/actions/add-action#非即时对照原版拾取何时结算|执行帧与装备结算]]
+
+- **换成一块燧石。** 沿用上面的键鼠和玩家条件，使用一块刚生成且无原槽位记录的普通燧石（`flint`），玩家不带背包或其它容器。燧石可堆叠，拾取通过执行校验后走 `GiveItem`。主栏有兼容未满堆时优先并入，即使还有空格。并堆时主栏堆量增加 1，地面原实体被移除。没有这种堆时，若有可收纳的主栏空格，原实体进入空格。`PICKUP.fn` 在调用 `GiveItem` 后直接返回 `true`，以主栏槽位变化或堆量增加确认收纳。[燧石构造](../../../raw/current/scripts/prefabs/flint.lua#L47-L63) [拾取执行校验](../../../raw/current/scripts/actions.lua#L894-L928) [拾取副作用与返回](../../../raw/current/scripts/actions.lua#L934-L961) [分配前检查原槽](../../../raw/current/scripts/components/inventory.lua#L1060-L1095) [主栏叠放](../../../raw/current/scripts/components/inventory.lua#L837-L852) [可用空格](../../../raw/current/scripts/components/inventory.lua#L902-L908) [入栏与并堆](../../../raw/current/scripts/components/inventory.lua#L1140-L1151) [并堆移除与计数](../../../raw/current/scripts/components/stackable.lua#L159-L201)
+
 ### 让自定义动作进入右键/左键/动作按钮
 
-- 前提与选择：候选登记在 componentactions（picker 消费），执行与校验在 playercontroller。主机 RPC 会按 code+mod_name 比对重推导结果，所以客户端候选与主机候选必须由同一套 componentactions 产出——自定义 ACTION 的 fn 需在主端可执行（客户端 `server_only=false` 时双端候选一致最稳）。
+- 前提与选择：鼠标候选通过 `AddComponentAction` 登记，由 picker 收集；下面的空格候选由 `actionbuttonoverride` 生成。让两端按各输入入口生成相符的 `code` 和 `mod_name`，并提供主模拟可执行的自定义动作 `fn`。
 
 ```lua
 -- modmain.lua：登记候选（componentactions 侧）
@@ -86,12 +97,17 @@ end)
 
 - **攻击链**：`ValidateAttackTarget`(L1747)、`GetAttackTarget`(L1790)、`DoAttackButton`(L1879)、`OnRemoteAttackButton`(L1933)、attack_buffer 结算（L2779-L2798）。
 - **建造放置**：`CancelPlacement`(L1522)、`StartBuildPlacementMode`(L1547)、placer 复原（L2811 起）。
+- **远端制作的皮肤参数**：Lua 入口传皮肤名。菜单制作按 `recipe.product`、地图放置按 `recipe.name` 从 `PREFAB_SKINS_IDS` 查序号，主机用相应的 `PREFAB_SKINS` 还原名称，再传给 Builder。Steam build `27075228` 在火坑列表首位插入 `firepit_advent`，原首项 `firepit_baker` 变为第 2 项，其余旧项序号也各加 1。缓存或直传数字的接入要用皮肤名重算，编码与解码两端须匹配。[客户端编码](../../../raw/current/scripts/components/playercontroller.lua#L5712-L5748)、[菜单解码](../../../raw/current/scripts/networkclientrpc.lua#L937-L949)、[地点解码](../../../raw/current/scripts/networkclientrpc.lua#L965-L988)、[火坑列表](../../../raw/current/scripts/prefabskins.lua#L842-L857)、[按列表生成反查表](../../../raw/current/scripts/prefabskins.lua#L3057-L3062)。
 - **手柄目标选择与动作键**：`DoControllerActionButton`(L794)、`DoControllerAltActionButton`(L1066)、`DoControllerAttackButton`(L1281)、`UpdateControllerTargets` 系列（L3188-L3670）。
 - **移动与预测**：OnUpdate 移动段（L2900-L3180）、`DoPredictWalking`(L4006)、`DoDragWalking`(L4129)、`DoDirectWalking`(L4309)、双击冲刺 `DoDoubleTapDir`(L4185)、Remote 预测/橡皮筋（L3700-L3960）。
 - **地图控制**：`PullUpMap`(L444)、`GetMapActions`(L5167)、`OnMapAction`(L5275)。
 - **其余**：AOE/reticule（L1567-L1735）、inspect/resurrect 按钮（L2362-L2476）、命令轮盘（L2477-L2564）、相机控制 `DoCameraControl`(L4441)。
 
 ## 验证记录
+
+- Steam build `27075228` 复核火坑皮肤顺序、编号生成及两路制作 RPC，其他来源字节未变。未运行游戏。
+- 2026-12-04，Steam build `26797476` 定点核对键鼠空手拾取普通斧头的两路候选、空按下通知、动作请求、主模拟重算与装备结算，以及单块普通燧石如何入主栏空格或并堆。未核验多个地面目标竞争时的实际搜索返回顺序或其它输入场景，未运行游戏。
+- 2026-11-28，Steam build `26797476` 定点复核。定点核对制作两路 RPC 的皮肤名与序号转换、服务端反查及火坑索引变化。原动作按钮与鼠标主链证据字节一致，仍沿用此前审阅。远端制作未运行。 [复查记录](../../updates/build-26797476/index.md#wiki-沿用记录)。
 
 - 源码审阅：2026-10-28，steam-buildid:26230496。本页为精选覆盖，未逐方法审校全部 5943 行：按上节行号区间通读约 1800 行并逐行核对引用锚点；挂载行（player_common.lua:1023-1027）、override 原版用例（rider_replica.lua:141-147）、`SetClientRequestedAction`（actions.lua:281）实读核对；与 [[reference/components/playeractionpicker]] 交叉引用的行号（2830/4913-4916/5103/5513）与该页已核验记录一致。未覆盖系统以上节清单为准。
 - 结构检查：validate_page、validate_source_links --strict 通过（见批级记录）。

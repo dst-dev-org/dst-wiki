@@ -1,12 +1,12 @@
 ---
 title: "辛香作物（asparagus、onion、garlic、pepper 及各自 _cooked）"
 created: "2026-11-08"
-updated: "2026-11-08"
+updated: "2026-11-15"
 type: prefab
 summary: "四个农田辛香作物与烤制形态共 8 个注册：三维与新鲜度取值、onion 的 Gorge 图标替换、asparagus／pepper 的雪人装饰接线、40 上限堆叠、简中名称键，以及农田收获与种子权重给出的获得路径。"
 aliases: ["asparagus", "asparagus_cooked", "onion", "onion_cooked", "garlic", "garlic_cooked", "pepper", "pepper_cooked", "芦笋", "烤芦笋", "洋葱", "烤洋葱", "大蒜", "烤大蒜", "辣椒", "烤辣椒", "辛香作物", "农田蔬菜"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/veggies.lua", "tuning.lua", "components/edible.lua", "components/eater.lua", "components/stackable.lua", "components/inventoryitem.lua", "components/pickable.lua", "components/snowmandecoratable.lua", "componentactions.lua", "entityscript.lua", "standardcomponents.lua", "prefabs/farm_plants.lua", "prefabs/birdcage.lua", "prefabs/farm_plant_defs.lua", "prefabs/snowman.lua", "prefabs/warly.lua", "prefabs/pigking.lua", "prefabs/quagmire_plantables.lua", "cooking.lua", "preparedfoods.lua", "recipes.lua", "languages/loc.lua", "languages/chinese_s.po", "languages/strings.pot"]
 reliability: verified
 validation: source-reviewed
@@ -64,16 +64,16 @@ status: active
 
 | 注册名 | 简中显示名 | 证据 |
 |---|---|---|
-| `asparagus` | 芦笋 | [chinese_s.po#L338890-L338892](../../../raw/current/scripts/languages/chinese_s.po#L338890-L338892) |
-| `asparagus_cooked` | 烤芦笋 | [chinese_s.po#L338900-L338902](../../../raw/current/scripts/languages/chinese_s.po#L338900-L338902) |
-| `onion` | 洋葱 | [chinese_s.po#L346640-L346642](../../../raw/current/scripts/languages/chinese_s.po#L346640-L346642) |
-| `onion_cooked` | 烤洋葱 | [chinese_s.po#L346645-L346647](../../../raw/current/scripts/languages/chinese_s.po#L346645-L346647) |
-| `garlic` | 大蒜 | [chinese_s.po#L343110-L343112](../../../raw/current/scripts/languages/chinese_s.po#L343110-L343112) |
-| `garlic_cooked` | 烤大蒜 | [chinese_s.po#L343115-L343117](../../../raw/current/scripts/languages/chinese_s.po#L343115-L343117) |
-| `pepper` | 辣椒 | [chinese_s.po#L346770-L346772](../../../raw/current/scripts/languages/chinese_s.po#L346770-L346772) |
-| `pepper_cooked` | 烤辣椒 | [chinese_s.po#L346780-L346782](../../../raw/current/scripts/languages/chinese_s.po#L346780-L346782) |
+| `asparagus` | 芦笋 | [chinese_s.po#L338975-L338977](../../../raw/current/scripts/languages/chinese_s.po#L338975-L338977) |
+| `asparagus_cooked` | 烤芦笋 | [chinese_s.po#L338985-L338987](../../../raw/current/scripts/languages/chinese_s.po#L338985-L338987) |
+| `onion` | 洋葱 | [chinese_s.po#L346725-L346727](../../../raw/current/scripts/languages/chinese_s.po#L346725-L346727) |
+| `onion_cooked` | 烤洋葱 | [chinese_s.po#L346730-L346732](../../../raw/current/scripts/languages/chinese_s.po#L346730-L346732) |
+| `garlic` | 大蒜 | [chinese_s.po#L343195-L343197](../../../raw/current/scripts/languages/chinese_s.po#L343195-L343197) |
+| `garlic_cooked` | 烤大蒜 | [chinese_s.po#L343200-L343202](../../../raw/current/scripts/languages/chinese_s.po#L343200-L343202) |
+| `pepper` | 辣椒 | [chinese_s.po#L346855-L346857](../../../raw/current/scripts/languages/chinese_s.po#L346855-L346857) |
+| `pepper_cooked` | 烤辣椒 | [chinese_s.po#L346865-L346867](../../../raw/current/scripts/languages/chinese_s.po#L346865-L346867) |
 
-取用链：实体构造时 `SetPrefabName` 用 `STRINGS.NAMES[大写预置名]` 赋给 `self.name`，取不到才回退字面量 `"MISSING NAME"`（[entityscript.lua#L840-L844](../../../raw/current/scripts/entityscript.lua#L840-L844)）；`GetBasicDisplayName` 依次看 `displaynamefn`、`nameoverride`、`self.name`（[#L687-L692](../../../raw/current/scripts/entityscript.lua#L687-L692)）。蔬菜两态都不设 `displaynamefn`，所以显示名就是上述 `STRINGS.NAMES` 键，八个键在简中表里全部存在；简中加载的字符串文件就是 `chinese_s.po`（`strings = "chinese_s.po"`，[loc.lua#L15-L17](../../../raw/current/scripts/languages/loc.lua#L15-L17)）。`strings.pot` 是未翻译模板，全表 `msgstr` 为空（`PEPPER_COOKED` 本身也是空串），不能据它判断简中缺译（[模板条目](../../../raw/current/scripts/languages/strings.pot#L346776-L346779)）。表内八键按 `chinese_s.po` 的 `msgstr` 给出；本页未运行游戏，界面上的实际渲染与字体度量未做运行时确认。
+取用链：实体构造时 `SetPrefabName` 用 `STRINGS.NAMES[大写预置名]` 赋给 `self.name`，取不到才回退字面量 `"MISSING NAME"`（[entityscript.lua#L840-L844](../../../raw/current/scripts/entityscript.lua#L840-L844)）；`GetBasicDisplayName` 依次看 `displaynamefn`、`nameoverride`、`self.name`（[#L687-L692](../../../raw/current/scripts/entityscript.lua#L687-L692)）。蔬菜两态都不设 `displaynamefn`，所以显示名就是上述 `STRINGS.NAMES` 键，八个键在简中表里全部存在；简中加载的字符串文件就是 `chinese_s.po`（`strings = "chinese_s.po"`，[loc.lua#L15-L17](../../../raw/current/scripts/languages/loc.lua#L15-L17)）。`strings.pot` 是未翻译模板，全表 `msgstr` 为空（`PEPPER_COOKED` 本身也是空串），不能据它判断简中缺译（[模板条目](../../../raw/current/scripts/languages/strings.pot#L346861-L346864)）。表内八键按 `chinese_s.po` 的 `msgstr` 给出；本页未运行游戏，界面上的实际渲染与字体度量未做运行时确认。
 
 ## 获得路径
 
@@ -109,8 +109,8 @@ status: active
 | 组件：snowmandecor | asparagus／pepper 生形态挂标记组件；装饰外观另需 `snowmandecoratable` 的本地表条目 | 仅这两个键、仅生形态 | [[reference/components/snowmandecor]]；[分支](../../../raw/current/scripts/prefabs/veggies.lua#L679-L680)、[asparagus 条目](../../../raw/current/scripts/components/snowmandecoratable.lua#L6)、[pepper 条目](../../../raw/current/scripts/components/snowmandecoratable.lua#L35) |
 | API／数据：inventoryitem.imagename | onion 两态换 Gorge 图标并同步 replica | onion（`QUAGMIRE_PORTS`） | [替换](../../../raw/current/scripts/prefabs/veggies.lua#L641-L643)、[同步](../../../raw/current/scripts/components/inventoryitem.lua#L5-L7) |
 | API／数据：tradable | 两态都挂，但未设 `goldvalue`；猪王 `AcceptTest` 要求 `goldvalue > 0` | 两态 | [[reference/components/tradable#关键接口]]；[猪王判定](../../../raw/current/scripts/prefabs/pigking.lua#L598-L606) |
-| API／数据：烹饪食材 | 四键都记为 `veggie=1`，熟形态同时以 `<name>_cooked` 登记并带 `precook=1`；asparagus 参与芦笋汤、pepper 参与填馅辣椒的判定 | 生熟形态都可下锅 | [食材表](../../../raw/current/scripts/cooking.lua#L100-L101)、[芦笋汤](../../../raw/current/scripts/preparedfoods.lua#L507-L509)、[填馅辣椒](../../../raw/current/scripts/preparedfoods.lua#L615-L617) |
-| API／数据：配方消费 | `spice_garlic` 吃 3 个 garlic、`spice_chili` 吃 3 个 pepper；两个小动物建筑配方各吃 1 个 onion／garlic | 服务器配方表 | [蒜香料](../../../raw/current/scripts/recipes.lua#L101)、[辣椒香料](../../../raw/current/scripts/recipes.lua#L103)、[建造配方](../../../raw/current/scripts/recipes.lua#L828-L829) |
+| API／数据：烹饪食材 | 四键都记为 `veggie=1`，熟形态同时以 `<name>_cooked` 登记并带 `precook=1` | 生熟形态都可下锅 | 由芦笋查 [[reference/prefabs/crockpot-asparagus-soup-and-veg-stinger|芦笋汤与蔬菜鸡尾酒]]，由洋葱查 [[reference/prefabs/crockpot-salsa-and-pepper-poppers|生鲜萨尔萨酱]]与[[reference/prefabs/crockpot-leafy-meat-loaf-and-burger#配方与基础收益|素食堡]]，由大蒜查 [[reference/prefabs/crockpot-potato-dishes|奶油土豆泥]]，由辣椒查 [[reference/prefabs/crockpot-salsa-and-pepper-poppers|爆炒填馅辣椒]]。[食材表](../../../raw/current/scripts/cooking.lua#L100-L101)、[芦笋汤](../../../raw/current/scripts/preparedfoods.lua#L507-L509)、[填馅辣椒](../../../raw/current/scripts/preparedfoods.lua#L615-L617) |
+| API／数据：配方消费 | `spice_garlic` 吃 3 个 garlic、`spice_chili` 吃 3 个 pepper（另两件调味料配方 honey×3、saltrock×3 见 [[reference/prefabs/spices]]）；两个小动物建筑配方各吃 1 个 onion／garlic | 服务器配方表 | [蒜香料](../../../raw/current/scripts/recipes.lua#L101)、[辣椒香料](../../../raw/current/scripts/recipes.lua#L103)、[建造配方](../../../raw/current/scripts/recipes.lua#L828-L829) |
 | 关联 Prefab：`farm_plant_<name>` | 收获来源植株；成熟与腐烂阶段挂 `pickable` | 世界实体 | [[reference/components/pickable#关键接口]]；[pickable 装配](../../../raw/current/scripts/prefabs/farm_plants.lua#L308-L315) |
 
 其余工厂共通组件（`bait`、可燃体与蔓延、可作祟、`tradable` 之外的同批接线）与两态公共端顺序不在此重复，见 [[reference/prefabs/farm-crops-staple#共用工厂与生熟两态]]。
@@ -146,9 +146,9 @@ end)
 - **边界：熟形态不是生形态的超集**：`<name>_cooked` 没有 `cookable`（不能再烤）、没有 `weighable`、没有 `snowmandecor`，两态的组件集合要分开核对。[熟工厂](../../../raw/current/scripts/prefabs/veggies.lua#L740-L776)
 - **误区：onion 的 Gorge 图标不是活动模式分支**：`QUAGMIRE_PORTS` 是硬编码名字表（tomato、onion），任何模式、任何季节都换；换的是 `inventoryitem.imagename`（背包／容器／拖拽图标），世界动画仍是 `onion` 的 bank／build。[名字表](../../../raw/current/scripts/prefabs/veggies.lua#L33-L37)、[替换](../../../raw/current/scripts/prefabs/veggies.lua#L641-L643)
 - **边界：光挂 `snowmandecor` 不能装饰雪人**：装饰外观与可放置性来自 `snowmandecoratable` 的本地 `ITEM_DATA` 表（按名字 hash 建表，不对外暴露），而候选还要求目标带 `heavy` 标签且非 `waxedplant`；雪人（带 `heavy`）才符合，可抛雪球不符合。[候选](../../../raw/current/scripts/componentactions.lua#L1745-L1756)、[数据表](../../../raw/current/scripts/components/snowmandecoratable.lua#L44-L49)、[雪人 heavy](../../../raw/current/scripts/prefabs/snowman.lua#L639)
-- **边界：装饰件会消耗并从背包扣除**：放置时按雪人尺寸的装饰上限校验，并从背包按名字扣数；雪人被锤到破坏、或中途敲掉已有装饰时，`DropAllDecor` 再按 `ITEM_DATA` 把物品掉回地面。[校验与扣除](../../../raw/current/scripts/components/snowmandecoratable.lua#L244-L296)、[掉回](../../../raw/current/scripts/components/snowmandecoratable.lua#L722-L751)、[破坏与拆装饰分支](../../../raw/current/scripts/prefabs/snowman.lua#L531-L544)、[装饰上限](../../../raw/current/scripts/tuning.lua#L8558)
+- **边界：装饰件会消耗并从背包扣除**：放置时按雪人尺寸的装饰上限校验，并从背包按名字扣数；雪人被锤到破坏、或中途敲掉已有装饰时，`DropAllDecor` 再按 `ITEM_DATA` 把物品掉回地面。[校验与扣除](../../../raw/current/scripts/components/snowmandecoratable.lua#L244-L296)、[掉回](../../../raw/current/scripts/components/snowmandecoratable.lua#L722-L751)、[破坏与拆装饰分支](../../../raw/current/scripts/prefabs/snowman.lua#L531-L544)、[装饰上限](../../../raw/current/scripts/tuning.lua#L8559)
 - **边界：挂 `tradable` 不等于猪王收货**：四键都未设 `goldvalue`，猪王只在 `goldvalue > 0`（或节日糖果、`pig_token`）时接受。[AcceptTest](../../../raw/current/scripts/prefabs/pigking.lua#L598-L606)
-- **误区：用 `strings.pot` 判断简中缺译**：模板全表 `msgstr` 为空，据此会得出"所有条目都缺"的错误结论；本页八键在 `chinese_s.po` 均有译文，`pepper_cooked` 是「烤辣椒」。[PEPPER_COOKED 简中](../../../raw/current/scripts/languages/chinese_s.po#L346780-L346782)、[模板](../../../raw/current/scripts/languages/strings.pot#L346776-L346779)
+- **误区：用 `strings.pot` 判断简中缺译**：模板全表 `msgstr` 为空，据此会得出"所有条目都缺"的错误结论；本页八键在 `chinese_s.po` 均有译文，`pepper_cooked` 是「烤辣椒」。[PEPPER_COOKED 简中](../../../raw/current/scripts/languages/chinese_s.po#L346865-L346867)、[模板](../../../raw/current/scripts/languages/strings.pot#L346861-L346864)
 
 ## 验证记录
 
@@ -161,5 +161,7 @@ end)
 - 同一工厂的另外两类：[[reference/prefabs/farm-crops-staple]]（`carrot`／`corn`／`pumpkin`／`potato` 及熟态，含「共用工厂与生熟两态」一节）、[[reference/prefabs/farm-crops-fruit]]（`eggplant`／`durian`／`pomegranate`／`dragonfruit`／`watermelon`／`tomato` 及熟态）
 - 巨型形态与打蜡：[[reference/prefabs/giant-crops]]
 - 种植与生长：[[reference/components/crop]]、[[reference/components/farmplantable]]、[[reference/components/farming-manager]]
+- 同类数据表驱动的生熟两态：[[reference/prefabs/mushrooms]]（共用 snowmandecor 接线）
 
-返回 [[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/crops-seeds-gathered-index|作物、种子与采集物]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-10）。

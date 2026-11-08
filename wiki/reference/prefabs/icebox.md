@@ -1,13 +1,13 @@
 ---
 title: "冰箱（icebox）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-12-12"
 type: prefab
 summary: "原版冰箱的九格过滤、fridge 标签消费者、暖石冷却、锤击掉物、放置预览与皮肤 FX 生成接线入口。"
-aliases: ["icebox", "冰箱", "Ice Box", "冰箱保鲜", "冰箱放暖石", "暖石冷却", "冰箱收纳条件"]
+aliases: ["icebox", "冰箱", "Ice Box", "冰箱保鲜", "冰箱放暖石", "暖石冷却", "冰箱收纳条件", "icebox_placer", "icebox_advent", "糖霜冰箱", "icebox_advent_fx"]
 tags: [prefab, building, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/icebox.lua", "prefabs/heatrock.lua", "containers.lua", "components/container.lua", "components/container_replica.lua", "components/perishable.lua", "components/temperature.lua", "standardcomponents.lua", "prefabutil.lua", "tuning.lua", "entityscript.lua", "languages/chinese_s.po", "prefabskin.lua", "prefabs/skinprefabs.lua"]
+dst_build: "steam-buildid:27075228"
+sources: ["prefabs/icebox.lua", "prefabs/heatrock.lua", "containers.lua", "components/container.lua", "components/container_replica.lua", "components/perishable.lua", "components/temperature.lua", "standardcomponents.lua", "prefabutil.lua", "tuning.lua", "entityscript.lua", "languages/chinese_s.po", "prefabskin.lua", "prefabs/skinprefabs.lua", "recipes.lua", "components/playercontroller.lua", "components/builder.lua", "prefabs/icebox_advent_fx.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -28,8 +28,11 @@ status: active
 |---|---|---|
 | `icebox` | `fn` → 公共动画／图标／标签／雪覆盖 → SetPristine → 主模拟组件和事件 | 动画 bank icebox／build ice_box，循环闲置音；HAMMER 工作量为 2。[公共构造](../../../raw/current/scripts/prefabs/icebox.lua#L46-L74)、[组件配置](../../../raw/current/scripts/prefabs/icebox.lua#L76-L95) |
 | `icebox_placer` | MakePlacer 返回独立 Prefab，用 closed 动画预览 | helper 添加 CLASSIFIED／NOCLICK／placer 标签和 placer 组件，不调用冰箱 fn。[注册](../../../raw/current/scripts/prefabs/icebox.lua#L100-L101)、[预览构造](../../../raw/current/scripts/prefabutil.lua#L1-L31)、[返回](../../../raw/current/scripts/prefabutil.lua#L61-L65) |
+| `icebox_advent_fx` | 联网 FX，bank 为 `icebox_advent`，build 为 `ice_box`。公共段播 `pre`，主模拟排入 `loop`，设为不存档并安装 `Kill` | 糖霜冰箱开箱霜气。[构造](../../../raw/current/scripts/prefabs/icebox_advent_fx.lua#L19-L45)、[注册](../../../raw/current/scripts/prefabs/icebox_advent_fx.lua#L48) |
 
-名称键 `STRINGS.NAMES.ICEBOX` 对应“冰箱”／Ice Box。[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L343450-L343452)；本工厂无名称覆盖，默认取名见 [SetPrefabName](../../../raw/current/scripts/entityscript.lua#L840-L844)。
+名称键 `STRINGS.NAMES.ICEBOX` 对应「冰箱」／Ice Box，`icebox_placer` 无独立显示名键。[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L344155-L344157) [默认取名](../../../raw/current/scripts/entityscript.lua#L840-L844)
+
+`icebox` 配方指定 `icebox_placer` 和 `min_spacing=1.5`。进入放置模式时，本地控制器以该注册名和所选皮肤生成预览，主模拟确认放置后生成独立的冰箱本体并推 `onbuilt` 播放落成动画与声音。[配方](../../../raw/current/scripts/recipes.lua#L563) [预览入口](../../../raw/current/scripts/components/playercontroller.lua#L1547-L1564) [实际产物](../../../raw/current/scripts/components/builder.lua#L723-L727) [放置与事件](../../../raw/current/scripts/components/builder.lua#L817-L825) [落成动画与声音](../../../raw/current/scripts/prefabs/icebox.lua#L40-L44) [接线](../../../raw/current/scripts/prefabs/icebox.lua#L85-L95)
 
 ## 关联机制导航
 
@@ -47,14 +50,17 @@ status: active
 
 ### 皮肤差异与开箱特效
 
-皮肤 fx_prefab 表在 CreatePrefabSkin 时进入 SKIN_FX_PREFAB。icebox_init_fn 以第 1 项为 frost_fx、第 2 项为 open_fx；placer 只设皮肤外观并提前返回，不安装开箱监听。[映射保存](../../../raw/current/scripts/prefabskin.lua#L4094-L4096)、[初始化](../../../raw/current/scripts/prefabskin.lua#L3704-L3730)
+皮肤 fx_prefab 表在 CreatePrefabSkin 时进入 SKIN_FX_PREFAB。icebox_init_fn 以第 1 项为 frost_fx、第 2 项为 open_fx；placer 只设皮肤外观并提前返回，不安装开箱监听。[映射保存](../../../raw/current/scripts/prefabskin.lua#L4146-L4148)、[初始化](../../../raw/current/scripts/prefabskin.lua#L3756-L3782)
 
 | 皮肤 | 额外实体与条件 | 生成／清理与入口 |
 |---|---|---|
-| icebox_coffin | open_fx=[[reference/prefabs/icebox_coffin_bat_fx|icebox_coffin_bat_fx]]；无 frost_fx | onopen 时按 1.3 秒节流生成效果；不存入 _frostfx。[定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6955-L6966)、[生成](../../../raw/current/scripts/prefabskin.lua#L3678-L3695) |
-| icebox_crystal／kitchen／porcelain／victorian | 各自的 [[reference/prefabs/icebox_crystal_fx|icebox_crystal_fx]]／[[reference/prefabs/icebox_kitchen_fx|icebox_kitchen_fx]]／[[reference/prefabs/icebox_porcelain_fx|icebox_porcelain_fx]]／[[reference/prefabs/icebox_victorian_frost_fx|icebox_victorian_frost_fx]] 作为 frost_fx | 开箱时若无实例则生成并保留 _frostfx；关箱、移除和清皮肤时调用 Kill。[定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6968-L7017)、[关闭](../../../raw/current/scripts/prefabskin.lua#L3697-L3702)、[清皮肤](../../../raw/current/scripts/prefabskin.lua#L3732-L3740) |
+| 糖霜冰箱 `icebox_advent` | 首项 `icebox_advent_fx` 用作 `frost_fx`，没有第二项 | 主模拟开箱时若无实例，在冰箱位置生成并覆盖 `cold_air`、`blink_dot` 两个符号。[定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7119-L7129)、[译名](../../../raw/current/scripts/languages/chinese_s.po#L399080-L399082)、[生成](../../../raw/current/scripts/prefabskin.lua#L3739-L3747) |
+| icebox_coffin | open_fx=[[reference/prefabs/icebox_coffin_bat_fx|icebox_coffin_bat_fx]]；无 frost_fx | onopen 时按 1.3 秒节流生成效果；不存入 _frostfx。[定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7131-L7142)、[生成](../../../raw/current/scripts/prefabskin.lua#L3730-L3747) |
+| icebox_crystal／kitchen／porcelain／victorian | 各自的 [[reference/prefabs/icebox_crystal_fx|icebox_crystal_fx]]／[[reference/prefabs/icebox_kitchen_fx|icebox_kitchen_fx]]／[[reference/prefabs/icebox_porcelain_fx|icebox_porcelain_fx]]／[[reference/prefabs/icebox_victorian_frost_fx|icebox_victorian_frost_fx]] 作为 frost_fx | 开箱时若无实例则生成并保留 _frostfx；关箱、移除和清皮肤时调用 Kill。[定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7144-L7193)、[关闭](../../../raw/current/scripts/prefabskin.lua#L3749-L3754)、[清皮肤](../../../raw/current/scripts/prefabskin.lua#L3784-L3792) |
 
-五个 FX 已建页（上表链接）：蝙蝠为一次性开箱效果，四种持续霜气为开箱生成、关箱／移除退场的联网动画实体；可见效果、工厂参数与回收细节查对应页。
+五种持续霜气都监听开箱、关箱与移除。应用皮肤时若当前动画为 `open`，还会立即调用开箱处理。容器的 `onclose` 事件不要求最后一名使用者退出，收到事件就对现有霜气调用 `Kill` 并清空引用，移除冰箱或清皮肤也走这条清理路径。[开箱事件](../../../raw/current/scripts/components/container.lua#L656-L658)、[关箱事件](../../../raw/current/scripts/components/container.lua#L711-L719)、[监听与清除](../../../raw/current/scripts/prefabskin.lua#L3749-L3792)
+
+糖霜冰箱的 `Kill` 在尚无退场任务时按当前动画剩余时长安排 `pst`，再等 `pst` 的时长加 2 帧移除实体。宿主清空引用时，旧霜气可能仍在退场。[退场调度](../../../raw/current/scripts/prefabs/icebox_advent_fx.lua#L8-L17)
 
 ## 典型接入
 
@@ -82,9 +88,12 @@ status: active
 
 ## 验证记录
 
+- Steam build `27075228`（对照 `26797476`）复核六款冰箱皮肤的 FX 映射、糖霜冰箱译名与霜气生成和退场。其余来源与 `26797476` 逐文件比对一致。
 - 源码审阅：2026-10-29，Steam buildid 26230496；完整读取 icebox.lua，核验九格布局和过滤、container／Replica、fridge 的两条必要消费者、placer、雪覆盖／月雹和作祟 helper、名称键。暖石资格另读其公共初始化。
 - 皮肤补核：同日核验五种皮肤定义、fx_prefab 映射及冰箱 init／clear／open／close，区分开箱效果、持续霜气和 placer 外观；FX 工厂随后在五个 FX 页核验（2026-10-29，见皮肤表内链接各页验证记录）。
-- 游戏运行：未运行；未实测温度环境组合、月雹清理、多人开关、锤击时序及皮肤资源，未展开所有食物腐败修正或建筑配方。无新增 Lua 示例。
+- Steam build 26797476 复核冰箱配方到本地预览及实际产物的分路、皮肤预览的提前返回与简中名称。原有关键 Lua 沿用，皮肤定义已核对新行号。
+- 游戏运行：未运行；未实测温度环境组合、月雹清理、多人开关、锤击时序及皮肤资源，未展开所有食物腐败修正。无新增 Lua 示例。
 
-返回 [[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

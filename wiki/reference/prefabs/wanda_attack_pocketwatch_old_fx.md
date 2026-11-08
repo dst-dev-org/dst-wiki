@@ -1,12 +1,12 @@
 ---
 title: "旺达怀表攻击与治疗特效（wanda_attack_pocketwatch_old_fx）"
 created: "2026-11-01"
-updated: "2026-11-05"
+updated: "2026-11-15"
 type: prefab
 summary: "fx.lua 通用表 7 注册承载旺达怀表族三段表现：攻击命中爆发按年龄档与暗影武器种类选名、不老表治疗环绕带骑乘变体、第二次机会表复活倒流地面圈；纯表现无结算。"
 aliases: ["wanda_attack_pocketwatch_old_fx", "wanda_attack_pocketwatch_normal_fx", "wanda_attack_shadowweapon_old_fx", "wanda_attack_shadowweapon_normal_fx", "pocketwatch_heal_fx", "pocketwatch_heal_fx_mount", "pocketwatch_ground_fx", "旺达攻击特效", "警钟攻击特效", "怀表治疗特效", "暗影武器攻击特效", "复活倒流地面特效"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["fx.lua", "prefabs/fx.lua", "prefabs/wanda.lua", "prefabs/pocketwatch.lua", "prefabs/player_common_extensions.lua", "prefabs/pocketwatch_weapon.lua", "prefabs/pocketwatch_common.lua", "prefabs/staffcastfx.lua", "components/combat.lua", "components/pocketwatch.lua", "actions.lua", "stategraphs/SGwilson.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -50,9 +50,10 @@ status: active
 | 选名标签 | `shadow_item`：警钟充能时添加、耗尽移除；暗剑／暗影战斧／虚影布甲等其余暗影装备各自声明。`pocketwatch`：common_fn 装配的怀表与警钟常挂 | 选名只认 weapon 上的标签 | [警钟标签](../../../raw/current/scripts/prefabs/pocketwatch_weapon.lua#L84-L91)、[怀表标签](../../../raw/current/scripts/prefabs/pocketwatch_common.lua#L49) |
 | 旺达年龄档 | age_state 三档 old/normal/young 由 onhealthchange 按生命百分比切换（ghost 恒 old、复活重生重置为 nil），是攻击选名的第一层条件 | 服务端维护；oldager 组件把年龄伤害折算为生命变化从而驱动切档 | [档位函数](../../../raw/current/scripts/prefabs/wanda.lua#L69-L157)、[[reference/components/oldager|oldager 组件]] |
 | 资源 | 攻击组共用 `pocketwatch_weapon_fx` build（与 [[reference/prefabs/pocketwatch_weapon_fx|警钟微粒特效]] Prefab 同名不同注册，见其"同名 bank 辨析"行）；治疗／地面组用 `pocketwatch_casting_fx` 与 `pocketwatch_casting_fx_mount` build | 动画时长与内容未解包核验 | [条目组](../../../raw/current/scripts/fx.lua#L2534-L2596) |
+| 关联 Prefab：pocketwatch | 对照见 [[reference/prefabs/pocketwatch]] | 同层同族；本页只保留自身差异 | [[reference/prefabs/pocketwatch]] |
 | 依赖声明 | wanda.lua prefabs 数组列 4 攻击名；pocketwatch.lua prefabs 数组列 heal/ground 3 名＋cast_fx 2 名 | 声明不等于生成；本页生成点均已实核 | [wanda 依赖](../../../raw/current/scripts/prefabs/wanda.lua#L29-L32)、[pocketwatch 依赖](../../../raw/current/scripts/prefabs/pocketwatch.lua#L15-L19) |
 
-宿主表官方名（[chinese_s.po](../../../raw/current/scripts/languages/chinese_s.po#L347050-L347052)）：pocketwatch_heal＝不老表（Ageless Watch）、[pocketwatch_revive＝第二次机会表](../../../raw/current/scripts/languages/chinese_s.po#L347079-L347082)、[pocketwatch_weapon＝警钟](../../../raw/current/scripts/languages/chinese_s.po#L347094-L347097)。
+宿主表官方名（[chinese_s.po](../../../raw/current/scripts/languages/chinese_s.po#L347135-L347137)）：pocketwatch_heal＝不老表（Ageless Watch）、[pocketwatch_revive＝第二次机会表](../../../raw/current/scripts/languages/chinese_s.po#L347164-L347167)、[pocketwatch_weapon＝警钟](../../../raw/current/scripts/languages/chinese_s.po#L347179-L347182)。
 
 ## 典型接入
 
@@ -107,4 +108,5 @@ end
 - 游戏运行：未运行。
 - 结构检查：validate_page 与 validate_source_links --strict 执行结果见本批交付报告。
 
-返回 [[reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。

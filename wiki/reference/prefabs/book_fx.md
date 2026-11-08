@@ -1,12 +1,12 @@
 ---
 title: "读书施法书本特效（book_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-11-20"
 type: prefab
 summary: "读书动作中挂在读者身上的书本特效：薇克巴顿/麦克斯韦两套、步行/骑乘双版本共六个注册名，联网 FX 由 SGwilson book 状态按书本标签与骑乘自动选型，施法结算失败播失败动画与音效。"
 aliases: ["book_fx", "book_fx_mount", "waxwell_book_fx", "waxwell_book_fx_mount", "waxwell_shadow_book_fx", "waxwell_shadow_book_fx_mount", "读书特效", "施法书本特效"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/book_fx.lua", "stategraphs/SGwilson.lua", "prefabs/waxwelljournal.lua", "prefabs/books.lua", "prefabs/wickerbottom.lua", "prefabs/waxwell.lua"]
 reliability: verified
 validation: source-reviewed
@@ -40,7 +40,7 @@ status: active
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 生成者：SGwilson `book` 状态 | 按书本 `shadowmagic` 标签选 waxwell/book 系，`rider:IsRiding()` 追加 `_mount` 后缀，SpawnPrefab 后 `SetParent(读者)`；repeatcast 时 `SetFrame(总帧数+6)` 对齐续读 | 此处为主模拟 SG；FX 通过 Network 同步，不能把 SGwilson 当成预测客户端状态图 | [选型与生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10061-L10070)、[续读入口](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10031-L10036) |
-| 标签来源：shadowmagic | `waxwelljournal` 实体挂该标签 → 读书换 waxwell 系特效；薇克巴顿书目无此标签走 book_fx | 书本实体标签，生成时读取 | [waxwelljournal](../../../raw/current/scripts/prefabs/waxwelljournal.lua#L634) |
+| 标签来源：shadowmagic | [[reference/prefabs/waxwelljournal#注册与构造|暗影秘典]] 实体挂该标签 → 读书换 waxwell 系特效；薇克巴顿书目无此标签走 book_fx | 书本实体标签，生成时读取 | [waxwelljournal](../../../raw/current/scripts/prefabs/waxwelljournal.lua#L634) |
 | 生命周期：book → book2 | book 结束时把 `statemem.book_fx` 经 data 传入 book2 继续使用；book2 按帧跳对齐 | 打断时 book onexit Remove；book2 onexit 兜底 Remove | [移交](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10080-L10090)、[book2 兜底](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10354-L10356) |
 | 失败路径：fail_fx 事件 | book2 第 44/50 帧把 fx 解绑、定位并按读者转向，`PerformBufferedAction` 失败时 `PushEvent("fail_fx", 读者)`；OnFail 播 failanim＋读者播失败音效 | 仅注册了 failanim 的 book_fx/book_fx_mount 生效；事件 doer 参数即读者 | [解绑与结算](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10276-L10298)、[OnFail](../../../raw/current/scripts/prefabs/book_fx.lua#L7-L12) |
 | 关联 Prefab：`fx_<名>_over_book` 族 | 每本书的法术专属前后层（book2 从 `book.def.fx_over_prefab/fx_under_prefab` 生成）是**另一工厂族**（books.lua 生成），不在本页六个注册名内 | 骑乘时同样追加 `_mount` | [def 生成](../../../raw/current/scripts/prefabs/books.lua#L981-L989)、[生成点](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10132-L10144) |
@@ -74,5 +74,6 @@ inst:AddTag("shadowmagic") -- 读书特效换用 waxwell_book_fx 系（黑色书
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
-返回 [[reference/prefabs/fx-character-index|角色技能、施法与读书]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-character-index|角色技能、施法与读书]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。

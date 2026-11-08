@@ -1,13 +1,13 @@
 ---
 title: "暗影主教羽群、裂隙门粒子与墨荒替身／附体特效（shadow_bishop_fx 等 4 注册）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-11-23"
 type: prefab
 summary: "暗影 Boss 与裂隙生物系的 4 个联网 FX：暗影主教的攻击羽群（继承宿主缩放与透明度）、暗影裂隙门的分阶段粒子层（宿主单槽引用管生灭）、墨荒巨口的跳跃替身（带物理的攻城壳）、虚空面具附体死亡的复活演出（animover 后给宿主发面具）。"
 aliases: ["shadow_bishop_fx", "shadowrift_portal_fx", "shadowthrall_mouth_dupe_fx", "shadowthrall_parasite_fx", "暗影主教羽群", "裂隙门粒子", "墨荒替身", "巨口跳跃特效", "虚空面具复活特效", "暗影棋子特效", "暗影裂隙特效"]
 tags: [prefab, fx, creature, server-client]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/shadowchesspieces.lua", "stategraphs/SGshadow_bishop.lua", "prefabs/shadowrift_portal.lua", "prefabs/lunarrift_portal.lua", "components/riftspawner.lua", "prefabs/shadowthrall_mouth.lua", "stategraphs/SGshadowthrall_mouth.lua", "components/shadowthrallmanager.lua", "prefabs/shadowthrall_parasite.lua", "components/shadowparasitemanager.lua", "components/corruption.lua", "prefabs/clockwork_common.lua", "entityscript.lua", "tuning.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/shadowchesspieces.lua", "stategraphs/SGshadow_bishop.lua", "stategraphs/SGshadow_chesspieces.lua", "prefabs/shadowrift_portal.lua", "prefabs/lunarrift_portal.lua", "components/riftspawner.lua", "prefabs/shadowthrall_mouth.lua", "stategraphs/SGshadowthrall_mouth.lua", "stategraphs/SGshrouden.lua", "components/shadowthrallmanager.lua", "prefabs/shadowthrall_parasite.lua", "components/shadowparasitemanager.lua", "components/corruption.lua", "prefabs/clockwork_common.lua", "entityscript.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：4 个 FX 分四条宿主链——①`shadow_bishop_fx`：暗影主教攻击时在自身位置反复绽放的**羽群动画**（一次 `feather_loop` 播完自删，继承宿主缩放与半透明）；②`shadowrift_portal_fx`：暗影裂隙门的**分阶段粒子层**（`particle_N_pre/loop`，阶段升级换档、关门播消失），生灭完全由裂隙门单槽引用管理；③`shadowthrall_mouth_dupe_fx`：墨荒巨口的**跳跃替身**——带 50 质量物理的联网壳，巨口隐身时它替身起跳落地；④`shadowthrall_parasite_fx`：虚空面具宿主死亡后的**复活演出**——播 `atk` 一次，结束后给宿主装备新面具并满血复活。[主教 FX 注册](../../../raw/current/scripts/prefabs/shadowchesspieces.lua#L552-L555)、[裂隙 FX 注册](../../../raw/current/scripts/prefabs/shadowrift_portal.lua#L521-L523)、[巨口 FX 注册](../../../raw/current/scripts/prefabs/shadowthrall_mouth.lua#L390-L391)、[寄生 FX 注册](../../../raw/current/scripts/prefabs/shadowthrall_parasite.lua#L209-L210)
-- 本体辨析：`shadow_bishop`（官方名"暗影主教"，[po](../../../raw/current/scripts/languages/chinese_s.po#L349255-L349257)）是三暗影棋子之一（带升级／掉落／Brain 的玩法怪）；`shadowrift_portal`（官方名"裂隙"，[po](../../../raw/current/scripts/languages/chinese_s.po#L349170-L349172)）是裂隙系统在洞穴投放的世界设施（`riftspawner` 按 rift 定义生成，[投放](../../../raw/current/scripts/components/riftspawner.lua#L114-L122)）；`shadowthrall_mouth`（官方名"墨荒"，[po](../../../raw/current/scripts/languages/chinese_s.po#L349210-L349212)，阴影阵营显示名"狞笑"，[po](../../../raw/current/scripts/languages/chinese_s.po#L349214-L349217)）是 shadowthrallmanager 召唤的三类憎恶之一（[点选](../../../raw/current/scripts/components/shadowthrallmanager.lua#L235-L248)）；`shadowthrall_parasite`（官方名"虚空面具"，[po](../../../raw/current/scripts/languages/chinese_s.po#L349220-L349222)，阴影显示名"暗域先驱"）是面具附体系统的浮游体。四者玩法本页只辨析链条。
+- 本体辨析：`shadow_bishop`（官方名"暗影主教"，[po](../../../raw/current/scripts/languages/chinese_s.po#L349345-L349347)）是三暗影棋子之一（带升级／掉落／Brain 的玩法怪）；`shadowrift_portal`（官方名"裂隙"，[po](../../../raw/current/scripts/languages/chinese_s.po#L349260-L349262)）是裂隙系统在洞穴投放的世界设施（`riftspawner` 按 rift 定义生成，[投放](../../../raw/current/scripts/components/riftspawner.lua#L114-L122)）；`shadowthrall_mouth`（官方名"墨荒"，[po](../../../raw/current/scripts/languages/chinese_s.po#L349300-L349302)，阴影阵营显示名"狞笑"，[po](../../../raw/current/scripts/languages/chinese_s.po#L349304-L349307)）是 shadowthrallmanager 召唤的三类憎恶之一（[点选](../../../raw/current/scripts/components/shadowthrallmanager.lua#L235-L248)）；`shadowthrall_parasite`（官方名"虚空面具"，[po](../../../raw/current/scripts/languages/chinese_s.po#L349310-L349312)，阴影显示名"暗域先驱"）是面具附体系统的浮游体。四者玩法本页只辨析链条。
 - 重要副作用：羽群与粒子 FX 零玩法组件；**替身 FX 带真实物理**（CHARACTERS 碰撞组、GROUND 碰撞罩，质量 50）；寄生 FX 的 `animover` 回调会**改宿主玩法状态**（装备面具、满血、切 `parasite_revive` 状态）。羽群与寄生 FX 有 `animover` 自删；替身的 `animover` 只推事件给宿主，不删自己；粒子 FX 无自删。
 - 修改边界：只覆盖 4 注册的工厂、生成点、父挂与清理；棋子升级数值、裂隙门阶段／瘴气／孵怪、墨荒战斗状态机全貌、面具附体系统全链不展开。
 - 名称：4 个覆盖注册名在简中 `chinese_s.po` 均无 `STRINGS.NAMES` 键（检索 `NAMES.SHADOW_BISHOP_FX`／`SHADOWRIFT_PORTAL_FX`／`SHADOWTHRALL_MOUTH_DUPE_FX`／`SHADOWTHRALL_PARASITE_FX` 皆无命中），标题中文为已核验效果描述，非官方译名。
@@ -42,16 +42,16 @@ status: active
 | `SGshadow_bishop` `attack_loop` 状态 | `shadow_bishop_fx` | 主模拟；同状态内 `DoPeriodicTask(1.2, DoSwarmFX, .5)` 反复绽放，主教向目标推进并按 `ATTACK_TICK`(0.5) 群体判定 | [循环任务](../../../raw/current/scripts/stategraphs/SGshadow_bishop.lua#L96-L99)、[调值](../../../raw/current/scripts/tuning.lua#L1607-L1608) |
 | `shadowrift_portal` 工厂（`CreateParticleFx`） | `shadowrift_portal_fx` | **工厂内生点位于 SetPristine 之前的共享段——两端各执行一次**，并登记 `highlightchildren`；主模拟 `OnPortalWake` 另有补建（睡眠时已删） | [工厂生成](../../../raw/current/scripts/prefabs/shadowrift_portal.lua#L393-L395)、[唤醒补建](../../../raw/current/scripts/prefabs/shadowrift_portal.lua#L238-L247) |
 | `shadowthrall_mouth` 工厂 | `shadowthrall_mouth_dupe_fx` | 主模拟；巨口组装时生成，随即 `RemoveFromScene` 收起、写 `dupe.main = inst` 回指宿主 | [生成与收起](../../../raw/current/scripts/prefabs/shadowthrall_mouth.lua#L273-L275) |
-| `SGshadowthrall_mouth` `leap` 状态 | `shadowthrall_mouth_dupe_fx` | 主模拟；巨口 `Hide`＋关碰撞，替身 `ReturnToScene` 传送到宿主位、播 `leap`、按目标距离定速度冲出；`dupe_animover` 回调切 `land`，onexit 再 `RemoveFromScene` 收回 | [leap 使用](../../../raw/current/scripts/stategraphs/SGshadowthrall_mouth.lua#L558-L600)、[跳冷却](../../../raw/current/scripts/tuning.lua#L7725) |
+| `SGshadowthrall_mouth` `leap` 状态 | `shadowthrall_mouth_dupe_fx` | 主模拟；巨口 `Hide`＋关碰撞，替身 `ReturnToScene` 传送到宿主位、播 `leap`、按目标距离定速度冲出；`dupe_animover` 回调切 `land`，onexit 再 `RemoveFromScene` 收回 | [leap 使用](../../../raw/current/scripts/stategraphs/SGshadowthrall_mouth.lua#L558-L600)、[跳冷却](../../../raw/current/scripts/tuning.lua#L7726) |
 | `shadowparasitemanager:ReviveHosted` | `shadowthrall_parasite_fx` | 主模拟；被面具附体的宿主死亡后，其死亡状态调本方法：在尸体位生成 FX 并写 `fx.target = 宿主` | [ReviveHosted](../../../raw/current/scripts/components/shadowparasitemanager.lua#L378-L399) |
 
-`shadowrift_portal_fx` 的阶段驱动全部由裂隙门发起：`TryStageUp` 调 `PlayStage(next_stage)` 换档（1→3 级，每级约 4 天＋随机，[升级](../../../raw/current/scripts/prefabs/shadowrift_portal.lua#L127-L129)、[调值](../../../raw/current/scripts/tuning.lua#L7778-L7782)）；`ClosePortal`（15 天到期）先让粒子 `Disappear`、再按消失动画时长排 `be_removed` 计时删门（[关门](../../../raw/current/scripts/prefabs/shadowrift_portal.lua#L166-L181)）；读档按存档阶段直接 `PlayStage(stage, true)` 或播消失（[读档](../../../raw/current/scripts/prefabs/shadowrift_portal.lua#L271-L281)）。
+`shadowrift_portal_fx` 的阶段驱动全部由裂隙门发起：`TryStageUp` 调 `PlayStage(next_stage)` 换档（1→3 级，每级约 4 天＋随机，[升级](../../../raw/current/scripts/prefabs/shadowrift_portal.lua#L127-L129)、[调值](../../../raw/current/scripts/tuning.lua#L7779-L7783)）；`ClosePortal`（15 天到期）先让粒子 `Disappear`、再按消失动画时长排 `be_removed` 计时删门（[关门](../../../raw/current/scripts/prefabs/shadowrift_portal.lua#L166-L181)）；读档按存档阶段直接 `PlayStage(stage, true)` 或播消失（[读档](../../../raw/current/scripts/prefabs/shadowrift_portal.lua#L271-L281)）。
 
 ### 宿主链辨析（各自怎么走到 FX）
 
-- **暗影主教**：发条主教（`bishop` 标签棋子）被国王魔杖类腐蚀命中时，`corruption` 组件推 `ms_becomeshadowchess` 事件（[推送](../../../raw/current/scripts/components/corruption.lua#L160-L163)），发条侧 `OnBecomeShadowChess` 按标签映射 `SpawnPrefab("shadow_bishop")` 并继承位置朝向（[映射与生成](../../../raw/current/scripts/prefabs/clockwork_common.lua#L203-L220)；bishop/knight/rook 三 prefab 的监听已 grep 复核）。主教靠击杀其他棋子积累升级（等级改变缩放、alpha 与羽群观感，[升级](../../../raw/current/scripts/prefabs/shadowchesspieces.lua#L178-L218)）。
+- 发条主教受国王魔杖腐化后，通过 `ms_becomeshadowchess` 变为**暗影主教**，继承原位置和朝向。附近异型棋子在死亡结算帧发出晋阶通知，主教按[[reference/prefabs/shadowchesspieces#晋阶与恢复|来源和等级条件]]登记。晋阶改变本体缩放和透明度，两项反映在后续生成的羽群上。 [事件](../../../raw/current/scripts/components/corruption.lua#L160-L163) · [映射与生成](../../../raw/current/scripts/prefabs/clockwork_common.lua#L203-L220) · [升级](../../../raw/current/scripts/prefabs/shadowchesspieces.lua#L178-L218) · [羽群复制](../../../raw/current/scripts/stategraphs/SGshadow_bishop.lua#L13-L17)
 - **裂隙门**：`riftspawner` 在洞穴按 `CreateRiftPortalDefinition("shadowrift_portal", ...)` 注册的定义投放（阴影亲和、三类洞窟限定），门本体带障碍物理／震地／瘴气播种／孵怪（[定义](../../../raw/current/scripts/prefabs/shadowrift_portal.lua#L502-L516)、[门工厂](../../../raw/current/scripts/prefabs/shadowrift_portal.lua#L355-L460)）。
-- **墨荒巨口**：`shadowthrallmanager` 召唤憎恶时按配额把 `shadowthrall_mouth` 作为三类之一生成（[召唤](../../../raw/current/scripts/components/shadowthrallmanager.lua#L235-L248)）；巨口被 shadow_pillar 类来源 root 时，事件经 `inst.dupe` 的监听把 `rooted` 组件同步装到替身上（[root 同步](../../../raw/current/scripts/prefabs/shadowthrall_mouth.lua#L69-L78)、[监听](../../../raw/current/scripts/prefabs/shadowthrall_mouth.lua#L323-L324)）。
+- **[[reference/prefabs/shadowthrall-mouth-wings|墨荒巨口]]**：受控裂缝采用巨口编队时，`shadowthrallmanager` 为三个槽都生成 `shadowthrall_mouth`（[组队](../../../raw/current/scripts/components/shadowthrallmanager.lua#L218-L250)）。暗影憎恶另由自身状态图生成巨口，再调用 `OnShroudenSummon`（[生成回调](../../../raw/current/scripts/stategraphs/SGshrouden.lua#L378-L384)、[召唤时序](../../../raw/current/scripts/stategraphs/SGshrouden.lua#L1494-L1514)）。巨口被 shadow_pillar 类来源 root 时，事件经 `inst.dupe` 的监听把 `rooted` 组件同步装到替身上（[root 同步](../../../raw/current/scripts/prefabs/shadowthrall_mouth.lua#L69-L78)、[监听](../../../raw/current/scripts/prefabs/shadowthrall_mouth.lua#L323-L324)）。
 - **虚空面具**：面具击杀宿主时给死者写 `shadowthrall_parasite_hosted_death` 标记（hats.lua:5593，grep 复核）；猪／蜘蛛／兔人／鱼人／石虾的死亡状态据此改走"被附体死亡"分支并调 `ReviveHosted`（五个 SG 的调用点已 grep 复核）；玩家的死亡走 SGwilson 专属 `death_hosted` 状态自行复活，**不经过本 FX**（SGwilson 全文无 `shadowthrall_parasite_fx` 引用）。
 
 ### 清理路径
@@ -102,9 +102,11 @@ inst.dupe.Physics:SetMotorVelOverride(dist / inst.dupe.AnimState:GetCurrentAnima
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
 
 - 第 15 轮补正（2026-11-07）：补 `AddChild`／`children` 回收锚点，区分 animover 自删与 dupe 事件；同步维护日期。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-11）。
+- 2026-11-23（`steam-buildid:26474873`）复核暗影主教。核对三型死亡结算帧向 25 单位内的其他存活棋子广播，主教按异型、来源等级和去重门禁登记。核对晋阶后本体缩放与 alpha `0.5 + 0.12 × (level - 1)` 由新生成的羽群复制。未运行游戏。 [[reference/stategraphs/SGshadow_bishop#晋阶与死亡帧|各型结算帧]] · [半径](../../../raw/current/scripts/stategraphs/SGshadow_chesspieces.lua#L74) · [广播](../../../raw/current/scripts/stategraphs/SGshadow_chesspieces.lua#L301-L316) · [登记条件](../../../raw/current/scripts/prefabs/shadowchesspieces.lua#L149-L158) · [缩放与 alpha](../../../raw/current/scripts/prefabs/shadowchesspieces.lua#L186-L194) · [羽群复制](../../../raw/current/scripts/stategraphs/SGshadow_bishop.lua#L13-L17)
 
 ## 相关链接
 
 - [[reference/prefabs/shadowthrall_projectile_fx|墨荒弹幕投射物]]（同一墨荒宿主系的攻击 FX，对照"伤害留在弹体"的写法）
 - [[reference/prefabs/shadow_pillar|暗影囚牢·影柱法术体系]]（巨口被 root 的来源方；rooted 组件见 [[reference/components/rooted]]）
-- 返回 [[reference/prefabs/fx-shadow-index|暗影生物、裂隙生物与附着]]
+- 返回 [[index/reference/prefabs/fx-shadow-index|暗影生物、裂隙生物与附着]]

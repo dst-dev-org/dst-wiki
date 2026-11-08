@@ -1,12 +1,12 @@
 ---
 title: "wax"
 created: "2026-10-23"
-updated: "2026-11-01"
+updated: "2026-11-22"
 type: component
 summary: "把物品标记为普通蜂蜡或蜡喷雾，接入目标 waxable 的打蜡动作与成功消耗。"
 aliases: ["蜂蜡材料", "蜡喷雾", "打蜡工具", "wax"]
 tags: [component, item, actions, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["components/wax.lua", "components/waxable.lua", "componentactions.lua", "actions.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua", "prefabs/beeswax.lua", "prefabs/beeswax_spray.lua"]
 reliability: verified
 validation: source-reviewed
@@ -44,7 +44,7 @@ status: active
 
 对新网络 Prefab，保留网络共同构造、`SetPristine()` 与服务端返回边界；原版两种材料都在此门禁后挂 `wax`，喷雾通过属性 setter 添加类型标签。[普通材料](../../../raw/current/scripts/prefabs/beeswax.lua#L38-L61) [喷雾](../../../raw/current/scripts/prefabs/beeswax_spray.lua#L102-L131)
 
-交互发现既支持拿材料作用于目标，也支持装备工具右键目标，两者都要求目标有 `waxable` 且两种喷雾标签相等。双端玩家 SG 按材料 `waxspray` 标签选择 `spray_wax`，否则 `dolongaction`；喷雾服务端在动画第 13 帧执行动作，客户端只预览与等待服务端状态。[采集一](../../../raw/current/scripts/componentactions.lua#L1932-L1936) [采集二](../../../raw/current/scripts/componentactions.lua#L2564-L2568) [服务端选择](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1612-L1617) [客户端选择](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L850-L855) [执行时点](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12374-L12390) [预览](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L2711-L2723)
+交互发现既支持拿材料作用于目标，也支持装备工具右键目标，两者都要求目标有 `waxable` 且两种喷雾标签相等。双端玩家 SG 按材料 `waxspray` 标签选择 `spray_wax`，否则 `dolongaction`；喷雾服务端在动画第 13 帧执行动作，客户端只预览与等待服务端状态。[采集一](../../../raw/current/scripts/componentactions.lua#L1932-L1936) [采集二](../../../raw/current/scripts/componentactions.lua#L2564-L2568) [服务端选择](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1612-L1617) [客户端选择](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L850-L855) [执行时点](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12400-L12402) [预览](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L2711-L2723)
 
 成功消费与目标效果必须由 [[reference/components/waxable#典型接入]] 协调；要调整喷雾次数，复用 [[reference/components/finiteuses#典型接入]]，不要在材料回调额外扣一次。
 
@@ -63,3 +63,4 @@ status: active
 - 游戏运行：未运行；新材料与目标组合未实测。
 - 结构检查：页面格式／链接与源码锚点严格检查通过；本页仅说明原版组装，无新增完整 Lua 示例。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。

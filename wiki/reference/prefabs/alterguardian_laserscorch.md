@@ -1,7 +1,7 @@
 ---
 title: "天体英雄激光、灼烧与地面特效（alterguardian_laserscorch 等）"
 created: "2026-11-04"
-updated: "2026-11-04"
+updated: "2026-11-29"
 type: prefab
 summary: "天体英雄与天体后裔的八项外围表现注册：激光焦痕／烟尾／命中加色、裂隙与超新星灼烧叠层、三阶段陷阱脉冲地圈、四阶段砸地环与喷发；按工厂、端与三种收尾协议分组核验。"
 aliases: ["alterguardian_laserscorch", "alterguardian_lasertrail", "alterguardian_laserhit", "alterguardian_lunar_fissure_burn_fx", "alterguardian_lunar_supernova_burn_fx", "alterguardian_phase3trapgroundfx", "alterguardian_phase4_lunarrift_slam_fx", "alterguardian_phase4_lunarrift_erupt_fx", "天体英雄激光、灼烧与地面特效", "天体英雄与天体后裔的激光、灼烧与地面特效", "天体英雄激光焦痕", "天体英雄灼烧地面特效", "天体后裔砸地特效"]
@@ -55,7 +55,7 @@ status: active
 | `alterguardian_phase4_lunarrift_slam_fx` | `slamfxfn`：Transform＋AnimState＋Network → bank/build `bomb_lunarplant` 播 `used`，`Hide("bomb")`、`OverrideSymbol("sleepcloud_pre","sleepcloud","sleepcloud_pre")`，bloom、MultColour alpha 0.2、AddColour、点采样、缩放 2、LightOverride 0.5 → FX／NOCLICK → 非专服建非联网子实体 `slamfx_CreateGroundFx`（bank/build `wagboss_robot` 播 `atk_ground_projection`，OnGround／背景层、alpha 0.2、缩放 5/3.3）并 SetParent → SetPristine → 客户端把子环动画时间对准主层一次并自摘 → 主模拟 animover Remove、`persists=false`。 | 烟雾主层＋地面投影环；专服不建环；子环不联网，只在本端存在；主层 animover Remove 不显式移除子环，引擎级联未核验。[主工厂](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L1153-L1193)、[子环](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L1119-L1146)、[客户端对时](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L1148-L1151)、[资源](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L14-L19)、[注册](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L1233) |
 | `alterguardian_phase4_lunarrift_erupt_fx` | `eruptfxfn`：Transform＋AnimState＋Network → bank/build `wagboss_lunar_blast` 播 `blast_01`，bloom、MultColour alpha 0.4、LightOverride 0.5 → FX／NOCLICK → SetPristine → 客户端早退 → 主模拟 50% 改播 `blast_02`，animover Remove、`persists=false`。 | 单发喷发、无地面朝向；与灼烧层共用 `wagboss_lunar_blast` 资源。[工厂](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L1197-L1228)、[资源](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L21-L24)、[注册](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L1234) |
 
-八个注册名都没有对应的 `STRINGS.NAMES.*` 键（`languages/chinese_s.po` 全文件定向检索）；标题与表中的“焦痕／烟尾／命中闪光／灼烧叠层／脉冲地圈／砸地环／喷发”均为已核验效果描述，不是官方译名。宿主官方名：三阶段 `ALTERGUARDIAN_PHASE3`＝天体英雄（[po](../../../raw/current/scripts/languages/chinese_s.po#L338559-L338562)），四阶段 `ALTERGUARDIAN_PHASE4_LUNARRIFT`＝天体后裔（[po](../../../raw/current/scripts/languages/chinese_s.po#L338579-L338582)）。
+八个注册名都没有对应的 `STRINGS.NAMES.*` 键（`languages/chinese_s.po` 全文件定向检索）；标题与表中的“焦痕／烟尾／命中闪光／灼烧叠层／脉冲地圈／砸地环／喷发”均为已核验效果描述，不是官方译名。宿主官方名：三阶段 `ALTERGUARDIAN_PHASE3`＝天体英雄（[po](../../../raw/current/scripts/languages/chinese_s.po#L338644-L338647)），四阶段 `ALTERGUARDIAN_PHASE4_LUNARRIFT`＝天体后裔（[po](../../../raw/current/scripts/languages/chinese_s.po#L338664-L338667)）。
 
 ### 端与收尾对照
 
@@ -74,7 +74,7 @@ status: active
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 生成者：三阶段 SG `atk_beam` | 第 35 帧调用三次 `SpawnBeam`；`SpawnBeam` 沿 i=0..10 共 11 格生成（首格为 `alterguardian_laserempty`，只有伤害、无 AnimState／Light，DoDamage 走 else 分支 2 帧后自删；其余为 `alterguardian_laser`），循环后另补 2 道，带 `caster` 和 `Trigger`；第二次 blast 传 `skipscorch=true`，只跳过焦痕，烟尾仍生成。 | 主模拟；空激光只结算伤害、不产生视觉；首击 10 条可视激光＋1 条空激光，循环后再补 2 道。 | [状态时间轴](../../../raw/current/scripts/stategraphs/SGalterguardian_phase3.lua#L689-L717)、[SpawnBeam](../../../raw/current/scripts/stategraphs/SGalterguardian_phase3.lua#L61-L140)、[第二击](../../../raw/current/scripts/stategraphs/SGalterguardian_phase3.lua#L118-L126) |
+| 生成者：三阶段 SG `atk_beam` | 第 35 帧调用三次 `SpawnBeam`。每次调用按 11 格排两轮，首格用 `alterguardian_laserempty`，其余用 `alterguardian_laser`。循环后另补两段可见段。第二轮的可见段仍生成烟尾，跳过焦痕。 | 主模拟。空段省去落点火花、灯光、焦痕和烟尾。 | [[reference/prefabs/alterguardian_phase1#激光段与命中|激光段与命中]]、[状态时间轴](../../../raw/current/scripts/stategraphs/SGalterguardian_phase3.lua#L689-L717)、[逐段调度](../../../raw/current/scripts/stategraphs/SGalterguardian_phase3.lua#L96-L139)、[段自身表现](../../../raw/current/scripts/prefabs/alterguardian_laser.lua#L39-L70)、[目标闪光入口](../../../raw/current/scripts/prefabs/alterguardian_laser.lua#L145-L166) |
 | 生成者：三阶段 SG `atk_sweep` | 第 37 帧调用 1-3 次 `SpawnSweep`；按距离分 10+ 段生成同名激光，第二 blast 同样 `skipscorch`。 | 主模拟；扫射段数随距离增加。 | [状态时间轴](../../../raw/current/scripts/stategraphs/SGalterguardian_phase3.lua#L808-L823)、[SpawnSweep](../../../raw/current/scripts/stategraphs/SGalterguardian_phase3.lua#L146-L216) |
 | 生成者：拾荒疯猪炮击 SG | `SpawnLaser`／`SpawnLaserHitOnly` 是唯一向 `Trigger` 传 `scale`、`scorchscale`、`hitscale` 与击退参数的调用方；`scorchscale < 0.2` 时跳过焦痕；第 5 帧先给自身生成 `laserhit`，再生成六道激光。 | 主模拟；属混合玩法复用，本页只核验其表现子实体。 | [炮击](../../../raw/current/scripts/stategraphs/SGdaywalker2.lua#L453-L486)、[时间轴](../../../raw/current/scripts/stategraphs/SGdaywalker2.lua#L1456-L1472) |
 | 生成者：三阶段召唤圈 | `start_summon_circle` 生成 `alterguardian_phase3circle`；它每 3 帧在圆周点生成 `lasertrail`，这是烟尾唯一的非激光生成点。 | 主模拟；与召唤警示光柱并存，光柱见兄弟页。 | [start_summon_circle](../../../raw/current/scripts/stategraphs/SGalterguardian_phase3.lua#L222-L234)、[圆周生成](../../../raw/current/scripts/prefabs/alterguardian_phase3circle.lua#L28-L38)、[任务](../../../raw/current/scripts/prefabs/alterguardian_phase3circle.lua#L56) |
@@ -132,10 +132,9 @@ fx:SetFxSize("med") -- 仅主模拟挂载；small / med / large
 
 ## 验证记录
 
-- 源码审阅：2026-11-04，Steam buildid 26335394。逐注册核验八个注册的工厂链、AnimState／bank／build／anim、符号覆盖、缩放、标签、netvar、端与清理，并追到生成者：`alterguardian_laser.lua` 全文、`alterguardian_lunar_fissures.lua` 全文、`alterguardian_phase3trap.lua` 全文、`alterguardian_phase4_lunarrift.lua` 的 FX 工厂段（L1119-L1234）；另核 `lunarfissureburning`／`lunarsupernovaburning` 组件、三阶段与四阶段 SG、`SGdaywalker2` 炮击、`alterguardian_phase3circle`。以 `raw/current/scripts` 全目录 Lua 文件反查八个完整注册名及 `alterguardian_laser`、`phase3trapground`、`lunar_fissure_burn`、`lunar_supernova_burn`、`phase4_lunarrift_slam`、`phase4_lunarrift_erupt` 前缀；命中调用均列于上表，`prefabs`／依赖数组不计生成。`languages/chinese_s.po` 全文件检索八个 `STRINGS.NAMES.*` 无命中；宿主官方名按 `ALTERGUARDIAN_PHASE3`／`ALTERGUARDIAN_PHASE4_LUNARRIFT` 条目核对。各动画包内容、实际帧数、晚加入表现未核验。
+- 源码审阅：2026-11-04，Steam buildid 26335394。逐注册核验八个注册的工厂链、AnimState／bank／build／anim、符号覆盖、缩放、标签、netvar、端与清理，并追到生成者：`alterguardian_laser.lua` 全文、`alterguardian_lunar_fissures.lua` 全文、`alterguardian_phase3trap.lua` 全文、`alterguardian_phase4_lunarrift.lua` 的 FX 工厂段（L1119-L1234）；另核 `lunarfissureburning`／`lunarsupernovaburning` 组件、三阶段与四阶段 SG、`SGdaywalker2` 炮击、`alterguardian_phase3circle`。以 `raw/current/scripts` 全目录 Lua 文件反查八个完整注册名及 `alterguardian_laser`、`phase3trapground`、`lunar_fissure_burn`、`lunar_supernova_burn`、`phase4_lunarrift_slam`、`phase4_lunarrift_erupt` 前缀；命中调用均列于上表，`prefabs`／依赖数组不计生成。`languages/chinese_s.po` 全文件检索八个 `STRINGS.NAMES.*` 无命中；宿主官方名按 `ALTERGUARDIAN_PHASE3`／`ALTERGUARDIAN_PHASE4_LUNARRIFT` 条目核对。两段 Lua 示例均做过语法检查。2026-11-29 在 Steam build `26797476` 定向核对三阶段直射的分段生成、落点演出分支，以及空段与目标闪光的接线。
 - 分档说明：覆盖 4 个文件、8 个注册、三种收尾协议与联网／非联网／专服差异，需要整体对照保留，故 `size_class: complex`。
 - 游戏运行：未运行。
-- 结构检查：validate_page 通过（141 行／27578 字节，complex 档 400 行／32768 字节）；validate_source_links --strict 通过（97 条行引用，0 error／0 warning）；两段 Lua 示例均通过 `parser_probe.exe --syntax-only`。
 - 未覆盖：各动画包的实际帧数与视觉、客户端动画同步细节、`SGdaywalker2` 完整炮击战斗链、三阶段陷阱与四阶段 Boss 的玩法机制（归各自页面）。
 
-返回 [[reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]。
+返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]。

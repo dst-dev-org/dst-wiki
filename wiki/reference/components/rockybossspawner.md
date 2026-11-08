@@ -1,13 +1,13 @@
 ---
 title: "rockybossspawner"
 created: "2026-10-26"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: "component"
-summary: "洞穴世界宿主组件：按 worldsettingstimer 计时把满体型睡眠的 rocky 升级为 rocky_boss（ReplacePrefab 换体并保持群籍），登记 rocky 群、跟踪当前 Boss 的死亡/移除并在无群时补生 rocky。"
+summary: "洞穴世界宿主组件：按 worldsettingstimer 计时把满体型且模拟休眠的 rocky 升级为 rocky_boss。换体后原群仍有效才可入群，并跟踪当前 Boss 的死亡/移除，在无群时补生 rocky。"
 aliases: ["岩石Boss生成器", "岩石龙虾Boss升级", "rockybossspawner"]
 tags: ["component", "lifecycle"]
-dst_build: "steam-buildid:26335394"
-sources: ["components/rockybossspawner.lua", "prefabs/cave.lua", "prefabs/rockyherd.lua", "prefabs/rocky.lua", "tuning.lua"]
+dst_build: "steam-buildid:26474873"
+sources: ["components/rockybossspawner.lua", "prefabs/cave.lua", "prefabs/rockyherd.lua", "prefabs/rocky.lua", "tuning.lua", "mainfunctions.lua", "entityscript.lua", "components/herd.lua"]
 reliability: "verified"
 validation: "source-reviewed"
 status: "active"
@@ -17,16 +17,16 @@ status: "active"
 
 ## 快速判断
 
-- 职责与适用：挂在洞穴世界实体上的主端组件（cave.lua master_postinit 添加，构造即 `assert(TheWorld.ismastersim)`）：用 worldsettingstimer 计时器 `rockyboss_timetospawn` 周期性把一只「满体型＋睡眠中」的岩石龙虾升级为 rocky_boss；无任何 rocky 群时改为补生 rocky；全程跟踪当前 Boss。[components/rockybossspawner.lua:8](../../../raw/current/scripts/components/rockybossspawner.lua#L8 [prefabs/cave.lua:578](../../../raw/current/scripts/prefabs/cave.lua#L578
+- 职责与适用：洞穴世界主端组件（`cave.lua` 的 `master_postinit` 添加，构造即断言 `TheWorld.ismastersim`）。用 `worldsettingstimer` 计时器 `rockyboss_timetospawn`，到点从满体型且 `IsAsleep()` 为真的石虾中挑一只升级为岩石大师。这里检查实体的模拟休眠。无群时补生石虾，生成后跟踪当前大师。两者的行为见[[reference/prefabs/rocky|石虾与岩石大师]]。[组件装配](../../../raw/current/scripts/components/rockybossspawner.lua#L8) [世界挂载](../../../raw/current/scripts/prefabs/cave.lua#L578) [自动升级门禁](../../../raw/current/scripts/components/rockybossspawner.lua#L138-L167)
 - 优先使用：外部只读用 `GetRockyBoss()`；主动升级用 `UpgradeRockyToBoss(rocky)`（须给 rocky 实体）；生成节奏由 `OnPostInit` 注册的计时器驱动，不要自行 StartTimer 重名计时器。
-- 重要副作用：`UpgradeRockyToBoss` 用 `ReplacePrefab(rocky, "rocky_boss")` 原地换体（旧 rocky 实体消失），新 Boss 重新加入原群并挂上死亡/移除监听；Boss 死亡后计时器自动重启。[components/rockybossspawner.lua:70](../../../raw/current/scripts/components/rockybossspawner.lua#L70
+- 重要副作用：`UpgradeRockyToBoss` 用 `ReplacePrefab(rocky, "rocky_boss")` 在旧位置生成大师，再移除石虾。随后若有原群引用，就尝试加回。移除最后一名旧成员会删除空群，因此原群仍有效才可入群。组件为新大师挂死亡和移除监听，死亡后计时器自动重启。[登记与换体](../../../raw/current/scripts/components/rockybossspawner.lua#L48-L77) [替换顺序](../../../raw/current/scripts/mainfunctions.lua#L439-L448) [移除事件](../../../raw/current/scripts/entityscript.lua#L1730-L1752) [成员移除监听](../../../raw/current/scripts/components/herd.lua#L5-L13) [清空成员](../../../raw/current/scripts/components/herd.lua#L127-L149) [空群删除](../../../raw/current/scripts/prefabs/rockyherd.lua#L55-L60)
 - 修改边界：仅洞穴分片（地上 TheWorld 无此组件）；rocky 侧依赖 `herdmember`（herdprefab "rockyherd"）与导出的 `IsMaxSize`，见下文接口契约。
 
 ## 关键接口
 
 | 接口 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
-| `UpgradeRockyToBoss(rocky)` | rocky 实体 → 无返回 | 取 `rocky.components.herdmember:GetHerd()`（无该组件会报错）→ `ReplacePrefab(rocky, "rocky_boss")` → 群存在则 `herd:AddMember(rocky_boss)` → 登记为当前 Boss 并监听其 onremove/death。[components/rockybossspawner.lua:70](../../../raw/current/scripts/components/rockybossspawner.lua#L70 |
+| `UpgradeRockyToBoss(rocky)` | rocky 实体 → 无返回 | 取 `rocky.components.herdmember:GetHerd()`（无该组件会报错）→ `ReplacePrefab(rocky, "rocky_boss")` → 有群引用时尝试 `herd.components.herd:AddMember(rocky_boss)`（原群仍有效才可入群）→ 登记为当前 Boss 并监听其 onremove/death。[升级实现](../../../raw/current/scripts/components/rockybossspawner.lua#L70-L77) |
 | `GetRockyBoss()` | 实体\|nil | 当前 Boss；存读档经 GUID 重连。[components/rockybossspawner.lua:79](../../../raw/current/scripts/components/rockybossspawner.lua#L79 |
 | `OnPostInit()` | — | `worldsettingstimer:AddTimer("rockyboss_timetospawn", ROCKY_BOSS_SPAWNDELAY_BASE + ROCKY_BOSS_SPAWNDELAY_RANDOM, TUNING.SPAWN_ROCKY_BOSS, OnRockyBossTimerDone)` 后 `TryBeginningRockyBossSpawns()`。[components/rockybossspawner.lua:180](../../../raw/current/scripts/components/rockybossspawner.lua#L180 [tuning.lua:9639](../../../raw/current/scripts/tuning.lua#L9639 |
 | `OnSave()` | {boss=GUID}, ents | Boss 存在时记录 GUID 并列入 ents 供 LoadPostPass 重连。[components/rockybossspawner.lua:189](../../../raw/current/scripts/components/rockybossspawner.lua#L189 |
@@ -53,7 +53,7 @@ status: "active"
 
 ## 典型接入
 
-### 把一只满体型睡眠岩石龙虾直接升级为 Boss
+### 把一只满体型石虾直接升级为 Boss
 
 - 前提与选择：洞穴分片服务端代码（组件仅存在于 cave 世界）；从事件回调或控制台拿到 rocky 实体后调用。
 - 生效与撤销：升级即换体，原 rocky 实体消失、不可撤销；已有 Boss 在位时本例直接放弃，避免双 Boss。
@@ -72,12 +72,12 @@ local function TryUpgradeRocky(rocky)
 end
 ```
 
-- 调整与验证：候选筛选（睡眠/满体型）是原版计时器路径的行为，`UpgradeRockyToBoss` 本身不做体型检查，调用方自检如上；生成节奏改值走 `TUNING.ROCKY_BOSS_SPAWNDELAY_*` 与 `SPAWN_ROCKY_BOSS`。
+- 调整与验证：模拟休眠和满体型的候选筛选属于原版计时器路径。`UpgradeRockyToBoss` 本身不做体型检查，调用方自检如上。生成节奏改值走 `TUNING.ROCKY_BOSS_SPAWNDELAY_*` 与 `SPAWN_ROCKY_BOSS`。
 
 ## 常见陷阱与限制
 
-- **UpgradeRockyToBoss 硬依赖 herdmember**：第一行就调 `rocky.components.herdmember:GetHerd()`，对无该组件的实体调用会直接报错；群不存在时跳过 AddMember 但仍完成换体。[components/rockybossspawner.lua:71](../../../raw/current/scripts/components/rockybossspawner.lua#L71
-- **计时器到点不一定出 Boss**：候选必须是满体型且睡眠的 rocky，全部群无候选时仅静默重试 1.5 天 ± 0.5 天；调试先用 `GetDebugString`/`GetRockyBoss` 确认状态。[components/rockybossspawner.lua:156](../../../raw/current/scripts/components/rockybossspawner.lua#L156
+- **UpgradeRockyToBoss 硬依赖 herdmember**：第一行就调 `rocky.components.herdmember:GetHerd()`，对无该组件的实体调用会直接报错。没有原群引用时换体并跳过 `AddMember`。有引用也须留意末员移除触发的空群删除。[升级实现](../../../raw/current/scripts/components/rockybossspawner.lua#L70-L77) [空群删除](../../../raw/current/scripts/prefabs/rockyherd.lua#L55-L60)
+- **计时器到点不一定出 Boss**：候选必须是满体型且处于模拟休眠的 rocky，全部群无候选时仅静默重试 1.5 天 ± 0.5 天。调试先用 `GetDebugString` 或 `GetRockyBoss` 确认状态。[候选与重试](../../../raw/current/scripts/components/rockybossspawner.lua#L145-L166)
 - **仅洞穴分片**：组件由 cave.lua 添加，地上世界读 `TheWorld.components.rockybossspawner` 为 nil。[prefabs/cave.lua:578](../../../raw/current/scripts/prefabs/cave.lua#L578
 - **不要绕过 worldsettingstimer**：计时器名固定 `rockyboss_timetospawn` 且带 `TUNING.SPAWN_ROCKY_BOSS` 总开关；直接对 worldsettingstimer StartTimer 同名计时器会与组件内部状态竞争。[components/rockybossspawner.lua:181](../../../raw/current/scripts/components/rockybossspawner.lua#L181
 
@@ -89,3 +89,4 @@ end
 
 相关：[[reference/components/herdmember]]、[[reference/components/herd]]、[[reference/components/timer]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。

@@ -27,7 +27,7 @@ status: active
 | 接口／字段 | 条件、作用与证据 |
 |---|---|
 | `Mark(doer)` | 已有标记则取消并 true；新标记需 canmarkfn 返回真，否则 false,reason。markfn／unmarkfn 返回值不影响最终结果，不内检玩家、距离、阶段或编号耗尽。[算法](../../../raw/current/scripts/components/markable.lua#L33-L66) |
-| `canmarkfn`／`markfn`／`unmarkfn` | 前者 fn(target,doer)→allowed,reason；另两者 fn(target,doer,id)。默认不设 canmarkfn 就不能新增。原参与者检测由柱子提供，原 stage 的跨柱唯一选择也在宿主回调。[组件](../../../raw/current/scripts/components/markable.lua#L33-L66) [跨柱](../../../raw/current/scripts/prefabs/yotb_post.lua#L81-L97) [参与者](../../../raw/current/scripts/prefabs/yotb_post.lua#L213-L238) |
+| `canmarkfn`／`markfn`／`unmarkfn` | 前者 fn(target,doer)→allowed,reason；另两者 fn(target,doer,id)。默认不设 canmarkfn 就不能新增。原参与者检测由柱子提供，原 stage 的跨柱唯一选择也在宿主回调。[组件](../../../raw/current/scripts/components/markable.lua#L33-L66) [跨柱](../../../raw/current/scripts/prefabs/yotb_post.lua#L81-L97) [参与者](../../../raw/current/scripts/prefabs/yotb_post.lua#L213-L239) |
 | `markpool_reset`／`markpool`／`getid()` | 默认 1～8 随机不重复取用；池空返回 nil，Mark 却仍可调 markfn／尝试添加记录，不自动拒绝第九位。容量需由业务资格保护。[默认／取号](../../../raw/current/scripts/components/markable.lua#L9-L30) [使用](../../../raw/current/scripts/components/markable.lua#L55-L63) |
 | `HasMarked(doer)` | 比较当前 doer 实体，命中 true，未命中无显式返回；不是稳定 userid，也不是 bool false 保证。[查询](../../../raw/current/scripts/components/markable.lua#L90-L95) |
 | `Unmarkall()`／`unmarkallfn` | 先 fn(target) 清业务显示，再重建编号池和 marks；不逐项调用 unmarkfn，不修改 canbemarked。原比赛收尾显式使用。[方法](../../../raw/current/scripts/components/markable.lua#L70-L79) [收尾](../../../raw/current/scripts/components/yotb_stager.lua#L1151-L1161) |

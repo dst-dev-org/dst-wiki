@@ -1,13 +1,13 @@
 ---
 title: "冬季盛宴增益粒子与烤炉火焰 FX（wintersfeastbuff_fx、wintersfeastoven_fire）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-11-08"
 type: prefab
 summary: "冬季盛宴两个外围 FX：冬宴餐桌进食 debuff 链按剩余时长变频投放的随机变体发光粒子（独立落点、animover 自删加休眠即删），与砖砌烤炉烹饪期父挂炉体的联网火焰层（madsciencelab 两阶段回调驱动动画、出菜后由宿主移除）。含与 fire/campfirefire 火焰体系的辨析。"
 aliases: ["wintersfeastbuff_fx", "wintersfeastoven_fire", "冬季盛宴增益粒子", "冬宴buff特效", "节日精神增益", "烤炉火", "砖砌烤炉火层", "冬季盛宴烤炉"]
 tags: [prefab, fx, server-client]
 size_class: standard
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/wintersfeastbuff.lua", "prefabs/wintersfeastoven.lua", "components/feasts.lua", "components/madsciencelab.lua", "stategraphs/SGwilson.lua", "widgets/healthbadge.lua", "widgets/hungerbadge.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -94,7 +94,7 @@ end
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/wintersfeastbuff.lua`、`prefabs/wintersfeastoven.lua`、`components/feasts.lua`、`components/madsciencelab.lua`；按需读取 `stategraphs/SGwilson.lua` feast 动作与 `winters_feast_eat` 状态段、`widgets/healthbadge.lua`／`widgets/hungerbadge.lua` 消费段、`tuning.lua`（WINTERSFEASTBUFF、WINTERSFEASTTABLE、WINTERS_FEAST_OVEN_BASE_COOK_TIME、night_time 推导）。对 2 个覆盖注册名全域反查：`wintersfeastbuff_fx` 命中 3 处（依赖声明 [wintersfeastbuff.lua:3](../../../raw/current/scripts/prefabs/wintersfeastbuff.lua#L3)、生成 [L30](../../../raw/current/scripts/prefabs/wintersfeastbuff.lua#L30)、注册 [L169](../../../raw/current/scripts/prefabs/wintersfeastbuff.lua#L169)）——**生成点唯一**；`wintersfeastoven_fire` 命中 3 处（依赖 [L12](../../../raw/current/scripts/prefabs/wintersfeastoven.lua#L12)、生成 [L75](../../../raw/current/scripts/prefabs/wintersfeastoven.lua#L75)、注册 [L432](../../../raw/current/scripts/prefabs/wintersfeastoven.lua#L432)）——**生成点唯一**。两注册均不在 prefablist.lua（宿主 `wintersfeastbuff`:1459、`wintersfeastoven`:1463 在列）。台账批 9 的 2 注册清单复核无清单外 FX 注册。
-- 名称核验：`languages/chinese_s.po` 定向检索——`WINTERSFEASTOVEN`＝"砖砌烤炉"（[L352220-L352223](../../../raw/current/scripts/languages/chinese_s.po#L352220-L352222)）、`WINTERSFEASTFUEL`＝"节日欢愉"（[L352215-L352218](../../../raw/current/scripts/languages/chinese_s.po#L352215-L352217)）、`ANNOUNCE_WINTERS_FEAST_BUFF`／`ANNOUNCE_WINTERS_FEAST_BUFF_OVER`／`ANNOUNCE_IS_FEASTING` 三键在列（[L7764-L7772](../../../raw/current/scripts/languages/chinese_s.po#L7764-L7772)）；`WINTERSFEASTBUFF_FX`／`WINTERSFEASTOVEN_FIRE` 无 NAMES 键；任务提示的 `WINTERASURE` 拼写全域 0 命中（疑为笔误，正确键系 `WINTERSFEAST*`）。标题中文使用已核验效果描述。
+- 名称核验：`languages/chinese_s.po` 定向检索——`WINTERSFEASTOVEN`＝"砖砌烤炉"（[L352310-L352312](../../../raw/current/scripts/languages/chinese_s.po#L352310-L352312)）、`WINTERSFEASTFUEL`＝"节日欢愉"（[L352305-L352307](../../../raw/current/scripts/languages/chinese_s.po#L352305-L352307)）、`ANNOUNCE_WINTERS_FEAST_BUFF`／`ANNOUNCE_WINTERS_FEAST_BUFF_OVER`／`ANNOUNCE_IS_FEASTING` 三键在列（[L7764-L7772](../../../raw/current/scripts/languages/chinese_s.po#L7764-L7772)）；`WINTERSFEASTBUFF_FX`／`WINTERSFEASTOVEN_FIRE` 无 NAMES 键；任务提示的 `WINTERASURE` 拼写全域 0 命中（疑为笔误，正确键系 `WINTERSFEAST*`）。标题中文使用已核验效果描述。
 - 分档说明：`size_class: standard`——2 注册两条独立链（debuff 变频投放链／烤炉两阶段装配链），触发链用表格压缩；未选 complex，两链均无多状态机。
 - 未覆盖：冬宴餐桌 feast 系统全貌（`wintersfeasttable` 组件的 DepleteFood／席间玩笑与 announce 调度）、烤炉 18 种冬宴菜 cooktime 表与产物结算、`wintersfeastfuel` 的使用链、冬宴装饰物掉落、动画包帧内容与观感；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录（0 error 0 warning 后入库）。
@@ -106,4 +106,5 @@ end
 - [[reference/prefabs/fire|火焰、火光与烟雾特效族]]（firefx 等级表／heater 体系对照——烤炉火不走该链）
 - [[reference/prefabs/collapse_big|建筑倒塌特效]]（烤炉锤毁生成的 `collapse_small`）
 - [[reference/prefabs/wortox_soulecho_buff_fx|沃拓克斯灵魂增益与装备跟随特效族]]（"buff 粒子父挂跟随"的对照模式）
-- 返回 [[reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]（冬宴活动/装备 buff）
+- 返回 [[index/reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]（冬宴活动/装备 buff）
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。

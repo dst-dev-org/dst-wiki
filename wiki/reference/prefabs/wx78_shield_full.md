@@ -75,5 +75,5 @@ end
 - 源码审阅：2026-10-30，Steam buildid 26230496。六名循环配置（含 nofaced 与注释音效）、染色 fn 与血条同步注释、破盾延时脱挂、组件状态机六分支／周期重播／读档重放、模块依赖声明逐条核验；.po 名称键定向核验无结果。未覆盖：`wx78_shield_fx` 动画资源内容、`wx78_possessedbody` 宿主的组件接线条目、转场期间宿主移除的表现归属。
 - 游戏运行：未运行；护盾亮灭节奏与破盾脱挂表现未实测。
 
-返回 [[reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

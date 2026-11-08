@@ -11,7 +11,7 @@ sources:
   - .claude/skills/dst-wiki/references/maintain/maintain-index.md
   - .claude/skills/dst-wiki/references/maintain/write-format.md
   - PLAN.md
-  - wiki/index.md
+  - index/index.md
   - .claude/references/output-format.md
   - raw/current/BUILD.txt
   - raw/current/scripts/prefabs/heatrock.lua
@@ -34,9 +34,11 @@ sources:
 
 服务新增物品、装备、建筑和修改已有机制两类任务。组件、Prefab 与方法数量大，根索引不能罗列全部条目；已知名称时逐层读索引也会增加无效读取。
 
-当前已有 cookbook／reference 导航、模组起步骨架、三份组件页及 modinfo 三份接口页；inventoryitem 已作为道具骨架的必要机制先补齐。W03 已交付精简事实与 [源码查询](../../../dst-wiki-skill/references/query-source.md)，W05 已交付可选 Wiki 索引／查询与章节读取。造物骨架、暖石组合实现与真实任务三路成本比较仍待交付；结构测试及局部读取量不代表完整任务收益。
+当前已有 cookbook／reference 导航、模组起步骨架、三份组件页及 modinfo 三份接口页；inventoryitem 已作为道具骨架的必要机制先补齐。W03 已交付精简事实与 [源码查询](https://github.com/dst-dev-org/dst-wiki-skill/blob/master/references/query/query-source.md)，W05 已交付可选 Wiki 索引／查询与章节读取。造物骨架、暖石组合实现与真实任务三路成本比较仍待交付；结构测试及局部读取量不代表完整任务收益。
 
 ## 三条查询路径
+
+2026-12-02 起，根、分类和叶级导航均在知识仓根的 `index/` 下按 `wiki/` 的目录层级维护。导航沿用原有父子关系及叶级登记；显式导航地址带 `index/` 前缀，正文继续使用原地址。已迁移索引的旧 Wiki 地址在原位无文件时由查询与校验工具解析到新位置。生成的查询缓存仍在 `output/wiki/index.json`。
 
 | 请求特征 | 路径 | 读取范围 |
 |---|---|---|
@@ -50,13 +52,13 @@ sources:
 
 ## 开发任务的读取顺序
 
-默认复用顺序是“目标模组已有实现／方案 → cookbook 组装骨架 → reference 机制／案例 → raw 源码缺口”。这是按子任务选择和回退的顺序，不要求每次读取所有层；执行摘要在 [查询规则](../../../dst-wiki-skill/references/query.md#查询)，本节保存具体设计，不作为普通查询的必读文件。
+默认复用顺序是“目标模组已有实现／方案 → cookbook 组装骨架 → reference 机制／案例 → raw 源码缺口”。这是按子任务选择和回退的顺序，不要求每次读取所有层；执行摘要在 [查询规则](https://github.com/dst-dev-org/dst-wiki-skill/blob/master/references/query/query.md#查询)，本节保存具体设计，不作为普通查询的必读文件。
 
 ### 入口与分支
 
 | 当前子任务 | 第一入口 | 后续路径 |
 |---|---|---|
-| 新建模组，目标尚无入口 | [cookbook 场景导航](../../wiki/cookbook/index.md) 中的 [mod-starter](../../wiki/cookbook/mod-starter.md) | 建立必要入口；配置、名称等功能只读所需 reference 扩展章节 |
+| 新建模组，目标尚无入口 | [cookbook 场景导航](../../index/cookbook/index.md) 中的 [mod-starter](../../wiki/cookbook/mod-starter.md) | 建立必要入口；配置、名称等功能只读所需 reference 扩展章节 |
 | 在新／已有模组新增道具、装备、角色等对象或功能 | 先确认本地约定；有项目专属骨架先复用，否则从 cookbook 导航筛相应场景 | 核对骨架条件、文件／资源／加载位置；按子需求读扩展中的机制章节 |
 | 修改需要新增注册、网络、UI 等尚不明确的多文件组装 | 本地实现确定改动边界，再筛 cookbook 相关接入骨架 | 复用所需组装部分，再补 reference 接口／案例；保留本地架构与已有行为 |
 | 修改已实现的数值／行为或排查现有问题 | 本地相关代码／Wiki，随后直达相关 reference | 读接口、典型接入或陷阱；必要时查源码，不重建骨架或重读起步页 |
@@ -69,7 +71,7 @@ sources:
 1. 将需求拆成新增／修改对象、效果、作用目标、生效条件与单位。判断哪些组装已有、哪些仍有缺口；已有项目代码是本地行为的依据，通用方案不能覆盖其自定义约定。
 2. 需要组装时，在 cookbook 导航按需求与状态筛骨架。已知骨架可直达；导航增长时只筛相关分支，不读取所有页。读所选适用条件、完整必要 demo 和验证边界，再判断是否可复用，不凭标题直接套用。
 3. 从骨架的“按需求扩展”只展开当前功能的 reference 章节，取得接口、副作用、案例与限制。链接是定位入口，章节内容仍需实际读取；没有链接不表示该能力不存在，也不要求必须有一篇完全相同的组合方案。
-4. 没有适用骨架，或骨架只覆盖部分需求时，保留已适用部分，对缺口查 reference 的摘要／别名／标识符／场景标题。分类不明才读 [reference/index](../../wiki/reference/index.md) 选择组件、Prefab、状态机或 API 分支；已知主题直接进入相关页，不从根重新浏览。
+4. 没有适用骨架，或骨架只覆盖部分需求时，保留已适用部分，对缺口查 reference 的摘要／别名／标识符／场景标题。分类不明才读 [reference/index](../../index/reference/index.md) 选择组件、Prefab、状态机或 API 分支；已知主题直接进入相关页，不从根重新浏览。
 5. reference 没有适用案例、证据不够，或版本／本地覆盖影响所用结论时，定向查该子需求的源码定义、关键分支、宿主与必要调用。索引未登记、缓存过期、无命中或截断时先核对相关实际页面／同义措辞；有限检索失败不证明源码没有能力。
 6. 在目标模组组装实现，核对共用持有者、生命周期、网络域、单位与撤销条件。已取得必要证据与上下文就停止扩展；保留未验证范围，开发不自动写共享 Wiki 或另一套模组 Wiki。
 
@@ -102,9 +104,9 @@ sources:
 
 ### 高频入口与页面规模
 
-此前根只列分类，现在按用户需求增加 Top 30 高频快捷节，用少量“需求 → 页面／章节”减少常用任务的中间导航。只链接真实存在且有效的页面，先注明人工精选依据，有实际任务统计后再按记录调整；不凭源码引用频率宣称开发查询频率。当前人工精选起步骨架与三份组件页，不造排名或空链接。执行规则见 [索引维护](../../../dst-wiki-skill/references/maintain/maintain-index.md#top-30-高频入口)。
+此前根只列分类，现在按用户需求增加 Top 30 高频快捷节，用少量“需求 → 页面／章节”减少常用任务的中间导航。只链接真实存在且有效的页面，先注明人工精选依据，有实际任务统计后再按记录调整；不凭源码引用频率宣称开发查询频率。当前人工精选起步骨架与三份组件页，不造排名或空链接。执行规则见 [索引维护](https://github.com/dst-dev-org/dst-wiki-skill/blob/master/references/maintain/maintain-index.md#top-30-高频入口)。
 
-生成／维护的知识页和导航需要可执行的大小约束，初始行数与 UTF-8 字节双上限统一在 [页面格式](../../../dst-wiki-skill/references/maintain/write-format.md#文件大小)。cookbook 为完整 demo 留更大预算，超限先去重／按主题拆分，必要代码与证据不截断，实际生成器与校验器在 W04／W05 落实；当前可直接量取文件，不要求普通用户安装 Python。
+生成／维护的知识页和导航需要可执行的大小约束，初始行数与 UTF-8 字节双上限统一在 [页面格式](https://github.com/dst-dev-org/dst-wiki-skill/blob/master/references/maintain/write-format.md#文件大小)。cookbook 为完整 demo 留更大预算，超限先去重／按主题拆分，必要代码与证据不截断，实际生成器与校验器在 W04／W05 落实；当前可直接量取文件，不要求普通用户安装 Python。
 
 根导航有 30 条入口不表示模型读取 30 个目标，查询仍定向选择少量章节。W05 比较加入快捷节前后的命中、导航读取量、根额外成本和完整结果，并验证上限能发现超长行／大代码块；阈值是初始工程约束，实测不足时在唯一规范调整。
 
@@ -183,7 +185,7 @@ W05 首轮工具归 `scripts/tools/wiki/`：`update_index.py` 校验人工分层
 | W05 | 真实方案、知识索引构建与检索工具、三条路径和 token 成本验证 |
 | W06 | 按文件／区间变化更新、失效检测与影响范围维护 |
 
-W01～W04 已完成；W03 源码查询见 [报告](../../../dst-toolbox/docs/reports/w03/acceptance.md)，W04 两份类型／知识试点见 [报告](../../../dst-toolbox/docs/reports/w04/acceptance.md)。W05 首轮检索实现与测试见 [检视](../../../dst-toolbox/docs/reports/w05/retrieval.md)，用法见 [Wiki 查询](../../../dst-wiki-skill/references/search-wiki.md)；首篇起步 cookbook 已交付，造物骨架、组合方案与完整任务测量未完成。
+W01～W04 已完成；W03 源码查询见 [报告](https://github.com/dst-dev-org/dst-toolbox/blob/master/docs/reports/w03/acceptance.md)，W04 两份类型／知识试点见 [报告](https://github.com/dst-dev-org/dst-toolbox/blob/master/docs/reports/w04/acceptance.md)。W05 首轮检索实现与测试见 [检视](https://github.com/dst-dev-org/dst-toolbox/blob/master/docs/reports/w05/retrieval.md)，用法见 [Wiki 查询](https://github.com/dst-dev-org/dst-wiki-skill/blob/master/references/query/search-wiki.md)；首篇起步 cookbook 已交付，造物骨架、组合方案与完整任务测量未完成。
 
 ## 验收与重新考虑
 
@@ -204,4 +206,4 @@ W05 使用同一组新增内容和机制修改需求，对比直接查源码与 
 
 - [知识库结构与建设顺序](knowledge-base-structure.md)
 - [通用与模组 Wiki 的经验归属](shared-and-mod-wiki.md)
-- [根导航](../../wiki/index.md)
+- [根导航](../../index/index.md)

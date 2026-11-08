@@ -51,4 +51,4 @@ status: active
 - 源码审阅：2026-11-01，Steam buildid 26335394；逐项核验四条 bank、build、anim、sound、fn 和上列调用链。对 `raw/current/scripts` 全树用四个完整注册名及 `farm_plant_`、`yotb`／`confetti`、`pillowfight` 等前缀及拼接模式反查；动态 `farm_plant_` 组装指向植物定义等，未发现额外的上述 FX 生成链。`yotb_confetti` 未找到生成点不证明不存在，也不判为死代码。动画实际外观和时长未运行核验。
 - 游戏运行：未运行。
 
-返回 [[reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]。
+返回 [[index/reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]。

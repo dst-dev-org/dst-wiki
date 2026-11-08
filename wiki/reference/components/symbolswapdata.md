@@ -1,12 +1,12 @@
 ---
 title: "symbolswapdata"
 created: 2026-10-26
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: component
 summary: "在物品上被动记录build、symbol和皮肤标志，供健身器等消费者决定如何在另一个AnimState显示该物品。"
 aliases: ["symbolswapdata", "物品换符号数据", "重物显示资源", "build symbol is_skinned"]
 tags: [component, data]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["components/symbolswapdata.lua", "prefabs/cavein_boulder.lua", "prefabskin.lua", "components/mightygym.lua"]
 reliability: verified
 validation: source-reviewed
@@ -38,7 +38,7 @@ size_class: simple
 
 原版cavein_boulder服务端添加组件，写入`swap_cavein_boulder`／`swap_boulder`，省略is_skinned。SetVariation在选中非默认variation时，宿主一边OverrideSymbol改变巨石自身外观，一边SetData记录对应来源symbol；两步分别完成，说明数据记录本身不会改动画。[cavein_boulder.lua:590-594](../../../raw/current/scripts/prefabs/cavein_boulder.lua#L590-L594) [cavein_boulder.lua:625-627](../../../raw/current/scripts/prefabs/cavein_boulder.lua#L625-L627) [cavein_boulder.lua:222-240](../../../raw/current/scripts/prefabs/cavein_boulder.lua#L222-L240)
 
-PrefabSkin中的cavein_boulder_init_fn先清巨石swap_boulder覆盖，再SetData(build_name,"swap_boulder",true)，随后调用皮肤初始化。皮肤状态与记录更新来自这个宿主函数，symbolswapdata不主动观察GetSkinBuild或监听换皮肤；其他恢复路径应以各自实际调用为准。[prefabskin.lua:1786-1790](../../../raw/current/scripts/prefabskin.lua#L1786-L1790)
+PrefabSkin中的cavein_boulder_init_fn先清巨石swap_boulder覆盖，再SetData(build_name,"swap_boulder",true)，随后调用皮肤初始化。皮肤状态与记录更新来自这个宿主函数，symbolswapdata不主动观察GetSkinBuild或监听换皮肤；其他恢复路径应以各自实际调用为准。[prefabskin.lua:1808-1812](../../../raw/current/scripts/prefabskin.lua#L1808-L1812)
 
 ### 健身器读取记录，在自身显示重量物品
 
@@ -58,3 +58,4 @@ UnloadWeight由健身器自己清swap_item／swap_item2覆盖并移除附加特�
 - 游戏运行：未运行；未测换皮肤后已加载物品重绘、资源缺失、各客户端外观或读档重建。未展开绞盘等其他消费者、完整皮肤系统或健身器全状态机。
 - 结构检查：`validate_page.py`通过；两页合并执行`validate_source_links.py --strict`，41个行号引用、0错误／0警告。本页无新增Lua示例；机械检查不代替游戏测试。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。

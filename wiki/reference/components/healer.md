@@ -1,12 +1,12 @@
 ---
 title: "healer"
 created: "2026-10-17"
-updated: "2026-11-01"
+updated: "2026-11-08"
 type: component
 summary: "治疗物品的当前生命恢复、自定义门禁与用后消耗，区分治疗倍率和真实恢复量。"
 aliases: ["治疗物品", "药膏回血", "治疗回调", "治疗失败", "healer"]
 tags: [component, item, callback, actions, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["components/healer.lua", "components/health.lua", "components/health_replica.lua", "components/stackable.lua", "actions.lua", "componentactions.lua", "prefabs/healingsalve.lua", "tuning.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -35,13 +35,13 @@ status: active
 
 HEAL 对缺省 target 使用 doer；执行阶段排除死亡和 playerghost，并优先选 healer，其次才是 maxhealer。候选动作根据 `replica.health:CanHeal()` 或物品 healerbuffs 标签，以及骑乘／持有关系生成；CanHeal 只查 cannotheal 标签，**不检查缺血量**。[actions.lua:3217](../../../raw/current/scripts/actions.lua#L3217)、[componentactions.lua:1346](../../../raw/current/scripts/componentactions.lua#L1346)、[:2736](../../../raw/current/scripts/componentactions.lua#L2737)、[health_replica.lua:200](../../../raw/current/scripts/components/health_replica.lua#L200
 
-`healerbuffs` 允许不可常规治疗目标出现动作；healer 仍跳过其 HP 恢复并执行 onheal，原版酸蚀药膏在此添加 Debuff。需要 Buff 的药品不要一律加“必须缺血”的门禁。[healingsalve.lua:79](../../../raw/current/scripts/prefabs/healingsalve.lua#L79)、[healer.lua:38](../../../raw/current/scripts/components/healer.lua#L38
+`healerbuffs` 允许不可常规治疗目标出现动作；healer 仍跳过其 HP 恢复并执行 onheal，原版黏糊糊的药膏在此添加 Debuff。需要 Buff 的药品不要一律加“必须缺血”的门禁。[healingsalve.lua:79](../../../raw/current/scripts/prefabs/healingsalve.lua#L79)、[healer.lua:38](../../../raw/current/scripts/components/healer.lua#L38
 
 ## 典型接入
 
 ### 普通治疗药膏改为基础回复四十点生命
 
-放在已启用模组的 `modmain.lua`，可独立追加，无需 GLOBAL 代理。仅修改普通 `healingsalve`，复用原版工厂、资源、堆叠和动作，不改酸蚀等变体；注册名与配置依据见 [工厂](../../../raw/current/scripts/prefabs/healingsalve.lua#L21)、[注册](../../../raw/current/scripts/prefabs/healingsalve.lua#L268)。
+放在已启用模组的 `modmain.lua`，可独立追加，无需 GLOBAL 代理。仅修改普通 `healingsalve`，复用原版工厂、资源、堆叠和动作，不改黏糊糊的药膏等变体；注册名与配置依据见 [工厂](../../../raw/current/scripts/prefabs/healingsalve.lua#L21)、[注册](../../../raw/current/scripts/prefabs/healingsalve.lua#L268)。
 
 ```lua
 AddPrefabPostInit("healingsalve", function(inst)
@@ -72,3 +72,4 @@ end)
 
 相关：[[reference/components/health]]；[[reference/components/maxhealer]]；[[reference/components/stackable]]；[[reference/components/debuffable]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。

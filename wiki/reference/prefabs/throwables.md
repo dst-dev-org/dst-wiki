@@ -1,13 +1,13 @@
 ---
 title: "投掷炸弹与雪球（sleepbomb、pumpkin_bomb、bomb_lunarplant、snowball_item）"
 created: "2026-11-07"
-updated: "2026-11-07"
+updated: "2026-11-28"
 type: prefab
 summary: "四注册手持投掷物：睡袋、南瓜炸弹、亮茄炸弹都走 complexprojectile 抛物线，但只有南瓜／亮茄命中瞬间动态挂 explosive 并按堆叠爆炸（50 物理＋击退／200 位面），睡袋命中只生成睡眠云；雪球走 projectile 追踪，命中唤醒、0 伤、降温灭火并扩散冷度（可冻结）；weapon 0 伤、HANDS 整叠装备，爆炸参数命中时读 TUNING。"
 aliases: ["sleepbomb", "pumpkin_bomb", "bomb_lunarplant", "snowball_item", "睡袋", "南瓜炸弹", "亮茄炸弹", "雪球", "Napsack", "Pumpkin Bomb", "Brightshade Bomb", "Snowball", "投掷武器", "投掷炸弹"]
 tags: [prefab, item, equipment]
 size_class: standard
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/sleepbomb.lua", "prefabs/pumpkin_bomb.lua", "prefabs/bomb_lunarplant.lua", "prefabs/snowball_item.lua", "prefabs/sleepcloud.lua", "components/explosive.lua", "components/complexprojectile.lua", "components/projectile.lua", "components/combat.lua", "components/equippable.lua", "components/inventory.lua", "components/wateryprotection.lua", "components/snowballmelting.lua", "components/snowballmanager.lua", "components/damagetypebonus.lua", "components/workable.lua", "components/builder.lua", "recipes.lua", "recipes_filter.lua", "tuning.lua", "constants.lua", "componentutil.lua", "languages/chinese_s.po", "prefabs/toadstool.lua", "prefabs/blueprint.lua", "prefabs/pigking.lua", "prefabs/mermking.lua", "prefabs/leafpile.lua", "map/boons.lua", "prefabs/snowman.lua", "prefabs/waterprojectiles.lua", "prefabs/firesuppressor.lua", "prefabs/wateringcan.lua", "stategraphs/SGworm_boss_head.lua", "actions.lua", "fx.lua", "mods.lua"]
 reliability: verified
 validation: source-reviewed
@@ -34,7 +34,7 @@ status: active
 
 共同投掷链（三枚炸弹；睡袋仅普通世界，熔炉不挂 weapon）：攻击 → combat 见武器带 `complexprojectile` 组件 → `DropItem` 脱手 → `Launch` 解算抛物线（速度 15、重力 −35、偏移 (.25,1,0)）→ `onthrown` 改物理＋`spin_loop` → 落地 `Hit` → 文件内 `OnHit`。[投掷分支](../../../raw/current/scripts/components/combat.lua#L1177-L1185)、[Launch](../../../raw/current/scripts/components/complexprojectile.lua#L134-L180)、[落地](../../../raw/current/scripts/components/complexprojectile.lua#L198-L211)、[onthrown 示例](../../../raw/current/scripts/prefabs/sleepbomb.lua#L34-L50)。玩家 SG 播普通 `attack`（无 `thrown` 标签）。
 
-名称经简中 .po `msgctxt` 核验：`STRINGS.NAMES.SLEEPBOMB`＝睡袋（Napsack）、`PUMPKIN_BOMB`＝南瓜炸弹、`BOMB_LUNARPLANT`＝亮茄炸弹（Brightshade Bomb）、`SNOWBALL_ITEM`＝雪球；[睡袋](../../../raw/current/scripts/languages/chinese_s.po#L349450-L349452)、[南瓜](../../../raw/current/scripts/languages/chinese_s.po#L347340-L347342)、[亮茄](../../../raw/current/scripts/languages/chinese_s.po#L339825-L339827)、[雪球](../../../raw/current/scripts/languages/chinese_s.po#L349695-L349697)
+名称经简中 .po `msgctxt` 核验：`STRINGS.NAMES.SLEEPBOMB`＝睡袋（Napsack）、`PUMPKIN_BOMB`＝南瓜炸弹、`BOMB_LUNARPLANT`＝亮茄炸弹（Brightshade Bomb）、`SNOWBALL_ITEM`＝雪球；[睡袋](../../../raw/current/scripts/languages/chinese_s.po#L349540-L349542)、[南瓜](../../../raw/current/scripts/languages/chinese_s.po#L347425-L347427)、[亮茄](../../../raw/current/scripts/languages/chinese_s.po#L339910-L339912)、[雪球](../../../raw/current/scripts/languages/chinese_s.po#L349785-L349787)
 
 获取途径：
 
@@ -43,7 +43,7 @@ status: active
 | `sleepbomb` | 悲惨的毒菌蟾蜍（`toadstool_dark`）100% 掉 `sleepbomb_blueprint`（普通毒菌蟾蜍掉落表无此项），学习后进 `builder.recipes` 绕过科技门；配方 shroom_skin 1＋canary_poisoned 1、`TECH.LOST`、一次产 4 | [掉落](../../../raw/current/scripts/prefabs/toadstool.lua#L113-L140)、[蓝图注册](../../../raw/current/scripts/prefabs/blueprint.lua#L241-L242)、[已学习免科技](../../../raw/current/scripts/components/builder.lua#L883-L886)、[配方](../../../raw/current/scripts/recipes.lua#L484)、[过滤器·武器](../../../raw/current/scripts/recipes_filter.lua#L1038) |
 | `pumpkin_bomb` | 无配方。猪王／鱼人王收糖果先按实际糖果数（含装扮加成）取 `% 8` 余数，余数>0 才掷一次 20% 运气、成功生成该数量；落叶堆 TREAT 30%；万圣夜恩惠布局战利品 | [猪王](../../../raw/current/scripts/prefabs/pigking.lua#L113-L119)、[鱼人王](../../../raw/current/scripts/prefabs/mermking.lua#L179-L185)、[落叶堆](../../../raw/current/scripts/prefabs/leafpile.lua#L82-L88)、[boons](../../../raw/current/scripts/map/boons.lua#L12-L73)、[掷点](../../../raw/current/scripts/componentutil.lua#L2237-L2249) |
 | `bomb_lunarplant` | 配方 purebrilliance 4＋lunarplant_husk 4＋moonglass_charged 1、`TECH.LUNARFORGING_TWO`（月之锻造台二级，`nounlock`＋`station_tag="lunar_forge"`）、一次产 6 | [配方](../../../raw/current/scripts/recipes.lua#L850)、[TECH](../../../raw/current/scripts/constants.lua#L1331-L1332)、[过滤器·LUNAR_FORGE](../../../raw/current/scripts/recipes_filter.lua#L445) |
-| `snowball_item` | 无配方。冬季 snowballmanager 在玩家周边地面刷（有密度上限）；雪人推滚还原／拆毁／读档还原成雪球 | [刷雪球](../../../raw/current/scripts/components/snowballmanager.lua#L91-L112)、[雪人还原](../../../raw/current/scripts/prefabs/snowman.lua#L80-L91)、[拆毁掉落](../../../raw/current/scripts/prefabs/snowman.lua#L515-L527)、[读档还原](../../../raw/current/scripts/prefabs/snowman.lua#L580-L592) |
+| `snowball_item` | 无配方。冬季盛宴启用且正在下雪、地表有积雪时，`snowballmanager` 定期尝试在世界和玩家附近刷球，落点受密度等条件约束。推滚后还原、拆毁和读档也可产出雪球，见[[reference/prefabs/snowman#自然刷出与滚大|雪人]] | [刷雪球](../../../raw/current/scripts/components/snowballmanager.lua#L75-L125)、[活动与雪况](../../../raw/current/scripts/components/snowballmanager.lua#L141-L147)、[实际调度](../../../raw/current/scripts/components/snowballmanager.lua#L193-L197)、[雪人还原](../../../raw/current/scripts/prefabs/snowman.lua#L80-L91)、[拆毁掉落](../../../raw/current/scripts/prefabs/snowman.lua#L515-L527)、[读档还原](../../../raw/current/scripts/prefabs/snowman.lua#L580-L592) |
 
 ## 关联机制导航
 
@@ -64,7 +64,7 @@ status: active
 | 组件：pushable／snowmandecoratable | 雪球可推滚，开始推即换成小型雪人并转 `snowaccum` | 主模拟；雪球本体即雪人小底座 | [[reference/components/pushable]]；[替换](../../../raw/current/scripts/prefabs/snowball_item.lua#L125-L147)、[装饰尺寸](../../../raw/current/scripts/prefabs/snowball_item.lua#L200-L201) |
 | 组件：smotherer／标签 `extinguisher`/`frozen` | 雪球扑灭阴燃（SMOTHER）与 MANUALEXTINGUISH 灭明火 | 主模拟动作；smotherer 组件是空壳，动作在 actions.lua 定义 | [[reference/components/smotherer]]；[SMOTHER](../../../raw/current/scripts/actions.lua#L1844-L1849)、[灭火](../../../raw/current/scripts/actions.lua#L1852-L1857) |
 | 同步：net_smallbyte `spinticks` | 亮茄投掷时服务端 `set(3)`，客户端 `spinticksdirty` 后本地周期任务淡入发光核心（30 tick 到 0.6 加色） | 仅表现层；核心为本地非联网实体、跟 `bomb_lunarplant_follow` 符号 | [netvar](../../../raw/current/scripts/prefabs/bomb_lunarplant.lua#L215)、[客户端](../../../raw/current/scripts/prefabs/bomb_lunarplant.lua#L123-L136) |
-| API／数据：TUNING | 爆炸参数命中时读取 | `ConfigureExplosive` 与 sleepcloud timer 实参 | [南瓜](../../../raw/current/scripts/tuning.lua#L9805-L9809)、[亮茄](../../../raw/current/scripts/tuning.lua#L394-L399)、[睡袋](../../../raw/current/scripts/tuning.lua#L1939)、[雪球](../../../raw/current/scripts/tuning.lua#L8560-L8571) |
+| API／数据：TUNING | 爆炸参数命中时读取 | `ConfigureExplosive` 与 sleepcloud timer 实参 | [南瓜](../../../raw/current/scripts/tuning.lua#L9806-L9810)、[亮茄](../../../raw/current/scripts/tuning.lua#L394-L399)、[睡袋](../../../raw/current/scripts/tuning.lua#L1939)、[雪球](../../../raw/current/scripts/tuning.lua#L8561-L8572) |
 
 ### 生成宿主与消费者
 
@@ -114,7 +114,7 @@ end)
 - **边界：雪球靠冷度扩散冻结，不是直接调用 freezable**：命中以目标为中心 `SpreadProtection`，范围内非 `player`（`AddIgnoreTag("player")`）且有 `freezable` 的实体收到 `AddColdness(0.2)`，累积到抗性即冻结；命中事件仍按条件推 0 伤 `attacked`、唤醒睡眠者；融化增湿走 `perishable`。[扩散](../../../raw/current/scripts/components/wateryprotection.lua#L21-L60)、[冷度](../../../raw/current/scripts/components/freezable.lua#L137-L158)、[配置](../../../raw/current/scripts/prefabs/snowball_item.lua#L231-L237)
 - **边界：雪球 `splash_snow_fx` 未声明在 prefabs 数组**：OnHit 直接 `SpawnPrefab`（该 FX 在 fx.lua 通用注册），`prefabs` 数组缺失只影响预载提示。[生成](../../../raw/current/scripts/prefabs/snowball_item.lua#L46)、[注册](../../../raw/current/scripts/fx.lua#L646-L648)
 - **边界：亮茄炸弹爆炸物理伤害为 0**：`explosivedamage = 0`，生命值结算全来自 200 位面伤害，引燃也关闭；建筑工作量与 `explosion` 事件仍照常，其他玩家在无 `forcepvp`、无击退数据时不进入结算。[配置](../../../raw/current/scripts/prefabs/bomb_lunarplant.lua#L23-L34)、[分流](../../../raw/current/scripts/components/explosive.lua#L58-L71)
-- **边界：睡袋官方名是"睡袋"**：与 bedroll 族区分，不是睡眠家具。[名称](../../../raw/current/scripts/languages/chinese_s.po#L349450-L349452)
+- **边界：睡袋官方名是"睡袋"**：与 bedroll 族区分，不是睡眠家具。[名称](../../../raw/current/scripts/languages/chinese_s.po#L349540-L349542)
 
 ## 验证记录
 
@@ -122,4 +122,5 @@ end)
 - 游戏运行：未运行。各数值（爆炸／位面伤害、睡眠 20s、2 日腐败、堆叠乘算）均为源码推导，非运行测量。
 - 结构检查：validate_page.py 与 strict 114 引用 0 错 0 警。
 
-返回 [[reference/prefabs/weapons-combat-index|武器与战斗]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/weapons-combat-index|武器与战斗]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-12）。

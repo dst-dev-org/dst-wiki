@@ -1,13 +1,13 @@
 ---
 title: "暗影槌（shadow_battleaxe）"
 created: "2026-11-06"
-updated: "2026-11-07"
+updated: "2026-11-15"
 type: prefab
 summary: "原版裂隙暗影武器 shadow_battleaxe：HANDS 槽近战＋CHOP 双用，位面伤害/汲命/砍伐效率随 epic 巨兽击杀升 4 级，二级起持续饥饿（卸装不暂停）、耗尽残破可修复，会说话；同文件注册持握跟随 FX。"
 aliases: ["shadow_battleaxe", "暗影槌", "Shadow Maul", "暗影战斧", "会说话的武器"]
 tags: [prefab, item, equipment]
 size_class: complex
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/shadow_battleaxe.lua", "prefabs/shadow_battleaxe_classified.lua", "prefabs/forge_repair_kits.lua", "prefabs/gestalt_guard.lua", "components/weapon.lua", "components/equippable.lua", "components/finiteuses.lua", "components/planardamage.lua", "components/damagetypebonus.lua", "components/hunger.lua", "components/talker.lua", "components/sanity.lua", "components/shadowlevel.lua", "components/tool.lua", "components/forgerepairable.lua", "components/forgerepair.lua", "components/aoediminishingreturns.lua", "components/spdamageutil.lua", "componentutil.lua", "standardcomponents.lua", "tuning.lua", "constants.lua", "recipes.lua", "recipes_filter.lua", "strings.lua", "screens/redux/scrapbookdata.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -33,7 +33,7 @@ status: active
 
 共同初始化（[fn](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L699-L865)）：实体组件＋`MakeInventoryPhysics` → bank/build `nightmare_axe`＋`idle_level1` → 公共端标签 `sharp`/`show_broken_ui`/`weapon`/`shadowlevel`/`shadow_item` → floater＋`isbroken` net_bool → talker（定制字体/颜色/偏移）→ 非专用端 `localsounds` 声音子实体 → `SetPristine`（非主模拟只听 `isbrokendirty`）→ 主模拟：生成 classified → FX＋`SetFxOwner(nil)` → `SetupComponents`（equippable→weapon→tool→hunger）→ inspectable→inventoryitem→planardamage→damagetypebonus→finiteuses→shadowlevel → `MakeHauntableLaunch` → `MakeForgeRepairable(FORGEMATERIALS.VOIDCLOTH, OnBroken, OnRepaired)`。[equippable 默认 HANDS](../../../raw/current/scripts/components/equippable.lua#L29)、[MakeForgeRepairable](../../../raw/current/scripts/standardcomponents.lua#L1851-L1878)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.SHADOW_BATTLEAXE`＝暗影槌（官方英文名 Shadow Maul，非 "Shadow Battleaxe"；nightmare_axe 是动画资源名）；配方描述＝"用这把大锤砍倒一切。"。[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L349244-L349247)、[RECIPE_DESC](../../../raw/current/scripts/languages/chinese_s.po#L358639-L358642)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.SHADOW_BATTLEAXE`＝暗影槌（官方英文名 Shadow Maul，非 "Shadow Battleaxe"；nightmare_axe 是动画资源名）；配方描述＝"用这把大锤砍倒一切。"。[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L349334-L349337)、[RECIPE_DESC](../../../raw/current/scripts/languages/chinese_s.po#L358729-L358732)
 
 ### 数值
 
@@ -41,16 +41,16 @@ status: active
 
 | 项 | 键 | 实际值 |
 |---|---|---|
-| 武器伤害 | `SHADOW_BATTLEAXE.DAMAGE`＝`wilson_attack`×2−30 | 38 生命值（源码推导；图鉴 weapondamage=38 交叉印证，[scrapbookdata](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L1311)） |
+| 武器伤害 | `SHADOW_BATTLEAXE.DAMAGE`＝`wilson_attack`×2−30 | 38 生命值（源码推导；图鉴 weapondamage=38 交叉印证，[scrapbookdata](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L1315)） |
 | 耐久上限 | `SHADOW_BATTLEAXE.USES` | 200；攻击 1/次＋CHOP 1/次＋二级起饥饿 1/秒（不随卸装暂停） |
 | 饥饿上限 | `SHADOW_BATTLEAXE.MAX_HUNGER` | 500；击杀回 `HUNGER_GAIN_ONKILL`＝50 |
-| 套装增益 | `WEAPONS_VOIDCLOTH_SETBONUS_DAMAGE_MULT`＝1.1、`..._PLANAR_DAMAGE`＝5 | 伤害 41.8、位面 +5（[tuning.lua#L7818-L7819](../../../raw/current/scripts/tuning.lua#L7818-L7819)） |
-| 对月相加成 | `WEAPONS_NIGHTMARE_VS_LUNAR_BONUS` | 目标带 `lunar_aligned` 时 ×1.1（[tuning.lua#L8455](../../../raw/current/scripts/tuning.lua#L8455)） |
+| 套装增益 | `WEAPONS_VOIDCLOTH_SETBONUS_DAMAGE_MULT`＝1.1、`..._PLANAR_DAMAGE`＝5 | 伤害 41.8、位面 +5（[tuning.lua#L7818-L7819](../../../raw/current/scripts/tuning.lua#L7819-L7820)） |
+| 对月相加成 | `WEAPONS_NIGHTMARE_VS_LUNAR_BONUS` | 目标带 `lunar_aligned` 时 ×1.1（[tuning.lua#L8455](../../../raw/current/scripts/tuning.lua#L8456)） |
 | 装备理智 | `dapperness`＝−`DAPPERNESS_MED`（[tuning.lua#L2215](../../../raw/current/scripts/tuning.lua#L2215)） | ≈−0.056/秒（约 −26.7/游戏天）；`is_magic_dapperness`＝true（Walter 也受影响） |
 | 影子等级 | `SHADOW_BATTLEAXE_SHADOW_LEVEL` | 3（[tuning.lua#L2883](../../../raw/current/scripts/tuning.lua#L2883)） |
 | 语音冷却 | `TALK_INTERVAL`：OVERTIME 30／CHOPPING 10／CHOPPING_WOODIE 10／STARVING 5／CREATURE_KILLED 5 | 秒（GetTime 计时） |
 
-分级表 `TUNING.SHADOW_BATTLEAXE.LEVEL[1..4]`（[tuning.lua#L8392-L8438](../../../raw/current/scripts/tuning.lua#L8392-L8438)）：
+分级表 `TUNING.SHADOW_BATTLEAXE.LEVEL[1..4]`（[tuning.lua#L8392-L8438](../../../raw/current/scripts/tuning.lua#L8393-L8439)）：
 
 | 级 | PLANAR_DAMAGE | CHOPPING_EFFICIENCY | LIFE_STEAL（汲命） | HUNGER_RATE（饥饿/秒） |
 |---|---|---|---|---|
@@ -75,7 +75,7 @@ status: active
 
 ### 说话系统与网络代理（shadow_battleaxe_classified）
 
-- 文案源 `STRINGS.SHADOW_BATTLEAXE_TALK`（[strings.lua#L16251](../../../raw/current/scripts/strings.lua#L16251)）：overtime/hungry/starving/chopping(_woodie)/creature_killed/epic_killed/level_up 各表均从 l2 起，**1 级完全沉默**；饥饿 ≤50% 时闲聊换 hungry 表（[GetOvertimeChatLine](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L586-L597)）。
+- 文案源 `STRINGS.SHADOW_BATTLEAXE_TALK`（[strings.lua#L16357](../../../raw/current/scripts/strings.lua#L16357)）：overtime/hungry/starving/chopping(_woodie)/creature_killed/epic_killed/level_up 各表均从 l2 起，**1 级完全沉默**；饥饿 ≤50% 时闲聊换 hungry 表（[GetOvertimeChatLine](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L586-L597)）。
 - 服务端 [SayRegularChatLine](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L609-L637) 按表冷却选行，经 `classified:Say(list, id, sound)` 写三个 netvar（1 秒超时清空，[classified](../../../raw/current/scripts/prefabs/shadow_battleaxe_classified.lua#L71-L83)）；升级台词首选"第 N 级第 N 杀"条目、满级后随机（[SayEpicKilledLine](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L639-L655)）。
 - 代理角色：主体 fn 生成并 `SetParent` 挂本体、`_parent` 回写（[L778-L781](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L778-L781)）；拾入背包 `SetTarget(owner)`、掉地 `SetTarget(nil)`（[L685-L695](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L685-L695)），内部 `Network:SetClassifiedTarget` 限定复制目标（同模式见 [attunable_classified](../../../raw/current/scripts/prefabs/attunable_classified.lua#L18)）。仅持有者客户端（掉地后全员）收到 `saydirty` → [OnSayDirty](../../../raw/current/scripts/prefabs/shadow_battleaxe_classified.lua#L40-L52) 用本地 talker widget 显示（`nobroadcast=true` 不再广播）；`ontalk` 驱动 `localsounds` 播分级说话声（[GetTalkSound](../../../raw/current/scripts/prefabs/shadow_battleaxe_classified.lua#L54-L56)）。清理：主体 `OnRemoveEntity` 双端解挂/移除（[L31-L42](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L31-L42)）。
 
@@ -94,7 +94,7 @@ status: active
 |---|---|
 | 配方（唯一，全 scripts grep 无其他生成点） | 附身暗影心房（shadowheart_infused）×1＋纯粹恐惧（horrorfuel）×5＋绝望石（dreadstone）×3＋暗影碎布（voidcloth）×2；`TECH.SHADOWFORGING_TWO`（＝{SHADOWFORGING=2}，[constants.lua#L1335](../../../raw/current/scripts/constants.lua#L1335)），`station_tag="shadow_forge"`＋`nounlock=true`（每次都需基座）。[配方](../../../raw/current/scripts/recipes.lua#L875) |
 | 制作站 | 暗影术基座：prototyper 树 `PROTOTYPER_TREES.SHADOW_FORGE`（[tuning.lua#L1452-L1454](../../../raw/current/scripts/tuning.lua#L1452-L1454)）、`shadow_forge` 标签（[shadow_forge.lua#L125-L152](../../../raw/current/scripts/prefabs/shadow_forge.lua#L125-L152)）；配方归 CRAFTING_STATION 过滤（[recipes_filter.lua#L398](../../../raw/current/scripts/recipes_filter.lua#L398)、[L469](../../../raw/current/scripts/recipes_filter.lua#L469)） |
-| 原料名锚点 | [附身暗影心房](../../../raw/current/scripts/languages/chinese_s.po#L349150-L349152)、[纯粹恐惧](../../../raw/current/scripts/languages/chinese_s.po#L343965-L343967)、[绝望石](../../../raw/current/scripts/languages/chinese_s.po#L342260-L342262)、[暗影碎布](../../../raw/current/scripts/languages/chinese_s.po#L351340-L351342)、[暗影术基座](../../../raw/current/scripts/languages/chinese_s.po#L349260-L349262) |
+| 原料名锚点 | [附身暗影心房](../../../raw/current/scripts/languages/chinese_s.po#L349240-L349242)、[纯粹恐惧](../../../raw/current/scripts/languages/chinese_s.po#L344050-L344052)、[绝望石](../../../raw/current/scripts/languages/chinese_s.po#L342345-L342347)、[暗影碎布](../../../raw/current/scripts/languages/chinese_s.po#L351430-L351432)、[暗影术基座](../../../raw/current/scripts/languages/chinese_s.po#L349350-L349352) |
 
 ## 关联机制导航
 
@@ -115,6 +115,8 @@ status: active
 | API／数据：标签 | `sharp`→combat 命中音；`show_broken_ui`→物品栏破损 UI；`shadow_item`→凝碎卫 L3 敌对；`broken`→残破态 | 运行时读取 | [combat 命中音](../../../raw/current/scripts/components/combat.lua#L745)、[itemtile](../../../raw/current/scripts/widgets/itemtile.lua#L601)、[gestalt_guard](../../../raw/current/scripts/prefabs/gestalt_guard.lua#L62-L65) |
 | 关联 Prefab：hitsparks_fx | 命中火花（红色 override＋black 档） | 每次命中生成 | [[reference/prefabs/hitsparks_fx]]；[生成](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L257-L262) |
 | 关联 Prefab：虚空风帽（voidclothhat）／虚空修补套件（voidcloth_kit） | 套装判定对象（HEAD 槽事件）；修复材料（消耗 1 个） | 装备事件/修复流程 | [[reference/prefabs/hats]]；[判定](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L127-L135)、[MakeKit](../../../raw/current/scripts/prefabs/forge_repair_kits.lua#L57) |
+| 关联 Prefab：voidcloth_scythe | 同族暗影武器对照：同为 HANDS 近战＋forgerepairable 残破双态＋shadowlevel 3，差异是 SCYTHE 右键群采与 talker 说话代理 | 主模拟；残破态与修复材质相同（voidcloth） | [[reference/prefabs/voidcloth_scythe]]、[[reference/prefabs/voidcloth_scythe#与暗影槌的同族差异]] |
+| 关联 Prefab：voidcloth_boomerang | 同材质裂隙武器：共用 voidcloth_kit 修复与残破双态，差异是 SetProjectile 代理投射物与按飞行尺寸缩放伤害 | 主模拟 | [[reference/prefabs/voidcloth_boomerang]] |
 | 资源：anim/图标/音效 | `nightmare_axe.zip`（bank＋build）；`INV_IMAGE shadow_battleaxe_l1..l4` 四级图标；`rifts4/nightmare_axe/*` 分级 idle/talk/levelup/chop 音 | 静态声明 | [assets](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L1-L14) |
 
 ## 典型接入
@@ -137,9 +139,9 @@ B.LEVEL_THRESHOLDS = { 0, 2, 4, 6 }
 
 ## 常见陷阱与限制
 
-- **误区：叫"暗影斧/Shadow Battleaxe"**：官方名是暗影槌（Shadow Maul）；`battleaxe` 只是注册名与文件名。[名称键](../../../raw/current/scripts/languages/chinese_s.po#L349244-L349247)
+- **误区：叫"暗影斧/Shadow Battleaxe"**：官方名是暗影槌（Shadow Maul）；`battleaxe` 只是注册名与文件名。[名称键](../../../raw/current/scripts/languages/chinese_s.po#L349334-L349337)
 - **边界：升级只认 epic 巨兽**：非 `smallepic` 且非 alterguardian_phase1/2；辅助击杀需最后一次命中后 5 秒内死亡，按 tracked 去重防重复计数；卸装 `ForgetAllTargets` 解除全部追踪，卸装后的击杀不计。[判定](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L265-L293)
-- **边界：1 级无汲命、不说话、不会饿**：`_lifesteal` 为 0 直接跳过汲命；台词表从 l2 起；hunger `Pause()`。[OnAttack](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L332-L334)、[台词表](../../../raw/current/scripts/strings.lua#L16251)
+- **边界：1 级无汲命、不说话、不会饿**：`_lifesteal` 为 0 直接跳过汲命；台词表从 l2 起；hunger `Pause()`。[OnAttack](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L332-L334)、[台词表](../../../raw/current/scripts/strings.lua#L16357)
 - **边界：汲命三条件缺一不可**：owner 未满血＋目标 `IsLifeDrainable`＋`_lifesteal > 0`；对建筑/墙/气球等 `NON_LIFEFORM_TARGET_TAGS` 目标不回血（同 [[reference/prefabs/batbat#常见陷阱与限制|蝙蝠棒]]）。[DoLifeSteal](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L295-L307)
 - **边界：耐久耗尽不消失而是残破，但成长会被压回 1 级**：与 batbat/spear 的 `inst.Remove` 不同——先卸四组件进残破态，再 `SetLevel(1)`；若破损前等级>1，计数被钳到 0（等级记录不再保留），修复只重建组件与外观、不回等级。只有破损时本来就是 1 级，`SetLevel(1)` 同级早退，1–2 个击杀计数才留下。[OnBroken](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L475-L484)
 - **边界：套装增益只认虚空风帽（`voidclothhat`）＋HEAD 槽**：监听 equip/unequip 事件即时切换，同 slot 换戴其他头饰即关闭。[SetBuffOwner](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L107-L151)
@@ -151,4 +153,5 @@ B.LEVEL_THRESHOLDS = { 0, 2, 4, 6 }
 - 游戏运行：未运行。未覆盖：38 伤害、汲命 1.7–3.4、饥毁灭档换算（20.8/10.4/5.2 天）均为源码推导；四级实机成长观感、FX 帧视觉、台词实机显示与音效未实测。
 - 结构检查：validate_page.py（0 error，159 行／26234 字节，complex 档）与 validate_source_links.py --strict（103 条源码引用、29 个源文件，0 error 0 warning）实际执行通过；lua 围栏为完整可解析片段。
 
-返回 [[reference/prefabs/weapons-combat-index|武器与战斗]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/weapons-combat-index|武器与战斗]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 4 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-11）。

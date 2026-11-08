@@ -1,13 +1,13 @@
 ---
 title: "事件武器族（rabbitkingspear、yoth_lance、spear_wathgrithr 等 5 注册）"
 created: 2026-11-07
-updated: 2026-11-07
+updated: "2026-11-30"
 type: prefab
 summary: "三份武器 prefab 文件的 5 个 HANDS 槽武器注册：兔王棍（兔王 aggressive 形态掉落，对兔人加成并掉理智）、冲锋骑枪（镀金骑士掉落，joustsource 线段冲锋碰撞）、战斗长矛三件套（薇格弗德初始矛、奔雷矛、充能奔雷矛，技能树门禁与能量静电升级）；覆盖伤害与耐久推导值、配方与掉落、官方名、皮肤与消费端标签；Forge 双件（spear_gungnir／spear_lance）分诊结论见正文。"
-aliases: ["rabbitkingspear", "兔王棍", "yoth_lance", "冲锋骑枪", "骑士枪", "spear_wathgrithr", "战斗长矛", "女武神长矛", "spear_wathgrithr_lightning", "奔雷矛", "spear_wathgrithr_lightning_charged", "充能奔雷矛", "事件武器", "活动武器", "Wigfrid 长矛"]
+aliases: ["rabbitkingspear", "兔王棍", "yoth_lance", "冲锋骑枪", "骑士枪", "spear_wathgrithr", "战斗长矛", "女武神长矛", "spear_wathgrithr_lightning", "奔雷矛", "spear_wathgrithr_lightning_charged", "充能奔雷矛", "事件武器", "活动武器", "Wigfrid 长矛", "spear_wathgrithr_lunar", "spear_wathgrithr_lightning_lunar", "spear_wathgrithr_lightning_charged_lunar", "月光长矛", "月光奔雷矛", "spear_wathgrithr_northern", "spear_wathgrithr_lightning_northern", "spear_wathgrithr_lightning_charged_northern", "北欧战矛", "北欧奔雷矛", "spear_wathgrithr_valkyrie", "spear_wathgrithr_lightning_valkyrie", "spear_wathgrithr_lightning_charged_valkyrie", "飞翼长矛", "飞翼奔雷矛", "spear_wathgrithr_wrestle", "spear_wathgrithr_lightning_wrestle", "spear_wathgrithr_lightning_charged_wrestle", "终极长矛", "终极奔雷矛"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/rabbitkingspear.lua", "prefabs/yoth_lance.lua", "prefabs/spear_wathgrithr.lua", "prefabs/rabbitking.lua", "prefabs/knight.lua", "prefabs/moonstorm_static.lua", "prefabs/skilltree_wathgrithr.lua", "prefabs/spear_gungnir.lua", "prefabs/spear_lance.lua", "prefabskins.lua", "components/equippable.lua", "components/joustsource.lua", "stategraphs/SGwilson.lua", "tuning.lua", "constants.lua", "recipes.lua", "entityscript.lua", "characterutil.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:26474873"
+sources: ["prefabs/rabbitkingspear.lua", "prefabs/yoth_lance.lua", "prefabs/spear_wathgrithr.lua", "prefabs/rabbitking.lua", "prefabs/knight.lua", "prefabs/moonstorm_static.lua", "prefabs/skilltree_wathgrithr.lua", "prefabs/spear_gungnir.lua", "prefabs/spear_lance.lua", "prefabskins.lua", "components/equippable.lua", "components/joustsource.lua", "stategraphs/SGwilson.lua", "tuning.lua", "constants.lua", "recipes.lua", "entityscript.lua", "characterutil.lua", "languages/chinese_s.po", "prefabs/skinprefabs.lua", "prefabskin.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -32,7 +32,7 @@ status: active
 | `spear_wathgrithr_lightning` | `CommonFn`＋`LightningSpearCommonFn_Normal`＋`LightningSpearPostInitFn_Base/Normal`（[工厂](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L548-L560)），注册 [L693](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L691-L696) | 奔雷矛：电属性（`1+0.5×目标湿度`，满湿才 ×1.5；突刺窗口亦电）、突刺、可被能量静电升级；skilltree 配方 |
 | `spear_wathgrithr_lightning_charged` | `CommonFn`＋`LightningSpearCommonFn_Charged`＋`LightningSpearPostInitFn_Charged`（[工厂](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L562-L574)），注册 [L694](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L691-L696) | 充能奔雷矛：+20 位面伤害、移速 ×1.2、restrictedtag 门禁、跟随电光 FX |
 
-附属 FX：`spear_wathgrithr_lightning_lunge_fx`、`spear_wathgrithr_lightning_fx` 已由 [[reference/prefabs/spear_gungnir_lungefx]] 主要负责，本页不重复登记。官方名核验：`STRINGS.NAMES.RABBITKINGSPEAR`＝兔王棍（[po L348450-L348452](../../../raw/current/scripts/languages/chinese_s.po#L348450-L348452)）、`YOTH_LANCE`＝冲锋骑枪（[L353025-L353027](../../../raw/current/scripts/languages/chinese_s.po#L353025-L353027)）、`SPEAR_WATHGRITHR`＝战斗长矛（[L349760-L349762](../../../raw/current/scripts/languages/chinese_s.po#L349760-L349762)）、`SPEAR_WATHGRITHR_LIGHTNING`＝奔雷矛、`SPEAR_WATHGRITHR_LIGHTNING_CHARGED`＝充能奔雷矛（[L349765-L349772](../../../raw/current/scripts/languages/chinese_s.po#L349765-L349772)）。
+附属 FX：`spear_wathgrithr_lightning_lunge_fx`、`spear_wathgrithr_lightning_fx` 已由 [[reference/prefabs/spear_gungnir_lungefx]] 主要负责，本页不重复登记。官方名核验：`STRINGS.NAMES.RABBITKINGSPEAR`＝兔王棍（[po L348535-L348537](../../../raw/current/scripts/languages/chinese_s.po#L348535-L348537)）、`YOTH_LANCE`＝冲锋骑枪（[L353115-L353117](../../../raw/current/scripts/languages/chinese_s.po#L353115-L353117)）、`SPEAR_WATHGRITHR`＝战斗长矛（[L349850-L349852](../../../raw/current/scripts/languages/chinese_s.po#L349850-L349852)）、`SPEAR_WATHGRITHR_LIGHTNING`＝奔雷矛、`SPEAR_WATHGRITHR_LIGHTNING_CHARGED`＝充能奔雷矛（[L349855-L349862](../../../raw/current/scripts/languages/chinese_s.po#L349855-L349862)）。
 
 ## 关联机制导航
 
@@ -40,9 +40,9 @@ status: active
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| `组件：weapon` | 兔王棍 SetDamage(伤害函数)＋onattack；骑枪伤害＋SetRange(2)；长矛系 SetDamage，奔雷矛 SetElectric(1, 0.5)＋SetOverrideStimuliFn | 服务端；`wilson_attack=34`（[tuning L37](../../../raw/current/scripts/tuning.lua#L37)）：兔王棍 34×1.5＝51、对 manrabbit ×1.4；骑枪 51；战斗长矛 34×1.25＝42.5；奔雷矛系普攻 34×1.75＝59.5（突刺期间 weapon 临时 68、attackwear=0） | [weapon 配置](../../../raw/current/scripts/prefabs/rabbitkingspear.lua#L77-L79)、[骑枪](../../../raw/current/scripts/prefabs/yoth_lance.lua#L69-L71)、[电属性](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L474-L477)、tuning [L8511-L8515](../../../raw/current/scripts/tuning.lua#L8511-L8515)/[L9272-L9276](../../../raw/current/scripts/tuning.lua#L9272-L9276)/[L357](../../../raw/current/scripts/tuning.lua#L357)/[L8058](../../../raw/current/scripts/tuning.lua#L8058) |
-| `组件：planardamage` | 充能奔雷矛 `SetBaseDamage(20)`，其余注册未挂载 | 仅 charged 工厂链 | [挂载条件](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L386-L389)、[数值](../../../raw/current/scripts/tuning.lua#L8066) |
-| `组件：finiteuses` | 耐久 125（兔王棍）/200（骑枪、战斗长矛、充能矛）/150（奔雷矛）；兔王棍耗尽 `inst.Remove`，骑枪耗尽推 `toolbroke` 给持有者再移除 | 服务端；突刺命中修复充能矛 4 点、每次突刺上限 2 次（仅 charged 且 `doer.IsValidVictim(target)`） | [兔王棍](../../../raw/current/scripts/prefabs/rabbitkingspear.lua#L83-L86)、[骑枪](../../../raw/current/scripts/prefabs/yoth_lance.lua#L17-L24)、[修复](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L184-L195)、tuning [L8515](../../../raw/current/scripts/tuning.lua#L8515)/[L9274](../../../raw/current/scripts/tuning.lua#L9274)/[L168](../../../raw/current/scripts/tuning.lua#L168)/[L8057/L8064](../../../raw/current/scripts/tuning.lua#L8057-L8070) |
+| `组件：weapon` | 兔王棍 SetDamage(伤害函数)＋onattack；骑枪伤害＋SetRange(2)；长矛系 SetDamage，奔雷矛 SetElectric(1, 0.5)＋SetOverrideStimuliFn | 服务端；`wilson_attack=34`（[tuning L37](../../../raw/current/scripts/tuning.lua#L37)）：兔王棍 34×1.5＝51、对 manrabbit ×1.4；骑枪 51；战斗长矛 34×1.25＝42.5；奔雷矛系普攻 34×1.75＝59.5（突刺期间 weapon 临时 68、attackwear=0） | [weapon 配置](../../../raw/current/scripts/prefabs/rabbitkingspear.lua#L77-L79)、[骑枪](../../../raw/current/scripts/prefabs/yoth_lance.lua#L69-L71)、[电属性](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L474-L477)、tuning [L8511-L8515](../../../raw/current/scripts/tuning.lua#L8512-L8516)/[L9272-L9276](../../../raw/current/scripts/tuning.lua#L9273-L9277)/[L357](../../../raw/current/scripts/tuning.lua#L357)/[L8058](../../../raw/current/scripts/tuning.lua#L8059) |
+| `组件：planardamage` | 充能奔雷矛 `SetBaseDamage(20)`，其余注册未挂载 | 仅 charged 工厂链 | [挂载条件](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L386-L389)、[数值](../../../raw/current/scripts/tuning.lua#L8067) |
+| `组件：finiteuses` | 耐久 125（兔王棍）/200（骑枪、战斗长矛、充能矛）/150（奔雷矛）；兔王棍耗尽 `inst.Remove`，骑枪耗尽推 `toolbroke` 给持有者再移除 | 服务端；突刺命中修复充能矛 4 点、每次突刺上限 2 次（仅 charged 且 `doer.IsValidVictim(target)`） | [兔王棍](../../../raw/current/scripts/prefabs/rabbitkingspear.lua#L83-L86)、[骑枪](../../../raw/current/scripts/prefabs/yoth_lance.lua#L17-L24)、[修复](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L184-L195)、tuning [L8515](../../../raw/current/scripts/tuning.lua#L8516)/[L9274](../../../raw/current/scripts/tuning.lua#L9275)/[L168](../../../raw/current/scripts/tuning.lua#L168)/[L8057/L8064](../../../raw/current/scripts/tuning.lua#L8058-L8071) |
 | `组件：equippable` | 全部 HANDS 槽；兔王棍 dapperness＝`CRAZINESS_SMALL`（魔法掉理智，[tuning L2224](../../../raw/current/scripts/tuning.lua#L2224)）；充能矛 `restrictedtag`＋`walkspeedmult=1.2` | 装备/卸下换持握外观并（长矛系）刷新技能联动 | [兔王棍](../../../raw/current/scripts/prefabs/rabbitkingspear.lua#L91-L95)、[充能矛](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L536-L537)、[限制判定](../../../raw/current/scripts/components/equippable.lua#L159-L161) |
 | `组件：shadowlevel` | 兔王棍 SetDefaultLevel(2)＋pristine `shadowlevel` 标签 | 见[标签消费端](#标签消费端) | [L97-L98](../../../raw/current/scripts/prefabs/rabbitkingspear.lua#L97-L98)、[tuning L2866](../../../raw/current/scripts/tuning.lua#L2866) |
 | `组件：joustsource`＋`fencerotator` | 骑枪专属：冲锋速度 10、枪长 2、跑动循环 2 圈、命中回调生成 puff FX；右键 [[reference/components/joustuser]] 发动 JOUST | 无专属角色限制，但须同时满足 right、未骑乘、地面落点、`joustuser:CanJoust`（[动作收集](../../../raw/current/scripts/componentactions.lua#L2128-L2132)、[执行](../../../raw/current/scripts/actions.lua#L6683-L6697)）；PVP 关闭时碰撞排除 player；线段命中 `combat:DoAttack` 并推 `knockback`（半径 6.5 强制落地） | [joustsource 配置](../../../raw/current/scripts/prefabs/yoth_lance.lua#L73-L77)、[碰撞几何与击退](../../../raw/current/scripts/components/joustsource.lua#L43-L130)、[动作注册](../../../raw/current/scripts/actions.lua#L6683-L6697)、SG [joust_start](../../../raw/current/scripts/stategraphs/SGwilson.lua#L21761)、`jousting` 标签 [L21849](../../../raw/current/scripts/stategraphs/SGwilson.lua#L21849) |
@@ -53,8 +53,8 @@ status: active
 
 | 数据 | 作用 | 证据 |
 |---|---|---|
-| `wathgrithr_arsenal_spear_1/2`（一级/二级布拉基的祝福） | 装备战斗长矛系时经 `RefreshAttunedSkills` 给 `singinginspiration` 挂 `arsenal_spear` 修正：灵感获得 ×1.25/×1.5 | 节点定义 [skilltree_wathgrithr L215-L232](../../../raw/current/scripts/prefabs/skilltree_wathgrithr.lua#L215-L232)、倍率 [tuning L7201-L7204](../../../raw/current/scripts/tuning.lua#L7201-L7204)、刷新 [L46-L65](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L46-L65)、[[reference/components/skilltreeupdater]] |
-| `wathgrithr_arsenal_spear_3`（奔雷矛） | 解锁配方 `spear_wathgrithr_lightning`（树枝 2＋闪电羊角 2＋牛毛 1，TECH.NONE） | builder_skill [recipes L192](../../../raw/current/scripts/recipes.lua#L192)、节点 [L233-L243](../../../raw/current/scripts/prefabs/skilltree_wathgrithr.lua#L233-L243) |
+| `wathgrithr_arsenal_spear_1/2`（一级/二级布拉基的祝福） | 装备战斗长矛系时经 `RefreshAttunedSkills` 给 `singinginspiration` 挂 `arsenal_spear` 修正：灵感获得 ×1.25/×1.5 | 节点定义 [skilltree_wathgrithr L215-L232](../../../raw/current/scripts/prefabs/skilltree_wathgrithr.lua#L215-L232)、倍率 [tuning L7201-L7204](../../../raw/current/scripts/tuning.lua#L7202-L7205)、刷新 [L46-L65](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L46-L65)、[[reference/components/skilltreeupdater]] |
+| `wathgrithr_arsenal_spear_3`（奔雷矛） | 解锁配方 `spear_wathgrithr_lightning`（树枝 2＋伏特羊角 2＋牛毛 1，TECH.NONE） | builder_skill [recipes L192](../../../raw/current/scripts/recipes.lua#L192)、节点 [L233-L243](../../../raw/current/scripts/prefabs/skilltree_wathgrithr.lua#L233-L243) |
 | `wathgrithr_arsenal_spear_4`（一级奔雷矛加强） | 启用奔雷矛/充能矛右键突刺（aoetargeting，两者都需满充＋skill_4）；突刺命中还会修复充能矛 | 节点 [L246-L251](../../../raw/current/scripts/prefabs/skilltree_wathgrithr.lua#L246-L251)、启用判定见上表 |
 | `wathgrithr_arsenal_spear_5`（二级奔雷矛加强） | 给薇格弗德加 `spear_lightning_upgradeuser` 标签，才可装备充能奔雷矛 | 节点 [L252-L257](../../../raw/current/scripts/prefabs/skilltree_wathgrithr.lua#L252-L257)、标签映射 [constants L2158](../../../raw/current/scripts/constants.lua#L2158)、[[reference/components/equippable]] |
 | 战斗长矛配方 | 树枝 2＋燧石 2＋金块 2，TECH.NONE，`builder_tag="valkyrie"`（角色门禁，非技能） | [recipes L178](../../../raw/current/scripts/recipes.lua#L178)；出生自带 [tuning L3461](../../../raw/current/scripts/tuning.lua#L3461) |
@@ -63,7 +63,7 @@ status: active
 
 | 标签 | 消费者与效果 | 证据 |
 |---|---|---|
-| `manrabbitscarer`（兔王棍） | 兔人脑 4 格内回避该持有人；兔人个体再查装备标签 | [bunnymanbrain L34-L35/L158](../../../raw/current/scripts/brains/bunnymanbrain.lua#L34-L35)、[bunnyman L269](../../../raw/current/scripts/prefabs/bunnyman.lua#L269)、半径 [tuning L8511](../../../raw/current/scripts/tuning.lua#L8511) |
+| `manrabbitscarer`（兔王棍） | 兔人脑 4 格内回避该持有人；兔人个体再查装备标签 | [bunnymanbrain L34-L35/L158](../../../raw/current/scripts/brains/bunnymanbrain.lua#L34-L35)、[bunnyman L269](../../../raw/current/scripts/prefabs/bunnyman.lua#L269)、半径 [tuning L8511](../../../raw/current/scripts/tuning.lua#L8512) |
 | `shadow_item`（兔王棍） | 温蒂 Gestalt 卫兵把持有者按"暗影目标"处理（等级 3＝攻击） | [gestalt_guard_evolved L115-L118](../../../raw/current/scripts/prefabs/gestalt_guard_evolved.lua#L115-L118) |
 | `shadowlevel`＋组件（兔王棍，等级 2） | 装备时角色播报暗影等级台词；麦斯威尔（shadowmagic）查看时附"暗影等级"注释；本页检索范围未发现战斗数值消费端 | [waxwell L186-L214](../../../raw/current/scripts/prefabs/waxwell.lua#L186-L214)、[stringutil L343-L345](../../../raw/current/scripts/stringutil.lua#L343-L345) |
 | `lancejab`（骑枪） | 攻击前摇改用八向骑枪 jab 动画（预测朝向），冷却 21 帧 | [SGwilson L8646-L8652](../../../raw/current/scripts/stategraphs/SGwilson.lua#L8646-L8652) |
@@ -73,18 +73,31 @@ status: active
 
 | 对象 | 关系 | 证据 |
 |---|---|---|
-| `rabbitking_aggressive`（兔王·敌对形态，Wiki 待建） | 掉落兔王棍（loot_aggressive 固定项）；兔王由世界常驻组件 rabbitkingmanager 管理（喂 12 根胡萝卜或杀兔孽值触发生成），与兔王族装备（胡萝卜外套、挖洞兔号角）同属 recipes.lua "Rabbit King" 分组 | [loot](../../../raw/current/scripts/prefabs/rabbitking.lua#L161-L166)、[SetLoot](../../../raw/current/scripts/prefabs/rabbitking.lua#L281)、[注册](../../../raw/current/scripts/prefabs/rabbitking.lua#L608-L612)、[manager 挂载](../../../raw/current/scripts/prefabs/forest.lua#L679)、[胡萝卜/孽值触发](../../../raw/current/scripts/components/rabbitkingmanager.lua#L354-L400)、[tuning L8471-L8475](../../../raw/current/scripts/tuning.lua#L8471-L8475)、拆解分组 [recipes L1614-L1619](../../../raw/current/scripts/recipes.lua#L1614-L1619)、同族装备见 [[reference/prefabs/armor-classic]] |
-| `knight_yoth`（镀金骑士，Wiki 待建） | YOTH（发条骑士之年，[constants L856](../../../raw/current/scripts/constants.lua#L856)）事件期由 yoth_knightmanager 管理（[事件门禁](../../../raw/current/scripts/components/yoth_knightmanager.lua#L36)）；共享掉落表 `knight_gilded` 含冲锋骑枪 25%、幸运马蹄铁、红色红包；四骑士中最后倒下者追加掉镀金骑士头盔＋胸甲（100%） | [loot 表](../../../raw/current/scripts/prefabs/knight.lua#L72-L80)、[末骑掉落](../../../raw/current/scripts/prefabs/knight.lua#L262-L288)、[注册](../../../raw/current/scripts/prefabs/knight.lua#L632-L634)、帽/甲与套装见 [[reference/prefabs/hats-armor]] |
+| `rabbitking_aggressive`（兔王·敌对形态，Wiki 待建） | 掉落兔王棍（loot_aggressive 固定项）；兔王由世界常驻组件 rabbitkingmanager 管理（喂 12 根胡萝卜或杀兔孽值触发生成），与兔王族装备（胡萝卜外套、挖洞兔号角）同属 recipes.lua "Rabbit King" 分组 | [loot](../../../raw/current/scripts/prefabs/rabbitking.lua#L161-L166)、[SetLoot](../../../raw/current/scripts/prefabs/rabbitking.lua#L281)、[注册](../../../raw/current/scripts/prefabs/rabbitking.lua#L608-L612)、[manager 挂载](../../../raw/current/scripts/prefabs/forest.lua#L679)、[胡萝卜/孽值触发](../../../raw/current/scripts/components/rabbitkingmanager.lua#L354-L400)、[tuning L8471-L8475](../../../raw/current/scripts/tuning.lua#L8472-L8476)、拆解分组 [recipes L1614-L1619](../../../raw/current/scripts/recipes.lua#L1614-L1619)、同族装备见 [[reference/prefabs/armor-classic]] |
+| [[reference/prefabs/clockworks#镀金骑士|镀金骑士（knight_yoth）]] | 共享掉落表 `knight_gilded` 含冲锋骑枪（基础 25%）、幸运马蹄铁和红包。自身未标 `fled` 且追踪中无活骑时，100% 追加掉落镀金骑士头盔和胸甲，并给仍在册的同伴标 `fled`，防止同时死亡时重复掉落 | [掉落表](../../../raw/current/scripts/prefabs/knight.lua#L72-L80)、[追加条件与标记](../../../raw/current/scripts/prefabs/knight.lua#L262-L288)、[注册](../../../raw/current/scripts/prefabs/knight.lua#L634)、帽甲见 [[reference/prefabs/hats-armor]] |
 | `moonstorm_static`（能量静电，Wiki 待建） | 升级物：对奔雷矛使用生成充能奔雷矛（保留耐久与充能百分比） | [upgrader](../../../raw/current/scripts/prefabs/moonstorm_static.lua#L312)、[升级回调](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L248-L270) |
 | `round_puff_fx_lg/sm`、`reticuleline/ping` | 骑枪命中烟圈（[[reference/prefabs/round_puff_fx_sm]]）；奔雷矛施法指示线（声明即依赖，施法时由组件系统使用） | [OnHitOther](../../../raw/current/scripts/prefabs/yoth_lance.lua#L26-L29)、[reticule](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L428-L438) |
-| 皮肤 | 战斗长矛/奔雷矛/充能矛各 4 款（lunar/northern/valkyrie/wrestle）；充能矛光层按皮肤偏移（FX_OFFSETS）；兔王棍、冲锋骑枪无皮肤注册 | [prefabskins L1773-L1792](../../../raw/current/scripts/prefabskins.lua#L1773-L1792)、[FX_OFFSETS](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L274-L280) |
+| 皮肤 | 见[薇格弗德三矛皮肤](#薇格弗德三矛皮肤)；兔王棍和冲锋骑枪无皮肤注册 | [皮肤表](../../../raw/current/scripts/prefabskins.lua#L1812-L1832) |
+
+### 薇格弗德三矛皮肤
+
+四款战斗长矛皮肤各通过 `granted_items` 关联同主题的普通与充能奔雷矛皮肤。三个形态的皮肤分别登记在各自的基础 Prefab 下；普通与充能版奔雷矛的简中皮肤名相同。三矛装备时共用持握皮肤分支，战斗长矛用 `swap_spear_wathgrithr`，两种奔雷矛用 `swap_spear_wathgrithr_lightning`。[战斗长矛登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11903-L11949) [普通奔雷矛登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11859-L11901) [充能奔雷矛登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11811-L11857) [装备](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L87-L98) [战斗长矛符号](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L409-L417) [奔雷矛符号](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L548-L570) [简中](../../../raw/current/scripts/languages/chinese_s.po#L407540-L407597)
+
+| 战斗长矛 | 普通奔雷矛 | 充能奔雷矛（与普通版同名） | 充能光层 Y 偏移 |
+|---|---|---|---|
+| 月光长矛 `spear_wathgrithr_lunar` | 月光奔雷矛 `spear_wathgrithr_lightning_lunar` | 月光奔雷矛 `spear_wathgrithr_lightning_charged_lunar` | +20 |
+| 北欧战矛 `spear_wathgrithr_northern` | 北欧奔雷矛 `spear_wathgrithr_lightning_northern` | 北欧奔雷矛 `spear_wathgrithr_lightning_charged_northern` | -10 |
+| 飞翼长矛 `spear_wathgrithr_valkyrie` | 飞翼奔雷矛 `spear_wathgrithr_lightning_valkyrie` | 飞翼奔雷矛 `spear_wathgrithr_lightning_charged_valkyrie` | 0 |
+| 终极长矛 `spear_wathgrithr_wrestle` | 终极奔雷矛 `spear_wathgrithr_lightning_wrestle` | 终极奔雷矛 `spear_wathgrithr_lightning_charged_wrestle` | -20 |
+
+普通奔雷矛升级时，当前皮肤 build 非空且 `skin_id` 不是 0 时，将两者传给 `SpawnPrefab("spear_wathgrithr_lightning_charged", …)`。充能皮肤登记的 `build_name_override` 复用对应的普通奔雷矛 build，初始化也用该 build，并从皮肤名移除 `_charged` 以取同款物品栏图标。充能本体创建跟随电光；有皮肤时换矛身符号、循环播放 `swap_straight_loop` 并按上表偏移，装备时跟随角色的 `swap_object`，卸下后跟随本体的 `swap_spear`。初始化和清除皮肤都会按当前持有者重绑光层。[升级传参](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L248-L269) [充能皮肤复用与重绑](../../../raw/current/scripts/prefabskin.lua#L762-L788) [光层创建](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L518-L529) [装备换绑](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L111-L140) [偏移与播放](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L274-L315)
 
 ## Forge 分诊
 
 两文件全文实读：`AddComponent("equippable")` 确为 0 命中（spear_gungnir.lua 全 152 行、spear_lance.lua 全 82 行）。分诊结论：
 
 - **不存在可读的共享 Forge 工厂。** scripts 快照内没有 forge_common／forge_equipment 之类可读文件；两件的服务端初始化转交 `event_server_data("lavaarena", "prefabs/<名>").master_postinit(inst)`（[gungnir](../../../raw/current/scripts/prefabs/spear_gungnir.lua#L95)、[lance](../../../raw/current/scripts/prefabs/spear_lance.lua#L76)），该函数由引擎 `requireeventfile` 按 `lavaarena_event_server/prefabs/<名>` 路径加载**编译事件文件**（[entityscript L77-L87](../../../raw/current/scripts/entityscript.lua#L77-L87)）；公开脚本只能证明这次委托，文件本身不在本快照（raw/current 仅 scripts/）内。
-- **可确证的部分：** shell 文件 pristine 标签注释证明编译数据会加 weapon／aoeweapon_lunge（gungnir）／aoeweapon_leap（lance）／rechargeable（[gungnir L68-L75](../../../raw/current/scripts/prefabs/spear_gungnir.lua#L68-L75)、[lance L50-L57](../../../raw/current/scripts/prefabs/spear_lance.lua#L50-L57)）；Forge 模式（LAVAARENA）薇格弗德出生自带 spear_gungnir（[tuning L3473-L3484](../../../raw/current/scripts/tuning.lua#L3473-L3484)，消费端 [characterutil L129](../../../raw/current/scripts/characterutil.lua#L129)），spear_lance 为 Forge 进度解锁（[communityprogression L17](../../../raw/current/scripts/lavaarena_communityprogression.lua#L17)）；主世界无配方、无掉落（仅 [prefablist L1188-L1189](../../../raw/current/scripts/prefablist.lua#L1188-L1189) 注册）。
+- **可确证的部分：** shell 文件 pristine 标签注释证明编译数据会加 weapon／aoeweapon_lunge（gungnir）／aoeweapon_leap（lance）／rechargeable（[gungnir L68-L75](../../../raw/current/scripts/prefabs/spear_gungnir.lua#L68-L75)、[lance L50-L57](../../../raw/current/scripts/prefabs/spear_lance.lua#L50-L57)）；Forge 模式（LAVAARENA）薇格弗德出生自带 spear_gungnir（[tuning L3473-L3484](../../../raw/current/scripts/tuning.lua#L3473-L3484)，消费端 [characterutil L129](../../../raw/current/scripts/characterutil.lua#L129)），spear_lance 为 Forge 进度解锁（[communityprogression L17](../../../raw/current/scripts/lavaarena_communityprogression.lua#L17)）；主世界无配方、无掉落（仅 [prefablist L1190-L1191](../../../raw/current/scripts/prefablist.lua#L1190-L1191) 注册）。
 - **结论：** equippable 挂载点只能由这次委托推断在编译事件文件内，本快照不可读，"是否仅熔炉模式可装备"无法按本快照确证；两件**不纳入本页注册表**，列待核验问题交主代理（见[验证记录](#验证记录)）。
 
 ## 典型接入
@@ -119,12 +132,14 @@ end)
 
 - **充能奔雷矛不能直接装备（普通路径）。** `equippable.restrictedtag` 要求持有 `spear_lightning_upgradeuser` 标签（只有薇格弗德激活"二级奔雷矛加强"）；未满足时装备判定直接拒绝。读档例外：`IsRestricted_FromLoad` 对技能树标签按角色 prefab 宽容，女武神存档可直接恢复装备。[IsRestricted](../../../raw/current/scripts/components/equippable.lua#L159-L161)、[读档宽容](../../../raw/current/scripts/components/equippable.lua#L164-L173)
 - **CRAZINESS_SMALL 是"每秒"速率。** 值为 `-100/(day_time*2)`，day_time＝300 秒（[tuning L2224](../../../raw/current/scripts/tuning.lua#L2224)），即约 −0.167 理智/秒；不要用 total_day_time＝480 秒折算每秒值，也不要把它当一次性扣减。
-- **兔王棍的理智惩罚有两层。** 装备期持续魔法掉理智（dapperness）＋每次攻击到 manrabbit 再 `DoDelta(-5)`（[tuning L8514](../../../raw/current/scripts/tuning.lua#L8514)）；对非兔人目标只有第一层。
+- **兔王棍的理智惩罚有两层。** 装备期持续魔法掉理智（dapperness）＋每次攻击到 manrabbit 再 `DoDelta(-5)`（[tuning L8514](../../../raw/current/scripts/tuning.lua#L8515)）；对非兔人目标只有第一层。
 - **`battlespear` 标签不产生任何效果（边界）。** 检索范围内无消费者，灵感加成实际由技能树 `inspirationgain` 计数驱动；复制该标签不会带来战斗或灵感收益（见[标签消费端](#标签消费端)）。
 - **`YOTH_LANCE_CHARGE_DAMAGE`（34×2）在本快照无消费端。** 冲锋命中实际走 `combat:DoAttack`，按手持武器伤害（51）结算（[joustsource L117-L119](../../../raw/current/scripts/components/joustsource.lua#L103-L121)）；引用该常量做"冲锋伤害"会与实现不符。
 - **YOTH 套装（头盔＋胸甲）与骑枪无组件关联。** 骑枪不参与 setbonus；套装效果（幸运）归 [[reference/prefabs/hats-armor]]。
 
 ## 验证记录
+
+- 局部源码复核（2026-11-30）。整页基线为 Steam build `26474873`，本次以 `26797476` 核对薇格弗德三矛十二个皮肤登记、简中名称、配发关系、升级传参与充能光层。
 
 - 源码审阅：2026-11-07，steam-buildid:26335394。实读三主文件全文并核验 5 个注册名与工厂分界；核验 tuning 推导值、equippable 默认槽位、技能树 5 节点与两条配方、掉落链、皮肤、消费端标签。2026-11-07 第四轮复检：JOUST 排除骑乘、59.5 为普攻基值/突刺 68、充能+skill_4 双门禁与读档宽容、Forge 委托边界。Forge 双件按[分诊](#forge-分诊)实读全文并追至 entityscript 加载器。未覆盖：SGwilson joust 状态逐帧时序、moonstorm_static 充电交互全程、YOTR 兔王生成条件中的 `ShouldStopActions` 分支。
 - 游戏运行：未运行。
@@ -138,6 +153,7 @@ end)
 - [[reference/prefabs/armor-classic]]（兔王族装备：胡萝卜外套等）
 - [[reference/prefabs/wathgrithr_shield]]（薇格弗德战斗圆盾，同技能树）
 - [[reference/prefabs/spear]]（基础长矛，同族手持武器参照）
-- [[reference/prefabs/weapons-combat-index|武器与战斗]]（装备页索引）
+- [[index/reference/prefabs/weapons-combat-index|武器与战斗]]（装备页索引）
 
-返回 [[reference/prefabs/weapons-combat-index|武器与战斗]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/weapons-combat-index|武器与战斗]]、[[index/reference/prefabs/index|Prefab 索引]]。
+- 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 11 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-10）。

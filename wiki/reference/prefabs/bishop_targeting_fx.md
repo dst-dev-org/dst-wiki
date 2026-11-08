@@ -19,7 +19,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：`bishop_targeting_fx` 是发条主教（bishop／bishop_nightmare 两形态共用）蓄力射击前的**联网预警圈**——贴地 reticule 动画＋淡黄点光，指示这次电击将命中的落点；位置、朝向、与主教的距离都由宿主状态机逐帧推给它。attack 状态计时为 1 秒，但圈到时间线第 6 帧才生成，玩家从圈出现到开火约 0.8 秒（帧调度未实测），不是完整 1 秒（[注册](../../../raw/current/scripts/prefabs/bishop.lua#L445)）。
-- 本体辨析：`bishop`（官方名"发条主教"，[po](../../../raw/current/scripts/languages/chinese_s.po#L339485-L339487)）与 `bishop_nightmare`（官方名"损坏的发条主教"，[po](../../../raw/current/scripts/languages/chinese_s.po#L339490-L339492)）是同一 `MakeBishop` 包装工厂的两个注册（build／掉落／酸浸差异）；两者的攻击伤害不在主教本体直接结算，而是开火帧生成 `bishop_charge2_fx`（ bishop_charge.lua 注册）按 AOE 电击结算——见[本体侧辨析](#本体侧辨析与攻击链分工)。
+- 本体辨析：`bishop`（官方名"发条主教"，[po](../../../raw/current/scripts/languages/chinese_s.po#L339570-L339572)）与 `bishop_nightmare`（官方名"损坏的发条主教"，[po](../../../raw/current/scripts/languages/chinese_s.po#L339575-L339577)）是同一 `MakeBishop` 包装工厂的两个注册（build／掉落／酸浸差异）；两者的攻击伤害不在主教本体直接结算，而是开火帧生成 `bishop_charge2_fx`（ bishop_charge.lua 注册）按 AOE 电击结算——见[本体侧辨析](#本体侧辨析与攻击链分工)。
 - 重要副作用：FX 自带 Light（半径 0.6）且专服也参与光照；除动画与光外**零玩法组件**——伤害、击退、电击状态全在 `bishop_charge2_fx` 与宿主 combat 上。
 - 修改边界：只覆盖 bishop_targeting_fx 的工厂、生成点、端与清理；主教攻击状态机其余状态、`bishop_charge2_fx` 内部结算、已弃用的 `bishop_charge` 弹体不展开。
 - 名称：`BISHOP_TARGETING_FX` 在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键（检索无命中），标题中文为已核验效果描述，非官方译名。
@@ -109,4 +109,4 @@ inst.targetingfx:KillFx()                                -- 超时：摘光斑�
 - [[reference/prefabs/reticuleaoe|瞄准圈与 AoE 目标指示]]（玩家侧瞄准圈的本地 reticule 体系——与怪物侧联网预警圈分工对照）
 - [[reference/prefabs/shadow_bishop_fx|暗影主教羽群与暗影裂隙散件]]（发条主教被腐蚀转化后的对应体）
 - [[reference/prefabs/alterguardian_summon_fx|天体英雄召唤光柱]]（同为"施放前预警演出"的写法对照）
-- 返回 [[reference/prefabs/fx-combat-index|攻击、弹道与落点]]（发条主教）
+- 返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]（发条主教）

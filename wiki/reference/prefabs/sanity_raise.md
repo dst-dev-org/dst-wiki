@@ -70,5 +70,5 @@ fx.Transform:SetPosition(ent.Transform:GetWorldPosition())
 - 源码审阅：2026-10-30，Steam buildid 26230496。两条目配置、加载器协议、影柱两计时分支（含 delay 立即落 raise 与 lifetime 延迟升起期直接 Remove 的例外）、梦魇岩三状态、破损祭坛交互、场景脚本回调逐条核验（chest_insanity 装配入口未核验）；.po 名称键定向核验无结果。未覆盖：`blocker_sanity_fx` 动画资源内容、影柱／梦魇岩的完整理智结算（各自页面范围）、晚加入时序。
 - 游戏运行：未运行；波纹视觉与半透明表现未实测。
 
-返回 [[reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]、[[reference/prefabs/index|Prefab 索引]]。
+返回 [[index/reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。

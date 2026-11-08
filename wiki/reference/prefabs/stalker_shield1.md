@@ -1,13 +1,13 @@
 ---
 title: "复活的骨架骨盾格挡（stalker_shield1～4 与随机基名）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-11-08"
 type: prefab
 summary: "远古织影者受击时展开的大骨盾：4 个定号变体＋1 个随机基名共用 MakeShield 工厂；有真实玩法作用——2 帧后对半径 3 内生物结算 10 点伤害并减速击退，玩家走 repelled 事件由各自 SG 击退。"
 aliases: ["stalker_shield", "stalker_shield1", "stalker_shield2", "stalker_shield3", "stalker_shield4", "骨盾格挡", "骨架盾牌特效", "复活的骨架护盾"]
 tags: [prefab, fx, server-client]
 size_class: standard
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:26474873"
 sources: ["prefabs/stalker_shield.lua", "stategraphs/SGstalker.lua", "prefabs/stalker.lua", "components/health.lua", "components/combat.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwx78_possessedbody.lua", "prefabs/armor_skeleton.lua", "prefablist.lua", "fx.lua", "entityscript.lua", "mainfunctions.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -22,7 +22,7 @@ status: active
 - 优先使用：给自定义 Boss 复刻"受击格挡＋范围击退"时，`SpawnPrefab` 任一定号变体并引擎父挂到宿主；伤害与击退由 FX 自带的 `StartRepel` 自动执行，调用方只管生成时机。[典型接入](#给自定义宿主复刻受击骨盾)
 - 重要副作用：伤害归属 FX 实体自身（`GetAttacked(inst, 10)`，FX 无 combat 组件也可作为攻击者参数）；玩家与 `possessedbody` 不吃伤害，改推 `repelled` 事件由其 SG 执行 9 帧硬直＋同款速度公式的击退。
 - 修改边界：只覆盖 5 个注册的工厂、SGstalker 的动态生成链（`PickShield` 选号）、`StartRepel` 击退子系统与宿主 `hasshield` 条件；远古织影者本体战（引导者、骨刺、小兵）不展开；`fx.lua` 里复用同动画库的 `shadow_shield1`～`6`（骨架骑士护甲）不属本页，见[清单外注记](#常见陷阱与限制)。
-- 名称：`STALKER`＝"复活的骨架"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349995-L349997)）、`STALKER_ATRIUM`＝"远古织影者"（[po](../../../raw/current/scripts/languages/chinese_s.po#L350000-L350002)）；5 个覆盖注册名在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键，标题与正文的"骨盾格挡"等为已核验效果描述，非官方译名。
+- 名称：`STALKER`＝"复活的骨架"（[po](../../../raw/current/scripts/languages/chinese_s.po#L350085-L350087)）、`STALKER_ATRIUM`＝"远古织影者"（[po](../../../raw/current/scripts/languages/chinese_s.po#L350090-L350092)）；5 个覆盖注册名在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键，标题与正文的"骨盾格挡"等为已核验效果描述，非官方译名。
 
 ## 注册与构造
 
@@ -43,7 +43,7 @@ status: active
 | 注册 | 生成语句 | 消费文件与条件 |
 |---|---|---|
 | `stalker_shield1`～`4` | `SpawnPrefab("stalker_shield"..tostring(shieldtype))`：[SGstalker.lua#L171](../../../raw/current/scripts/stategraphs/SGstalker.lua#L166-L187) | **唯一生成点**：宿主 SG 的 `attacked` 事件，且 `inst.hasshield` 为真；shieldtype 来自 `PickShield`（值域 1–4）；生成后引擎父挂 `fx.entity:SetParent(inst.entity)`；shieldtype < 3 且随机 < .5 时主模拟侧 `SetScale(-2.36, ...)` 补镜像 |
-| `stalker_shield` | **无**（诚实缺口） | 全 `raw/current/scripts` 反查 `stalker_shield`：除本文件的资源串（assets [L3](../../../raw/current/scripts/prefabs/stalker_shield.lua#L1-L4)、bank／build L93-L94）、变体循环基名 [L126-L128](../../../raw/current/scripts/prefabs/stalker_shield.lua#L123-L130) 与 [SGstalker.lua#L171](../../../raw/current/scripts/stategraphs/SGstalker.lua#L166-L187) 的动态拼名前缀（`shieldtype` 恒为 1–4，产不出基名）外，基名字面命中：注册 [L130](../../../raw/current/scripts/prefabs/stalker_shield.lua#L123-L130)、检索注释 [L133](../../../raw/current/scripts/prefabs/stalker_shield.lua#L133)、[stalker.lua#L61](../../../raw/current/scripts/prefabs/stalker.lua#L55-L72)（`prefabs_atrium` 依赖声明）、[prefablist.lua#L1232](../../../raw/current/scripts/prefablist.lua#L1232)（文件清单）、[fx.lua#L4071-L4072](../../../raw/current/scripts/fx.lua#L4067-L4079)（同名 bank／build 字符串，属另一注册族）。无任何 `SpawnPrefab("stalker_shield")` 或指向基名的拼名 |
+| `stalker_shield` | **无**（诚实缺口） | 全 `raw/current/scripts` 反查 `stalker_shield`：除本文件的资源串（assets [L3](../../../raw/current/scripts/prefabs/stalker_shield.lua#L1-L4)、bank／build L93-L94）、变体循环基名 [L126-L128](../../../raw/current/scripts/prefabs/stalker_shield.lua#L123-L130) 与 [SGstalker.lua#L171](../../../raw/current/scripts/stategraphs/SGstalker.lua#L166-L187) 的动态拼名前缀（`shieldtype` 恒为 1–4，产不出基名）外，基名字面命中：注册 [L130](../../../raw/current/scripts/prefabs/stalker_shield.lua#L123-L130)、检索注释 [L133](../../../raw/current/scripts/prefabs/stalker_shield.lua#L133)、[stalker.lua#L61](../../../raw/current/scripts/prefabs/stalker.lua#L55-L72)（`prefabs_atrium` 依赖声明）、[prefablist.lua#L1234](../../../raw/current/scripts/prefablist.lua#L1234)（文件清单）、[fx.lua#L4071-L4072](../../../raw/current/scripts/fx.lua#L4067-L4079)（同名 bank／build 字符串，属另一注册族）。无任何 `SpawnPrefab("stalker_shield")` 或指向基名的拼名 |
 
 `PickShield`（[实现](../../../raw/current/scripts/stategraphs/SGstalker.lua#L57-L80)）——注释写明"variation 3 or 4 is the main shield"：
 
@@ -102,7 +102,7 @@ end
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/stalker_shield.lua`；按需读取 `stategraphs/SGstalker.lua`（事件区 L115-L238 与 PickShield L57-L80）、`prefabs/stalker.lua`（依赖表、MakeStalker、atrium postinit、OnSoldiersChanged、SpawnChannelers、注册行）、`components/health.lua`（redirect 分支）、`components/combat.lua`（GetAttacked 尾段事件推送）、`stategraphs/SGwilson.lua`（repelled 处理器与状态）、`stategraphs/SGwx78_possessedbody.lua`（repelled 处理器）、`fx.lua`（shadow_shield 条目）、`armor_skeleton.lua`（shadow_shield 生成点，仅定位）。全域反查（`grep -rn "stalker_shield" --include=*.lua`）：命中 stalker_shield.lua（assets、bank/build、注册循环 L126、基名注册 L130、检索注释 L133）、SGstalker.lua:171（唯一生成语句，动态拼名）、stalker.lua:61（依赖声明）、fx.lua:4071-4072（同名资源串）、prefablist.lua:1232（文件清单）——定号变体只能由 SGstalker 动态拼名产生，基名无生成点（诚实缺口，格式参照 goosplash 页）；`stalker_shield1..4` 字面无独立生成语句。台账批 21 分诊结论复核属实（L128 循环、L130 基名、stalker.lua:61 唯一依赖）。
-- 名称核验：`languages/chinese_s.po` 定向检索——`STALKER`＝"复活的骨架"（[L349995-L349997](../../../raw/current/scripts/languages/chinese_s.po#L349995-L349997)）、`STALKER_ATRIUM`＝"远古织影者"（msgid "Ancient Fuelweaver"，[L350000-L350002](../../../raw/current/scripts/languages/chinese_s.po#L350000-L350002)）；`STALKER_SHIELD` 及 4 个变体名无 `STRINGS.NAMES` 键。
+- 名称核验：`languages/chinese_s.po` 定向检索——`STALKER`＝"复活的骨架"（[L350085-L350087](../../../raw/current/scripts/languages/chinese_s.po#L350085-L350087)）、`STALKER_ATRIUM`＝"远古织影者"（msgid "Ancient Fuelweaver"，[L350090-L350092](../../../raw/current/scripts/languages/chinese_s.po#L350090-L350092)）；`STALKER_SHIELD` 及 4 个变体名无 `STRINGS.NAMES` 键。
 - 分档说明：`size_class: standard`——单工厂 5 注册，但需承载 PickShield 选号、hasshield/免伤生成链、StartRepel 伤害与击退双子系统、诚实缺口与清单外注记；无多状态生命周期，未升 complex。
 - 未覆盖：`shadow_shield1`～`6` 与 armor_skeleton 细节、引导者（shadowchanneler）与远古织影者战斗全貌、`stalker_minion`、盾动画的实际帧长（10 帧超时与动画长度的先后未运行核验）、SG 侧镜像缩放的跨端可见性；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录（0 error 0 warning 后交付）。
@@ -112,4 +112,5 @@ end
 ## 相关链接
 
 - [[reference/prefabs/fossilspike_base|化石骨刺地面基座层]]（同为 Stalker 两代的地面附属表现）
-- 返回 [[reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]（复活的骨架）
+- 返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]（复活的骨架）
+- 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。

@@ -18,10 +18,10 @@ size_class: simple
 
 ## 快速判断
 
-- 职责与适用：当前文件只定义局部 `BatSpawner` 类及配置、追踪、选点方法；没有实际生成蝙蝠、执行上限控制或定时生成的函数，不能据名字推断为完整世界生成系统。[batspawner.lua:1-55](../../../raw/archive/build-26148036/scripts/components/batspawner.lua#L1-L55)
-- 优先使用：洞穴黄昏出蝙蝠先查 [[reference/components/childspawner#洞穴黄昏刷新蝙蝠由谁控制|childspawner 的昼夜宿主接线]]；本页用于辨认这份代码的边界，不提供添加组件的接入示例。文件末尾没有 `return BatSpawner`，而常规组件加载会读取模块返回值并将其作为构造器使用。[batspawner.lua:40-55](../../../raw/archive/build-26148036/scripts/components/batspawner.lua#L40-L55)、[entityscript.lua:52-60](../../../raw/archive/build-26148036/scripts/entityscript.lua#L52-L60)、[entityscript.lua:626-634](../../../raw/archive/build-26148036/scripts/entityscript.lua#L626-L634)
-- 重要副作用：`StartTracking` 把目标设为不存档，并由宿主监听目标的 `entitysleep`，目标休眠时删除它；不会同步清除追踪表项。[batspawner.lua:28-38](../../../raw/archive/build-26148036/scripts/components/batspawner.lua#L28-L38)
-- 修改边界：未发现原版注册／消费者，端与宿主不能从本文件确定。构造虽调用 `StartUpdatingComponent(self)`，但全文没有 `OnUpdate` 或停止更新／移除清理实现。[batspawner.lua:1-55](../../../raw/archive/build-26148036/scripts/components/batspawner.lua#L1-L55)
+- 职责与适用：当前文件只定义局部 `BatSpawner` 类及配置、追踪、选点方法；没有实际生成蝙蝠、执行上限控制或定时生成的函数，不能据名字推断为完整世界生成系统。[batspawner.lua:1-55](../../../raw/current/scripts/components/batspawner.lua#L1-L55)
+- 优先使用：洞穴黄昏出蝙蝠先查 [[reference/components/childspawner#洞穴黄昏刷新蝙蝠由谁控制|childspawner 的昼夜宿主接线]]；本页用于辨认这份代码的边界，不提供添加组件的接入示例。文件末尾没有 `return BatSpawner`，而常规组件加载会读取模块返回值并将其作为构造器使用。[batspawner.lua:40-55](../../../raw/current/scripts/components/batspawner.lua#L40-L55)、[entityscript.lua:52-60](../../../raw/current/scripts/entityscript.lua#L52-L60)、[entityscript.lua:648-655](../../../raw/current/scripts/entityscript.lua#L648-L655)
+- 重要副作用：`StartTracking` 把目标设为不存档，并由宿主监听目标的 `entitysleep`，目标休眠时删除它；不会同步清除追踪表项。[batspawner.lua:28-38](../../../raw/current/scripts/components/batspawner.lua#L28-L38)
+- 修改边界：未发现原版注册／消费者，端与宿主不能从本文件确定。构造虽调用 `StartUpdatingComponent(self)`，但全文没有 `OnUpdate` 或停止更新／移除清理实现。[batspawner.lua:1-55](../../../raw/current/scripts/components/batspawner.lua#L1-L55)
 
 ## 关键接口
 
@@ -29,17 +29,17 @@ size_class: simple
 
 | 方法／字段 | 参数、返回／默认值 | 实现及限制 |
 |---|---|---|
-| `SetSpawnTimes(times)` | 原样写入 `spawntime`；默认 `TUNING.BIRD_SPAWN_DELAY` | 未校验形状，文件没有读取它执行生成的逻辑；不据此补造时间区间参数契约。[batspawner.lua:7](../../../raw/archive/build-26148036/scripts/components/batspawner.lua#L7)、[batspawner.lua:20-22](../../../raw/archive/build-26148036/scripts/components/batspawner.lua#L20-L22) |
-| `SetMaxBats(max)` | 原样写入 `batcap`；默认 6 | 本文件只在调试字符串中读取上限，没有阻止新增或驱逐多余蝙蝠。[batspawner.lua:6-25](../../../raw/archive/build-26148036/scripts/components/batspawner.lua#L6-L25) |
-| `StartTracking(inst)` | 待追踪实体 | `bats[inst]` 保存监听函数；宿主在该实体上监听 `entitysleep`，回调见表项仍存在便 `inst:Remove()`。不创建目标、不检查其 prefab。[batspawner.lua:28-38](../../../raw/archive/build-26148036/scripts/components/batspawner.lua#L28-L38) |
-| `GetSpawnPoint(pt)` | 支持向量相加及 `Get()` 的点；返回选中点或无返回值 | 随机方向、半径 `6 + random * 6`，调用 `FindValidPositionByFan` 并传入 12；候选须 `Map:IsPassableAtPoint` 且不在 `GroundCreep` 上，无有效偏移则不返回点。[batspawner.lua:40-55](../../../raw/archive/build-26148036/scripts/components/batspawner.lua#L40-L55) |
-| `GetDebugString()`、`bats` | 表键数量／容量文本；初始空表 | 输出 `GetTableSize(bats)`，不是有效存活蝙蝠的重新统计；文件中没有移除表项的路径。[batspawner.lua:4-18](../../../raw/archive/build-26148036/scripts/components/batspawner.lua#L4-L18)、[batspawner.lua:28-38](../../../raw/archive/build-26148036/scripts/components/batspawner.lua#L28-L38) |
+| `SetSpawnTimes(times)` | 原样写入 `spawntime`；默认 `TUNING.BIRD_SPAWN_DELAY` | 未校验形状，文件没有读取它执行生成的逻辑；不据此补造时间区间参数契约。[batspawner.lua:7](../../../raw/current/scripts/components/batspawner.lua#L7)、[batspawner.lua:20-22](../../../raw/current/scripts/components/batspawner.lua#L20-L22) |
+| `SetMaxBats(max)` | 原样写入 `batcap`；默认 6 | 本文件只在调试字符串中读取上限，没有阻止新增或驱逐多余蝙蝠。[batspawner.lua:6-25](../../../raw/current/scripts/components/batspawner.lua#L6-L25) |
+| `StartTracking(inst)` | 待追踪实体 | `bats[inst]` 保存监听函数；宿主在该实体上监听 `entitysleep`，回调见表项仍存在便 `inst:Remove()`。不创建目标、不检查其 prefab。[batspawner.lua:28-38](../../../raw/current/scripts/components/batspawner.lua#L28-L38) |
+| `GetSpawnPoint(pt)` | 支持向量相加及 `Get()` 的点；返回选中点或无返回值 | 随机方向、半径 `6 + random * 6`，调用 `FindValidPositionByFan` 并传入 12；候选须 `Map:IsPassableAtPoint` 且不在 `GroundCreep` 上，无有效偏移则不返回点。[batspawner.lua:40-55](../../../raw/current/scripts/components/batspawner.lua#L40-L55) |
+| `GetDebugString()`、`bats` | 表键数量／容量文本；初始空表 | 输出 `GetTableSize(bats)`，不是有效存活蝙蝠的重新统计；文件中没有移除表项的路径。[batspawner.lua:4-18](../../../raw/current/scripts/components/batspawner.lua#L4-L18)、[batspawner.lua:28-38](../../../raw/current/scripts/components/batspawner.lua#L28-L38) |
 
 ## 常见陷阱与限制
 
-- **配置值不等于可用机制**：初始 `timetospawn = 0`、`battypes = {"bat"}` 只是赋值；没有对应计时消费、选 prefab 或生成调用。本文不推荐通过补一个导出就恢复使用，也不补写缺失算法。[batspawner.lua:1-55](../../../raw/archive/build-26148036/scripts/components/batspawner.lua#L1-L55)
-- **追踪不是完整成员生命周期**：目标睡眠删除后表项仍在；没有 `onremove` 清理、停止追踪方法、存读接口或专用清理钩子。不能依赖这份表计数实现有效数量上限或恢复存档。[batspawner.lua:28-55](../../../raw/archive/build-26148036/scripts/components/batspawner.lua#L28-L55)
-- **选点不是生成**：`GetSpawnPoint` 只返回地面候选点，不创建实体，也没有飞行动作、蝙蝠 AI 或洞穴进出口协作。地面查询使用 `TheWorld.Map` 与 `GroundCreep`，不能当作纯数学圆周采样器。[batspawner.lua:40-55](../../../raw/archive/build-26148036/scripts/components/batspawner.lua#L40-L55)
+- **配置值不等于可用机制**：初始 `timetospawn = 0`、`battypes = {"bat"}` 只是赋值；没有对应计时消费、选 prefab 或生成调用。本文不推荐通过补一个导出就恢复使用，也不补写缺失算法。[batspawner.lua:1-55](../../../raw/current/scripts/components/batspawner.lua#L1-L55)
+- **追踪不是完整成员生命周期**：目标睡眠删除后表项仍在；没有 `onremove` 清理、停止追踪方法、存读接口或专用清理钩子。不能依赖这份表计数实现有效数量上限或恢复存档。[batspawner.lua:28-55](../../../raw/current/scripts/components/batspawner.lua#L28-L55)
+- **选点不是生成**：`GetSpawnPoint` 只返回地面候选点，不创建实体，也没有飞行动作、蝙蝠 AI 或洞穴进出口协作。地面查询使用 `TheWorld.Map` 与 `GroundCreep`，不能当作纯数学圆周采样器。[batspawner.lua:40-55](../../../raw/current/scripts/components/batspawner.lua#L40-L55)
 
 ## 验证记录
 

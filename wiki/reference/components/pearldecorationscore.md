@@ -20,7 +20,7 @@ status: active
 - 职责与适用：挂在每座蟹后小屋（hermithouse）上（[装配](../../../raw/current/scripts/prefabs/hermithouse.lua#L852-L857)），仅在与珍珠 Friendship 解锁并启用后统计周围装饰对总分 0~100 的贡献；默认关闭，`Enable` 后才开始计数。
 - 优先使用：查询得分 `GetScore`／`IsEnabled`（[L199-L201](../../../raw/current/scripts/components/pearldecorationscore.lua#L199-L201)、[L639-L641](../../../raw/current/scripts/components/pearldecorationscore.lua#L639-L641)）；判"实体是否算进这块地"用 `IsPointWithin`／`IsEntityWithin`（[L430-L469](../../../raw/current/scripts/components/pearldecorationscore.lua#L430-L469)，小屋搬家判定也在用，[消费](../../../raw/current/scripts/prefabs/hermithouse.lua#L669)）。
 - 重要副作用：评分更新与启停推世界事件 `pearldecorationscore_updatescore`／`_updatestatus`／`_evaluatescores`；小屋、茶铺、寄居蟹都监听（[hermithouse](../../../raw/current/scripts/prefabs/hermithouse.lua#L299-L300)、[teashop](../../../raw/current/scripts/prefabs/hermitcrab_teashop.lua#L427)、[hermitcrab](../../../raw/current/scripts/prefabs/hermitcrab.lua#L1549)）。
-- 修改边界：组件只读周围世界（FindEntities + 地块查询）不改装饰物；分值表与上限全在 `TUNING.HERMITCRAB_DECOR_*`（[tuning](../../../raw/archive/build-26335394/scripts/tuning.lua#L9157-L9229)）。
+- 修改边界：组件只读周围世界（FindEntities + 地块查询）不改装饰物；分值表与上限全在 `TUNING.HERMITCRAB_DECOR_*`（[tuning](../../../raw/current/scripts/tuning.lua#L9157-L9230)）。
 
 ## 关键接口
 

@@ -1,12 +1,12 @@
 ---
 title: "麋鹿鹅状态图（SGmoose）"
 created: "2026-11-22"
-updated: "2026-11-23"
+updated: "2026-12-20"
 type: stategraph
 summary: "查麋鹿鹅普通攻击、鸣叫缴械和产卵的实际执行帧，以及滑翔、飞离、死亡与尸体状态的入口。"
 aliases: ["SGmoose", "麋鹿鹅状态图", "麋鹿鹅攻击帧", "麋鹿鹅缴械", "layegg2", "麋鹿鹅飞走"]
 tags: [state-machine, actions, event]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [stategraphs/SGmoose.lua, stategraphs/commonstates.lua, prefabs/moose.lua, prefabs/mooseegg.lua, prefabs/corpses_defs.lua, prefabs/corpses.lua, components/moosespawner.lua, components/guardian.lua, components/combat.lua, components/inventory.lua, components/weather.lua, constants.lua, components/health.lua, entityscript.lua, stategraph.lua, componentutil.lua]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 主模拟的成年体挂载名是 `SGmoose`，图内名为 `moose`，`init` 将活体送入 `idle`。`moosecorpse` 的共用工厂也挂这张图，`init` 按 `is_corpse` 把它送入 `corpse_idle`。成年体接入与战利品见 [[reference/prefabs/moose|麋鹿鹅]]。[成年体挂载](../../../raw/current/scripts/prefabs/moose.lua#L282-L289)、[尸体定义](../../../raw/current/scripts/prefabs/corpses_defs.lua#L779-L785)、[尸体标记](../../../raw/current/scripts/prefabs/corpses.lua#L685-L688)、[尸体挂载](../../../raw/current/scripts/prefabs/corpses.lua#L768-L770)、[图入口](../../../raw/current/scripts/stategraphs/SGmoose.lua#L551-L554)、[初始化](../../../raw/current/scripts/stategraphs/commonstates.lua#L2895-L2904)
+- 主模拟的成年体挂载名是 `SGmoose`，图内名为 `moose`，`init` 将活体送入 `idle`。`moosecorpse` 的共用工厂也挂这张图，`init` 按 `is_corpse` 把它送入 `corpse_idle`。成年体接入与战利品见 [[reference/prefabs/moose|麋鹿鹅]]。[成年体挂载](../../../raw/current/scripts/prefabs/moose.lua#L282-L289)、[尸体定义](../../../raw/current/scripts/prefabs/corpses_defs.lua#L779-L785)、[尸体标记](../../../raw/current/scripts/prefabs/corpses.lua#L685-L688)、[尸体挂载](../../../raw/current/scripts/prefabs/corpses.lua#L768-L770)、[图入口](../../../raw/current/scripts/stategraphs/SGmoose.lua#L551-L554)、[初始化](../../../raw/current/scripts/stategraphs/commonstates.lua#L2911-L2920)
 - `doattack` 在普通攻击和鸣叫缴械间分流。普通攻击第 20 帧尝试命中并可启动缴械计时，鸣叫第 15 帧读取当前战斗目标尝试丢手持物。帧数从各状态进入时起算，`FRAMES = 1/30` 秒。[分流](../../../raw/current/scripts/stategraphs/SGmoose.lua#L13-L23)、[普攻](../../../raw/current/scripts/stategraphs/SGmoose.lua#L505-L520)、[缴械](../../../raw/current/scripts/stategraphs/SGmoose.lua#L346-L380)、[时间单位](../../../raw/current/scripts/constants.lua#L16)、[状态时间重置](../../../raw/current/scripts/stategraph.lua#L579-L598)
 - Brain 发起 `LAYEGG`、`GOHOME` 的条件见 [[reference/mechanisms/ai/moosebrain|麋鹿鹅行为树]]。这里查产卵提交、天气事件、飞离和死亡收尾。[动作映射](../../../raw/current/scripts/stategraphs/SGmoose.lua#L3-L11)
 
@@ -43,15 +43,16 @@ status: active
 
 ## 死亡与尸体状态
 
-常规 `death` 事件由公共 `OnDeath` 处理。进死亡态时调用 `DropDeathLoot()`，第 20 帧播放死亡震屏。初次留尸判定通过的实体在死亡态暂存清单，并在死亡动画完成时进入 `corpse`。若当前状态没有 `dead` 标签，读档死亡原因为 `file_load`，且 `EntityHasCorpse(inst)` 为真、`GetDeathLootLevel() > 0`，则直接进入 `corpse`。`EntityHasCorpse` 要求图内存在 `corpse` 且 `inst.sg.mem.nocorpse` 未置真。[事件接线](../../../raw/current/scripts/stategraphs/SGmoose.lua#L42-L59)、[死亡分流](../../../raw/current/scripts/stategraphs/commonstates.lua#L367-L385)、[尸体状态门禁](../../../raw/current/scripts/componentutil.lua#L1472-L1475)、[进态结算](../../../raw/current/scripts/stategraphs/commonstates.lua#L1446-L1468)、[震屏](../../../raw/current/scripts/stategraphs/SGmoose.lua#L522-L535)、[暂存](../../../raw/current/scripts/entityscript.lua#L2181-L2192)、[动画完成](../../../raw/current/scripts/stategraphs/commonstates.lua#L2867-L2883)
+常规 `death` 事件由公共 `OnDeath` 处理。进死亡态时调用 `DropDeathLoot()`，第 20 帧播放死亡震屏。初次留尸判定通过的实体在死亡态暂存清单，并在死亡动画完成时进入 `corpse`。若当前状态没有 `dead` 标签，读档死亡原因为 `file_load`，且 `EntityHasCorpse(inst)` 为真、`GetDeathLootLevel() > 0`，则直接进入 `corpse`。`EntityHasCorpse` 要求图内存在 `corpse` 且 `inst.sg.mem.nocorpse` 未置真。[事件接线](../../../raw/current/scripts/stategraphs/SGmoose.lua#L42-L59)、[死亡分流](../../../raw/current/scripts/stategraphs/commonstates.lua#L367-L385)、[尸体状态门禁](../../../raw/current/scripts/componentutil.lua#L1472-L1475)、[进态结算](../../../raw/current/scripts/stategraphs/commonstates.lua#L1446-L1468)、[震屏](../../../raw/current/scripts/stategraphs/SGmoose.lua#L522-L535)、[暂存](../../../raw/current/scripts/entityscript.lua#L2189-L2200)、[动画完成](../../../raw/current/scripts/stategraphs/commonstates.lua#L2883-L2899)
 
-生命值降至 0 时已经休眠，且通过初次留尸判定的实体，会由 `Health` 先切入 `corpse`，并立即处理 `forcecorpsereplace`。此时 `death` 的状态图处理仍在队列中，死亡态的抽取和暂存步骤没有执行。即使立即替换成功，也没有那份清单可带入尸体。[生命结算](../../../raw/current/scripts/components/health.lua#L583-L608)、[休眠快进](../../../raw/current/scripts/components/health.lua#L560-L563)、[普通与即时事件](../../../raw/current/scripts/entityscript.lua#L1330-L1349)、[入队](../../../raw/current/scripts/stategraph.lua#L392-L399)、[原实体取清单](../../../raw/current/scripts/entityscript.lua#L2194-L2198)
+生命值降至 0 时已经休眠，且通过初次留尸判定的实体，会由 `Health` 先切入 `corpse`，并立即处理 `forcecorpsereplace`。此时 `death` 的状态图处理仍在队列中，死亡态的抽取和暂存步骤没有执行。即使立即替换成功，也没有那份清单可带入尸体。[生命结算](../../../raw/current/scripts/components/health.lua#L584-L609)、[休眠快进](../../../raw/current/scripts/components/health.lua#L561-L564)、[普通与即时事件](../../../raw/current/scripts/entityscript.lua#L1330-L1349)、[入队](../../../raw/current/scripts/stategraph.lua#L392-L399)、[原实体取清单](../../../raw/current/scripts/entityscript.lua#L2202-L2206)
 
-`corpse` 带 `dead`，通常在进态第 1 帧尝试替换，即时事件也会调用同一个替换函数。替换名默认为图内名加 `corpse`，即 `moosecorpse`。实际替换时再次检查留尸条件，成功才移交已有清单。例如死亡时尚未着火的实体，若在替换前燃烧且没有 `forcecorpse`，复判会失败，原实体淡出且未移交的清单不会补掉落。新尸体的 `chomped` 可从尸体状态进入 `corpse_hit`。[替换与失败回退](../../../raw/current/scripts/stategraphs/commonstates.lua#L2516-L2569)、[复判条件](../../../raw/current/scripts/componentutil.lua#L1546-L1561)、[移交](../../../raw/current/scripts/componentutil.lua#L1563-L1585)、[啃咬](../../../raw/current/scripts/stategraphs/commonstates.lua#L2885-L2893)
+`corpse` 带 `dead`，通常在进态第 1 帧尝试替换，即时事件也会调用同一个替换函数。替换名默认为图内名加 `corpse`，即 `moosecorpse`。实际替换时再次检查留尸条件，成功才移交已有清单。例如死亡时尚未着火的实体，若在替换前燃烧且没有 `forcecorpse`，复判会失败，原实体淡出且未移交的清单不会补掉落。新尸体的 `chomped` 可从尸体状态进入 `corpse_hit`。[替换与失败回退](../../../raw/current/scripts/stategraphs/commonstates.lua#L2532-L2585)、[复判条件](../../../raw/current/scripts/componentutil.lua#L1546-L1561)、[移交](../../../raw/current/scripts/componentutil.lua#L1563-L1585)、[啃咬](../../../raw/current/scripts/stategraphs/commonstates.lua#L2901-L2909)
 
 ## 验证记录
 
 - 2026-11-22 按 Steam build 26474873 静态核对实际挂载、普通攻击与缴械各帧、产卵、天气事件、飞行、死亡与留尸。未覆盖动画资源长度、引擎位移和完整的共享状态变异分支。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/giants-and-bosses-index|巨兽与 Boss 状态图]]。

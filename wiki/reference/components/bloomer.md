@@ -1,12 +1,12 @@
 ---
 title: "bloomer"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "泛光效果堆叠：按优先级管理多个 bloom 特效来源，栈顶生效并自动联动子实体，来源移除自动弹出。"
 aliases: ["泛光堆叠", "bloomer", "bloom 特效"]
 tags: [component, callback]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/bloomer.lua", "prefabs/backpack.lua", "prefabs/amulet.lua", "prefabs/alterguardian_laser.lua", "prefabs/player_common.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：把"谁想要什么泛光"做成优先级栈，栈顶应用到 `AnimState:SetBloomEffectHandle`；玩家、猪人、皮划艇背包等 19 处 prefab 注册（[玩家](../../../raw/current/scripts/prefabs/player_common.lua#L2668)）。
+- 职责与适用：把"谁想要什么泛光"做成优先级栈，栈顶应用到 `AnimState:SetBloomEffectHandle`；玩家、猪人、皮划艇背包等 19 处 prefab 注册（[玩家](../../../raw/current/scripts/prefabs/player_common.lua#L2669)）。
 - 优先使用：多来源叠加泛光（装备、状态、命中效果）时用 `PushBloom`/`PopBloom`，替代直接操作 AnimState。
 - 重要副作用：`PushBloom`/`PopBloom` 会把栈顶变化同步给全部已挂子实体（[联动](../../../raw/current/scripts/components/bloomer.lua#L65-L85)）；实体来源被移除时自动弹出（[自动](../../../raw/current/scripts/components/bloomer.lua#L6)）。
 - 修改边界：fx 参数是 shader 句柄字符串（如 `shaders/anim.ksh`），组件不校验；priority 默认 0。
@@ -60,3 +60,4 @@ inst.components.bloomer:PopBloom("mymod_buff")
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

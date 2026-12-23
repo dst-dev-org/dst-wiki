@@ -1,12 +1,12 @@
 ---
 title: "闪电与雷声表现（lightning、thunder、thunder_close、thunder_far、moonstorm_lightning）"
 created: "2026-11-02"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "天气雷击的闪电、无动画雷声、远近雷声与月暴闪电五注册，以及阻挡、月暴、真实雷击结算和世界屏闪的分工。"
 aliases: ["lightning", "thunder", "thunder_close", "thunder_far", "moonstorm_lightning", "闪电", "雷声表现", "天气雷击特效", "远近雷声", "月暴闪电"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lightning.lua", "prefabs/thunder_close.lua", "prefabs/thunder_far.lua", "prefabs/moonstorm_lightning.lua", "components/weather.lua", "components/moonstormmanager.lua", "components/ambientlighting.lua", "componentutil.lua", "prefabs/forest.lua", "prefabs/forest_network.lua", "prefabs/books.lua", "prefabs/altar_prototyper.lua", "prefabs/battlesongdefs.lua", "prefabs/chessjunk.lua", "stategraphs/SGmoose.lua", "stategraphs/SGmossling.lua", "prefabs/lightninggoat.lua", "prefabs/resurrectionstone.lua", "prefabs/staff_common.lua", "debugkeys.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 本页覆盖五个注册：`lightning`、`thunder` 由 `prefabs/lightning.lua` 构造联网实体（前者有动画，后者无动画）；`thunder_close`、`thunder_far` 是另行注册的远近雷声，只有网络壳＋本地声源和（近雷的）世界屏闪；`moonstorm_lightning` 是同构的月暴变体，并在落点生成或充能月玻璃。屏闪、震屏及雷声是表现；触电／点火等玩法由天气的选名和 `StrikeLightningAtPoint` 处理，月玻璃是月暴变体自己的副作用。[工厂](../../../raw/current/scripts/prefabs/lightning.lua#L63-L129)、[远近雷声](../../../raw/current/scripts/prefabs/thunder_close.lua#L34-L68)、[天气](../../../raw/current/scripts/components/weather.lua#L666-L729)
-- `STRINGS.NAMES.LIGHTNING` 的简中值为「闪电」；`thunder` 未命中同名显示名键，「雷声表现」是已核验效果描述而非官方译名。`thunder_close`、`thunder_far`、`moonstorm_lightning` 同样没有 `STRINGS.NAMES` 键，均以注册名指称。[名称](../../../raw/current/scripts/languages/chinese_s.po#L344814-L344817)
+- `STRINGS.NAMES.LIGHTNING` 的简中值为「闪电」；`thunder` 未命中同名显示名键，「雷声表现」是已核验效果描述而非官方译名。`thunder_close`、`thunder_far`、`moonstorm_lightning` 同样没有 `STRINGS.NAMES` 键，均以注册名指称。[名称](../../../raw/current/scripts/languages/chinese_s.po#L347499-L347502)
 
 ## 注册与构造
 
@@ -67,3 +67,4 @@ status: active
 
 返回 [[index/reference/prefabs/fx-world-index|天气、地形与生态痕迹]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-11）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

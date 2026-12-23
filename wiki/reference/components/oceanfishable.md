@@ -1,12 +1,12 @@
 ---
 title: oceanfishable
 created: 2026-10-21
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: 海钓中"被钓对象"的钓竿互链、体力与挣扎、收线抵抗与可捕获判定
 aliases: ["海钓鱼体力", "收线张力", "oceanfishing 被钓对象", "挣扎状态"]
 tags: [component, state-machine, callback]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/oceanfishable.lua", "components/oceanfishingrod.lua", "prefabs/oceanfish.lua", "prefabs/oceanfishingbobber.lua", "prefabs/oceanfishableflotsam.lua", "brains/oceanfishbrain.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -41,10 +41,10 @@ status: active
 
 ### 调整原版鱼种的体力与捕获距离
 
-- 前提与选择：目标文件 `modmain.lua`；`AddPrefabPostInit("oceanfish_small_1", fn)` 命中已装配宿主（[oceanfish 装配](../../../raw/current/scripts/prefabs/oceanfish.lua#L347-L352) 里已 `StrugglingSetup`）。组件只在服务端，先判 `TheWorld.ismastersim`。
+- 前提与选择：目标文件 `modmain.lua`；`AddPrefabPostInit("oceanfish_small_1", fn)` 命中已装配宿主（[oceanfish 装配](../../../raw/current/scripts/prefabs/oceanfish.lua#L350-L355) 里已 `StrugglingSetup`）。组件只在服务端，先判 `TheWorld.ismastersim`。
 - 单位与生效：`drain_rate`／`recover_rate` 是每秒体力比例；`catch_distance` 为世界单位，原版鱼 2.5（`FISHING_CATCH_DIST`）。改 `stamina_def` 必须换新表，否则改的是所有鱼共用的 `TUNING.OCEANFISH.FISHABLE_STAMINA`。
 - 生效与撤销：新表在该鱼下一次 `ResetStruggling`（首次收线）后生效；撤销＝去掉 postinit 并让鱼重新进入战斗，已钩住的鱼保留旧表。
-- 原版依据：[FISHABLE_STAMINA 默认值](../../../raw/current/scripts/tuning.lua#L5084-L5090)、[收线距离常量](../../../raw/current/scripts/tuning.lua#L243-L248)。
+- 原版依据：[FISHABLE_STAMINA 默认值](../../../raw/current/scripts/tuning.lua#L5102-L5108)、[收线距离常量](../../../raw/current/scripts/tuning.lua#L243-L248)。
 
 ```lua
 -- modmain.lua：单独放宽某鱼种的体力与捕获判定（服务端）
@@ -76,7 +76,7 @@ AddPrefabPostInit("oceanfish_small_1", TweakFish)
 - 咬钩交接：鱼 brain 发 `ACTIONS.EAT`，[EAT.fn](../../../raw/current/scripts/actions.lua#L806-L807) 把浮标的竿交给鱼 → `rod:SetTarget(fish)` → 旧目标 `WasEatenByA` 被移除（[SetTarget](../../../raw/current/scripts/components/oceanfishingrod.lua#L260-L301)）。
 - 钩住：`onsetrodfn` 给鱼加 `partiallyhooked`（[oceanfish OnSetRod](../../../raw/current/scripts/prefabs/oceanfish.lua#L165-L173)）；首次收线 `OnReelingIn` 才 `ResetStruggling`（[oceanfish OnReelingIn](../../../raw/current/scripts/prefabs/oceanfish.lua#L151-L163)）。
 - 收线：钓竿在 `line_tension >= START_UNREELING_TENSION` 时调 `CalcLineUnreelRate` 放线（[OnUpdate](../../../raw/current/scripts/components/oceanfishingrod.lua#L318-L323)）；捕获走 `MakeProjectile`＋`catch_distance`（[CatchFish](../../../raw/current/scripts/components/oceanfishingrod.lua#L337-L361)）。
-- 非鱼宿主：残骸自己找 `fishinghook` 接管钓竿（[flotsam](../../../raw/current/scripts/prefabs/oceanfishableflotsam.lua#L68-L76)、[装配](../../../raw/current/scripts/prefabs/oceanfishableflotsam.lua#L265-L271)）。
+- 非鱼宿主：残骸自己找 `fishinghook` 接管钓竿（[flotsam](../../../raw/current/scripts/prefabs/oceanfishableflotsam.lua#L68-L76)、[装配](../../../raw/current/scripts/prefabs/oceanfishableflotsam.lua#L260-L266)）。
 
 ## 常见陷阱与限制
 
@@ -100,3 +100,4 @@ AddPrefabPostInit("oceanfish_small_1", TweakFish)
 - 结构检查：validate_page.py 本页 0 error／0 warning（95 行，低于 180 行／14 KiB 上限）；validate_source_links.py --strict 0 error／0 warning，本页源码引用 27 处（唯一目标 26 个，覆盖 8 个源文件）。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

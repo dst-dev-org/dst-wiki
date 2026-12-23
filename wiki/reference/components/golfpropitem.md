@@ -1,13 +1,13 @@
 ---
 title: "golfpropitem"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "嘉年华高尔夫道具的场地约束：出界自动传送回标定位、掉落带减速，并可侵蚀消失；供高尔夫球/球座/球洞使用。"
 aliases: ["golfpropitem", "高尔夫道具约束", "高尔夫出界回传"]
 tags: [component, item]
 size_class: standard
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/golfpropitem.lua", "prefabs/carnivalgame_golf_tee.lua", "prefabs/carnivalgame_golfball.lua", "prefabs/carnivalgame_golfgame.lua"]
 reliability: verified
 validation: source-reviewed
@@ -65,3 +65,4 @@ inst.components.golfpropitem:StopUpdating()
 - 结构检查：2026-10-28 validate_page.py 通过；validate_source_links.py --strict 锚点通过（见批级记录）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：carnivalgame_golf_tee.lua 只改 OnCycle 的休眠/待睡跳过；页引用的 121-130 球座初始化未动。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

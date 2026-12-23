@@ -1,13 +1,13 @@
 ---
 title: "圣殿雕像（vault_statue）"
 created: "2026-11-21"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "圣殿三间叙事房的雕像由 ID 切外观和图标，由场景键选择检视词，王像另有远古织影者 NPC 在场分支。"
 aliases: ["vault_statue", "圣殿雕像", "圣殿王像", "圣殿戍卫像", "圣殿门像", "织影者在场台词", "圣殿雕像小地图"]
 tags: [prefab, worldgen]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/vault_statues.lua", "prefabs/vaultroom_defs.lua", "prefabs/vault_markers.lua", "prefabs/vault_key_trial.lua", "components/virtualroomset.lua", "components/inspectable.lua", "components/stalkerinspectable.lua", "components/stalkermanager.lua", "components/map.lua", "actions.lua", "brains/stalkerbrain.lua", "prefabs/stalker.lua", "strings.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -27,7 +27,7 @@ status: active
 |---|---|---|
 | `vault_statue` | `fn` → `Prefab("vault_statue", fn, assets)`。公共构造为联网固定障碍物，半径 0.66，bank/build `statue_vault`，默认 `idle_king` 和王像小地图标记 | `SetPristine` 后主模拟挂 `inspectable.getstatus` 与 `stalkerinspectable` 覆名。默认 `id="king"`、`scene="lore1"`，另装两套设置函数和存读档回调。[工厂及返回](../../../raw/current/scripts/prefabs/vault_statues.lua#L95-L139) |
 
-简中名称是「圣殿雕像」。`id` 和 `scene` 均属同一实体的数据，游戏名称走 `VAULT_STATUE`，而角色的检视状态另选。[译名键](../../../raw/current/scripts/languages/chinese_s.po#L351395-L351397) · [状态回调](../../../raw/current/scripts/prefabs/vault_statues.lua#L60-L77)
+简中名称是「圣殿雕像」。`id` 和 `scene` 均属同一实体的数据，游戏名称走 `VAULT_STATUE`，而角色的检视状态另选。[译名键](../../../raw/current/scripts/languages/chinese_s.po#L354110-L354112) · [状态回调](../../../raw/current/scripts/prefabs/vault_statues.lua#L60-L77)
 
 ## 房间布置与保存
 
@@ -43,9 +43,9 @@ status: active
 
 ## 场景检视与远古织影者
 
-- 玩家一般检视由 `LOOKAT` 调 `GetDescription`。在可见性判定通过时，雕像的 `inspectable.getstatus` 返回状态，由通用检视文本按 NPC 与场景分支选词。[动作执行](../../../raw/current/scripts/actions.lua#L1267-L1277) · [状态调用](../../../raw/current/scripts/components/inspectable.lua#L27-L37) · [检视处理](../../../raw/current/scripts/components/inspectable.lua#L53-L84)
-- 王像的条件实质取 `scene=="lore1"`。世界 `stalkermanager` 当前登记对象须有 `npcstalker` 字段为真，并满足 **雕像与该 NPC 两个点都经 `IsPointInVaultRoom` 判真**，或 **雕像到该 NPC 的距离平方 ≤ `16*16`**。两点的地图谓词按 `VIRTUALROOMSETS.VAULT` 判断，分支未按观察玩家位置或单个房间 ID 比对。条件成立回 `LORE1_STALKER`，其他情况回当前场景的大写键。[状态门禁](../../../raw/current/scripts/prefabs/vault_statues.lua#L60-L73) · [地图谓词](../../../raw/current/scripts/components/map.lua#L1565-L1572) · [世界登记读取](../../../raw/current/scripts/components/stalkermanager.lua#L37-L44) · [当前实例](../../../raw/current/scripts/components/stalkermanager.lua#L59-L61) · [NPC 标识](../../../raw/current/scripts/prefabs/stalker.lua#L1498-L1508) · [威尔逊简中示例](../../../raw/current/scripts/languages/chinese_s.po#L21770-L21787)
-- NPC 主动观察时从 `stalkerinspectable` 取 `vault_statue_<scene>`，Brain 合格后才靠近并请求专用台词，去重也按该键。同场八座戍卫像共用 NPC 对话键。区分这条主动对白和上一步的玩家检视状态。[覆名](../../../raw/current/scripts/prefabs/vault_statues.lua#L75-L77) · [名称消费者](../../../raw/current/scripts/components/stalkerinspectable.lua#L10-L17) · [候选和记录](../../../raw/current/scripts/brains/stalkerbrain.lua#L369-L418) · [靠近后说话](../../../raw/current/scripts/brains/stalkerbrain.lua#L497-L509) · [对应对白表](../../../raw/current/scripts/strings.lua#L7198-L7221)
+- 玩家一般检视由 `LOOKAT` 调 `GetDescription`。在可见性判定通过时，雕像的 `inspectable.getstatus` 返回状态，由通用检视文本按 NPC 与场景分支选词。[动作执行](../../../raw/current/scripts/actions.lua#L1268-L1278) · [状态调用](../../../raw/current/scripts/components/inspectable.lua#L27-L37) · [检视处理](../../../raw/current/scripts/components/inspectable.lua#L53-L84)
+- 王像的条件实质取 `scene=="lore1"`。世界 `stalkermanager` 当前登记对象须有 `npcstalker` 字段为真，并满足 **雕像与该 NPC 两个点都经 `IsPointInVaultRoom` 判真**，或 **雕像到该 NPC 的距离平方 ≤ `16*16`**。两点的地图谓词按 `VIRTUALROOMSETS.VAULT` 判断，分支未按观察玩家位置或单个房间 ID 比对。条件成立回 `LORE1_STALKER`，其他情况回当前场景的大写键。[状态门禁](../../../raw/current/scripts/prefabs/vault_statues.lua#L60-L73) · [地图谓词](../../../raw/current/scripts/components/map.lua#L1565-L1572) · [世界登记读取](../../../raw/current/scripts/components/stalkermanager.lua#L37-L44) · [当前实例](../../../raw/current/scripts/components/stalkermanager.lua#L59-L61) · [NPC 标识](../../../raw/current/scripts/prefabs/stalker.lua#L1498-L1508) · [威尔逊简中示例](../../../raw/current/scripts/languages/chinese_s.po#L21870-L21887)
+- NPC 主动观察时从 `stalkerinspectable` 取 `vault_statue_<scene>`，Brain 合格后才靠近并请求专用台词，去重也按该键。同场八座戍卫像共用 NPC 对话键。区分这条主动对白和上一步的玩家检视状态。[覆名](../../../raw/current/scripts/prefabs/vault_statues.lua#L75-L77) · [名称消费者](../../../raw/current/scripts/components/stalkerinspectable.lua#L10-L17) · [候选和记录](../../../raw/current/scripts/brains/stalkerbrain.lua#L369-L418) · [靠近后说话](../../../raw/current/scripts/brains/stalkerbrain.lua#L497-L509) · [对应对白表](../../../raw/current/scripts/strings.lua#L7250-L7273)
 
 ## 关联机制导航
 
@@ -59,5 +59,6 @@ status: active
 
 - 2026-11-21，Steam build `26474873`。同版核验单注册、简中、三房的 ID 与场景分配、地图图标、玩家与 NPC 检视及存读。
 - 未逐角色验证文本、完整房间移动和地图渲染，未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/facility-ruins-index|远古科技与遗迹设施]]。

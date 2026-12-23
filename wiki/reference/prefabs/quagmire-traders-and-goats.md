@@ -1,12 +1,12 @@
 ---
 title: "暴食的泥沼鱼人与山羊商人"
 created: "2026-11-28"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "定位萨米、皮普顿、比利和玛姆茜的商品配方、可检查门禁和商店页签切换。公开工厂未装配检查能力，实际入口与商店开放仍需暴食事件服务端核验。"
 aliases: ["quagmire_trader_merm", "quagmire_trader_merm2", "quagmire_goatkid", "quagmire_goatmum", "萨米", "皮普顿", "比利", "玛姆茜", "泥沼鱼人", "暴食商店", "暴食交易", "暴食商人"]
 tags: [prefab, creature, event, recipe, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefablist.lua", "prefabs/quagmire_traders.lua", "prefabs/quagmire_goatkid.lua", "prefabs/quagmire_goatmum.lua", "prefabs/quagmire.lua", "prefabs/merm.lua", "prefabs/pigman.lua", "constants.lua", "entityscript.lua", "componentactions.lua", "components/playeractionpicker.lua", "components/playercontroller.lua", "widgets/crafttabs.lua", "widgets/controls.lua", "recipe.lua", "map/static_layouts/events/quagmire_kitchen.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 萨米、皮普顿、比利、玛姆茜是四个居民注册。查商品从居民的 `quagmire_shoptab` 对照同一页签下的世界配方，查界面从暴食的 `CraftTabs` 读取已可见的页签。[商店页签](../../../raw/current/scripts/constants.lua#L1585-L1589) [界面切换](../../../raw/current/scripts/widgets/crafttabs.lua#L314-L329)
-- 鼠标左键须先选出 `LOOKAT`，随后才能请求切换已显示的匹配页签。普通场景检查走 `inspectable` 组件动作，强制检查要求同名标签。四位商人的公开工厂都未装配这两项，实际可检查性需事件服务端证据。[场景检查](../../../raw/current/scripts/componentactions.lua#L454-L468) [强制检查](../../../raw/current/scripts/components/playeractionpicker.lua#L347-L352) [动作分支](../../../raw/current/scripts/components/playercontroller.lua#L4814-L4825) [界面切换](../../../raw/current/scripts/widgets/crafttabs.lua#L314-L329)
+- 鼠标左键须先选出 `LOOKAT`，随后才能请求切换已显示的匹配页签。普通场景检查走 `inspectable` 组件动作，强制检查要求同名标签。四位商人的公开工厂都未装配这两项，实际可检查性需事件服务端证据。[场景检查](../../../raw/current/scripts/componentactions.lua#L463-L477) [强制检查](../../../raw/current/scripts/components/playeractionpicker.lua#L447-L452) [动作分支](../../../raw/current/scripts/components/playercontroller.lua#L4880-L4891) [界面切换](../../../raw/current/scripts/widgets/crafttabs.lua#L314-L329)
 - 居民在公共构造中写入页签并设置 `talker`；主模拟的交易装配进入事件服务端。暴食如何取得对应世界见 [[reference/prefabs/event-dependencies#旧模式入口与世界选择|旧模式入口与世界选择]]。[主端模块加载](../../../raw/current/scripts/entityscript.lua#L77-L86)
 
 ## 注册与构造
@@ -32,9 +32,9 @@ status: active
 | `quagmire_goatkid` 比利 | `fn`，`quagmire_goatkid_basic`，模型缩放 .8。页签 `QUAGMIRE_TRADER_KID`，主端调用自身模块的 `master_postinit(inst, prefabs)`。[构造与注册](../../../raw/current/scripts/prefabs/quagmire_goatkid.lua#L26-L59) |
 | `quagmire_goatmum` 玛姆茜 | `fn`，`quagmire_goatmom_basic`，模型缩放 1.3。页签 `QUAGMIRE_TRADER_MUM`，主端调用自身模块的 `master_postinit(inst, prefabs)`。[构造与注册](../../../raw/current/scripts/prefabs/quagmire_goatmum.lua#L26-L59) |
 
-简中游戏名按四个同名 `STRINGS.NAMES` 键核对。两只鱼人的名称各含一行描述。三个文件均在 `PREFABFILES` 中，其中 `quagmire_traders` 是加载文件名，实际返回上述两只鱼人。[山羊译文](../../../raw/current/scripts/languages/chinese_s.po#L347985-L347997) [鱼人译文](../../../raw/current/scripts/languages/chinese_s.po#L348465-L348472) [山羊加载](../../../raw/current/scripts/prefablist.lua#L983-L985) [鱼人加载](../../../raw/current/scripts/prefablist.lua#L1020)
+简中游戏名按四个同名 `STRINGS.NAMES` 键核对。两只鱼人的名称各含一行描述。三个文件均在 `PREFABFILES` 中，其中 `quagmire_traders` 是加载文件名，实际返回上述两只鱼人。[山羊译文](../../../raw/current/scripts/languages/chinese_s.po#L350690-L350702) [鱼人译文](../../../raw/current/scripts/languages/chinese_s.po#L351170-L351177) [山羊加载](../../../raw/current/scripts/prefablist.lua#L987-L989) [鱼人加载](../../../raw/current/scripts/prefablist.lua#L1024)
 
-四位商人使用上表的暴食工厂，并各自接入事件模块。鱼人共用的 `pigman` 字符串指定动画 bank。普通 [[reference/prefabs/merm#注册与构造|鱼人]] 由 `MakeMerm` 注册，普通 [[reference/prefabs/pigman#注册与构造|猪人]] 由 `normal` 注册，两者的招募和行为按各自的生存模式实现查询。[暴食鱼人动画](../../../raw/current/scripts/prefabs/quagmire_traders.lua#L40-L43) [普通鱼人注册](../../../raw/current/scripts/prefabs/merm.lua#L1782) [普通猪人注册](../../../raw/current/scripts/prefabs/pigman.lua#L1047)
+四位商人使用上表的暴食工厂，并各自接入事件模块。鱼人共用的 `pigman` 字符串指定动画 bank。普通 [[reference/prefabs/merm#注册与构造|鱼人]] 由 `MakeMerm` 注册，普通 [[reference/prefabs/pigman#注册与构造|猪人]] 由 `normal` 注册，两者的招募和行为按各自的生存模式实现查询。[暴食鱼人动画](../../../raw/current/scripts/prefabs/quagmire_traders.lua#L40-L43) [普通鱼人注册](../../../raw/current/scripts/prefabs/merm.lua#L1775) [普通猪人注册](../../../raw/current/scripts/prefabs/pigman.lua#L1047)
 
 ## 关联机制导航
 
@@ -51,17 +51,17 @@ status: active
 | 居民 | 商品与配方定位 |
 |---|---|
 | 萨米 | 五款单品种种子包和什锦种子包各用 1 旧硬币，铁钥匙用 1 蓝宝石徽章。[萨米配方](../../../raw/current/scripts/prefabs/quagmire.lua#L226-L232) [[reference/prefabs/quagmire-crops-and-seeds#种子包与散种|种子包与散种]] [[reference/prefabs/quagmire-portal-and-keys#三种钥匙的配方与目标|铁钥匙用途]] |
-| 皮普顿 | 种子荚包和带刺种子包各用 1 旧硬币。树液采集工具包、糖浆锅、大锅和大法国砂锅有两档配方，树液采集工具包的两档配方产量均为 3。大型烤架套装为 8／7 旧硬币。[皮普顿配方](../../../raw/current/scripts/prefabs/quagmire.lua#L235-L248) [炊具译文](../../../raw/current/scripts/languages/chinese_s.po#L347530-L347532) [种子包译文](../../../raw/current/scripts/languages/chinese_s.po#L348340-L348362) [工具包译文](../../../raw/current/scripts/languages/chinese_s.po#L348320-L348322) [[reference/prefabs/quagmire-sap-and-syrup#交易与在树上采集|树液工具]] [[reference/prefabs/quagmire-old-street-and-crates#炊具木箱与拆包|炊具套装]] |
+| 皮普顿 | 种子荚包和带刺种子包各用 1 旧硬币。树液采集工具包、糖浆锅、大锅和大法国砂锅有两档配方，树液采集工具包的两档配方产量均为 3。大型烤架套装为 8／7 旧硬币。[皮普顿配方](../../../raw/current/scripts/prefabs/quagmire.lua#L235-L248) [炊具译文](../../../raw/current/scripts/languages/chinese_s.po#L350235-L350237) [种子包译文](../../../raw/current/scripts/languages/chinese_s.po#L351045-L351067) [工具包译文](../../../raw/current/scripts/languages/chinese_s.po#L351025-L351027) [[reference/prefabs/quagmire-sap-and-syrup#交易与在树上采集|树液工具]] [[reference/prefabs/quagmire-old-street-and-crates#炊具木箱与拆包|炊具套装]] |
 | 比利 | 鸽子、盐架、淡水钓竿、陷阱和捕鸟陷阱有两档旧硬币配方；螃蟹陷阱和屠宰工具各用 1 红色马克硬币。[比利配方](../../../raw/current/scripts/prefabs/quagmire.lua#L210-L223) [[reference/prefabs/quagmire-crab-fishing#捕蟹与钓鱼|捕蟹与钓鱼]] [[reference/prefabs/quagmire-livestock-and-milling#屠宰候选与执行|屠宰候选与执行]] |
 | 玛姆茜 | 锅具、烤箱和烤架套装各用 6／5 旧硬币，银盘、银碗各用 2／1 蓝宝石徽章。羊奶用 1 红色马克硬币、配方产量 3，远古钥匙用 3 饕餮的青睐。[玛姆茜配方](../../../raw/current/scripts/prefabs/quagmire.lua#L192-L207) [[reference/prefabs/quagmire-livestock-and-milling#羊奶交易与碾磨|羊奶交易]] [[reference/prefabs/quagmire-tableware-and-cooking-buff#粗细餐具与换装规则|银盘与银碗]] |
 
 `CraftTabs` 把 `QUAGMIRE_RECIPETABS` 中的定义建立为暴食页签。刷新时用 `rec.tab` 定位页签，至少一条有效配方已知，或满足可学习且科技等级可原型制作，才使页签可见。材料充足与否另参与制作状态。[暴食页签数据](../../../raw/current/scripts/widgets/crafttabs.lua#L96-L114) [可见性计算](../../../raw/current/scripts/widgets/crafttabs.lua#L515-L531) [显隐](../../../raw/current/scripts/widgets/crafttabs.lua#L557-L562)
 
-鼠标默认场景分支调用 `GetSceneActions`，由 `inspectable` 组件的场景收集器按 `CanExamine`、站定或引导状态等条件提供 `LOOKAT`。无活动物品时，按住强制检查键的独立分支用目标的 `inspectable` 标签和玩家状态生成该动作。四位商人的公开构造都设置 `character` 标签、对话及页签，仍未挂 `inspectable` 组件或设置同名标签。因此仅凭公开构造，默认场景检查与强制检查都过不了上述入口门禁。[默认与强制选择](../../../raw/current/scripts/components/playeractionpicker.lua#L345-L363) [场景动作收集](../../../raw/current/scripts/components/playeractionpicker.lua#L109-L122) [场景检查条件](../../../raw/current/scripts/componentactions.lua#L454-L468) [鱼人工厂](../../../raw/current/scripts/prefabs/quagmire_traders.lua#L48-L68) [比利工厂](../../../raw/current/scripts/prefabs/quagmire_goatkid.lua#L38-L56) [玛姆茜工厂](../../../raw/current/scripts/prefabs/quagmire_goatmum.lua#L38-L56)
+鼠标默认场景分支调用 `GetSceneActions`，由 `inspectable` 组件的场景收集器按 `CanExamine`、站定或引导状态等条件提供 `LOOKAT`。无活动物品时，按住强制检查键的独立分支用目标的 `inspectable` 标签和玩家状态生成该动作。四位商人的公开构造都设置 `character` 标签、对话及页签，仍未挂 `inspectable` 组件或设置同名标签。因此仅凭公开构造，默认场景检查与强制检查都过不了上述入口门禁。[默认与强制选择](../../../raw/current/scripts/components/playeractionpicker.lua#L445-L463) [场景动作收集](../../../raw/current/scripts/components/playeractionpicker.lua#L182-L195) [场景检查条件](../../../raw/current/scripts/componentactions.lua#L463-L477) [鱼人工厂](../../../raw/current/scripts/prefabs/quagmire_traders.lua#L48-L68) [比利工厂](../../../raw/current/scripts/prefabs/quagmire_goatkid.lua#L38-L56) [玛姆茜工厂](../../../raw/current/scripts/prefabs/quagmire_goatmum.lua#L38-L56)
 
-本地鼠标左键 `OnLeftClick` 走到 `LOOKAT` 分支后，需要同时有目标和本地 HUD。目标有 `playeravatardata` 组件时优先进入头像处理，即使组件未返回数据。目标没有该组件且带 `quagmire_shoptab` 字段时，才推送同名事件。暴食控件只在已显示的匹配页签上切换选中状态。沼泽猪长老的页签也走这段消费逻辑，其公开构造和交易材料见 [[reference/prefabs/quagmire-swamp-pigs#长老交易与村落布局|长老交易]]。[鼠标入口](../../../raw/current/scripts/components/playercontroller.lua#L4683-L4689) [LOOKAT 分支](../../../raw/current/scripts/components/playercontroller.lua#L4814-L4825) [切换监听](../../../raw/current/scripts/widgets/crafttabs.lua#L303-L329)
+本地鼠标左键 `OnLeftClick` 走到 `LOOKAT` 分支后，需要同时有目标和本地 HUD。目标有 `playeravatardata` 组件时优先进入头像处理，即使组件未返回数据。目标没有该组件且带 `quagmire_shoptab` 字段时，才推送同名事件。暴食控件只在已显示的匹配页签上切换选中状态。沼泽猪长老的页签也走这段消费逻辑，其公开构造和交易材料见 [[reference/prefabs/quagmire-swamp-pigs#长老交易与村落布局|长老交易]]。[鼠标入口](../../../raw/current/scripts/components/playercontroller.lua#L4743-L4749) [LOOKAT 分支](../../../raw/current/scripts/components/playercontroller.lua#L4880-L4891) [切换监听](../../../raw/current/scripts/widgets/crafttabs.lua#L303-L329)
 
-手柄检查键经 `GetInspectButtonAction` 选择 `LOOKAT` 时也要求目标有 `inspectable` 标签，并检查玩家是否可检查及其状态。拿到该动作后，`DoInspectButton` 处理头像、图鉴和动作派发，这条路径不推送 `quagmire_shoptab`。界面的打开制作栏提示独立检查目标页签是否已显示，显示 `CONTROL_OPEN_CRAFTING` 的按键和按页签 `.str` 查得的 `STRINGS.UI.CRAFTING.TABACTION` 文案。四位商人的简中标签是“购买”，长老是“交易”。[手柄检查](../../../raw/current/scripts/components/playercontroller.lua#L2362-L2411) [打开制作栏提示](../../../raw/current/scripts/widgets/controls.lua#L775-L783) [提示译文](../../../raw/current/scripts/languages/chinese_s.po#L427435-L427457)
+手柄检查键经 `GetInspectButtonAction` 选择 `LOOKAT` 时也要求目标有 `inspectable` 标签，并检查玩家是否可检查及其状态。拿到该动作后，`DoInspectButton` 处理头像、图鉴和动作派发，这条路径不推送 `quagmire_shoptab`。界面的打开制作栏提示独立检查目标页签是否已显示，显示 `CONTROL_OPEN_CRAFTING` 的按键和按页签 `.str` 查得的 `STRINGS.UI.CRAFTING.TABACTION` 文案。四位商人的简中标签是“购买”，长老是“交易”。[手柄检查](../../../raw/current/scripts/components/playercontroller.lua#L2373-L2423) [打开制作栏提示](../../../raw/current/scripts/widgets/controls.lua#L785-L793) [提示译文](../../../raw/current/scripts/languages/chinese_s.po#L430865-L430887)
 
 ## 待核验问题
 
@@ -72,5 +72,6 @@ status: active
 - 源码审阅（2026-11-28，Steam buildid 26797476）覆盖四个注册及译名、构造和事件回调入口、商品配方、公共 UI 条件与静态布局。局部源码审阅（2026-11-29，同版）覆盖鼠标和手柄的检查门禁、制作栏提示及译文、普通鱼人与猪人的注册边界、成对价格与树液采集工具包的配方产量。
 - 事件服务端的检查入口接入、商店开放、配方授予、结算及 NPC 回应未覆盖。
 - 游戏未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/quagmire-index|暴食]]。

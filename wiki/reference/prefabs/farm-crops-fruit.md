@@ -1,12 +1,12 @@
 ---
 title: "蔬果作物与熟食（eggplant、durian、pomegranate、dragonfruit、watermelon、tomato 及各自 _cooked）"
 created: "2026-11-08"
-updated: "2026-11-15"
+updated: "2026-12-20"
 type: prefab
 summary: "六个农田蔬果与烤制形态共 12 个注册：三维与新鲜度、生熟堆叠 20／40、榴莲的料理分类、西瓜生食降温的速率与门禁、火龙果的万圣月变异，以及番茄的 Gorge 图标与农田来源。"
 aliases: ["eggplant", "durian", "pomegranate", "dragonfruit", "watermelon", "tomato", "eggplant_cooked", "durian_cooked", "pomegranate_cooked", "dragonfruit_cooked", "watermelon_cooked", "tomato_cooked", "茄子", "榴莲", "石榴", "火龙果", "西瓜", "番茄", "烤茄子", "超臭榴莲", "切片熟石榴", "熟火龙果", "烤西瓜", "烤番茄", "蔬果作物"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/veggies.lua", "prefabs/farm_plants.lua", "prefabs/farm_plant_defs.lua", "map/layouts.lua", "map/rooms/forest/blockers.lua", "prefabs/fruitdragon.lua", "prefabs/halloweenpotion_moon.lua", "prefabs/quagmire_plantables.lua", "prefabs/seeds.lua", "prefabs/wobysmall.lua", "prefabs/wobybig.lua", "prefabs/polly_rogers.lua", "cooking.lua", "preparedfoods.lua", "components/halloweenmoonmutable.lua", "components/halloweenpotionmoon.lua", "components/edible.lua", "components/eater.lua", "components/temperature.lua", "components/perishable.lua", "components/stackable.lua", "components/cookable.lua", "components/inventoryitem.lua", "actions.lua", "componentactions.lua", "recipes.lua", "tuning.lua", "constants.lua", "entityscript.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -39,7 +39,7 @@ size_class: complex
 
 ### 生熟两态数值
 
-一天 `total_day_time`＝480 秒（`seg_time`=30×16）、`perish_warp`=1，故天数与秒数可直接换算；饥饿基准 `calories_per_day`=75。[基准](../../../raw/current/scripts/tuning.lua#L19-L20)、[perish_warp](../../../raw/current/scripts/tuning.lua#L47)、[PERISH_*](../../../raw/current/scripts/tuning.lua#L2043-L2051)、[calories_per_day](../../../raw/current/scripts/tuning.lua#L41)、[CALORIES_*](../../../raw/current/scripts/tuning.lua#L2058-L2062)；档位换算：`CALORIES_TINY`=9.375、`CALORIES_SMALL`=12.5、`CALORIES_MED`=25；`HEALING_TINY`=1、`HEALING_SMALL`=3、`HEALING_MEDSMALL`=8、`HEALING_MED`=20；`SANITY_TINY`=5。[HEALING_*](../../../raw/current/scripts/tuning.lua#L2021-L2030)、[SANITY_*](../../../raw/current/scripts/tuning.lua#L2032-L2035)
+一天 `total_day_time`＝480 秒（`seg_time`=30×16）、`perish_warp`=1，故天数与秒数可直接换算；饥饿基准 `calories_per_day`=75。[基准](../../../raw/current/scripts/tuning.lua#L19-L20)、[perish_warp](../../../raw/current/scripts/tuning.lua#L47)、[PERISH_*](../../../raw/current/scripts/tuning.lua#L2053-L2061)、[calories_per_day](../../../raw/current/scripts/tuning.lua#L41)、[CALORIES_*](../../../raw/current/scripts/tuning.lua#L2068-L2072)；档位换算：`CALORIES_TINY`=9.375、`CALORIES_SMALL`=12.5、`CALORIES_MED`=25；`HEALING_TINY`=1、`HEALING_SMALL`=3、`HEALING_MEDSMALL`=8、`HEALING_MED`=20；`SANITY_TINY`=5。[HEALING_*](../../../raw/current/scripts/tuning.lua#L2031-L2040)、[SANITY_*](../../../raw/current/scripts/tuning.lua#L2042-L2045)
 
 | 注册名 | 饥饿 | 生命 | 理智 | 新鲜度 | 堆叠上限 |
 |---|---:|---:|---:|---|---:|
@@ -73,7 +73,7 @@ size_class: complex
 | `watermelon` | `farm_plant_watermelon` | `UNCOMMON` 1 | 春、夏 | 生堆叠 20 |
 | `tomato` | `farm_plant_tomato` | `COMMON` 2.5 | 秋、春、夏 | 生堆叠 40 |
 
-适种季节与 `fireproof` 分别见 [farm_plant_defs.lua#L83-L100](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L83-L100) 与 [farm_plants.lua#L896-L902](../../../raw/current/scripts/prefabs/farm_plants.lua#L896-L902)。
+适种季节与 `fireproof` 分别见 [farm_plant_defs.lua#L83-L100](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L83-L100) 与 [farm_plants.lua#L898-L904](../../../raw/current/scripts/prefabs/farm_plants.lua#L898-L904)。
 
 番茄没有可移植或野生植株形态：`MakeVeggie` 只导出种子、巨型、本体与熟态，没有 `dug_tomato`／`tomato_planted` 一类注册 [导出](../../../raw/current/scripts/prefabs/veggies.lua#L1084-L1099)。Gorge（quagmire）模式自带的是独立注册 `quagmire_tomato`（`PRODUCT_VALUES` 没有 `prefab_override`，`MakeRawProduct` 用 `"quagmire_"..product` 起名），基座 `tomato` 只是借用它的图标；且只有 `TheNet:GetServerGameMode() == "quagmire"` 时才追加调用 `event_server_data("quagmire", "prefabs/veggies").master_postinit`，该事件文件不在本快照内，内容未核验。[产品表](../../../raw/current/scripts/prefabs/quagmire_plantables.lua#L55-L61)、[命名](../../../raw/current/scripts/prefabs/quagmire_plantables.lua#L349)、[钩子](../../../raw/current/scripts/prefabs/veggies.lua#L683-L685)、[event_server_data](../../../raw/current/scripts/entityscript.lua#L77-L87)
 
@@ -83,12 +83,12 @@ size_class: complex
 
 | 生／熟注册 | 简中显示名 | 名称证据 |
 |---|---|---|
-| `eggplant`／`eggplant_cooked` | 茄子／烤茄子 | [EGGPLANT、EGGPLANT_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L342535-L342542) |
-| `durian`／`durian_cooked` | 榴莲／超臭榴莲 | [DURIAN、DURIAN_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L342480-L342487) |
-| `pomegranate`／`pomegranate_cooked` | 石榴／切片熟石榴 | [POMEGRANATE、POMEGRANATE_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L347205-L347212) |
-| `dragonfruit`／`dragonfruit_cooked` | 火龙果／熟火龙果 | [DRAGONFRUIT、DRAGONFRUIT_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L342300-L342307) |
-| `watermelon`／`watermelon_cooked` | 西瓜／烤西瓜 | [WATERMELON](../../../raw/current/scripts/languages/chinese_s.po#L351890-L351892)、[WATERMELON_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L351905-L351907) |
-| `tomato`／`tomato_cooked` | 番茄／烤番茄 | [TOMATO、TOMATO_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L350535-L350542) |
+| `eggplant`／`eggplant_cooked` | 茄子／烤茄子 | [EGGPLANT、EGGPLANT_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L345200-L345207) |
+| `durian`／`durian_cooked` | 榴莲／超臭榴莲 | [DURIAN、DURIAN_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L345145-L345152) |
+| `pomegranate`／`pomegranate_cooked` | 石榴／切片熟石榴 | [POMEGRANATE、POMEGRANATE_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L349910-L349917) |
+| `dragonfruit`／`dragonfruit_cooked` | 火龙果／熟火龙果 | [DRAGONFRUIT、DRAGONFRUIT_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L344965-L344972) |
+| `watermelon`／`watermelon_cooked` | 西瓜／烤西瓜 | [WATERMELON](../../../raw/current/scripts/languages/chinese_s.po#L354605-L354607)、[WATERMELON_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L354620-L354622) |
+| `tomato`／`tomato_cooked` | 番茄／烤番茄 | [TOMATO、TOMATO_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L353250-L353257) |
 
 ## 逐键机制
 
@@ -109,15 +109,15 @@ size_class: complex
 | 放一个榴莲 | 只让 `monster = 1`；`kabobs` 等 `monster <= 1` 的菜仍可成立，`not tags.monster` 的菜被排除。[kabobs](../../../raw/current/scripts/preparedfoods.lua#L145)、[not monster 示例](../../../raw/current/scripts/preparedfoods.lua#L459)。完整门槛见 [[reference/prefabs/crockpot-skewers-and-poultry#配料门槛与基础收益|肉串]]。 |
 | 以水果身份用 | `fruitmedley` 只要求 `fruit >= 3` 且无 meat／veggie，一个榴莲算 1 份水果；多加榴莲会同时抬高 `monster`，但两者门禁独立——两个榴莲＋一个石榴＋树枝仍可做成[[reference/prefabs/crockpot-jam-and-fruit-medley#配方与基础收益|水果圣代]]。[fruitmedley](../../../raw/current/scripts/preparedfoods.lua#L265-L279) |
 
-进食侧另有一条：`edible_MONSTER` 参与「喂食」候选——目标带 `<TYPE>_eater` 才出 `FEED`，且还要 `critter`／`woby`／`handfed` 且为跟随者；把 `MONSTER` 写进 `SetDiet` 的只有 Woby 两形态与 `polly_rogers`，实际只有 Woby 满足。[喂食候选](../../../raw/current/scripts/componentactions.lua#L1146-L1163)、[wobysmall](../../../raw/current/scripts/prefabs/wobysmall.lua#L762)、[polly](../../../raw/current/scripts/prefabs/polly_rogers.lua#L240)。**边界**：`strongstomach` 认 `monstermeat` 标签，榴莲没有，故不减免 −3 生命／−5 理智。[判定](../../../raw/current/scripts/components/eater.lua#L166-L170)
+进食侧另有一条：`edible_MONSTER` 参与「喂食」候选——目标带 `<TYPE>_eater` 才出 `FEED`，且还要 `critter`／`woby`／`handfed` 且为跟随者；把 `MONSTER` 写进 `SetDiet` 的只有 Woby 两形态与 `polly_rogers`，实际只有 Woby 满足。[喂食候选](../../../raw/current/scripts/componentactions.lua#L1155-L1172)、[wobysmall](../../../raw/current/scripts/prefabs/wobysmall.lua#L762)、[polly](../../../raw/current/scripts/prefabs/polly_rogers.lua#L240)。**边界**：`strongstomach` 认 `monstermeat` 标签，榴莲没有，故不减免 −3 生命／−5 理智。[判定](../../../raw/current/scripts/components/eater.lua#L166-L170)
 
 ### 西瓜生食降温
 
-生西瓜在 `fn` 里写两个字段：`temperaturedelta = TUNING.COLD_FOOD_BONUS_TEMP`（−40）、`temperatureduration = TUNING.FOOD_TEMP_BRIEF`（5 秒）；熟西瓜整段没有这两个赋值，因此不降温。[生接线](../../../raw/current/scripts/prefabs/veggies.lua#L621-L624)、[常量](../../../raw/current/scripts/tuning.lua#L2327-L2330)
+生西瓜在 `fn` 里写两个字段：`temperaturedelta = TUNING.COLD_FOOD_BONUS_TEMP`（−40）、`temperatureduration = TUNING.FOOD_TEMP_BRIEF`（5 秒）；熟西瓜整段没有这两个赋值，因此不降温。[生接线](../../../raw/current/scripts/prefabs/veggies.lua#L621-L624)、[常量](../../../raw/current/scripts/tuning.lua#L2337-L2340)
 
 门禁与单位：[食用结算](../../../raw/current/scripts/components/edible.lua#L202-L208) 只在 `temperaturedelta ~= 0`、`duration ~= 0`、`chill < 1`（`chill` 只对升温食物累加）且吃者带 `temperature` 组件时调用 `temperature:SetTemperatureInBelly(delta, duration)`；该函数写入 `bellytemperaturedelta`／`bellytime` 并设到期任务，值随吃者存档（`OnSave` 写剩余时长）。[入胃](../../../raw/current/scripts/components/temperature.lua#L94-L101)、[存档](../../../raw/current/scripts/components/temperature.lua#L119-L131)。由于 `edible` 只在主模拟挂载（`fn` 在 `SetPristine` 后对客户端提前返回），这套计算只发生在服务端，客户端看到的是同步后的体温。[端分界](../../../raw/current/scripts/prefabs/veggies.lua#L589-L593)、[同步](../../../raw/current/scripts/components/temperature.lua#L7-L11)
 
-**−40 不是「一口降 40 ℃」**。`Temperature:OnUpdate` 把它加进本帧的温差项 `self.delta`，且只在体温高于 `COLD_FOOD_CHILLING_THRESHOLD`（12）时加入；随后按环境与保温换算成速率：暖环境降温幅度上限 1／秒（`WARM_DEGREES_PER_SEC`），体温 ≥ `OVERHEAT_TEMP`（70）时 5／秒（`THAW_DEGREES_PER_SEC`），冷环境上限 `SEG_TIME/(SEG_TIME+保温)`；实际速率取 `max(delta, -上限)`，可以更慢。故降幅随体温与环境变化，5 秒窗口不是固定 5 ℃，`-40` 与 `-20` 也不总等效；熟西瓜没有这一段。[叠加](../../../raw/current/scripts/components/temperature.lua#L417-L423)、[夹取](../../../raw/current/scripts/components/temperature.lua#L488-L514)、[常量](../../../raw/current/scripts/tuning.lua#L2301-L2307)、[门槛](../../../raw/current/scripts/tuning.lua#L2329)
+**−40 不是「一口降 40 ℃」**。`Temperature:OnUpdate` 把它加进本帧的温差项 `self.delta`，且只在体温高于 `COLD_FOOD_CHILLING_THRESHOLD`（12）时加入；随后按环境与保温换算成速率：暖环境降温幅度上限 1／秒（`WARM_DEGREES_PER_SEC`），体温 ≥ `OVERHEAT_TEMP`（70）时 5／秒（`THAW_DEGREES_PER_SEC`），冷环境上限 `SEG_TIME/(SEG_TIME+保温)`；实际速率取 `max(delta, -上限)`，可以更慢。故降幅随体温与环境变化，5 秒窗口不是固定 5 ℃，`-40` 与 `-20` 也不总等效；熟西瓜没有这一段。[叠加](../../../raw/current/scripts/components/temperature.lua#L417-L423)、[夹取](../../../raw/current/scripts/components/temperature.lua#L488-L514)、[常量](../../../raw/current/scripts/tuning.lua#L2311-L2317)、[门槛](../../../raw/current/scripts/tuning.lua#L2339)
 
 用西瓜下锅时可查 [[reference/prefabs/crockpot-ice-cream-and-watermelonicle#配料门槛与基础收益|西瓜冰棍的配料与成品]]。
 
@@ -125,7 +125,7 @@ size_class: complex
 
 条件与构造：`VEGGIES.dragonfruit.halloweenmoonmutable_settings = {prefab = "fruitdragon", onmutatefn = function(inst, new_inst) new_inst:MakeRipe(true) end}`；主模拟据此挂 `halloweenmoonmutable`，`SetPrefabMutated("fruitdragon")`＋`SetOnMutateFn(...)`。只有生火龙果有这段，熟火龙果不参与。[表项](../../../raw/current/scripts/prefabs/veggies.lua#L76-L83)、[挂载](../../../raw/current/scripts/prefabs/veggies.lua#L672-L677)、[组件 API](../../../raw/current/scripts/components/halloweenmoonmutable.lua#L16-L22)
 
-触发：本快照里 `Mutate()` 的唯一调用点是月亮精华液（`halloweenpotion_moon`）的 `Use`；动作候选只排除 `DECOR`；服务端执行另外拒绝空目标、燃烧／冒烟、冻结，药水用完按堆叠扣 1。未见月相或节日系统直接驱动该组件（检索范围：`scripts/` 全目录 grep，仅药水组件引用）。[药水 Use](../../../raw/current/scripts/components/halloweenpotionmoon.lua#L11-L30)、[动作实现](../../../raw/current/scripts/actions.lua#L4601-L4614)、[动作候选](../../../raw/current/scripts/componentactions.lua#L1340-L1344)、[药水注册](../../../raw/current/scripts/prefabs/halloweenpotion_moon.lua#L63-L64)
+触发：本快照里 `Mutate()` 的唯一调用点是月亮精华液（`halloweenpotion_moon`）的 `Use`；动作候选只排除 `DECOR`；服务端执行另外拒绝空目标、燃烧／冒烟、冻结，药水用完按堆叠扣 1。未见月相或节日系统直接驱动该组件（检索范围：`scripts/` 全目录 grep，仅药水组件引用）。[药水 Use](../../../raw/current/scripts/components/halloweenpotionmoon.lua#L11-L30)、[动作实现](../../../raw/current/scripts/actions.lua#L4609-L4622)、[动作候选](../../../raw/current/scripts/componentactions.lua#L1349-L1353)、[药水注册](../../../raw/current/scripts/prefabs/halloweenpotion_moon.lua#L63-L64)
 
 产物与 `onmutatefn`：`Mutate` 在原件位置 `SpawnPrefab(prefab)`，再以 `(原件, 新件)` 调回调。产物是生物「沙拉蝾螈」（`fruitdragon`）；`MakeRipe(true)` 的 `force` 让它跳过「是否待成熟」判定，直接置 `_is_ripe = true`、换 `fruit_dragon_ripe_build`、把掉落表切成 `fruit_dragon_ripe`（100% 掉 `dragonfruit`）、伤害改成 `RIPE_DAMAGE`；未成熟时是 `fruit_dragon` 表（掉 `plantmeat`）。[变异流程](../../../raw/current/scripts/components/halloweenmoonmutable.lua#L28-L79)、[MakeRipe](../../../raw/current/scripts/prefabs/fruitdragon.lua#L183-L193)、[掉落表](../../../raw/current/scripts/prefabs/fruitdragon.lua#L16-L24)、[暴露方法](../../../raw/current/scripts/prefabs/fruitdragon.lua#L463-L464)
 
@@ -144,7 +144,7 @@ size_class: complex
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 组件：edible | 写三维、主食性 `FOODTYPE.VEGGIE` 与次要食性；赋值即重跑 `badfood` 与 `edible_*` 标签 | 生熟各一套；主模拟 | [[reference/components/edible#关键接口]]；[生](../../../raw/current/scripts/prefabs/veggies.lua#L595-L600)、[熟](../../../raw/current/scripts/prefabs/veggies.lua#L745-L750) |
-| 组件：perishable | `SetPerishTime`＋`StartPerishing`，腐坏替换 `spoiled_food`；上限按秒计 | 生用 `perishtime`、熟用 `cooked_perishtime` | [[reference/components/perishable#关键接口]]；[生](../../../raw/current/scripts/prefabs/veggies.lua#L602-L605)、[熟](../../../raw/current/scripts/prefabs/veggies.lua#L740-L743)、[单位](../../../raw/current/scripts/components/perishable.lua#L188-L194) |
+| 组件：perishable | `SetPerishTime`＋`StartPerishing`，腐坏替换 `spoiled_food`；上限按秒计 | 生用 `perishtime`、熟用 `cooked_perishtime` | [[reference/components/perishable#关键接口]]；[生](../../../raw/current/scripts/prefabs/veggies.lua#L602-L605)、[熟](../../../raw/current/scripts/prefabs/veggies.lua#L740-L743)、[单位](../../../raw/current/scripts/components/perishable.lua#L247-L253) |
 | 组件：stackable | 生件按例外名单写 40 或走默认 20，熟件恒 40；上限同步 replica | 生熟不同档，见[数值表](#生熟两态数值) | [[reference/components/stackable#关键接口]]；[例外](../../../raw/current/scripts/prefabs/veggies.lua#L613-L619)、[默认](../../../raw/current/scripts/components/stackable.lua#L23-L28) |
 | 组件：cookable | 仅生件：`product = name.."_cooked"`；熟件不能再烹饪 | 生件、主模拟 | [[reference/components/cookable#关键接口]]；[接线](../../../raw/current/scripts/prefabs/veggies.lua#L664-L665)、[Cook](../../../raw/current/scripts/components/cookable.lua#L18-L38) |
 | 组件：weighable | 生件挂 `TROPHYSCALE_TYPES.OVERSIZEDVEGGIES` 但不给重量，只让物品能放称重台；公共端预置 `weighable_OVERSIZEDVEGGIES` tag | 仅生件；熟件无 | [[reference/components/weighable#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/veggies.lua#L645-L651)、[tag](../../../raw/current/scripts/prefabs/veggies.lua#L567-L570) |
@@ -154,7 +154,7 @@ size_class: complex
 | API／数据：烹饪食材量 | 六键在锅里的身份：`eggplant`／`tomato`＝`veggie 1`；`pomegranate`／`dragonfruit`／`watermelon`＝`fruit 1`；`durian`＝`fruit 1`＋`monster 1` | 生熟同表，见[榴莲的怪物食性](#榴莲的怪物食性) | [食材表](../../../raw/current/scripts/cooking.lua#L85-L101)、[西瓜](../../../raw/current/scripts/cooking.lua#L141) |
 | 关联 Prefab：`fruitdragon` | 火龙果变异的产物：生物，成熟时掉 `dragonfruit`、未成熟掉 `plantmeat` | 物品变异入口仅接生火龙果 `dragonfruit`，药水命中后生成 | [[reference/prefabs/fruitdragon|沙拉蝾螈]]；[工厂](../../../raw/current/scripts/prefabs/fruitdragon.lua#L375-L493)、[掉落](../../../raw/current/scripts/prefabs/fruitdragon.lua#L16-L24) |
 | 关联 Prefab：`<name>_oversized*` | 巨型与腐烂形态，本页六键各有三件 | 巨型植株收获或巨型腐坏时生成 | [[reference/prefabs/giant-crops]]；[导出](../../../raw/current/scripts/prefabs/veggies.lua#L1086-L1091) |
-| 关联 Prefab：`farm_plant_<name>` | 常规来源植株，`grow_time` 与适种季节取自 `PLANT_DEFS` | 世界实体；种植见 [[reference/components/farmplantable]] | [定义循环](../../../raw/current/scripts/prefabs/farm_plants.lua#L930-L935)、[字段](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L21-L57) |
+| 关联 Prefab：`farm_plant_<name>` | 常规来源植株，`grow_time` 与适种季节取自 `PLANT_DEFS` | 世界实体；种植见 [[reference/components/farmplantable]] | [定义循环](../../../raw/current/scripts/prefabs/farm_plants.lua#L932-L937)、[字段](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L21-L57) |
 
 用茄子下锅时可查 [[reference/prefabs/crockpot-ratatouille-and-eggplant|酿茄子]]，用番茄可查 [[reference/prefabs/crockpot-asparagus-soup-and-veg-stinger|蔬菜鸡尾酒]] 与 [[reference/prefabs/crockpot-salsa-and-pepper-poppers|生鲜萨尔萨酱]]，用火龙果可查 [[reference/prefabs/crockpot-dragonpie-and-pumpkin-cookie|火龙果派]]。
 
@@ -164,7 +164,7 @@ size_class: complex
 
 - 前提与选择：服务端 `modmain.lua`；两件独立注册，须分别 postinit，不能回灌数据表。`SetNewMaxPerishTime` 只对已有剩余按比例换算（postinit 时满鲜，与 `SetPerishTime` 同效）；降温只动 `edible` 字段。
 - 生效与撤销：`AddPrefabPostInit` 在每次构造（含读档重建）后执行；停用模组即恢复工厂原值。`temperaturedelta`／`temperatureduration` 是普通字段，赋值不会重排已在生效的 `bellytime`。
-- 原版依据：番茄熟件 10 天反而比生件 6 天长，见[数值表](#生熟两态数值)；降温字段与门禁见[西瓜生食降温](#西瓜生食降温)。[`SetNewMaxPerishTime`](../../../raw/current/scripts/components/perishable.lua#L204-L208)
+- 原版依据：番茄熟件 10 天反而比生件 6 天长，见[数值表](#生熟两态数值)；降温字段与门禁见[西瓜生食降温](#西瓜生食降温)。[`SetNewMaxPerishTime`](../../../raw/current/scripts/components/perishable.lua#L263-L267)
 
 ```lua
 -- modmain.lua：熟番茄改回 6 天（2880 秒），生西瓜的降温窗口减半
@@ -181,7 +181,7 @@ AddPrefabPostInit("watermelon", function(inst)
 end)
 ```
 
-- 调整与验证：单位分别是个／秒；实际降温是 `delta` 再经环境与保温换算，暖环境下未过热／过热上限为 1／5 ℃/秒，缩短窗口只等比缩短生效时长，不承诺固定降幅。改保鲜只影响此后构造的实例；读档实例先跑 postinit，再被 `Perishable:OnLoad` 用存档剩余秒数覆盖，比例取 `min(1, 旧剩余÷新上限)`（原剩余超过新上限时按满鲜封顶）。[OnLoad](../../../raw/current/scripts/components/perishable.lua#L337-L349)、[GetPercent](../../../raw/current/scripts/components/perishable.lua#L215-L221)
+- 调整与验证：单位分别是个／秒；实际降温是 `delta` 再经环境与保温换算，暖环境下未过热／过热上限为 1／5 ℃/秒，缩短窗口只等比缩短生效时长，不承诺固定降幅。改保鲜只影响此后构造的实例；读档实例先跑 postinit，再被 `Perishable:OnLoad` 用存档剩余秒数覆盖，比例取 `min(1, 旧剩余÷新上限)`（原剩余超过新上限时按满鲜封顶）。[OnLoad](../../../raw/current/scripts/components/perishable.lua#L396-L408)、[GetPercent](../../../raw/current/scripts/components/perishable.lua#L274-L280)
 
 ## 常见陷阱与限制
 
@@ -192,7 +192,7 @@ end)
 - **边界：火龙果变异由药水驱动，不是月相**：本快照中没有世界月相／节日系统调用该组件；变异产物是生物且被 `onmutatefn` 强制成熟，堆叠只转 1 个。见[火龙果的万圣月变异](#火龙果的万圣月变异)。
 - **边界：番茄图标与活动模式无关**：`QUAGMIRE_PORTS` 是名字表，任何存档都会换图标；Gorge 内的 `quagmire_tomato` 是另一注册，不能当作同一物品来源。见[番茄的 Gorge 图标](#番茄的-gorge-图标)。
 - **边界：`weighable` 只是称重台标记**：普通蔬菜不设重量，放上巨型称重台只显示同一结果并替换其他普通蔬菜。[注释与挂载](../../../raw/current/scripts/prefabs/veggies.lua#L645-L651)
-- **未核验**：月亮精华液是否只在万圣节活动期间可造（台站与活动门禁未核验）、`quagmire_event_server` 下番茄的实际行为（文件不在快照）。[配方](../../../raw/current/scripts/recipes.lua#L1420)
+- **未核验**：月亮精华液是否只在万圣节活动期间可造（台站与活动门禁未核验）、`quagmire_event_server` 下番茄的实际行为（文件不在快照）。[配方](../../../raw/current/scripts/recipes.lua#L1424)
 
 ## 验证记录
 
@@ -201,6 +201,7 @@ end)
 - 游戏运行：未运行。三维、天数与秒数均为 tuning 推导（`CALORIES_TINY`＝75/8＝9.375、`PERISH_FAST`＝6×480 秒），降温是速率夹取推导，不是运行测量。
 - 分档：12 注册（6 键生熟）跨烹饪分类、体温、万圣变异、Gorge 图标与种子权重五条机制，需按族整体说明，取 `complex` 档（480 行／64 KiB）。
 - 结构检查：`validate_page.py` 通过（203 行／32,673 字节，standard 档内）；`validate_source_links.py --strict` 0 错 0 警（135 处锚点）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

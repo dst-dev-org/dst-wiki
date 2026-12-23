@@ -1,12 +1,12 @@
 ---
 title: "grottowarmanager"
 created: "2026-10-28"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: component
 summary: "洞穴地底战争管理器在档案馆开战时布置战线并请求切到野性梦魇相位。开战后按致月区玩家附近的双方数量，尝试生成 gestalt_guard 与 nightmarebeak。"
 aliases: ["grottowarmanager", "地底战争", "grotto war", "月魇战场"]
 tags: [component, creature, ai, lifecycle]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources: ["components/grottowarmanager.lua", "prefabs/archive_props.lua", "components/nightmareclock.lua", "prefabs/cave.lua", "tuning.lua", "simutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 洞穴主模拟在尚未开战时收到 `ms_archivesbreached`，会布置战线并请求切换到 `wild`。战线优先使用旧档标记，也可按入口拓扑选点。开战后按致月区玩家周围的数量平衡生成 [[reference/prefabs/gestalts|大虚影]]（`gestalt_guard`）与 `nightmarebeak`。[安装](../../../raw/current/scripts/prefabs/cave.lua#L524) [布防路径](../../../raw/current/scripts/components/grottowarmanager.lua#L133-L194) [开战](../../../raw/current/scripts/components/grottowarmanager.lua#L279-L292) [触发源](../../../raw/current/scripts/prefabs/archive_props.lua#L692-L699)
-- 优先使用：查询战争状态用 `IsWarStarted()`；复刻布防用公开方法 `SpawnFrontLines()`（源码注释“only public to allow modders access”）；刷怪节奏改 `TUNING.GROTTOWAR_*`。[查询与布防](../../../raw/current/scripts/components/grottowarmanager.lua#L133-L270) [调参](../../../raw/current/scripts/tuning.lua#L4036-L4040)
+- 优先使用：查询战争状态用 `IsWarStarted()`；复刻布防用公开方法 `SpawnFrontLines()`（源码注释“only public to allow modders access”）；刷怪节奏改 `TUNING.GROTTOWAR_*`。[查询与布防](../../../raw/current/scripts/components/grottowarmanager.lua#L133-L270) [调参](../../../raw/current/scripts/tuning.lua#L4054-L4058)
 - 两种布防路径在生成战线对象后都会清场，带 `knownlocations` 的产物还会记录 `war_home`。常规拓扑路径给产物加 `grotto_war_wall`。战场人口补出的生物采用 `persists=false`，休眠时排入移除任务。[旧档布防](../../../raw/current/scripts/components/grottowarmanager.lua#L133-L156) [拓扑布防](../../../raw/current/scripts/components/grottowarmanager.lua#L208-L231) [生物生命周期](../../../raw/current/scripts/components/grottowarmanager.lua#L44-L59)
 - 修改边界：战争状态经 OnSave/OnLoad（键 `_enabled2`，源码注明 beta bug 后重命名重置）；玩家跟踪与周期任务不持久化；`nightmarephasechanged` 处理是空 TODO。[存读](../../../raw/current/scripts/components/grottowarmanager.lua#L360-L371) [TODO](../../../raw/current/scripts/components/grottowarmanager.lua#L330-L332)
 
@@ -34,9 +34,9 @@ status: active
 
 ### 战场人口平衡（UpdatePopulation）
 
-对每个受跟踪的玩家，管理器分别统计半径 35 内带 `brightmare_guard` 的卫兵实体和带 `shadow` 的梦魇实体。默认梦魇分支概率为 `(1 - 梦魇数量 / 5) × 0.15`，概率 ≤0 时跳过。未进入梦魇分支时才判定卫兵。卫兵少于梦魇数量的 1.5 倍时必尝试补充，否则卫兵少于 2 只时以 80% 概率尝试。进入梦魇分支后即使找不到落点，这一轮也不会补卫兵。[分支与阈值](../../../raw/current/scripts/components/grottowarmanager.lua#L92-L115) [默认调参](../../../raw/current/scripts/tuning.lua#L4036-L4040)
+对每个受跟踪的玩家，管理器分别统计半径 35 内带 `brightmare_guard` 的卫兵实体和带 `shadow` 的梦魇实体。默认梦魇分支概率为 `(1 - 梦魇数量 / 5) × 0.15`，概率 ≤0 时跳过。未进入梦魇分支时才判定卫兵。卫兵少于梦魇数量的 1.5 倍时必尝试补充，否则卫兵少于 2 只时以 80% 概率尝试。进入梦魇分支后即使找不到落点，这一轮也不会补卫兵。[分支与阈值](../../../raw/current/scripts/components/grottowarmanager.lua#L92-L115) [默认调参](../../../raw/current/scripts/tuning.lua#L4054-L4058)
 
-两类生成按顺序尝试三组半径。梦魇以 28、23、15 为基数各减去 `5 × 随机值`。卫兵以 15、10、10 为基数，依次减去 `8 × 随机值`、`5 × 随机值`、`5 × 随机值`。候选点半径 3 内须没有带 `brightmare`、`player`、`playerghost` 或 `shadow` 的实体，并远离地洞。`nightmarebeak` 在找到点并生成时默认有 25% 的概率直接把该玩家设为攻击目标。[落点与目标](../../../raw/current/scripts/components/grottowarmanager.lua#L61-L90) [默认概率](../../../raw/current/scripts/tuning.lua#L4036)
+两类生成按顺序尝试三组半径。梦魇以 28、23、15 为基数各减去 `5 × 随机值`。卫兵以 15、10、10 为基数，依次减去 `8 × 随机值`、`5 × 随机值`、`5 × 随机值`。候选点半径 3 内须没有带 `brightmare`、`player`、`playerghost` 或 `shadow` 的实体，并远离地洞。`nightmarebeak` 在找到点并生成时默认有 25% 的概率直接把该玩家设为攻击目标。[落点与目标](../../../raw/current/scripts/components/grottowarmanager.lua#L61-L90) [默认概率](../../../raw/current/scripts/tuning.lua#L4054)
 
 ## 典型接入
 
@@ -71,3 +71,5 @@ end
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
 
 相关：[[reference/components/archivemanager]]、[[reference/components/nightmareclock]]。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

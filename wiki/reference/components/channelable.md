@@ -1,12 +1,12 @@
 ---
 title: "channelable"
 created: "2026-10-19"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "建筑持续交互的参与者与 SG／回调桥接；准入、停止、多人集合和宿主清理分别管理。"
 aliases: ["服务端中止沙漠传送阵调谐", "建筑持续交互", "channelable"]
 tags: [component, building, actions, callback, lifecycle, state-machine]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/channelable.lua", "componentactions.lua", "actions.lua", "stategraphs/SGwilson.lua", "prefabs/townportal.lua", "prefabs/waterpump.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：装在持续交互建筑，保存单人 channeler 或多人集合，通过玩家 prechanneling／channeling 状态启动、停止并调用宿主效果；原沙漠传送阵和水泵使用不同状态适配。[默认](../../../raw/current/scripts/components/channelable.lua#L30-L53) [开始](../../../raw/current/scripts/components/channelable.lua#L119-L147) [宿主配置](../../../raw/current/scripts/prefabs/townportal.lua#L213-L219)
-- 优先使用：SetChannelingFn(startfn,stopfn) 保留效果与撤销；正常启动经 STARTCHANNELING／SG，主动中止用 StopChanneling(true)，不手改参与者引用。（26148036 核验：R-01 STARTCHANNELING／STOPCHANNELING 定义加 `invalid_hold_action=true`，不可长按连发，消费点 playercontroller.lua:4623）[接口](../../../raw/current/scripts/components/channelable.lua#L94-L117) [动作](../../../raw/current/scripts/actions.lua#L4297-L4309) [禁长按](../../../raw/current/scripts/actions.lua#L485-L486)
+- 优先使用：SetChannelingFn(startfn,stopfn) 保留效果与撤销；正常启动经 STARTCHANNELING／SG，主动中止用 StopChanneling(true)，不手改参与者引用。（26148036 核验：R-01 STARTCHANNELING／STOPCHANNELING 定义加 `invalid_hold_action=true`，不可长按连发，消费点 playercontroller.lua:4686）[接口](../../../raw/current/scripts/components/channelable.lua#L94-L117) [动作](../../../raw/current/scripts/actions.lua#L4298-L4310) [禁长按](../../../raw/current/scripts/actions.lua#L485-L486)
 - 重要副作用：开始关联移除监听、可切 SG、调 startfn 并启动更新；停止先标记／切结束状态，再调用 stopfn，之后才清参与者。**清引用在 stopfn 存在的分支里**，不能为关闭效果删掉停止回调。[开始](../../../raw/current/scripts/components/channelable.lua#L126-L145) [停止](../../../raw/current/scripts/components/channelable.lua#L164-L209)
 - 修改边界：SetEnabled 只改准入及 channelable 标签，不中止已在进行的交互；停止参数 aborted 只转交宿主，不自动结算成功／失败奖励。本文不覆盖玩家手持物品的 channelcast 流程。[开关](../../../raw/current/scripts/components/channelable.lua#L86-L97) [回调参数](../../../raw/current/scripts/components/channelable.lua#L189-L204)
 
@@ -58,7 +58,7 @@ end)
 
 ### 生命周期与原版协作
 
-正常玩家 SG 的 channeling 更新检查视线，退出时在未标 stop／keep 且目标有效时调用 StopChanneling(true,player)；组件先设置 stopchanneling 标志以避开重复退出调用。组件 OnUpdate 发现无人有实际 channeling 状态时也中止。（26148036 核验：channeling 状态本体未变，仅其 vault_teleport 事件处理随虚拟房间迁移新增 fxprefab／return true，与组件协作无关）[SG 协作](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20149-L20188) [更新](../../../raw/current/scripts/components/channelable.lua#L212-L216)
+正常玩家 SG 的 channeling 更新检查视线，退出时在未标 stop／keep 且目标有效时调用 StopChanneling(true,player)；组件先设置 stopchanneling 标志以避开重复退出调用。组件 OnUpdate 发现无人有实际 channeling 状态时也中止。（26148036 核验：channeling 状态本体未变，仅其 vault_teleport 事件处理随虚拟房间迁移新增 fxprefab／return true，与组件协作无关）[SG 协作](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20237-L20276) [更新](../../../raw/current/scripts/components/channelable.lua#L212-L216)
 
 参与者 onremove 监听只清引用／集合，不立刻调宿主 stopfn；移除组件会尝试中止登记者、停更新并去标签。热移除、多人切换和玩家删除仍要核验宿主效果是否完整撤销。水泵的 stopfn 另取消 animover 与投射物任务，属于实例清理，不复制进通用组件。[引用移除](../../../raw/current/scripts/components/channelable.lua#L39-L45) [组件移除](../../../raw/current/scripts/components/channelable.lua#L55-L67) [水泵停止](../../../raw/current/scripts/prefabs/waterpump.lua#L195-L207)
 
@@ -77,3 +77,4 @@ end)
 - 游戏运行：未运行；玩家中止／打断／视线丢失、精神修正清理、配对／存读、多人模式和热移除待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

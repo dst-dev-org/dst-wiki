@@ -1,12 +1,12 @@
 ---
 title: "麋鹿鹅幼崽行为树（mosslingbrain）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: mechanism
 summary: "查麋鹿鹅幼崽何时离巢、发怒追击、跟守护者或呼叫成年体，以及如何挑选食物。"
 aliases: [mosslingbrain, 麋鹿鹅幼崽行为树, 麋鹿鹅幼崽追击, 小鹅偷菜, 幼崽呼叫麋鹿鹅]
 tags: [mechanism, ai, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [brains/mosslingbrain.lua, prefabs/mossling.lua, prefabs/mooseegg.lua, components/herd.lua, components/guardian.lua, behaviours/chaseandattack.lua, behaviours/minperiod.lua, actions.lua, bufferedaction.lua, stategraphs/SGmossling.lua]
 reliability: verified
 validation: source-reviewed
@@ -27,7 +27,7 @@ status: active
 | 发怒 | 巢的守护者死亡处理写 `mother_dead`。该标记打开 `ChaseAndAttack`，传入 60 秒和 500 的放弃参数，节点另验目标有效性等条件。没有目标时该路径可让出优先级。[标记来源](../../../../raw/current/scripts/prefabs/mooseegg.lua#L24-L33)、[追击参数](../../../../raw/current/scripts/brains/mosslingbrain.lua#L9-L14)、[接入](../../../../raw/current/scripts/brains/mosslingbrain.lua#L191-L198)、[追击执行](../../../../raw/current/scripts/behaviours/chaseandattack.lua#L36-L57)、[放弃条件](../../../../raw/current/scripts/behaviours/chaseandattack.lua#L109-L115) |
 | 受威胁或有守护者 | 有战斗目标或有守护者即进内层，先尝试躲开 `scarytoprey`，再尝试靠到有效的已登记守护者旁，之后才呼叫或面向当前战斗目标。呼叫候选另须有巢、当前有目标而且非忙，巢的守护者缺失或召唤值未到上限任一即可。[呼叫候选](../../../../raw/current/scripts/brains/mosslingbrain.lua#L143-L149)、[守护与优先级](../../../../raw/current/scripts/brains/mosslingbrain.lua#L171-L200) |
 
-呼叫提交时，有行动者且目标仍挂 `guardian` 就执行 `guardian:Call()`。组件调整召唤值并重排衰减任务。无守护者且到上限时尝试召唤，默认阈值 20。有守护者且降到 0 时撤回。上述检查和副作用先发生，动作函数随后无返回值，缓冲动作依此走失败分支。实际找附近成年体或新刷成年体的路径见 [[reference/components/guardian|守护者组件]]。[动作](../../../../raw/current/scripts/actions.lua#L1680-L1684)、[默认值](../../../../raw/current/scripts/components/guardian.lua#L3-L19)、[值变化和分流](../../../../raw/current/scripts/components/guardian.lua#L43-L90)、[缓冲动作结果](../../../../raw/current/scripts/bufferedaction.lua#L22-L37)、[取得成年体](../../../../raw/current/scripts/components/guardian.lua#L93-L116)
+呼叫提交时，有行动者且目标仍挂 `guardian` 就执行 `guardian:Call()`。组件调整召唤值并重排衰减任务。无守护者且到上限时尝试召唤，默认阈值 20。有守护者且降到 0 时撤回。上述检查和副作用先发生，动作函数随后无返回值，缓冲动作依此走失败分支。实际找附近成年体或新刷成年体的路径见 [[reference/components/guardian|守护者组件]]。[动作](../../../../raw/current/scripts/actions.lua#L1681-L1685)、[默认值](../../../../raw/current/scripts/components/guardian.lua#L3-L19)、[值变化和分流](../../../../raw/current/scripts/components/guardian.lua#L43-L90)、[缓冲动作结果](../../../../raw/current/scripts/bufferedaction.lua#L22-L37)、[取得成年体](../../../../raw/current/scripts/components/guardian.lua#L93-L116)
 
 ## 觅食与巢点
 
@@ -40,5 +40,6 @@ status: active
 ## 验证记录
 
 - Steam build 26474873 静态核对优先级、追击、召唤和取食候选。未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/index|生物 AI 与行为树]]。

@@ -1,12 +1,12 @@
 ---
 title: "温蒂墓碑重生双幽灵动画（abigail_gravestone_rebirth_fx、wendy_gravestone_rebirth_fx）"
 created: "2026-11-05"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "温蒂玩家在多年生植物祭坛复活时同一状态相邻两行生成的联网幽灵动画对：阿比盖尔层（ghost_abigail_build·wendy_resurrect）与温蒂幽灵层（ghost_wendy_build·wendy_ghost_resurrect）；只有温蒂本人触发，非温蒂走无 FX 的 gravestone_rebirth 状态。含墓碑本体一次性退场辨析与未置 persists 的存档窗口语义。"
 aliases: ["abigail_gravestone_rebirth_fx", "wendy_gravestone_rebirth_fx", "温蒂墓碑重生特效", "多年生植物祭坛重生动画", "墓碑重生幽灵", "温蒂复活动画", "阿比盖尔重生动画"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/wendy_resurrectiongrave.lua", "stategraphs/SGwilson.lua", "prefabs/player_common_extensions.lua", "prefabs/wendy.lua", "prefabs/abigail.lua", "simutil.lua", "recipes.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,11 +17,11 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：2 注册是**同一次重生演出的两层联网幽灵动画**——温蒂玩家在多年生植物祭坛（`wendy_resurrectiongrave`）复活时，SGwilson 的 `wendy_gravestone_rebirth` 状态在 onenter 于玩家位置**相邻两行同时生成**：`abigail_gravestone_rebirth_fx`（bank ghost、build `ghost_abigail_build`、播 `wendy_resurrect`、FinalOffset -2）与 `wendy_gravestone_rebirth_fx`（bank ghost、build `ghost_wendy_build`、播 `wendy_ghost_resurrect`、FinalOffset -1）。台账批 9"两注册同一重生动画"结论复核属实。[生成点](../../../raw/current/scripts/stategraphs/SGwilson.lua#L3643-L3644)
+- 职责与适用：2 注册是**同一次重生演出的两层联网幽灵动画**——温蒂玩家在多年生植物祭坛（`wendy_resurrectiongrave`）复活时，SGwilson 的 `wendy_gravestone_rebirth` 状态在 onenter 于玩家位置**相邻两行同时生成**：`abigail_gravestone_rebirth_fx`（bank ghost、build `ghost_abigail_build`、播 `wendy_resurrect`、FinalOffset -2）与 `wendy_gravestone_rebirth_fx`（bank ghost、build `ghost_wendy_build`、播 `wendy_ghost_resurrect`、FinalOffset -1）。台账批 9"两注册同一重生动画"结论复核属实。[生成点](../../../raw/current/scripts/stategraphs/SGwilson.lua#L3649-L3650)
 - 优先使用：查"温蒂复活时的幽灵是谁、播什么动画"直接看两注册；查"别的角色用这个墓碑会怎样"——**没有任何 FX**（非温蒂走 `gravestone_rebirth` 状态，只播 `grave_spawn`）。
 - 重要副作用：两 FX 无父挂（`SetPosition` 定格在玩家脚下）、生成即放手（状态不持引用）；各自监听 animover 自删；工厂**无 SetPristine／无主客分支**——全端对称执行；**未置 persists=false**。
 - 修改边界：只覆盖 2 注册的工厂、生成点、端与清理；墓碑本体玩法（联接/扣血/可锤）与 SG 状态的玩家表现（无敌/相机/HUD）只作链条辨析不展开。
-- 名称：墓碑官方名 `WENDY_RESURRECTIONGRAVE`＝"多年生植物祭坛"（msgid "Perennial Altar"，[po](../../../raw/current/scripts/languages/chinese_s.po#L352054-L352057)），联动命名键 `WENDY_RESURRECTIONGRAVE_NAMED`＝"{name}的多年生植物祭坛"（[po](../../../raw/current/scripts/languages/chinese_s.po#L352059-L352062)，named 组件实际使用）；2 个 FX 注册名在简中 po 全文 0 命中（含 DESCRIBE），标题中文为已核验效果描述，非官方译名。
+- 名称：墓碑官方名 `WENDY_RESURRECTIONGRAVE`＝"多年生植物祭坛"（msgid "Perennial Altar"，[po](../../../raw/current/scripts/languages/chinese_s.po#L354769-L354772)），联动命名键 `WENDY_RESURRECTIONGRAVE_NAMED`＝"{name}的多年生植物祭坛"（[po](../../../raw/current/scripts/languages/chinese_s.po#L354774-L354777)，named 组件实际使用）；2 个 FX 注册名在简中 po 全文 0 命中（含 DESCRIBE），标题中文为已核验效果描述，非官方译名。
 
 ## 注册与构造
 
@@ -39,14 +39,14 @@ status: active
 | 环节 | 触发与条件 | 端 | 证据 |
 |---|---|---|---|
 | 状态选择 | 玩家死亡后经联接的墓碑复活：`source.prefab == "wendy_resurrectiongrave"` 时**按角色分流**——`inst.prefab == "wendy"` 进 `wendy_gravestone_rebirth`，其他角色进 `gravestone_rebirth`（播 `grave_spawn`，**不生成任何 FX**） | 主模拟 | [分流](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L376-L381) |
-| onenter | 禁玩家控制器、给玩家 override `wormmovefx` 符号（mole_build，钻出表现）、播 `wendy_resurrect`（玩家侧动画，资产 [wendy.lua:19](../../../raw/current/scripts/prefabs/wendy.lua#L19)）、**两 SpawnPrefab 定格在玩家位置**、`AddOverrideBuild("wendy_resurrect")`、无敌、隐藏 HUD、相机拉远 12、播 howl | 主模拟（实体联网） | [onenter](../../../raw/current/scripts/stategraphs/SGwilson.lua#L3635-L3653) |
-| 时间线 | 50 帧音效 `abigail_wendy_revive_f50`；80 帧 fader 白闪（27 帧升＋5 帧降，AddColour 全白） | 主模拟 | [timeline](../../../raw/current/scripts/stategraphs/SGwilson.lua#L3655-L3671) |
-| 收尾 | 玩家 animover → idle；onexit 清 override build、恢复控制器/无敌/HUD/相机并 `SerializeUserSession` | 主模拟 | [animover 与 onexit](../../../raw/current/scripts/stategraphs/SGwilson.lua#L3673-L3697) |
+| onenter | 禁玩家控制器、给玩家 override `wormmovefx` 符号（mole_build，钻出表现）、播 `wendy_resurrect`（玩家侧动画，资产 [wendy.lua:19](../../../raw/current/scripts/prefabs/wendy.lua#L19)）、**两 SpawnPrefab 定格在玩家位置**、`AddOverrideBuild("wendy_resurrect")`、无敌、隐藏 HUD、相机拉远 12、播 howl | 主模拟（实体联网） | [onenter](../../../raw/current/scripts/stategraphs/SGwilson.lua#L3641-L3659) |
+| 时间线 | 50 帧音效 `abigail_wendy_revive_f50`；80 帧 fader 白闪（27 帧升＋5 帧降，AddColour 全白） | 主模拟 | [timeline](../../../raw/current/scripts/stategraphs/SGwilson.lua#L3661-L3677) |
+| 收尾 | 玩家 animover → idle；onexit 清 override build、恢复控制器/无敌/HUD/相机并 `SerializeUserSession` | 主模拟 | [animover 与 onexit](../../../raw/current/scripts/stategraphs/SGwilson.lua#L3679-L3703) |
 | FX 退场 | 两 FX 各自 `animover → Remove`（每个端独立监听独立移除，无宿主引用需要清） | 全端各自 | [abigailfx_fn L226](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L226)、[wendyfx_fn L246](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L246) |
 
 ### 墓碑本体与重生玩法辨析
 
-- **本体是建造设施而非 FX**：配方幽灵花 10＋石砖 1＋扣血 40（`EFFIGY_HEALTH_PENALTY`，[tuning.lua:2173](../../../raw/current/scripts/tuning.lua#L2173)）、门禁 `builder_skill="wendy_ghostflower_grave"`（[recipes.lua:166](../../../raw/current/scripts/recipes.lua#L166)）；attunable 组件挂 `gravestoneresurrector` 标签供远程联接（联接时按 `_NAMED` 键改名并亮蓝光，[onlink](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L65-L74)），共鸣扣血逻辑同肉像雕像（[onattunecost](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L49-L63)）。
+- **本体是建造设施而非 FX**：配方幽灵花 10＋石砖 1＋扣血 40（`EFFIGY_HEALTH_PENALTY`，[tuning.lua:2183](../../../raw/current/scripts/tuning.lua#L2183)）、门禁 `builder_skill="wendy_ghostflower_grave"`（[recipes.lua:166](../../../raw/current/scripts/recipes.lua#L166)）；attunable 组件挂 `gravestoneresurrector` 标签供远程联接（联接时按 `_NAMED` 键改名并亮蓝光，[onlink](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L65-L74)），共鸣扣血逻辑同肉像雕像（[onattunecost](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L49-L63)）。
 - **一次性退场**：监听 `activateresurrection`（[L200-L201](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L200-L201)）→ 移除碰撞、加 DECOR、本体 `persists=false`、67 帧后播 `slide` 下沉，animover 后 `ErodeAway(inst, 4)` 侵蚀 4 秒消失（[L124-L130](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L124-L130)、[ErodeAway](../../../raw/current/scripts/simutil.lua#L575-L595)）——同一事件里 FX 未置 persists 而本体置了，两者存档语义相反。
 - **可锤**：HAMMER 4 下线，掉落并由 `collapse_big`（石头材质）收尾（[onhammered](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L34-L42)）。
 - 与阿比盖尔既有表现页的关系：花召唤/收回/升级见 [[reference/prefabs/abigailsummonfx|阿比盖尔之花召唤、收回与升级特效]]，反击/惊扰见 [[reference/prefabs/abigail_retaliation|阿比盖尔反击、惊扰与暗影增益特效]]——本页两 FX 是"温蒂+阿比盖尔同框"的独有表现，其余阿比盖尔动画都只渲染阿比盖尔一方。
@@ -76,7 +76,7 @@ SpawnPrefab("wendy_gravestone_rebirth_fx").Transform:SetPosition(inst.Transform:
 
 ## 常见陷阱与限制
 
-- **误区：两个 FX 是"二选一"或一个是另一个的皮肤。** 两行相邻生成、同位置同时播放，是同一演出的两层（阿比盖尔 -2 在更后层、温蒂幽灵 -1）；缺任一层演出都不完整（[L3643-L3644](../../../raw/current/scripts/stategraphs/SGwilson.lua#L3643-L3644)）。
+- **误区：两个 FX 是"二选一"或一个是另一个的皮肤。** 两行相邻生成、同位置同时播放，是同一演出的两层（阿比盖尔 -2 在更后层、温蒂幽灵 -1）；缺任一层演出都不完整（[L3649-L3650](../../../raw/current/scripts/stategraphs/SGwilson.lua#L3649-L3650)）。
 - **边界：只有温蒂本人才有 FX。** 非温蒂角色（含双人联机里帮温蒂守墓的其他玩家死亡后）在此墓碑复活走 `gravestone_rebirth`，无任何 FX 生成（[分流](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L376-L381)）——把这两注册当"墓碑通用特效"检索会落空。
 - **边界：工厂没有 SetPristine／主客分支。** 两工厂在服务端与客户端执行同一份代码（含 animover 监听），各端各自播各自删；照搬"SetPristine＋ismastersim 早退"模板往里加主客逻辑会破坏对称性（[abigailfx_fn](../../../raw/current/scripts/prefabs/wendy_resurrectiongrave.lua#L211-L229)）。
 - **边界：未置 persists=false 的存档窗口。** 重生动画期间若触发存档，两 FX 会随 persists 默认 true 写入世界存档，读档后按工厂重播并再次 animover 自删（源码推导，未运行核验）；同一事件的墓碑本体反而是 persists=false——别把两边的存档语义记反。
@@ -91,6 +91,7 @@ SpawnPrefab("wendy_gravestone_rebirth_fx").Transform:SetPosition(inst.Transform:
 - 未覆盖：温蒂技能树（`wendy_ghostflower_grave` 门禁）与 attuner 远程复活系统全链、`gravestone_rebirth`（非温蒂状态）的完整表现、玩家 SG 的 silentmorph 标签语义、动画包帧数与观感、存档窗口的运行时实测；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录（0 error 0 warning 后入库）。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

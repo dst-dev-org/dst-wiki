@@ -1,13 +1,13 @@
 ---
 title: "playermetrics"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "玩家侧指标上报组件：监听解锁配方事件并把『角色首次原型化』作为匿名指标事件发送，供遥测统计。"
 aliases: ["玩家指标", "playermetrics", "角色原型化上报"]
 tags: [component, callback, data]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/playermetrics.lua", "prefabs/player_common.lua", "stats.lua", "components/builder.lua"]
 reliability: verified
 validation: source-reviewed
@@ -59,3 +59,4 @@ Stats.PushMetricsEvent("character.prototyped", player, { prefab = "custom_recipe
 
 相关：[[reference/components/beefalometrics]]、[[reference/components/builder]]
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 prefabs/player_common.lua、components/builder.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 4 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

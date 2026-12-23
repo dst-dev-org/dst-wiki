@@ -1,12 +1,12 @@
 ---
 title: "carnivaldecor"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "嘉年华装饰评分标记：把装饰物登记到附近 carnivaldecorranker 计分器并提供装饰值，供嘉年华活动统计。"
 aliases: ["嘉年华装饰", "carnivaldecor"]
 tags: [component]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/carnivaldecor.lua", "components/carnivaldecorranker.lua", "prefabs/carnivaldecor_eggride.lua", "prefabs/carnival_decor.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ size_class: simple
 - 职责与适用：挂在嘉年华装饰物实体上，携带装饰值并自动注册到附近带 `carnivaldecor_ranker` 标签的计分器实体（[组件全文](../../../raw/current/scripts/components/carnivaldecor.lua#L22-L31)）。
 - 优先使用：给装饰物 prefab 加组件；注册在构造后延迟 0 拍自动完成，无需手动调用（[注册](../../../raw/current/scripts/components/carnivaldecor.lua#L4-L12)）。
 - 重要副作用：构造加 `carnivaldecor` 标签、延迟注册；组件或实体移除时按位置反查计分器注销（[移除](../../../raw/current/scripts/components/carnivaldecor.lua#L33-L40)）。
-- 修改边界：注册仅在非世界生成期（`POPULATING` 为假）且装饰物不在平台上（`GetCurrentPlatform() == nil`）时执行；注册半径 `TUNING.CARNIVAL_DECOR_RANK_RANGE = 8`（[调参](../../../raw/current/scripts/tuning.lua#L5943)）。
+- 修改边界：注册仅在非世界生成期（`POPULATING` 为假）且装饰物不在平台上（`GetCurrentPlatform() == nil`）时执行；注册半径 `TUNING.CARNIVAL_DECOR_RANK_RANGE = 8`（[调参](../../../raw/current/scripts/tuning.lua#L5961)）。
 
 ## 关键接口
 
@@ -62,3 +62,4 @@ end)
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

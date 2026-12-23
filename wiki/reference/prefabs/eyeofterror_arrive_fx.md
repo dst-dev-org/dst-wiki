@@ -1,12 +1,12 @@
 ---
 title: "恐怖之眼降临传送门（eyeofterror_arrive_fx）"
 created: "2026-10-29"
-updated: "2026-11-23"
+updated: "2026-12-20"
 type: prefab
 summary: "恐怖之眼与双子魔眼入场时的传送门特效：arrive 动画＋半径 0→5 的脉冲灯光（netvar 驱动逐帧插值）＋入场音，120 帧后自动收灯、animover 自删。"
 aliases: ["eyeofterror_arrive_fx", "恐怖之眼传送门", "降临传送门", "眼睛传送门特效", "eye of terror portal fx"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/eyeofterror_arrive_fx.lua", "stategraphs/SGeyeofterror.lua", "prefabs/eyeofterror.lua", "languages/chinese_s.po"]
 size_class: simple
 reliability: verified
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：恐怖之眼（[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L342594-L342597)）与双子魔眼（激光眼／魔焰眼，[1](../../../raw/current/scripts/languages/chinese_s.po#L351219-L351222)、[2](../../../raw/current/scripts/languages/chinese_s.po#L351224-L351227)）共用 SG 的 arrive 状态入场时，落在 Boss 位置的传送门光效＋灯光脉冲。无伤害组件。[工厂](../../../raw/current/scripts/prefabs/eyeofterror_arrive_fx.lua#L77-L121)
+- 职责与适用：恐怖之眼（[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L345259-L345262)）与双子魔眼（激光眼／魔焰眼，[1](../../../raw/current/scripts/languages/chinese_s.po#L353934-L353937)、[2](../../../raw/current/scripts/languages/chinese_s.po#L353939-L353942)）共用 SG 的 arrive 状态入场时，落在 Boss 位置的传送门光效＋灯光脉冲。无伤害组件。[工厂](../../../raw/current/scripts/prefabs/eyeofterror_arrive_fx.lua#L77-L121)
 - 优先使用：查"Boss 入场传送门／脉冲灯光"选本页；生成入口见关联机制导航。
 - 重要副作用：灯光半径经 `_lightframe`／`_islighton` 两个 netvar 驱动逐帧插值（0↔5），主模拟 120 帧后关灯，`arrive` 动画播完 animover 自删；`arrive_portal` 音效由主模拟 0 帧任务播放。[灯光开关](../../../raw/current/scripts/prefabs/eyeofterror_arrive_fx.lua#L101-L105)、[收尾](../../../raw/current/scripts/prefabs/eyeofterror_arrive_fx.lua#L116-L118)
 - 修改边界：灯光半径插值任务双端各跑一份（服务端直接调、客户端监听 dirty）；色彩呼吸 tween 只在非专服。`persists=false` 不入存档。[OnLightDirty](../../../raw/current/scripts/prefabs/eyeofterror_arrive_fx.lua#L48-L65)
@@ -67,3 +67,4 @@ fx.Transform:SetPosition(x, y, z)
 
 返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

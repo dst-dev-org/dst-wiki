@@ -1,12 +1,12 @@
 ---
 title: "klaussackkey"
 created: "2026-10-20"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "克劳斯式钥匙标记、真钥匙的世界恢复通知与宿主扩展键；不自行决定开锁结果或消费。"
 aliases: ["普通鹿角解锁暴食公园门", "克劳斯真钥匙恢复", "鹿角钥匙", "klaussackkey"]
 tags: [component, item, event, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/klaussackkey.lua", "components/klaussacklock.lua", "components/klaussackspawner.lua", "prefabs/deer_antler.lua", "prefabs/klaus_sack.lua", "prefabs/fence.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -37,7 +37,7 @@ status: active
 
 ### 普通一号鹿角兼作原暴食公园门钥匙
 
-目标模组 `modmain.lua`，沿用鹿角与原门资源；仅在场景已有可用 `quagmire_park_gate` 时扩展其原回调。原门注册给定 gate_key，回调匹配后设置解锁网络值并开门；本例不启动暴食模式、不生成门，也不新增自定义锁。[匹配与效果](../../../raw/current/scripts/prefabs/fence.lua#L465-L482) [组件安装](../../../raw/current/scripts/prefabs/fence.lua#L732-L740) [注册](../../../raw/current/scripts/prefabs/fence.lua#L947-L948)
+目标模组 `modmain.lua`，沿用鹿角与原门资源；仅在场景已有可用 `quagmire_park_gate` 时扩展其原回调。原门注册给定 gate_key，回调匹配后设置解锁网络值并开门；本例不启动暴食模式、不生成门，也不新增自定义锁。[匹配与效果](../../../raw/current/scripts/prefabs/fence.lua#L465-L482) [组件安装](../../../raw/current/scripts/prefabs/fence.lua#L735-L743) [注册](../../../raw/current/scripts/prefabs/fence.lua#L950-L951)
 
 ```lua
 AddPrefabPostInit("deer_antler1", function(inst)
@@ -48,7 +48,7 @@ AddPrefabPostInit("deer_antler1", function(inst)
 end)
 ```
 
-原 deer_antler1 已在 pristine 前加候选标签，服务端已有组件；动作候选不检查 keytype，最终由目标回调比较，成功时 klaussacklock 消费一件。字段值是目标约定的字符串，不是新 LOCKTYPE。[原物品](../../../raw/current/scripts/prefabs/deer_antler.lua#L25-L53) [候选](../../../raw/current/scripts/componentactions.lua#L1470-L1476) [消费](../../../raw/current/scripts/components/klaussacklock.lua#L18-L35)
+原 deer_antler1 已在 pristine 前加候选标签，服务端已有组件；动作候选不检查 keytype，最终由目标回调比较，成功时 klaussacklock 消费一件。字段值是目标约定的字符串，不是新 LOCKTYPE。[原物品](../../../raw/current/scripts/prefabs/deer_antler.lua#L25-L53) [候选](../../../raw/current/scripts/componentactions.lua#L1479-L1485) [消费](../../../raw/current/scripts/components/klaussacklock.lua#L18-L35)
 
 不调用 SetTrueKey，所以鹿角对原赃物袋仍走普通错误钥匙／召唤分支；该路径会消费鹿角，不能把“能开门”解释成“能直接开袋”。keytype 不由组件保存，加载时由此 PostInit 重设；停用并重载后该兼容消失，已解锁门的宿主保存状态不因此回滚。[袋子分支](../../../raw/current/scripts/prefabs/klaus_sack.lua#L52-L76) [错误钥匙结果](../../../raw/current/scripts/prefabs/klaus_sack.lua#L115-L125) [门保存恢复](../../../raw/current/scripts/prefabs/fence.lua#L498-L508)
 
@@ -66,3 +66,4 @@ end)
 - 结构检查：本批格式、来源、链接／锚点、大小和登记检查；完整 PostInit 示例经已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；暴食场景可用性、骑乘候选、开门／配对门、存读与多钥匙关联待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

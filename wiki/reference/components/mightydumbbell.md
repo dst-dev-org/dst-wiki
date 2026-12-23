@@ -1,12 +1,12 @@
 ---
 title: "mightydumbbell"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "哑铃锻炼负载组件：按使用者 mightiness 阶层选效率档驱动涨力与 finiteuses 消耗，锻炼期挂 lifting tag，投掷命中按攻击效率涨力。"
 aliases: ["哑铃锻炼", "举哑铃", "mightydumbbell"]
 tags: [component, equipment]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/mightydumbbell.lua", "prefabs/dumbbells.lua", "components/dumbbelllifter.lua", "componentactions.lua", "stategraphs/SGwilson.lua"]
 reliability: verified
@@ -19,7 +19,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂 dumbbell 系列物品（prefabs/dumbbells.lua:619-621 附 SetConsumption/SetEfficiency）；使用者必须是带 `strongman` tag 且有 mightiness 组件的玩家（components/mightydumbbell.lua:8-10；strongman/mightiness 仅 Wolfgang 挂载，prefabs/wolfgang.lua:667-669）。
-- 优先使用：锻炼由玩家侧 dumbbelllifter 组件驱动（components/dumbbelllifter.lua:19、:25、:34）；装备态动作注册见 componentactions.lua:2389（场景）与 :2808（已装备）。
+- 优先使用：锻炼由玩家侧 dumbbelllifter 组件驱动（components/dumbbelllifter.lua:19、:25、:34）；装备态动作注册见 componentactions.lua:2399（场景）与 :2818（已装备）。
 - 重要副作用：StartWorkout 给哑铃 AddTag `"lifting"`（:63）；CheckEfficiency 顺带 `mightiness:SetRateScale`（:36）；DoWorkout 消耗 finiteuses，耗尽自动 StopWorkout（:97-104）。
 - 修改边界：仅服务器调用（状态图/组件内）；效率映射表只含 LOW/MED/HIGH 三键（:17-22）。
 
@@ -37,7 +37,7 @@ status: active
 
 ### 原版参照：举重全链路
 
-- 前提与选择：SGwilson.lua:2822 检查装备物带组件才进入 use_dumbbell 流程；动作层 LIFT_DUMBBELL/STOP_LIFT_DUMBBELL 依赖 lifting tag 区分（componentactions.lua:2389-2396、:2808-2815）。
+- 前提与选择：SGwilson.lua:2840-2843 检查装备物带组件才进入 use_dumbbell 流程；动作层 LIFT_DUMBBELL/STOP_LIFT_DUMBBELL 依赖 lifting tag 区分（componentactions.lua:2399-2407、:2818-2827）。
 - 生效与撤销：每次 Lift→DoWorkout 涨力并扣耐久，StopLifting 由 dumbbelllifter 统一卸 tag（dumbbelllifter.lua:26-33）。
 - 无 mod 接入案例，不提供代码。
 
@@ -52,6 +52,7 @@ status: active
 - 源码审阅：2026-10-28，steam-buildid:26230496，通读组件全部 110 行，核验 dumbbelllifter 三调用点、dumbbells 注入与投掷调用、componentactions 两处动作注册、SGwilson 装备检查与 wolfgang.lua:667-669 的 strongman/mightiness 挂载。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

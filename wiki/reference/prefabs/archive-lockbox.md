@@ -1,12 +1,12 @@
 ---
 title: "蒸馏的知识（archive_lockbox）"
 created: "2026-11-17"
-updated: "2026-11-18"
+updated: "2026-12-20"
 type: prefab
 summary: "档案馆知识发放物品：携带一组 1~8 乱序谜题，乐师谜题解开后由乐师主机推 onteach，对 20 单位内每个可见活玩家按其 builder 与各配方已知状态分别判发、单人实得 0~3 张 TECH.LOST 蓝图；本体由知识饮水机（archive_lockbox_dispencer）在电源允许（世界无 archivemanager 或 vault 产品均放行）且自身未在播放使用动画时抛出。"
 aliases: ["archive_lockbox", "蒸馏的知识", "档案保险箱", "archive_lockbox_dispencer", "知识饮水机", "archive_dispencer_sfx", "archive_lockbox_dispencer_temp", "档案知识发放箱"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/archive_lockbox.lua", "prefabs/archive_orchestrina_main.lua", "components/archivemanager.lua", "map/archive_worldgen.lua", "mainfunctions.lua", "prefabs/blueprint.lua", "simutil.lua", "components/inventory.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 优先使用：查“TECH.LOST 蓝图怎么来”→ 本页 `teach()` 发放链；查“档案馆门禁为何不响应”→ `OnActivate` 的电源判定（[L191-L198](../../../raw/current/scripts/prefabs/archive_lockbox.lua#L191-L198)）；查“配置发哪个配方”→ `product_orchestrina` 与世界生成轮转分配。
 - 重要副作用：发放时 `inst.persists = false`，本体动画结束即 `Remove()`；`teach()` 对半径严格小于 20 的可见活玩家中带 `builder` 者逐个走发放循环——先给该玩家加一个 `archive_lockbox_player_fx` 子实体，再对每条配方分别判“`not KnowsRecipe` 且蓝图 `SpawnPrefab` 非空”才 `GiveItem`；实际入包 0~3 张（满包且活动槽不可用时蓝图会落地，不保证入包），按是否至少发出一张播新/旧知识台词（[L47-L100](../../../raw/current/scripts/prefabs/archive_lockbox.lua#L47-L100)、[查活玩家](../../../raw/current/scripts/simutil.lua#L143-L157)、[GiveItem 溢出](../../../raw/current/scripts/components/inventory.lua#L1166-L1216)）。知识饮水机的音效与掉落动画见同节详述。
 - 修改边界：本页只覆盖 `archive_lockbox.lua` 的 4 个注册及必要外部触发（乐师 onteach 源、档案电源组件、世界生成分配）；乐师谜题内部、各配方本体、`archive_resonator_item` 完整链、家具/地皮产物不在本页。默认客户端早退，所有玩法组件只在主模拟添加（[L133-L137](../../../raw/current/scripts/prefabs/archive_lockbox.lua#L133-L137)）。
-- 名称：简中 `STRINGS.NAMES.ARCHIVE_LOCKBOX`＝“蒸馏的知识”（[po](../../../raw/current/scripts/languages/chinese_s.po#L338810-L338812)）；`ARCHIVE_LOCKBOX_DISPENCER`＝“知识饮水机”（[po](../../../raw/current/scripts/languages/chinese_s.po#L338815-L338817)）。`archive_dispencer_sfx`／`archive_lockbox_dispencer_temp` 在 `.po` 无 NAMES 键，标题为效果描述非官方译名。候选名“archive_lockbox”是注册名工作名，简中名以 `.po` 实显为准。
+- 名称：简中 `STRINGS.NAMES.ARCHIVE_LOCKBOX`＝“蒸馏的知识”（[po](../../../raw/current/scripts/languages/chinese_s.po#L341455-L341457)）；`ARCHIVE_LOCKBOX_DISPENCER`＝“知识饮水机”（[po](../../../raw/current/scripts/languages/chinese_s.po#L341460-L341462)）。`archive_dispencer_sfx`／`archive_lockbox_dispencer_temp` 在 `.po` 无 NAMES 键，标题为效果描述非官方译名。候选名“archive_lockbox”是注册名工作名，简中名以 `.po` 实显为准。
 
 ## 注册与构造
 
@@ -94,6 +94,7 @@ end)
 
 - 源码审阅：2026-11-17，build 26474873；核验 4 个注册名与工厂分界、谜题洗牌与存盘、onteach→teach→蓝图全链与发放循环（半径 3 单箱、严格 <20 可见活玩家、FX 先、逐配方独立判已知与 Spawn、`GiveItem` 溢出落地、0~3 张）、逐产品主/附加配方映射、饮水机电源门禁两条绕过路径（vaultpowered／无组件）、`need` 覆写为 3 的世界生成回填、`_d` 专指 `turf_vault` 与 moss 随 vaultpowered、postinit→读档顺序与同名蓝图资格、乐师主机与 8 个乐师座布局及 `#order == 8` 比对、名称 `.po` 实显。未覆盖：乐师谜题内部状态机、`archive_lockbox_player_fx` 的完整交互、游戏运行。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

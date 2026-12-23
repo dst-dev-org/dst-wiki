@@ -1,12 +1,12 @@
 ---
 title: "病害蝇群表现（diseaseflies）"
 created: "2026-11-02"
-updated: "2026-11-07"
+updated: "2026-12-20"
 type: prefab
 summary: "病害组件发病时按邻近发病实体概率生成的蝇群：联网代理同步循环次数，各非专用端创建本地声画。"
 aliases: ["diseaseflies", "病害蝇群", "病害苍蝇特效"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/diseaseflies.lua", "components/diseaseable.lua", "prefabs/grass.lua", "prefabs/grassgekko.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -48,5 +48,6 @@ status: active
 
 - 源码审阅：2026-11-02，Steam buildid 26335394；核对 `diseaseflies` 注册、工厂、同步字段、端分界、挂接与清理；对 `raw/current/scripts` 全树检索注册名、`diseaseflies` 前缀和 `AddComponent("diseaseable")`，区分组件生成与依赖声明。未验证资源内容、模组动态挂载和运行时网络表现。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：grass.lua 只改只在 CREATING_SCRAPBOOK_DATA 写的 scrapbook 字段；页引第 17-24 行依赖声明未动，也未述这些字段。地形排除改在 map/terrain.lua 另属他页上下文。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]。

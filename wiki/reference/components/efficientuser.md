@@ -1,12 +1,12 @@
 ---
 title: "efficientuser"
 created: "2026-10-16"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "按执行者和动作叠加使用倍率；减少工具或武器耐久消耗，治疗倍率则由治疗消费者解释。"
 aliases: ["降低工具耐久消耗", "砍树耐久减半", "攻击耐久倍率", "使用消耗倍率", "efficientuser"]
 tags: [component, equipment, actions, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/efficientuser.lua", "util/sourcemodifierlist.lua", "components/finiteuses.lua", "components/weapon.lua", "components/healer.lua", "bufferedaction.lua", "entityscript.lua", "prefabs/wes.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -35,7 +35,7 @@ status: active
 
 | 消费者 | 结算位置与含义 | 不覆盖的边界 |
 |---|---|---|
-| `finiteuses:OnUsedAsItem` | 有该 action 的 consumption 才先乘执行者倍率，再调物品 modifyuseconsumption，最后 Use；BufferedAction 成功后通知仍有效的 invobject。[finiteuses.lua:101](../../../raw/current/scripts/components/finiteuses.lua#L101)、[bufferedaction.lua:22](../../../raw/current/scripts/bufferedaction.lua#L22)、[entityscript.lua:1811](../../../raw/current/scripts/entityscript.lua#L1811 | 物品修正回调可再次改值；直接 `finiteuses:Use(n)` 不主动读取 efficientuser |
+| `finiteuses:OnUsedAsItem` | 有该 action 的 consumption 才先乘执行者倍率，再调物品 modifyuseconsumption，最后 Use；BufferedAction 成功后通知仍有效的 invobject。[finiteuses.lua:101](../../../raw/current/scripts/components/finiteuses.lua#L101)、[bufferedaction.lua:22](../../../raw/current/scripts/bufferedaction.lua#L22)、[entityscript.lua:1819](../../../raw/current/scripts/entityscript.lua#L1819 | 物品修正回调可再次改值；直接 `finiteuses:Use(n)` 不主动读取 efficientuser |
 | `weapon:OnAttack` | 在普通攻击耐久路径中，以 attackwear × 武器来源倍率 × 执行者 ATTACK 倍率计算后 Use。[weapon.lua:105](../../../raw/current/scripts/components/weapon.lua#L105 | 忽略战斗耐久或弹射投射物等分支跳过；不会调用 finiteuses 的动作消耗修正回调 |
 | `healer:Heal` | 基础 health × **doer** 的 HEAL 倍率，再由目标 health 处理；治疗物品仍按原流程消耗。[healer.lua:21](../../../raw/current/scripts/components/healer.lua#L21 | 不是给被治疗者统一增益，也不代表按比例节约一份药品 |
 
@@ -78,3 +78,4 @@ end)
 
 相关：[[reference/components/finiteuses#关键接口|动作次数消费]]；[[reference/components/weapon#关键接口|攻击与耐久]]；[[reference/components/workmultiplier#关键流程|完整工作量结算]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

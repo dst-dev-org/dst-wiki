@@ -1,13 +1,13 @@
 ---
 title: "核化液（coolant）"
 created: "2026-11-10"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: prefab
 summary: "prefabs/coolant.lua 单注册的可堆叠耗材，用于合成火花柜（security_pulse_cage）。旺普击败后，变异熊獾、独眼巨鹿和座狼生成战利品时各加入 1 个，落地仍受宿主的燃烧结算影响。waterproofer 有效度为 0，作用是物品自身不受潮。「coolant」标签在快照内无玩法消费者。"
 aliases: ["coolant", "核化液", "冷却剂", "Coolant"]
 tags: [prefab, item]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/coolant.lua", "components/waterproofer.lua", "components/inventoryitem.lua", "components/acidlevel.lua", "components/inventory.lua", "components/moisture.lua", "prefabs/bearger.lua", "prefabs/deerclops.lua", "prefabs/warg.lua", "components/lootdropper.lua", "stategraphs/SGwarg.lua", "screens/redux/scrapbookdata.lua", "prefablist.lua", "strings.lua", "skins_defs_data.lua", "recipes.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -37,16 +37,16 @@ status: active
 |---|---|---|
 | inventoryitemmoisture 开关 | waterproofer 构造函数：若有 inventoryitem 则 `EnableMoisture(false)`（[waterproofer.lua L4-L10](../../../raw/current/scripts/components/waterproofer.lua#L4-L10)）；卸载组件时恢复（[L14-L18](../../../raw/current/scripts/components/waterproofer.lua#L14-L18)）；`EnableMoisture(false)` 移除 `inventoryitemmoisture` 组件（[inventoryitem.lua L116-L125](../../../raw/current/scripts/components/inventoryitem.lua#L116-L125)，另一处同类判定 [L87](../../../raw/current/scripts/components/inventoryitem.lua#L87)） | **coolant 作为物品永不积累潮湿**（泡水／雨天拿在手里都不会变湿）——这是 waterproofer(0) 唯一实际生效的分支 |
 | 酸雨腐蚀（acidlevel） | 遍历**装备槽**、只把 `effectiveness > 0` 的装备计入吸伤分摊（[acidlevel.lua L161-L169](../../../raw/current/scripts/components/acidlevel.lua#L161-L169)） | 无效：coolant 无 equippable，进不了装备槽；即使能穿，0 也被 `> 0` 过滤 |
-| 装备防水合计（inventory） | `Inventory:GetWaterproofness(slot)` 有两个查询模式：**带 slot** 时查普通库存槽 `GetItemInSlot(slot)`（[inventory.lua L777-L779](../../../raw/current/scripts/components/inventory.lua#L777-L779)、[L2722-L2726](../../../raw/current/scripts/components/inventory.lua#L2722-L2726)），**不带 slot** 才遍历装备槽累加 `GetEffectiveness()`（[inventory.lua L2714-L2737](../../../raw/current/scripts/components/inventory.lua#L2714-L2737)）；两模式还受**函数入口短路**限制——宿主 `moisture:GetWaterproofInventory()`（`waterproofinventory` 或 forcedry）为真时直接返回 1、两个分支均不查（[inventory.lua L2714-L2717](../../../raw/current/scripts/components/inventory.lua#L2714-L2717)、[moisture.lua L171-L179](../../../raw/current/scripts/components/moisture.lua#L171-L179)）；玩家常规潮湿（雨速率与 `Moisture:GetWaterproofness`）走不带 slot 的装备遍历（[moisture.lua L217-L245](../../../raw/current/scripts/components/moisture.lua#L217-L245)） | coolant 无 equippable，进不了装备遍历；放进普通库存槽时可被显式带 slot 查询命中 `item.components.waterproofer`，但自身贡献仍是 0——整体返回值可因宿主短路提前返回 1，那是宿主条件、不是 coolant 的贡献 |
+| 装备防水合计（inventory） | `Inventory:GetWaterproofness(slot)` 有两个查询模式：**带 slot** 时查普通库存槽 `GetItemInSlot(slot)`（[inventory.lua L777-L779](../../../raw/current/scripts/components/inventory.lua#L777-L779)、[L2748-L2752](../../../raw/current/scripts/components/inventory.lua#L2748-L2752)），**不带 slot** 才遍历装备槽累加 `GetEffectiveness()`（[inventory.lua L2740-L2763](../../../raw/current/scripts/components/inventory.lua#L2740-L2763)）；两模式还受**函数入口短路**限制——宿主 `moisture:GetWaterproofInventory()`（`waterproofinventory` 或 forcedry）为真时直接返回 1、两个分支均不查（[inventory.lua L2740-L2743](../../../raw/current/scripts/components/inventory.lua#L2740-L2743)、[moisture.lua L171-L179](../../../raw/current/scripts/components/moisture.lua#L171-L179)）；玩家常规潮湿（雨速率与 `Moisture:GetWaterproofness`）走不带 slot 的装备遍历（[moisture.lua L217-L245](../../../raw/current/scripts/components/moisture.lua#L217-L245)） | coolant 无 equippable，进不了装备遍历；放进普通库存槽时可被显式带 slot 查询命中 `item.components.waterproofer`，但自身贡献仍是 0——整体返回值可因宿主短路提前返回 1，那是宿主条件、不是 coolant 的贡献 |
 | 调试命令 | debugcommands 展示用 | 不构成玩法 |
 
 结论：核化液挂 waterproofer 是"物品防潮"实现方式，**不是**防水功能——玩家常规潮湿与酸雨分摊两条链都走装备遍历，核化液进不了装备槽；即使它躺在普通库存槽里被显式带 slot 的 `GetWaterproofness` 查询命中，返回的自身贡献仍是 0（整体返回值还可能因宿主 `GetWaterproofInventory` 短路直接为 1，见上表）。`waterproofer` pristine 标签按源码注释只说**预置用于优化**（[coolant.lua L19-L21](../../../raw/current/scripts/prefabs/coolant.lua#L19-L21)），本次对 `raw/current/scripts` 的 `.lua` 检索范围内查不到 `HasTag("waterproofer")` 的实际动作消费（组件构造时还会重复加一次，[waterproofer.lua L6-L7](../../../raw/current/scripts/components/waterproofer.lua#L6-L7)）。
 
 ## 获得路径与消耗
 
-- **掉落。** 装甲熊獾、晶体独眼巨鹿和附身座狼在生成战利品时，若世界有 `wagboss_tracker` 且 `IsWagbossDefeated()` 为真，便通过 `SetLoot` 向固定清单加入 1 个核化液。实际落地仍按各宿主的死亡和燃烧分支结算。附身座狼的死亡监听维持已有燃烧，`death` 入态先掉落、再处理火焰收尾。如果结算时仍在普通燃烧且符合 `DropLoot` 的燃烧改写条件，核化液会变成灰。同版的燃烧覆盖表和熟制产物中均无核化液对应项。[熊獾钩子](../../../raw/current/scripts/prefabs/bearger.lua#L753-L756)、[巨鹿钩子](../../../raw/current/scripts/prefabs/deerclops.lua#L650-L653)、[座狼钩子](../../../raw/current/scripts/prefabs/warg.lua#L777-L780)、[合入固定清单](../../../raw/current/scripts/components/lootdropper.lua#L236-L239)、[座狼维持燃烧](../../../raw/current/scripts/prefabs/warg.lua#L565-L577)、[座狼死亡入态](../../../raw/current/scripts/stategraphs/SGwarg.lua#L372-L388)、[落地改写](../../../raw/current/scripts/components/lootdropper.lua#L414-L445)、[燃烧覆盖表](../../../raw/current/scripts/tuning.lua#L4511-L4530)。
-- **消耗**：`wagpunk_workstation_security_pulse_cage` 配方用料（铥矿×2＋约束静电×1＋核化液×1，[recipes.lua L1021](../../../raw/current/scripts/recipes.lua#L1021)；"约束静电"为 `NAMES.MOONSTORM_STATIC_ITEM` 简中实显）；产物（空柜火花柜）与捕捉机制见 [[reference/prefabs/security-pulse-cage|火花柜]]。
-- **不可合成**：coolant 没有以它为产物的配方；图鉴登记为 item 类、堆叠上限 40（[scrapbookdata.lua L353](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L353)，与 `STACK_SIZE_SMALLITEM` 一致）。
+- **掉落。** 装甲熊獾、晶体独眼巨鹿和附身座狼在生成战利品时，若世界有 `wagboss_tracker` 且 `IsWagbossDefeated()` 为真，便通过 `SetLoot` 向固定清单加入 1 个核化液。实际落地仍按各宿主的死亡和燃烧分支结算。附身座狼的死亡监听维持已有燃烧，`death` 入态先掉落、再处理火焰收尾。如果结算时仍在普通燃烧且符合 `DropLoot` 的燃烧改写条件，核化液会变成灰。同版的燃烧覆盖表和熟制产物中均无核化液对应项。[熊獾钩子](../../../raw/current/scripts/prefabs/bearger.lua#L753-L756)、[巨鹿钩子](../../../raw/current/scripts/prefabs/deerclops.lua#L650-L653)、[座狼钩子](../../../raw/current/scripts/prefabs/warg.lua#L777-L780)、[合入固定清单](../../../raw/current/scripts/components/lootdropper.lua#L236-L239)、[座狼维持燃烧](../../../raw/current/scripts/prefabs/warg.lua#L565-L577)、[座狼死亡入态](../../../raw/current/scripts/stategraphs/SGwarg.lua#L372-L388)、[落地改写](../../../raw/current/scripts/components/lootdropper.lua#L414-L445)、[燃烧覆盖表](../../../raw/current/scripts/tuning.lua#L4529-L4548)。
+- **消耗**：`wagpunk_workstation_security_pulse_cage` 配方用料（铥矿×2＋约束静电×1＋核化液×1，[recipes.lua L1025](../../../raw/current/scripts/recipes.lua#L1025)；"约束静电"为 `NAMES.MOONSTORM_STATIC_ITEM` 简中实显）；产物（空柜火花柜）与捕捉机制见 [[reference/prefabs/security-pulse-cage|火花柜]]。
+- **不可合成**：coolant 没有以它为产物的配方；图鉴登记为 item 类、堆叠上限 40（[scrapbookdata.lua L355](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L355)，与 `STACK_SIZE_SMALLITEM` 一致）。
 
 ## 关联机制导航
 
@@ -76,7 +76,7 @@ inst:AddComponent("inventoryitem")
 
 ## 常见陷阱与限制
 
-- **边界：「coolant」标签当前无玩法消费者。** 对 `raw/current/scripts` 全部 `.lua` 检索 `coolant`（含大小写变体），**玩法消费**仅命中：注册清单 [prefablist.lua L316](../../../raw/current/scripts/prefablist.lua#L316)、配方按注册名配料（[recipes.lua L1021](../../../raw/current/scripts/recipes.lua#L1021)）、图鉴数据（scrapbook_prefabs.lua／scrapbookdata.lua）与三处巨兽掉落表；其余命中均为字符串／登记数据类——物品描述台词键（`STRINGS.CHARACTERS.*.DESCRIBE` 的 `COOLANT` 键，17 个 speech_*.lua 共 23 处，其中 6 处为 wx-78 其他台词键的文本提及）、英文名与描述（[strings.lua L4499](../../../raw/current/scripts/strings.lua#L4499)、[L19465](../../../raw/current/scripts/strings.lua#L19465)）、图鉴注册键（[skins_defs_data.lua L5703](../../../raw/current/scripts/skins_defs_data.lua#L5703)）。没有任何 `HasTag("coolant")` 分支——该标签当前只作标记，模组可自行消费但不能指望原版行为。
+- **边界：「coolant」标签当前无玩法消费者。** 对 `raw/current/scripts` 全部 `.lua` 检索 `coolant`（含大小写变体），**玩法消费**仅命中：注册清单 [prefablist.lua L317](../../../raw/current/scripts/prefablist.lua#L317)、配方按注册名配料（[recipes.lua L1025](../../../raw/current/scripts/recipes.lua#L1025)）、图鉴数据（scrapbook_prefabs.lua／scrapbookdata.lua）与三处巨兽掉落表；其余命中均为字符串／登记数据类——物品描述台词键（`STRINGS.CHARACTERS.*.DESCRIBE` 的 `COOLANT` 键，17 个 speech_*.lua 共 23 处，其中 6 处为 wx-78 其他台词键的文本提及）、英文名与描述（[strings.lua L4508](../../../raw/current/scripts/strings.lua#L4508)、[L19580](../../../raw/current/scripts/strings.lua#L19580)）、图鉴注册键（[skins_defs_data.lua L5758](../../../raw/current/scripts/skins_defs_data.lua#L5758)）。没有任何 `HasTag("coolant")` 分支——该标签当前只作标记，模组可自行消费但不能指望原版行为。
 - **误区：核化液能当雨衣材料给玩家防水。** 组件有效度为 0 且无 equippable，玩家常规潮湿与酸雨分摊两条走装备遍历的消费链都到不了它；显式带 slot 的库存查询虽能命中普通槽里的 coolant，贡献也仍是 0（见上表）。
 - **边界：旺普进度决定核化液是否入表。** 世界缺 `wagboss_tracker` 或旺普尚未击败时，掉落钩子执行 `SetLoot(nil)`。各巨兽的概率清单仍照常设置。[三种巨兽的掉落链](#获得路径与消耗)。
 
@@ -87,5 +87,6 @@ inst:AddComponent("inventoryitem")
 - 外部复检二轮修订：2026-11-14（同报告「第一轮外部定向复验」R16 残差）：两查询模式补函数入口短路——宿主 `moisture:GetWaterproofInventory()` 为真时 `GetWaterproofness` 直接返回 1、两分支均不查（inventory.lua L2714-L2717、moisture.lua L171-L179）；结论段区分「整体返回值可因宿主提前返回 1」与「coolant 自身贡献为 0」；"waterproofer" 标签用途按源码收窄为「预置用于优化」（coolant.lua L19-L21）。
 - 未覆盖：`inventoryitemmoisture` 组件内部、巨兽变异条件与战斗、wagboss_tracker 的状态维护。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/remedies-index|药剂与修补]]、[[index/reference/prefabs/index|原版 Prefab 索引]]。

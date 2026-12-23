@@ -1,12 +1,12 @@
 ---
 title: "magiciantool"
 created: "2026-10-20"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "魔术工具侧使用者握手与开始／停止回调；原高礼帽动态转换、容器收尾及人物暂存协作。"
 aliases: ["从魔术高礼帽结束当前会话", "魔术工具回调", "magiciantool"]
 tags: [component, item, callback, lifecycle, actions]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/magiciantool.lua", "components/magician.lua", "prefabs/hats.lua", "prefabs/waxwelljournal.lua", "actions.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -32,7 +32,7 @@ status: active
 | `StopUsing()` | 有 user 且对端 magician 存在时委托其 StopUsing；没有对端则本地 OnStopUsing(user)。无成功布尔契约，也不修复其他模组造成的双向引用错配。[方法](../../../raw/current/scripts/components/magiciantool.lua#L54-L62) |
 | 移组件／删实体 | 移组件先 StopUsing 再去标签；实体删除有 user 时先让人物 DropToolOnStop，再 StopUsing。后者改人物归还策略，不把这两个钩子当相同过程。[钩子](../../../raw/current/scripts/components/magiciantool.lua#L10-L22) [策略](../../../raw/current/scripts/components/magician.lua#L39-L42) |
 
-原工具没有 user 的独立存读；转换标志和显示／装备回调由 hats.lua 保存重建，人物另保存暂存物品。新增工具仍要提供真实资源、业务清理及人物／动作／SG，不从 magiciantool 标签推断完整资格。[帽子存读](../../../raw/current/scripts/prefabs/hats.lua#L1019-L1068) [人物存读](../../../raw/current/scripts/components/magician.lua#L119-L138) [候选](../../../raw/current/scripts/componentactions.lua#L2775-L2789)
+原工具没有 user 的独立存读；转换标志和显示／装备回调由 hats.lua 保存重建，人物另保存暂存物品。新增工具仍要提供真实资源、业务清理及人物／动作／SG，不从 magiciantool 标签推断完整资格。[帽子存读](../../../raw/current/scripts/prefabs/hats.lua#L1019-L1068) [人物存读](../../../raw/current/scripts/components/magician.lua#L119-L138) [候选](../../../raw/current/scripts/componentactions.lua#L2784-L2798)
 
 ## 典型接入
 
@@ -69,3 +69,4 @@ end)
 - 结构检查：本批格式、来源、源码引用／行号、大小和登记通过；完整帽子停止事件例通过已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；转换前后、容器关闭／重复停止、人物回穿／掉落、存读、工具删除和其他模组包装待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

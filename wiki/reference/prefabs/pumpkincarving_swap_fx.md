@@ -1,12 +1,12 @@
 ---
 title: "南瓜雕刻换装代理（pumpkincarving_swap_fx）"
 created: "2026-10-29"
-updated: "2026-11-15"
+updated: "2026-12-20"
 type: prefab
 summary: "UGC 换装的 CLASSIFIED 数据代理实体：net_string 携带南瓜雕刻数据，挂到穿戴者／健身房／绞车／展示架后由 ApplyCuts 生成非联网切口 pieces 贴在宿主 swap_body 符号上；同文件同工厂注册 snowmandecorating_swap_fx（雪人装饰）。"
 aliases: ["pumpkincarving_swap_fx", "snowmandecorating_swap_fx", "ugc_swap_fx", "南瓜雕刻", "雪人装饰", "UGC 换装", "换装代理"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/ugc_swap_fx.lua", "components/pumpkincarvable.lua", "components/snowmandecoratable.lua", "components/mightygym.lua", "prefabs/winch.lua", "prefabs/trophyscale_oversizedveggies.lua", "prefabs/veggies.lua", "prefabs/snowman.lua", "prefablist.lua"]
 reliability: verified
 validation: source-reviewed
@@ -29,7 +29,7 @@ status: active
 | `pumpkincarving_swap_fx` | MakeUgcSwapFx：Transform＋Network＋CLASSIFIED → colouraddersync＋pieces 表＋net_string data（"datadirty"）＋net_bool flag → SetPristine → 客户端监听 datadirty 早退 → 主模拟暴露 SetData＋persists=false → master_postinit 把 _ondatadirtyfn 换成 server 版（追加昼夜 LightOverride 与 OnRemove 恢复） | apply 调 `PumpkinCarvable.ApplyCuts(data, pieces, owner, followsymbol, swapframe, 0, -145)`；无 common_postinit。[注册](../../../raw/current/scripts/prefabs/ugc_swap_fx.lua#L137)、[server 链](../../../raw/current/scripts/prefabs/ugc_swap_fx.lua#L97-L121) |
 | `snowmandecorating_swap_fx` | 同工厂；common_postinit 增加 net_tinybyte size（默认 `STACK_IDS.large`），无 master_postinit | apply 调 `SnowmanDecoratable.ApplyDecor(..., inst.size:value(), ...)`；无昼夜逻辑。[注册](../../../raw/current/scripts/prefabs/ugc_swap_fx.lua#L138)、[size](../../../raw/current/scripts/prefabs/ugc_swap_fx.lua#L130-L133) |
 
-页名取消费面更广的 `pumpkincarving_swap_fx`。两注册名均无 NAMES 条目，标题中文为已核验效果描述，非官方译名。注意文件名 ugc_swap_fx.lua 与 prefablist 登记的 "ugc_swap_fx"（[L1326](../../../raw/current/scripts/prefablist.lua#L1326)）都不是实际注册名。
+页名取消费面更广的 `pumpkincarving_swap_fx`。两注册名均无 NAMES 条目，标题中文为已核验效果描述，非官方译名。注意文件名 ugc_swap_fx.lua 与 prefablist 登记的 "ugc_swap_fx"（[L1332](../../../raw/current/scripts/prefablist.lua#L1332)）都不是实际注册名。
 
 ## 关联机制导航
 
@@ -75,3 +75,4 @@ fx:SetData(cutdata)               -- 第二参 flag 可选（gym 路径区分槽
 
 返回 [[index/reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: AddGlobalClassPostConstruct 修改全局类的新实例
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-20
 type: api
 summary: 加载模块后优先按游戏全局表中的精确键取值，只有读到 `nil` 才回退到模块返回值，在所选类的原构造结束后修改新实例。
 aliases: [AddGlobalClassPostConstruct, 修改全局界面类, 全局类构造 Hook, 修改暂停界面遮罩, 全局类 Hook 没触发]
 tags: [global, modding, ui, post-init]
-dst_build: "Steam build 26797476"
+dst_build: "steam-buildid:27519578"
 sources: [modutil.lua, mods.lua, class.lua, main.lua, worldgen_main.lua, frontend.lua, mainfunctions.lua, modindex.lua, widgets/image.lua, widgets/imagebutton.lua, widgets/widget.lua, screens/playerhud.lua, screens/redux/pausescreen.lua, screens/redux/optionsscreen.lua]
 reliability: verified
 validation: source-reviewed
@@ -35,7 +35,7 @@ size_class: simple
 
 - 常规游戏启动加载启用的模组，并在非 worldgen 路径执行 `modmain.lua`。本页示例登记在有本地 HUD 的客户端。前端部分加载只尝试 `modservercreationmain.lua` 和 `modworldgenmain.lua`，要修改该阶段构造的实例，须核对目标模块与消费者的实际执行顺序。[常规启动](../../../../raw/current/scripts/main.lua#L389-L399) [加载模组入口](../../../../raw/current/scripts/mods.lua#L539-L545) [前端部分加载](../../../../raw/current/scripts/mods.lua#L374-L406)
 - 接口在 `isworldgen` 提前返回前注入，且本接口登记段不以 `isfrontend` 为条件。实际生成世界会调用 `LoadMods(true)` 并跳过 `modmain.lua`。登记会立即加载指定模块，因此把界面示例放在 `modmain.lua`，目标能否在其他阶段加载要按模块依赖单独核对。[注入函数与前端条件](../../../../raw/current/scripts/modutil.lua#L178-L193) [接口登记](../../../../raw/current/scripts/modutil.lua#L346-L349) [提前返回](../../../../raw/current/scripts/modutil.lua#L430-L438) [生成入口](../../../../raw/current/scripts/worldgen_main.lua#L144-L148) [加载分支](../../../../raw/current/scripts/mods.lua#L539-L545)
-- `frontend.lua` 声明全局类 `FrontEnd`，`Start()` 构造它并存入 `TheFrontEnd`。即使登记成功，若 `TheFrontEnd` 已经创建，该对象就不会重新执行构造。要判断前端管理器的效果，先核对登记是否早于 `Start()` 里的构造；打开另一个窗口时调用的是已有管理器的 `PushScreen`。[类声明](../../../../raw/current/scripts/frontend.lua#L42-L45) [前端管理器创建](../../../../raw/current/scripts/mainfunctions.lua#L1436-L1444) [使用已有前端管理器](../../../../raw/current/scripts/screens/playerhud.lua#L1499-L1503)
+- `frontend.lua` 声明全局类 `FrontEnd`，`Start()` 构造它并存入 `TheFrontEnd`。即使登记成功，若 `TheFrontEnd` 已经创建，该对象就不会重新执行构造。要判断前端管理器的效果，先核对登记是否早于 `Start()` 里的构造；打开另一个窗口时调用的是已有管理器的 `PushScreen`。[类声明](../../../../raw/current/scripts/frontend.lua#L43-L46) [前端管理器创建](../../../../raw/current/scripts/mainfunctions.lua#L1440-L1448) [使用已有前端管理器](../../../../raw/current/scripts/screens/playerhud.lua#L1501-L1505)
 
 ## 典型接入
 
@@ -80,7 +80,7 @@ end)
 ```
 
 1. `widgets/image` 把 `Image` 写进全局表并返回同一个类表。`ImageButton` 将返回值保存在局部变量，构造时调用 `Image()`，然后才挂载图片和设置贴图。示例限定无贴图参数的实例，在图片构造回调中只安装实例方法，等后续调用 `SetTint` 时再查父节点。[全局类声明](../../../../raw/current/scripts/widgets/image.lua#L3-L15) [模块返回](../../../../raw/current/scripts/widgets/image.lua#L233) [按钮消费图片类](../../../../raw/current/scripts/widgets/imagebutton.lua#L1-L10) [挂载后设置父节点](../../../../raw/current/scripts/widgets/widget.lua#L300-L309)
-2. 本地 HUD 读取 `screens/redux/pausescreen` 返回的类，打开暂停菜单时先构造再入栈。暂停界面创建 `self.black`，随后把其中铺满屏幕的图片设为透明黑色。此时父子关系及 `screen.black` 已存在，实例方法才把 `a` 从 `0` 改为 `0.25` 并交给原 `SetTint`，原点击回调仍负责关闭暂停界面。[HUD 导入](../../../../raw/current/scripts/screens/playerhud.lua#L41) [构造并入栈](../../../../raw/current/scripts/screens/playerhud.lua#L1466-L1503) [返回暂停界面类](../../../../raw/current/scripts/screens/redux/pausescreen.lua#L277) [全屏图片和点击回调](../../../../raw/current/scripts/screens/redux/pausescreen.lua#L29-L38) [父节点读取](../../../../raw/current/scripts/widgets/widget.lua#L243-L245) [实例检查](../../../../raw/current/scripts/class.lua#L197-L202) [底层染色](../../../../raw/current/scripts/widgets/image.lua#L142-L145)
+2. 本地 HUD 读取 `screens/redux/pausescreen` 返回的类，打开暂停菜单时先构造再入栈。暂停界面创建 `self.black`，随后把其中铺满屏幕的图片设为透明黑色。此时父子关系及 `screen.black` 已存在，实例方法才把 `a` 从 `0` 改为 `0.25` 并交给原 `SetTint`，原点击回调仍负责关闭暂停界面。[HUD 导入](../../../../raw/current/scripts/screens/playerhud.lua#L41) [构造并入栈](../../../../raw/current/scripts/screens/playerhud.lua#L1468-L1505) [返回暂停界面类](../../../../raw/current/scripts/screens/redux/pausescreen.lua#L277) [全屏图片和点击回调](../../../../raw/current/scripts/screens/redux/pausescreen.lua#L29-L38) [父节点读取](../../../../raw/current/scripts/widgets/widget.lua#L243-L245) [实例检查](../../../../raw/current/scripts/class.lua#L197-L202) [底层染色](../../../../raw/current/scripts/widgets/image.lua#L142-L145)
 3. 用键鼠打开暂停菜单，预期菜单后方的游戏画面略暗，点击菜单外仍会关闭。进入选项、调整设置并确认应用，再返回同一个暂停界面，预期遮罩仍在。`Apply()` 重建的是菜单与其背景，`self.black` 属于原暂停实例的构造部分。关闭后重开会新建遮罩。若原透明效果始终没变化，先确认本地进程实际执行了 `modmain.lua`，再检查 `Image` 全局与按钮引用是否仍是同一个类表。禁用测试模组并重启游戏后，原背景应恢复透明。[设置确认与保存](../../../../raw/current/scripts/screens/redux/optionsscreen.lua#L690-L701) [保存应用](../../../../raw/current/scripts/screens/redux/optionsscreen.lua#L790-L792) [重建原暂停实例的菜单](../../../../raw/current/scripts/screens/redux/optionsscreen.lua#L923-L924) [重建对象](../../../../raw/current/scripts/screens/redux/pausescreen.lua#L59-L71) [新菜单与背景](../../../../raw/current/scripts/screens/redux/pausescreen.lua#L135-L148) [暂停关闭](../../../../raw/current/scripts/screens/redux/pausescreen.lua#L196-L202)
 
 ## 常见陷阱与限制
@@ -93,5 +93,6 @@ end)
 - 源码审阅覆盖 Steam build `26797476` 的全局名查找、模块回退、登记阶段与实际构造，以及本地暂停界面遮罩的构造、挂载、染色与菜单重建。
 - 未覆盖其他界面的可见效果、前端各入口相对于具体界面的时序、热重载或多个模组同时改写同一类的结果。
 - 游戏运行未执行。遮罩变化、点击关闭与菜单重建的对照为源码推得的预期。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/api/ui/index|界面 API]]。

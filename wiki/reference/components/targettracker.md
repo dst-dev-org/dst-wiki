@@ -1,12 +1,12 @@
 ---
 title: "targettracker"
 created: "2026-10-23"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "在装备等宿主上记录单个存活目标的持续追踪秒数，支持暂停、条件失效及配套装备间的目标同步。"
 aliases: ["targettracker", "持续锁定计时", "追踪目标时间", "战斗装备叠层", "W.A.R.B.I.S.同步", "亮茄装备目标"]
 tags: [component, callback, event, lifecycle, equipment, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: [components/targettracker.lua, prefabs/armor_wagpunk.lua, prefabs/hats.lua, components/combat.lua, entityscript.lua]
 reliability: verified
 validation: source-reviewed
@@ -73,3 +73,4 @@ status: active
 
 相关：[[reference/components/equippable]]、[[reference/components/combat]]、[[reference/components/inventoryitem]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 prefabs/hats.lua、components/combat.lua、entityscript.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 11 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

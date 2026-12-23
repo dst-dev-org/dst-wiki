@@ -1,12 +1,12 @@
 ---
 title: "熄灯试炼（lightsout_trial）"
 created: "2026-11-28"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: prefab
 summary: "宝库灯阵的主模拟宿主。切换正常火炬会联动横竖相邻格，九灯全亮时补齐三向石柱桥，失解时撤桥。离房后再次进入，按保存的灯态恢复并重算桥。"
 aliases: ["lightsout_trial", "熄灯试炼", "圣殿点灯试炼", "宝库灯阵怎么联动", "宝库灯阵怎么架桥", "宝库灯阵暗影之手"]
 tags: [prefab, mechanism, lifecycle, worldgen]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lightsout_trial.lua", "prefabs/vaultroom_defs.lua", "prefabs/vault_markers.lua", "components/virtualroomset.lua", "components/vaulttorchgrid.lua", "components/machine.lua", "components/abysspillargroup.lua", "entityscript.lua", "prefabs/vault_torch.lua", "prefabs/abysspillar.lua", "prefabs/shadowhand.lua", "componentactions.lua", "actions.lua", "componentutil.lua", "components/wisecracker.lua", "gamelogic.lua", "mainfunctions.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -34,7 +34,7 @@ status: active
 
 ## 首次开关与灯阵进度
 
-1. **玩家开关。** 右键候选读取火炬启用与冷却等标签，再给出 `TURNON` 或 `TURNOFF`。动作调用 `machine` 写亮灭并发事件。锁亮火炬可尝试开关，其自身回调把状态恢复成亮。损坏火炬禁用普通玩家开关候选，仍接受相邻灯直接调用切换。[动作候选](../../../raw/current/scripts/componentactions.lua#L526-L543) [动作执行](../../../raw/current/scripts/actions.lua#L3285-L3304) [组件事件](../../../raw/current/scripts/components/machine.lua#L86-L115) [锁亮恢复与损坏态](../../../raw/current/scripts/prefabs/vault_torch.lua#L160-L198) [损坏态配置](../../../raw/current/scripts/prefabs/vault_torch.lua#L221-L233)
+1. **玩家开关。** 右键候选读取火炬启用与冷却等标签，再给出 `TURNON` 或 `TURNOFF`。动作调用 `machine` 写亮灭并发事件。锁亮火炬可尝试开关，其自身回调把状态恢复成亮。损坏火炬禁用普通玩家开关候选，仍接受相邻灯直接调用切换。[动作候选](../../../raw/current/scripts/componentactions.lua#L535-L552) [动作执行](../../../raw/current/scripts/actions.lua#L3286-L3305) [组件事件](../../../raw/current/scripts/components/machine.lua#L86-L115) [锁亮恢复与损坏态](../../../raw/current/scripts/prefabs/vault_torch.lua#L160-L198) [损坏态配置](../../../raw/current/scripts/prefabs/vault_torch.lua#L221-L233)
 2. **联动。** 普通灯事件的宿主回调在 `busytoggling` 下对横竖相邻灯调用 `ToggleOnOff`。锁亮灯收到切换后由本体恢复亮态，其开关事件被宿主的锁定分支过滤。联动期间的嵌套事件也由宿主拦下。火炬本体三态与显隐动画见 [[reference/prefabs/vault-fixtures-and-socket#谜之火焰|谜之火焰]]。[相邻位置](../../../raw/current/scripts/components/vaulttorchgrid.lua#L86-L110) [单灯切换](../../../raw/current/scripts/prefabs/vault_torch.lua#L249-L265) [锁亮恢复](../../../raw/current/scripts/prefabs/vault_torch.lua#L160-L198) [宿主事件分支](../../../raw/current/scripts/prefabs/lightsout_trial.lua#L483-L507)
 3. **解题。** 本次操作的正常灯转亮时，宿主先置 `solved`，遍历中见到一盏未亮就撤回。正常灯转灭时直接失解。损坏灯的非联动事件会标记 `helped`，该事件若是关灯也会令试炼失解并刷新柱群。[逐灯判定](../../../raw/current/scripts/prefabs/lightsout_trial.lua#L377-L382) [事件处理顺序](../../../raw/current/scripts/prefabs/lightsout_trial.lua#L483-L507)
 
@@ -55,8 +55,8 @@ status: active
 ## 离房与读档恢复
 
 - 虚室切换保存符合条件的房内实体。有房间记录时，从实体存档恢复宿主，沿用存档题目。只有无记录分支才重新跑房间的 `SetupPuzzle`。这两条路径共用[[reference/prefabs/vault-layout-and-passage#虚室的首次布置复进与读档|宝库虚室的布置和复进流程]]。网格最初创建的九盏火炬标为 `persists = false`，由宿主网格组件保存行列、间距及每盏的亮灭／锁定／损坏位；活动暗影之手也不单独持久化。[切房](../../../raw/current/scripts/components/virtualroomset.lua#L669-L713) [筛选并保存](../../../raw/current/scripts/components/virtualroomset.lua#L1045-L1077) [两种加载路径](../../../raw/current/scripts/components/virtualroomset.lua#L1143-L1195) [网格生成](../../../raw/current/scripts/components/vaulttorchgrid.lua#L45-L67) [网格型态与保存](../../../raw/current/scripts/components/vaulttorchgrid.lua#L132-L136) [按位复建](../../../raw/current/scripts/components/vaulttorchgrid.lua#L166-L231) [手的不持久化](../../../raw/current/scripts/prefabs/shadowhand.lua#L327-L328)
-- 宿主只额外保存 `helped`。`OnPreLoad` 在恢复组件前锁住联动并暂时清掉柱群增删回调。火炬网格按状态位恢复后，主体 `OnLoad` 恢复监听接线，重算 `solved`，需要时重排损坏灯干预，并排零延时刷新柱群。柱群另存空位和在册 GUID，post-pass 恢复引用，保存中的成形特效也有自己的实际柱恢复路径。[组件加载与宿主时序](../../../raw/current/scripts/entityscript.lua#L1979-L2013) [宿主存读和重算](../../../raw/current/scripts/prefabs/lightsout_trial.lua#L411-L472) [柱群记录及回接](../../../raw/current/scripts/components/abysspillargroup.lua#L118-L145) [成形特效读档](../../../raw/current/scripts/prefabs/abysspillar.lua#L778-L802)
-- 房间复进和世界读档都对 `newents` 用 `pairs` 执行 post-pass，成形中的持久化特效可能先于试炼宿主回接。若特效先执行，它会尝试停止自身追踪、登记新造的实体柱，再移除自己。柱群此时尚未登记旧特效，`StopTrackingPillar` 无项可移除。随后柱群从 `newents` 按 GUID 回接，查到旧记录就登记，可能把已经移除的特效也纳入追踪。实际读档顺序与桥面表现待实测。[可保存的成形状态](../../../raw/current/scripts/prefabs/abysspillar.lua#L702-L732) [房间回接](../../../raw/current/scripts/components/virtualroomset.lua#L1183-L1195) [世界回接](../../../raw/current/scripts/gamelogic.lua#L613-L629) [存档引用表](../../../raw/current/scripts/mainfunctions.lua#L485-L492) [特效换柱](../../../raw/current/scripts/prefabs/abysspillar.lua#L785-L802) [移除及退场](../../../raw/current/scripts/entityscript.lua#L1739-L1746) [退场实体](../../../raw/current/scripts/entityscript.lua#L1792-L1801) [柱群追踪的条件](../../../raw/current/scripts/components/abysspillargroup.lua#L51-L73) [按 GUID 回接](../../../raw/current/scripts/components/abysspillargroup.lua#L136-L145)
+- 宿主只额外保存 `helped`。`OnPreLoad` 在恢复组件前锁住联动并暂时清掉柱群增删回调。火炬网格按状态位恢复后，主体 `OnLoad` 恢复监听接线，重算 `solved`，需要时重排损坏灯干预，并排零延时刷新柱群。柱群另存空位和在册 GUID，post-pass 恢复引用，保存中的成形特效也有自己的实际柱恢复路径。[组件加载与宿主时序](../../../raw/current/scripts/entityscript.lua#L1987-L2021) [宿主存读和重算](../../../raw/current/scripts/prefabs/lightsout_trial.lua#L411-L472) [柱群记录及回接](../../../raw/current/scripts/components/abysspillargroup.lua#L118-L145) [成形特效读档](../../../raw/current/scripts/prefabs/abysspillar.lua#L778-L802)
+- 房间复进和世界读档都对 `newents` 用 `pairs` 执行 post-pass，成形中的持久化特效可能先于试炼宿主回接。若特效先执行，它会尝试停止自身追踪、登记新造的实体柱，再移除自己。柱群此时尚未登记旧特效，`StopTrackingPillar` 无项可移除。随后柱群从 `newents` 按 GUID 回接，查到旧记录就登记，可能把已经移除的特效也纳入追踪。实际读档顺序与桥面表现待实测。[可保存的成形状态](../../../raw/current/scripts/prefabs/abysspillar.lua#L702-L732) [房间回接](../../../raw/current/scripts/components/virtualroomset.lua#L1183-L1195) [世界回接](../../../raw/current/scripts/gamelogic.lua#L613-L629) [存档引用表](../../../raw/current/scripts/mainfunctions.lua#L485-L492) [特效换柱](../../../raw/current/scripts/prefabs/abysspillar.lua#L785-L802) [移除及退场](../../../raw/current/scripts/entityscript.lua#L1747-L1754) [退场实体](../../../raw/current/scripts/entityscript.lua#L1800-L1809) [柱群追踪的条件](../../../raw/current/scripts/components/abysspillargroup.lua#L51-L73) [按 GUID 回接](../../../raw/current/scripts/components/abysspillargroup.lua#L136-L145)
 
 ## 关联机制导航
 
@@ -68,11 +68,12 @@ status: active
 
 ## 常见陷阱与限制
 
-- 直接在房间外复用时，暗影之手评分依赖虚室玩家集合。帮助回调的邻近判定允许回退到 `AllPlayers`，评分里的 `GetNearestPlayerDistSq` 也有回退分支，但该循环遍历 `v` 时取的是 `k.Transform`。另外，评分接收候选点的局部坐标，实际生成再叠加试炼原点。原版算法的最近玩家距离须按这两处实际输入理解。[虚室集合查询](../../../raw/current/scripts/componentutil.lua#L2443-L2453) [距离与评分](../../../raw/current/scripts/prefabs/lightsout_trial.lua#L168-L217) [实际世界坐标](../../../raw/current/scripts/prefabs/lightsout_trial.lua#L242-L250) [附近玩家回退](../../../raw/current/scripts/prefabs/lightsout_trial.lua#L275-L302)
+- 直接在房间外复用时，暗影之手评分依赖虚室玩家集合。取不到该集合时，帮助回调的邻近判定和 `GetNearestPlayerDistSq` 都回退到 `AllPlayers`，后者用实际遍历到的玩家 `v.Transform` 取位置。评分传入候选点的局部坐标，生成时才叠加试炼原点，复用时须核对坐标系。[虚室集合查询](../../../raw/current/scripts/componentutil.lua#L2443-L2453) [距离与评分](../../../raw/current/scripts/prefabs/lightsout_trial.lua#L168-L217) [实际世界坐标](../../../raw/current/scripts/prefabs/lightsout_trial.lua#L242-L250) [附近玩家回退](../../../raw/current/scripts/prefabs/lightsout_trial.lua#L275-L302)
 
 ## 验证记录
 
-- 2026-11-28，Steam build 26797476。核验房间布置、工厂、开关联动、暗影之手触发与清理、柱群刷新、离房与存读档。简中译名表精确查找 `STRINGS.NAMES.LIGHTSOUT_TRIAL` 无记录，「熄灯试炼」为描述名。阵内火炬实显「谜之火焰」。[火炬译文](../../../raw/current/scripts/languages/chinese_s.po#L351410-L351412)
+- 2026-12-20 按 Steam buildid 27519578 核对。熄灯试炼缺少虚室玩家集合时按全体玩家实例取位置，评分仍接收候选点局部坐标。仅静态核对，未实机测试。
+- 2026-11-28，Steam build 26797476。核验房间布置、工厂、开关联动、暗影之手触发与清理、柱群刷新、离房与存读档。简中译名表精确查找 `STRINGS.NAMES.LIGHTSOUT_TRIAL` 无记录，「熄灯试炼」为描述名。阵内火炬实显「谜之火焰」。[火炬译文](../../../raw/current/scripts/languages/chinese_s.po#L354125-L354127)
 - 待核验不同题型的最短解、原版交互能否在坍塌任务到期前再次解开灯阵、坏灯开关与过桥同刻发生的表现，以及暗影之手在非原版虚室条件下的实测。未运行游戏。
 
 返回 [[index/reference/prefabs/landmark-machines-and-trials-index|机械机关、试炼与战斗派生物]]。

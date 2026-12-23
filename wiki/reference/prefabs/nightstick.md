@@ -1,12 +1,12 @@
 ---
 title: "晨星锤（nightstick）"
 created: "2026-11-06"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: prefab
 summary: "原版手持电击装备 nightstick（官方中文名晨星锤）：HANDS 槽电属性近战武器，装备时由 nightstickfire 跟随 FX 提供照明并按 fueled 计时耗电，耗尽整件销毁，可在 Winona 电池／避雷针等 battery 电源上 CHARGE_FROM 回充燃料。"
 aliases: ["nightstick", "晨星锤", "Morning Star", "光杖", "电击照明武器", "电池充电武器", "nightstick_swamp", "原始晨星锤"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/nightstick.lua", "prefabs/nightstickfire.lua", "prefabs/sparks.lua", "prefabs/player_common.lua", "prefabskins.lua", "prefabs/skinprefabs.lua", "prefabs/winona_battery_high.lua", "prefabs/winona_battery_low.lua", "prefabs/lightningrod.lua", "prefabs/scienceprototyper.lua", "components/weapon.lua", "components/equippable.lua", "components/fueled.lua", "components/burnable.lua", "components/batteryuser.lua", "components/battery.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/inventory.lua", "components/combat.lua", "components/wildfires.lua", "componentutil.lua", "componentactions.lua", "actions.lua", "standardcomponents.lua", "mainfunctions.lua", "entityscript.lua", "tuning.lua", "recipes.lua", "constants.lua", "mods.lua", "skin_strings.lua", "languages/chinese_s.po", "prefabskin.lua"]
 reliability: verified
 validation: source-reviewed
@@ -30,7 +30,7 @@ status: active
 
 共同初始化（[nightstick.lua#L124-L196](../../../raw/current/scripts/prefabs/nightstick.lua#L124-L196)）：实体组件＋`MakeInventoryPhysics` → bank `nightstick`＋build `nightstick`＋`idle` → 公共端标签 `wildfireprotected`／`batteryuser`／`weapon` → `MakeInventoryFloatable("med", 0.05, {1.1,0.4,1.1}, swap_bank, -19, {sym_build="swap_nightstick"})` → `SetPristine`（非主模拟返回）→ 主模拟依次 weapon → inventoryitem → equippable → inspectable → burnable → fueled → batteryuser → `MakeHauntableLaunch` → `OnRemoveEntity`。装备槽用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.NIGHTSTICK`＝晨星锤（英文 msgid "Morning Star"）；通用检视语＝"它带电！"（"It's electric!"）。[.po 名称](../../../raw/current/scripts/languages/chinese_s.po#L346259-L346262)、[.po 检视语](../../../raw/current/scripts/languages/chinese_s.po#L16494-L16496)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.NIGHTSTICK`＝晨星锤（英文 msgid "Morning Star"）；通用检视语＝"它带电！"（"It's electric!"）。[.po 名称](../../../raw/current/scripts/languages/chinese_s.po#L348964-L348967)、[.po 检视语](../../../raw/current/scripts/languages/chinese_s.po#L16584-L16586)
 
 数值（tuning 键＋实际值；`seg_time`＝30 秒、`night_time`＝30×2＝60 秒、`wilson_attack`＝34×倍率 1，[tuning.lua#L19-L37](../../../raw/current/scripts/tuning.lua#L19-L37)）：
 
@@ -38,14 +38,14 @@ status: active
 |---|---|---|
 | 武器伤害 | `TUNING.NIGHTSTICK_DAMAGE`＝`wilson_attack`×.85 | 28.9 生命值（源码推导，[tuning.lua#L376](../../../raw/current/scripts/tuning.lua#L376)） |
 | 电伤乘区 | `TUNING.ELECTRIC_DAMAGE_MULT`／`ELECTRIC_WET_DAMAGE_MULT` | 1.5＋1×目标 `GetWetMultiplier()`：干燥 ×1.5≈43.35，湿目标最高 ×2.5≈72.25；`SetElectric()` 无参即用默认乘区（[tuning.lua#L659-L660](../../../raw/current/scripts/tuning.lua#L659-L660)、[结算](../../../raw/current/scripts/components/combat.lua#L1200-L1210)） |
-| 燃料总量 | `TUNING.NIGHTSTICK_FUEL`＝`night_time`×6 | 360 燃料单位＝rate 1 下装备燃烧 360 秒（0.75 游戏日，[tuning.lua#L1722](../../../raw/current/scripts/tuning.lua#L1722)） |
-| 点亮首扣时长 | `TUNING.TURNON_FUELED_CONSUMPTION`／`TURNON_FULL_FUELED_CONSUMPTION` | 0.5 秒量／满燃料 1/60 秒量（[tuning.lua#L1668-L1669](../../../raw/current/scripts/tuning.lua#L1668-L1669)） |
+| 燃料总量 | `TUNING.NIGHTSTICK_FUEL`＝`night_time`×6 | 360 燃料单位＝rate 1 下装备燃烧 360 秒（0.75 游戏日，[tuning.lua#L1732](../../../raw/current/scripts/tuning.lua#L1732)） |
+| 点亮首扣时长 | `TUNING.TURNON_FUELED_CONSUMPTION`／`TURNON_FULL_FUELED_CONSUMPTION` | 0.5 秒量／满燃料 1/60 秒量（[tuning.lua#L1678-L1679](../../../raw/current/scripts/tuning.lua#L1678-L1679)） |
 | 充电倍率 | `CalcBatteryChargeMult` 硬编码 | `1 − fueled:GetPercent()`（缺失比例，夹 0~1）；满电或倍率非正拒绝 `CHARGE_FULL`（[倍率](../../../raw/current/scripts/prefabs/nightstick.lua#L107-L110)、[接收](../../../raw/current/scripts/prefabs/nightstick.lua#L112-L122)） |
 | 照明参数 | nightstickfire 硬编码 | Intensity 0.75、Colour (252,251,237)/255、Falloff 0.6、Radius 4（[nightstickfire.lua#L10-L14](../../../raw/current/scripts/prefabs/nightstickfire.lua#L10-L14)） |
-| 漂浮参数 | floater 配置 | "med"、垂直偏移 0.05、缩放 {1.1,0.4,1.1}、漂浮换 bank（float_index −19，sym_build `swap_nightstick`）（[调用](../../../raw/current/scripts/prefabs/nightstick.lua#L146)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1772-L1791)） |
-| 作祟 | `MakeHauntableLaunch` 默认 | 必弹飞、冷却 `HAUNT_COOLDOWN_SMALL`、`LAUNCH_SPEED_SMALL`、`HAUNT_TINY`（[调用](../../../raw/current/scripts/prefabs/nightstick.lua#L191)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1053-L1069)） |
+| 漂浮参数 | floater 配置 | "med"、垂直偏移 0.05、缩放 {1.1,0.4,1.1}、漂浮换 bank（float_index −19，sym_build `swap_nightstick`）（[调用](../../../raw/current/scripts/prefabs/nightstick.lua#L146)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1565-L1584)） |
+| 作祟 | `MakeHauntableLaunch` 默认 | 必弹飞、冷却 `HAUNT_COOLDOWN_SMALL`、`LAUNCH_SPEED_SMALL`、`HAUNT_TINY`（[调用](../../../raw/current/scripts/prefabs/nightstick.lua#L191)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1064-L1096)） |
 
-获取途径：配方 伏特羊角（lightninggoathorn）1＋电子元件（transistor）2＋硝石（nitre）2，`TECH.SCIENCE_TWO`（SCIENCE 树 2 级，由炼金引擎 `researchlab2` 提供该档）。[配方](../../../raw/current/scripts/recipes.lua#L482)、[科技键](../../../raw/current/scripts/constants.lua#L1246)、[档位映射](../../../raw/current/scripts/prefabs/scienceprototyper.lua#L299-L300)、[ALCHEMYMACHINE 树](../../../raw/current/scripts/tuning.lua#L1267-L1270)。scripts 内 grep `nightstick` 无其他玩法消费端（`recipes_filter`／`debugcommands`／`misc_items` 为配方过滤、调试与皮肤换购名单）。
+获取途径：配方 伏特羊角（lightninggoathorn）1＋电子元件（transistor）2＋硝石（nitre）2，`TECH.SCIENCE_TWO`（SCIENCE 树 2 级，由炼金引擎 `researchlab2` 提供该档）。[配方](../../../raw/current/scripts/recipes.lua#L482)、[科技键](../../../raw/current/scripts/constants.lua#L1246)、[档位映射](../../../raw/current/scripts/prefabs/scienceprototyper.lua#L299-L300)、[ALCHEMYMACHINE 树](../../../raw/current/scripts/tuning.lua#L1277-L1280)。scripts 内 grep `nightstick` 无其他玩法消费端（`recipes_filter`／`debugcommands`／`misc_items` 为配方过滤、调试与皮肤换购名单）。
 
 ## 关联机制导航
 
@@ -58,7 +58,7 @@ status: active
 | 组件：fueled | `InitializeFuelLevel(NIGHTSTICK_FUEL)`、`SetDepletedFn(inst.Remove)`、分段回调 onfuelchange、`SetFirstPeriod` | 主模拟；默认 `fueltype=BURNABLE`、`accepting=false` 不可喂料、sections=1、period=1、rate=1 | [[reference/components/fueled#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/nightstick.lua#L180-L184)、[消耗](../../../raw/current/scripts/components/fueled.lua#L325-L337) |
 | 组件：batteryuser | 倍率＝缺失燃料比例、接收回调回充＋电火花、`SetAllowPartialCharge(true)` | 主模拟；电源须带 `battery` 标签／组件 | [[reference/components/batteryuser#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/nightstick.lua#L186-L189) |
 | 组件：hauntable／floater | `MakeHauntableLaunch` 作祟弹飞；漂浮态换持握符号 | hauntable 主模拟；floater 公共端 | [[reference/components/hauntable#按效果选工厂]]、[[reference/components/floater#关键接口]]；[调用](../../../raw/current/scripts/prefabs/nightstick.lua#L191) |
-| API／动作：`CHARGE_FROM` | 持拿（USEITEM）或装备（EQUIPPED）本物右键 battery 目标、或对 battery 场景物（SCENE）执行 → `BatteryUser:ChargeFrom` | 右键路径均要求双方标签；动作优先取 invobject 为接收者 | [[reference/components/batteryuser#关键接口]]；[动作](../../../raw/current/scripts/actions.lua#L5852-L5874)、[收集](../../../raw/current/scripts/componentactions.lua#L1058-L1062)、[收集](../../../raw/current/scripts/componentactions.lua#L2241-L2245) |
+| API／动作：`CHARGE_FROM` | 持拿（USEITEM）或装备（EQUIPPED）本物右键 battery 目标、或对 battery 场景物（SCENE）执行 → `BatteryUser:ChargeFrom` | 右键路径均要求双方标签；动作优先取 invobject 为接收者 | [[reference/components/batteryuser#关键接口]]；[动作](../../../raw/current/scripts/actions.lua#L5860-L5882)、[收集](../../../raw/current/scripts/componentactions.lua#L1067-L1071)、[收集](../../../raw/current/scripts/componentactions.lua#L2250-L2254) |
 | API／事件：`itemranout` | 装备态耗尽先 `Remove` 再推事件，data 带 `prefab`／`equipslot`／`announce="ANNOUNCE_TORCH_OUT"` | 玩家侧监听自动补装同 prefab 工具 | [耗尽块](../../../raw/current/scripts/prefabs/nightstick.lua#L84-L100)、[OnItemRanOut](../../../raw/current/scripts/prefabs/player_common.lua#L612-L623) |
 | API／数据：`battery` 宿主 | 原版可充电目标：winona_battery_low（L943-946）、winona_battery_high（紫宝石等 gems 供电）、lightningrod（L191-194） | 紫宝石喂 G.E.M.erated 电池发电后经 CHARGE_FROM 回充；电源侧倍率消费规则见目标页 | [[reference/components/battery#原版宿主与消费边界]]；[gems 接受测试](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1152-L1171) |
 | API／数据：`wildfireprotected` 标签 | 夏季野火事件排除该实体 | 全端读取 | [排除表](../../../raw/current/scripts/components/wildfires.lua#L27) |
@@ -72,7 +72,7 @@ status: active
 
 ### 皮肤
 
-原始晨星锤 `nightstick_swamp` 经 `nightstick_init_fn` 设置本体外观与物品栏图标，装备时读取 `swap_nightstick`。同一装备回调仍生成并挂接固定的 `nightstickfire` 照明实体。[皮肤表](../../../raw/current/scripts/prefabskins.lua#L1371-L1374) [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8864-L8873) [初始化](../../../raw/current/scripts/prefabskin.lua#L3916-L3921) [装备与照明](../../../raw/current/scripts/prefabs/nightstick.lua#L22-L45) [简中](../../../raw/current/scripts/languages/chinese_s.po#L401700-L401702)
+原始晨星锤 `nightstick_swamp` 经 `nightstick_init_fn` 设置本体外观与物品栏图标，装备时读取 `swap_nightstick`。同一装备回调仍生成并挂接固定的 `nightstickfire` 照明实体。[皮肤表](../../../raw/current/scripts/prefabskins.lua#L1382-L1385) [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8986-L8995) [初始化](../../../raw/current/scripts/prefabskin.lua#L3916-L3921) [装备与照明](../../../raw/current/scripts/prefabs/nightstick.lua#L22-L45) [简中](../../../raw/current/scripts/languages/chinese_s.po#L404990-L404992)
 
 ## 典型接入
 
@@ -109,3 +109,4 @@ end)
 
 返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]；同批照明对照 [[reference/prefabs/torch|火炬]]、[[reference/prefabs/lighter|薇洛的打火机]]；充电机制详见 [[reference/components/batteryuser]]、[[reference/components/battery]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

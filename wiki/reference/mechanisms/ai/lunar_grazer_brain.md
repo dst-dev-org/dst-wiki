@@ -1,12 +1,12 @@
 ---
 title: "牧者行为树（lunar_grazer_brain）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: mechanism
 summary: "查牧者只对谁惊醒，何时等待目标睡倒、绕行追咬，以及丢失目标后的融化条件。"
 aliases: [lunar_grazer_brain, 牧者行为树, 牧者索敌, 牧者怎么醒, 牧者绕行, 牧者追咬]
 tags: [mechanism, ai, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [prefabs/lunar_grazer.lua, brains/lunar_grazer_brain.lua, stategraphs/SGlunar_grazer.lua, behaviours/leash.lua, behaviours/chaseandattack.lua, behaviourtree.lua, simutil.lua, entityscript.lua, tuning.lua]
 reliability: verified
 validation: source-reviewed
@@ -21,9 +21,9 @@ status: active
 
 ## 重选和保留目标
 
-- 本体每 3 秒重选。图带 `invisible` 时返回空。碎块显示时已有目标就保留现有候选，空时取最近可见活玩家且水平距严格小于 8。碎块状态的留敌回调另外排除非玩家。 [重选](../../../../raw/current/scripts/prefabs/lunar_grazer.lua#L262-L279) · [最近玩家](../../../../raw/current/scripts/entityscript.lua#L1449-L1452) · [可见活体筛选](../../../../raw/current/scripts/simutil.lua#L64-L85) · [留敌门](../../../../raw/current/scripts/prefabs/lunar_grazer.lua#L310-L319) · [范围](../../../../raw/current/scripts/tuning.lua#L7644-L7646)
-- 本体成形后，已有玩家目标且它已睡并严格近于 1.5 加它的体型半径，就跳过这轮重选。否则在 10 内按返回顺序找可见、未死、过阵营与标签门的玩家或睡眠组件候选。若原目标已睡，新候选也须判为睡眠。非玩家候选还需正在攻击这个 Prefab 的某只牧者，且原目标既非玩家也不在攻击启动距离内。返回候选时请求强换。 [睡眠与重选](../../../../raw/current/scripts/prefabs/lunar_grazer.lua#L253-L308) · [排除标签](../../../../raw/current/scripts/prefabs/lunar_grazer.lua#L178-L181) · [范围](../../../../raw/current/scripts/tuning.lua#L7641-L7646)
-- 留敌要目标仍可索敌且本体非隐形。如果有出生点，目标须严格近于出生点 14，否则以本体为中心用同一阈值。受击会尝试改设施害者，但已在攻击启动距离内的玩家目标受保护，无须先睡着。 [留敌及受击](../../../../raw/current/scripts/prefabs/lunar_grazer.lua#L310-L330) · [范围](../../../../raw/current/scripts/tuning.lua#L7641-L7646)
+- 本体每 3 秒重选。图带 `invisible` 时返回空。碎块显示时已有目标就保留现有候选，空时取最近可见活玩家且水平距严格小于 8。碎块状态的留敌回调另外排除非玩家。 [重选](../../../../raw/current/scripts/prefabs/lunar_grazer.lua#L262-L279) · [最近玩家](../../../../raw/current/scripts/entityscript.lua#L1457-L1460) · [可见活体筛选](../../../../raw/current/scripts/simutil.lua#L64-L85) · [留敌门](../../../../raw/current/scripts/prefabs/lunar_grazer.lua#L310-L319) · [范围](../../../../raw/current/scripts/tuning.lua#L7662-L7664)
+- 本体成形后，已有玩家目标且它已睡并严格近于 1.5 加它的体型半径，就跳过这轮重选。否则在 10 内按返回顺序找可见、未死、过阵营与标签门的玩家或睡眠组件候选。若原目标已睡，新候选也须判为睡眠。非玩家候选还需正在攻击这个 Prefab 的某只牧者，且原目标既非玩家也不在攻击启动距离内。返回候选时请求强换。 [睡眠与重选](../../../../raw/current/scripts/prefabs/lunar_grazer.lua#L253-L308) · [排除标签](../../../../raw/current/scripts/prefabs/lunar_grazer.lua#L178-L181) · [范围](../../../../raw/current/scripts/tuning.lua#L7659-L7664)
+- 留敌要目标仍可索敌且本体非隐形。如果有出生点，目标须严格近于出生点 14，否则以本体为中心用同一阈值。受击会尝试改设施害者，但已在攻击启动距离内的玩家目标受保护，无须先睡着。 [留敌及受击](../../../../raw/current/scripts/prefabs/lunar_grazer.lua#L310-L330) · [范围](../../../../raw/current/scripts/tuning.lua#L7659-L7664)
 
 ## 行动优先级
 
@@ -34,5 +34,6 @@ status: active
 ## 验证记录
 
 - Steam build 26474873 静态核对索敌、睡眠分流、重聚及游荡后消散，未运行游戏或测寻路和状态竞争。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/lunar-creatures-index|月灵与裂隙生物行为树]]。

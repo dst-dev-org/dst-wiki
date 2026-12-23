@@ -1,12 +1,12 @@
 ---
 title: "aoetargeting"
 created: "2026-10-17"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "双端地点技能的启用状态、瞄准参数与本地 reticule 创建，区别最终施法验证。"
 aliases: ["aoetargeting","地点瞄准","技能选点","禁止骑乘施法"]
 tags: ["component","network","server-client","ui"]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/aoetargeting.lua","components/aoespell.lua","components/playercontroller.lua","components/map.lua","prefabs/slingshot.lua"]
 reliability: verified
 validation: source-reviewed
@@ -39,7 +39,7 @@ status: active
 
 ### 双弹弓保留地点技能但禁止骑乘瞄准
 
-目标模组 `modmain.lua`，复用原版 slingshot2ex，不增加网络变量／资源。此配置必须双端设置，所以没有 ismastersim 提前返回；服务端 CanCast 与本地 playercontroller 都消费 allowriding。[prefabs/slingshot.lua:770](../../../raw/current/scripts/prefabs/slingshot.lua#L771)、[components/playercontroller.lua:1609](../../../raw/current/scripts/components/playercontroller.lua#L1609)、[components/aoespell.lua:63](../../../raw/current/scripts/components/aoespell.lua#L63
+目标模组 `modmain.lua`，复用原版 slingshot2ex，不增加网络变量／资源。此配置必须双端设置，所以没有 ismastersim 提前返回；服务端 CanCast 与本地 playercontroller 都消费 allowriding。[prefabs/slingshot.lua:770](../../../raw/current/scripts/prefabs/slingshot.lua#L771)、[components/playercontroller.lua:1613-1622](../../../raw/current/scripts/components/playercontroller.lua#L1613-L1622)、[components/aoespell.lua:63](../../../raw/current/scripts/components/aoespell.lua#L63
 
 ```lua
 AddPrefabPostInit("slingshot2ex", function(inst)
@@ -73,3 +73,4 @@ end)
 相关：[[reference/components/reticule]]；[[reference/components/aoespell]]；[[reference/components/aoecharging]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-08）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "发光蟹（lightcrab）"
 created: "2026-11-17"
-updated: "2026-11-17"
+updated: "2026-12-20"
 type: prefab
 summary: "猴岛特产的小型发光生物：本体自带一盏半径 1 的常亮灯并挂 lightbattery，只靠猴岛布景与猴岛传送门两个入口出现（洞穴与月岛都没有布点）。死亡固定按权重抽一件（小鱼块 .25／荧光果 .25／外壳碎片 .5，一次一张表、权重和 1 也只是 50% 出碎片），`DropLoot` 的燃烧改写是逐项的：小鱼块先变小鱼块熟肉，荧光果与外壳碎片只在**普通燃烧**时退成灰烬、受控燃烧保持原件；带 canbetrapped 所以兔子陷阱能抓成活蟹，烤制产物是小鱼块熟肉。"
 aliases: ["lightcrab", "发光蟹", "Crustashine", "猴岛发光蟹", "亮壳蟹"]
 tags: [prefab, creature, ai]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lightcrab.lua", "brains/lightcrabbrain.lua", "stategraphs/SGlightcrab.lua", "prefabs/monkeyisland_portal.lua", "prefabs/corpses_defs.lua", "prefabs/hutch.lua", "prefabs/winter_tree.lua", "prefabs/lantern_posts.lua", "prefabs/mushroom_light.lua", "containers.lua", "map/layouts.lua", "map/customize.lua", "prefabs/forest.lua", "components/trap.lua", "components/lootdropper.lua", "components/cookable.lua", "components/eater.lua", "components/inventoryitem.lua", "components/sleeper.lua", "cooking.lua", "worldsettings_overrides.lua", "tuning.lua", "languages/chinese_s.po", "mainfunctions.lua", "prefabs/meats.lua", "prefabs/trap.lua", "standardcomponents.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 
 - 职责与适用：`prefabs/lightcrab.lua` 只有一个注册 `lightcrab`，是一只自带常亮灯、会逃不会打的小型猎物；玩法价值集中在「猴岛可再生资源」与「可抓的活体光源」两点上。[注册](../../../raw/current/scripts/prefabs/lightcrab.lua#L127)、[灯参数](../../../raw/current/scripts/prefabs/lightcrab.lua#L52-L56)
 - 优先使用：查它在哪刷、刷多快 → [生成：猴岛布景与传送门](#生成猴岛布景与传送门)；查掉什么、为什么不是必掉 → [掉落与烤制](#掉落与烤制)；查抓它用什么 → [捕捉与存栏](#捕捉与存栏)；掉落口径主章节在 [[reference/components/lootdropper#关键接口]]（S4），捕捉判据主章节在 [[reference/prefabs/traps]]（S3）。
-- 重要副作用：死亡只 **`numrandomloot = 1` 抽一次**，权重 0.25／0.25／0.5 意味着「外壳碎片 50%、小鱼块 25%、荧光果 25%」，权重和为 1 不等于必掉其中某件；可燃死亡走 S4 的**逐项改写**：`fishmeat_small` 先命中熟制替代（`fishmeat_small_cooked`），`lightbulb`／`slurtle_shellpieces` 只在**普通燃烧**时退成 `ash`；受控燃烧下前者照样变熟肉、后两者保持原件。[表](../../../raw/current/scripts/prefabs/lightcrab.lua#L103-L107)、[可燃](../../../raw/current/scripts/prefabs/lightcrab.lua#L112)、[逐项顺序](../../../raw/current/scripts/components/lootdropper.lua#L428-L439)、[熟制注册](../../../raw/current/scripts/prefabs/meats.lua#L914-L915)
+- 重要副作用：死亡只 **`numrandomloot = 1` 抽一次**，权重 0.25／0.25／0.5 意味着「外壳碎片 50%、小鱼块 25%、荧光果 25%」，权重和为 1 不等于必掉其中某件；可燃死亡走 S4 的**逐项改写**：`fishmeat_small` 先命中熟制替代（`fishmeat_small_cooked`），`lightbulb`／`slurtle_shellpieces` 只在**普通燃烧**时退成 `ash`；受控燃烧下前者照样变熟肉、后两者保持原件。[表](../../../raw/current/scripts/prefabs/lightcrab.lua#L103-L107)、[可燃](../../../raw/current/scripts/prefabs/lightcrab.lua#L112)、[逐项顺序](../../../raw/current/scripts/components/lootdropper.lua#L428-L439)、[熟制注册](../../../raw/current/scripts/prefabs/meats.lua#L918-L919)
 - 修改边界：不写猴岛传送门的交易与活动事件（只写它吐东西的分支）、不写哈奇与冬季盛宴树的容器机制（只记它们按 `lightbattery` 取物）、不推断它没有的攻击行为（见[常见陷阱](#常见陷阱与限制)）。
 
 ## 注册与构造
@@ -28,8 +28,8 @@ status: active
 |---|---|---|
 | `lightcrab` | `fn()`：实体 → Transform／AnimState／SoundEmitter／**Light**／DynamicShadow／Network → 胶囊物理 → 六向朝向 → bank／build `lightcrab`、播 `idle` → `Light` 四项参数与 `Enable(true)` → 标签 → `MakeFeedableSmallLivestockPristine` → `SetPristine` 端分界。主模拟：`locomotor`（走 1／跑 6.1）→ `SGlightcrab` → `lightcrabbrain` → `eater`（`FOODGROUP.OMNI`）→ `inventoryitem` → `cookable`（`fishmeat_small_cooked`）→ `health`（25）→ `lootdropper` → `combat` → 可燃／可冻 → `inspectable`／`sleeper`／`MakeHauntablePanic` → 鲜度 helper | 唯一注册；没有 `lightbattery` 的消费端逻辑，只有标签。[工厂](../../../raw/current/scripts/prefabs/lightcrab.lua#L33-L125) |
 
-- **名称与标签**：`STRINGS.NAMES.LIGHTCRAB`＝**发光蟹**（英文 `Crustashine`，不是「亮壳蟹」），工厂没有 `SetPrefabName`／`displaynamefn`；标签为 `animal`、`prey`、`smallcreature`、`canbetrapped`、`cattoy`、`catfood`、`stunnedbybomb`、`lightbattery`、`cookable`，`inventoryitem` 与 `lootdropper` 的 `trappable` 都是默认 true。[LIGHTCRAB](../../../raw/current/scripts/languages/chinese_s.po#L344799-L344802)、[标签段](../../../raw/current/scripts/prefabs/lightcrab.lua#L58-L68)、[trappable 默认](../../../raw/current/scripts/components/inventoryitem.lua#L74)
-- **数值**：生命 `LIGHTCRAB_HEALTH`＝25、走速 1／跑速 6.1、入栏鲜度 `LIGHTCRAB_PERISH_TIME`＝5 个游戏日；灯半径 1、强度 0.75、衰减 0.5、颜色 125/255 灰。[常量](../../../raw/current/scripts/tuning.lua#L6744-L6747)、[灯](../../../raw/current/scripts/prefabs/lightcrab.lua#L52-L56)
+- **名称与标签**：`STRINGS.NAMES.LIGHTCRAB`＝**发光蟹**（英文 `Crustashine`，不是「亮壳蟹」），工厂没有 `SetPrefabName`／`displaynamefn`；标签为 `animal`、`prey`、`smallcreature`、`canbetrapped`、`cattoy`、`catfood`、`stunnedbybomb`、`lightbattery`、`cookable`，`inventoryitem` 与 `lootdropper` 的 `trappable` 都是默认 true。[LIGHTCRAB](../../../raw/current/scripts/languages/chinese_s.po#L347484-L347487)、[标签段](../../../raw/current/scripts/prefabs/lightcrab.lua#L58-L68)、[trappable 默认](../../../raw/current/scripts/components/inventoryitem.lua#L74)
+- **数值**：生命 `LIGHTCRAB_HEALTH`＝25、走速 1／跑速 6.1、入栏鲜度 `LIGHTCRAB_PERISH_TIME`＝5 个游戏日；灯半径 1、强度 0.75、衰减 0.5、颜色 125/255 灰。[常量](../../../raw/current/scripts/tuning.lua#L6762-L6765)、[灯](../../../raw/current/scripts/prefabs/lightcrab.lua#L52-L56)
 
 ## 关联机制导航
 
@@ -50,8 +50,8 @@ status: active
 ### 生成：猴岛布景与传送门
 
 - **猴岛静态布局**：`monkeyisland_prefabs_area` 在每个区域都插 1 只 `lightcrab`，再以 50% 概率插第 2 只；这些是布局随机的活体布点，不是刷怪器。[布点](../../../raw/current/scripts/map/layouts.lua#L72-L93)
-- **猴岛传送门**：传送门每 `MONKEYISLAND_PORTAL_SPEWTIME`（15 秒）走一次 `try_portal_spawn`，先清掉超出 80 格或进 Limbo 的旧物，再按「在场物品数 < `MONKEYISLAND_PORTAL_MAXLOOT`（10）」决定吐真货还是吐装饰；真货是从 9 项权重表里 `weighted_random_choice` 抽 1 项，`lightcrab` 的权重是 `MONKEYISLAND_PORTAL_LIGHTCRABWEIGHT`（默认 2.0，其余各项合计 41），所以默认单次约 2/43≈4.65%，抽中就直接 `SpawnPrefab` 并播放 `portal_spawn` 状态。[权重表](../../../raw/current/scripts/prefabs/monkeyisland_portal.lua#L37-L44)、[抽取](../../../raw/current/scripts/prefabs/monkeyisland_portal.lua#L140-L158)、[上限与装饰分流](../../../raw/current/scripts/prefabs/monkeyisland_portal.lua#L184-L194)、[节奏](../../../raw/current/scripts/prefabs/monkeyisland_portal.lua#L344-L350)、[常量](../../../raw/current/scripts/tuning.lua#L6687-L6695)
-- **世界设置**：`lightcrab_portalrate`（仅森林）改的是传送门权重而不是布景：never 0／rare 1／default 2／often 4／always 8（`lightcrab_portalrate` 的注释掉的 default 段说明默认取 tuning 的 2.0）。[设置](../../../raw/current/scripts/worldsettings_overrides.lua#L2655-L2676)、[选项声明](../../../raw/current/scripts/map/customize.lua#L579)
+- **猴岛传送门**：传送门每 `MONKEYISLAND_PORTAL_SPEWTIME`（15 秒）走一次 `try_portal_spawn`，先清掉超出 80 格或进 Limbo 的旧物，再按「在场物品数 < `MONKEYISLAND_PORTAL_MAXLOOT`（10）」决定吐真货还是吐装饰；真货是从 9 项权重表里 `weighted_random_choice` 抽 1 项，`lightcrab` 的权重是 `MONKEYISLAND_PORTAL_LIGHTCRABWEIGHT`（默认 2.0，其余各项合计 41），所以默认单次约 2/43≈4.65%，抽中就直接 `SpawnPrefab` 并播放 `portal_spawn` 状态。[权重表](../../../raw/current/scripts/prefabs/monkeyisland_portal.lua#L37-L44)、[抽取](../../../raw/current/scripts/prefabs/monkeyisland_portal.lua#L140-L158)、[上限与装饰分流](../../../raw/current/scripts/prefabs/monkeyisland_portal.lua#L184-L194)、[节奏](../../../raw/current/scripts/prefabs/monkeyisland_portal.lua#L352-L358)、[常量](../../../raw/current/scripts/tuning.lua#L6705-L6713)
+- **世界设置**：`lightcrab_portalrate`（仅森林）改的是传送门权重而不是布景：never 0／rare 1／default 2／often 4／always 8（`lightcrab_portalrate` 的注释掉的 default 段说明默认取 tuning 的 2.0）。[设置](../../../raw/current/scripts/worldsettings_overrides.lua#L2905-L2926)、[选项声明](../../../raw/current/scripts/map/customize.lua#L451)
 - **预载与否定范围**：`lightcrab` 在森林世界的预载表里（与猴岛布景同世界）；在本快照 `raw/current/scripts` 全目录检索 `lightcrab` 字面量，命中只有这些入口加图鉴／调试命令／成尸定义，`map/rooms/cave/**` 与月岛布局里没有它的布点条目。[预载](../../../raw/current/scripts/prefabs/forest.lua#L451)
 
 ### 行为与光
@@ -62,11 +62,11 @@ status: active
 ### 掉落与烤制
 
 - 死亡表是随机表抽 1 次：`fishmeat_small` 0.25、`lightbulb` 0.25、`slurtle_shellpieces` 0.5，权重和 1，所以概率就是权重本身——外壳碎片 50%、小鱼块 25%、荧光果 25%，每次都只出一件。[表](../../../raw/current/scripts/prefabs/lightcrab.lua#L103-L107)、[加权抽取](../../../raw/current/scripts/components/lootdropper.lua#L99-L111)
-- 可燃与烤制：死亡走 `DropDeathLoot()`（[蟹的死亡状态](../../../raw/current/scripts/stategraphs/SGlightcrab.lua#L87-L98)）→ `DropLoot`；普通燃烧时按 S4 的逐项顺序改写，`fishmeat_small` 先命中 `fishmeat_small_cooked`，`lightbulb`／`slurtle_shellpieces` 没有熟制替代才退成 `ash`；受控燃烧分支排在这两类检查之后，所以小鱼块照样先变熟肉、未命中替代的两项保持原件（落地闷烧）。`cookable.product = "fishmeat_small_cooked"` 是另一套（直接烤制），它不在 `cooking.lua` 的原料登记里，所以对锅子没有肉类贡献。[可燃](../../../raw/current/scripts/prefabs/lightcrab.lua#L112)、[逐项顺序](../../../raw/current/scripts/components/lootdropper.lua#L428-L439)、[熟制注册](../../../raw/current/scripts/prefabs/meats.lua#L914-L915)、[烤制](../../../raw/current/scripts/prefabs/lightcrab.lua#L94-L96)、[登记表](../../../raw/current/scripts/cooking.lua#L46-L139)
+- 可燃与烤制：死亡走 `DropDeathLoot()`（[蟹的死亡状态](../../../raw/current/scripts/stategraphs/SGlightcrab.lua#L87-L98)）→ `DropLoot`；普通燃烧时按 S4 的逐项顺序改写，`fishmeat_small` 先命中 `fishmeat_small_cooked`，`lightbulb`／`slurtle_shellpieces` 没有熟制替代才退成 `ash`；受控燃烧分支排在这两类检查之后，所以小鱼块照样先变熟肉、未命中替代的两项保持原件（落地闷烧）。`cookable.product = "fishmeat_small_cooked"` 是另一套（直接烤制），它不在 `cooking.lua` 的原料登记里，所以对锅子没有肉类贡献。[可燃](../../../raw/current/scripts/prefabs/lightcrab.lua#L112)、[逐项顺序](../../../raw/current/scripts/components/lootdropper.lua#L428-L439)、[熟制注册](../../../raw/current/scripts/prefabs/meats.lua#L918-L919)、[烤制](../../../raw/current/scripts/prefabs/lightcrab.lua#L94-L96)、[登记表](../../../raw/current/scripts/cooking.lua#L46-L139)
 
 ### 捕捉与存栏
 
-- `canbetrapped` + 默认 `trappable` → 兔子陷阱（`targettag = "canbetrapped"`）弹起后记录「`lightcrab` 这个物品」，蟹被 `Remove` 并作为活蟹进陷阱；捕鸟陷阱要求 `bird` 标签，这里不成立。入栏后按 5 天鲜度计时、落地停表并切 `stunned`，饿死时把 `GenerateLoot()`（即那张随机表抽 1 件）塞进持有者容器。通用门禁与耐久见 [[reference/prefabs/traps]]（S3）。[标签](../../../raw/current/scripts/prefabs/lightcrab.lua#L61)、[留存](../../../raw/current/scripts/components/trap.lua#L282-L292)、[鲜度](../../../raw/current/scripts/prefabs/lightcrab.lua#L122)、[helper](../../../raw/current/scripts/standardcomponents.lua#L929-L966)
+- `canbetrapped` + 默认 `trappable` → 兔子陷阱（`targettag = "canbetrapped"`）弹起后记录「`lightcrab` 这个物品」，蟹被 `Remove` 并作为活蟹进陷阱；捕鸟陷阱要求 `bird` 标签，这里不成立。入栏后按 5 天鲜度计时、落地停表并切 `stunned`，饿死时把 `GenerateLoot()`（即那张随机表抽 1 件）塞进持有者容器。通用门禁与耐久见 [[reference/prefabs/traps]]（S3）。[标签](../../../raw/current/scripts/prefabs/lightcrab.lua#L61)、[留存](../../../raw/current/scripts/components/trap.lua#L282-L292)、[鲜度](../../../raw/current/scripts/prefabs/lightcrab.lua#L122)、[helper](../../../raw/current/scripts/standardcomponents.lua#L937-L974)
 
 ## 典型接入
 
@@ -135,6 +135,7 @@ return Prefab("my_glow_bug", fn, assets)
 - 源码审阅：2026-11-17，steam-buildid:26474873。通读 `prefabs/lightcrab.lua`（127 行）、`brains/lightcrabbrain.lua`、`stategraphs/SGlightcrab.lua` 的状态表；否定断言的范围是 `raw/current/scripts` 全目录 `lightcrab` 字面量（含 `map/rooms/**`、`map/static_layouts/**`、`map/customize.lua`、`prefabs/**`、`components/**`、`worldsettings_overrides.lua`、`tuning.lua`、图鉴与调试命令）、`brains/lightcrabbrain.lua` 全文节点表与 `SGlightcrab` 状态表，未覆盖引擎侧运行期拼名。按需核验 `prefabs/monkeyisland_portal.lua` 的权重表／抽取／上限分流／计时、`map/layouts.lua` 的猴岛布点函数、`map/customize.lua` 与 `worldsettings_overrides.lua` 的 `lightcrab_portalrate`、`prefabs/forest.lua` 预载、`prefabs/corpses_defs.lua` 的成尸数据、`components/trap.lua` 的留存、`components/lootdropper.lua` 的加权抽取与烧毁改写、`components/sleeper.lua` 的空测试语义、`components/eater.lua` 的 `TestFood`、`prefabs/hutch.lua` 与 `prefabs/winter_tree.lua` 的 `lightbattery` 谓词、`cooking.lua` 的原料登记、`tuning.lua` 的 `LIGHTCRAB_*` 与 `MONKEYISLAND_PORTAL_*`、`languages/chinese_s.po` 的 `LIGHTCRAB` 键。
 - 未覆盖：猴岛传送门的交易与活动事件本体、哈奇／冬季盛宴树放入光源后的表现、`lightcrabcorpse` 的成尸与燃烧细节。
 - 是否运行游戏：未运行；传送门权重、陷阱捕获与烤制均未在游戏内复现。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

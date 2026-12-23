@@ -1,12 +1,12 @@
 ---
 title: "铥矿棒（ruins_bat）"
 created: "2026-11-06"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: prefab
 summary: "原版远古手持武器 ruins_bat：伤害 59.5、耐久 200 仅攻击磨损、装备移速 +10%；命中按 20%（幸运加成）掷点在目标旁生成暗影触手（shadowtentacle），影子等级 2；单注册无蓄力／AoE，可借鉴“攻击掷点召唤”与远古站配方接入。"
 aliases: ["ruins_bat", "铥矿棒", "Thulecite Club", "图勒棍棒", "ruins_bat_an", "新大棒", "ruins_bat_arcane", "低语锤矛", "ruins_bat_chess", "棋士球棒", "ruins_bat_heavy", "守门人之锤"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/ruins_bat.lua", "components/weapon.lua", "components/finiteuses.lua", "components/equippable.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/shadowlevel.lua", "components/combat.lua", "componentutil.lua", "simutil.lua", "prefabs/shadowtentacle.lua", "prefabs/altar_prototyper.lua", "prefabs/minotaur.lua", "stategraphs/SGminotaur.lua", "stategraphs/SGshadowwaxwell.lua", "stringutil.lua", "standardcomponents.lua", "recipes.lua", "recipes_filter.lua", "strings.lua", "tuning.lua", "constants.lua", "mods.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "prefabskins.lua", "scenarios/chest_minotaur.lua", "prefabs/treasurechest.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -30,7 +30,7 @@ status: active
 
 `ruins_bat` 共同初始化（[ruins_bat.lua#L60-L115](../../../raw/current/scripts/prefabs/ruins_bat.lua#L60-L115)）：实体组件＋`MakeInventoryPhysics` → bank `ruins_bat`＋build `swap_ruins_bat`＋`idle` → 公共端标签 `sharp`、`weapon`、`shadowlevel`（pristine 镜像注释）→ `SetPristine`（非主模拟返回）→ 主模拟依次 weapon → finiteuses → inspectable → inventoryitem（`SetSinks(true)`）→ equippable（`walkspeedmult`）→ shadowlevel（`SetDefaultLevel(2)`）→ `MakeHauntableLaunch`。装备槽不逐 prefab 设置，用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)、[EQUIPSLOTS.HANDS](../../../raw/current/scripts/constants.lua#L656)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.RUINS_BAT`＝铥矿棒（Thulecite Club）；通用检视语 `DESCRIBE.RUINS_BAT`＝“份量相当重。”。[.po 名称](../../../raw/current/scripts/languages/chinese_s.po#L348944-L348947)、[.po 检视语](../../../raw/current/scripts/languages/chinese_s.po#L18994-L18997)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.RUINS_BAT`＝铥矿棒（Thulecite Club）；通用检视语 `DESCRIBE.RUINS_BAT`＝“份量相当重。”。[.po 名称](../../../raw/current/scripts/languages/chinese_s.po#L351649-L351652)、[.po 检视语](../../../raw/current/scripts/languages/chinese_s.po#L19084-L19087)
 
 ### 数值与消耗
 
@@ -41,10 +41,10 @@ status: active
 | 武器伤害 | `TUNING.RUINS_BAT_DAMAGE`＝`wilson_attack`×1.75 | 59.5 生命值（源码推导，[tuning.lua#L375](../../../raw/current/scripts/tuning.lua#L375)） |
 | 耐久上限 | `TUNING.RUINS_BAT_USES` | 200（[tuning.lua#L186](../../../raw/current/scripts/tuning.lua#L186)） |
 | 装备移速倍率 | `TUNING.RUINS_BAT_SPEED_MULT` | 1.1（[tuning.lua#L419](../../../raw/current/scripts/tuning.lua#L419)） |
-| 影子等级 | `TUNING.RUINS_BAT_SHADOW_LEVEL` | 2（[tuning.lua#L2871](../../../raw/current/scripts/tuning.lua#L2871)） |
-| 触手掷点基础概率 | `TUNING.SHADOW_TENTACLE_RUINS_BAT_CHANCE` | 0.2（[tuning.lua#L9330](../../../raw/current/scripts/tuning.lua#L9331)） |
+| 影子等级 | `TUNING.RUINS_BAT_SHADOW_LEVEL` | 2（[tuning.lua#L2881](../../../raw/current/scripts/tuning.lua#L2881)） |
+| 触手掷点基础概率 | `TUNING.SHADOW_TENTACLE_RUINS_BAT_CHANCE` | 0.2（[tuning.lua#L9366](../../../raw/current/scripts/tuning.lua#L9366)） |
 | 每次攻击磨损 | weapon `attackwear`（从未赋值） | 1 耐久点/次，且为唯一消耗路径（无 tool、无 `SetConsumption`；[OnAttack 结算](../../../raw/current/scripts/components/weapon.lua#L111-L120)） |
-| 触手属性 | `TUNING.TENTACLE_HEALTH`／`TENTACLE_DAMAGE`／`TENTACLE_ATTACK_PERIOD` | 500 血／34 伤害／2 秒攻击间隔（[tuning.lua#L1180-L1184](../../../raw/current/scripts/tuning.lua#L1180-L1184)） |
+| 触手属性 | `TUNING.TENTACLE_HEALTH`／`TENTACLE_DAMAGE`／`TENTACLE_ATTACK_PERIOD` | 500 血／34 伤害／2 秒攻击间隔（[tuning.lua#L1186-L1190](../../../raw/current/scripts/tuning.lua#L1186-L1190)） |
 
 ### 命中暗影触手
 
@@ -60,23 +60,23 @@ status: active
 
 | 途径 | 内容与证据 |
 |---|---|
-| 配方 | 活木 3＋铥矿 4＋噩梦燃料 4，`TECH.ANCIENT_FOUR`（＝`{ANCIENT = 4}`，[constants.lua#L1254](../../../raw/current/scripts/constants.lua#L1254)），`nounlock=true` 不可解锁、每次现场合成；`ancient_altar`（完整远古伪科学站）提供 `ANCIENTALTAR_HIGH`＝ANCIENT 4（[tuning.lua#L1284-L1286](../../../raw/current/scripts/tuning.lua#L1284-L1286)、[接线](../../../raw/current/scripts/prefabs/altar_prototyper.lua#L348)），`ancient_altar_broken` 只有 ANCIENT 2（[L456](../../../raw/current/scripts/prefabs/altar_prototyper.lua#L456)）做不了。[配方](../../../raw/current/scripts/recipes.lua#L809) |
+| 配方 | 活木 3＋铥矿 4＋噩梦燃料 4，`TECH.ANCIENT_FOUR`（＝`{ANCIENT = 4}`，[constants.lua#L1254](../../../raw/current/scripts/constants.lua#L1254)），`nounlock=true` 不可解锁、每次现场合成；`ancient_altar`（完整远古伪科学站）提供 `ANCIENTALTAR_HIGH`＝ANCIENT 4（[tuning.lua#L1294-L1296](../../../raw/current/scripts/tuning.lua#L1294-L1296)、[接线](../../../raw/current/scripts/prefabs/altar_prototyper.lua#L348)），`ancient_altar_broken` 只有 ANCIENT 2（[L456](../../../raw/current/scripts/prefabs/altar_prototyper.lua#L456)）做不了。[配方](../../../raw/current/scripts/recipes.lua#L809) |
 | 守护者宝箱 | minotaur 死亡状态生成 `minotaurchestspawner`（[SGminotaur.lua#L341-L355](../../../raw/current/scripts/stategraphs/SGminotaur.lua#L341-L355)）→ 3 秒后 `dospawnchest` 生成 `minotaurchest` 并按 `PickSome` 抽 `max_loots-2..max_loots` 项填入（[minotaur.lua#L613-L640](../../../raw/current/scripts/prefabs/minotaur.lua#L613-L640)、[3 秒任务](../../../raw/current/scripts/prefabs/minotaur.lua#L686)）；`chest_loot` 第一项在 armorruins／ruinshat／ruins_bat 中随机 1 个（[L64-L75](../../../raw/current/scripts/prefabs/minotaur.lua#L64-L75)）。 |
 | scenario 宝箱 | `chest_minotaur`：武器位 25% 给 ruins_bat／orangestaff／yellowstaff 之一，耐久 70%–100%；仅对应 scenario 启用时生效。[scenario](../../../raw/current/scripts/scenarios/chest_minotaur.lua#L23-L27) |
 | 数据依赖（非生成点） | `treasurechest.lua` 的 `minotaur_scrapbook_adddeps` 收录 ruins_bat，属图鉴依赖数据。[列表](../../../raw/current/scripts/prefabs/treasurechest.lua#L518-L536) |
 
-配方过滤归 crafting 菜单 CRAFTING_STATION（“All Crafting Stations”）过滤器的 ancients 分组。[过滤器](../../../raw/current/scripts/recipes_filter.lua#L398-L414)、[显示名](../../../raw/current/scripts/strings.lua#L10873)
+配方过滤归 crafting 菜单 CRAFTING_STATION（“All Crafting Stations”）过滤器的 ancients 分组。[过滤器](../../../raw/current/scripts/recipes_filter.lua#L404-L420)、[显示名](../../../raw/current/scripts/strings.lua#L10930)
 
 ### 皮肤
 
-四款皮肤均登记在 `ruins_bat` 下，共用 `ruins_bat_init_fn`，设置本体外观与物品栏图标；装备时用 `swap_ruins_bat` 换持握外观。命中时沿用本体的暗影触手掷点与生成流程。[皮肤表](../../../raw/current/scripts/prefabskins.lua#L1673-L1679) [初始化](../../../raw/current/scripts/prefabskin.lua#L187-L188) [持握](../../../raw/current/scripts/prefabs/ruins_bat.lua#L12-L22) [命中](../../../raw/current/scripts/prefabs/ruins_bat.lua#L37-L58) [简中](../../../raw/current/scripts/languages/chinese_s.po#L407175-L407192)
+四款皮肤均登记在 `ruins_bat` 下，共用 `ruins_bat_init_fn`，设置本体外观与物品栏图标；装备时用 `swap_ruins_bat` 换持握外观。命中时沿用本体的暗影触手掷点与生成流程。[皮肤表](../../../raw/current/scripts/prefabskins.lua#L1685-L1691) [初始化](../../../raw/current/scripts/prefabskin.lua#L187-L188) [持握](../../../raw/current/scripts/prefabs/ruins_bat.lua#L12-L22) [命中](../../../raw/current/scripts/prefabs/ruins_bat.lua#L37-L58) [简中](../../../raw/current/scripts/languages/chinese_s.po#L410525-L410542)
 
 | 皮肤注册名（官方简中名） | 稀有度 | 注册证据 |
 |---|---|---|
-| `ruins_bat_an`（新大棒） | Loyal | [CreatePrefabSkin](../../../raw/current/scripts/prefabs/skinprefabs.lua#L10993-L11001) |
-| `ruins_bat_arcane`（低语锤矛） | Elegant／Woven | [CreatePrefabSkin](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11003-L11012) |
-| `ruins_bat_chess`（棋士球棒） | Elegant／Woven | [CreatePrefabSkin](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11014-L11023) |
-| `ruins_bat_heavy`（守门人之锤） | Elegant／Woven | [CreatePrefabSkin](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11025-L11034) |
+| `ruins_bat_an`（新大棒） | Loyal | [CreatePrefabSkin](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11128-L11136) |
+| `ruins_bat_arcane`（低语锤矛） | Elegant／Woven | [CreatePrefabSkin](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11138-L11147) |
+| `ruins_bat_chess`（棋士球棒） | Elegant／Woven | [CreatePrefabSkin](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11149-L11158) |
+| `ruins_bat_heavy`（守门人之锤） | Elegant／Woven | [CreatePrefabSkin](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11160-L11169) |
 
 ## 关联机制导航
 
@@ -153,7 +153,7 @@ end)
 - **边界：耐久耗尽整个实体 Remove**：`SetOnFinished(inst.Remove)`，无掉落；`OnSave` 只在当前数≠上限时存 `uses`。[回调](../../../raw/current/scripts/prefabs/ruins_bat.lua#L97)、[存档](../../../raw/current/scripts/components/finiteuses.lua#L48-L52)
 - **边界：无 floater，落水即沉**：与 spear／batbat 的 `MakeInventoryFloatable` 不同，本 prefab 只 `SetSinks(true)`；物品掉在水面会直接下沉（[SetSinks](../../../raw/current/scripts/components/inventoryitem.lua#L310-L317)、[下沉判定](../../../raw/current/scripts/components/inventoryitem.lua#L546)）。
 - **边界：影子等级无普适加成**：`shadowlevel` 只被麦斯威尔影像随从增伤与 `shadowmagic` 角色检视播报消费，普通角色装备铥矿棒没有额外暗影加成。[消费](../../../raw/current/scripts/stategraphs/SGshadowwaxwell.lua#L154-L160)
-- **边界：配方不可解锁**：`nounlock=true`，必须站在完整远古伪科学站（`ancient_altar`，ANCIENT 4）前现场合成；碎裂站 ANCIENT 2 不满足。[科技档](../../../raw/current/scripts/tuning.lua#L1280-L1286)
+- **边界：配方不可解锁**：`nounlock=true`，必须站在完整远古伪科学站（`ancient_altar`，ANCIENT 4）前现场合成；碎裂站 ANCIENT 2 不满足。[科技档](../../../raw/current/scripts/tuning.lua#L1290-L1296)
 
 ## 验证记录
 
@@ -165,3 +165,4 @@ end)
 
 返回 [[index/reference/prefabs/weapons-combat-index|武器与战斗]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-11）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

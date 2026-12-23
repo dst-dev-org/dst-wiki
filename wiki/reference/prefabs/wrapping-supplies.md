@@ -1,12 +1,12 @@
 ---
 title: "蜂蜡与蜡纸（beeswax／waxpaper）"
 created: "2026-11-12"
-updated: "2026-11-15"
+updated: "2026-12-20"
 type: prefab
 summary: "打包链上游材料：蜂蜡由蜜脾兑换、遇火熔毁消失，可直接蜡封巨型作物与无面南瓜（植物与雪人则需蜂蜡喷雾）；蜡纸由蜂蜡＋莎纸合成，是捆绑包装（bundlewrap）的直接材料，并随捆绑物资拆包返还。两件都不是防潮道具。"
 aliases: ["beeswax", "waxpaper", "蜂蜡", "蜡纸", "蜜蜡", "蜡", "打包装材料", "蜡封"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/beeswax.lua", "prefabs/waxpaper.lua", "components/wax.lua", "components/waxable.lua", "components/tradable.lua", "components/trader.lua", "components/teleporter.lua", "prefabs/waxed_plant_common.lua", "components/propagator.lua", "prefabs/hats.lua", "prefabs/veggies.lua", "prefabs/snowman.lua", "prefabs/pigking.lua", "prefabs/wormhole.lua", "actions.lua", "componentactions.lua", "recipes.lua", "tuning.lua", "standardcomponents.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -27,11 +27,11 @@ status: active
 | 注册名 | 中文名 | 构造要点 | 差异与证据 |
 |---|---|---|---|
 | `beeswax` | 蜂蜡 | `inspectable`＋`wax`＋`inventoryitem`（`SetSinks(true)` 落水沉）＋`stackable` 40；pristine 加 `meltable` 标签 | 监听 `firemelt`／`stopfiremelt`／`onputininventory` 三事件实现熔毁互锁；作祟仅弹飞（`MakeHauntableLaunch`）。[fn](../../../raw/current/scripts/prefabs/beeswax.lua#L38-L76) |
-| `waxpaper` | 蜡纸 | `inspectable`＋`inventoryitem`＋`stackable` 40＋`fuel`（`SMALL_FUEL`＝15）＋`tradable` | `MakeInventoryFloatable("med")` 浮水（未设 sinks）；`MakeSmallBurnable(SMALL_BURNTIME)`＋引燃器（闪点 10–15）；拾取声 `paper`；作祟弹飞＋点燃（点燃段被 #HAUNTFIX 注释禁用）。[fn](../../../raw/current/scripts/prefabs/waxpaper.lua#L6-L47) |
+| `waxpaper` | 蜡纸 | `inspectable`＋`inventoryitem`＋`stackable` 40＋`fuel`（`SMALL_FUEL`＝15）＋`tradable` | `MakeInventoryFloatable("med")` 浮水（未设 sinks）；`MakeSmallBurnable(SMALL_BURNTIME)`＋引燃器（闪点 10–15）；拾取声 `paper`；作祟只弹飞、不点燃。[fn](../../../raw/current/scripts/prefabs/waxpaper.lua#L6-L47) |
 
-名称核验：蜂蜡 [po:339445-339447](../../../raw/current/scripts/languages/chinese_s.po#L339445-L339447)、蜡纸 [po:351990-351992](../../../raw/current/scripts/languages/chinese_s.po#L351990-L351992)。
+名称核验：蜂蜡 [po:342095-342097](../../../raw/current/scripts/languages/chinese_s.po#L342095-L342097)、蜡纸 [po:354705-354707](../../../raw/current/scripts/languages/chinese_s.po#L354705-L354707)。
 
-配方与来源：蜂蜡＝蜜脾 1（科学 2 档，[recipes.lua L464](../../../raw/current/scripts/recipes.lua#L464-L464)）；蜡纸＝莎纸 1＋蜂蜡 1（科学 2 档，[L463](../../../raw/current/scripts/recipes.lua#L463-L463)）。除配方外，蜂蜡另在 `pumpkin_carving` 静态布局布点（[L95](../../../raw/current/scripts/map/static_layouts/pumpkin_carving.lua#L95-L95)）；蜡纸的生成点＝配方＋捆绑物资拆包返还（`bundle` loot 表每包 1 张，[注册](../../../raw/current/scripts/prefabs/bundle.lua#L678-L678)、[生成](../../../raw/current/scripts/prefabs/bundle.lua#L279-L281)，主章节见 [[reference/prefabs/bundle]]）——SpawnPrefab／map／scenarios 反查未命中，数据驱动的 loot 表已逐条核对。蜂蜡的其他消费：战斗号子罐（Battle Call Canister，beeswax 2，[L195](../../../raw/current/scripts/recipes.lua#L195-L195)，[po:339215-339217](../../../raw/current/scripts/languages/chinese_s.po#L339215-L339217)）与蜂蜡喷雾（beeswax 3，[L872](../../../raw/current/scripts/recipes.lua#L872-L872)）。
+配方与来源：蜂蜡＝蜜脾 1（科学 2 档，[recipes.lua L464](../../../raw/current/scripts/recipes.lua#L464-L464)）；蜡纸＝莎纸 1＋蜂蜡 1（科学 2 档，[L463](../../../raw/current/scripts/recipes.lua#L463-L463)）。除配方外，蜂蜡另在 `pumpkin_carving` 静态布局布点（[L95](../../../raw/current/scripts/map/static_layouts/pumpkin_carving.lua#L95-L95)）；蜡纸的生成点＝配方＋捆绑物资拆包返还（`bundle` loot 表每包 1 张，[注册](../../../raw/current/scripts/prefabs/bundle.lua#L678-L678)、[生成](../../../raw/current/scripts/prefabs/bundle.lua#L279-L281)，主章节见 [[reference/prefabs/bundle]]）——SpawnPrefab／map／scenarios 反查未命中，数据驱动的 loot 表已逐条核对。蜂蜡的其他消费：战斗号子罐（Battle Call Canister，beeswax 2，[L195](../../../raw/current/scripts/recipes.lua#L195-L195)，[po:341865-341867](../../../raw/current/scripts/languages/chinese_s.po#L341865-L341867)）与蜂蜡喷雾（beeswax 3，[L872](../../../raw/current/scripts/recipes.lua#L872-L872)）。
 
 ## 蜂蜡熔毁
 
@@ -43,11 +43,11 @@ status: active
 
 ## wax 组件与蜡封链
 
-`wax` 组件本身只带 `is_spray` 开关（[wax.lua](../../../raw/current/scripts/components/wax.lua#L1-L27)）；涂蜡有两层门槛——**动作候选层**：目标须有 `waxable` 标签且 `needswaxspray` 与蜡品 `waxspray` 标签**相等**才出 `WAX` 候选（[componentactions.lua L1932-L1935](../../../raw/current/scripts/componentactions.lua#L1932-L1935)）；**组件结算层**：`Waxable:Wax` 只有单向防护——目标要喷雾而蜡品非喷雾时直接失败（[waxable.lua L38-L41](../../../raw/current/scripts/components/waxable.lua#L38-L41)），反向（不需喷雾目标×喷雾蜡品）不受组件层拦截，只有绕过动作直接调组件才会通过。
+`wax` 组件本身只带 `is_spray` 开关（[wax.lua](../../../raw/current/scripts/components/wax.lua#L1-L27)）；涂蜡有两层门槛——**动作候选层**：目标须有 `waxable` 标签且 `needswaxspray` 与蜡品 `waxspray` 标签**相等**才出 `WAX` 候选（[componentactions.lua L1941-L1944](../../../raw/current/scripts/componentactions.lua#L1941-L1944)）；**组件结算层**：`Waxable:Wax` 只有单向防护——目标要喷雾而蜡品非喷雾时直接失败（[waxable.lua L38-L41](../../../raw/current/scripts/components/waxable.lua#L38-L41)），反向（不需喷雾目标×喷雾蜡品）不受组件层拦截，只有绕过动作直接调组件才会通过。
 
-原版 `waxable` 宿主分三类（动作层只要求目标 `needswaxspray` 与蜡品 `waxspray` 标签相等，[componentactions.lua L1932-L1934](../../../raw/current/scripts/componentactions.lua#L1932-L1934)）：
+原版 `waxable` 宿主分三类（动作层只要求目标 `needswaxspray` 与蜡品 `waxspray` 标签相等，[componentactions.lua L1941-L1943](../../../raw/current/scripts/componentactions.lua#L1941-L1943)）：
 
-- **植物全需喷雾**：浆果丛、草、树枝、农田作物、树类等经 `MakeWaxablePlant` 挂组件并 `SetNeedsSpray()`（[standardcomponents.lua L1888-L1892](../../../raw/current/scripts/standardcomponents.lua#L1888-L1892)）；**雪人在可蜡封状态**（`CheckWaxable`：已堆叠或非 small 且未蜡封时才挂 `waxable` 并 `SetNeedsSpray(true)`，[snowman.lua L366-L384](../../../raw/current/scripts/prefabs/snowman.lua#L366-L384)）需喷雾——`Waxable:Wax` 对非喷雾蜡品直接失败，蜂蜡不消耗；
+- **植物全需喷雾**：浆果丛、草、树枝、农田作物、树类等经 `MakeWaxablePlant` 挂组件并 `SetNeedsSpray()`（[standardcomponents.lua L1681-L1685](../../../raw/current/scripts/standardcomponents.lua#L1681-L1685)）；**雪人在可蜡封状态**（`CheckWaxable`：已堆叠或非 small 且未蜡封时才挂 `waxable` 并 `SetNeedsSpray(true)`，[snowman.lua L366-L384](../../../raw/current/scripts/prefabs/snowman.lua#L366-L384)）需喷雾——`Waxable:Wax` 对非喷雾蜡品直接失败，蜂蜡不消耗；
 - **巨型作物直接涂裸蜂蜡**：`SetWaxfn(dowaxfn)` 未设喷雾，蜡封生成 `<名>_oversized_waxed` 装饰变体（含雕刻部件转移，[veggies.lua L897-L898](../../../raw/current/scripts/prefabs/veggies.lua#L897-L898)、[dowaxfn](../../../raw/current/scripts/prefabs/veggies.lua#L290-L304)）；
 - **无面南瓜（pumpkinhat）直接涂裸蜂蜡**：`SetWaxfn(pumpkin_onwax)` 蜡封后移除 `perishable`／`waxable` 组件、停止腐烂（[hats.lua L6167-L6168](../../../raw/current/scripts/prefabs/hats.lua#L6167-L6168)、[回调](../../../raw/current/scripts/prefabs/hats.lua#L6078-L6084)）。
 
@@ -63,8 +63,8 @@ status: active
 | 组件：`waxable` | 涂蜡目标侧：waxfn 回调＋喷雾匹配门槛 | 原版宿主＝植物／雪人（需喷雾）与巨型作物／无面南瓜（直接涂） | [[reference/components/waxable]] |
 | 组件：`stackable`／`inventoryitem` | 双件 40 叠；蜂蜡沉、蜡纸浮 | 服务端配置 | [蜂蜡](../../../raw/current/scripts/prefabs/beeswax.lua#L63-L67)、[蜡纸](../../../raw/current/scripts/prefabs/waxpaper.lua#L21-L21) |
 | 组件：`fuel`／`burnable`／`propagator` | 蜂蜡无 fuel（只有 wax）；蜡纸 15 燃料＋可燃 | 服务端 | [蜡纸](../../../raw/current/scripts/prefabs/waxpaper.lua#L36-L44) |
-| 组件：`tradable` | 蜡纸挂 `tradable` 但 `goldvalue` 默认 0——猪王 `AcceptTest` 只收正换金值／万圣有效糖果／`pig_token`，蜡纸三项皆不满足被拒收；通用 GIVE 仍可交给 `alltrader` 目标——普通虫洞（pristine 即带 `trader`＋`alltrader`，`acceptnontradable=true` 且无专属接受测试）会接收并对物品尝试传送，不依赖换金价值 | 仅蜡纸 | [挂载](../../../raw/current/scripts/prefabs/waxpaper.lua#L39-L39)、[默认值](../../../raw/current/scripts/components/tradable.lua#L1-L7)、[猪王验收](../../../raw/current/scripts/prefabs/pigking.lua#L598-L606)、[alltrader 出列](../../../raw/current/scripts/componentactions.lua#L1429-L1438)、[虫洞标签](../../../raw/current/scripts/prefabs/wormhole.lua#L138-L140)、[虫洞接线](../../../raw/current/scripts/prefabs/wormhole.lua#L170-L175)、[接收落地并激活](../../../raw/current/scripts/prefabs/wormhole.lua#L73-L75)、[激活门禁](../../../raw/current/scripts/components/teleporter.lua#L43-L44) |
-| API／数据：`WAX` 动作 | 涂蜡结算与扣料 | 目标 waxable；两端标签配合 | [WAX.fn](../../../raw/current/scripts/actions.lua#L5547-L5553) |
+| 组件：`tradable` | 蜡纸挂 `tradable` 但 `goldvalue` 默认 0——猪王 `AcceptTest` 只收正换金值／万圣有效糖果／`pig_token`，蜡纸三项皆不满足被拒收；通用 GIVE 仍可交给 `alltrader` 目标——普通虫洞（pristine 即带 `trader`＋`alltrader`，`acceptnontradable=true` 且无专属接受测试）会接收并对物品尝试传送，不依赖换金价值 | 仅蜡纸 | [挂载](../../../raw/current/scripts/prefabs/waxpaper.lua#L39-L39)、[默认值](../../../raw/current/scripts/components/tradable.lua#L1-L7)、[猪王验收](../../../raw/current/scripts/prefabs/pigking.lua#L598-L606)、[alltrader 出列](../../../raw/current/scripts/componentactions.lua#L1438-L1447)、[虫洞标签](../../../raw/current/scripts/prefabs/wormhole.lua#L138-L140)、[虫洞接线](../../../raw/current/scripts/prefabs/wormhole.lua#L170-L175)、[接收落地并激活](../../../raw/current/scripts/prefabs/wormhole.lua#L73-L75)、[激活门禁](../../../raw/current/scripts/components/teleporter.lua#L43-L44) |
+| API／数据：`WAX` 动作 | 涂蜡结算与扣料 | 目标 waxable；两端标签配合 | [WAX.fn](../../../raw/current/scripts/actions.lua#L5555-L5561) |
 | 关联 Prefab：`beeswax_spray` | 唯一能涂需喷雾宿主（植物／雪人）的蜡品 | 暗影锻造产物 | [喷雾标签](../../../raw/current/scripts/prefabs/beeswax_spray.lua#L131-L131) |
 | 关联 Prefab：`waxpaper`→`bundlewrap` | 蜡纸进打包链 | 配方 TECH.LOST：蜂后／Klaus 袋蓝图教学与成品扫描并行可达（详见 [[reference/prefabs/bundle]]） | [[reference/prefabs/bundle]] |
 | 关联 Prefab：`honeycomb`（蜜脾） | 蜂蜡唯一配方材料 | 蜂箱产出 | [[reference/prefabs/honeycomb]] |
@@ -104,6 +104,7 @@ end)
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。蜂蜡和蜡纸的抛飞回调相同，均返回真，不点火。仅静态核对，未实机测试。
 - 源码审阅：2026-11-12／2026-11-15 复核，Steam buildid 26474873。beeswax.lua／waxpaper.lua 全文、wax.lua／waxable.lua 全文、WAX 动作与候选、propagator 的 firemelt 推送段、waxable 全宿主反查三类（MakeWaxablePlant 植物／veggies 巨型作物＋hats 无面南瓜／snowman，B17 反例：已排除依赖表声明与注册清单命中的误判）、WaxPlant 替换流程、bundle loot 返还蜡纸、配方 5 行、po 三键（蜂蜡／蜡纸／战斗号子罐）、生成点反查（含 map／scenarios 布点与 loot 表）；熔毁单任务不续时与 propagator 事件口径、waxable 候选四组合、猪王 AcceptTest 拒收蜡纸与 alltrader／虫洞通用交物（2026-11-15 复核）。未覆盖：beeswax_spray 本体工厂细节（暗影锻造链）、蜡封装饰变体的完整生命周期。
 - 游戏运行：未运行。
 

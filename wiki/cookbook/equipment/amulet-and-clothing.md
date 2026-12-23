@@ -1,12 +1,12 @@
 ---
 title: 新增护符与服装
 created: "2026-12-12"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: cookbook
 summary: 在 BODY 槽实现穿戴耗能的护符与服装，配对外观和耗尽清理，分别接入精神贡献、冬季保温与防雨，并说明改用 NECK 的条件
 aliases: [新增护符, 新增服装, 衣服骨架, 项链槽, 穿戴消耗, 装备保温, 防雨衣, 多装备栏兼容, EQUIPSLOTS.NECK, amulet-and-clothing]
 tags: [cookbook, prefab, item, equipment, equipslots, energy, callback, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - mods.lua
   - mainfunctions.lua
@@ -190,15 +190,15 @@ return MakeWear("my_mod_charm", {
 - **替换资源**。护符沿用寒冰护符的地面动画与穿戴符号，外衣沿用雨衣。两套资源的地面 bank 与 build 各自同名，所以这里共用 `spec.bank`。换成不同名的资源时拆开两项，并核对穿戴 build、来源符号和图标。`ChangeImageName` 传不带 `.tex` 的图元名。改注册名要同步大写字符串键，改工厂文件名才改 `PrefabFiles`。[护符资源](../../../raw/current/scripts/prefabs/amulet.lua#L3-L4) · [地面动画](../../../raw/current/scripts/prefabs/amulet.lua#L371-L375) · [蓝色变体](../../../raw/current/scripts/prefabs/amulet.lua#L469-L470) · [穿戴符号](../../../raw/current/scripts/prefabs/amulet.lua#L62) · [雨衣资源与回调](../../../raw/current/scripts/prefabs/raincoat.lua#L3-L19) · [雨衣地面动画](../../../raw/current/scripts/prefabs/raincoat.lua#L40-L45) · [图标](../../../raw/current/scripts/components/inventoryitem_replica.lua#L131-L132)
 - **穿脱配对**。两端建立网络实体和地面外观，客户端在 `SetPristine` 后返回。主模拟的穿戴回调覆盖身体图并启动消耗。若穿戴者有 `equipmentmodel` 标签，普通回调与物品的 `equipped` 事件之后还会调用 `OnModel`，保留显示并停耗。卸下时停止任务，身体槽再清掉本例覆盖的符号。[回调顺序](../../../raw/current/scripts/components/equippable.lua#L92-L105) · [卸装](../../../raw/current/scripts/components/equippable.lua#L115-L122) · [停止任务](../../../raw/current/scripts/components/fueled.lua#L339-L347)
 - **用量单位**。120 是示例初始量，默认每周期 1 秒、基础速率 1。无额外修正时一次常规更新扣 1，连续穿戴约 120 秒。此处未设额外首扣，频繁穿脱可能在首个周期之前取消任务。外衣的 `USAGE` 在耐久不足且允许缝补时会加 `needssewing` 标签，护符用 `MAGIC`。两者都没开启普通燃料接收。[默认倍率](../../../raw/current/scripts/util/sourcemodifierlist.lua#L17-L18) · [默认值](../../../raw/current/scripts/components/fueled.lua#L85-L98) · [启动](../../../raw/current/scripts/components/fueled.lua#L269-L276) · [首次调度](../../../raw/current/scripts/scheduler.lua#L295-L296) · [扣量](../../../raw/current/scripts/components/fueled.lua#L325-L331) · [缝补标签](../../../raw/current/scripts/components/fueled.lua#L62-L66)
-- **归零清理**。正常从正值消耗到零时，`DoDelta` 检测到分段变化且余量非正，调用 `depleted(inst)`。这里传的是函数 `inst.Remove`。移除实体时，`inventoryitem` 通知持有者从库存移除该物品。物品仍在装备表中时，库存强制卸下它，前述卸装回调因此也能清理穿戴图。[分段](../../../raw/current/scripts/components/fueled.lua#L177-L178) · [耗尽条件](../../../raw/current/scripts/components/fueled.lua#L305-L318) · [实体移除](../../../raw/current/scripts/entityscript.lua#L1741-L1750) · [通知库存](../../../raw/current/scripts/components/inventoryitem.lua#L485-L488) · [强制卸装](../../../raw/current/scripts/components/inventory.lua#L1424-L1427) · [回调入口](../../../raw/current/scripts/components/inventory.lua#L1219-L1227)
+- **归零清理**。正常从正值消耗到零时，`DoDelta` 检测到分段变化且余量非正，调用 `depleted(inst)`。这里传的是函数 `inst.Remove`。移除实体时，`inventoryitem` 通知持有者从库存移除该物品。物品仍在装备表中时，库存强制卸下它，前述卸装回调因此也能清理穿戴图。[分段](../../../raw/current/scripts/components/fueled.lua#L177-L178) · [耗尽条件](../../../raw/current/scripts/components/fueled.lua#L305-L318) · [实体移除](../../../raw/current/scripts/entityscript.lua#L1749-L1758) · [通知库存](../../../raw/current/scripts/components/inventoryitem.lua#L485-L488) · [强制卸装](../../../raw/current/scripts/components/inventory.lua#L1424-L1427) · [回调入口](../../../raw/current/scripts/components/inventory.lua#L1219-L1227)
 
 ## 按需求扩展
 
 | 需求 | 调整与验证 |
 |---|---|
 | 改精神贡献 | 读 [[reference/components/equippable#关键接口|装备字段]]。护符的 `3 / 60` 是每秒基础贡献，折合每分钟 3 点。角色专用计算、湿物品惩罚、倍率和环境仍会改变结果。卸下后装备汇总不再读这件物品。[物品取值](../../../raw/current/scripts/components/equippable.lua#L196-L211) · [装备合计](../../../raw/current/scripts/components/sanity.lua#L510-L523) · [按时间结算](../../../raw/current/scripts/components/sanity.lua#L590-L609) |
-| 把保温换成隔热 | 读 [[reference/components/insulator#关键接口|保温方向]]。外衣用冬季小档，影响冷环境下降温速率。改成 `SetSummer()` 影响暖环境下升温分支。`equippable.insulated` 负责电气绝缘。[切换方向](../../../raw/current/scripts/components/insulator.lua#L7-L12) · [小档配置](../../../raw/current/scripts/tuning.lua#L2260) · [按装备累加](../../../raw/current/scripts/components/temperature.lua#L254-L266) · [温度分支](../../../raw/current/scripts/components/temperature.lua#L488-L502) · [绝缘](../../../raw/current/scripts/components/equippable.lua#L64-L65) |
-| 调防雨比例 | 读 [[reference/components/waterproofer#关键接口|防水贡献]]。外衣设置 0.5，普通降雨、无其他防水来源和特殊状态时，雨水带来的增湿速率减半。这里先加 `inventoryitem`，再加 `waterproofer`，后者还会关闭物品自身的湿度组件。[组件副作用](../../../raw/current/scripts/components/waterproofer.lua#L7-L10) · [装备防水](../../../raw/current/scripts/components/inventory.lua#L2714-L2733) · [雨水增湿](../../../raw/current/scripts/components/moisture.lua#L212-L235) |
+| 把保温换成隔热 | 读 [[reference/components/insulator#关键接口|保温方向]]。外衣用冬季小档，影响冷环境下降温速率。改成 `SetSummer()` 影响暖环境下升温分支。`equippable.insulated` 负责电气绝缘。[切换方向](../../../raw/current/scripts/components/insulator.lua#L7-L12) · [小档配置](../../../raw/current/scripts/tuning.lua#L2270) · [按装备累加](../../../raw/current/scripts/components/temperature.lua#L254-L266) · [温度分支](../../../raw/current/scripts/components/temperature.lua#L488-L502) · [绝缘](../../../raw/current/scripts/components/equippable.lua#L64-L65) |
+| 调防雨比例 | 读 [[reference/components/waterproofer#关键接口|防水贡献]]。外衣设置 0.5，普通降雨、无其他防水来源和特殊状态时，雨水带来的增湿速率减半。这里先加 `inventoryitem`，再加 `waterproofer`，后者还会关闭物品自身的湿度组件。[组件副作用](../../../raw/current/scripts/components/waterproofer.lua#L7-L10) · [装备防水](../../../raw/current/scripts/components/inventory.lua#L2740-L2759) · [雨水增湿](../../../raw/current/scripts/components/moisture.lua#L212-L235) |
 | 保留耗尽的物品 | 读 [[reference/components/fueled#关键接口|耗尽回调与用量]]。替换移除策略时，还要决定如何停用属性、卸装、恢复使用和处理空耐久旧档。只停耗会保留仍由装备表读取的属性。 |
 
 ## 边界与验证
@@ -218,5 +218,7 @@ return MakeWear("my_mod_charm", {
 **待执行检查**。隔离世界中由管理员在服务端分别执行 `c_spawn("my_mod_charm")` 和 `c_spawn("my_mod_coat")`。普通角色依次试穿，核对同槽替换和旧图清理。卸下等待几个周期再穿，检查余量暂停、继续、读档和归零消失。对照有无装备时的精神变化、寒冷降温和雨天增湿，再用第二位客户端检查人物显示。若启用颈槽，交换护符与外衣的穿脱顺序，确认另一件的效果和画面不受影响。[控制台生成](../../../raw/current/scripts/consolecommands.lua#L208-L215)
 
 验证记录（Steam buildid 26797476）核对了多 Prefab 加载、原版外观调用、槽位编号、穿脱与耗尽移除、三项装备贡献以及余量读档。未覆盖第三方实现、旧档迁移、皮肤和特殊角色。未启动游戏，未检安装包资源内容、引擎内部、实际耗时及联机显示。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/cookbook/equipment/index|装备场景导航]]。

@@ -1,12 +1,12 @@
 ---
 title: AddGamePostInit 与 AddSimPostInit 初始化时机
 created: 2026-12-03
-updated: 2026-12-03
+updated: "2026-12-20"
 type: api
 summary: 区分启动检查与 DoInitGame 填充世界后的回调，按派发门禁、回调参数和世界对象的可用时机选择入口。
 aliases: [AddGamePostInit, AddSimPostInit, GamePostInit, SimPostInit, 模组初始化时机, 开服初始化, 读档后访问世界]
 tags: [modding, lifecycle, callback, post-init, server-client]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources: [modutil.lua, mods.lua, modindex.lua, main.lua, mainfunctions.lua, worldgen_main.lua, gamelogic.lua, networking.lua, screens/redux/serverlistingscreen.lua, prefabs/world.lua]
 reliability: verified
 validation: source-reviewed
@@ -17,9 +17,9 @@ status: active
 
 ## 快速判断
 
-- 与世界实例无关的初始化可用 `AddGamePostInit`。启动检查在 `MODS_ENABLED` 开启时派发，已加载的模组须通过最近失败标记检查，并处于普通启用或强制启用状态。需要在 `DoInitGame` 填充世界后接入，可用 `AddSimPostInit`，回调内读取 `GLOBAL.TheWorld`。[启动检查](../../../../raw/current/scripts/mainfunctions.lua#L1349-L1357)、[模组门禁](../../../../raw/current/scripts/mods.lua#L719-L752)、[最近失败标记](../../../../raw/current/scripts/modindex.lua#L1039-L1049)、[世界初始化](../../../../raw/current/scripts/gamelogic.lua#L929-L959)
+- 与世界实例无关的初始化可用 `AddGamePostInit`。启动检查在 `MODS_ENABLED` 开启时派发，已加载的模组须通过最近失败标记检查，并处于普通启用或强制启用状态。需要在 `DoInitGame` 填充世界后接入，可用 `AddSimPostInit`，回调内读取 `GLOBAL.TheWorld`。[启动检查](../../../../raw/current/scripts/mainfunctions.lua#L1353-L1361)、[模组门禁](../../../../raw/current/scripts/mods.lua#L719-L752)、[最近失败标记](../../../../raw/current/scripts/modindex.lua#L1039-L1049)、[世界初始化](../../../../raw/current/scripts/gamelogic.lua#L929-L959)
 - 两个入口都向当前模组环境的列表追加回调。同一函数登记两次，就有两个待派发的条目。登记函数本身不会立即调用回调，列表遍历结束后登记也不会为本轮补调。[登记](../../../../raw/current/scripts/modutil.lua#L334-L344)、[Game 遍历](../../../../raw/current/scripts/mods.lua#L719-L752)、[Sim 遍历](../../../../raw/current/scripts/mods.lua#L807-L815)
-- 把运行时回调登记在 `modmain.lua` 或它通过 [[reference/api/loading/modimport|modimport]] 导入的文件里。客户端也可经下载的地图进入 `DoInitGame`。`AddSimPostInit` 派发取决于当前进程走到该阶段、错误界面为空且该模组在管理器的启用列表中。涉及服务器玩法时，在回调内核对世界与 `world.ismastersim`。[入口顺序](../../../../raw/current/scripts/mods.lua#L539-L545)、[地图加载入口](../../../../raw/current/scripts/mainfunctions.lua#L1497-L1509)、[世界载入](../../../../raw/current/scripts/gamelogic.lua#L1035-L1044)、[门禁](../../../../raw/current/scripts/gamelogic.lua#L951-L959)、[启用列表](../../../../raw/current/scripts/mods.lua#L807-L815)、[世界端标志](../../../../raw/current/scripts/prefabs/world.lua#L426-L431)
+- 把运行时回调登记在 `modmain.lua` 或它通过 [[reference/api/loading/modimport|modimport]] 导入的文件里。客户端下载地图后，待执行的加载可能因断线取消。读图成功才进入 `DoInitGame`。`AddSimPostInit` 派发取决于当前进程走到该阶段、错误界面为空且该模组在管理器的启用列表中。涉及服务器玩法时，在回调内核对世界与 `world.ismastersim`。[入口顺序](../../../../raw/current/scripts/mods.lua#L539-L545)、[地图加载入口](../../../../raw/current/scripts/mainfunctions.lua#L1501-L1525)、[世界载入](../../../../raw/current/scripts/gamelogic.lua#L1035-L1044)、[门禁](../../../../raw/current/scripts/gamelogic.lua#L951-L959)、[启用列表](../../../../raw/current/scripts/mods.lua#L807-L815)、[世界端标志](../../../../raw/current/scripts/prefabs/world.lua#L426-L431)
 
 ## 关键接口
 
@@ -34,9 +34,9 @@ status: active
 
 ### GamePostInit 的启动检查与启用门禁
 
-1. `Start()` 创建 `TheFrontEnd`、载入 `gamelogic` 后进入 `CheckControllers()`。常规分支直接进入 `Check_Mods()`，手柄提示分支可推迟到用户选择后，交由调度器继续。该检查没有主模拟门禁，执行到 `Check_Mods()` 时由 `MODS_ENABLED` 决定是否调用 `SetPostEnv`。[Start](../../../../raw/current/scripts/mainfunctions.lua#L1436-L1461)、[启动与手柄门禁](../../../../raw/current/scripts/mainfunctions.lua#L1349-L1366)、[延迟分支](../../../../raw/current/scripts/mainfunctions.lua#L1379-L1433)
+1. `Start()` 创建 `TheFrontEnd`、载入 `gamelogic` 后进入 `CheckControllers()`。常规分支直接进入 `Check_Mods()`，手柄提示分支可推迟到用户选择后，交由调度器继续。该检查没有主模拟门禁，执行到 `Check_Mods()` 时由 `MODS_ENABLED` 决定是否调用 `SetPostEnv`。[Start](../../../../raw/current/scripts/mainfunctions.lua#L1440-L1465)、[启动与手柄门禁](../../../../raw/current/scripts/mainfunctions.lua#L1353-L1370)、[延迟分支](../../../../raw/current/scripts/mainfunctions.lua#L1383-L1437)
 2. `SetPostEnv` 遍历已加载的 `self.mods`，先检查索引的 `IsModNewlyBad`（最近一次记录的 `modinfo.failed`），命中就跳过该模组的派发。其余依次判强制启用、普通启用，两个通过分支都写入 `TheFrontEnd`、`TheSim`、`Point`、`TheGlobalInstance`，再按登记次序调用该模组的回调。仅临时启用也可能进入加载清单，但派发还要通过上述强制或普通启用判断。[加载清单](../../../../raw/current/scripts/modindex.lua#L273-L301)、[启用条件](../../../../raw/current/scripts/modindex.lua#L881-L907)、[最近失败标记](../../../../raw/current/scripts/modindex.lua#L1039-L1049)、[逐个模组派发](../../../../raw/current/scripts/mods.lua#L719-L752)
-3. `Check_Mods()` 调用 `SetPostEnv(ThePlayer)`，而 `SetPostEnv` 没有声明该参数，实际派发的包装器调用是 `()`。接入应按这四个注入字段和能力需求编写，世界与玩家逻辑使用各自的生命周期入口。[调用方](../../../../raw/current/scripts/mainfunctions.lua#L1349-L1356)、[形参](../../../../raw/current/scripts/mods.lua#L708)、[字段与回调](../../../../raw/current/scripts/mods.lua#L726-L749)
+3. `Check_Mods()` 调用 `SetPostEnv(ThePlayer)`，而 `SetPostEnv` 没有声明该参数，实际派发的包装器调用是 `()`。接入应按这四个注入字段和能力需求编写，世界与玩家逻辑使用各自的生命周期入口。[调用方](../../../../raw/current/scripts/mainfunctions.lua#L1353-L1360)、[形参](../../../../raw/current/scripts/mods.lua#L708)、[字段与回调](../../../../raw/current/scripts/mods.lua#L726-L749)
 
 ### SimPostInit 在世界填充后、世界 PostInit 前派发
 
@@ -47,7 +47,8 @@ status: active
 ### 客户端连接与地图加载
 
 - 从服务器列表发起普通加入时，界面调用 `JoinServer`，确认加入请求由 `TheNet:JoinServerResponse` 交给引擎。迁移路径的 `MigrateToServer` 显式安排 `JOIN_SERVER`，该重置分支调用 `TheNet:StartClient`，启动失败时处理断线。[列表入口](../../../../raw/current/scripts/screens/redux/serverlistingscreen.lua#L487-L488)、[普通加入](../../../../raw/current/scripts/networking.lua#L499-L506)、[迁移入口](../../../../raw/current/scripts/networking.lua#L646-L656)、[迁移连接](../../../../raw/current/scripts/gamelogic.lua#L1197-L1201)
-- 客户端加入时，下载完地图的 Lua 接入点是 `LoadMapFile`。该入口安排 `LOAD_FILE` 并重置模拟。重置后的 `LOAD_FILE` 分支进入 `DoLoadWorldFile`，读取地图成功后调用 `DoInitGame`。因此，进入这条地图加载链并通过上述门禁的客户端也可派发 `SimPostInit`。[地图入口](../../../../raw/current/scripts/mainfunctions.lua#L1497-L1509)、[重置参数](../../../../raw/current/scripts/mainfunctions.lua#L1532-L1538)、[引擎重置](../../../../raw/current/scripts/mainfunctions.lua#L1565-L1567)、[加载分支](../../../../raw/current/scripts/gamelogic.lua#L1184-L1187)、[读地图与初始化](../../../../raw/current/scripts/gamelogic.lua#L1035-L1044)、[派发](../../../../raw/current/scripts/gamelogic.lua#L951-L959)
+- `LoadMapFile(map_name)` 收到下载的地图。`InGamePlay()` 为真时（包括大厅），同步禁用 DLC 并调用 `StartNextInstance` 安排 `LOAD_FILE`。其他情况先把加载函数放进 `pending_map_load`，由 `DoLoadingPortal` 启动白色淡出。回调取走并清空这个共享槽位，有待执行函数才开始加载。[淡出](../../../../raw/current/scripts/mainfunctions.lua#L1490-L1499) [地图入口](../../../../raw/current/scripts/mainfunctions.lua#L1501-L1525)
+- `OnNetworkDisconnect` 在处理强制重置前就清空待加载函数。因此不能用下载完成或淡出结束作为 `AddSimPostInit` 已派发的信号。实际重置后，`LOAD_FILE` 分支进入 `DoLoadWorldFile`，读取成功才调用 `DoInitGame`，此后还要通过上面的派发门禁。[取消入口](../../../../raw/current/scripts/mainfunctions.lua#L1851-L1859) [重置参数](../../../../raw/current/scripts/mainfunctions.lua#L1547-L1553) [引擎重置](../../../../raw/current/scripts/mainfunctions.lua#L1580-L1582) [加载分支](../../../../raw/current/scripts/gamelogic.lua#L1184-L1187) [读地图与初始化](../../../../raw/current/scripts/gamelogic.lua#L1035-L1044) [派发](../../../../raw/current/scripts/gamelogic.lua#L951-L959)
 
 ## 典型接入
 
@@ -71,7 +72,7 @@ end)
 print("[phase probe] registered")
 ```
 
-- 预期在正常启动检查与世界初始化完成对应步骤时，日志有 `[phase probe] registered`、`[phase probe] Game frontend=true` 和 `[phase probe] Sim arg=nil world=true master=true`。如果出现手柄提示，先完成提示以继续启动检查。若只有注册日志，按缺少的阶段分别检查模组的普通或强制启用与失败标记，以及当前日志所属进程是否实际加载世界、是否已有脚本错误界面。[手柄流程](../../../../raw/current/scripts/mainfunctions.lua#L1379-L1433)、[Game 派发门禁](../../../../raw/current/scripts/mods.lua#L719-L752)、[Sim 派发门禁](../../../../raw/current/scripts/gamelogic.lua#L933-L959)
+- 预期在正常启动检查与世界初始化完成对应步骤时，日志有 `[phase probe] registered`、`[phase probe] Game frontend=true` 和 `[phase probe] Sim arg=nil world=true master=true`。如果出现手柄提示，先完成提示以继续启动检查。若只有注册日志，按缺少的阶段分别检查模组的普通或强制启用与失败标记，以及当前日志所属进程是否实际加载世界、是否已有脚本错误界面。[手柄流程](../../../../raw/current/scripts/mainfunctions.lua#L1383-L1437)、[Game 派发门禁](../../../../raw/current/scripts/mods.lua#L719-L752)、[Sim 派发门禁](../../../../raw/current/scripts/gamelogic.lua#L933-L959)
 - 若注册日志也没有，首查同进程的 `Loading modmain.lua`、`Error loading mod!` 和 `Mod had no modmain.lua. Skipping.`，确认模组启用和文件路径。撤掉测试时禁用测试模组并重新加载测试世界。[加载与失败](../../../../raw/current/scripts/mods.lua#L550-L579)
 
 ## 常见陷阱与限制
@@ -82,6 +83,7 @@ print("[phase probe] registered")
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。客户端下图分同步与白色淡出两路，断线能取消待执行函数。旧示例在托管世界的登记及两个初始化门禁仍适用。仅静态核对，未实机测试。
 - 2026-12-03 按 Steam buildid 26797476 核对了注册与环境归属、启动检查与启用门禁、派发期间追加回调的时机、`DoInitGame` 派发及实参、客户端 Lua 连接入口和下载地图后的加载路径。
 - 引擎何时在连接后调用 `LoadMapFile`、哪些加入场景会经过它，以及可变参数包装对末尾 `nil` 的保留行为仍待验证。
 - 未运行 DST。示例的名称绑定与日志预期按本地托管世界的主模拟路径核验。

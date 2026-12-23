@@ -1,12 +1,12 @@
 ---
 title: "洞穴石柱与钟乳柱"
 created: "2026-11-28"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: prefab
 summary: "洞穴石柱、钟乳柱与三种月光玻璃钟乳柱由房间布点或静态布局放置。五种石柱有静态碰撞，钟乳柱与月光玻璃钟乳柱无物理体。遗迹柱还参与远古守护者的撞击停顿和震动结算。"
 aliases: ["洞穴石柱", "洞穴钟乳柱", "遗迹柱", "远古守护者撞柱", "洞穴石柱碰撞", "石柱怎么挖", "pillar_algae", "pillar_cave", "pillar_cave_flintless", "pillar_cave_rock", "pillar_ruins", "pillar_stalactite", "月光玻璃钟乳柱", "moonglass_stalactite1", "moonglass_stalactite2", "moonglass_stalactite3"]
 tags: [prefab]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/pillar.lua", "standardcomponents.lua", "entityscript.lua", "languages/chinese_s.po", "map/rooms/cave/ruins.lua", "map/rooms/cave/spillagmites.lua", "map/rooms/cave/rocky.lua", "map/rooms/cave/bats.lua", "map/graphnode.lua", "map/forest_map.lua", "map/layouts.lua", "map/maptags.lua", "map/storygen.lua", "map/static_layouts/walledgarden.lua", "map/static_layouts/batbosscave3.lua", "map/static_layouts/retrofit_moonmush.lua", "map/retrofit_savedata.lua", "map/caves_retrofit_land.lua", "map/object_layout.lua", "gamelogic.lua", "components/map.lua", "components/blinkstaff.lua", "componentutil.lua", "prefabs/minotaur.lua", "brains/minotaurbrain.lua", "components/quaker.lua", "components/timer.lua", "prefabs/ruinsrespawner.lua", "prefabs/moonglass_stalactites.lua", "map/rooms/cave/bluemush.lua", "map/rooms/cave/vents.lua", "savefileupgrades.lua", "components/retrofitcavemap_anr.lua", "prefabs/world.lua", "prefabs/batbosscave.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 六项是洞穴布景。五种石柱以半径 2.35 建立静态碰撞，`pillar_stalactite` 则挂 `NOBLOCK`。共用工厂没有装配采掘组件。可挖的 [[reference/prefabs/stalagmites#采掘与掉落|石笋族]] 使用另一套工厂。[柱体工厂](../../../raw/current/scripts/prefabs/pillar.lua#L14-L59) [障碍物理](../../../raw/current/scripts/standardcomponents.lua#L650-L661)
+- 六项是洞穴布景。五种石柱以半径 2.35 建立静态碰撞，`pillar_stalactite` 则挂 `NOBLOCK`。共用工厂没有装配采掘组件。可挖的 [[reference/prefabs/stalagmites#采掘与掉落|石笋族]] 使用另一套工厂。[柱体工厂](../../../raw/current/scripts/prefabs/pillar.lua#L14-L59) [障碍物理](../../../raw/current/scripts/standardcomponents.lua#L658-L669)
 - 改分布查房间权重或布局对象，改远古守护者撞柱查 `pillar_ruins` 的两个专用标签。碰撞发生在柱体，落石另由守护者请求。[布点消费](../../../raw/current/scripts/map/graphnode.lua#L449-L464) [标签与物理](../../../raw/current/scripts/prefabs/pillar.lua#L22-L32) [撞击回调](../../../raw/current/scripts/prefabs/minotaur.lua#L254-L271)
 - [月光玻璃钟乳柱](#月光玻璃钟乳柱)的三种外观由另一工厂生成。月亮蘑菇林、遗迹岛及档案馆入口房间将它们列为联网布景候选，三种都没有本体采掘。[工厂](../../../raw/current/scripts/prefabs/moonglass_stalactites.lua#L6-L33)
 
@@ -58,15 +58,16 @@ status: active
 
 | 对象 | 消费方式与实际边界 |
 |---|---|
-| 静态物理和放置检查 | 五种静态柱的 helper 加 `blocker`，设物理组为 `OBSTACLES`，掩码纳入物品、角色和巨型生物。钟乳柱的 `NOBLOCK` 进入默认放置忽略表。带自定义忽略表的放置调用走该调用自己的过滤。[静态 helper](../../../raw/current/scripts/standardcomponents.lua#L650-L661) [放置过滤](../../../raw/current/scripts/components/map.lua#L189-L199) [放置消费](../../../raw/current/scripts/components/map.lua#L263-L279) |
+| 静态物理和放置检查 | 五种静态柱的 helper 加 `blocker`，设物理组为 `OBSTACLES`，掩码纳入物品、角色和巨型生物。钟乳柱的 `NOBLOCK` 进入默认放置忽略表。带自定义忽略表的放置调用走该调用自己的过滤。[静态 helper](../../../raw/current/scripts/standardcomponents.lua#L658-L669) [放置过滤](../../../raw/current/scripts/components/map.lua#L189-L199) [放置消费](../../../raw/current/scripts/components/map.lua#L263-L279) |
 | 通行与传送检查 | `Map:IsPassableAtPoint` 检查地面／平台这一层，柱子的物理体仍由碰撞系统处理。以瞬移法杖为例，请求和落点执行另查地面目标阻碍及跨区域传送许可。阻碍查询收 `groundtargetblocker` 和 `groundhole`，本族工厂没有给柱体加这两个标签。[地面判断](../../../raw/current/scripts/components/map.lua#L40-L72) [阻碍标签](../../../raw/current/scripts/components/map.lua#L206-L207) [阻碍查询](../../../raw/current/scripts/components/map.lua#L227-L237) [法杖请求与结算](../../../raw/current/scripts/components/blinkstaff.lua#L51-L68) [跨区域许可](../../../raw/current/scripts/componentutil.lua#L1390-L1408) |
 | 守护者碰撞与 AI | `pillar_ruins` 的 `charge_barrier` 使符合速度等门禁的碰撞处理发出 `collision_stun`。同柱的 `quake_on_charge` 分支将目标记入近期碰撞表，推柱体 `shake` 并调用地震函数。AI 同样用 `quake_on_charge` 搜柱确定近柱和跳砸条件。其余五项也能接收 `shake`，工厂只给遗迹柱两个守护者专用标签。[标签与监听](../../../raw/current/scripts/prefabs/pillar.lua#L22-L44) [碰撞安装](../../../raw/current/scripts/prefabs/minotaur.lua#L530-L531) [速度等门禁](../../../raw/current/scripts/prefabs/minotaur.lua#L282-L290) [碰撞消费](../../../raw/current/scripts/prefabs/minotaur.lua#L254-L269) [近柱查询](../../../raw/current/scripts/brains/minotaurbrain.lua#L60-L67) [跳砸检查](../../../raw/current/scripts/brains/minotaurbrain.lua#L125-L136) · [[reference/prefabs/minotaur#受击阶段与场地碰撞|远古守护者的场地碰撞]] |
-| 动态 `timer`、地震及落石 | 守护者对遗迹柱尝试发起微型地震时查柱上的 `ram_quake`。通过后发 `ms_miniquake`，尝试安排落石，必要时给柱加 `timer` 并启动 20 秒计时。这个计时和守护者自己的近期碰撞表分别控制回调。原版重载柱体时工厂未挂 `timer`，且该计时保存数据未请求自动补组件。地震与落石各自结算。[地震及冷却](../../../raw/current/scripts/prefabs/minotaur.lua#L203-L217) [近期碰撞](../../../raw/current/scripts/prefabs/minotaur.lua#L254-L266) [落石门禁与放置](../../../raw/current/scripts/prefabs/minotaur.lua#L344-L377) [世界地震监听](../../../raw/current/scripts/components/quaker.lua#L743) [计时保存](../../../raw/current/scripts/components/timer.lua#L122-L142) [缺失组件回载](../../../raw/current/scripts/entityscript.lua#L1979-L2007) · [[reference/components/quaker#地震生命周期|地震机制]] · [[reference/prefabs/cave-rock-obstacles|块状废墟]] |
+| 动态 `timer`、地震及落石 | 守护者对遗迹柱尝试发起微型地震时查柱上的 `ram_quake`。通过后发 `ms_miniquake`，尝试安排落石，必要时给柱加 `timer` 并启动 20 秒计时。这个计时和守护者自己的近期碰撞表分别控制回调。原版重载柱体时工厂未挂 `timer`，且该计时保存数据未请求自动补组件。地震与落石各自结算。[地震及冷却](../../../raw/current/scripts/prefabs/minotaur.lua#L203-L217) [近期碰撞](../../../raw/current/scripts/prefabs/minotaur.lua#L254-L266) [落石门禁与放置](../../../raw/current/scripts/prefabs/minotaur.lua#L344-L377) [世界地震监听](../../../raw/current/scripts/components/quaker.lua#L750) [计时保存](../../../raw/current/scripts/components/timer.lua#L122-L142) [缺失组件回载](../../../raw/current/scripts/entityscript.lua#L1987-L2015) · [[reference/components/quaker#地震生命周期|地震机制]] · [[reference/prefabs/cave-rock-obstacles|块状废墟]] |
 
 ## 验证记录
 
 - Steam buildid 26797476 源码核对六项注册、简中命名路径、新图权重与布局样例、两条旧档补建路径（月亮蘑菇林静态布局，以及 5.24 蝙蝠洞仅补洞实体、不铺柱体布局）、端分界、放置检测和远古守护者撞柱。[5.24 升级标记](../../../raw/current/scripts/savefileupgrades.lua#L1417-L1420) [主模拟专用](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L9) [读回标记](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L1131) [候选节点与两次尝试](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L586-L601) [只生成实体](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L85-L105) [执行后清标记](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L1076-L1079)
 - 同版核对三个月光玻璃钟乳柱的工厂拼名、动画、默认放置过滤和三处房间分布。按三个注册名精确查 `languages/chinese_s.po` 的 `STRINGS.NAMES`，均无命中。
 - 未穷举布局组合、碰撞边缘、客户端寻路及实际传送落点表现。未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/landmark-natural-resources-index|自然资源与地貌]]。

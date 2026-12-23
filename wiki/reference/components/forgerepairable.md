@@ -1,12 +1,12 @@
 ---
 title: "forgerepairable"
 created: "2026-10-26"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "目标侧维护锻造材料与可修标签，经修理包补满耐久，并以标准破损／修复回调恢复装备功能。"
 aliases: ["锻造装备可修状态", "破损装备修复", "修理包目标", "forgerepairable"]
 tags: [component, equipment, lifecycle, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/forgerepairable.lua", "components/forgerepair.lua", "components/armor.lua", "components/finiteuses.lua", "components/fueled.lua", "standardcomponents.lua", "prefabs/armor_lunarplant.lua", "prefabs/pickaxe_lunarplant.lua", "prefabs/voidcloth_umbrella.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,9 +18,9 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在被修目标，管理 repairmaterial／repairable 与候选标签，确认门禁后委托 [[reference/components/forgerepair]] 修理并消费材料。原版月亮护甲、亮茄镐与虚空伞都有现用接线。[forgerepairable.lua:58](../../../raw/current/scripts/components/forgerepairable.lua#L58 [armor_lunarplant.lua:228](../../../raw/current/scripts/prefabs/armor_lunarplant.lua#L228 [pickaxe_lunarplant.lua:215](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L215 [voidcloth_umbrella.lua:419](../../../raw/current/scripts/prefabs/voidcloth_umbrella.lua#L419
-- 优先使用：原版式可破损装备用 MakeForgeRepairable 配套保留实体、卸装、耗尽及恢复回调；不能只加目标标签就保证破损后仍有物品可修。[standardcomponents.lua:1851](../../../raw/current/scripts/standardcomponents.lua#L1851
+- 优先使用：原版式可破损装备用 MakeForgeRepairable 配套保留实体、卸装、耗尽及恢复回调；不能只加目标标签就保证破损后仍有物品可修。[standardcomponents.lua:1644](../../../raw/current/scripts/standardcomponents.lua#L1644
 - 重要副作用：Repair 依次查材料相等、repairable 标志与材料实际修理结果；标志和标签不独立等于真实损坏状态，需 armor／finiteuses／fueled 的刷新接线。[forgerepairable.lua:58](../../../raw/current/scripts/components/forgerepairable.lua#L58
-- 修改边界：服务端目标组件，候选动作读取其标签。REPAIR 优先普通 repairable，锻造目标分支在后；两者并存时不能假定锻造修理包会进入这里。[actions.lua:984](../../../raw/current/scripts/actions.lua#L984
+- 修改边界：服务端目标组件，候选动作读取其标签。REPAIR 优先普通 repairable，锻造目标分支在后；两者并存时不能假定锻造修理包会进入这里。[actions.lua:984-1000](../../../raw/current/scripts/actions.lua#L984-L1000
 
 ## 关键接口
 
@@ -47,9 +47,9 @@ Repair 自己不把 repairable 设为 false；一般由材料 SetPercent(1) 触�
 
 ### 标准组装的破损保留与恢复
 
-MakeForgeRepairable(inst,material,onbroken,onrepaired) 依 armor→finiteuses→fueled 优先选择耗尽处理：armor 还设 KeepOnFinished(true)，再给选定组件装 `_onbroken`。该回调先卸下已装备目标并尝试放回主人库存，随后调用传入 onbroken；最后 helper 添加目标组件、材料及修复回调。[standardcomponents.lua:1851](../../../raw/current/scripts/standardcomponents.lua#L1851
+MakeForgeRepairable(inst,material,onbroken,onrepaired) 依 armor→finiteuses→fueled 优先选择耗尽处理：armor 还设 KeepOnFinished(true)，再给选定组件装 `_onbroken`。该回调先卸下已装备目标并尝试放回主人库存，随后调用传入 onbroken；最后 helper 添加目标组件、材料及修复回调。[standardcomponents.lua:1644](../../../raw/current/scripts/standardcomponents.lua#L1644
 
-helper 不统一添加 broken 标签、禁用工具／武器或修复动画，这些由宿主 onbroken／onrepaired 做。它会设置现有耗尽回调，DEBUG_MODE 下对已有回调有断言；接入时必须核对原目标回调，不能当作无副作用的追加监听，也不应对已安装目标反复调用 helper。[standardcomponents.lua:1867](../../../raw/current/scripts/standardcomponents.lua#L1867
+helper 不统一添加 broken 标签、禁用工具／武器或修复动画，这些由宿主 onbroken／onrepaired 做。它会设置现有耗尽回调，DEBUG_MODE 下对已有回调有断言；接入时必须核对原目标回调，不能当作无副作用的追加监听，也不应对已安装目标反复调用 helper。[standardcomponents.lua:1660](../../../raw/current/scripts/standardcomponents.lua#L1660
 
 本组件没有 OnSave／OnLoad，材料／回调由 Prefab 重新设置；耐久本身由原组件保存恢复。armor:OnLoad 调 SetCondition、finiteuses:OnLoad 调 SetUses、fueled:OnLoad 调 InitializeFuelLevel，分别经过其事件／字段刷新路径，仍受上表门禁影响。宿主装备功能和外观恢复须另核对，不能只看可修标签。[armor.lua:116](../../../raw/current/scripts/components/armor.lua#L116 [finiteuses.lua:54](../../../raw/current/scripts/components/finiteuses.lua#L54 [fueled.lua:139](../../../raw/current/scripts/components/fueled.lua#L139 [fueled.lua:289](../../../raw/current/scripts/components/fueled.lua#L289
 
@@ -66,7 +66,7 @@ OnRemoveFromEntity 在 repairable 且有材料时移除对应目标标签；不�
 ## 常见陷阱与限制
 
 - **材料名相同就能修**：repairable 真值和实际选定分支仍是独立门禁；SetRepairMaterial 不检测耐久，直接 SetRepairable(true) 也不能保证材料 OnRepair 会成功。[forgerepairable.lua:46](../../../raw/current/scripts/components/forgerepairable.lua#L46 [forgerepairable.lua:58](../../../raw/current/scripts/components/forgerepairable.lua#L58
-- **先损耗 finiteuses、后加组件就自动出现动作**：构造没读次数比例，需安装后刷新或显式初始化；普通 repairable 并存时还会优先截获次数刷新和 REPAIR 动作。[forgerepairable.lua:22](../../../raw/current/scripts/components/forgerepairable.lua#L22 [finiteuses.lua:1](../../../raw/current/scripts/components/finiteuses.lua#L1 [actions.lua:984](../../../raw/current/scripts/actions.lua#L984
+- **先损耗 finiteuses、后加组件就自动出现动作**：构造没读次数比例，需安装后刷新或显式初始化；普通 repairable 并存时还会优先截获次数刷新和 REPAIR 动作。[forgerepairable.lua:22](../../../raw/current/scripts/components/forgerepairable.lua#L22 [finiteuses.lua:1](../../../raw/current/scripts/components/finiteuses.lua#L1 [actions.lua:984-1000](../../../raw/current/scripts/actions.lua#L984-L1000
 - **修复百分比也自动恢复所有功能**：SetPercent 只管所选耐久；破损时移除的装备／工具等组件要靠目标 onrepaired 恢复，回调参数中的材料还可能已经被消费移除。[forgerepair.lua:47](../../../raw/current/scripts/components/forgerepair.lua#L47 [pickaxe_lunarplant.lua:146](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L146
 
 ## 验证记录
@@ -77,3 +77,4 @@ OnRemoveFromEntity 在 repairable 且有材料时移除对应目标标签；不�
 
 相关：[[reference/components/forgerepair]]；[[reference/components/armor]]；[[reference/components/finiteuses]]；[[reference/components/fueled]]；普通目标修复见 [[reference/components/repairable]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

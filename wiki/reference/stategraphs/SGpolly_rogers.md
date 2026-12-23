@@ -1,12 +1,12 @@
 ---
 title: "波莉·罗杰与咸狗状态图"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: stategraph
 summary: "对照波莉的滑翔飞走、咸狗出场返还、两型拾物交付的执行帧与抖盐动画的结算。"
 aliases: ["SGpolly_rogers", "SGsalty_dog", "波莉状态图", "咸狗状态图", "咸狗抖盐帧", "波莉拾物帧"]
 tags: [mechanism, state-machine, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [prefabs/polly_rogers.lua, prefabs/hats.lua, stategraphs/SGpolly_rogers.lua, stategraphs/SGsalty_dog.lua, stategraphs/commonstates.lua, stategraph.lua, entityscript.lua, bufferedaction.lua, actions.lua, constants.lua]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-[[reference/prefabs/polly_rogers|波莉·罗杰与咸狗]]共用行为树，各自挂不同的状态图。波莉初始化的活体分支进 `glide`，咸狗的初态是 `summon`。带物、交付与退场各有自己的时间点。 [波莉装配](../../../raw/current/scripts/prefabs/polly_rogers.lua#L106-L118) · [咸狗装配](../../../raw/current/scripts/prefabs/polly_rogers.lua#L231-L247) · [波莉图名和初态](../../../raw/current/scripts/stategraphs/SGpolly_rogers.lua#L626-L629) · [共用初始态](../../../raw/current/scripts/stategraphs/commonstates.lua#L2895-L2902) · [咸狗初态](../../../raw/current/scripts/stategraphs/SGsalty_dog.lua#L480)
+[[reference/prefabs/polly_rogers|波莉·罗杰与咸狗]]共用行为树，各自挂不同的状态图。波莉初始化的活体分支进 `glide`，咸狗的初态是 `summon`。带物、交付与退场各有自己的时间点。 [波莉装配](../../../raw/current/scripts/prefabs/polly_rogers.lua#L106-L118) · [咸狗装配](../../../raw/current/scripts/prefabs/polly_rogers.lua#L231-L247) · [波莉图名和初态](../../../raw/current/scripts/stategraphs/SGpolly_rogers.lua#L626-L629) · [共用初始态](../../../raw/current/scripts/stategraphs/commonstates.lua#L2911-L2918) · [咸狗初态](../../../raw/current/scripts/stategraphs/SGsalty_dog.lua#L480)
 
 ## 拾物和交付的提交点
 
@@ -26,7 +26,7 @@ status: active
 | `PICKUP`／`CHECKTRAP` | 进 `take` 后第 7 帧提交。 [映射](../../../raw/current/scripts/stategraphs/SGpolly_rogers.lua#L3-L10) · [时点](../../../raw/current/scripts/stategraphs/SGpolly_rogers.lua#L86-L108) | `pickup` 从动画第 6 帧起播，入态读缓冲供瞄向和移动。状态起点后 15 帧（`21−6`）读取**当时**的缓冲目标，有效且水平距离不超过 1.75 才尝试提交。 [映射](../../../raw/current/scripts/stategraphs/SGsalty_dog.lua#L4-L11) · [扑与执行门禁](../../../raw/current/scripts/stategraphs/SGsalty_dog.lua#L231-L318) |
 | `GIVE`／`GIVEALLTOPLAYER`／`DROP` | `give` 入态后第 4 帧提交。 [时点](../../../raw/current/scripts/stategraphs/SGpolly_rogers.lua#L110-L132) | `give` 入态后第 10 帧提交。离态仅在实体缓冲仍等于入态所记缓冲时清它。 [时点和离态](../../../raw/current/scripts/stategraphs/SGsalty_dog.lua#L377-L409) |
 
-- 咸狗扑物移动阶段若发现缓冲被换，按无目标处理并清当前缓冲。提交帧重新读目标，缺目标、引用失效或超距都会写 `missed`，只据该标志选失败或成功动画。调用提交仍要过通用动作校验，回演出成功动画不证明进了库存。两型 `PerformBufferedAction()` 实际执行实体上的缓冲，`GetBufferedAction()` 在该字段空时还可返回移动组件的缓冲。 [扑物逻辑](../../../raw/current/scripts/stategraphs/SGsalty_dog.lua#L243-L318) · [读取与执行](../../../raw/current/scripts/entityscript.lua#L1679-L1716) · [动作校验](../../../raw/current/scripts/bufferedaction.lua#L22-L46) · [玩家接物执行](../../../raw/current/scripts/actions.lua#L2375-L2395)
+- 咸狗扑物移动阶段若发现缓冲被换，按无目标处理并清当前缓冲。提交帧重新读目标，缺目标、引用失效或超距都会写 `missed`，只据该标志选失败或成功动画。调用提交仍要过通用动作校验，回演出成功动画不证明进了库存。两型 `PerformBufferedAction()` 实际执行实体上的缓冲，`GetBufferedAction()` 在该字段空时还可返回移动组件的缓冲。 [扑物逻辑](../../../raw/current/scripts/stategraphs/SGsalty_dog.lua#L243-L318) · [读取与执行](../../../raw/current/scripts/entityscript.lua#L1687-L1724) · [动作校验](../../../raw/current/scripts/bufferedaction.lua#L22-L46) · [玩家接物执行](../../../raw/current/scripts/actions.lua#L2376-L2396)
 
 ## 波莉的落地演出和飞走
 
@@ -46,5 +46,6 @@ status: active
 ## 验证记录
 
 - Steam build 26474873 静态核对两图的出退场、演出、动作提交和抖盐时间轴。未运行游戏，未重放施加击退、重新装备或同帧换缓冲的组合。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/index|生物状态图]]。

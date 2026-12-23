@@ -1,12 +1,12 @@
 ---
 title: 声音预加载与混音切换
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 查声音文件何时预加载、TheMixer 如何按优先级切换通道音量，以及暂停、滤镜和循环声各自的撤销条件。
 aliases: [TheMixer, PushMix, PopMix, DeleteMix, PreloadSounds, 暂停混音, 声音预加载]
 tags: [mechanism, engine, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - mixer.lua
   - mixes.lua
@@ -32,18 +32,18 @@ status: active
 
 ## 快速判断
 
-- **职责与适用**　文件预读、播放事件、调节通道音量各有入口。排查“风暴结束仍有声音”时，要同时查混音的退出和发声器的停止调用。[预读](../../../../raw/current/scripts/preloadsounds.lua#L267-L270) [月风暴表现](../../../../raw/current/scripts/widgets/moonstormover.lua#L326-L340)
+- **职责与适用**　文件预读、播放事件、调节通道音量各有入口。排查“风暴结束仍有声音”时，要同时查混音的退出和发声器的停止调用。[预读](../../../../raw/current/scripts/preloadsounds.lua#L270-L273) [月风暴表现](../../../../raw/current/scripts/widgets/moonstormover.lua#L326-L340)
 - **优先使用**　查音量覆盖先看 `TheMixer.stack[1]` 的优先级和通道表，再看是否仍在过渡。查闷音、滤频去看 [[reference/components/dsp|世界组件 dsp]]。[排序](../../../../raw/current/scripts/mixer.lua#L132-L145) [刷新滤镜](../../../../raw/current/scripts/components/dsp.lua#L81-L108)
 - **重要副作用**　每次成功推入都追加一项，按名字弹出只移走首个匹配项。重复推入后弹一次，原效果可能还在。[推入](../../../../raw/current/scripts/mixer.lua#L134-L145) [弹出](../../../../raw/current/scripts/mixer.lua#L103-L113)
-- **修改边界**　启动脚本创建 `TheMixer`、`WallUpdate` 驱动它时均未按专服跳过。森林、洞穴安装 `dsp` 另有非专服条件。不能由 Lua 对象存在推断专服有实际声音输出。[创建](../../../../raw/current/scripts/main.lua#L281-L284) [驱动](../../../../raw/current/scripts/update.lua#L71-L76) [森林](../../../../raw/current/scripts/prefabs/forest.lua#L626-L629) [洞穴](../../../../raw/current/scripts/prefabs/cave.lua#L339-L344)
+- **修改边界**　启动脚本创建 `TheMixer`、`WallUpdate` 驱动它时均未按专服跳过。森林、洞穴安装 `dsp` 另有非专服条件。不能由 Lua 对象存在推断专服有实际声音输出。[创建](../../../../raw/current/scripts/main.lua#L281-L284) [驱动](../../../../raw/current/scripts/update.lua#L71-L76) [森林](../../../../raw/current/scripts/prefabs/forest.lua#L629-L632) [洞穴](../../../../raw/current/scripts/prefabs/cave.lua#L339-L344)
 
 ## 关键流程
 
 ### 为什么载入了声音脚本却没看到文件预读
 
-1. `main.lua` 先载入 `mainfunctions` 和 `preloadsounds`，之后才载入 `constants`。声音表和函数定义在前，事件音乐常量等到调用时才取。[加载顺序](../../../../raw/current/scripts/main.lua#L185-L187) [常量](../../../../raw/current/scripts/main.lua#L206) [读取位置](../../../../raw/current/scripts/preloadsounds.lua#L283-L287)
-2. 在本版全部 Lua 中按 `PreloadSounds` 和 `PreloadSoundList` 查直连调用，前者的外部调用在 `GlobalInit` 的 `PLATFORM == "PS4"` 分支，启动处还要求 `RUN_GLOBAL_INIT`。这条路径不能外推到所有平台或每次换世界。[启动条件](../../../../raw/current/scripts/main.lua#L454-L455) [平台条件](../../../../raw/current/scripts/mainfunctions.lua#L1474-L1481)
-3. `PreloadSounds` 先用 `IsDLCInstalled(REIGN_OF_GIANTS)` 决定是否预读 DLC 表，接着读主表，最后按节庆、特殊活动、默认前端音乐的优先顺序取首个有效表的 `bank`。`PreloadSoundList` 给各文件名加 `sound/` 前缀并调用 `TheSim:PreloadFile`。这里检查安装状态。生成参数中的 DLC 启用表见 [[reference/mechanisms/core/terrain-postload|地皮表现、世界生成替换与平台加载补丁]]。[安装查询](../../../../raw/current/scripts/dlcsupport.lua#L137-L142) [两份清单](../../../../raw/current/scripts/preloadsounds.lua#L3-L25) [预读路径](../../../../raw/current/scripts/preloadsounds.lua#L267-L288) [音乐表中的 bank 与 sound](../../../../raw/current/scripts/constants.lua#L1002-L1021)
+1. `main.lua` 先载入 `mainfunctions` 和 `preloadsounds`，之后才载入 `constants`。声音表和函数定义在前，事件音乐常量等到调用时才取。[加载顺序](../../../../raw/current/scripts/main.lua#L185-L187) [常量](../../../../raw/current/scripts/main.lua#L206) [读取位置](../../../../raw/current/scripts/preloadsounds.lua#L286-L290)
+2. 在本版全部 Lua 中按 `PreloadSounds` 和 `PreloadSoundList` 查直连调用，前者的外部调用在 `GlobalInit` 的 `PLATFORM == "PS4"` 分支，启动处还要求 `RUN_GLOBAL_INIT`。这条路径不能外推到所有平台或每次换世界。[启动条件](../../../../raw/current/scripts/main.lua#L454-L455) [平台条件](../../../../raw/current/scripts/mainfunctions.lua#L1478-L1485)
+3. `PreloadSounds` 先用 `IsDLCInstalled(REIGN_OF_GIANTS)` 决定是否预读 DLC 表，接着读主表，最后按节庆、特殊活动、默认前端音乐的优先顺序取首个有效表的 `bank`。`PreloadSoundList` 给各文件名加 `sound/` 前缀并调用 `TheSim:PreloadFile`。这里检查安装状态。生成参数中的 DLC 启用表见 [[reference/mechanisms/core/terrain-postload|地皮表现、世界生成替换与平台加载补丁]]。[安装查询](../../../../raw/current/scripts/dlcsupport.lua#L137-L142) [两份清单](../../../../raw/current/scripts/preloadsounds.lua#L3-L25) [预读路径](../../../../raw/current/scripts/preloadsounds.lua#L270-L291) [音乐表中的 bank 与 sound](../../../../raw/current/scripts/constants.lua#L1002-L1021)
 
 ### 哪份混音决定音量
 
@@ -70,7 +70,7 @@ status: active
 ### 进入世界与两种暂停
 
 - 世界监听 `playeractivated`。玩家是无缝切换目标时回调提前退出。其余情况下，若世界未停用，按淡入状态直接调用 `ActivateWorld` 或交给前端淡入回调。`ActivateWorld` 执行时仍检查世界存在且未停用，随后解除本地暂停、恢复 `master` 至 1，推入 `override_normal_mix` 或 `normal`。覆盖属性先看世界设置，再查游戏模式。停用世界的代码按字面量弹出 `normal`，不能据此认定覆盖名一并移除。[监听](../../../../raw/current/scripts/gamelogic.lua#L993-L996) [切换与淡入分支](../../../../raw/current/scripts/gamelogic.lua#L711-L731) [激活与停用](../../../../raw/current/scripts/gamelogic.lua#L693-L707) [属性查找](../../../../raw/current/scripts/gamemodes.lua#L205-L210) [模式示例](../../../../raw/current/scripts/gamemodes.lua#L85) [覆盖配置](../../../../raw/current/scripts/mixes.lua#L159-L170)
-- `SetPause` 在状态改变时推入或弹出 `pause`，其优先级 4、HUD 通道目标 0.6。`OnServerPauseDirty` 则看 `(pause or autopause) and not gameautopause`，由假变真推入 `serverpause`，为假时尝试 `DeleteMix`。这份配置优先级为 2147483647，HUD 为 1，表内其余通道为 0。[本地暂停](../../../../raw/current/scripts/mainfunctions.lua#L963-L970) [服务器暂停](../../../../raw/current/scripts/mainfunctions.lua#L801-L822) [通道名](../../../../raw/current/scripts/mixes.lua#L3-L12) [两份配置](../../../../raw/current/scripts/mixes.lua#L58-L83)
+- `SetPause` 在状态改变时推入或弹出 `pause`，其优先级 4、HUD 通道目标 0.6。`OnServerPauseDirty` 则看 `(pause or autopause) and not gameautopause`，由假变真推入 `serverpause`，为假时尝试 `DeleteMix`。这份配置优先级为 2147483647，HUD 为 1，表内其余通道为 0。[本地暂停](../../../../raw/current/scripts/mainfunctions.lua#L967-L974) [服务器暂停](../../../../raw/current/scripts/mainfunctions.lua#L801-L822) [通道名](../../../../raw/current/scripts/mixes.lua#L3-L12) [两份配置](../../../../raw/current/scripts/mixes.lua#L58-L83)
 
 ### 同步退出月风暴混音和循环声
 
@@ -81,5 +81,6 @@ status: active
 - 源码审阅　2026-12-12，Steam buildid 26797476。核对预载入口、混音注册与切换、暂停、滤镜及月风暴控件。
 - 未覆盖　引擎侧其他预载路径、实际音频输出、零时长运算的运行结果及全部游戏模式的退出清理。
 - 游戏运行　未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 同一更新函数中的镜头偏移见 [[reference/mechanisms/core/camera-postprocess|镜头抖动与画面后处理]]。返回 [[index/reference/mechanisms/core/index|核心系统与工具]]。

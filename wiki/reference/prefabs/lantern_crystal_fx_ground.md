@@ -1,13 +1,13 @@
 ---
 title: "盐灯持续光点特效（lantern_crystal_fx_ground）"
 created: "2026-10-29"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "盐灯皮肤提灯的持续光点动画特效：同一工厂用共同函数注册 ground 与 held 两个实体，显式循环播放 idle 动画，无粒子；KillFX 立即 Remove，无 pst 动画。"
 aliases: ["lantern_crystal_fx_ground", "lantern_crystal_fx_held", "盐灯特效", "盐灯光点", "提灯光尘特效"]
 tags: [prefab, fx, lifecycle, server-client]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lantern_crystal_fx.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "prefabs/mininglantern.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -30,7 +30,7 @@ status: active
 | `lantern_crystal_fx_ground` | commonfn("idle_ground") → Transform／AnimState／Network＋FX 标签 → SetPristine → 主模拟 persists=false＋安装 KillFX | 联网动画实体；显式循环；POPULATING 无处理（不随机帧）。[groundfn](../../../raw/current/scripts/prefabs/lantern_crystal_fx.lua#L38-L40)、[commonfn](../../../raw/current/scripts/prefabs/lantern_crystal_fx.lua#L11-L36) |
 | `lantern_crystal_fx_held` | commonfn("idle_held")，其余完全同 ground | 仅动画名不同；Follower 由宿主装载协议添加。[heldfn](../../../raw/current/scripts/prefabs/lantern_crystal_fx.lua#L42-L44)、[注册](../../../raw/current/scripts/prefabs/lantern_crystal_fx.lua#L46-L47) |
 
-皮肤键 `STRINGS.SKIN_NAMES.lantern_crystal` 为"盐灯"（官方译名，msgid "Salt Lamp"）；未发现 FX 注册名的直接 NAMES 翻译条目，标题"持续光点特效"是按 ddot_small 符号与 idle 动画写的已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L398604-L398607)。皮肤 `lantern_crystal` 的 init_fn 传 overridesymbols { "ddot_small" } 与跟手偏移 Vector3(93, -55, 0)（其余提灯皮肤多为 (67, -7, 0)）。[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7495-L7505)
+皮肤键 `STRINGS.SKIN_NAMES.lantern_crystal` 为"盐灯"（官方译名，msgid "Salt Lamp"）；未发现 FX 注册名的直接 NAMES 翻译条目，标题"持续光点特效"是按 ddot_small 符号与 idle 动画写的已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L401879-L401882)。皮肤 `lantern_crystal` 的 init_fn 传 overridesymbols { "ddot_small" } 与跟手偏移 Vector3(93, -55, 0)（其余提灯皮肤多为 (67, -7, 0)）。[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7604-L7614)
 
 ## 关联机制导航
 
@@ -61,3 +61,4 @@ status: active
 返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "boatmagnet"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "船载磁铁结构：配对信标并算出牵引方向、力与限速，由 boatphysics 施加到船体。"
 aliases: ["船用磁铁", "自动航行磁铁", "磁铁与信标配对", "boatmagnet"]
 tags: [component, lifecycle, callback, state-machine]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/boatmagnet.lua", "components/boatmagnetbeacon.lua", "components/boatphysics.lua", "prefabs/boat_magnet.lua", "prefabs/boat_magnet_beacon.lua", "stategraphs/SGboatmagnet.lua", "actions.lua", "componentactions.lua", "tuning.lua", "simutil.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：`boat_magnet` 结构上的服务端组件，负责“找信标→配对→维持或断开→算牵引方向、力与速度上限”，本身不改船速。宿主是 prefab `boat_magnet`（工厂在 `ismastersim` 后 `AddComponent`，注册名同为 `boat_magnet`，另有可部署套件 `boat_magnet_kit`）。[宿主](../../../raw/current/scripts/prefabs/boat_magnet.lua#L94-L119)、[注册](../../../raw/current/scripts/prefabs/boat_magnet.lua#L145-L146)
-- 优先使用：玩家流程已由动作与 SG 封装：`BOAT_MAGNET_ACTIVATE` 进 `search_pre`，搜索动画结束后在 24 内找最近未配对信标并 `PairWithBeacon`；`BOAT_MAGNET_DEACTIVATE` 调 `UnpairWithBeacon`。模组在服务端读 `PairedBeacon()` 或调这两个方法即可。[动作](../../../raw/current/scripts/actions.lua#L5001-L5013)、[搜索落点](../../../raw/current/scripts/stategraphs/SGboatmagnet.lua#L120-L142)
+- 优先使用：玩家流程已由动作与 SG 封装：`BOAT_MAGNET_ACTIVATE` 进 `search_pre`，搜索动画结束后在 24 内找最近未配对信标并 `PairWithBeacon`；`BOAT_MAGNET_DEACTIVATE` 调 `UnpairWithBeacon`。模组在服务端读 `PairedBeacon()` 或调这两个方法即可。[动作](../../../raw/current/scripts/actions.lua#L5009-L5021)、[搜索落点](../../../raw/current/scripts/stategraphs/SGboatmagnet.lua#L120-L142)
 - 重要副作用：配对即 `StartUpdatingComponent(self)`，每帧推 `boatmagnet_pull_start`（不是边沿事件）并旋转磁铁模型；磁铁与信标都加 `paired` tag。目标消失或距离超过 48 会自动解除。[配对](../../../raw/current/scripts/components/boatmagnet.lua#L128-L148)、[每帧](../../../raw/current/scripts/components/boatmagnet.lua#L294-L334)
 - 修改边界：只在服务端存在，客户端实体没有该组件；本组件只产出力参数，真正改速度的是 boatphysics，推进链见 [[reference/components/boatphysics]]；信标侧只登记配对与开关，见 [[reference/components/boatmagnetbeacon]]。
 
@@ -110,3 +110,4 @@ end
 相关：[[reference/components/boatphysics]]、[[reference/components/boatmagnetbeacon]]、[[reference/components/hull]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

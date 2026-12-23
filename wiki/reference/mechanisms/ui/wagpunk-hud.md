@@ -1,12 +1,12 @@
 ---
 title: W.A.R.B.I.S.头戴齿轮的目标与距离显示
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 排查瓦器头盔 HUD 有边框却没目标、距离环变化和卸帽后更新残留，区分佩戴、目标与阶段通知。
 aliases: [瓦器头盔 HUD, 头戴齿轮距离环, 卸帽后仍在更新, WagpunkUI, wagpunkui_targetupdate, wagpunk_changelevel, crosshairDist]
 tags: [mechanism, ui, event, lifecycle, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: [screens/playerhud.lua, widgets/wagpunkui.lua, widgets/wagpunkui_overlay.lua, widgets/wagpunkui_crosshair.lua, widgets/wagpunkui_distmeter.lua, widgets/widget.lua, prefabs/hats.lua, prefabs/hud.lua, components/targettracker.lua, componentutil.lua, entityscript.lua, update.lua, languages/chinese_s.po]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 本地玩家 HUD 在 `overlayroot` 的 `InkOver` 后、`DroneZapOver` 前构造 `WagpunkUI(owner)`，字段拼作 `HUD.Wagpunkui`。`wagpunkhat` 的简中名是 [W.A.R.B.I.S.头戴齿轮](../../../../raw/current/scripts/languages/chinese_s.po#L351535-L351537)。控件在装备前即可存在，初始五个动画子控件都隐藏。[挂载](../../../../raw/current/scripts/screens/playerhud.lua#L205-L208) · [初始状态](../../../../raw/current/scripts/widgets/wagpunkui.lua#L8-L51)
+- 本地玩家 HUD 在 `overlayroot` 的 `InkOver` 后、`DroneZapOver` 前构造 `WagpunkUI(owner)`，字段拼作 `HUD.Wagpunkui`。`wagpunkhat` 的简中名是 [W.A.R.B.I.S.头戴齿轮](../../../../raw/current/scripts/languages/chinese_s.po#L354250-L354252)。控件在装备前即可存在，初始五个动画子控件都隐藏。[挂载](../../../../raw/current/scripts/screens/playerhud.lua#L205-L208) · [初始状态](../../../../raw/current/scripts/widgets/wagpunkui.lua#L8-L51)
 - 有边框却无目标，先查 `wagpunkui_worn` 和 `wagpunkui_targetupdate` 各自是否到达。`SetHat` 只存帽子并启动边框，`SetTarget` 收到非空目标才向玩家登记更新。[监听与目标](../../../../raw/current/scripts/widgets/wagpunkui.lua#L53-L91) · [佩戴](../../../../raw/current/scripts/widgets/wagpunkui.lua#L113-L117)
 - 换帽时要分别看画面清空与更新注销。`HatRemoved` 以帽子实例判等，`SetTarget(nil)` 才调用玩家的 `StopUpdatingComponent`。[卸帽](../../../../raw/current/scripts/widgets/wagpunkui.lua#L120-L141) · [失去目标](../../../../raw/current/scripts/widgets/wagpunkui.lua#L86-L90)
 
@@ -25,13 +25,13 @@ status: active
 
 ### 帽子和目标分别怎样到达 UI
 
-`MakeHat("wagpunk")` 走 `fns.wagpunk`。帽子在主模拟分支之前建立 `_wearer`、`_target` 与 `_synch`。非专服监听前两项的 dirty，`OnSynchDirty` 的监听延至零延时任务安装。主模拟再建 classified、追踪组件并设置穿脱回调。追查画面信号应从这些字段和帽子 FX 入手。装备属性另见 [[reference/prefabs/hats-armor|防护帽]]。[注册](../../../../raw/current/scripts/prefabs/hats.lua#L7933) · [选厂](../../../../raw/current/scripts/prefabs/hats.lua#L6929-L6932) · [构造与分端](../../../../raw/current/scripts/prefabs/hats.lua#L4615-L4655)
+`MakeHat("wagpunk")` 走 `fns.wagpunk`。帽子在主模拟分支之前建立 `_wearer`、`_target` 与 `_synch`。非专服监听前两项的 dirty，`OnSynchDirty` 的监听延至零延时任务安装。主模拟再建 classified、追踪组件并设置穿脱回调。追查画面信号应从这些字段和帽子 FX 入手。装备属性另见 [[reference/prefabs/hats-armor|防护帽]]。[注册](../../../../raw/current/scripts/prefabs/hats.lua#L8373) · [选厂](../../../../raw/current/scripts/prefabs/hats.lua#L7210-L7213) · [构造与分端](../../../../raw/current/scripts/prefabs/hats.lua#L4615-L4655)
 
 | 通知 | 来源及条件 | 控件响应 |
 |---|---|---|
 | `wagpunkui_worn` / `wagpunkui_removed` | 装备时把 FX 挂到 owner，写阶段 1，再设 `_wearer`。佩戴者 dirty 回调在值等于 `ThePlayer` 时通知佩戴，否则本地玩家存在时向其发移除，参数均为帽子。[装备](../../../../raw/current/scripts/prefabs/hats.lua#L4464-L4473) · [分发](../../../../raw/current/scripts/prefabs/hats.lua#L4567-L4572) | 佩戴播 `hud_0_to_1` 接 `hud1`，不在此补读目标或赋 `self.level`。普通 `equip`、`unequip` 仅在已有帽子失效或其佩戴者不再是本地玩家时补做移除。[控件](../../../../raw/current/scripts/widgets/wagpunkui.lua#L101-L117) |
 | `wagpunkui_targetupdate` | 追踪开始、结束分别写 `_target` 和 nil。dirty 回调先要求 `_wearer:value() == ThePlayer`。空目标直接发清除。非空还需物品副本判定由佩戴者持有，并满足以下任一条件（带 `broken` 标签或装备副本判定已装备）。[追踪事件](../../../../raw/current/scripts/components/targettracker.lua#L86-L108) · [写值与分发](../../../../raw/current/scripts/prefabs/hats.lua#L4545-L4564) | 载荷是目标本身或 nil，不带帽子。非空时分别排入距离环和目标环的开场、后续动画。清目标时隐藏独立距离表，两环播收尾。监听 `crosshair.inst` 的 `animover` 时检查的是 `crosshairDist` 是否在 `distance_meter_pst`，命中才一并隐藏。[动画回调](../../../../raw/current/scripts/widgets/wagpunkui.lua#L42-L47) · [更新入口](../../../../raw/current/scripts/widgets/wagpunkui.lua#L75-L91) |
-| `wagpunk_changelevel` | `wagpunkhat_fx` 的 `level` 变化触发非专服监听，FX 有实体父节点时向它发 `{level = …}`。[FX 注册](../../../../raw/current/scripts/prefabs/hats.lua#L7986-L7988) · [通知](../../../../raw/current/scripts/prefabs/hats.lua#L7080-L7090) | `ChangeLevel` 上升时按新等级选动画。其余情况按旧等级 2–5 回落到 `hud1`，末尾记录传入等级。不要把动画名当作当前追踪结果。[等级消费](../../../../raw/current/scripts/widgets/wagpunkui.lua#L144-L193) |
+| `wagpunk_changelevel` | `wagpunkhat_fx` 的 `level` 变化触发非专服监听，FX 有实体父节点时向它发 `{level = …}`。[FX 注册](../../../../raw/current/scripts/prefabs/hats.lua#L8428-L8430) · [通知](../../../../raw/current/scripts/prefabs/hats.lua#L7376-L7386) | `ChangeLevel` 上升时按新等级选动画。其余情况按旧等级 2–5 回落到 `hud1`，末尾记录传入等级。不要把动画名当作当前追踪结果。[等级消费](../../../../raw/current/scripts/widgets/wagpunkui.lua#L144-L193) |
 | `wagpunkui_synch` | 追踪暂停回调推 `_synch`，dirty 时向当前佩戴者传帽子。[暂停回调](../../../../raw/current/scripts/components/targettracker.lua#L127-L132) · [触发](../../../../raw/current/scripts/prefabs/hats.lua#L4523-L4525) · [转发](../../../../raw/current/scripts/prefabs/hats.lua#L4602-L4605) · [回调接线](../../../../raw/current/scripts/prefabs/hats.lua#L4638-L4643) | 同帽才播 `wagpunk_sync`，自身 `animover` 且仍在该动画时隐藏。[判等](../../../../raw/current/scripts/widgets/wagpunkui.lua#L94-L98) · [收尾](../../../../raw/current/scripts/widgets/wagpunkui.lua#L31-L40) |
 
 ### 距离环如何更新
@@ -60,5 +60,6 @@ status: active
 - 2026-12-12，Steam build 26797476。核对装备、目标与 FX 通知、显示层选择、进度计算和卸帽清理。
 - 未覆盖引擎网络事件时序、资源实际加载及所有套装组合。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/mechanisms/ui/hud-and-widgets-index|制作、状态与画面叠层]]。

@@ -1,12 +1,12 @@
 ---
 title: "playerfloater"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "玩家漂浮物品组件：让手部物品（原版游泳圈）在玩家落水时被 SGwilson float 状态自动装备，回岸或加载时重置。"
 aliases: ["游泳圈", "漂浮装备", "playerfloater"]
 tags: [component, item, equipment, callback]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/playerfloater.lua", "prefabs/flotationcushion.lua", "stategraphs/SGwilson.lua", "prefabs/player_common.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ size_class: simple
 ## 快速判断
 
 - 职责与适用：挂在物品上（原版仅 flotationcushion，[挂接](../../../raw/current/scripts/prefabs/flotationcushion.lua#L63-L65)），负责在玩家落水时把该物品临时变成 equippable 并自动装备、上岸后卸下还原；不实现浮力本身。
-- 优先使用：识别"这是漂浮物品"用 `playerfloater` 标签（构造时加，[ctor](../../../raw/current/scripts/components/playerfloater.lua#L7)），因为 equippable 只在装备期间存在；动作层已按标签识别（([actions.lua:1198-1201](../../../raw/current/scripts/actions.lua#L1198-L1201)）。
+- 优先使用：识别"这是漂浮物品"用 `playerfloater` 标签（构造时加，[ctor](../../../raw/current/scripts/components/playerfloater.lua#L7)），因为 equippable 只在装备期间存在；动作层已按标签识别（([actions.lua:1199-1202](../../../raw/current/scripts/actions.lua#L1199-L1202)）。
 - 重要副作用：`MakeEquippable_Internal` 动态加 equippable 且 `SetPreventUnequipping(true)` 禁止手动卸下（[实现](../../../raw/current/scripts/components/playerfloater.lua#L33-L38)）。
 - 修改边界：装备回调经 equippable 转发；卸下由内部包装函数触发并顺带移除 equippable（[包装](../../../raw/current/scripts/components/playerfloater.lua#L25-L31)）。
 
@@ -37,8 +37,8 @@ size_class: simple
 
 ### 落水自动换装链路（原版参照）
 
-- 前提与选择：宿主 prefab pristine 加 `playerfloater` 标签并设好两个回调（([flotationcushion.lua:63-65](../../../raw/current/scripts/prefabs/flotationcushion.lua#L63-L65)）；玩家侧 float 状态用"有 playerfloater 且当前无 equippable"作为可进入条件（[SGwilson.lua:739](../../../raw/current/scripts/stategraphs/SGwilson.lua#L739）。
-- 生效与撤销：落水进 float 状态时 `AutoDeploy`（([SGwilson.lua:25827-25828](../../../raw/current/scripts/stategraphs/SGwilson.lua#L25839-L25840)）；读档落水失败则 `Reset` 放回背包（([player_common.lua:1342-1352](../../../raw/current/scripts/prefabs/player_common.lua#L1342-L1352)）。
+- 前提与选择：宿主 prefab pristine 加 `playerfloater` 标签并设好两个回调（([flotationcushion.lua:63-65](../../../raw/current/scripts/prefabs/flotationcushion.lua#L63-L65)）；玩家侧 float 状态用"有 playerfloater 且当前无 equippable"作为可进入条件（[SGwilson.lua:749-751](../../../raw/current/scripts/stategraphs/SGwilson.lua#L749-L751）。
+- 生效与撤销：落水进 float 状态时 `AutoDeploy`（([SGwilson.lua:25927-25928](../../../raw/current/scripts/stategraphs/SGwilson.lua#L25927-L25928)）；读档落水失败则 `Reset` 放回背包（([player_common.lua:1342-1352](../../../raw/current/scripts/prefabs/player_common.lua#L1342-L1352)）。
 
 ```lua
 -- 服务端：漂浮物品宿主（flotationcushion 等价最小接法）
@@ -64,3 +64,4 @@ inst.components.playerfloater:SetOnUnequip(OnUnequip)
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

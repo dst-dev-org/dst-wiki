@@ -1,12 +1,12 @@
 ---
 title: "薇诺娜发电机：宝石发电机与发电机（winona_battery_high / winona_battery_low）"
 created: "2026-11-16"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: prefab
 summary: "两档薇诺娜工程电源的结构／物品双形态、部署回收与宝石槽，并承载薇诺娜电路供电接入的宿主侧顺序与门禁主章节。"
 aliases: ["winona_battery_high", "winona_battery_low", "winona_battery_high_item", "winona_battery_low_item", "winona_battery_high_item_placer", "winona_battery_low_item_placer", "薇诺娜的宝石发电机", "薇诺娜的发电机", "薇诺娜电路供电接入", "winonabattery_high_fancy", "winonabattery_high_item_fancy", "winonabattery_high_item_spike", "winonabattery_high_spike", "winonabattery_low_fancy", "winonabattery_low_item_fancy", "winonabattery_low_item_spike", "winonabattery_low_spike"]
 tags: [prefab, building, item, energy]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/winona_battery_high.lua", "prefabs/winona_battery_low.lua", "components/circuitnode.lua", "components/powerload.lua", "components/battery.lua", "tuning.lua", "languages/chinese_s.po", "prefabs/skinprefabs.lua", "prefabskins.lua", "prefabskin.lua", "skins_defs_data.lua", "recipes.lua", "widgets/redux/craftingmenu_skinselector.lua", "item_blacklist.lua", "skinsutils.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：两档都是「可携带物品 → 部署为工程电源」的双形态实体，官方名分别为「薇诺娜的宝石发电机」（`WINONA_BATTERY_HIGH`，[po L352140-L352142](../../../raw/current/scripts/languages/chinese_s.po#L352140-L352142)）与「薇诺娜的发电机」（`WINONA_BATTERY_LOW`，[po L352145-L352147](../../../raw/current/scripts/languages/chinese_s.po#L352145-L352147)）。低级 `winona_battery_low` 用化学／噩梦燃料；高级 `winona_battery_high` 用魔法燃料并有 3 个宝石槽（每槽 2 个燃料段，共 6 段）。高级的 `fueled.maxfuel` 在结构态与物品态都固定为 `TUNING.WINONA_BATTERY_HIGH_MAX_FUEL_TIME`，**不随宝石数变**；插宝石时先取该固定上限为充填目标 `newamt`，若未满 3 槽则按 `newamt = maxfuel × 宝石数／3 − 0.000001`（减极小量防等级抖动）压低目标，且仅当目标高于当前燃料时补到该目标（[L1202-L1209](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1202-L1209)、[构造态 maxfuel L1331-L1336](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1331-L1336)、[物品态 maxfuel L1547-L1550](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1547-L1550)）。所以缩放的是「插宝石后算出的充填目标」，不是组件容量或显示上限。两者都是电路里的供电源（带 `engineeringbattery` 标签），不是被供电设备。[低级工厂](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L864) [高级工厂](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1271)
+- 职责与适用：两档都是「可携带物品 → 部署为工程电源」的双形态实体，官方名分别为「薇诺娜的宝石发电机」（`WINONA_BATTERY_HIGH`，[po L354855-L354857](../../../raw/current/scripts/languages/chinese_s.po#L354855-L354857)）与「薇诺娜的发电机」（`WINONA_BATTERY_LOW`，[po L354860-L354862](../../../raw/current/scripts/languages/chinese_s.po#L354860-L354862)）。低级 `winona_battery_low` 用化学／噩梦燃料；高级 `winona_battery_high` 用魔法燃料并有 3 个宝石槽（每槽 2 个燃料段，共 6 段）。高级的 `fueled.maxfuel` 在结构态与物品态都固定为 `TUNING.WINONA_BATTERY_HIGH_MAX_FUEL_TIME`，**不随宝石数变**；插宝石时先取该固定上限为充填目标 `newamt`，若未满 3 槽则按 `newamt = maxfuel × 宝石数／3 − 0.000001`（减极小量防等级抖动）压低目标，且仅当目标高于当前燃料时补到该目标（[L1202-L1209](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1202-L1209)、[构造态 maxfuel L1331-L1336](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1331-L1336)、[物品态 maxfuel L1547-L1550](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1547-L1550)）。所以缩放的是「插宝石后算出的充填目标」，不是组件容量或显示上限。两者都是电路里的供电源（带 `engineeringbattery` 标签），不是被供电设备。[低级工厂](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L864) [高级工厂](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1271)
 - 优先使用：查「怎么把电送到聚光灯／投石机」读本页 [薇诺娜电路供电接入](#薇诺娜电路供电接入宿主侧顺序与门禁)；查「夜棍／WX-78 单次取电」读 [[reference/components/battery]]／[[reference/components/batteryuser]]；查「宝石碎裂／火花／符号跟随 FX」读 [[reference/prefabs/winona_battery_high_shatterfx]]。
 - 重要副作用：电源每 0.5 秒向连接节点 `AddBatteryPower`，该周期任务在 `fueled.consuming` 时才启动；而燃料消耗率的回算由 `UpdateCircuitPower` 完成，它由电路变化事件经零秒任务触发，**与是否 consuming 无关**，内部才分 consuming（按负载算 rate）与非 consuming（把 rate 清零）两条。宝石碎裂会生成独立 FX 实体，掉落宝石另走 `FlingItem`。[供电](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L88-L109) [结算](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L111-L149) [碎裂](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L149-L162)
 - 修改边界：只覆盖两档本体／物品／placer 与供电主章节；碎裂 FX、电线火花、纯粹辉煌符号跟随层的注册与清理归 FX 页，聚光灯和投石机本体归各自页面。未做游戏运行验证。
@@ -44,7 +44,7 @@ status: active
 | 文雅发电机 | `winonabattery_low_fancy` → `winona_battery_low` | `winonabattery_low_item_fancy` → `winona_battery_low_item` |
 | 锯齿发电机 | `winonabattery_low_spike` → `winona_battery_low` | `winonabattery_low_item_spike` → `winona_battery_low_item` |
 
-注册键前缀写作 `winonabattery_`，实际宿主写作 `winona_battery_`。每项结构皮肤都有 `granted_items` 对应物品皮肤；物品项复用同档同款结构 build，`AddSkinLinkInput` 指回结构皮肤，且在藏品显示黑名单内。制作列表按产物和拥有状态筛选，`portableengineer` 决定使用物品配方还是直接建造配方。[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L18843-L18937) · [宿主表](../../../raw/current/scripts/prefabskins.lua#L2643-L2662) · [简中皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L410610-L410647) · [配对输入](../../../raw/current/scripts/skins_defs_data.lua#L5052-L5055) · [藏品条目](../../../raw/current/scripts/item_blacklist.lua#L361-L364) · [显示判定](../../../raw/current/scripts/skinsutils.lua#L1399-L1406) · [配方](../../../raw/current/scripts/recipes.lua#L304-L313) · [选择器](../../../raw/current/scripts/widgets/redux/craftingmenu_skinselector.lua#L166-L185)
+注册键前缀写作 `winonabattery_`，实际宿主写作 `winona_battery_`。每项结构皮肤都有 `granted_items` 对应物品皮肤；物品项复用同档同款结构 build，`AddSkinLinkInput` 指回结构皮肤，且在藏品显示黑名单内。制作列表按产物和拥有状态筛选，`portableengineer` 决定使用物品配方还是直接建造配方。[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L19039-L19133) · [宿主表](../../../raw/current/scripts/prefabskins.lua#L2661-L2680) · [简中皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L413990-L414027) · [配对输入](../../../raw/current/scripts/skins_defs_data.lua#L5104-L5107) · [藏品条目](../../../raw/current/scripts/item_blacklist.lua#L364-L367) · [显示判定](../../../raw/current/scripts/skinsutils.lua#L1453-L1460) · [配方](../../../raw/current/scripts/recipes.lua#L304-L313) · [选择器](../../../raw/current/scripts/widgets/redux/craftingmenu_skinselector.lua#L166-L185)
 
 两档的部署和包装都把现有 `GetSkinBuild()` 与 `skin_id` 传给对应形态。结构与 placer 以符号覆盖换外观，物品回调还归一库存图名。高级的燃料段回调重读当前皮肤 build 来恢复 `plug`，燃料耗空和进入过载各自重读 build 来设置 `plug_off`。解除过载时，计得的燃料段大于 0 才恢复 `plug`。低级放置演出先应用 `plug`，若 `fueled:IsEmpty()` 则换为 `plug_off`。[高级部署](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1467-L1479) · [高级回收生成](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L555-L562) · [低级部署](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L1023-L1032) · [低级回收生成](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L342-L349) · [两档回调](../../../raw/current/scripts/prefabskin.lua#L449-L542) · [高级燃料段回调](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L820-L834) · [高级燃料耗空](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L795-L807) · [进入过载](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L744-L759) · [解除过载](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L706-L718) · [低级放置插头](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L722-L749)
 
@@ -56,7 +56,7 @@ status: active
 | `组件：powerload` | 本 Prefab 是电源，自身不装 powerload；读取连接设备的负载回算 `fueled.rate` | 回算由电路变化事件经零秒任务触发，与 consuming 无关：consuming 时按负载算 rate，否则清零 | [[reference/components/powerload]]；[低 L111-L148](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L111-L148)、[高 L350-L385](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L350-L385) |
 | `组件：battery` | 单次取电入口：`CanBeUsedAsBattery`／`UseAsBattery`／`ResolvePartialChargeMult`，成本来自 `WINONA_WXBATTERY_COST` | 主模拟端；与周期电路供电是两条独立链 | [[reference/components/battery]]；[低 L943-L946](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L943-L946)、[高 L1355-L1358](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1355-L1358) |
 | `组件：fueled` | 低：CHEMICAL（副 NIGHTMARE），`WINONA_BATTERY_LOW_MAX_FUEL_TIME`；高：MAGIC，`WINONA_BATTERY_HIGH_MAX_FUEL_TIME`，6 段 | 段位下降／耗尽驱动宝石碎裂 | [[reference/components/fueled]]；[低 L911-L926](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L911-L926)、[高 L1331-L1336](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1331-L1336) |
-| `API／数据：TUNING` | `WINONA_BATTERY_RANGE=6.6`（含 footprint）、`WINONA_ENGINEERING_FOOTPRINT=1.6`、`WINONA_BATTERY_MIN_LOAD=0.1` | 此快照调参值，不是通用物理单位 | [tuning.lua L3663](../../../raw/current/scripts/tuning.lua#L3663)、[L3722-L3740](../../../raw/current/scripts/tuning.lua#L3722-L3740) |
+| `API／数据：TUNING` | `WINONA_BATTERY_RANGE=6.6`（含 footprint）、`WINONA_ENGINEERING_FOOTPRINT=1.6`、`WINONA_BATTERY_MIN_LOAD=0.1` | 此快照调参值，不是通用物理单位 | [tuning.lua L3681](../../../raw/current/scripts/tuning.lua#L3681)、[L3740-L3758](../../../raw/current/scripts/tuning.lua#L3740-L3758) |
 | `关联 Prefab：winona_battery_*_item_placer` | 放置预览实体，由 `MakePlacer` 注册并叠接范围环 | 仅部署阶段存在，随预览清理 | [低 L1135](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L1135)、[高 L1579](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1579) |
 | `关联 Prefab：FX 族` | 碎裂／火花／符号跟随由宿主生成，注册归 FX 页 | 两形态都会经同一 `SetGem` 生成符号层 | [[reference/prefabs/winona_battery_high_shatterfx]]；[SetGem L263-L292](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L263-L292) |
 | `关联 Prefab：alterguardianhatshard`（启迪碎片） | 宝石之一，走 `SetGem` 专属分支：生成 `alterguardianhatshard_symbol_fx` 符号层并把燃料消耗切到 shard 充能条；trader 门禁要求给电者有 `winona_lunar_1` 技能 | 高级结构态 trader 接入；其余宝石走通用 `OverrideSymbol` 分支 | [[reference/prefabs/alterguardianhatshard]]；[SetGem 分支 L275-L287](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L275-L287)、[trader 门禁 L1152-L1165](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1152-L1165) |
@@ -80,7 +80,7 @@ status: active
 
 - `UpdateCircuitPower` 由电路变化事件经零秒任务触发，调用本身**不以 consuming 为前提**；进函数后先清 `_circuittask`，再按 `fueled.consuming` 分两条：不 consuming 时直接把 `rate` 置 0；consuming 时才遍历节点算负载。遍历中读 `powerload:GetLoad()`（无组件按 1；`_noidledrain` 且节点 idle 则跳过；`<=0` 跳过），用该设备相邻且正在耗电的电源数均摊得 `total_load`，最后 `rate = _noidledrain and total_load or math.max(total_load, WINONA_BATTERY_MIN_LOAD)`。因此 0.1 下限只在**未开 `_noidledrain` 且正在 consuming** 时兜底；开 `_noidledrain` 时直接用 `total_load`（可为 0，含跳过 idle 后的结果）。设备全为零负载是否导致零消耗取决于这两条分支。[低 L111-L148](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L111-L148)、[高 L350-L385](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L350-L385)
 - `powerload:SetLoad` **只赋值、不通知电源**。真正触发重算的是设备状态变化处调用本宿主的 `OnCircuitChanged`：向直接邻居 `PushEvent("engineeringcircuitchanged")`，电源监听到后用零秒任务合并 `UpdateCircuitPower`。[聚光灯 L552-L559/L575-L593](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L552-L593)、[投石机 L732-L750](../../../raw/current/scripts/prefabs/winona_catapult.lua#L732-L750)、[电源监听 低 L949](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L949)
-- 单次取电（`battery`／`batteryuser`）与电路供电互不替代：取电按 `WINONA_WXBATTERY_COST` 扣一次燃料，电路供电按上面 rate 持续扣。移除 `battery` 组件不停止电路任务。[tuning L3722](../../../raw/current/scripts/tuning.lua#L3722)、[[reference/components/battery#常见陷阱与限制]]
+- 单次取电（`battery`／`batteryuser`）与电路供电互不替代：取电按 `WINONA_WXBATTERY_COST` 扣一次燃料，电路供电按上面 rate 持续扣。移除 `battery` 组件不停止电路任务。[tuning L3740](../../../raw/current/scripts/tuning.lua#L3740)、[[reference/components/battery#常见陷阱与限制]]
 
 ### 4. 加载时序：设备先只启用，再由电源 postpass 发现
 
@@ -120,6 +120,7 @@ end)
 - 源码审阅：2026-11-16，Steam buildid 26474873；核验两档注册／物品／placer、宝石槽与取电门禁、供电与负载结算、双向标签、加载时序；复用同版 [[reference/components/circuitnode]]／[[reference/components/powerload]]／[[reference/components/electricconnector]] 语义，battery／batteryuser 页基线为 26335394，但两张组件页的源码文件在此版未变动。
 - 未覆盖：两档完整技能树效率与超载数值流程、宝石动画资源存在性、installed 模组对连接回调的组合、跨分片／平台场景。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

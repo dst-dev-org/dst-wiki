@@ -1,12 +1,12 @@
 ---
 title: 新增手部装备
 created: 2026-10-11
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: cookbook
 summary: 注册可拾取的手部装备，复用原版手杖资源，实现持握显示、穿脱恢复与装备加速，按需接入武器或工具
 aliases: [手部装备, 新增手持物, 手持装备骨架, 手持法杖, 新武器骨架, 新工具骨架, equipment/hand, dstwiki_handstaff]
 tags: [cookbook, item, equipment, prefab, modding, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: [prefabs/cane.lua, components/equippable.lua, components/locomotor.lua, components/combat.lua, components/inventory.lua, components/inventoryitem.lua, components/inventoryitem_replica.lua, mods.lua, prefabs.lua, util.lua, consolecommands.lua]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 
 已有 DST 世界／服务器模组，新增一个普通角色可拾取、装备到 **HANDS** 槽的手持物。已有工程沿用自己的注册约定；尚无入口先从 [[index/cookbook/index|场景导航]] 选择模组起步。修改原版装备的属性直接查 [[reference/components/equippable#典型接入|机制案例]]。
 
-本例 `dstwiki_handstaff` 复用原版手杖地面外观、持握外观和图标；装备时提供基础移速倍率 `1.20`，卸下后不再提供该项。它独立于原版 cane，不继承其武器伤害，也没有工作动作、耐久、施法或附加特效；这些按下文扩展。精神／加速等装备属性与物品栏携带效果要分清。[cane.lua:30](../../../raw/current/scripts/prefabs/cane.lua#L30)、[locomotor.lua:194](../../../raw/current/scripts/components/locomotor.lua#L194)
+本例 `dstwiki_handstaff` 复用原版手杖地面外观、持握外观和图标；装备时提供基础移速倍率 `1.20`，卸下后不再提供该项。它独立于原版 cane，不继承其武器伤害，也没有工作动作、耐久、施法或附加特效；这些按下文扩展。精神／加速等装备属性与物品栏携带效果要分清。[cane.lua:30](../../../raw/current/scripts/prefabs/cane.lua#L30)、[locomotor.lua:195](../../../raw/current/scripts/components/locomotor.lua#L195)
 
 ## 最小 demo
 
@@ -109,11 +109,11 @@ return Prefab("dstwiki_handstaff", fn, assets)
 
 **资源与替换点**：
 
-- 地面 `bank = cane`、`build = swap_cane`、动画 `idle`；人物持握替换目标符号 `swap_object`，来源 build／symbol 均为 `swap_cane`。地面图和持握图分别配置，不能只改 `SetBuild` 就认为手上也显示新图。[cane.lua:1](../../../raw/current/scripts/prefabs/cane.lua#L1)、[:7](../../../raw/current/scripts/prefabs/cane.lua#L7)、[:40](../../../raw/current/scripts/prefabs/cane.lua#L40)
+- 地面 `bank = cane`、`build = swap_cane`、动画 `idle`；人物持握替换目标符号 `swap_object`，来源 build／symbol 均为 `swap_cane`。地面图和持握图分别配置，不能只改 `SetBuild` 就认为手上也显示新图。[cane.lua:1-5](../../../raw/current/scripts/prefabs/cane.lua#L1-L5)、[:7](../../../raw/current/scripts/prefabs/cane.lua#L7)、[:40](../../../raw/current/scripts/prefabs/cane.lua#L40)
 - `anim/cane.zip` 与 `anim/swap_cane.zip` 由当前游戏安装提供，分别包含动画与 build／纹理；不复制资源。`ChangeImageName("cane")` 使用原版图元，默认图集查找见 [[reference/components/inventoryitem#关键接口|图标接口]]；不按新注册名查不存在的图标。[inventoryitem.lua:470](../../../raw/current/scripts/components/inventoryitem.lua#L470)、[inventoryitem_replica.lua:131](../../../raw/current/scripts/components/inventoryitem_replica.lua#L131)、[util.lua:587](../../../raw/current/scripts/util.lua#L587)
 - 新标识统一替换文件名、注册条目、`Prefab` 名和字符串大写键；原版资源名可以保留。更换原创美术还需实际可用的 ZIP、bank／build／动画与持握 symbol，以及匹配 XML／TEX；资源制作、皮肤与假人适配另按需求核验。
 
-**装备与撤销**：共同实体／动画在 `SetPristine` 前，服务端添加组件。HANDS 默认为 equippable 的槽位，本例显式写出；正常穿脱由持有者 inventory 管理，回调只处理外观。卸装恢复空手显示，下一件装备的回调设置自己的持握图；基础速度由 locomotor 从当前装备读取，无需在回调中永久修改人物速度或另建任务。[equippable.lua:25](../../../raw/current/scripts/components/equippable.lua#L25)、[:92](../../../raw/current/scripts/components/equippable.lua#L92)、[inventory.lua:1364](../../../raw/current/scripts/components/inventory.lua#L1364)、[cane.lua:20](../../../raw/current/scripts/prefabs/cane.lua#L20)、[locomotor.lua:194](../../../raw/current/scripts/components/locomotor.lua#L194)
+**装备与撤销**：共同实体／动画在 `SetPristine` 前，服务端添加组件。HANDS 默认为 equippable 的槽位，本例显式写出；正常穿脱由持有者 inventory 管理，回调只处理外观。卸装恢复空手显示，下一件装备的回调设置自己的持握图；基础速度由 locomotor 从当前装备读取，无需在回调中永久修改人物速度或另建任务。[equippable.lua:25](../../../raw/current/scripts/components/equippable.lua#L25)、[:92](../../../raw/current/scripts/components/equippable.lua#L92)、[inventory.lua:1364](../../../raw/current/scripts/components/inventory.lua#L1364)、[cane.lua:20](../../../raw/current/scripts/prefabs/cane.lua#L20)、[locomotor.lua:195](../../../raw/current/scripts/components/locomotor.lua#L195)
 
 ### 验证手持物
 
@@ -154,3 +154,4 @@ c_spawn("dstwiki_handstaff")
 
 - 版本增量复核：2026-10-25，Steam buildid 26148036；相关调用与示例仍适用，本轮仅重定位证据（锚点 4 处），未运行游戏。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

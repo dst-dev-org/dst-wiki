@@ -1,12 +1,12 @@
 ---
 title: "worldwind"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "世界级风向服务：周期性随机转向并在 TheWorld 推 windchange 事件，供灯笼、风滚草等读取风向角。"
 aliases: ["worldwind", "世界风向", "windchange事件", "风向角"]
 tags: [component]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/worldwind.lua", "prefabs/forest.lua", "prefabs/floatinglantern.lua", "prefabs/tumbleweed.lua", "tuning.lua"]
 reliability: verified
@@ -21,7 +21,7 @@ status: active
 - 职责与适用：构造即开更的定时器，每 0.5～1 个 SEG_TIME 随机换一次风向角并在世界实体推 `windchange`。([worldwind.lua:39-54](../../../raw/current/scripts/components/worldwind.lua#L39-L54) ([worldwind.lua:3-4](../../../raw/current/scripts/components/worldwind.lua#L3-L4)
 - 优先使用：被动监听 `TheWorld` 的 `windchange`，或主动 `GetWindAngle()` 取当前角。([floatinglantern.lua:175-176](../../../raw/current/scripts/prefabs/floatinglantern.lua#L175-L176) ([tumbleweed.lua:464-465](../../../raw/current/scripts/prefabs/tumbleweed.lua#L464-L465)
 - 重要副作用：换风事件负载 `{angle, velocity}` 在世界实体上推送，监听宿主须传 TheWorld。[worldwind.lua:50](../../../raw/current/scripts/components/worldwind.lua#L50
-- 修改边界：仅森林世界安装（forest.lua master_postinit），洞穴等世界无此组件。[forest.lua:664](../../../raw/current/scripts/prefabs/forest.lua#L664
+- 修改边界：仅森林世界安装（forest.lua master_postinit），洞穴等世界无此组件。[forest.lua:667](../../../raw/current/scripts/prefabs/forest.lua#L667
 
 ## 关键接口
 
@@ -60,3 +60,4 @@ inst.Transform:SetRotation(windangle)
 - 结构检查：validate_page.py 通过；validate_source_links.py --strict 通过（本批 16 页合并执行）。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

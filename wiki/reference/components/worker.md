@@ -1,12 +1,12 @@
 ---
 title: "worker"
 created: "2026-10-16"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "给执行者配置自身工作动作与基础工作量；已有工具优先，徒手交互还需动作与状态支持。"
 aliases: ["自身工作能力", "海狸人砍树效率", "无工具工作量", "worker"]
 tags: [component, actions, creature, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/worker.lua", "actions.lua", "prefabs/woodie.lua", "components/tool.lua", "modutil.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,8 +18,8 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在执行者，提供动作对应的**自身基础工作量**；原版用于 Woodie 海狸形态，不负责工作目标、耐久或动作动画。[worker.lua:1](../../../raw/current/scripts/components/worker.lua#L1)、[woodie.lua:833](../../../raw/current/scripts/prefabs/woodie.lua#L833
-- 优先使用：已有自身工作宿主用 `SetAction(action, amount)`；修改手持工具用 [[reference/components/tool]]，人物倍率用 [[reference/components/workmultiplier]]。[actions.lua:1703](../../../raw/current/scripts/actions.lua#L1703
-- 重要副作用：DoToolWork 优先读 invobject.tool，之后才用 doer.worker，最后默认 1；两种基础量不相加，工具返回 0 在 Lua 中也不会回退到 worker。[actions.lua:1703](../../../raw/current/scripts/actions.lua#L1703
+- 优先使用：已有自身工作宿主用 `SetAction(action, amount)`；修改手持工具用 [[reference/components/tool]]，人物倍率用 [[reference/components/workmultiplier]]。[actions.lua:1704-1713](../../../raw/current/scripts/actions.lua#L1704-L1713
+- 重要副作用：DoToolWork 优先读 invobject.tool，之后才用 doer.worker，最后默认 1；两种基础量不相加，工具返回 0 在 Lua 中也不会回退到 worker。[actions.lua:1704-1713](../../../raw/current/scripts/actions.lua#L1704-L1713
 - 修改边界：服务端配置；单加 worker 只建 actions 表，不加工具标签或提供完整徒手交互。原版海狸还配置动作选择、形态与其他系统。[worker.lua:1](../../../raw/current/scripts/components/worker.lua#L1)、[woodie.lua:367](../../../raw/current/scripts/prefabs/woodie.lua#L367)、[:1296](../../../raw/current/scripts/prefabs/woodie.lua#L1296)
 
 ## 关键接口
@@ -29,7 +29,7 @@ status: active
 | `actions` | Action → 数值的实例表，初始空 | 没有来源／key 叠加；SetAction 覆盖该动作。[worker.lua:1](../../../raw/current/scripts/components/worker.lua#L1 |
 | `SetAction(action, effectiveness?)` | 默认 1；无返回值 | nil／false 取默认，0 会保留；不校验 TOOLACTIONS、不加标签。不是删除动作接口。[worker.lua:10](../../../raw/current/scripts/components/worker.lua#L10 |
 | `GetEffectiveness(action)` | 未登记返回 0 | 消费者仍须决定何时读本组件；不是对目标执行一次工作。[worker.lua:6](../../../raw/current/scripts/components/worker.lua#L6 |
-| `CanDoAction(action)` | boolean | 仅判断该键非 nil，登记 0 仍为 true；标准 DoToolWork 不先调用本方法。[worker.lua:14](../../../raw/current/scripts/components/worker.lua#L14)、[actions.lua:1703](../../../raw/current/scripts/actions.lua#L1703 |
+| `CanDoAction(action)` | boolean | 仅判断该键非 nil，登记 0 仍为 true；标准 DoToolWork 不先调用本方法。[worker.lua:14](../../../raw/current/scripts/components/worker.lua#L14)、[actions.lua:1704-1713](../../../raw/current/scripts/actions.lua#L1704-L1713 |
 
 量的单位是一次工作结算的基础量，不是秒或“点击速度”；完整倍率、反弹、目标修正与完成路径见 [[reference/components/workmultiplier#关键流程]]。
 
@@ -64,7 +64,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **把 worker 当工具增强组件**：有 tool invobject 时优先读取 tool；通常人物工作加成选 workmultiplier，避免把基础来源混为两次加成。[actions.lua:1703](../../../raw/current/scripts/actions.lua#L1703
+- **把 worker 当工具增强组件**：有 tool invobject 时优先读取 tool；通常人物工作加成选 workmultiplier，避免把基础来源混为两次加成。[actions.lua:1704-1713](../../../raw/current/scripts/actions.lua#L1704-L1713
 - **GetEffectiveness 未登记为 0，所以会自动用默认 1**：组件存在时返回的 0 是真值，DoToolWork 会使用 0；不能靠数值 0 表示动作未提供或纯查询，工作目标仍可能收到事件。目标结算见 [[reference/components/workable#关键接口]]。
 - **SetAction(nil 值) 删除能力**：第二参数 nil 实际写 1，CanDoAction 看键非 nil；此组件没有 RemoveAction、来源倍率或标签同步接口。[worker.lua:10](../../../raw/current/scripts/components/worker.lua#L10
 - **自身 actions 会保存**：组件没有保存／恢复钩子，原版由形态初始化重建。直接改一次现存组件可能在下次变身／读档丢失；上例在每次构造时包装，仍需游戏回归。[worker.lua:1](../../../raw/current/scripts/components/worker.lua#L1)、[woodie.lua:1608](../../../raw/current/scripts/prefabs/woodie.lua#L1608
@@ -79,3 +79,4 @@ end)
 
 相关：[[reference/components/tool#关键接口|工具基础量]]；[[reference/components/workmultiplier#关键流程|工作量结算]]；[[reference/components/efficientuser#关键接口|消耗倍率]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

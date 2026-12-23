@@ -1,7 +1,7 @@
 ---
 title: "ghostbabysitter"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: 记录照看中幽灵名单的组件（未接线）：可增删幽灵、随存档保存 GUID、加载后向幽灵推 set_babysitter 事件；当前版本无任何挂载者。
 aliases: ["ghostbabysitter", "幽灵照看者"]
@@ -21,7 +21,7 @@ status: active
 - 职责与适用：在一个实体（按设计意图是墓碑类建筑）上维护 `babysitting` 幽灵集合：`AddGhost`/`RemoveGhost` 增删并启停更新，存档保存幽灵 GUID，加载恢复时向各幽灵推 `set_babysitter` 事件。[LoadPostPass](../../../raw/current/scripts/components/ghostbabysitter.lua#L53-L62)
 - 优先使用：**当前快照内无任何消费者**——全库 grep 仅组件自身引用，无 `AddComponent("ghostbabysitter")`、无外部 `updatefn` 赋值者、无 `set_babysitter` 监听者；不能作为可靠接入点。
 - 重要副作用：`inactive` 字段是同步字段，变化时增删实体 `inactive` 标签（netvar 回调表注册）；`OnRemoveFromEntity` 清 `inactive` 与 `activatable_forceright` 标签。[netvar 回调](../../../raw/current/scripts/components/ghostbabysitter.lua#L17)
-- 修改边界：与温蒂/阿比盖尔的"看护人"机制（实体字段 `ghost_babysitter`、事件 `babysitter_set`）是两套互不相通的代码，不要混淆。[对照](../../../raw/current/scripts/prefabs/wendy.lua#L409)
+- 修改边界：与温蒂/阿比盖尔的"看护人"机制（实体字段 `ghost_babysitter`、事件 `babysitter_set`）是两套互不相通的代码，不要混淆。[对照](../../../raw/current/scripts/prefabs/wendy.lua#L414)
 
 ## 关键接口
 

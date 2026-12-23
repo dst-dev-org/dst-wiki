@@ -1,7 +1,7 @@
 ---
 title: "蛋奶、蜂产品与野味水产（暂行索引）"
 created: "2026-11-09"
-updated: "2026-11-26"
+updated: "2026-12-20"
 type: index
 tags: [overview]
 ---
@@ -17,7 +17,7 @@ tags: [overview]
 | [[reference/prefabs/tallbird-egg|高脚鸟蛋、裂蛋与高脚鸟巢（tallbirdegg、tallbirdegg_cracked、tallbirdegg_cooked、tallbirdnest）]] | 整蛋无堆叠无保质；夜间满足加热条件累计 10 秒破壳成裂蛋；孵化到点会立即检查，需玩家在附近、蛋未被持有且位于可视地面才当场出雏；烤成煎蛋（默认 20 叠）；补蛋在计时到点后看巢是否休眠、16 单位内有无归属该巢的高脚鸟 | 高脚鸟蛋、高脚鸟巢、孵化中的高脚鸟蛋、煎高脚鸟蛋、苏格兰高鸟蛋 / active |
 | [[reference/prefabs/goatmilk|带电的羊奶（goatmilk）]] | 3／12.5／10、40 叠、6 天；充能伏特羊死亡掉落 1 瓶（燃烧死亡会按 S2 变灰），另见冬盛宴克劳斯袋；WX-78 充 1 点；dairy=1 | 羊奶、带电的羊奶、电羊奶、WX-78 充电、羊奶配方 / active |
 | [[reference/prefabs/lightninggoat|伏特羊（lightninggoat）]] | 接雷或受电系伤害充能，充能期掉带电的羊奶（燃烧死亡会变灰）；单次充能 3 个周期放电，重复充能会叠加监听；羊群休眠且未满时尝试补员；羊角见动物掉落与巢材索引 | 伏特羊、伏特加羊、电羊、充能羊、羊奶来源、lightninggoatherd、伏特羊群 / active |
-| [[reference/prefabs/honey|蜂蜜与蜂王浆（honey、royal_jelly）]] | 蜂箱至多 6 蜜，满粉工蜂回巢加蜜。非冬季、有蜂且 30 格内有花可在休眠设 300 秒基础计时，唤醒可保留余时、蜂窝 3 蜜＋1 脾、蜜蜂 1/6、蜂王与蜂王冠拆解、克劳斯袋蜂王浆约 22%；40／10 天；honeyed、甜味剂 1／3 | 蜂蜜、蜂王浆、蜂箱收蜜、蜂蜜保质期、honeyed / active |
+| [[reference/prefabs/honey|蜂蜜与蜂王浆（honey、royal_jelly）]] | 蜂箱至多 6 蜜，满粉工蜂回巢加蜜。非冬季、有蜂且 30 格内有花可在休眠设 300 秒基础计时，唤醒可保留余时、蜂窝 3 蜜＋1 脾、蜜蜂 1/6、蜂王与蜂王冠拆解、克劳斯袋新抽蜂王浆 25%；40／10 天；honeyed、甜味剂 1／3 | 蜂蜜、蜂王浆、蜂箱收蜜、蜂蜜保质期、honeyed / active |
 | [[reference/prefabs/butterfly|蝴蝶（butterfly、butterfly_placer）]] | 捕虫网活捉与放生种花；击杀一次抽取给蝶翅（≈98%）或黄油（≈1.96%）；进容器 3 天，饿死尝试入容器、失败落地；夜里回巢消失；月亮药水变月蛾 | 蝴蝶、抓蝴蝶、放生蝴蝶、蝴蝶掉黄油概率、蝴蝶会消失 / active |
 | [[reference/prefabs/butterfly-wings|蝴蝶翅膀与月蛾翅膀（butterflywings、moonbutterflywings）]] | VEGGIE 8／9.375、6 天、叠 40；月蛾翅另 +15 理智；蝴蝶与风滚草两处来源；炖锅只给 decoration=2；松饼需另配 veggie | 蝴蝶翅膀、月蛾翅膀、蝴蝶松饼材料、竞速鞍翅膀、月之书配方 / active |
 | [[reference/prefabs/butter|黄油（butter）]] | 蝴蝶 0.1 权重（≈1.96%）掉落；40／25、40 天、叠 40、无 Prefab 显式标签；炖锅 fat+dairy，华夫饼、龙虾正餐与鲜果可丽饼点名 | 黄油、蝴蝶掉黄油、黄油概率、华夫饼配方、黄油 dairy / active |

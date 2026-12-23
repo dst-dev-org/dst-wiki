@@ -1,7 +1,7 @@
 ---
 title: "洞穴、远古、祭坛与影界任务物（暂行索引）"
 created: "2026-11-17"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: index
 tags: [overview]
 ---
@@ -23,7 +23,7 @@ tags: [overview]
 | [[reference/prefabs/teleportato-parts|传送机零件族（teleportato_ring／box／crank／potato）]] | 同工厂四件，`teleportato_parts` 非注册名。按标签接受、按四精确名计件。齐套禁交易，首个 rodbase 带锁且仍锁着时等 powerup，否则 0.5 秒通电。旧确认选「是」会留下玩家传送标记，切关函数为空 | 传送机零件、环状装置、盒状装置、曲柄装置、金属土豆状装置、teleportato_ring／box／crank／potato、teleportato_parts（文件名非注册） / active |
 | [[reference/prefabs/teleportato|木制装置与探测杖底座]] | 装置按四个精确名计件。齐套禁交易，首个 rodbase 带锁且仍锁着时等 powerup，否则 0.5 秒后通电。常规激活只播表现。手动触发旧确认并选「是」会留下玩家传送标记，切关函数为空。旧布局与房间预算未确认常规生成入口 | 木制装置、探测杖底座、传送机、传送机装配、传送机通电、传送机关卡切换、teleportato_base、diviningrodbase / active |
 | [[reference/prefabs/gravestone|墓碑（gravestone）及挖出形态]] | 世界设施，日期变更过两道门（有玩家＋绑定失效可重试）按温蒂技能概率绑小幽灵、可装饰恶花墓；GRAVEDIG 先工具存档降阶再目标滑落销毁，两步都不产出 dug_gravestone（常规获得入口未核实）。地面和库存态各八个注册，部署传对应世界态 build | 墓碑、gravestone、dug_gravestone、小幽灵之家、装饰墓碑、恶花墓 / active |
-| [[reference/prefabs/graveurn|灵魂容器（graveurn）]] | wendy_makegravemounds 制作、wendy_gravestone_1 赋予挖墓动作；GRAVEDIG 先存档降阶掉花瓣再销毁本体，不产出 dug_gravestone，收坟后转可部署、还原失败（记录缺失或返回 nil）降级新建 | 灵魂容器、graveurn、挖墓容器、墓碑容器、回收墓碑容器、灵瓮 / active |
+| [[reference/prefabs/graveurn|灵魂容器（graveurn）]] | wendy_makegravemounds 制作、wendy_gravestone_1 赋予挖墓动作；GRAVEDIG 先存档降阶掉花瓣再销毁本体，不产出 dug_gravestone，收坟后可部署，拒绝平台落点、还原失败（记录缺失或返回 nil）降级新建 | 灵魂容器、graveurn、挖墓容器、墓碑容器、回收墓碑容器、灵瓮 / active |
 | [[reference/prefabs/terrarium|盒中泰拉（terrarium）]] | 世界选项控制，白天激活等入夜召唤。取消警告或天亮常规回收不直接起冷却。仍持首领或协调器引用并收到监听的结束或移除事件时结算冷却，双子跨天重置也可触发。禁用世界计时会暂停计时，召唤光柱 terrarium_fx 另有专页 | 盒中泰拉、terrarium、泰拉盒、眼魔盒、双子盒、crimson terrarium / active |
 | [[reference/prefabs/playbill|节目单／舞台剧（playbill 剧目族）]] | 同一工厂注册四部舞台剧节目单：GIVE 只调 SwapPlayBill 装载、AddPlay 配数据不演出、PERFORM 才开演；默认玩偶剧 setup 生成、公主剧近人回调生成带奖励 hedgehound_bush（祭坛活跃＋2 秒预约节流） | 节目单、playbill、舞台剧、附魔玩偶、黑罩、playbill_the_doll／the_veil／the_vault／the_princess_yoth / active |
 

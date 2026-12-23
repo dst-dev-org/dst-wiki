@@ -1,13 +1,13 @@
 ---
 title: "道具拟态怪影尾粒子（itemmimic_revealed_shadow）"
 created: "2026-11-05"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: prefab
 summary: "拟态蠕虫（itemmimic_revealed）脚下的影子尾迹：无 AnimState 的纯 VFXEffect＋EmitterManager 粒子层，由宿主工厂在共享段 AddChild，非联网、persists=false，本体死亡与跳跃状态经 net_event 推 _disabled 开关；兼做本体脚影（宿主无 DynamicShadow）。"
 aliases: ["itemmimic_revealed_shadow", "拟态蠕虫影子", "道具拟态怪影子", "拟态蠕虫尾迹", "itemmimic影子"]
 tags: [prefab, fx, creature, server-client]
 size_class: standard
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/itemmimic_revealed.lua", "stategraphs/SGitemmimic_revealed.lua", "brains/itemmimic_revealedbrain.lua", "components/itemmimic.lua", "components/shadowthrall_mimics.lua", "prefabs/cave.lua", "prefabs/forest.lua", "entityscript.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：`itemmimic_revealed_shadow` 是拟态蠕虫（itemmimic_revealed）的**贴身影子尾迹**——一个不带 AnimState 的纯 `VFXEffect` 粒子实体，每帧吐一枚"影子"粒子（`images/shadow.tex`＋粒子着色器）叠在虫脚下；出生即满 alpha，随后逐渐变淡并缩小，粒子 14 帧寿命；它同时**充当本体的脚影**（本体没挂 DynamicShadow 组件）（[注册](../../../raw/current/scripts/prefabs/itemmimic_revealed.lua#L288)）。
-- 本体辨析：`itemmimic_revealed`（官方名"拟态蠕虫"，英文原名 "Mimicreep"，[po](../../../raw/current/scripts/languages/chinese_s.po#L344230-L344232)）是"道具拟态"玩法的生物形态：影池系世界组件克隆地面物品埋进地牢，玩家拾取后物品在使用或到期时 `ReplacePrefab` 成这只虫（[替换点](../../../raw/current/scripts/components/itemmimic.lua#L214)）；本体带 health／locomotor／playerprox／sanityaura／timer 等完整组件，本页保留[本体辨析](#itemmimicrevealed-本体辨析)，显形与重新伪装见[[reference/prefabs/mimics#拟态蠕虫的显形重新伪装与掉落|拟态蠕虫]]。
+- 本体辨析：`itemmimic_revealed`（官方名"拟态蠕虫"，英文原名 "Mimicreep"，[po](../../../raw/current/scripts/languages/chinese_s.po#L346915-L346917)）是"道具拟态"玩法的生物形态：影池系世界组件克隆地面物品埋进地牢，玩家拾取后物品在使用或到期时 `ReplacePrefab` 成这只虫（[替换点](../../../raw/current/scripts/components/itemmimic.lua#L214)）；本体带 health／locomotor／playerprox／sanityaura／timer 等完整组件，本页保留[本体辨析](#itemmimicrevealed-本体辨析)，显形与重新伪装见[[reference/prefabs/mimics#拟态蠕虫的显形重新伪装与掉落|拟态蠕虫]]。
 - 重要副作用：纯表现层——无 combat／无伤害；仅有的状态开关是死亡与跳跃时关闭发射（`_disabled`），已出生粒子靠 14 帧寿命自然消亡。
 - 修改边界：只覆盖该注册的工厂结构、生成点、端与清理；itemmimic 组件的完整到期计时（`socket_shadow_mimicry` 暂停源体系）、拟态虫 Brain 细节、`wx78_mimicspawner` 另一传染源不展开。
 - 名称：`ITEMMIMIC_REVEALED_SHADOW` 在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键（检索无命中），标题中文为已核验效果描述，非官方译名。
@@ -49,7 +49,7 @@ status: active
 | 生成 | 宿主 `itemmimic_revealed` 工厂**共享段**（SetPristine 前）`SpawnPrefab` 并 `AddChild` 挂为子体，归零位置／旋转、`SetAABB(0.5, 2)` | [生成块](../../../raw/current/scripts/prefabs/itemmimic_revealed.lua#L121-L129) |
 | 端 | `if not TheNet:IsDedicated()` 门禁——**每台非专服机器各持一份本地实例**；专服不生成 | [门禁](../../../raw/current/scripts/prefabs/itemmimic_revealed.lua#L121) |
 | 事件通路 | 宿主以 `net_event`（`itemmimic_revealed.toggle_tail_event`）广播开关，两端实例各自监听并翻转自身 `_disabled` | [net_event](../../../raw/current/scripts/prefabs/itemmimic_revealed.lua#L119)、[监听](../../../raw/current/scripts/prefabs/itemmimic_revealed.lua#L128) |
-| 随宿主生灭 | `AddChild` 把尾迹登记进宿主的 Lua `children` 表：宿主 `Remove` 时遍历该表删除尾迹（[entityscript Remove](../../../raw/current/scripts/entityscript.lua#L1779-L1796)），不是原生 `SetParent` 级联；尾迹自身 persists=false 不入存档 | [AddChild](../../../raw/current/scripts/prefabs/itemmimic_revealed.lua#L123) |
+| 随宿主生灭 | `AddChild` 把尾迹登记进宿主的 Lua `children` 表：宿主 `Remove` 时遍历该表删除尾迹（[entityscript Remove](../../../raw/current/scripts/entityscript.lua#L1787-L1804)），不是原生 `SetParent` 级联；尾迹自身 persists=false 不入存档 | [AddChild](../../../raw/current/scripts/prefabs/itemmimic_revealed.lua#L123) |
 
 ### `_disabled` 开关协议（toggle_tail）
 
@@ -61,9 +61,9 @@ status: active
 
 ### itemmimic_revealed 本体辨析
 
-- **传染链**：世界的 `shadowthrall_mimics` 组件（挂在 [cave.lua:572](../../../raw/current/scripts/prefabs/cave.lua#L572)、[forest.lua:726](../../../raw/current/scripts/prefabs/forest.lua#L726)）克隆一件地面物品（连存档数据与皮肤）并挂 `itemmimic` 组件（[克隆](../../../raw/current/scripts/components/shadowthrall_mimics.lua#L57-L65)）；玩家拾取后，非装备物品 8＋0~4 秒必爆（[on_put_in_inventory](../../../raw/current/scripts/components/itemmimic.lua#L59-L69)）、装备品在使用（攻击／工作／佩戴者受击）时 5 帧后爆（[使用触发](../../../raw/current/scripts/components/itemmimic.lua#L123-L132)）、耐久变动也会触发（[percentusedchange](../../../raw/current/scripts/components/itemmimic.lua#L110)），`TurnEvil` 丢弃物品并 ReplacePrefab 成拟态蠕虫，落地即跳（`jump` 事件起 5 秒 `recently_spawned` 免近计时）。
-- **本体组件**：health 100（`SHADOW_LEECH_HEALTH`）／locomotor 跑速 6／playerprox(1.0, 2.5)（延迟 35 帧后启用踩踏即死 `DisperseFromBeingSteppedOn`）／sanityaura 小幅降理智／loot nightmarefuel（[组件装配](../../../raw/current/scripts/prefabs/itemmimic_revealed.lua#L141-L176)、[调值](../../../raw/current/scripts/tuning.lua#L6974-L6975)）；`SetNoLoot` 可关掉掉落并存档（WX78 拟态心脏玩法用）。
-- **行为**：Brain 让它远离玩家、并在 15 格内寻找可模仿目标发起 `NUZZLE` 动作（`try_mimic` 状态跳扑，[Brain](../../../raw/current/scripts/brains/itemmimic_revealedbrain.lua#L59-L76)）；"眼睛"弹出／缩回由 Brain 推 `eye_up`／`eye_down` 驱动本体动画。这些玩法链不在本页展开。
+- **传染链**：世界的 `shadowthrall_mimics` 组件（挂在 [cave.lua:572](../../../raw/current/scripts/prefabs/cave.lua#L572)、[forest.lua:729](../../../raw/current/scripts/prefabs/forest.lua#L729)）克隆一件地面物品（连存档数据与皮肤）并挂 `itemmimic` 组件（[克隆](../../../raw/current/scripts/components/shadowthrall_mimics.lua#L57-L65)）；玩家拾取后，非装备物品 8＋0~4 秒必爆（[on_put_in_inventory](../../../raw/current/scripts/components/itemmimic.lua#L59-L69)）、装备品在使用（攻击／工作／佩戴者受击）时 5 帧后爆（[使用触发](../../../raw/current/scripts/components/itemmimic.lua#L123-L132)）、耐久变动也会触发（[percentusedchange](../../../raw/current/scripts/components/itemmimic.lua#L110)），`TurnEvil` 丢弃物品并 ReplacePrefab 成拟态蠕虫，落地即跳（`jump` 事件起 5 秒 `recently_spawned` 免近计时）。
+- **本体组件**：health 100（`SHADOW_LEECH_HEALTH`）／locomotor 跑速 6／playerprox(1.0, 2.5)（延迟 35 帧后启用踩踏即死 `DisperseFromBeingSteppedOn`）／sanityaura 小幅降理智／loot nightmarefuel（[组件装配](../../../raw/current/scripts/prefabs/itemmimic_revealed.lua#L141-L176)、[调值](../../../raw/current/scripts/tuning.lua#L6992-L6993)）；`SetNoLoot` 可关掉掉落并存档（WX78 拟态心脏玩法用）。
+- **行为**：Brain 让它远离玩家、并在 15 格内寻找可模仿目标发起 `NUZZLE` 动作（`try_mimic` 状态跳扑，[Brain](../../../raw/current/scripts/brains/itemmimic_revealedbrain.lua#L67-L84)）；"眼睛"弹出／缩回由 Brain 推 `eye_up`／`eye_down` 驱动本体动画。这些玩法链不在本页展开。
 
 ## 典型接入
 
@@ -118,12 +118,13 @@ end
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/itemmimic_revealed.lua`、`stategraphs/SGitemmimic_revealed.lua`（jump_pre／try_mimic 的 toggle 推送点）、`components/itemmimic.lua`；按需读取 `brains/itemmimic_revealedbrain.lua`（eye_up/eye_down 与 NUZZLE 检索段）、`components/shadowthrall_mimics.lua`（克隆与 itemmimic 挂载）、`prefabs/cave.lua`／`prefabs/forest.lua`（世界组件挂载）、`tuning.lua`（SHADOW_LEECH_*）。对覆盖注册名全域反查：`itemmimic_revealed_shadow` 命中注册（itemmimic_revealed.lua:288）、依赖（:10）、生成（:122）——**生成点唯一**；`itemmimic_revealed` 命中注册（:287）、生成（components/itemmimic.lua:214 ReplacePrefab）；`itemmimic_revealed.toggle_tail_event` 推送点共 5 处（SGitemmimic_revealed.lua:39/:77/:105/:162、prefab on_death）、监听在生成块 L128。台账批 1 结论复核属实（纯 VFXEffect＋EmitterManager、非联网、persists=false、AddChild 于本体）。`itemmimic_revealed.lua` 内无清单外 FX 注册（shadow_fn 即本页唯一 FX 注册）。
-- 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.ITEMMIMIC_REVEALED`＝"拟态蠕虫"（msgid "Mimicreep"，[L344230-L344232](../../../raw/current/scripts/languages/chinese_s.po#L344230-L344232)）；`ITEMMIMIC_REVEALED_SHADOW` 无 NAMES 键，标题使用效果描述。
+- 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.ITEMMIMIC_REVEALED`＝"拟态蠕虫"（msgid "Mimicreep"，[L346915-L346917](../../../raw/current/scripts/languages/chinese_s.po#L346915-L346917)）；`ITEMMIMIC_REVEALED_SHADOW` 无 NAMES 键，标题使用效果描述。
 - 分档说明：`size_class: standard`——单注册但需承载 VFXEffect 粒子结构表、共享段生成与 net_event 开关协议、本体传染链辨析；未选 simple。
 - 未覆盖：itemmimic 组件到期计时全貌（`socket_shadow_mimicry` 暂停源、`ShouldItemMimicBeRevealedFor` 判定）、拟态虫 Brain 其余节点与 `NUZZLE` 动作的完整表现链、`wx78_mimicspawner` 传染源、粒子的实际渲染尺寸与跨端表现、动画包内容；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录（0 error 0 warning 后入库）。
 - 第 16 轮补正（2026-11-07）：粒子改为“出生即满 alpha、随后变淡缩小，末期 alpha 仍 0.5”；删除“淡入”表述；父子清理写明 `children` 表删除（补 `entityscript.lua`）；本体官方名改用简中 msgstr“拟态蠕虫”并注英文原名。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

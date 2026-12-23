@@ -1,12 +1,12 @@
 ---
 title: "remoteteleporter"
 created: "2026-10-20"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "薇诺娜传送伞的目的台选择、附近物品转移与回调；资格、隐藏恢复和耗能依赖动作／SG／宿主。"
 aliases: ["传送伞周边物品半径改为三", "薇诺娜传送台选择", "remoteteleporter"]
 tags: [component, item, callback, actions, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/remoteteleporter.lua", "prefabs/winona_telebrella.lua", "actions.lua", "componentactions.lua", "stategraphs/SGwilson.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：从当前世界 winonateleportpadmanager 登记台中选目的地，移动人物和调用方提供的物品集合；不是任意出口配对或跨分片迁移 API，配对入口见 [[reference/components/teleporter]]。[选台](../../../raw/current/scripts/components/remoteteleporter.lua#L90-L137)
-- 优先使用：正常交互走 REMOTE_TELEPORT／原 SG；CanActivate 与 Teleport 分开，后者不会自动执行前者，也不自动调用开始／停止回调。[动作](../../../raw/current/scripts/actions.lua#L6032-L6044) [方法](../../../raw/current/scripts/components/remoteteleporter.lua#L139-L149)
+- 优先使用：正常交互走 REMOTE_TELEPORT／原 SG；CanActivate 与 Teleport 分开，后者不会自动执行前者，也不自动调用开始／停止回调。[动作](../../../raw/current/scripts/actions.lua#L6040-L6052) [方法](../../../raw/current/scripts/components/remoteteleporter.lua#L139-L149)
 - 重要副作用：选台优先距离阈值外最近，否则阈值内最远；outofcamera／incamera 只是变量名，依据是物理半径＋TUNING 距离平方，不读取实际相机视野。[算法](../../../raw/current/scripts/components/remoteteleporter.lua#L90-L130)
 - 修改边界：原伞 CanActivate 检查技能、CheckDestination 检查台供电；OnTeleported 即使收到 success=false 仍按燃料值扣能，不能假定 NODEST 免费。开始／停止管理燃料消耗状态。[原回调](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L274-L303)
 
@@ -26,7 +26,7 @@ status: active
 
 | 接口／字段 | 条件、作用与证据 |
 |---|---|
-| `SetCanActivateFn(fn)`／`CanActivate(doer)` | fn(item,doer) 返回资格／原因；未配置默认 true。Teleport 不自行调用，普通动作及 SG 前置分别检查。[方法](../../../raw/current/scripts/components/remoteteleporter.lua#L10-L12) [资格](../../../raw/current/scripts/components/remoteteleporter.lua#L34-L39) [SG](../../../raw/current/scripts/stategraphs/SGwilson.lua#L24699-L24717) |
+| `SetCanActivateFn(fn)`／`CanActivate(doer)` | fn(item,doer) 返回资格／原因；未配置默认 true。Teleport 不自行调用，普通动作及 SG 前置分别检查。[方法](../../../raw/current/scripts/components/remoteteleporter.lua#L10-L12) [资格](../../../raw/current/scripts/components/remoteteleporter.lua#L34-L39) [SG](../../../raw/current/scripts/stategraphs/SGwilson.lua#L24787-L24805) |
 | `SetCheckDestinationFn(fn)` | fn(item,target,doer) 过滤管理器中的台；此前检查起终点传送许可，但不等同通用安全落点查找。[消费](../../../raw/current/scripts/components/remoteteleporter.lua#L101-L121) |
 | `SetItemTeleportRadius(r)`／`Teleport_GetNearbyItems(doer)` | 以人物 x/z、y=0 搜 _inventoryitem，排除 INLIMBO／FX／NOCLICK／DECOR，再排 canbepickedup=false。r 未配置返回 nil；此方法只返回集合，不自动安装待传物品。[收集](../../../raw/current/scripts/components/remoteteleporter.lua#L30-L60) |
 | `SetNearbyItems(items)` | 直接存集合；成功移动时内部取出并清字段，失败分支不自动清。物品相对人物出发点的水平偏移被保留，未逐个搜索可行落点。[移动](../../../raw/current/scripts/components/remoteteleporter.lua#L58-L88) [失败](../../../raw/current/scripts/components/remoteteleporter.lua#L133-L137) |
@@ -35,7 +35,7 @@ status: active
 
 ### 原动作与物品恢复协作
 
-库存候选检查 engineering／handyperson 和装备状态，SG 前置还要求物品在手槽。SG 的 out 阶段收集并移出附近物品，执行动作前 SetNearbyItems；in 阶段及退出再 ReturnToScene，并恢复人物控制、显示与回调。单调 Teleport 不包含这些步骤，组件没有通用移除／存档恢复协议。[候选](../../../raw/current/scripts/componentactions.lua#L2865-L2872) [手槽](../../../raw/current/scripts/stategraphs/SGwilson.lua#L24699-L24717) [收集](../../../raw/current/scripts/stategraphs/SGwilson.lua#L24772-L24785) [安装](../../../raw/current/scripts/stategraphs/SGwilson.lua#L24798-L24823) [恢复](../../../raw/current/scripts/stategraphs/SGwilson.lua#L24893-L24929) [退出](../../../raw/current/scripts/stategraphs/SGwilson.lua#L24940-L24975)
+库存候选检查 engineering／handyperson 和装备状态，SG 前置还要求物品在手槽。SG 的 out 阶段收集并移出附近物品，执行动作前 SetNearbyItems；in 阶段及退出再 ReturnToScene，并恢复人物控制、显示与回调。单调 Teleport 不包含这些步骤，组件没有通用移除／存档恢复协议。[候选](../../../raw/current/scripts/componentactions.lua#L2874-L2881) [手槽](../../../raw/current/scripts/stategraphs/SGwilson.lua#L24787-L24805) [收集](../../../raw/current/scripts/stategraphs/SGwilson.lua#L24860-L24873) [安装](../../../raw/current/scripts/stategraphs/SGwilson.lua#L24886-L24911) [恢复](../../../raw/current/scripts/stategraphs/SGwilson.lua#L24981-L25017) [退出](../../../raw/current/scripts/stategraphs/SGwilson.lua#L25028-L25063)
 
 ## 典型接入
 
@@ -57,9 +57,9 @@ end)
 
 ## 常见陷阱与限制
 
-- **直接 Teleport 会查技能并带走周围物品**：资格和物品集合要由调用链准备；本组件只消费已存集合，未自动收集。普通模组改原功能应保留动作／SG。[动作](../../../raw/current/scripts/actions.lua#L6032-L6044) [集合](../../../raw/current/scripts/components/remoteteleporter.lua#L58-L88)
+- **直接 Teleport 会查技能并带走周围物品**：资格和物品集合要由调用链准备；本组件只消费已存集合，未自动收集。普通模组改原功能应保留动作／SG。[动作](../../../raw/current/scripts/actions.lua#L6040-L6052) [集合](../../../raw/current/scripts/components/remoteteleporter.lua#L58-L88)
 - **找不到目的台就不触发耗能**：失败仍调用 onteleportedfn，原伞回调不按 success 分支；更换该策略需核验完整耗能与停止链，不能靠动作失败推断。[失败](../../../raw/current/scripts/components/remoteteleporter.lua#L133-L137) [原耗能](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L289-L303)
-- **物品移动成功就完整恢复显示**：内部只移动和发事件，原先 RemoveFromScene 的对象仍靠 SG ReturnToScene；新调用方还需处理中断／失败、残留集合和每个偏移落点。[内部](../../../raw/current/scripts/components/remoteteleporter.lua#L61-L88) [原恢复](../../../raw/current/scripts/stategraphs/SGwilson.lua#L24893-L24904)
+- **物品移动成功就完整恢复显示**：内部只移动和发事件，原先 RemoveFromScene 的对象仍靠 SG ReturnToScene；新调用方还需处理中断／失败、残留集合和每个偏移落点。[内部](../../../raw/current/scripts/components/remoteteleporter.lua#L61-L88) [原恢复](../../../raw/current/scripts/stategraphs/SGwilson.lua#L24981-L24992)
 
 ## 验证记录
 
@@ -70,3 +70,4 @@ end)
 - 游戏运行：未运行；台选择、NODEST／中断、物品偏移／恢复、技能／供电、燃料变化和主机／远端待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

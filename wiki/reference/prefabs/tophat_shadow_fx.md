@@ -1,12 +1,12 @@
 ---
 title: "魔术师高礼帽影子特效（tophat_shadow_fx）"
 created: "2026-10-29"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "魔术师高礼帽的影子烟环三件套：礼帽常驻影子（网络壳加前后两层本地动画）、取物时的旋涡与悬浮微粒，由礼帽转换逻辑与玩家使用状态分别生成。"
 aliases: ["tophat_shadow_fx", "魔术师高礼帽特效", "魔术师礼帽影子", "tophat_swirl_fx", "tophat_using_shadow_fx", "魔术师高礼帽影子"]
 tags: [prefab, fx, server-client, network-sync]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/tophat_shadow_fx.lua", "prefabs/hats.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua", "recipes.lua", "prefablist.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 
 - 职责与适用：魔术师高礼帽（由礼帽 tophat 转换而来）的影子表现三件套：常驻影子 `tophat_shadow_fx`、取物动画中的旋涡 `tophat_swirl_fx` 与悬浮微粒 `tophat_using_shadow_fx`。常驻影子是“无 AnimState 的网络壳＋每端本地两层动画”结构，非纯客户端粒子，也不是皮肤特效。[常驻影子工厂](../../../raw/current/scripts/prefabs/tophat_shadow_fx.lua#L139-L165)
 - 优先使用：查“魔术师高礼帽影子／礼帽影子特效”选本页；礼帽实体见 [[reference/prefabs/hats-event#表a-角色与技能帽4-注册|魔术师高礼帽所属帽族]]，转换逻辑见 [[reference/components/magiciantool]]，玩家侧取物流程见 [[reference/components/magician]]。
-- 重要副作用：常驻影子生命周期完全由礼帽侧驱动——装备挂人到 swap_hat 符号、脱下挂回礼帽本体、进 Limbo 移除；旋涡与微粒由服务器使用状态生成、状态退出移除，客户端预测状态不生成。[礼帽驱动](../../../raw/current/scripts/prefabs/hats.lua#L936-L985)、[状态生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22945-L22954)
+- 重要副作用：常驻影子生命周期完全由礼帽侧驱动——装备挂人到 swap_hat 符号、脱下挂回礼帽本体、进 Limbo 移除；旋涡与微粒由服务器使用状态生成、状态退出移除，客户端预测状态不生成。[礼帽驱动](../../../raw/current/scripts/prefabs/hats.lua#L936-L985)、[状态生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L23033-L23042)
 - 修改边界：常驻影子的两层动画与粒子实体都是本地非网络实体（专服不建）；网络壳在主模拟仅 persists=false。前后动画层用 CLASSIFIED 标签，散出粒子仍用 FX 标签——源码注明 DST 中被 parent 的 FX 仍会触发鼠标悬停。[本地子实体](../../../raw/current/scripts/prefabs/tophat_shadow_fx.lua#L104-L118)
 
 ## 注册与构造
@@ -30,9 +30,9 @@ status: active
 | `tophat_swirl_fx` | swirl_fn：四朝向 Transform＋AnimState 循环播 swirl_front → SetPristine → 客户端返回 → 主模拟安装 AttachToTopHatUser | 背层实例由 attachfn 播 swirl_back 循环；骑乘时改六朝向。[旋涡](../../../raw/current/scripts/prefabs/tophat_shadow_fx.lua#L182-L211)、[挂载](../../../raw/current/scripts/prefabs/tophat_shadow_fx.lua#L169-L180) |
 | `tophat_using_shadow_fx` | using_shadow_fn：同旋涡骨架，循环播 using_particles＋半透明 | attachfn 跟随 swap_fx_particles_using_tophat 符号。[微粒](../../../raw/current/scripts/prefabs/tophat_shadow_fx.lua#L223-L253) |
 
-三者同文件一次返回注册，共用 anim/tophat_fx.zip；prefablist 枚举仅列 tophat_shadow_fx。[注册](../../../raw/current/scripts/prefabs/tophat_shadow_fx.lua#L257-L259)、[枚举](../../../raw/current/scripts/prefablist.lua#L1287)
+三者同文件一次返回注册，共用 anim/tophat_fx.zip；prefablist 枚举仅列 tophat_shadow_fx。[注册](../../../raw/current/scripts/prefabs/tophat_shadow_fx.lua#L257-L259)、[枚举](../../../raw/current/scripts/prefablist.lua#L1293)
 
-`STRINGS.NAMES.TOPHAT_MAGICIAN` 官方译名“魔术师高礼帽”；未发现三个 FX 注册名的 NAMES 翻译条目，标题中“影子特效”为已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L350565-L350567)
+`STRINGS.NAMES.TOPHAT_MAGICIAN` 官方译名“魔术师高礼帽”；未发现三个 FX 注册名的 NAMES 翻译条目，标题中“影子特效”为已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L353280-L353282)
 
 ## 关联机制导航
 
@@ -49,7 +49,7 @@ status: active
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 取物状态消费 | 服务器 using_tophat 状态生成 1 个 using 微粒＋前背 2 个旋涡并 AttachToTopHatUser；onexit 移除三个；客户端预测同名状态不生成 | 需要玩家 components.magician；FX 实体联网复制 | [生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22945-L22954)、[移除](../../../raw/current/scripts/stategraphs/SGwilson.lua#L23010-L23029)、[客户端状态](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L6781-L6816) |
+| 取物状态消费 | 服务器 using_tophat 状态生成 1 个 using 微粒＋前背 2 个旋涡并 AttachToTopHatUser；onexit 移除三个；客户端预测同名状态不生成 | 需要玩家 components.magician；FX 实体联网复制 | [生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L23033-L23042)、[移除](../../../raw/current/scripts/stategraphs/SGwilson.lua#L23098-L23117)、[客户端状态](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L6826-L6861) |
 
 ### 共享资源
 
@@ -71,7 +71,7 @@ status: active
 - **误区：tophat_shadow_fx 自身可见**：网络壳没有 AnimState，直接 SpawnPrefab 放地上只会看到每端本地创建的两层 hatfx 动画（专服上完全不可见）；粒子跟随的是层实体动画内的符号。[工厂](../../../raw/current/scripts/prefabs/tophat_shadow_fx.lua#L139-L154)
 - **边界：hatfx 循环靠 animover 重播**：PlayAnimation 未传循环参数，播完由 animover 监听重播；初始帧随机 0-31 且前后两层同帧，改动画长度时帧表偏移逻辑要同步核验。[重播](../../../raw/current/scripts/prefabs/tophat_shadow_fx.lua#L73-L83)、[随机帧](../../../raw/current/scripts/prefabs/tophat_shadow_fx.lua#L150-L153)
 - **边界：礼帽实体被直接移除时无 FX 清理监听**：礼帽侧只在 equip／unequip／limbo 路径管理 inst.fx；equippable／inventoryitem 的 OnRemoveFromEntity 不触发 unequip，礼帽耐久耗尽走 DepletedFn=inst.Remove 直接移除时 FX 是否经其他路径清理未核验。[清理路径](../../../raw/current/scripts/prefabs/hats.lua#L936-L941)、[耗尽移除](../../../raw/current/scripts/prefabs/hats.lua#L1057-L1060)
-- **边界：旋涡／微粒只由服务器状态图生成**：客户端预测状态不建实体，依赖网络复制显示；把生成逻辑照抄进客户端状态图会造成双份。[客户端状态](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L6781-L6816)
+- **边界：旋涡／微粒只由服务器状态图生成**：客户端预测状态不建实体，依赖网络复制显示；把生成逻辑照抄进客户端状态图会造成双份。[客户端状态](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L6826-L6861)
 
 ## 验证记录
 
@@ -84,3 +84,4 @@ status: active
 返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

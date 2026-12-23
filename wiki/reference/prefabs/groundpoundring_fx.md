@@ -1,12 +1,12 @@
 ---
 title: "冲击环、爆点与碎块表现特效（groundpoundring_fx 等）"
 created: "2026-11-04"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "六个手写工厂的冲击／爆点／碎块表现：震地中心环（可缩放＋net_bool 跳帧）、蜻蜓龙火环、地刺爆裂、炸弹爆炸、震地碎块与眼睛炮塔命中音；全为纯表现，端与清理各不相同。"
 aliases: ["groundpoundring_fx", "firering_fx", "charliearena_spike_explode_fx", "ground_chunks_breaking", "fused_shadeling_bomb_death_fx", "eye_charge_hit", "震地中心环", "冲击环", "火环", "爆点特效", "碎块特效", "命中音特效"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/charliearena_spike.lua", "prefabs/fireringfx.lua", "prefabs/groundpoundringfx.lua", "prefabs/ground_chunks_breaking.lua", "prefabs/fused_shadeling_bomb.lua", "prefabs/eye_charge.lua", "components/groundpounder.lua", "prefabs/dragonfly.lua", "prefabs/willow_ember.lua", "prefabs/bearger.lua", "prefabs/wurt_terraform_item.lua", "components/quaker.lua", "prefabs/moon_device.lua", "prefabs/ruins_cavein_obstacle.lua", "prefabs/saddle.lua", "prefabs/shadowmeteor.lua", "prefabs/eyeturret.lua", "languages/chinese_s.po"]
 size_class: complex
 reliability: verified
@@ -36,7 +36,7 @@ status: active
 
 范围辨析：`charliearena_spike`（官方名「绝望石矿苗」）是可工作／战斗本体，`fused_shadeling_bomb`（官方名「绝望螨」）是带 SG／timer 的怪物本体，`eye_charge` 是 `eyeturret`（官方名「眼睛炮塔」）隐藏武器发射的玩法投射物；三者只在此说明关系，行为不写入本页。[本体注册](../../../raw/current/scripts/prefabs/charliearena_spike.lua#L345) [炸弹本体](../../../raw/current/scripts/prefabs/fused_shadeling_bomb.lua#L450) [眼弹注册](../../../raw/current/scripts/prefabs/eye_charge.lua#L100) [炮塔武器](../../../raw/current/scripts/prefabs/eyeturret.lua#L134-L148)
 
-名称：简中 `languages/chinese_s.po` 中六个注册名均无 `STRINGS.NAMES` 键；`CHARLIEARENA_SPIKE`（绝望石矿苗）与 `FUSED_SHADELING_BOMB`（绝望螨）是本体名，不是 FX 名。标题与上表中文为已核验效果描述，非官方译名。[矿苗名](../../../raw/current/scripts/languages/chinese_s.po#L340880-L340882) [绝望螨名](../../../raw/current/scripts/languages/chinese_s.po#L343180-L343182) [炮塔名](../../../raw/current/scripts/languages/chinese_s.po#L342615-L342617)
+名称：简中 `languages/chinese_s.po` 中六个注册名均无 `STRINGS.NAMES` 键；`CHARLIEARENA_SPIKE`（绝望石矿苗）与 `FUSED_SHADELING_BOMB`（绝望螨）是本体名，不是 FX 名。标题与上表中文为已核验效果描述，非官方译名。[矿苗名](../../../raw/current/scripts/languages/chinese_s.po#L343530-L343532) [绝望螨名](../../../raw/current/scripts/languages/chinese_s.po#L345845-L345847) [炮塔名](../../../raw/current/scripts/languages/chinese_s.po#L345280-L345282)
 
 ## 关联机制导航
 
@@ -46,7 +46,7 @@ status: active
 | 关联 Prefab：dragonfly | `groundpounder.groundpoundringfx = "firering_fx"`（同宿主 `groundpoundfx` 仍是 `firesplash_fx`）；`firering_fx` 在 prefabs 依赖表中。 | 主模拟 Boss 震地；换名后中心环不缩放、不跳帧；环点火焰分工见 firesplash_fx 页。 | [配置](../../../raw/current/scripts/prefabs/dragonfly.lua#L548-L550) [依赖](../../../raw/current/scripts/prefabs/dragonfly.lua#L20) [[reference/prefabs/firesplash_fx|firesplash_fx]] |
 | 关联 Prefab：bearger | 普通与变异两份 prefabs 列表各声明一次 `groundpoundring_fx`，由组件默认中心环生成。 | 依赖声明不等于工厂调用；实际生成仍在 groundpounder 的 `GroundPound`。 | [普通](../../../raw/current/scripts/prefabs/bearger.lua#L24-L25) [变异](../../../raw/current/scripts/prefabs/bearger.lua#L39-L40) |
 | 直接生成：wurt_terraform_item | lunar 变体在道具上设 `_extra_onhit_fn = OnHit_Lunar`，施法生成 `wurt_terraform_projectile` 时复制到弹体；弹体命中 `OnHitTerraformer` 后调该回调，按地形范围对角 `sqrt(zone_diagonal/12)` 缩放并在 (x,0,z) 生成 `groundpoundring_fx`，不调 `FastForward`。 | 主模拟；仅 lunar 变体。 | [OnHit_Lunar](../../../raw/current/scripts/prefabs/wurt_terraform_item.lua#L264-L272) [传递](../../../raw/current/scripts/prefabs/wurt_terraform_item.lua#L46-L52) [接线](../../../raw/current/scripts/prefabs/wurt_terraform_item.lua#L307) [命中](../../../raw/current/scripts/prefabs/wurt_terraform_item.lua#L317-L334) |
-| 生成点：quaker（3 行） | `_BreakDebris` 在碎块位置 (x,0,z) 生成（L166），供坠洞／落地碎裂等路径复用；重型碎块撞到同类 quakedebris（L200）与轻型碎块撞到同类（L230）各直接生成。 | 主模拟；`_BreakDebris` 以 `_ismastersim` 门禁。 | [L164-L168](../../../raw/current/scripts/components/quaker.lua#L164-L168) [L198-L201](../../../raw/current/scripts/components/quaker.lua#L198-L201) [L228-L231](../../../raw/current/scripts/components/quaker.lua#L228-L231) |
+| 生成点：quaker（3 行） | `_BreakDebris` 在碎块位置 (x,0,z) 生成（L173），供坠洞／落地碎裂等路径复用；重型碎块撞到同类 quakedebris（L207）与轻型碎块撞到同类（L237）各直接生成。 | 主模拟；`_BreakDebris` 以 `_ismastersim` 门禁。 | [L171-L175](../../../raw/current/scripts/components/quaker.lua#L171-L175) [L205-L208](../../../raw/current/scripts/components/quaker.lua#L205-L208) [L235-L238](../../../raw/current/scripts/components/quaker.lua#L235-L238) |
 | 生成点：moon_device | 装置破裂序列的 `ClearArea` 对 15 半径内 inventoryitem 走 `meteor_invitem_behaviour`；按 `TUNING.METEOR_SMASH_INVITEM_CHANCE` 砸碎物品时在物品位置生成碎块。 | 主模拟；`stage1_break` 破裂清场。 | [ClearArea](../../../raw/current/scripts/prefabs/moon_device.lua#L251-L281) [调用](../../../raw/current/scripts/prefabs/moon_device.lua#L289-L290) [生成](../../../raw/current/scripts/prefabs/moon_device.lua#L207-L222) |
 | 生成点：ruins_cavein_obstacle | 坍塌碎块落到洞口（`IsPointNearHole`）时生成碎块。 | 主模拟；洞口分支。 | [生成](../../../raw/current/scripts/prefabs/ruins_cavein_obstacle.lua#L66-L71) [洞口判断](../../../raw/current/scripts/prefabs/ruins_cavein_obstacle.lua#L190-L191) |
 | 生成点：saddle | 鞍具耐久耗尽 `OnUsedUp` 时在鞍具位置生成碎块。 | 主模拟；仅用尽时。 | [OnUsedUp](../../../raw/current/scripts/prefabs/saddle.lua#L6-L9) |
@@ -83,7 +83,7 @@ end
 - **误区：看到 FX 就以为伤害已结算**：`GroundPound` 在逐环结算前就无条件生成中心环；地刺爆裂 FX 在 AOE 之后生成，炸弹爆炸 FX 在 AOE 之前生成——三者时序不同，不能用一个顺序推断所有爆炸。[中心环入口](../../../raw/current/scripts/components/groundpounder.lua#L307-L322) [地刺](../../../raw/current/scripts/prefabs/charliearena_spike.lua#L133-L161) [炸弹](../../../raw/current/scripts/prefabs/fused_shadeling_bomb.lua#L95-L106)
 - **边界：`_fastforward` 是出生时快照**：客户端代理创建时读一次 `net_bool`；代理创建后再调 `FastForward()` 不会补跳，也没有 dirty 回调。[代理](../../../raw/current/scripts/prefabs/groundpoundringfx.lua#L30-L32) [setter](../../../raw/current/scripts/prefabs/groundpoundringfx.lua#L35-L37)
 - **边界：环的 3 秒定时不是动画时长**：`firering_fx` 与 `groundpoundring_fx` 的主壳各自 3 秒定时删，本地代理另按 `animover` 自删；不要用 3 秒推断动画长度（资源时长未核验）。[火环](../../../raw/current/scripts/prefabs/fireringfx.lua#L55) [震地环](../../../raw/current/scripts/prefabs/groundpoundringfx.lua#L64)
-- **边界：碎块 1 秒定时与 7 个生成点独立**：主壳 1 秒删、代理 animover 删；7 行 `SpawnPrefab` 中 6 行把 y 压平为 0（saddle 直接沿用鞍具世界坐标），且都依附宿主的使用耗尽／破坏／砸落路径，不是独立伤害源。[定时](../../../raw/current/scripts/prefabs/ground_chunks_breaking.lua#L52) [quaker](../../../raw/current/scripts/components/quaker.lua#L164-L168)
+- **边界：碎块 1 秒定时与 7 个生成点独立**：主壳 1 秒删、代理 animover 删；7 行 `SpawnPrefab` 中 6 行把 y 压平为 0（saddle 直接沿用鞍具世界坐标），且都依附宿主的使用耗尽／破坏／砸落路径，不是独立伤害源。[定时](../../../raw/current/scripts/prefabs/ground_chunks_breaking.lua#L52) [quaker](../../../raw/current/scripts/components/quaker.lua#L171-L175)
 - **边界：`eye_charge_hit` 没有视觉**：主壳无 AnimState，0.5 秒是网络壳寿命而非音效时长；本地代理只播命中音，专服不创建该代理。[工厂](../../../raw/current/scripts/prefabs/eye_charge.lua#L74-L98)
 - **边界：`fused_shadeling_bomb_death_fx` 不带 FX 标签**：同族其余都加 `FX`，按该标签筛选、排除或查找时找不到它；清理只靠 `animover`。[工厂](../../../raw/current/scripts/prefabs/fused_shadeling_bomb.lua#L295-L318)
 - **边界：`willow_ember` 的 `spawnfirefx` 是死代码**：该局部函数全树无调用（`willow_ember` 本体仍是活跃 prefab）；`firering_fx` 的原版活跃使用只有 dragonfly 的 `groundpoundringfx` 配置。[定义](../../../raw/current/scripts/prefabs/willow_ember.lua#L260-L274) [配置](../../../raw/current/scripts/prefabs/dragonfly.lua#L550)
@@ -97,3 +97,4 @@ end
 
 返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

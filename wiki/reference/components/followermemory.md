@@ -1,12 +1,12 @@
 ---
 title: "followermemory"
 created: "2026-10-26"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "按玩家 userid 与角色 prefab 记住原主人，在失去归属后等待本分片重逢，并由回调决定是否重新招募。"
 aliases: ["记住随从主人", "随从重逢", "发条生物重新招募", "followermemory"]
 tags: [component, lifecycle, callback, creature]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/followermemory.lua", "components/follower.lua", "prefabs/clockwork_common.lua", "prefabs/knight.lua", "prefabs/chessjunk.lua"]
 reliability: verified
 validation: source-reviewed
@@ -77,3 +77,4 @@ status: active
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 相关：[[reference/components/follower]]；[[reference/components/leader]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：chessjunk.lua 本版只改 scrapbook_* 字段；页引 chessjunk.lua:46 的 RememberLeaderDetails 未动，其余链接同行同文。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

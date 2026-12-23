@@ -1,12 +1,12 @@
 ---
 title: "walkableplatformmanager"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "可行走平台管理器：世界级 UID 注册表与每帧平台更新驱动，保证平台 UID 递增不复用。"
 aliases: ["平台管理器", "平台UID管理", "walkableplatformmanager"]
 tags: [component, server-client, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/walkableplatformmanager.lua", "components/walkableplatform.lua", "prefabs/world.lua", "update.lua", "gamelogic.lua", "mainfunctions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -62,6 +62,7 @@ end
 - 结构检查：本批 validate_page、validate_source_links 及示例 lua 语法探测（见批级记录）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 update.lua、mainfunctions.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 2 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 ## 相关链接
 

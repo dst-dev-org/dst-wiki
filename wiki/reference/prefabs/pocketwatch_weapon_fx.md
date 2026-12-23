@@ -1,12 +1,12 @@
 ---
 title: "警钟暗影微粒特效（pocketwatch_weapon_fx）"
 created: "2026-10-29"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "旺达警钟充能态的环绕暗影微粒：装备且有燃料时挂在持用者身上跟随武器符号，按移动与旺达年龄阶段连续发射，攻击时停发。"
 aliases: ["pocketwatch_weapon_fx", "警钟特效", "警钟", "Alarming Clock", "旺达武器特效"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/pocketwatch_weapon_fx.lua", "prefabs/pocketwatch_weapon.lua", "prefabs/wanda.lua", "prefabs/cane_victorian_fx.lua", "stategraphs/SGwilson.lua", "stategraph.lua", "fx.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -28,7 +28,7 @@ status: active
 |---|---|---|
 | `pocketwatch_weapon_fx` | fn：Transform＋Network＋FX 标签 → SetPristine → 专服早退 → 注册 envelope 并配 VFXEffect（1 发射器）→ EmitterManager 回调 | 单一注册。sparkle 发射器：fx/pocketwatch.tex＋add 着色器＋bloom（BlendMode 为 AlphaBlended），5 帧 UV（0-3 表盘、4 齿轮，齿轮角速度为 ±11 再加 [-2,2] 扰动，其余 [-5,5]），上限 256、寿命 0.75s；发射按 PPS 累积而非爆发。[构造](../../../raw/current/scripts/prefabs/pocketwatch_weapon_fx.lua#L98-L113)、[粒子形态](../../../raw/current/scripts/prefabs/pocketwatch_weapon_fx.lua#L57-L77)、[注册](../../../raw/current/scripts/prefabs/pocketwatch_weapon_fx.lua#L158) |
 
-`STRINGS.NAMES.POCKETWATCH_WEAPON` 官方译名“警钟”（msgid Alarming Clock）；未发现该 FX 注册名的 NAMES 翻译条目，标题中“暗影微粒特效”为已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L346555-L346557)
+`STRINGS.NAMES.POCKETWATCH_WEAPON` 官方译名“警钟”（msgid Alarming Clock）；未发现该 FX 注册名的 NAMES 翻译条目，标题中“暗影微粒特效”为已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L349260-L349262)
 
 ## 关联机制导航
 
@@ -37,10 +37,10 @@ status: active
 | 宿主武器 pocketwatch_weapon | prefabs 声明依赖；TryStartFx 在装备时 SpawnPrefab → AddFollower → SetParent(owner) → FollowSymbol(owner, "swap_object", 15, 70, 0)，且仅燃料非空时启动 | 监听与生成都在武器实体（主模拟组件路径）；FX 联网复制 | [依赖声明](../../../raw/current/scripts/prefabs/pocketwatch_weapon.lua#L7-L10)、[TryStartFx](../../../raw/current/scripts/prefabs/pocketwatch_weapon.lua#L12-L34) |
 | 清理协议 | 脱下（onunequip）、装备到模型（onequiptomodel）、燃料耗尽（OnFuelChanged）都直接 Remove 实体；换持有者时先删旧再建新 | 无退场动画，立即消失 | [StopFx](../../../raw/current/scripts/prefabs/pocketwatch_weapon.lua#L36-L41)、[三条路径](../../../raw/current/scripts/prefabs/pocketwatch_weapon.lua#L52-L61)、[燃料事件](../../../raw/current/scripts/prefabs/pocketwatch_weapon.lua#L82-L96) |
 | 燃料门控 | FX 存在与武器充能态同源：非空时 shadow_item 标签＋POCKETWATCH_SHADOW_DAMAGE；耗尽撤标签、改 POCKETWATCH_DEPLETED_DAMAGE 并 StopFx | 武器 fueled 组件 NIGHTMARE 燃料 | [[reference/components/fueled#关键接口]]；[充能切换](../../../raw/current/scripts/prefabs/pocketwatch_weapon.lua#L84-L94) |
-| 攻击停发 | owner 带 "attack" 实体标签或播 pocketwatch_atk_pre／_pre_2／atk 动画时不发射；"attack" 来自玩家状态图攻击状态的 state tag（主模拟映射为实体标签） | 攻击表现另由 fx.lua 同名 bank 的动画 FX 承担 | [停发条件](../../../raw/current/scripts/prefabs/pocketwatch_weapon_fx.lua#L130)、[标签映射](../../../raw/current/scripts/stategraph.lua#L501-L503)、[状态挂标签](../../../raw/current/scripts/stategraph.lua#L553-L566)、[攻击状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10787-L10788) |
+| 攻击停发 | owner 带 "attack" 实体标签或播 pocketwatch_atk_pre／_pre_2／atk 动画时不发射；"attack" 来自玩家状态图攻击状态的 state tag（主模拟映射为实体标签） | 攻击表现另由 fx.lua 同名 bank 的动画 FX 承担 | [停发条件](../../../raw/current/scripts/prefabs/pocketwatch_weapon_fx.lua#L130)、[标签映射](../../../raw/current/scripts/stategraph.lua#L501-L503)、[状态挂标签](../../../raw/current/scripts/stategraph.lua#L553-L566)、[攻击状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10800-L10801) |
 | 旺达年龄阶段 | owner.age_state 三档决定 PPS：old 3/6、normal 2/3、其他（含非旺达）1/1；再按移动距离 Lerp | age_state 由 wanda.lua 的 onhealthchange 按生命值阈值切换 | [速率](../../../raw/current/scripts/prefabs/pocketwatch_weapon_fx.lua#L135-L143)、[阶段切换](../../../raw/current/scripts/prefabs/wanda.lua#L166-L199)、[字段赋值](../../../raw/current/scripts/prefabs/wanda.lua#L90) |
 | envelope 名复用 | 本厂注册 `cane_victorian_colourenvelope`／`cane_victorian_scaleenvelope`，与 [[reference/prefabs/cane_victorian_fx]] 同名但关键帧数据完全不同（暗色 vs 黄色闪烁） | 两厂 envelope 名冲突；同名重复注册的引擎侧行为未核验 | [本厂 envelope](../../../raw/current/scripts/prefabs/pocketwatch_weapon_fx.lua#L9-L10)、[cane 厂 envelope](../../../raw/current/scripts/prefabs/cane_victorian_fx.lua#L5-L6) |
-| 同名 bank 辨析 | fx.lua 另有一组以 pocketwatch_weapon_fx 为 bank／build 的动画 FX（wanda_attack_pocketwatch_*），是攻击动画表现，与本粒子 Prefab 无关 | 勿混用注册名与 bank 名 | [同名 bank](../../../raw/current/scripts/fx.lua#L2534-L2563) |
+| 同名 bank 辨析 | fx.lua 另有一组以 pocketwatch_weapon_fx 为 bank／build 的动画 FX（wanda_attack_pocketwatch_*），是攻击动画表现，与本粒子 Prefab 无关 | 勿混用注册名与 bank 名 | [同名 bank](../../../raw/current/scripts/fx.lua#L2172-L2205) |
 
 ## 典型接入
 
@@ -65,3 +65,4 @@ status: active
 返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

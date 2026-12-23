@@ -1,12 +1,12 @@
 ---
 title: "兔子（rabbit）"
 created: "2026-11-17"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "单个注册的四季小猎物：从兔洞按白天刷出，逃跑与回家都看「有没有家」，吃地面上的蔬菜类诱饵；一个 prefab 承载普通兔、冬兔与兔人化（beardling）三种外观与掉落——玩家理智过低或兔子被强制噩梦化时，掉落从固定 1 个小块肉变成加权单抽的胡须／怪物肉／梦魇燃料，烤制产物则看**烹饪者**理智（或兔子自身的强制噩梦状态）变成烤怪物肉，陷阱则用 settrapdata 保存兔人化的剩余时间。"
 aliases: ["rabbit", "兔子", "Rabbit", "兔人化兔子", "兔妖", "冬兔", "SGrabbit"]
 tags: [prefab, creature, ai]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/rabbit.lua", "prefabs/rabbithole.lua", "brains/rabbitbrain.lua", "components/trap.lua", "components/lootdropper.lua", "components/eater.lua", "components/cookable.lua", "components/sanityaura.lua", "components/spawner.lua", "components/corruption.lua", "prefabs/shadow_trap.lua", "prefabs/king_cane.lua", "componentactions.lua", "components/rabbitkingmanager.lua", "constants.lua", "recipes.lua", "cooking.lua", "map/customize.lua", "map/forest_map.lua", "map/rooms/forest/terrain_grass.lua", "map/rooms/forest/terrain_savanna.lua", "map/rooms/cave/rabbits.lua", "worldsettings_overrides.lua", "standardcomponents.lua", "tuning.lua", "languages/chinese_s.po", "actions.lua", "components/cooker.lua", "components/health.lua", "components/inventoryitem.lua", "prefabs/hats.lua", "prefabs/meats.lua", "stategraphs/SGrabbit.lua"]
 reliability: verified
 validation: source-reviewed
@@ -29,8 +29,8 @@ status: active
 | `rabbit` | `fn()`：实体 → Transform／AnimState／SoundEmitter／DynamicShadow／Network → `MakeCharacterPhysics` → bank `rabbit`／build `rabbit_build`／播 `idle` → 标签 → 「疯狂」客户端 build／图标覆盖 → `MakeFeedableSmallLivestockPristine` → `SetPristine` 端分界。主模拟：`locomotor`（`RABBIT_RUN_SPEED`）→ `drownable` → `SGrabbit` → `rabbitbrain` → `eater`（`VEGGIE`）→ `inventoryitem` → `sanityaura` → `cookable` → `knownlocations`／`timer` → `health` → `lootdropper`（先 `SetLootSetupFn` 再立刻调一次建表）→ 非 Gorge 模式补 `combat`／可燃／可冻 → `inspectable`／`sleeper`／`tradable` → `BecomeRabbit` → `MakeHauntablePanic` → 事件与鲜度 helper → `settrapdata`／`restoredatafromtrap` → 存读与醒来钩子 | 唯一注册；Gorge 模式改走 `event_server_data("quagmire", "prefabs/rabbit").master_postinit`，没有战斗与可燃。[工厂](../../../raw/current/scripts/prefabs/rabbit.lua#L329-L450)、[Gorge 分支](../../../raw/current/scripts/prefabs/rabbit.lua#L412-L420) |
 
 - **标签**：`animal`、`prey`、`rabbit`、`smallcreature`、`canbetrapped`、`cattoy`、`catfood`、`stunnedbybomb`、`nightmarecorruptable`、`cookable`（`inventoryitem.trappable` 没有改，保持默认 true）。[标签段](../../../raw/current/scripts/prefabs/rabbit.lua#L347-L358)、[trappable 默认](../../../raw/current/scripts/components/inventoryitem.lua#L74)
-- **名称核验**：`STRINGS.NAMES.RABBIT`＝**兔子**（`Rabbit`）；三种外观都走同一个名称键——RABBIT 只有一条 msgid，工厂没有 `SetPrefabName`，也没有按 build／形态改名的 `displaynamefn`。[RABBIT](../../../raw/current/scripts/languages/chinese_s.po#L348500-L348502)
-- **数值**：生命 `RABBIT_HEALTH`＝25、跑速 `RABBIT_RUN_SPEED`＝5、入栏鲜度 `RABBIT_PERISH_TIME`＝5 个游戏日；兔人化理智阈值 `BEARDLING_SANITY`＝0.4、戴「暗影优雅」加成时 `DAPPER_BEARDLING_SANITY`＝0.3。[生命与速度](../../../raw/current/scripts/tuning.lua#L1473)、[鲜度](../../../raw/current/scripts/tuning.lua#L1812)、[理智阈值](../../../raw/current/scripts/tuning.lua#L2349-L2350)
+- **名称核验**：`STRINGS.NAMES.RABBIT`＝**兔子**（`Rabbit`）；三种外观都走同一个名称键——RABBIT 只有一条 msgid，工厂没有 `SetPrefabName`，也没有按 build／形态改名的 `displaynamefn`。[RABBIT](../../../raw/current/scripts/languages/chinese_s.po#L351205-L351207)
+- **数值**：生命 `RABBIT_HEALTH`＝25、跑速 `RABBIT_RUN_SPEED`＝5、入栏鲜度 `RABBIT_PERISH_TIME`＝5 个游戏日；兔人化理智阈值 `BEARDLING_SANITY`＝0.4、戴「暗影优雅」加成时 `DAPPER_BEARDLING_SANITY`＝0.3。[生命与速度](../../../raw/current/scripts/tuning.lua#L1483)、[鲜度](../../../raw/current/scripts/tuning.lua#L1822)、[理智阈值](../../../raw/current/scripts/tuning.lua#L2359-L2360)
 
 ## 关联机制导航
 
@@ -44,8 +44,8 @@ status: active
 | 组件：`trap`（对手侧） | `canbetrapped`＋默认 `trappable` → 被捕获成活兔物品；`settrapdata` 保存兔人化剩余时间 | 服务端 | [[reference/prefabs/traps]]（S3）；[门禁](../../../raw/current/scripts/components/trap.lua#L184-L201)、[留存](../../../raw/current/scripts/components/trap.lua#L282-L292) |
 | 组件：`homeseeker`（运行时才加） | 不是本工厂挂的：兔洞的 `spawner:TakeOwnership` 给子体补 `homeseeker` 并 `SetHome`，`ReleaseChild` 会移除；没家的兔子永远收不到「回家」 | 服务端 | [[reference/components/spawner]]；[补挂](../../../raw/current/scripts/components/spawner.lua#L201-L209)、[移除](../../../raw/current/scripts/components/spawner.lua#L306-L312) |
 | SG／Brain：`SGrabbit`／`rabbitbrain` | 逃跑（对 `scarytoprey` 分 3／6 与 5／10 两档）、`gohome`、夜晚与春季回家、吃地面蔬菜诱饵、游荡 | 服务端决策、客户端表现 | [Brain](../../../raw/current/scripts/brains/rabbitbrain.lua#L52-L70) |
-| 事件：`ms_forcenightmarestate` | 带 `duration` 就 `DoShadowFx` 并 `BecomeBeardling`；来源是暗影陷阱（`SHADOW_TRAP_NIGHTMARE_TIME`＋随机）与国王魔杖的 `CORRUPTNIGHTMARE`（`duration = 99999`） | 服务端 | [监听](../../../raw/current/scripts/prefabs/rabbit.lua#L435-L437)、[暗影陷阱](../../../raw/current/scripts/prefabs/shadow_trap.lua#L162-L167)、[腐化条目](../../../raw/current/scripts/components/corruption.lua#L136-L143)、[动作门禁](../../../raw/current/scripts/componentactions.lua#L2310-L2316) |
-| 组件：`rabbitkingmanager`（世界） | 玩家击杀带 `rabbit`／`manrabbit` 标签的受害者时按 `NAUGHTY_VALUE` 累加孽值（兔子＝1），可能召出兔王 | 仅玩家击杀 | [[reference/components/rabbitkingmanager]]；[判定](../../../raw/current/scripts/components/rabbitkingmanager.lua#L442-L453)、[常量](../../../raw/current/scripts/constants.lua#L2288) |
+| 事件：`ms_forcenightmarestate` | 带 `duration` 就 `DoShadowFx` 并 `BecomeBeardling`；来源是暗影陷阱（`SHADOW_TRAP_NIGHTMARE_TIME`＋随机）与国王魔杖的 `CORRUPTNIGHTMARE`（`duration = 99999`） | 服务端 | [监听](../../../raw/current/scripts/prefabs/rabbit.lua#L435-L437)、[暗影陷阱](../../../raw/current/scripts/prefabs/shadow_trap.lua#L162-L167)、[腐化条目](../../../raw/current/scripts/components/corruption.lua#L136-L143)、[动作门禁](../../../raw/current/scripts/componentactions.lua#L2319-L2325) |
+| 组件：`rabbitkingmanager`（世界） | 玩家击杀带 `rabbit`／`manrabbit` 标签的受害者时按 `NAUGHTY_VALUE` 累加孽值（兔子＝1），可能召出兔王 | 仅玩家击杀 | [[reference/components/rabbitkingmanager]]；[判定](../../../raw/current/scripts/components/rabbitkingmanager.lua#L442-L453)、[常量](../../../raw/current/scripts/constants.lua#L2287) |
 | 关联 Prefab：`rabbithole` | 出生点与「家」；白天开刷、春季塌陷、挖开时如果占用就掉 1 只兔子 | 见[生成：兔洞](#生成兔洞) | [兔洞](../../../raw/current/scripts/prefabs/rabbithole.lua#L24-L29)、[spawner](../../../raw/current/scripts/prefabs/rabbithole.lua#L263-L268) |
 
 ## 关键流程
@@ -54,11 +54,11 @@ status: active
 
 兔洞的布点、塌陷和出巢门禁另见 [[reference/prefabs/ground-burrows#兔洞|兔洞]]。
 
-- 兔子本体不自己刷，靠 `rabbithole` 的 `spawner`：洞口在白天且非春季时排 `math.random(60, 180)` 秒的延迟生成，天黑或春季把队列停掉（`stopspawning` 用 60–120 秒的空档）；被占用时按 `RABBIT_RESPAWN_TIME` 配权重刷。[刷怪开合](../../../raw/current/scripts/prefabs/rabbithole.lua#L31-L65)、[配置](../../../raw/current/scripts/prefabs/rabbithole.lua#L263-L268)、[常量](../../../raw/current/scripts/tuning.lua#L1810-L1811)
-- 春季（或春季下雨后）洞口进入 `springmode`：切 `idle_flooded` 外观、`iscollapsed` 网络位为真，停止刷兔子；换季后再用 `MIN/MAX_RABBIT_HOLE_TRANSITION_TIME`（半天到两天）随机延迟切回普通模式。[开合](../../../raw/current/scripts/prefabs/rabbithole.lua#L67-L95)、[过渡常量](../../../raw/current/scripts/tuning.lua#L1814-L1815)
+- 兔子本体不自己刷，靠 `rabbithole` 的 `spawner`：洞口在白天且非春季时排 `math.random(60, 180)` 秒的延迟生成，天黑或春季把队列停掉（`stopspawning` 用 60–120 秒的空档）；被占用时按 `RABBIT_RESPAWN_TIME` 配权重刷。[刷怪开合](../../../raw/current/scripts/prefabs/rabbithole.lua#L31-L65)、[配置](../../../raw/current/scripts/prefabs/rabbithole.lua#L263-L268)、[常量](../../../raw/current/scripts/tuning.lua#L1820-L1821)
+- 春季（或春季下雨后）洞口进入 `springmode`：切 `idle_flooded` 外观、`iscollapsed` 网络位为真，停止刷兔子；换季后再用 `MIN/MAX_RABBIT_HOLE_TRANSITION_TIME`（半天到两天）随机延迟切回普通模式。[开合](../../../raw/current/scripts/prefabs/rabbithole.lua#L67-L95)、[过渡常量](../../../raw/current/scripts/tuning.lua#L1824-L1825)
 - 挖洞：`DIG` 一次完成。若洞里还占用，先 `SpawnLootPrefab("rabbit")` 掉一只兔子，再删洞——所以挖到的是「活兔物品」，不是掉落表产物。[挖洞](../../../raw/current/scripts/prefabs/rabbithole.lua#L24-L29)
-- 世界布点：`rabbits` 世界设置只声明 `world = {"forest"}`；房间侧以 `rabbithole` 计数出现（草地／噪声地的 `smallmammal` 小包、稀树草原的权重、噩梦区静态布局里的固定点位）。洞穴里的 `map/rooms/cave/rabbits.lua` 放的是 `rabbithouse`（兔人房），不是 `rabbithole`——所以「洞穴也有兔子」在本快照不成立。[世界设置](../../../raw/current/scripts/worldsettings_overrides.lua#L1725-L1749)、[customize](../../../raw/current/scripts/map/customize.lua#L315)、[草地小包](../../../raw/current/scripts/map/rooms/forest/terrain_grass.lua#L16)、[稀树草原](../../../raw/current/scripts/map/rooms/forest/terrain_savanna.lua#L28)、[洞穴兔房](../../../raw/current/scripts/map/rooms/cave/rabbits.lua#L14-L31)
-- 世界设置 `rabbits`：never → `RABBIT_ENABLED = false`（不再补刷），其余档只改 `RABBIT_RESPAWN_TIME`（6／4／2／1 个游戏日×野生动物重生修正）。[设置表](../../../raw/current/scripts/worldsettings_overrides.lua#L1725-L1749)
+- 世界布点：`rabbits` 世界设置只声明 `world = {"forest"}`；房间侧以 `rabbithole` 计数出现（草地／噪声地的 `smallmammal` 小包、稀树草原的权重、噩梦区静态布局里的固定点位）。洞穴里的 `map/rooms/cave/rabbits.lua` 放的是 `rabbithouse`（兔人房），不是 `rabbithole`——所以「洞穴也有兔子」在本快照不成立。[世界设置](../../../raw/current/scripts/worldsettings_overrides.lua#L1959-L1983)、[customize](../../../raw/current/scripts/map/customize.lua#L332)、[草地小包](../../../raw/current/scripts/map/rooms/forest/terrain_grass.lua#L16)、[稀树草原](../../../raw/current/scripts/map/rooms/forest/terrain_savanna.lua#L28)、[洞穴兔房](../../../raw/current/scripts/map/rooms/cave/rabbits.lua#L14-L31)
+- 世界设置 `rabbits`：never → `RABBIT_ENABLED = false`（不再补刷），其余档只改 `RABBIT_RESPAWN_TIME`（6／4／2／1 个游戏日×野生动物重生修正）。[设置表](../../../raw/current/scripts/worldsettings_overrides.lua#L1959-L1983)
 
 ### 行为：逃跑、回家与进食
 
@@ -76,12 +76,12 @@ status: active
 | 强制噩梦形态（暗影陷阱／国王魔杖） | `SetLoot({"nightmarefuel"})` 必掉 1 个；再用幸运修正掷 0.5，命中才追加「胡须 .5／怪物肉 1」的单抽 | 必得 1 梦魇燃料；50% 再得 1 件（命中后按 1:2 出胡须或怪物肉）[强制表](../../../raw/current/scripts/prefabs/rabbit.lua#L106-L116) |
 | 触发判定 | `LootSetupFunction` 先看自身计时器 `forcenightmare`，再看 `causeofdeath`（有领袖则取领袖）的理智是否进入疯狂模式且百分比 ≤ 阈值 | 「疯狂」按击杀瞬间的理智判定，击杀后理智回升不会改回表[判定](../../../raw/current/scripts/prefabs/rabbit.lua#L283-L292)、[阈值](../../../raw/current/scripts/prefabs/rabbit.lua#L81-L84) |
 
-- **S4 口径**：三套表里只有「随机表」有加权，权重和不等于 1 时按归一化概率理解；普通与强制形态的主件走 `SetLoot`／`1.0` 的确定性路径。燃烧死亡只在真正调用 `DropLoot` 时逐项改写：`smallmeat` → `cookedsmallmeat`、`monstermeat` → `cookedmonstermeat`，而 `beardhair`／`nightmarefuel` 没有熟制替代才退成 `ash`；受控燃烧排在熟制检查之后，保留原物。[加权抽取](../../../raw/current/scripts/components/lootdropper.lua#L99-L111)、[逐项顺序](../../../raw/current/scripts/components/lootdropper.lua#L428-L439)、[熟制注册](../../../raw/current/scripts/prefabs/meats.lua#L902-L906)、[改写](../../../raw/current/scripts/components/lootdropper.lua#L415-L445)
-- 入栏饿死时同样跑 `GenerateLoot()`，所以饿死的兔人化兔子也按当时的表产出。[helper](../../../raw/current/scripts/standardcomponents.lua#L929-L963)
+- **S4 口径**：三套表里只有「随机表」有加权，权重和不等于 1 时按归一化概率理解；普通与强制形态的主件走 `SetLoot`／`1.0` 的确定性路径。燃烧死亡只在真正调用 `DropLoot` 时逐项改写：`smallmeat` → `cookedsmallmeat`、`monstermeat` → `cookedmonstermeat`，而 `beardhair`／`nightmarefuel` 没有熟制替代才退成 `ash`；受控燃烧排在熟制检查之后，保留原物。[加权抽取](../../../raw/current/scripts/components/lootdropper.lua#L99-L111)、[逐项顺序](../../../raw/current/scripts/components/lootdropper.lua#L428-L439)、[熟制注册](../../../raw/current/scripts/prefabs/meats.lua#L906-L910)、[改写](../../../raw/current/scripts/components/lootdropper.lua#L415-L445)
+- 入栏饿死时同样跑 `GenerateLoot()`，所以饿死的兔人化兔子也按当时的表产出。[helper](../../../raw/current/scripts/standardcomponents.lua#L937-L971)
 
 ### 烤制、光环与「看上去变了但没变」
 
-- 烤制：`cookable.product = GetCookProductFn`——**烹饪者**疯狂或兔子处于强制噩梦形态时烤出 `cookedmonstermeat`，否则 `cookedsmallmeat`；`chef` 是 `COOK` 的执行者（[COOK](../../../raw/current/scripts/actions.lua#L2033)、[CookItem](../../../raw/current/scripts/components/cooker.lua#L25-L28)、[产物函数](../../../raw/current/scripts/components/cookable.lua#L18-L27)）。烤制音效用同一判定；被击杀／被烧的音效另由 `getmurdersound`／`getincineratesound` 按 doer 判断。[产物](../../../raw/current/scripts/prefabs/rabbit.lua#L275-L281)
+- 烤制：`cookable.product = GetCookProductFn`——**烹饪者**疯狂或兔子处于强制噩梦形态时烤出 `cookedmonstermeat`，否则 `cookedsmallmeat`；`chef` 是 `COOK` 的执行者（[COOK](../../../raw/current/scripts/actions.lua#L2034)、[CookItem](../../../raw/current/scripts/components/cooker.lua#L25-L28)、[产物函数](../../../raw/current/scripts/components/cookable.lua#L18-L27)）。烤制音效用同一判定；被击杀／被烧的音效另由 `getmurdersound`／`getincineratesound` 按 doer 判断。[产物](../../../raw/current/scripts/prefabs/rabbit.lua#L275-L281)
 - 精神光环：只有「强制噩梦形态」或「观察者自己在疯狂」时才是 -`SANITYAURA_MED`；普通兔子不扣理智。[光环](../../../raw/current/scripts/prefabs/rabbit.lua#L271-L273)
 - 客户端表现：理智低（`insane`）的玩家看到的 build 被 `SetClientsideBuildOverride` 换成 `beard_monster`，背包图标也被换；这层是纯客户端外观，物品数据仍是同一 prefab。[客户端覆盖](../../../raw/current/scripts/prefabs/rabbit.lua#L360-L364)
 - 兔人化真身：`BecomeBeardling` 改 build、图标、音效，并启动 `forcenightmare` 计时器（传 nil 表示读档恢复，不做存活检查）；计时器到期后按季节恢复成普通／冬兔，并撤掉三个事件监听。[变身](../../../raw/current/scripts/prefabs/rabbit.lua#L170-L197)、[恢复](../../../raw/current/scripts/prefabs/rabbit.lua#L150-L168)
@@ -95,13 +95,13 @@ status: active
 ### 与兔人、兔王的边界
 
 - 兔人（`bunnyman`）是独立 prefab（洞穴兔房刷），兔子不会被它「转化」；两者只在世界事件层面共享 `ms_forcenightmarestate` 与孽值统计（`rabbitkingmanager` 同时统计 `rabbit` 与 `manrabbit`）。[孽值判定](../../../raw/current/scripts/components/rabbitkingmanager.lua#L442-L453)
-- 击杀兔子计孽值 1，可能触发兔王出场；阈值、形态与幸运兔王入口全归 [[reference/prefabs/rabbitking]]，本页不重复。[常量](../../../raw/current/scripts/constants.lua#L2288)
+- 击杀兔子计孽值 1，可能触发兔王出场；阈值、形态与幸运兔王入口全归 [[reference/prefabs/rabbitking]]，本页不重复。[常量](../../../raw/current/scripts/constants.lua#L2287)
 
 ## 典型接入
 
 ### 让自定义生物的掉落在死亡时按「谁杀的」重算
 
-- 前提与选择：目标已有 `lootdropper`，并且**死亡路径真的会调用 `GenerateLoot`／`DropLoot`**（`SG` 的 death 里 `DropDeathLoot`、物品栏里的 `MURDER`、陷阱饥饿等）。原版兔子把表写进 `SetLootSetupFn`：`GenerateLoot` 每次都先跑这个钩子，所以它适合「依赖击杀者」的分支。击杀者字段要按宿主来源取——兔子在自己的 `SG` 死亡里写实体字段 `inst.causeofdeath`（[SGrabbit](../../../raw/current/scripts/stategraphs/SGrabbit.lua#L210-L219)），通用 `health` 只写组件字段 `health.causeofdeath`（[health](../../../raw/current/scripts/components/health.lua#L583-L590)），`MURDER` 也会补写实体字段（[actions](../../../raw/current/scripts/actions.lua#L3185-L3196)）。
+- 前提与选择：目标已有 `lootdropper`，并且**死亡路径真的会调用 `GenerateLoot`／`DropLoot`**（`SG` 的 death 里 `DropDeathLoot`、物品栏里的 `MURDER`、陷阱饥饿等）。原版兔子把表写进 `SetLootSetupFn`：`GenerateLoot` 每次都先跑这个钩子，所以它适合「依赖击杀者」的分支。击杀者字段要按宿主来源取——兔子在自己的 `SG` 死亡里写实体字段 `inst.causeofdeath`（[SGrabbit](../../../raw/current/scripts/stategraphs/SGrabbit.lua#L210-L219)），通用 `health` 只写组件字段 `health.causeofdeath`（[health](../../../raw/current/scripts/components/health.lua#L584-L591)），`MURDER` 也会补写实体字段（[actions](../../../raw/current/scripts/actions.lua#L3186-L3197)）。
 - 生效与撤销：钩子在服务端 `GenerateLoot`（死亡、入栏饿死、被陷阱记录）时执行，每次都会重设，写钩子时要把默认表也写进去，否则上一次的分支会残留。`_fixedloot` 为真时原版兔子会跳过所有分支，可用来让「固定掉落」优先。
 - 原版依据：`LootSetupFunction` 只读 `causeofdeath`（含 follower 领袖）与自身计时器（[原版钩子](../../../raw/current/scripts/prefabs/rabbit.lua#L283-L292)），`GenerateLoot` 先跑钩子再抽表（[调用时机](../../../raw/current/scripts/components/lootdropper.lua#L186-L191)）。
 
@@ -156,6 +156,7 @@ end)
 - 否定断言的检索范围：锅料（`cooking.lua` 全文的 `AddIngredientValues`／`aliases` 逐条查 `rabbit`）、洞穴兔子（`map/rooms/cave/rabbits.lua` 全文与 `map/customize.lua` 的 `world` 字段）、兔人化外观是否换本体 prefab（`prefabs/rabbit.lua` 全文只有 build／图标／音效与客户端 build 覆盖，**没有把本体换成别的 prefab**；文件内 `SpawnPrefab` 只有 `DoShadowFx` 的 `statue_transition_2` 与 `shadow_despawn` 两个变身特效，见 [L52-L58](../../../raw/current/scripts/prefabs/rabbit.lua#L52-L58)）。未覆盖引擎侧运行期拼名。
 - 未覆盖：兔王线与兔洞交易、`SGrabbit` 的完整状态表、`cattoy`／`catfood` 的猫浣熊消费细节、`bunnyman` 本体。
 - 是否运行游戏：未运行；理智阈值判定、兔人化计时与陷阱回填均未在游戏内复现。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

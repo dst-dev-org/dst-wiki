@@ -1,12 +1,12 @@
 ---
 title: "staffsanity"
 created: "2026-10-22"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "在施法者上缩放经 DoCastingDelta 接入的精神变化，保留法杖各自的扣费时机。"
 aliases: ["staffsanity", "法杖精神消耗倍率", "施法精神减耗", "旺达施法减耗"]
 tags: [component, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/staffsanity.lua", "prefabs/staff.lua", "prefabs/staff_common.lua", "prefabs/wanda.lua", "prefabs/wilson.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -75,3 +75,4 @@ end)
 - 结构检查：本页元数据、大小、本地链接和源码行锚点通过；完整 `modmain.lua` 经 Lua 5.1 语法解析通过。
 - 游戏运行：未运行；实际施法扣费、读档、多模组包装顺序待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 prefabs/staff_common.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 5 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

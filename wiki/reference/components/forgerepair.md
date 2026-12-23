@@ -1,12 +1,12 @@
 ---
 title: "forgerepair"
 created: "2026-10-26"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "修理包侧按护甲／次数／燃料优先分支补满目标，成功后消费材料并回调，经 REPAIR 动作匹配锻造材料标签。"
 aliases: ["锻造修理包", "亮茄修理包", "虚空修理包", "forgerepair"]
 tags: [component, item, callback, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/forgerepair.lua", "components/forgerepairable.lua", "prefabs/forge_repair_kits.lua", "componentactions.lua", "actions.lua", "constants.lua", "recipes.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在修理材料上，一次将目标的一种选定耐久补到 100%；目标门禁在 [[reference/components/forgerepairable]]。当前原版三种修理包与月亮／暗影锻造等配方仍在使用此机制。[forgerepair.lua:28](../../../raw/current/scripts/components/forgerepair.lua#L28 [forge_repair_kits.lua:56](../../../raw/current/scripts/prefabs/forge_repair_kits.lua#L56 [recipes.lua:855](../../../raw/current/scripts/recipes.lua#L855
-- 优先使用：材料 SetRepairMaterial 对应 FORGEMATERIALS，目标同时装 forgerepairable 并正确维护 repairable。实际动作名是 **ACTIONS.REPAIR**，forgerepair 是材料候选处理器名。[componentactions.lua:1279](../../../raw/current/scripts/componentactions.lua#L1279 [actions.lua:984](../../../raw/current/scripts/actions.lua#L984
+- 优先使用：材料 SetRepairMaterial 对应 FORGEMATERIALS，目标同时装 forgerepairable 并正确维护 repairable。实际动作名是 **ACTIONS.REPAIR**，forgerepair 是材料候选处理器名。[componentactions.lua:1288-1304](../../../raw/current/scripts/componentactions.lua#L1288-L1304 [actions.lua:984-1000](../../../raw/current/scripts/actions.lua#L984-L1000
 - 重要副作用：目标 armor→finiteuses→fueled 按组件存在性选一个 elseif 分支，成功改目标后先消费材料，再执行材料回调；不是遍历修理所有不足项。[forgerepair.lua:28](../../../raw/current/scripts/components/forgerepair.lua#L28
 - 修改边界：修理包在主模拟安装组件，动作候选通过标签供客户端判断；直接 OnRepair 不查目标材料匹配、repairable 标志或动作资格，不宜代替目标 Repair。[forge_repair_kits.lua:34](../../../raw/current/scripts/prefabs/forge_repair_kits.lua#L34 [forgerepair.lua:28](../../../raw/current/scripts/components/forgerepair.lua#L28
 
@@ -26,11 +26,11 @@ status: active
 
 | 接口／字段 | 参数或返回 | 条件、作用与证据 |
 |---|---|---|
-| `SetRepairMaterial(material)`／`repairmaterial` | 默认 nil | 属性变化删除旧材料标签并添加 `forgerepair_<material>`。候选枚举 FORGEMATERIALS，不能只给任意字符串就保证出现动作。[forgerepair.lua:1](../../../raw/current/scripts/components/forgerepair.lua#L1 [constants.lua:1962](../../../raw/current/scripts/constants.lua#L1962 |
+| `SetRepairMaterial(material)`／`repairmaterial` | 默认 nil | 属性变化删除旧材料标签并添加 `forgerepair_<material>`。候选枚举 FORGEMATERIALS，不能只给任意字符串就保证出现动作。[forgerepair.lua:1](../../../raw/current/scripts/components/forgerepair.lua#L1 [constants.lua:1961](../../../raw/current/scripts/constants.lua#L1961 |
 | `SetOnRepaired(fn)` | `fn(repair_item, target, doer)` | 修复与材料消耗完成后调用；返回值不消费，回调执行时材料可能已被 Remove，不能假定仍是有效实体。[forgerepair.lua:24](../../../raw/current/scripts/components/forgerepair.lua#L24 [forgerepair.lua:47](../../../raw/current/scripts/components/forgerepair.lua#L47 |
 | `OnRepair(target, doer)` | 成功 true；未修成无显式返回 | 按优先分支检查并 SetPercent(1)，成功才消费材料；自身不验证 doer、目标组件归属或材料一致性。[forgerepair.lua:28](../../../raw/current/scripts/components/forgerepair.lua#L28 |
 
-FORGEMATERIALS 本版为 LUNARPLANT=`lunarplant`、VOIDCLOTH=`voidcloth`、WAGPUNKBITS=`wagpunk_bits`；标签由属性回调生成，不应把常量键名直接当作标签后缀。[constants.lua:1962](../../../raw/current/scripts/constants.lua#L1962
+FORGEMATERIALS 本版为 LUNARPLANT=`lunarplant`、VOIDCLOTH=`voidcloth`、WAGPUNKBITS=`wagpunk_bits`；标签由属性回调生成，不应把常量键名直接当作标签后缀。[constants.lua:1961](../../../raw/current/scripts/constants.lua#L1961
 
 ## 关键流程
 
@@ -45,11 +45,11 @@ FORGEMATERIALS 本版为 LUNARPLANT=`lunarplant`、VOIDCLOTH=`voidcloth`、WAGPU
 
 ### 候选动作与执行资格
 
-forgerepair 的 USEITEM 候选要求右键，排除漂浮目标；骑乘者只能对自己作为 GrandOwner 的目标产生候选，非骑乘者搬着重物时直接拒绝。随后遍历 FORGEMATERIALS，找到材料的 forgerepair_ 标签，只在目标有匹配 forgerepairable_ 标签时加入 REPAIR。[componentactions.lua:1279](../../../raw/current/scripts/componentactions.lua#L1279
+forgerepair 的 USEITEM 候选要求右键，排除漂浮目标；骑乘者只能对自己作为 GrandOwner 的目标产生候选，非骑乘者搬着重物时直接拒绝。随后遍历 FORGEMATERIALS，找到材料的 forgerepair_ 标签，只在目标有匹配 forgerepairable_ 标签时加入 REPAIR。[componentactions.lua:1288-1304](../../../raw/current/scripts/componentactions.lua#L1288-L1304
 
-REPAIR 执行先走目标的普通 repairable，只有它不存在才检查 forgerepairable；锻造分支使用 act.invobject 并要求其有 forgerepair，然后调用目标 Repair。目标同时装两套组件不会按材料自动挑选锻造分支。漂浮／骑乘等候选限制不由 OnRepair 再检查。[actions.lua:984](../../../raw/current/scripts/actions.lua#L984
+REPAIR 执行先走目标的普通 repairable，只有它不存在才检查 forgerepairable；锻造分支使用 act.invobject 并要求其有 forgerepair，然后调用目标 Repair。目标同时装两套组件不会按材料自动挑选锻造分支。漂浮／骑乘等候选限制不由 OnRepair 再检查。[actions.lua:984-1000](../../../raw/current/scripts/actions.lua#L984-L1000
 
-原版人物两端 SG 根据目标 repairshortaction 标签选 doshortaction 或 dolongaction；组件不自行播放修理动画或规定固定耗时。[SGwilson.lua:1031](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1031 [SGwilson_client.lua:360](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L360
+原版人物两端 SG 根据目标 repairshortaction 标签选 doshortaction 或 dolongaction；组件不自行播放修理动画或规定固定耗时。[SGwilson.lua:1048-1052](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1048-L1052 [SGwilson_client.lua:364](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L364
 
 ## 典型接入
 
@@ -74,3 +74,4 @@ forge_repair_kits 的 MakeKit 在主模拟添加 stackable、forgerepair，设�
 相关：[[reference/components/forgerepairable]]；普通材料修复见 [[reference/components/repairer]]；衣物缝补见 [[reference/components/sewing]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

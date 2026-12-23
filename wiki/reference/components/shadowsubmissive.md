@@ -1,12 +1,12 @@
 ---
 title: "shadowsubmissive"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "暗影生物臣服机制：持有 shadowdominance 压制标签的玩家不被敌对，攻击臣服生物会暂时失去压制力。"
 aliases: ["shadowsubmissive", "暗影臣服", "暗影压制目标", "shadowdominance互作"]
 tags: [component, ai]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/shadowsubmissive.lua", "components/shadowdominance.lua", "prefabs/nightmarecreature.lua", "components/playercontroller.lua"]
 reliability: verified
@@ -44,7 +44,7 @@ inst:AddTag("shadowsubmissive") -- pristine 阶段
 inst:AddComponent("shadowsubmissive")
 ```
 
-- 生效与撤销：玩家控制器对带标签且 HostileToPlayerTest 通过的目标不再强制攻击；伤害加成系统也按 `shadowsubmissive` 注册。([playercontroller.lua:1759-1761](../../../raw/current/scripts/components/playercontroller.lua#L1759-L1761)
+- 生效与撤销：玩家控制器对带标签且 HostileToPlayerTest 通过的目标不再强制攻击；伤害加成系统也按 `shadowsubmissive` 注册。([playercontroller.lua:1769-1771](../../../raw/current/scripts/components/playercontroller.lua#L1769-L1771)
 
 ## 常见陷阱与限制
 
@@ -60,3 +60,4 @@ inst:AddComponent("shadowsubmissive")
 
 相关：[[reference/components/shadowdominance]]
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

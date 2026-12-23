@@ -1,12 +1,12 @@
 ---
 title: "playingcard"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "扑克牌实体的花色与点数编码：单数字 id 存 suit*barrier+pips，供牌堆、balatro 机器与 RETURN 动作读写。"
 aliases: ["扑克牌", "卡牌组件", "playingcard"]
 tags: [component, item]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/playingcard.lua", "components/playingcardsmanager.lua", "prefabs/deck_of_cards.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -30,7 +30,7 @@ size_class: simple
 | `SetID(id)` | `id: number` | 写入 `_card_id` 并触发宿主 `on_new_id(inst, id)` 回调（可选）。[实现](../../../raw/current/scripts/components/playingcard.lua#L37-L43) |
 | `GetID()` | → `number`（初始 -1 表示未发牌） | 返回原始 id。[实现](../../../raw/current/scripts/components/playingcard.lua#L45-L47) |
 | `GetSuit()`／`GetPips()` | → `number` | 分别取 `floor(id/barrier)` 与 `fmod(id, barrier)`；id ≤ 0 时返回 0。[实现](../../../raw/current/scripts/components/playingcard.lua#L49-L57) |
-| `pip_count` | `number`，默认 `TUNING.PLAYINGCARDS_NUM_PIPS`（13，tuning.lua:8643） | watcher 按点数位数重算 `pip_digit_barrier`（两位数点数时为 100）。[watcher](../../../raw/current/scripts/components/playingcard.lua#L1-L14) |
+| `pip_count` | `number`，默认 `TUNING.PLAYINGCARDS_NUM_PIPS`（13，tuning.lua:8678） | watcher 按点数位数重算 `pip_digit_barrier`（两位数点数时为 100）。[watcher](../../../raw/current/scripts/components/playingcard.lua#L1-L14) |
 | `OnSave`／`OnLoad(data)` | 存读钩子 | 保存 `card_id`；OnLoad 直接赋值，不校验缺省。[实现](../../../raw/current/scripts/components/playingcard.lua#L64-L70) |
 
 ## 典型接入
@@ -47,7 +47,7 @@ local card = TheWorld.components.playingcardsmanager:MakePlayingCard(nil, true)
 local suit, pips = card.components.playingcard:GetSuitAndPip()
 ```
 
-- 调整与验证：花色数 4、点数 13（tuning.lua:8642-8643）；`GetSuitAndPip` 只在 id > 0 时有意义，-1/0 表示未发牌或背面。
+- 调整与验证：花色数 4、点数 13（tuning.lua:8677-8678）；`GetSuitAndPip` 只在 id > 0 时有意义，-1/0 表示未发牌或背面。
 
 ## 常见陷阱与限制
 
@@ -59,3 +59,4 @@ local suit, pips = card.components.playingcard:GetSuitAndPip()
 - 源码审阅：2026-10-28，steam-buildid:26230496，覆盖全部接口与 playingcardsmanager／deck_of_cards／actions 消费链、tuning 取值；未运行游戏。
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

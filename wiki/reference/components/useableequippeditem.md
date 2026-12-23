@@ -1,12 +1,12 @@
 ---
 title: "useableequippeditem"
 created: "2026-10-20"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "已装备物品开始／停止协议与使用者回调；区分启动拒绝、状态标签、动作门禁及宿主清理。"
 aliases: ["服务端停止WX78无人机遥控", "已装备物品持续使用", "useableequippeditem"]
 tags: [component, equipment, actions, callback, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/useableequippeditem.lua", "actions.lua", "componentactions.lua", "prefabs/wx78_drone_zap.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,16 +17,16 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：为已装备物品提供 USEEQUIPPEDITEM／STOPUSINGEQUIPPEDITEM 的两态使用协议；不是背包被动效果，也不是 [[reference/components/useableitem]] 的 USEITEM 协议。[动作](../../../raw/current/scripts/actions.lua#L3381-L3398) [候选](../../../raw/current/scripts/componentactions.lua#L3045-L3053)
+- 职责与适用：为已装备物品提供 USEEQUIPPEDITEM／STOPUSINGEQUIPPEDITEM 的两态使用协议；不是背包被动效果，也不是 [[reference/components/useableitem]] 的 USEITEM 协议。[动作](../../../raw/current/scripts/actions.lua#L3382-L3399) [候选](../../../raw/current/scripts/componentactions.lua#L3054-L3062)
 - 优先使用：SetOnUseFn(fn)／SetOnStopUseFn(fn)，由宿主安排实际效果和结束入口；两个回调均接收 item,doer。[接口](../../../raw/current/scripts/components/useableequippeditem.lua#L20-L59)
 - 重要副作用：启动先置 inuse=true，再调用 onuse；明确 false 会回滚并返回 false,reason，nil 为兼容旧回调仍算成功。停止仅在使用中调用回调，且本身不返回成功布尔。[启动／停止](../../../raw/current/scripts/components/useableequippeditem.lua#L32-L59)
-- 修改边界：组件方法不查装备、持有或技能；默认启动动作仅检查已装备与 doer 的 inventory 开启条件。原遥控器另由技能／装备链安装组件，不能只 AddComponent 就声称复现无人机技能。[动作门禁](../../../raw/current/scripts/actions.lua#L3381-L3391) [动态安装](../../../raw/current/scripts/prefabs/wx78_drone_zap.lua#L292-L305) [技能条件](../../../raw/current/scripts/prefabs/wx78_drone_zap.lua#L399-L406)
+- 修改边界：组件方法不查装备、持有或技能；默认启动动作仅检查已装备与 doer 的 inventory 开启条件。原遥控器另由技能／装备链安装组件，不能只 AddComponent 就声称复现无人机技能。[动作门禁](../../../raw/current/scripts/actions.lua#L3382-L3392) [动态安装](../../../raw/current/scripts/prefabs/wx78_drone_zap.lua#L292-L305) [技能条件](../../../raw/current/scripts/prefabs/wx78_drone_zap.lua#L399-L406)
 
 ## 关键接口
 
 | 接口／字段 | 条件、作用与证据 |
 |---|---|
-| `inuse`／`IsInUse()` | 初值 false；属性变化增删 equipped_and_inuse 标签，候选据此选开始或停止动作。状态不是独立效果实现。[属性](../../../raw/current/scripts/components/useableequippeditem.lua#L1-L14) [读取](../../../raw/current/scripts/components/useableequippeditem.lua#L28-L30) [消费者](../../../raw/current/scripts/componentactions.lua#L3045-L3053) |
+| `inuse`／`IsInUse()` | 初值 false；属性变化增删 equipped_and_inuse 标签，候选据此选开始或停止动作。状态不是独立效果实现。[属性](../../../raw/current/scripts/components/useableequippeditem.lua#L1-L14) [读取](../../../raw/current/scripts/components/useableequippeditem.lua#L28-L30) [消费者](../../../raw/current/scripts/componentactions.lua#L3054-L3062) |
 | `StartUsingItem(doer)` | 已在使用时返回 false；onuse(item,doer) 返回 false,reason 时撤销 inuse，否则返回 true。状态回滚不撤销回调已经产生的副作用。[完整方法](../../../raw/current/scripts/components/useableequippeditem.lua#L32-L47) |
 | `StopUsingItem(doer)` | 不在使用中直接返回；否则先清 inuse，再调用 onstopuse(item,doer)。重复调用不会再次执行回调，返回 nil 不说明没停止。[完整方法](../../../raw/current/scripts/components/useableequippeditem.lua#L49-L59) |
 | `OnRemoveFromEntity()` | 只移除 equipped_and_inuse 标签，不调用 StopUsingItem／业务清理；组件也没有通用卸装监听或存读实现。[移除](../../../raw/current/scripts/components/useableequippeditem.lua#L16-L18) [完整定义](../../../raw/current/scripts/components/useableequippeditem.lua#L1-L61) |
@@ -59,7 +59,7 @@ end)
 
 - **把 false 当一次性成功后退出**：本协议的 false 是启动失败并向动作返回 reason；nil 则成功保留使用状态。不要照搬 useableitem 的一次切换用法。[启动契约](../../../raw/current/scripts/components/useableequippeditem.lua#L32-L47)
 - **RemoveComponent 自动收回效果**：组件移除只删标签；应先按实际回调前提停止，原宿主也先 StopUsingItem 再 RemoveComponent。不能因此跳过宿主实体移除清理。[组件移除](../../../raw/current/scripts/components/useableequippeditem.lua#L16-L18) [原版顺序](../../../raw/current/scripts/prefabs/wx78_drone_zap.lua#L299-L305)
-- **停止动作得到 nil 就再次补启动**：STOPUSINGEQUIPPEDITEM 原样返回停止方法的 nil；应读 IsInUse 和实际效果判断，不把返回值改造成另一种状态协议。[停止](../../../raw/current/scripts/components/useableequippeditem.lua#L49-L59) [动作](../../../raw/current/scripts/actions.lua#L3395-L3398)
+- **停止动作得到 nil 就再次补启动**：STOPUSINGEQUIPPEDITEM 原样返回停止方法的 nil；应读 IsInUse 和实际效果判断，不把返回值改造成另一种状态协议。[停止](../../../raw/current/scripts/components/useableequippeditem.lua#L49-L59) [动作](../../../raw/current/scripts/actions.lua#L3396-L3399)
 
 ## 验证记录
 
@@ -69,3 +69,4 @@ end)
 - 结构检查：本批格式、来源、链接／行号、大小与登记通过；完整服务端事件例通过已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；技能获得／失去、位置拒绝、装备／卸装、重复私有事件、无人机收回与多人动作反馈待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

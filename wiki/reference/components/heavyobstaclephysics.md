@@ -1,12 +1,12 @@
 ---
 title: "heavyobstaclephysics"
 created: "2026-10-26"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "切换可搬重物的物品／障碍／下落碰撞状态，处理落地后的避人调径，推行动力及落地检测由其他组件负责。"
 aliases: ["重物碰撞切换", "重物落地卡人", "可搬障碍物理", "heavyobstaclephysics"]
 tags: [component, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/heavyobstaclephysics.lua", "standardcomponents.lua", "prefabs/potatosack.lua", "prefabs/cavein_boulder.lua", "prefabs/snowman.lua", "components/pushable.lua", "components/lootdropper.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,14 +20,14 @@ status: active
 - 职责与适用：给已配重物 Physics 的实体切换 ITEM／OBSTACLE／FALLING，响应收起、丢下及可选推行／下落事件；不负责创建物理体、施加推力或判断何时落地。[heavyobstaclephysics.lua:1](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L1 [heavyobstaclephysics.lua:225](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L225
 - 优先使用：沿原版先 MakeHeavyObstaclePhysics，再在主模拟加组件并 SetRadius；需要下落／推行事件才分别 AddFallingStates／AddPushingStates。[potatosack.lua:44](../../../raw/current/scripts/prefabs/potatosack.lua#L44 [potatosack.lua:61](../../../raw/current/scripts/prefabs/potatosack.lua#L61 [heavyobstaclephysics.lua:237](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L237
 - 重要副作用：障碍化会延后半秒，再按附近角色间隙调整半径／角色碰撞，满半径后停止扫描；物理质量、碰撞组／掩码会被改写。SetRadius 只是逻辑配置，不实际调整胶囊。[heavyobstaclephysics.lua:62](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L62 [heavyobstaclephysics.lua:91](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L91 [heavyobstaclephysics.lua:225](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L225
-- 修改边界：原版将 Physics 基础初始化放在客户端返回之前，状态组件放主模拟；组件不是完整网络物理复制层，也不保证任意尺寸／任意 Physics 都适用。[potatosack.lua:36](../../../raw/current/scripts/prefabs/potatosack.lua#L36 [standardcomponents.lua:698](../../../raw/current/scripts/standardcomponents.lua#L698
+- 修改边界：原版将 Physics 基础初始化放在客户端返回之前，状态组件放主模拟；组件不是完整网络物理复制层，也不保证任意尺寸／任意 Physics 都适用。[potatosack.lua:36](../../../raw/current/scripts/prefabs/potatosack.lua#L36 [standardcomponents.lua:706](../../../raw/current/scripts/standardcomponents.lua#L706
 
 ## 关键接口
 
 | 接口／字段 | 参数或返回 | 条件、作用与证据 |
 |---|---|---|
 | `SetRadius(radius)` | 世界距离 | 设置 maxradius/currentradius，逻辑状态直接记作 OBSTACLE，监听 onputininventory／ondropped；**不调用 SetCapsule、设置质量或碰撞组**，不是通用实时缩放接口。[heavyobstaclephysics.lua:225](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L225 |
-| `MakeSmallObstacle()` | 无参数 | 只设 issmall；后续障碍化使用 SMALLOBSTACLES 组，mask 为 ITEMS。初始物理应另配 MakeSmallHeavyObstaclePhysics，而非仅改该字段。[heavyobstaclephysics.lua:91](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L91 [heavyobstaclephysics.lua:233](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L233 [standardcomponents.lua:719](../../../raw/current/scripts/standardcomponents.lua#L719 |
+| `MakeSmallObstacle()` | 无参数 | 只设 issmall；后续障碍化使用 SMALLOBSTACLES 组，mask 为 ITEMS。初始物理应另配 MakeSmallHeavyObstaclePhysics，而非仅改该字段。[heavyobstaclephysics.lua:91](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L91 [heavyobstaclephysics.lua:233](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L233 [standardcomponents.lua:727](../../../raw/current/scripts/standardcomponents.lua#L727 |
 | `AddFallingStates()`／`AddPushingStates()` | 无参数 | 分别监听 startfalling/stopfalling、startpushing/stoppushing；本方法不产生事件，不新增 SG 状态或发动运动。[heavyobstaclephysics.lua:237](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L237 |
 | `GetPhysicsState()`／`IsItem/IsObstacle/IsFalling()` | 状态名或 nil／布尔 | 只读组件逻辑状态；构造时 state=nil，SetRadius 后才初记 OBSTACLE；不能代替检查实际质量／碰撞配置。[heavyobstaclephysics.lua:187](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L187 [heavyobstaclephysics.lua:247](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L247 |
 | `SetOnPhysicsStateChangedFn(fn)` | `fn(inst, "ITEM"/"OBSTACLE"/"FALLING")` | SetPhysicsState 写状态后通知；SetRadius 的直接赋值不会触发它。[heavyobstaclephysics.lua:20](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L20 [heavyobstaclephysics.lua:263](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L263 |
@@ -38,7 +38,7 @@ status: active
 
 ### 收起、丢下与避人恢复碰撞
 
-基础 MakeHeavyObstaclePhysics 加 blocker 标签、Physics，设质量 0、OBSTACLES 组，碰撞 ITEMS／CHARACTERS／GIANTS，胶囊半径取参数、高度默认 2；小障碍版本使用 SMALLOBSTACLES 且初始不碰 GIANTS。后续组件需要改半径时 SetCurrentRadius 固定用高度 2，不能假设自定义初始高度永远保留。[standardcomponents.lua:698](../../../raw/current/scripts/standardcomponents.lua#L698 [standardcomponents.lua:719](../../../raw/current/scripts/standardcomponents.lua#L719 [heavyobstaclephysics.lua:13](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L13
+基础 MakeHeavyObstaclePhysics 加 blocker 标签、Physics，设质量 0、OBSTACLES 组，碰撞 ITEMS／CHARACTERS／GIANTS，胶囊半径取参数、高度默认 2；小障碍版本使用 SMALLOBSTACLES 且初始不碰 GIANTS。后续组件需要改半径时 SetCurrentRadius 固定用高度 2，不能假设自定义初始高度永远保留。[standardcomponents.lua:706](../../../raw/current/scripts/standardcomponents.lua#L706 [standardcomponents.lua:727](../../../raw/current/scripts/standardcomponents.lua#L727 [heavyobstaclephysics.lua:13](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L13
 
 收起事件取消未完成障碍任务，转 ITEM；通常恢复 maxradius、质量 1、阻尼 0、ITEMS 组，mask 为 WORLD／OBSTACLES／SMALLOBSTACLES。从 FALLING 转 ITEM 时复用已有质量／半径／组，只恢复 mask。重复收起仍先执行 onchangetoitemfn，不是只在状态真正变化时回调。[heavyobstaclephysics.lua:35](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L35
 
@@ -78,3 +78,4 @@ startpushing 调推行回调后转 ITEM；stoppushing 调结束回调，仅在 i
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 相关：使用搬运中重物作用于另一目标见 [[reference/components/heavyobstacleusetarget]]；掉落实体生成见 [[reference/components/lootdropper]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

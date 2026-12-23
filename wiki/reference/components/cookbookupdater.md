@@ -1,12 +1,12 @@
 ---
 title: "cookbookupdater"
 created: "2026-10-24"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "维护玩家的游戏内料理记录，区分临时缓存、客户端个人 TheCookbook、学习事件与定向 RPC；不是项目 cookbook 维护工具。"
 aliases: ["cookbookupdater", "料理指南记录", "烹饪配方记录", "食物已品尝标记", "TheCookbook"]
 tags: [component, data, recipe, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/cookbookupdater.lua", "cookbookdata.lua", "prefabs/player_common.lua", "prefabs/player_common_extensions.lua", "components/stewer.lua", "networkclientrpc.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：玩家两端的游戏内料理记录适配层，把配方材料组合或已品尝状态交给 CookbookData，必要时定向通知该玩家客户端；与本知识库的 cookbook 骨架没有关系。[构造](../../../raw/current/scripts/components/cookbookupdater.lua#L9-L13) [两类记录](../../../raw/current/scripts/components/cookbookupdater.lua#L16-L37)
 - 优先使用：已有玩家组件用 `LearnRecipe(product, ingredients)` 记录料理组合，`LearnFoodStats(product)` 记录已品尝；制作配方解锁另见 [[reference/components/builder]]／[[reference/components/teacher]]，食物数值另见 [[reference/components/edible]]。[方法](../../../raw/current/scripts/components/cookbookupdater.lua#L16-L37) [已品尝字段](../../../raw/current/scripts/cookbookdata.lua#L147-L160)
 - 重要副作用：本地玩家激活时将新建的临时 cookbook 换成全局 `TheCookbook`，并启用保存；专用服务器及主模拟中的远端玩家只在底层报告 updated 且有 userid 时发送对应客户端 RPC。[切换](../../../raw/current/scripts/components/cookbookupdater.lua#L1-L6) [发送条件](../../../raw/current/scripts/components/cookbookupdater.lua#L23-L25)
-- 修改边界：原版在 `SetPristine` 和客户端返回之前添加，普通玩家已有组件。它不注册自己的 netvar、存档或通用 RPC，不应在其他实体上直接复制后期待个人资料持久化。[公共安装](../../../raw/current/scripts/prefabs/player_common.lua#L2516) [端界](../../../raw/current/scripts/prefabs/player_common.lua#L2611-L2614)
+- 修改边界：原版在 `SetPristine` 和客户端返回之前添加，普通玩家已有组件。它不注册自己的 netvar、存档或通用 RPC，不应在其他实体上直接复制后期待个人资料持久化。[公共安装](../../../raw/current/scripts/prefabs/player_common.lua#L2517) [端界](../../../raw/current/scripts/prefabs/player_common.lua#L2612-L2615)
 
 ## 关键接口
 
@@ -42,7 +42,7 @@ status: active
 1. 玩家已监听 `learncookbookrecipe` 与 `learncookbookstats`；前者数据为 `{product=料理名, ingredients=材料名数组}`，后者数据直接是料理名字符串。事件回调从当前玩家取组件并转调，不在世界实体上推同名事件。[监听对象](../../../raw/current/scripts/prefabs/player_common.lua#L688-L690) [载荷读取](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L908-L919)
 2. 厨锅收获时，只有收获者 userid 等于 chef_id，且料理已进入对应 cookbook 分类，才把实际材料组合发给该收获者。这个门禁属于 stewer 的调用方，直接 LearnRecipe 不会重验“是否亲手烹饪”。加工与消费继续见 [[reference/components/stewer#典型接入]]。[原版通知条件](../../../raw/current/scripts/components/stewer.lua#L285-L293)
 3. 玩家 `oneat` 的回调仅对 `preparedfood` 取 `food_basename or prefab` 并记录已品尝；没有替任意物品增删 edible 或更改收益。[食用记录入口](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L922-L926)
-4. 服务器发给特定 userid 后，客户端 RPC 处理器取 ThePlayer 的组件，再调用同一方法；配方处理器还要求材料非空。新模组应提供有效料理／材料，不把空数组或任意实体直接当作记录输入。[客户端处理](../../../raw/current/scripts/networkclientrpc.lua#L1425-L1437)
+4. 服务器发给特定 userid 后，客户端 RPC 处理器取 ThePlayer 的组件，再调用同一方法；配方处理器还要求材料非空。新模组应提供有效料理／材料，不把空数组或任意实体直接当作记录输入。[客户端处理](../../../raw/current/scripts/networkclientrpc.lua#L1456-L1468)
 
 ### 分清个人记录与世界存读
 
@@ -62,3 +62,4 @@ status: active
 - 结构检查：本页格式、来源、本地链接和源码锚点严格检查通过；无完整 Lua 示例，导航登记由本批统一检查。
 - 游戏运行：未运行；本地／专服／远端切换、个人资料保存、重连重学与新增料理交互未实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

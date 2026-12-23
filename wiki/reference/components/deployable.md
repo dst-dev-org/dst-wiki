@@ -1,12 +1,12 @@
 ---
 title: "deployable"
 created: "2026-10-11"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: "component"
 summary: "把物品部署到世界，配置合法位置、预览与部署后的物品消费。"
 aliases: ["部署物品", "放置墙体", "部署间距", "可放置道具", "deployable"]
 tags: ["component", "item", "building", "callback", "server-client"]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["actions.lua", "components/deployable.lua", "components/inventoryitem_replica.lua", "constants.lua", "prefabs/walls.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -19,18 +19,18 @@ status: "active"
 
 - 职责与适用：物品部署资格／位置及回调，不等同配方建造；新增世界实体由 ondeploy 创建。[components/deployable.lua:104](../../../raw/current/scripts/components/deployable.lua#L104 [prefabs/walls.lua:150](../../../raw/current/scripts/prefabs/walls.lua#L150
 - 优先使用：SetDeployMode／SetDeploySpacing 用原版枚举；ondeploy 实现结果、位置和材料消费。[components/deployable.lua:64](../../../raw/current/scripts/components/deployable.lua#L64
-- 重要副作用：普通 DEPLOY 先从 inventory／container 取一件，再调用 Deploy；组件自身不自动 Remove，且忽略 ondeploy 的返回值。[actions.lua:1625](../../../raw/current/scripts/actions.lua#L1625 [components/deployable.lua:132](../../../raw/current/scripts/components/deployable.lua#L132
+- 重要副作用：普通 DEPLOY 先从 inventory／container 取一件，再调用 Deploy；组件自身不自动 Remove，且忽略 ondeploy 的返回值。[actions.lua:1626-1630](../../../raw/current/scripts/actions.lua#L1626-L1630 [components/deployable.lua:132](../../../raw/current/scripts/components/deployable.lua#L132
 - 修改边界：服务端权威位置检查；CUSTOM 的 inst._custom_candeploy_fn 需双方同规则，客户端通过 inventoryitem replica。[components/inventoryitem_replica.lua:327](../../../raw/current/scripts/components/inventoryitem_replica.lua#L327
 
 ## 关键接口
 
 | 接口／字段 | 约定 | 作用与证据 |
 |---|---|---|
-| `SetDeployMode(mode)`／`SetDeploySpacing(spacing)` | DEPLOYMODE／DEPLOYSPACING 枚举 | 影响合法地图／距离及 replica；不要用未定义数字代替枚举。[components/deployable.lua:64](../../../raw/current/scripts/components/deployable.lua#L64 [constants.lua:2215](../../../raw/current/scripts/constants.lua#L2215 [constants.lua:2236](../../../raw/current/scripts/constants.lua#L2236 |
+| `SetDeployMode(mode)`／`SetDeploySpacing(spacing)` | DEPLOYMODE／DEPLOYSPACING 枚举 | 影响合法地图／距离及 replica；不要用未定义数字代替枚举。[components/deployable.lua:64](../../../raw/current/scripts/components/deployable.lua#L64 [constants.lua:2214](../../../raw/current/scripts/constants.lua#L2214 [constants.lua:2235](../../../raw/current/scripts/constants.lua#L2235 |
 | `CanDeploy(pt, mouseover?, deployer?, rot?)` | boolean, reason? | 根据模式分派；ANYWHERE 仍检查地图可通过条件，并非任意地形。[components/deployable.lua:104](../../../raw/current/scripts/components/deployable.lua#L104 |
 | `inst._custom_candeploy_fn` | `(inst, pt, mouseover, deployer, rot)` | CUSTOM 使用；缺失回退旧 MAST 逻辑；不要只写 deployable.candeployfn。[components/deployable.lua:123](../../../raw/current/scripts/components/deployable.lua#L123 |
 | `ondeploy` | `(inst, pt, deployer, rot)` | rot 默认 0；回调负责生成／消费，返回 false 不会让 Deploy 报失败。[components/deployable.lua:132](../../../raw/current/scripts/components/deployable.lua#L132 |
-| `keep_in_inventory_on_deploy` | 可选标志 | true 时动作不预先取出物品，回调自行定义消费和归属边界。[actions.lua:1622](../../../raw/current/scripts/actions.lua#L1622 |
+| `keep_in_inventory_on_deploy` | 可选标志 | true 时动作不预先取出物品，回调自行定义消费和归属边界。[actions.lua:1623-1627](../../../raw/current/scripts/actions.lua#L1623-L1627 |
 
 ## 典型接入
 
@@ -52,7 +52,7 @@ end)
 ## 常见陷阱与限制
 
 - **ondeploy 返回 false 就返还材料**：Deploy 忽略它并返回 true；失败必须在 CanDeploy 前置校验或设计独立事务，不能只返回 false。[components/deployable.lua:138](../../../raw/current/scripts/components/deployable.lua#L138
-- **加 deployable 自动消耗**：正常动作先取出一件，但未删除，成功回调仍要消费；特殊 keep_in_inventory 分支连取出也没有。[actions.lua:1622](../../../raw/current/scripts/actions.lua#L1622 [prefabs/walls.lua:159](../../../raw/current/scripts/prefabs/walls.lua#L159
+- **加 deployable 自动消耗**：正常动作先取出一件，但未删除，成功回调仍要消费；特殊 keep_in_inventory 分支连取出也没有。[actions.lua:1623-1627](../../../raw/current/scripts/actions.lua#L1623-L1627 [prefabs/walls.lua:159](../../../raw/current/scripts/prefabs/walls.lua#L159
 - **覆写 CanDeploy 永远 true**：绕过骑乘、海陆、权限与占位边界；用合法模式／CUSTOM，双方预览一致但最终以服务器验证为准。[components/deployable.lua:89](../../../raw/current/scripts/components/deployable.lua#L89 [components/inventoryitem_replica.lua:347](../../../raw/current/scripts/components/inventoryitem_replica.lua#L347
 
 ## 验证记录
@@ -65,3 +65,4 @@ end)
 
 相关：[[reference/components/stackable]]；[[reference/components/inventoryitem]]；[[reference/components/container]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

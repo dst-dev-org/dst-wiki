@@ -1,12 +1,12 @@
 ---
 title: modinfo 自定义游戏模式
 created: 2026-10-11
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: api
 summary: 在 modinfo.lua 声明 game_modes，理解模式条目、settings 缺省与世界设置覆盖
 aliases: [game_modes, 游戏模式, settings, AddGameMode, invalid_recipes, ghost_enabled, portal_rez, reset_time]
 tags: [modding, global]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: [modindex.lua, gamemodes.lua, recipe.lua, recipes.lua]
 reliability: verified
 validation: source-reviewed
@@ -86,3 +86,4 @@ game_modes = {
 - 增量复查：2026-10-25，Steam buildid 26148036；锚点重定位（modindex +6 段：559→565、559–567→565–573、593→599），装载／settings 复制逻辑未变，新增 CanDownloadWorkshopMods 不涉 game_modes；gamemodes／recipe 无变化，recipes 变更（nightlight 成本、新图纸配方）不涉 invalid_recipes 语义，结论维持。
 2026-10-11，Steam buildid 25643519：已审阅 game_modes 装载、AddGameMode 初始化／同名覆盖、模式选择器、名称／说明与世界设置取值、火把配方及 GetValidRecipe 调用链。示例经 Full Moon 3.0.0／Lua 5.1 语法与原字节往返检查。**未运行 DST**；模式选择、世界生成／重载、配置覆盖和所有制作入口未验证，开放 settings 与专属事件模式不声称已完整审校。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 recipes.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 1 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

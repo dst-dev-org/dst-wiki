@@ -1,12 +1,12 @@
 ---
 title: "姜饼猪行为树（gingerbreadpigbrain）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: mechanism
 summary: "查活体姜饼猪何时接近引路玩家、逃离威胁、停下或面向目标。"
 aliases: [gingerbreadpigbrain, 姜饼猪行为树, 姜饼猪为什么不跑, 姜饼猪引路靠近]
 tags: [mechanism, ai, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [brains/gingerbreadpigbrain.lua, prefabs/gingerbreadpig.lua, stategraphs/SGgingerbreadpig.lua, components/gingerbreadhunter.lua, behaviours/runaway.lua, behaviours/leash.lua, behaviours/faceentity.lua]
 reliability: verified
 validation: source-reviewed
@@ -34,5 +34,6 @@ status: active
 ## 验证记录
 
 - Steam build 26474873 静态核对活体行为树、候选与距限、首只和后续猪的绑定差异。未运行游戏。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：runaway.lua 只把第 5 形参 fn 改名 shouldrunfn（仍存同名字段），默认筛选和阈值未变；faceentity.lua 只改 alert 状态判定，引用的转身门禁 48-52 未动。 共享依据见 [沿用记录](../../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/index|行为树索引]]。

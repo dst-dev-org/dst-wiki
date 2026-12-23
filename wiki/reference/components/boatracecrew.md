@@ -1,12 +1,12 @@
 ---
 title: "boatracecrew"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "赛影船的船员名册：登记船长与成员、跟随赛点目标，成员死亡/传送/移除自动出队，供赛船 AI 读取航向。"
 aliases: ["赛船船员", "影船队伍", "boatracecrew"]
 tags: [component, ai]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/boatracecrew.lua", "prefabs/yotd_boats.lua", "prefabs/boatrace_primemate.lua"]
 reliability: verified
@@ -19,7 +19,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在生肖年赛影船 `dragonboat_shadowboat` 上的成员名册（prefabs/yotd_boats.lua:607，prefab 定义 :922）；成员为带 `crewmember` 组件的猴子船员，生成时加入船长（yotd_boats.lua:565）。
-- 优先使用：给船补人→`AddMember(ent, is_captain)`；改航向目标→`SetTarget(checkpoint)`（消费例 prefabs/boatrace_primemate.lua:98-105）。
+- 优先使用：给船补人→`AddMember(ent, is_captain)`；改航向目标→`SetTarget(checkpoint)`（消费例 prefabs/boatrace_primemate.lua:93-101）。
 - 重要副作用：每 2 秒 `OnUpdate` 只把 `status` 置 `"assault"`（components/boatracecrew.lua:19、:109-111）；成员 `death`/`teleported`/`onremove` 即自动移出（:43-47）。
 - 修改边界：成员的 `crewmember:SetBoat`/`OnLeftCrew` 由本组件驱动（:71-72、:88-101）；全员退出时回调 `on_crew_empty`（:104-106）。
 
@@ -63,6 +63,7 @@ end
 - 源码审阅：2026-10-28，steam-buildid:26230496，通读组件全部 167 行；核验挂载与船长添加（yotd_boats.lua:607、:565）、目标更新消费（boatrace_primemate.lua:75-105）与 crewmember 兼容读取（crewmember.lua:41、:99）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

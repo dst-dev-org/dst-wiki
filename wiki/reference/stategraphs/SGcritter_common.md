@@ -1,12 +1,12 @@
 ---
 title: 领养小宠物状态图
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-20
 type: stategraph
 summary: 查十种领养宠物实际安装的图，以及进食、亲昵、抚摸、玩耍和避战表情的执行与中断。
 aliases: [SGcritter_common, SGcritter_bulbin, SGcritter_dragonling, SGcritter_eets, SGcritter_eyeofterror, SGcritter_glomling, SGcritter_kitten, SGcritter_lamb, SGcritter_lunarmothling, SGcritter_lunarmoth, SGcritter_perdling, SGcritter_puppy, 小宠物抚摸计分, 小宠物亲昵动作]
 tags: [state-machine, event, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [prefabs/critters.lua, stategraphs/SGcritter_common.lua, stategraphs/SGcritter_bulbin.lua, stategraphs/SGcritter_dragonling.lua, stategraphs/SGcritter_eets.lua, stategraphs/SGcritter_eyeofterror.lua, stategraphs/SGcritter_glomling.lua, stategraphs/SGcritter_kitten.lua, stategraphs/SGcritter_lamb.lua, stategraphs/SGcritter_lunarmothling.lua, stategraphs/SGcritter_perdling.lua, stategraphs/SGcritter_puppy.lua, stategraphs/commonstates.lua, stategraph.lua, actions.lua, components/crittertraits.lua, components/eater.lua, entityscript.lua]
 reliability: verified
 validation: source-reviewed
@@ -41,8 +41,8 @@ status: active
 | 入口／条件 | 状态与结算 |
 |---|---|
 | `oneat` | eater 触发实体进食事件与饱食回调，状态监听进入 `eat`，执行动画和物种时间线。动画队列播完先检查 `queuethankyou` 并消费该标记；随后才查一吃等物种配置的食物后继状态。由性格组件设置感谢标记的进食会优先播 `emote_cute`，而非食物专有表情。[实际进食](../../../raw/current/scripts/components/eater.lua#L270-L278)、[事件入口](../../../raw/current/scripts/stategraphs/SGcritter_common.lua#L8-L13)、[完成顺序](../../../raw/current/scripts/stategraphs/SGcritter_common.lua#L112-L150)、[感谢条件](../../../raw/current/scripts/components/crittertraits.lua#L34-L44)、[一吃的后续条件](../../../raw/current/scripts/stategraphs/SGcritter_eets.lua#L103-L118) |
-| `ACTIONS.PET` | 目标有性格组件、行动者有宠物池时，调用 `crittertraits:OnPet` 进入 `emote_pet`。动画正常结束才发 `critter_onpet`，组件再按亲昵窗口是否还有效决定玩乐积分倍率。提前切走若没发此完成事件，就没有该次计分。[动作](../../../raw/current/scripts/actions.lua#L4237-L4247)、[组件入口](../../../raw/current/scripts/components/crittertraits.lua#L23-L32)、[动画结算](../../../raw/current/scripts/stategraphs/SGcritter_common.lua#L281-L308)、[积分](../../../raw/current/scripts/components/crittertraits.lua#L72-L93) |
-| `ACTIONS.NUZZLE` | 映射到 `nuzzle`，入场时记录 `prevnuzzletime`。正常播完先发 `critter_onnuzzle` 开始抚摸窗口，然后回 idle；退出会尝试执行并清缓冲动作。若提前切换状态，退出执行仍可能发生，完成事件和计分窗口取决于是否播完。[状态](../../../raw/current/scripts/stategraphs/SGcritter_common.lua#L176-L216)、[缓冲动作提交](../../../raw/current/scripts/entityscript.lua#L1679-L1712)、[动作函数](../../../raw/current/scripts/actions.lua#L4076-L4081)、[计分窗口](../../../raw/current/scripts/components/crittertraits.lua#L83-L93) |
+| `ACTIONS.PET` | 目标有性格组件、行动者有宠物池时，调用 `crittertraits:OnPet` 进入 `emote_pet`。动画正常结束才发 `critter_onpet`，组件再按亲昵窗口是否还有效决定玩乐积分倍率。提前切走若没发此完成事件，就没有该次计分。[动作](../../../raw/current/scripts/actions.lua#L4238-L4248)、[组件入口](../../../raw/current/scripts/components/crittertraits.lua#L23-L32)、[动画结算](../../../raw/current/scripts/stategraphs/SGcritter_common.lua#L281-L308)、[积分](../../../raw/current/scripts/components/crittertraits.lua#L72-L93) |
+| `ACTIONS.NUZZLE` | 映射到 `nuzzle`，入场时记录 `prevnuzzletime`。正常播完先发 `critter_onnuzzle` 开始抚摸窗口，然后回 idle；退出会尝试执行并清缓冲动作。若提前切换状态，退出执行仍可能发生，完成事件和计分窗口取决于是否播完。[状态](../../../raw/current/scripts/stategraphs/SGcritter_common.lua#L176-L216)、[缓冲动作提交](../../../raw/current/scripts/entityscript.lua#L1687-L1720)、[动作函数](../../../raw/current/scripts/actions.lua#L4077-L4082)、[计分窗口](../../../raw/current/scripts/components/crittertraits.lua#L83-L93) |
 | `start_playwithplaymate` | 发起方仍可玩、目标有效、当前没有 `playful` 状态标签，且经过时间严格大于相应冷却，才登记玩伴和表情，并向目标发带另一表情号的 `critterplaywithme`。接收方也需可玩且目标有效，只有队列为空或已排同一目标时才接收。进入 idle 后按优先条件消费排队项，进 `playful` 发玩乐事件再选主动动画或进入被动 `playful2`。即使排队目标后来无效，状态仍可发玩乐事件；有效性在定向面对目标前复查。[双方接收](../../../raw/current/scripts/stategraphs/SGcritter_common.lua#L380-L402)、[idle 消费](../../../raw/current/scripts/stategraphs/SGcritter_common.lua#L41-L68)、[进态与动画](../../../raw/current/scripts/stategraphs/SGcritter_common.lua#L405-L464)、[计分消费](../../../raw/current/scripts/components/crittertraits.lua#L119-L125) |
 | `critter_avoidcombat`、`crittertraitchanged` | 避战事件写 SG 内存；当前主导为 combat 时，idle 按冷却选择表情链，仍在避战且不想前进时可以循环，条件失去或随机不续便收尾。主导性格改变时，忙状态延后播可爱表情，非忙时立即播。[事件](../../../raw/current/scripts/stategraphs/SGcritter_common.lua#L15-L28)、[idle 优先级](../../../raw/current/scripts/stategraphs/SGcritter_common.lua#L41-L86)、[表情状态](../../../raw/current/scripts/stategraphs/SGcritter_common.lua#L311-L377) |
 
@@ -56,5 +56,6 @@ status: active
 - 源码审阅：2026-11-22，Steam build 26474873。核验十图安装、共用事件与执行、计分时机、选取的物种差异和清理。
 - 未覆盖：全量音画事件与皮肤实显、在线时间线表现。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/index|生物状态图]]。

@@ -1,12 +1,12 @@
 ---
 title: "恶液接触附着黏液（gelblob_attach_fx）"
 created: "2026-10-29"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: prefab
 summary: "恶液与暗影憎恶接触目标时挂身的黏液覆盖层：主层贴在目标身上、两根 Connector 连回宿主；对骑手／变形玩家与生物直接减速，普通玩家走 carefulwalker 谨慎步行，全部经共享表防叠加。"
 aliases: ["gelblob_attach_fx", "恶液附着", "黏液附着特效", "gelblob 减速", "shrouden gel fx"]
 tags: [prefab, fx, network-sync, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/gelblob_attach_fx.lua", "prefabs/gelblob.lua", "prefabs/shrouden.lua", "components/carefulwalker.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,9 +17,9 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：[[reference/prefabs/gelblob|恶液]] `gelblob`（[正式译名](../../../raw/current/scripts/languages/chinese_s.po#L343230-L343232)）与暗影憎恶 shrouden（[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L348824-L348827)）的"接触凝胶"表现＋减速玩法：目标身上挂主层 FX（加 `gelblobbed` 标签），两根 Connector 从目标平滑连回宿主。**是会改变移动速度的玩法 FX**。[SetupBlob](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L289-L308)
+- 职责与适用：[[reference/prefabs/gelblob|恶液]] `gelblob`（[正式译名](../../../raw/current/scripts/languages/chinese_s.po#L345895-L345897)）与暗影憎恶 shrouden（[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L351529-L351532)）的"接触凝胶"表现＋减速玩法：目标身上挂主层 FX（加 `gelblobbed` 标签），两根 Connector 从目标平滑连回宿主。**是会改变移动速度的玩法 FX**。[SetupBlob](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L289-L308)
 - 优先使用：查"贴身减速／接触覆盖层"选本页；宿主的接触检测循环见关联机制导航。
-- 重要副作用：骑手／wereplayer 与带 locomotor 的生物直接 `SetExternalSpeedMultiplier(target,"gelblob",0.3)`（[CAREFUL_SPEED_MOD](../../../raw/current/scripts/tuning.lua#L3363)）；普通玩家每 0.1 秒推 `unevengrounddetected` 交给 [[reference/components/carefulwalker#关键接口]] 谨慎步行；同一目标多团恶液经模块级 `ALLTARGETS` 表防叠加。[防叠加](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L234-L246)
+- 重要副作用：骑手／wereplayer 与带 locomotor 的生物直接 `SetExternalSpeedMultiplier(target,"gelblob",0.3)`（[CAREFUL_SPEED_MOD](../../../raw/current/scripts/tuning.lua#L3373)）；普通玩家每 0.1 秒推 `unevengrounddetected` 交给 [[reference/components/carefulwalker#关键接口]] 谨慎步行；同一目标多团恶液经模块级 `ALLTARGETS` 表防叠加。[防叠加](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L234-L246)
 - 修改边界：`mainblob`（net_entity）与 `killed`（net_bool）双 netvar 同步；Connector 是双端各自创建的本地实体；宿主睡眠时直接 Remove 不走 splash。`persists=false` 不入存档。[构造](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L362-L402)
 
 ## 注册与构造
@@ -36,8 +36,8 @@ status: active
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 宿主：gelblob（恶液） | OnUpdateProximity 接触圈（半径＝目标物理半径＋接触值）内对带 locomotor 的目标 Spawn 并 SetupBlob；移出圈／死亡／despawn 逐个 KillFX，睡眠时直接 Remove | 大体型恶液另有 suspend 吞人逻辑与本 FX 并行；onremove 回调清理 `_targets` 记账 | [接触生成](../../../raw/current/scripts/prefabs/gelblob.lua#L146-L163)、[移出圈清理](../../../raw/current/scripts/prefabs/gelblob.lua#L171-L175)、[死亡](../../../raw/current/scripts/prefabs/gelblob.lua#L310-L323)、[睡眠直接 Remove](../../../raw/current/scripts/prefabs/gelblob.lua#L344-L353) |
-| 宿主：shrouden（暗影憎恶） | OnUpdateGel 同构接触圈（3.2／3.35），Spawn＋SetupBlob；蜜渍路径用 `gelblobbed` 标签过滤已附着目标 | 双端同 gelblob；LightOverride 1（黑凝胶无光渲染） | [接触生成](../../../raw/current/scripts/prefabs/shrouden.lua#L183-L208)、[gelblobbed 过滤](../../../raw/current/scripts/prefabs/shrouden.lua#L148-L151) |
-| 减速：locomotor 外部乘数 | RegisterTargetLocomotorDebuff 以 key `"gelblob"` 调 [[reference/components/locomotor#关键接口]] 的 SetExternalSpeedMultiplier(0.3)；注销时移除 | 目标须有 locomotor；玩家仅在骑乘或 wereplayer 形态走此路径（mounted/dismounted/startwereplayer/stopwereplayer 事件刷新） | [登记／注销](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L237-L260)、[玩家分流](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L279-L287)、[乘数](../../../raw/current/scripts/tuning.lua#L3363) |
+| 宿主：shrouden（暗影憎恶） | OnUpdateGel 同构接触圈（3.2／3.35），Spawn＋SetupBlob；蜜渍路径用 `gelblobbed` 标签过滤已附着目标 | 双端同 gelblob；LightOverride 1（黑凝胶无光渲染） | [接触生成](../../../raw/current/scripts/prefabs/shrouden.lua#L184-L209)、[gelblobbed 过滤](../../../raw/current/scripts/prefabs/shrouden.lua#L149-L152) |
+| 减速：locomotor 外部乘数 | RegisterTargetLocomotorDebuff 以 key `"gelblob"` 调 [[reference/components/locomotor#关键接口]] 的 SetExternalSpeedMultiplier(0.3)；注销时移除 | 目标须有 locomotor；玩家仅在骑乘或 wereplayer 形态走此路径（mounted/dismounted/startwereplayer/stopwereplayer 事件刷新） | [登记／注销](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L237-L260)、[玩家分流](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L279-L287)、[乘数](../../../raw/current/scripts/tuning.lua#L3373) |
 | 减速：carefulwalker 谨慎步行 | 普通玩家路径每 0.1 秒推 `unevengrounddetected`(radius 0.5, period 0.1)，[[reference/components/carefulwalker#关键接口]] TrackTarget 后谨慎步行减速 | 仅玩家且未骑乘、非 wereplayer；FX 删除时取消任务 | [推送](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L262-L270)、[消费](../../../raw/current/scripts/components/carefulwalker.lua#L12-L13) |
 | [[reference/components/highlight#关键接口]]：highlightchildren | 宿主有 highlightchildren 表时把主层与两根 Connector 插入，跟随宿主检视高亮；宿主丢失／FX 删除时移除登记 | 依赖宿主暴露该表（gelblob 初始化空表） | [插入](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L201-L208)、[宿主表](../../../raw/current/scripts/prefabs/gelblob.lua#L538) |
 | 生命周期：KillFX 双层收尾 | 主层 killed 置位→摘 gelblobbed→脱离父级→播 `splash` 自删；locomotor 减速由 OnRemoveEntity_Server 在实体移除时注销；两根 Connector 走 KillConnector：脱离宿主、播 `blob_attach_middle_pst`、updatelooper 按 k² 缓动把位置缩向宿主、缩放回 1 | 连接段动画时长由 `_animlen` 实测；宿主无效或已睡眠直接 Remove 跳过动画 | [主层收尾](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L310-L336)、[Connector 收尾](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L43-L69)、[killed dirty](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L220-L232) |
@@ -53,7 +53,7 @@ fx:SetupBlob(myhost, mytarget)   -- 挂目标、加标签、登记减速
 fx:KillFX()                      -- splash + Connector 回缩；locomotor 减速到实体 Remove 才注销
 ```
 
-- 调整与验证：减速乘数是 tuning 键（[CAREFUL_SPEED_MOD](../../../raw/current/scripts/tuning.lua#L3363)）；接触圈半径与缩放曲线在宿主 OnUpdate 与本文件 [L129-L165](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L129-L165)。
+- 调整与验证：减速乘数是 tuning 键（[CAREFUL_SPEED_MOD](../../../raw/current/scripts/tuning.lua#L3373)）；接触圈半径与缩放曲线在宿主 OnUpdate 与本文件 [L129-L165](../../../raw/current/scripts/prefabs/gelblob_attach_fx.lua#L129-L165)。
 
 ## 常见陷阱与限制
 
@@ -72,3 +72,4 @@ fx:KillFX()                      -- splash + Connector 回缩；locomotor 减速
 返回 [[index/reference/prefabs/fx-shadow-index|暗影生物、裂隙生物与附着]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

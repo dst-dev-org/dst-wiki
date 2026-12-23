@@ -1,12 +1,12 @@
 ---
 title: "命中火花特效（hitsparks_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: prefab
 summary: "武器／护甲命中的火花表现族：hitsparks_fx（普通命中）、hitsparks_reflect_fx（伤害反弹）、hitsparks_piercing_fx（弹道穿刺）三注册共用一个工厂，网络代理＋本地 hit_3 火花，主模拟对目标做四步白闪（可染色、可黑剪影）；无伤害组件。"
 aliases: ["hitsparks_fx", "hitsparks_reflect_fx", "hitsparks_piercing_fx", "命中火花", "打击火花", "hit sparks"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/hitsparks_fx.lua", "prefabs/sword_lunarplant.lua", "prefabs/shadow_battleaxe.lua", "prefabs/voidcloth_scythe.lua", "prefabs/armor_lunarplant.lua", "prefabs/houndstooth_blowpipe.lua", "prefabs/hermitcrabtea_defs.lua", "components/colouradder.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -32,7 +32,7 @@ status: active
 
 三变体共同视觉：bank `hits_sparks`、build `lavaarena_hit_sparks_fx`、播 `hit_3`（未显式传循环参数，实际是否重复未核验）、bloom、FinalOffset 1、scale ±0.7（flip 决定镜像）、`black` 置位时 `SetMultColour(0,0,0,1)` 黑剪影。[本地视觉](../../../raw/current/scripts/prefabs/hitsparks_fx.lua#L119-L146)
 
-注册名均无 NAMES 条目；标题中文为已核验效果描述，非官方译名。宿主官方名称：[亮茄剑](../../../raw/current/scripts/languages/chinese_s.po#L349660-L349662)、[暗影槌](../../../raw/current/scripts/languages/chinese_s.po#L348710-L348712)、[暗影收割者](../../../raw/current/scripts/languages/chinese_s.po#L350820-L350822)、[亮茄盔甲](../../../raw/current/scripts/languages/chinese_s.po#L338330-L338332)、[嚎弹炮](../../../raw/current/scripts/languages/chinese_s.po#L343480-L343482)。
+注册名均无 NAMES 条目；标题中文为已核验效果描述，非官方译名。宿主官方名称：[亮茄剑](../../../raw/current/scripts/languages/chinese_s.po#L352375-L352377)、[暗影槌](../../../raw/current/scripts/languages/chinese_s.po#L351415-L351417)、[暗影收割者](../../../raw/current/scripts/languages/chinese_s.po#L353535-L353537)、[亮茄盔甲](../../../raw/current/scripts/languages/chinese_s.po#L340975-L340977)、[嚎弹炮](../../../raw/current/scripts/languages/chinese_s.po#L346145-L346147)。
 
 ## 关联机制导航
 
@@ -43,7 +43,7 @@ status: active
 | netvar：flip／black | flip 决定视觉镜像（主模拟随机置位）；black 由生成方置位决定黑剪影 | 双端本地视觉读取 | [netvar](../../../raw/current/scripts/prefabs/hitsparks_fx.lua#L166-L167)、[读取](../../../raw/current/scripts/prefabs/hitsparks_fx.lua#L137-L140) |
 | 消费者：亮茄与暗影武器 | 亮茄剑 [OnAttack](../../../raw/current/scripts/prefabs/sword_lunarplant.lua#L135-L139)（白闪）；暗影槌 [DoAttackEffects](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L257-L260)（红 {1,0,0}＋black）、暗影收割者 [TryToSparkOn](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L251-L255)（红＋black） | 均为武器 onattack／攻击效果入口，主模拟 | [武器组件参照](../../../raw/current/scripts/prefabs/sword_lunarplant.lua#L135-L139) |
 | 消费者：护甲与弹道 | 亮茄盔甲 [OnReflectDamage](../../../raw/current/scripts/prefabs/armor_lunarplant.lua#L163-L168)（反弹时对伤害来源用 reflect 变体）；嚎弹炮 [Projectile_SpawnImpactFx](../../../raw/current/scripts/prefabs/houndstooth_blowpipe.lua#L148-L151)（弹体＋inverted＋offset_y） | reflect 的"attacker"参数是护甲持有者 | [OnReflectDamage](../../../raw/current/scripts/prefabs/armor_lunarplant.lua#L163-L168) |
-| 消费者：debuff 联动 | hermitcrabtea_defs 的 moon_tree_blossom debuff 监听 `attacked`，被暗影命中时蓝色火花 {0,0,1}（[颜色](../../../raw/current/scripts/prefabs/hermitcrabtea_defs.lua#L105-L109)、[监听](../../../raw/current/scripts/prefabs/hermitcrabtea_defs.lua#L230-L234)） | SparkLunarOnShadow 的 attacker 参数是攻击者 | [MoonBlossom_OnAttacked](../../../raw/current/scripts/prefabs/hermitcrabtea_defs.lua#L113) |
+| 消费者：debuff 联动 | hermitcrabtea_defs 的 moon_tree_blossom debuff 监听 `attacked`，被暗影命中时蓝色火花 {0,0,1}（[颜色](../../../raw/current/scripts/prefabs/hermitcrabtea_defs.lua#L114-L118)、[监听](../../../raw/current/scripts/prefabs/hermitcrabtea_defs.lua#L226-L230)） | SparkLunarOnShadow 的 attacker 参数是攻击者 | [MoonBlossom_OnAttacked](../../../raw/current/scripts/prefabs/hermitcrabtea_defs.lua#L122) |
 | 资源 | anim/lavaarena_hit_sparks_fx.zip（ Forge 遗产资源） | 声明即核验范围 | [assets](../../../raw/current/scripts/prefabs/hitsparks_fx.lua#L1-L3) |
 
 ## 典型接入
@@ -77,3 +77,4 @@ spark.black:set(true)                        -- 火花本体黑剪影
 
 返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

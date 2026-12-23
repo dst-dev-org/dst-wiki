@@ -1,12 +1,12 @@
 ---
 title: "辉光象鼻虫（vault_crawler）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: prefab
 summary: "查辉光象鼻虫如何从试炼吊灯落下、为何打到 1 血会缩壳，以及推动入槽、存档回接和钥石试炼计数。"
 aliases: ["vault_crawler", "辉光象鼻虫", "圣殿象鼻虫", "辉光象鼻虫怎么出现", "辉光象鼻虫打不死", "辉光象鼻虫进插槽"]
 tags: [prefab, creature, lifecycle, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/vault_crawler.lua", "prefabs/archive_chandelier.lua", "prefabs/vault_key_trial.lua", "stategraphs/SGvault_crawler.lua", "components/map.lua", "components/combat.lua", "components/health.lua", "simutil.lua", "componentactions.lua", "actions.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-`vault_crawler` 实显「辉光象鼻虫」。主模拟装配[[reference/stategraphs/SGvault_crawler|状态图]]和[[reference/mechanisms/ai/vault_crawlerbrain|行为树]]。生命上限 1000、下限 1，普通伤害 40，尝试攻击／命中距离参数 1.2／1.9，命中弧 120°、周期 2 秒、走跑速度均为 3。把生命压到下限可使它缩壳以供推动。同厂的 `vault_crawler_socket` 由[[reference/prefabs/vault-fixtures-and-socket#辉光插槽|插槽条目]]承接。 [注册](../../../raw/current/scripts/prefabs/vault_crawler.lua#L596-L597) · [译名](../../../raw/current/scripts/languages/chinese_s.po#L351284-L351287) · [实装](../../../raw/current/scripts/prefabs/vault_crawler.lua#L224-L271) · [参数](../../../raw/current/scripts/tuning.lua#L9532-L9539)
+`vault_crawler` 实显「辉光象鼻虫」。主模拟装配[[reference/stategraphs/SGvault_crawler|状态图]]和[[reference/mechanisms/ai/vault_crawlerbrain|行为树]]。生命上限 1000、下限 1，普通伤害 40，尝试攻击／命中距离参数 1.2／1.9，命中弧 120°、周期 2 秒、走跑速度均为 3。把生命压到下限可使它缩壳以供推动。同厂的 `vault_crawler_socket` 由[[reference/prefabs/vault-fixtures-and-socket#辉光插槽|插槽条目]]承接。 [注册](../../../raw/current/scripts/prefabs/vault_crawler.lua#L596-L597) · [译名](../../../raw/current/scripts/languages/chinese_s.po#L353999-L354002) · [实装](../../../raw/current/scripts/prefabs/vault_crawler.lua#L224-L271) · [参数](../../../raw/current/scripts/tuning.lua#L9567-L9574)
 
 ## 吊灯生成与试炼登记
 
@@ -26,8 +26,8 @@ status: active
 
 ## 索敌与缩壳
 
-- 每 3 秒重选，有状态图时找与自己同为「在核心宝库／不在核心宝库」的最近可见活玩家，没有另设最大距离，也不在此筛 `CanTarget`。最近候选可被战斗组件拒绝，该次不会改试次近者。这条布尔比较用 `VAULT` 房间集，门厅有不同的判定函数。留敌再查 `CanTarget` 和同一布尔条件，战斗外层仍可拒绝。本体受击回调只用有效且符合房间集条件的攻击者设敌，对带 `vault_crawler_dropping` 的攻击者跳过设敌及分享。其余尝试向基准半径 30 内仍有状态图的同族分享，最多计 4 次接受建议。试炼的另一条 `attacked` 监听向在册戍卫塔转告。若攻击者是试炼守卫且当前未锁定受击者，就停止这一转告。伤害在通知前已处理，本体监听仍各走自己的条件。 [重选、留敌和受击](../../../raw/current/scripts/prefabs/vault_crawler.lua#L10-L54) · [装配](../../../raw/current/scripts/prefabs/vault_crawler.lua#L231-L265) · [房间集定义](../../../raw/current/scripts/components/map.lua#L1565-L1573) · [通用重选](../../../raw/current/scripts/components/combat.lua#L250-L273) · [留敌外层](../../../raw/current/scripts/components/combat.lua#L311-L345) · [分享](../../../raw/current/scripts/components/combat.lua#L190-L240) · [伤害结算](../../../raw/current/scripts/components/combat.lua#L669-L685) · [受击通知](../../../raw/current/scripts/components/combat.lua#L715-L720) · [试炼分享](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L484-L499)
-- 生命扣至下限时由通用组件钳到 1 并派 `minhealth`。图接该事件走缩壳，受击态在第 14 帧检查血量或打开后续缩壳条件。活体未装掉落组件，也没有普通死亡掉表；状态图的 `death` 事件入口也是缩壳分支。缩壳后可右键 `START_PUSHING`，实际动作要求推物组件仍在且无人正在推。 [生命下限和事件](../../../raw/current/scripts/components/health.lua#L565-L590) · [宿主组件](../../../raw/current/scripts/prefabs/vault_crawler.lua#L224-L257) · [图分派](../../../raw/current/scripts/stategraphs/SGvault_crawler.lua#L3-L34) · [受击帧](../../../raw/current/scripts/stategraphs/SGvault_crawler.lua#L299-L339) · [右键入口](../../../raw/current/scripts/componentactions.lua#L699-L703) · [动作](../../../raw/current/scripts/actions.lua#L6187-L6196)
+- 每 3 秒重选，有状态图时找与自己同为「在核心宝库／不在核心宝库」的最近可见活玩家，没有另设最大距离，也不在此筛 `CanTarget`。最近候选可被战斗组件拒绝，该次不会改试次近者。这条布尔比较用 `VAULT` 房间集，门厅有不同的判定函数。留敌再查 `CanTarget` 和同一布尔条件，战斗外层仍可拒绝。本体受击回调只用有效且符合房间集条件的攻击者设敌，对带 `vault_crawler_dropping` 的攻击者跳过设敌及分享。其余尝试向基准半径 30 内仍有状态图的同族分享，最多计 4 次接受建议。试炼的另一条 `attacked` 监听向在册戍卫塔转告。若攻击者是试炼守卫且当前未锁定受击者，就停止这一转告。伤害在通知前已处理，本体监听仍各走自己的条件。 [重选、留敌和受击](../../../raw/current/scripts/prefabs/vault_crawler.lua#L10-L54) · [装配](../../../raw/current/scripts/prefabs/vault_crawler.lua#L231-L265) · [房间集定义](../../../raw/current/scripts/components/map.lua#L1565-L1573) · [通用重选](../../../raw/current/scripts/components/combat.lua#L248-L271) · [留敌外层](../../../raw/current/scripts/components/combat.lua#L309-L343) · [分享](../../../raw/current/scripts/components/combat.lua#L188-L238) · [伤害结算](../../../raw/current/scripts/components/combat.lua#L669-L685) · [受击通知](../../../raw/current/scripts/components/combat.lua#L715-L720) · [试炼分享](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L484-L499)
+- 生命扣至下限时由通用组件钳到 1 并派 `minhealth`。图接该事件走缩壳，受击态在第 14 帧检查血量或打开后续缩壳条件。活体未装掉落组件，也没有普通死亡掉表；状态图的 `death` 事件入口也是缩壳分支。缩壳后可右键 `START_PUSHING`，实际动作要求推物组件仍在且无人正在推。 [生命下限和事件](../../../raw/current/scripts/components/health.lua#L566-L591) · [宿主组件](../../../raw/current/scripts/prefabs/vault_crawler.lua#L224-L257) · [图分派](../../../raw/current/scripts/stategraphs/SGvault_crawler.lua#L3-L34) · [受击帧](../../../raw/current/scripts/stategraphs/SGvault_crawler.lua#L299-L339) · [右键入口](../../../raw/current/scripts/componentactions.lua#L708-L712) · [动作](../../../raw/current/scripts/actions.lua#L6195-L6204)
 
 ## 滚动入槽、解除与读档
 
@@ -37,5 +37,6 @@ status: active
 ## 验证记录
 
 - Steam build 26474873 静态核对吊灯接入、战斗下限、推进入槽、存档回接与试炼计数。开槽碰撞和钥石后续流程由对应既有页面承接，未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/mechanical-creatures-index|发条与机械生物]]。

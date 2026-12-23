@@ -1,12 +1,12 @@
 ---
 title: "洞穴蠕虫状态图（SGworm）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: stategraph
 summary: "查洞穴蠕虫的土堆、诱饵、攻击和防打断时序，以及觅食和死亡各在哪一帧结算。"
 aliases: ["SGworm", "洞穴蠕虫状态图", "洞穴蠕虫攻击帧", "洞穴蠕虫诱饵", "蠕虫诱饵时间", "蠕虫出土时机"]
 tags: [mechanism, state-machine, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/worm.lua", "brains/wormbrain.lua", "stategraphs/SGworm.lua", "stategraphs/commonstates.lua", "stategraph.lua", "components/combat.lua", "components/combat_replica.lua", "standardcomponents.lua", "util.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -22,7 +22,7 @@ status: active
 ## 钻地与诱饵
 
 - 静止土堆的 `idle` 和步行首、中、末段都带 `dirt`、`invisible`、`noelectrocute`。图收到 `locomote`，有移动意图且当前空闲就开始钻行，移动中失去意图则走停止动画。默认土堆不主动开灯；本体灯由同步的开关和帧数驱动，两端本地渐变，最大半径 1.5。 [移动入口](../../../raw/current/scripts/stategraphs/SGworm.lua#L53-L67) · [土堆](../../../raw/current/scripts/stategraphs/SGworm.lua#L85-L139) · [走动与收尾](../../../raw/current/scripts/stategraphs/SGworm.lua#L373-L458) · [渐变](../../../raw/current/scripts/prefabs/worm.lua#L66-L109) · [两端装配](../../../raw/current/scripts/prefabs/worm.lua#L296-L314)
-- `dolure` 的图级监听直接进 `lure_enter`，常规行为树的回家成功回调才派该事件。前摇入态打开采摘、切库存类碰撞、清理智光环并开灯。前摇播完转 `lure`，该态才随机计 20 至不足 40 秒。到时接仍带 `lure` 的 `lure_exit`，入态关灯，离态恢复虫身物理、负理智光环及不可摘。若从前摇或挂果中断到其它态，源态在未做交接标记时恢复虫身；这两个离态回调本身没有关灯。 [图级监听](../../../raw/current/scripts/stategraphs/SGworm.lua#L72-L76) · [行为树派发](../../../raw/current/scripts/brains/wormbrain.lua#L18-L28) · [切换函数](../../../raw/current/scripts/stategraphs/SGworm.lua#L19-L29) · [碰撞函数](../../../raw/current/scripts/standardcomponents.lua#L534-L548) · [库存碰撞](../../../raw/current/scripts/standardcomponents.lua#L639-L647) · [连续与中断](../../../raw/current/scripts/stategraphs/SGworm.lua#L460-L545) · [超时参数](../../../raw/current/scripts/tuning.lua#L1165-L1167) · [取样](../../../raw/current/scripts/util.lua#L547-L549)
+- `dolure` 的图级监听直接进 `lure_enter`，常规行为树的回家成功回调才派该事件。前摇入态打开采摘、切库存类碰撞、清理智光环并开灯。前摇播完转 `lure`，该态才随机计 20 至不足 40 秒。到时接仍带 `lure` 的 `lure_exit`，入态关灯，离态恢复虫身物理、负理智光环及不可摘。若从前摇或挂果中断到其它态，源态在未做交接标记时恢复虫身；这两个离态回调本身没有关灯。 [图级监听](../../../raw/current/scripts/stategraphs/SGworm.lua#L72-L76) · [行为树派发](../../../raw/current/scripts/brains/wormbrain.lua#L18-L28) · [切换函数](../../../raw/current/scripts/stategraphs/SGworm.lua#L19-L29) · [碰撞函数](../../../raw/current/scripts/standardcomponents.lua#L542-L556) · [库存碰撞](../../../raw/current/scripts/standardcomponents.lua#L647-L655) · [连续与中断](../../../raw/current/scripts/stategraphs/SGworm.lua#L460-L545) · [超时参数](../../../raw/current/scripts/tuning.lua#L1171-L1173) · [取样](../../../raw/current/scripts/util.lua#L547-L549)
 
 ## 攻击、取食和死亡
 
@@ -36,5 +36,6 @@ status: active
 ## 验证记录
 
 - Steam build 26474873 静态核对已接入口、标签和提交帧，未运行游戏。异常状态完整组合和动画资源本身未核。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/index|生物状态图]]。

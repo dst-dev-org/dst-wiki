@@ -1,12 +1,12 @@
 ---
 title: 洞穴迷宫的出口拼装与石窟起点
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 按 Maze 标签和出口编号追查洞穴网格的选型、旋转与落点，区分已注册的通用房型和未见挂载的石窟起点。
 aliases: [maze_tiles, MAZE_CELL_EXITS, GetPointsForMetaMaze, 迷宫出口方向, grotto_start]
 tags: [mechanism, worldgen, data]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - map/forest_map.lua
   - map/maze_layouts.lua
@@ -54,10 +54,10 @@ status: active
 
 ## 快速判断
 
-- **职责与适用**　洞穴新图把带 `Maze` 的房间按任务汇总，再把引擎返回的每个点当成一格布置。格数取决于返回的点集，不能直接套用任务表的房间数。[取点与排序](../../../../raw/current/scripts/map/forest_map.lua#L695-L711)
+- **职责与适用**　洞穴新图把带 `Maze` 的房间按任务汇总，再把引擎返回的每个点当成一格布置。格数取决于返回的点集，不能直接套用任务表的房间数。[取点与排序](../../../../raw/current/scripts/map/forest_map.lua#L705-L721)
 - **优先使用**　查出口是否接对，先找格型编号，再核对任务的 `maze_tiles` 与被选目录。单独改 `room` 的地皮不会替换其他目录。[入口与家族表](../../../../raw/current/scripts/map/maze_layouts.lua#L157-L173)、[选取实际布局](../../../../raw/current/scripts/map/object_layout.lua#L168-L173)
-- **重要副作用**　给定格位时，非零地皮直接写入地图，实体另经坐标变换入表。原始对象数只能用来核对模板。[定位写地皮](../../../../raw/current/scripts/map/object_layout.lua#L370-L400)、[后续筛除](../../../../raw/current/scripts/map/forest_map.lua#L891-L916)
-- **修改边界**　`Labyrinth` 另走 `RunMaze`，在类型为 0 的点直接登记带 `chest_labyrinth` 的箱子。改这里的五种网格模板不能调整那条路径。[另一套迷宫](../../../../raw/current/scripts/map/forest_map.lua#L645-L668)
+- **重要副作用**　给定格位时，非零地皮直接写入地图，实体另经坐标变换入表。原始对象数只能用来核对模板。[定位写地皮](../../../../raw/current/scripts/map/object_layout.lua#L370-L400)、[后续筛除](../../../../raw/current/scripts/map/forest_map.lua#L901-L926)
+- **修改边界**　`Labyrinth` 另走 `RunMaze`，在类型为 0 的点直接登记带 `chest_labyrinth` 的箱子。改这里的五种网格模板不能调整那条路径。[另一套迷宫](../../../../raw/current/scripts/map/forest_map.lua#L655-L678)
 
 ## 关键流程
 
@@ -65,7 +65,7 @@ status: active
 
 1. 原版分别加载[洞穴任务集](../../../../raw/current/scripts/map/tasksets.lua#L78)、[遗迹任务](../../../../raw/current/scripts/map/tasks.lua#L133)和[遗迹房间](../../../../raw/current/scripts/map/rooms.lua#L70)。`cave_default` 的主列表含 `ArchiveMaze`、`Residential`、`Military`、`AtriumMaze`，另有 `MilitaryPits`、`Residential2`、`Residential3` 等可选项。未改表时主列表先入列，可选表原地洗牌后取 8 项。[档案馆](../../../../raw/current/scripts/map/tasksets/caves.lua#L3-L19)、[主列表与可选列表](../../../../raw/current/scripts/map/tasksets/caves.lua#L38-L68)、[任务集 ID](../../../../raw/current/scripts/map/tasksets/caves.lua#L101)、[入列顺序](../../../../raw/current/scripts/map/level.lua#L123-L145)、[原地洗牌](../../../../raw/current/scripts/util.lua#L866-L872)
 2. `Task` 保留 `maze_tiles` 和 `maze_tile_size`，建图时传给任务图节点。房间的 `Maze`、`MazeEntrance` 转成全局标签，分别按任务 ID 收集房间 ID。自定义任务只填房型表还不够。[字段](../../../../raw/current/scripts/map/task.lua#L28-L29)、[建图](../../../../raw/current/scripts/map/storygen.lua#L1285)、[图上存储](../../../../raw/current/scripts/map/network.lua#L48-L49)、[标签转换](../../../../raw/current/scripts/map/maptags.lua#L32-L36)、[房间所属任务](../../../../raw/current/scripts/map/storygen.lua#L1311-L1316)、[全局分组](../../../../raw/current/scripts/map/storygen.lua#L1196-L1204)
-3. 有 `Maze` 组才调 `GetPointsForMetaMaze`，格边长参数缺省为 8。返回非空横坐标数组后才读房型表，并用同任务首个 `MazeEntrance` 的质心算距离平方。这里直接索引入口，缺入口不能指望回退到任意房间。[调用与前提](../../../../raw/current/scripts/map/forest_map.lua#L696-L711)
+3. 有 `Maze` 组才调 `GetPointsForMetaMaze`，格边长参数缺省为 8。返回非空横坐标数组后才读房型表，并用同任务首个 `MazeEntrance` 的质心算距离平方。这里直接索引入口，缺入口不能指望回退到任意房间。[调用与前提](../../../../raw/current/scripts/map/forest_map.lua#L706-L721)
 
 ### 出口编号和模板选择
 
@@ -79,7 +79,7 @@ status: active
 | `three` | 7 北东南、14 东南西、13 南西北、11 西北东 | `THREE_WAY_N/E/S/W`，依次北、东、南、西 |
 | `four` | 15 四向 | `FOUR_WAY` 朝北 |
 
-常规工厂把五个文件展开为 15 个键，特殊工厂把一个指定文件展开为四个单出口键。两者均填起始与填充掩码。普通格正值从 `rooms` 抽目录，负值取反查出口并从 `bosses` 抽目录。没有 `archive` 和 `special` 的任务还会先把最近点改为正的 15，即便原值为负也按普通四通选。特殊任务先分配专用格，见[[reference/mechanisms/worldgen/maze-archive-atrium#特殊格的先后顺序|档案馆与中庭的端点规则]]。[常规掩码](../../../../raw/current/scripts/map/maze_layouts.lua#L120-L126)、[特殊布局](../../../../raw/current/scripts/map/maze_layouts.lua#L134-L149)、[档案馆剩余点](../../../../raw/current/scripts/map/forest_map.lua#L737-L747)、[中庭及普通分支](../../../../raw/current/scripts/map/forest_map.lua#L791-L812)
+常规工厂把五个文件展开为 15 个键，特殊工厂把一个指定文件展开为四个单出口键。两者均填起始与填充掩码。普通格正值从 `rooms` 抽目录，负值取反查出口并从 `bosses` 抽目录。没有 `archive` 和 `special` 的任务还会先把最近点改为正的 15，即便原值为负也按普通四通选。特殊任务先分配专用格，见[[reference/mechanisms/worldgen/maze-archive-atrium#特殊格的先后顺序|档案馆与中庭的端点规则]]。[常规掩码](../../../../raw/current/scripts/map/maze_layouts.lua#L120-L126)、[特殊布局](../../../../raw/current/scripts/map/maze_layouts.lua#L134-L149)、[档案馆剩余点](../../../../raw/current/scripts/map/forest_map.lua#L747-L757)、[中庭及普通分支](../../../../raw/current/scripts/map/forest_map.lua#L801-L822)
 
 `LayoutForDefinition` 在迷宫分支用 `Layouts[name]` 确认出口键，再从 `AllLayouts` 取所选家族的同名键并深拷贝。缺省 `choices` 会从整个家族表抽取，无法保证抽到支持该出口的家族。显式候选应非空且覆盖所需键，尤其不要让只支持单出口的特殊布局参与普通三通抽取。[查表顺序](../../../../raw/current/scripts/map/object_layout.lua#L145-L178)、[从表中选值](../../../../raw/current/scripts/util.lua#L259-L277)
 
@@ -88,7 +88,7 @@ status: active
 - `StaticLayout.Get` 载入指定模块，按 `ceil(64 / tilewidth)` 取步长。对下表每份 32×32、单格 16×16 像素的图，从 `BG_TILES` 第 4、8、…、32 行各取第 1、5、…、29 列，得到 8×8 格。表中统计采样后的编号，0 跳过，1 是 `IMPASSABLE`，其余按一基 `GROUND_TYPES` 解释。[地皮表](../../../../raw/current/scripts/map/static_layout.lua#L27-L37)、[载入与采样](../../../../raw/current/scripts/map/static_layout.lua#L40-L74)
 - 名含 `FG_OBJECTS` 的对象层都进入转换。过滤停用项并解析代理后，矩形中心按 64 像素换一格，再减半幅得到相对坐标。对象属性的点分键可以形成嵌套表。[对象读取](../../../../raw/current/scripts/map/static_layout.lua#L75-L110)、[代理](../../../../raw/current/scripts/prefabswaps.lua#L91-L92)、[停用判定](../../../../raw/current/scripts/prefabswaps.lua#L235-L236)
 - `areas` 中命中的对象类型按面积和对象记录调用函数，字符串结果在矩形内选点，表结果可自带坐标和属性。展开后清除匹配的区域键。遗迹的 `rubble` 返回空，`debris` 按面积的四分之一向下取整抽 `rocks`。键须完全相同，不能凭名字含 `rubble` 就删对象。[区域展开](../../../../raw/current/scripts/map/object_layout.lua#L187-L225)、[清除区域键](../../../../raw/current/scripts/map/object_layout.lua#L230-L241)、[遗迹回调](../../../../raw/current/scripts/map/maze_layouts.lua#L5-L9)、[循环次数](../../../../raw/current/scripts/util.lua#L312-L319)
-- `Place` 指定位置后，强制旋转覆盖随机变换，两轴翻转符号再取反。非零格写在位置加一基列行处，跳过 `ReserveSpace`。对边长 8 的方阵，实体以位置加 (4.5, 4.5) 为中心，叠加变换后的偏移。新图回调再预留实体点，换算世界坐标并带出 `data`、`id`、`scenario`。[旋转与双轴取反](../../../../raw/current/scripts/map/object_layout.lua#L330-L371)、[地皮与半边长](../../../../raw/current/scripts/map/object_layout.lua#L391-L404)、[定位分支](../../../../raw/current/scripts/map/object_layout.lua#L415-L434)、[实体落点](../../../../raw/current/scripts/map/object_layout.lua#L445-L481)、[写入生成记录](../../../../raw/current/scripts/map/forest_map.lua#L613-L640)
+- `Place` 指定位置后，强制旋转覆盖随机变换，两轴翻转符号再取反。非零格写在位置加一基列行处，跳过 `ReserveSpace`。对边长 8 的方阵，实体以位置加 (4.5, 4.5) 为中心，叠加变换后的偏移。新图回调再预留实体点，换算世界坐标并带出 `data`、`id`、`scenario`。[旋转与双轴取反](../../../../raw/current/scripts/map/object_layout.lua#L330-L371)、[地皮与半边长](../../../../raw/current/scripts/map/object_layout.lua#L391-L404)、[定位分支](../../../../raw/current/scripts/map/object_layout.lua#L415-L434)、[实体落点](../../../../raw/current/scripts/map/object_layout.lua#L445-L481)、[写入生成记录](../../../../raw/current/scripts/map/forest_map.lua#L623-L650)
 
 ## 通用房型与石窟起点
 
@@ -125,5 +125,6 @@ status: active
 - 源码审阅覆盖洞穴任务标签、正负格型、家族选择、采样定位、通用模板和石窟起点的引用范围。
 - 未覆盖引擎内部取点算法、各朝向实地通行性及模组额外挂载。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/mechanisms/worldgen/index|世界生成与场景脚本]]。

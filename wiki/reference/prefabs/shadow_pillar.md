@@ -1,13 +1,13 @@
 ---
 title: "暗影囚牢·影柱法术体系（shadow_pillar）"
 created: "2026-11-04"
-updated: "2026-11-20"
+updated: "2026-12-20"
 type: prefab
 summary: "麦斯威尔暗影秘典“暗影囚牢”法术的四个注册：玩法柱、柱底地面贴片、非联网定身辅助与 CLASSIFIED 扫描实体的工厂、端、父挂、生成点和清理。"
 aliases: ["shadow_pillar", "shadow_pillar_base_fx", "shadow_pillar_target", "shadow_pillar_spell", "暗影囚牢", "Shadow Prison", "影柱", "暗影柱", "影柱法术", "暗影柱法术", "影柱地面贴片"]
 tags: [prefab, fx, server-client]
 size_class: complex
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/shadow_pillar.lua", "prefabs/waxwelljournal.lua", "prefabs/shadow_trap.lua", "prefabs/trap_vines.lua", "prefablist.lua", "components/rooted.lua", "stategraphs/SGshadow_trap.lua", "stategraphs/SGshrouden.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -25,7 +25,7 @@ status: active
 
 ## 注册与构造
 
-四个注册同在一个文件末尾返回，工厂全部是 `CreateEntity` 手工组装，没有 `MakeX` 包装：`shadow_pillar` 与 `shadow_pillar_base_fx` 联网（`AddNetwork`＋`SetPristine`），`shadow_pillar_target` 是唯一不调用 `AddNetwork` 的实体（无动画、无 `SetPristine`），`shadow_pillar_spell` 加 `CLASSIFIED` 标签（同文件注释称其为 hidden entity）。只有 `shadow_pillar` 进 `prefablist.lua`（:1113），另外三名由预制依赖表与 `SpawnPrefab` 按需加载。[返回](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L777-L780)、[依赖表](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L13-L27)、[prefablist](../../../raw/current/scripts/prefablist.lua#L1115-L1115)
+四个注册同在一个文件末尾返回，工厂全部是 `CreateEntity` 手工组装，没有 `MakeX` 包装：`shadow_pillar` 与 `shadow_pillar_base_fx` 联网（`AddNetwork`＋`SetPristine`），`shadow_pillar_target` 是唯一不调用 `AddNetwork` 的实体（无动画、无 `SetPristine`），`shadow_pillar_spell` 加 `CLASSIFIED` 标签（同文件注释称其为 hidden entity）。只有 `shadow_pillar` 进 `prefablist.lua`（:1113），另外三名由预制依赖表与 `SpawnPrefab` 按需加载。[返回](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L777-L780)、[依赖表](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L13-L27)、[prefablist](../../../raw/current/scripts/prefablist.lua#L1119)
 
 | 注册名／变体 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
@@ -34,7 +34,7 @@ status: active
 | `shadow_pillar_target` | `target_fn`：只有 Transform＋`ignorewalkableplatforms`（**无网络、无 AnimState、无 SetPristine**）→ `entitytracker`＋`timer`（`delay` 0）→ `timerdone` 监听，暴露 `SetDelay`／`SetTarget` 与存档三回调。 | 非联网隐藏辅助。`SetTarget` 时给目标补 `rooted` 并 `AddSource(inst)`，按 1 秒周期结算攻击者；目标死亡／传送／进 limbo／被驱散／切到带 `flight`／`invisible` 的状态都会 Remove。[工厂](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L568-L592)、[监听与结算](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L482-L522) |
 | `shadow_pillar_spell` | `spell_fn`：Transform＋SoundEmitter＋Network＋`CLASSIFIED` → `SetPristine` → 非主模拟早退；主模拟播 `shadow_goop_ground` 循环、`StartFX` 每 2 帧试一个环状落点、每 .25 秒 `DoPillars` 扫描、1.25 秒停任务并杀 loop、1.5 秒 Remove、`persists=false`。 | 施法扫描实体（半径 4、只取 `locomotor`；非 PVP 排除 player，PVP 允许玩家目标）；对每个首次命中的目标先推 `dispell_shadow_pillars` 再围一圈柱子；同一施法内每个目标只布一次（`targets` 表跨周期保留）。[工厂](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L749-L773)、[布柱](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L671-L717)、[排除标签](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L720-L723) |
 
-名称核验：简中 `.po` 没有 `STRINGS.NAMES.SHADOW_PILLAR*`（四个注册名均无），唯一命中是法术条目 `STRINGS.SPELLS.SHADOW_PILLARS`＝“暗影囚牢”（msgid “Shadow Prison”）。故标题取官方法术名＋已核验效果描述；正文“影柱”是效果描述，不是官方 prefab 名，`_base_fx`／`_target`／`_spell` 三个内部名也没有官方译名。[po](../../../raw/current/scripts/languages/chinese_s.po#L415764-L415767)
+名称核验：简中 `.po` 没有 `STRINGS.NAMES.SHADOW_PILLAR*`（四个注册名均无），唯一命中是法术条目 `STRINGS.SPELLS.SHADOW_PILLARS`＝“暗影囚牢”（msgid “Shadow Prison”）。故标题取官方法术名＋已核验效果描述；正文“影柱”是效果描述，不是官方 prefab 名，`_base_fx`／`_target`／`_spell` 三个内部名也没有官方译名。[po](../../../raw/current/scripts/languages/chinese_s.po#L419194-L419197)
 
 ### 生成点与清理
 
@@ -92,7 +92,7 @@ inst.base:DoTaskInTime(2 * FRAMES, inst.base.KillFX)
 
 - **误区：`shadow_pillar` 只是视觉**：源码注释写的是“purely visual FX”，但它故意不加 `FX` 标签、参与平台检测；实际定身由非联网 `shadow_pillar_target` 给目标挂 `rooted` 完成，柱体负责位置、计时与表现。[注释](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L41-L41)、[定身](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L482-L486)
 - **误区：1.5 秒后柱子消失**：`shadow_pillar_spell` 在 1.25 秒停 `DoPillars` 扫描任务，1.5 秒自删只是移除施法实体（`TryFX` 也随之结束）；每根柱按 `lifetime` 独立计时（玩家 6／Boss 12／默认 24 秒），可被驱散或缩短，但不会随施法实体一起消失。[计时](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L145-L147)、[自删](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L766-L768)
-- **边界：时长按目标类型分档，攻击者会加速**：`CalcTargetDuration` 先看 `epic`（12 秒）再看 `player`（6 秒），其余 24 秒；`warningtime = 剩余 - 2.5`。辅助目标每 1 秒按不重复的玩家攻击者数结算一次（非玩家攻击者记为 `other`，玩家数为 0 时按 1 计）；`SHADOW_PILLAR_BREAK_MULT` 当前 `MIN=MAX=1.5`，计数 ≥1 时每 1 秒额外扣 0.5 秒，人数上限按 4 计。[tuning](../../../raw/current/scripts/tuning.lua#L2834-L2841)、[结算](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L441-L479)
+- **边界：时长按目标类型分档，攻击者会加速**：`CalcTargetDuration` 先看 `epic`（12 秒）再看 `player`（6 秒），其余 24 秒；`warningtime = 剩余 - 2.5`。辅助目标每 1 秒按不重复的玩家攻击者数结算一次（非玩家攻击者记为 `other`，玩家数为 0 时按 1 计）；`SHADOW_PILLAR_BREAK_MULT` 当前 `MIN=MAX=1.5`，计数 ≥1 时每 1 秒额外扣 0.5 秒，人数上限按 4 计。[tuning](../../../raw/current/scripts/tuning.lua#L2844-L2851)、[结算](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L441-L479)
 - **边界：环绕点位过滤的运算符优先级与去重失效**：`not IsNearOther(...) and IsPassableAtPoint(...) and flying or (平台一致) and not IsGroundTargetBlocked(...)` 实际是 `(A and B and flying) or (C and D)`；对地面／平台目标，1.0 的 `newpillars` 去重与可通行检查只在 `flying` 分支参与，另一支路只看平台一致与 `IsGroundTargetBlocked`。`newpillars` 还是实体键表（`newpillars[ent] = pt`），而 `IsNearOther` 用 `ipairs(newpillars)` 遍历，读不到这些键；施法任务传入空表，因此该 1.0 去重在当前调用链不生效。0.9 半径驱散是独立有效路径。[点位](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L699-L711)、[写表](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L699-L711)、[IsNearOther](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L662-L668)、[空表](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L764-L767)
 - **边界：重叠柱子会互驱**：新柱 `delay` 到期时以 0.9 半径找带 `shadow_pillar` 标签且 `persists` 的其它柱，逐根 `Pillar_OnDispell`；这是跨目标／跨施法者的兜底路径，原版重施替换旧柱的主路径是 `DoPillarsTarget` 推 `dispell_shadow_pillars` 事件，与同一轮点位去重不是一层。[互驱](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L137-L143)、[重施驱散](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L673-L680)
 - **边界：辅助目标在客户端不存在**：它没有 `AddNetwork`，并故意不加 `CLASSIFIED`（源码注释：加了 walkableplatform 就检测不到）。模组在客户端按标签找它必然落空；服务端它也不带 `FX`，按纯视觉标签筛选不会命中。需要引用时只能在主模拟按实体句柄追踪。[注释](../../../raw/current/scripts/prefabs/shadow_pillar.lua#L571-L574)
@@ -109,3 +109,4 @@ inst.base:DoTaskInTime(2 * FRAMES, inst.base.KillFX)
 
 返回 [[index/reference/prefabs/fx-shadow-index|暗影生物、裂隙生物与附着]]、[[index/reference/prefabs/index|Prefab 索引]]；其他生物演出见 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "钥石（vault_key）"
 created: "2026-11-17"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "圣殿钥匙试炼的终局任务物：从圣匣（Reliquary）上采下，生成即点亮 VAULT_KEY_FOUND 世界状态（标签为真时试炼重跑只开锻台分支，锻台显现且出口在册才开出口裂口）；自带持久小地图图标随持有状态切换；最终嵌进远古大门成为基石，终局仪式清位后重跑试炼可按同链重取。"
 aliases: ["vault_key", "钥石", "Keystone", "宝库钥匙", "圣殿钥匙", "vault_key_icon"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/vault_key.lua", "prefabs/vault_key_activator.lua", "prefabs/vault_key_trial.lua", "prefabs/atrium_gate.lua", "prefabs/charlie_hand.lua", "prefabs/vaultroom_defs.lua", "components/pickable.lua", "components/inventoryitem.lua", "components/container.lua", "components/stalkerinspectable.lua", "components/maprevealable.lua", "components/inventory.lua", "containers.lua", "ocean_util.lua", "prefabs/player_common.lua", "prefabs/teleportato.lua", "recipes.lua", "brains/stalkerbrain.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -22,7 +22,7 @@ size_class: simple
 - 优先使用：查"钥匙怎么拿"→[生成链](#生成链从圣匣上采下)；查"拿到钥匙后世界发生什么"→[世界状态标签](#世界状态标签-vaultkeyfound)；查"钥匙怎么嵌进大门"→[大门嵌石与查理之手](#大门嵌石与查理之手)；查"图标为何跟人走"→[图标与持有状态](#图标与持有状态)。
 - 重要副作用：本体构造即 `WORLDSTATETAGS.SetTagEnabled("VAULT_KEY_FOUND", true)`；本体删除时连带删图标；持有期间图标改挂持有者并停探测。[L92](../../../raw/current/scripts/prefabs/vault_key.lua#L92)、[OnRemoveEntity](../../../raw/current/scripts/prefabs/vault_key.lua#L61-L63)
 - 修改边界：钥匙试炼谜题、圣殿房间装配与大门仪式全链不在本页（只记钥匙侧接线）；客户端早退，玩法组件只在主模拟。[端分界](../../../raw/current/scripts/prefabs/vault_key.lua#L84-L88)
-- 名称：简中 `STRINGS.NAMES.VAULT_KEY`＝"Keystone"／"钥石"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351310-L351312)）。工作名"宝库钥匙"不是显示名，只作检索别名；同家族各有官方名——脉冲基座（[VAULT_KEY_ACTIVATOR](../../../raw/current/scripts/languages/chinese_s.po#L351315-L351317)）、圣匣（[VAULT_KEY_PEDESTAL](../../../raw/current/scripts/languages/chinese_s.po#L351325-L351327)）、圣殿锻台（[VAULT_REFINER_PEDESTAL](../../../raw/current/scripts/languages/chinese_s.po#L351385-L351387)）。
+- 名称：简中 `STRINGS.NAMES.VAULT_KEY`＝"Keystone"／"钥石"（[po](../../../raw/current/scripts/languages/chinese_s.po#L354025-L354027)）。工作名"宝库钥匙"不是显示名，只作检索别名；同家族各有官方名——脉冲基座（[VAULT_KEY_ACTIVATOR](../../../raw/current/scripts/languages/chinese_s.po#L354030-L354032)）、圣匣（[VAULT_KEY_PEDESTAL](../../../raw/current/scripts/languages/chinese_s.po#L354040-L354042)）、圣殿锻台（[VAULT_REFINER_PEDESTAL](../../../raw/current/scripts/languages/chinese_s.po#L354100-L354102)）。
 
 ## 注册与构造
 
@@ -30,7 +30,7 @@ size_class: simple
 
 | 注册名 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
-| `vault_key` | `fn`：Transform／AnimState／SoundEmitter／Network → `MakeInventoryPhysics` → bank/build `vault_key` 播 `idle` → 标签 `irreplaceable`＋`nonpotatable` → `MakeInventoryFloatable("med", .15, 0.7)` → `SetPristine` → 客户端早退 → 主模拟：`scrapbook_adddeps={atrium_gate}`、置世界状态标签 → `inventoryitem`／`inspectable`／`tradable`／`stalkerinspectable` → `MakeHauntableLaunch` → 生成 `vault_key_icon` 子实体并接 `onputininventory`／`ondropped` → `OnRemoveEntity` 删图标 | 钥匙本体：无 `stackable`；漂浮参数 med／.15／0.7；作祟只弹飞；采集册条目 deps 引 `atrium_gate`（[scrapbookdata](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L1652)、[adddeps](../../../raw/current/scripts/prefabs/vault_key.lua#L90)） |
+| `vault_key` | `fn`：Transform／AnimState／SoundEmitter／Network → `MakeInventoryPhysics` → bank/build `vault_key` 播 `idle` → 标签 `irreplaceable`＋`nonpotatable` → `MakeInventoryFloatable("med", .15, 0.7)` → `SetPristine` → 客户端早退 → 主模拟：`scrapbook_adddeps={atrium_gate}`、置世界状态标签 → `inventoryitem`／`inspectable`／`tradable`／`stalkerinspectable` → `MakeHauntableLaunch` → 生成 `vault_key_icon` 子实体并接 `onputininventory`／`ondropped` → `OnRemoveEntity` 删图标 | 钥匙本体：无 `stackable`；漂浮参数 med／.15／0.7；作祟只弹飞；采集册条目 deps 引 `atrium_gate`（[scrapbookdata](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L1659)、[adddeps](../../../raw/current/scripts/prefabs/vault_key.lua#L90)） |
 | `vault_key_icon` | `iconfn`：Transform／MiniMapEntity／Network → 图标 `vault_key.png`、优先级 15、`SetDrawOverFogOfWar(true)` → 标签 `CLASSIFIED` → `SetPristine` → 客户端早退 → 主模拟 `maprevealable`（`AddRevealSource(inst, "nightmaretracker")`＋图标优先级 15）、`persists = false` | 图标由本体生成并 `SetParent`，`OnRemoveEntity` 同删；读档由本体重建，不独立存档（[iconfn](../../../raw/current/scripts/prefabs/vault_key.lua#L122-L149)、[生成](../../../raw/current/scripts/prefabs/vault_key.lua#L112-L115)） |
 
 ## 生成链：从圣匣上采下
@@ -44,7 +44,7 @@ size_class: simple
 
 ## 世界状态标签 VAULT_KEY_FOUND
 
-`WORLDSTATETAGS.DeclareTag("VAULT_KEY_FOUND")`（[声明](../../../raw/current/scripts/mainfunctions.lua#L2397)）。写点三处：钥匙构造（[L92](../../../raw/current/scripts/prefabs/vault_key.lua#L92)）、大门嵌石 `SocketVaultKey`（[L243](../../../raw/current/scripts/prefabs/atrium_gate.lua#L243)）、大门终局仪式销毁嵌石 `DestroyVaultKey` 置回 false（[L269-L276](../../../raw/current/scripts/prefabs/atrium_gate.lua#L269-L276)、[调用点](../../../raw/current/scripts/prefabs/atrium_gate.lua#L822)）。读点一处：试炼 `RevealKey` 的托盘分支（[L35](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L35)）。该标签还作为世界进度过滤项暴露到服务器列表 UI（[strings](../../../raw/current/scripts/strings.lua#L12790) "The Keystone is found."）。
+`WORLDSTATETAGS.DeclareTag("VAULT_KEY_FOUND")`（[声明](../../../raw/current/scripts/mainfunctions.lua#L2416)）。写点三处：钥匙构造（[L92](../../../raw/current/scripts/prefabs/vault_key.lua#L92)）、大门嵌石 `SocketVaultKey`（[L243](../../../raw/current/scripts/prefabs/atrium_gate.lua#L243)）、大门终局仪式销毁嵌石 `DestroyVaultKey` 置回 false（[L269-L276](../../../raw/current/scripts/prefabs/atrium_gate.lua#L269-L276)、[调用点](../../../raw/current/scripts/prefabs/atrium_gate.lua#L822)）。读点一处：试炼 `RevealKey` 的托盘分支（[L35](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L35)）。该标签还作为世界进度过滤项暴露到服务器列表 UI（[strings](../../../raw/current/scripts/strings.lua#L12860) "The Keystone is found."）。
 
 ## 大门嵌石与查理之手
 
@@ -52,7 +52,7 @@ size_class: simple
 |---|---|---|
 | 交易拒绝 | 大门 `ItemTradeTest`：`vault_key` → `CANTSOCKETVAULTKEY`，只有 `atrium_key` 能直接交给大门 | [ItemTradeTest](../../../raw/current/scripts/prefabs/atrium_gate.lua#L177-L186) |
 | 就近基石 | `FindKeyStone` 在门旁 `KEYSTONE_RADIUS` 内找带 `irreplaceable` 的 `vault_key` 实体；门已修好、未嵌钥石且未失稳时召出/维持 `charlie_hand_keystone`，钥匙消失则查理之手离开 | [半径与查找](../../../raw/current/scripts/prefabs/atrium_gate.lua#L632-L645)、[维持](../../../raw/current/scripts/prefabs/atrium_gate.lua#L647-L666) |
-| 施工配方 | `charlie_hand_keystone` 的 `CONSTRUCTION_PLANS` 运行期改写：门通电（atrium key 已嵌）后只需 `vault_key`×1，否则 `atrium_key`＋`vault_key` 各 1 | [计划改写](../../../raw/current/scripts/prefabs/charlie_hand.lua#L301-L306)、[默认配方](../../../raw/current/scripts/recipes.lua#L1550) |
+| 施工配方 | `charlie_hand_keystone` 的 `CONSTRUCTION_PLANS` 运行期改写：门通电（atrium key 已嵌）后只需 `vault_key`×1，否则 `atrium_key`＋`vault_key` 各 1 | [计划改写](../../../raw/current/scripts/prefabs/charlie_hand.lua#L301-L306)、[默认配方](../../../raw/current/scripts/recipes.lua#L1562) |
 | 嵌入 | 仪式 `StartSocketingGateWithDelay` 延时调 `SocketVaultKey`：`vault_key_socketed=true`、门显示 KEY、再置 `VAULT_KEY_FOUND` | [延迟嵌石](../../../raw/current/scripts/components/charliecutscene.lua#L448-L451)、[SocketVaultKey](../../../raw/current/scripts/prefabs/atrium_gate.lua#L242-L267) |
 
 ## 图标与持有状态
@@ -104,6 +104,7 @@ end)
 - 源码审阅：2026-11-17，Steam buildid 26474873；2026-11-19 复检补验试炼重跑链（`vault_key_trial.lua` 的 RevealKey 托盘分支、POPULATING／1 秒延时与 CheckChasm 触发点、`vaultroom_defs.lua` key1 布局重装试炼宿主、`atrium_gate.lua` 仪式回调清位）与采集入袋／落地分支（`pickable.lua` SpawnProductLoot、`inventory.lua` GiveItem 满格落地、`inventoryitem.lua`／`container.lua` 入格事件语义）。`vault_key.lua` 153 行全文；`vault_key_trial.lua`（RevealKey／CheckChasm／进度）、`vault_key_activator.lua`（圣匣 pickable 与 OnKeyTaken）、`atrium_gate.lua`（交易校验／嵌石／基石查找／仪式销毁）、`charlie_hand.lua`（施工计划改写）、`pickable.lua`（产品生成时点）、`maprevealable.lua`／`stalkerinspectable.lua`／`stalkerbrain.lua`（组件与消费端）、`irreplaceable`／`nonpotatable` 消费端（containers／player_common／ocean_util／inventory／teleportato）、配方与简中译名检索已核验。`SpawnPrefab("vault_key")` 字面全域 0 命中——产品名经 `pickable:SetUp("vault_key", ...)` 动态传入，世界生成入口唯一（圣匣产品链）。未覆盖：钥匙试炼谜题全链、大门仪式全流程、restriction 的引擎侧语义。
 - 定向源码审阅（2026-11-21，Steam build `26474873`）。核对圣匣暂停再生、玩家与远古织影者的检视入口、取钥后换台与裂口接线。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

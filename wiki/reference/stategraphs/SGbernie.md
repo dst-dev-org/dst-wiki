@@ -1,12 +1,12 @@
 ---
 title: "活体伯尼状态图"
 created: 2026-12-12
-updated: 2026-12-12
+updated: "2026-12-20"
 type: stategraph
 summary: "查伯尼起身朝向、嘲讽解除忙碌的时点与退回装备态。"
 aliases: [SGbernie, 伯尼嘲讽帧, 伯尼退场]
 tags: [mechanism, state-machine, ai, event]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources: [stategraphs/SGbernie.lua, prefabs/bernie_active.lua, prefabs/bernie_big.lua, brains/berniebrain.lua, stategraphs/commonstates.lua, components/timer.lua]
 reliability: verified
 validation: source-reviewed
@@ -45,5 +45,6 @@ Brain 的无领袖分支要求非忙碌，转 `deactivate` 后第 5 帧播坐下
 - Steam build 26797476 核对活体绑定、朝向恢复、步态、嘲讽和两种停用路径。
 - 未覆盖大型态战斗及拾取换装的完整库存流程。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 stategraphs/commonstates.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 3 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/stategraphs/index|生物状态图]]。

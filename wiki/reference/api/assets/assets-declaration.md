@@ -1,12 +1,12 @@
 ---
 title: Assets 声明模组资源
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-20
 type: api
 summary: 在 modmain.lua 为需要使用资源的进程声明模组图集、贴图或动画，核对实际加载时机与使用资源的代码。
 aliases: [Assets, Asset, 声明模组资源, modmain 资源加载, 自定义图集与贴图, FrontEndAssets, PreloadAssets]
 tags: [modding, engine, ui]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: [main.lua, mods.lua, modindex.lua, modutil.lua, prefabs.lua, mainfunctions.lua, util.lua, gamelogic.lua, worldgen_main.lua, constants.lua, prefablist.lua, prefabs/frontend.lua, prefabs/flint.lua, screens/redux/mainscreen.lua, widgets/image.lua, widgets/redux/modstab.lua, class.lua]
 reliability: verified
 validation: source-reviewed
@@ -48,7 +48,7 @@ size_class: simple
 
 ### 换成本地客户端的自有主菜单标题
 
-原版常规前端流程会加载 `PREFABFILES` 中的 `frontend` 定义，再加载含 `frontend` 的 `FRONTEND_PREFABS`。该定义声明 `images/frontscreen.xml` 与 `images/frontscreen.tex`。主菜单原构造调用 `DoInit`，在其中用 `Image("images/frontscreen.xml", "title.tex")` 显示标题。这里的第一个参数是图集路径，第二个参数是图集内的图元名。控件解析图集字符串，随后把解析结果和图元名交给 `ImageWidget:SetTexture`。原版文件用于说明消费方式，自有资源用下面的独立图集检查。[定义文件清单](../../../../raw/current/scripts/prefablist.lua#L473) [前端名单](../../../../raw/current/scripts/constants.lua#L417) [登记和加载](../../../../raw/current/scripts/gamelogic.lua#L234-L247) [资源声明](../../../../raw/current/scripts/prefabs/frontend.lua#L38-L39) [定义返回](../../../../raw/current/scripts/prefabs/frontend.lua#L381) [菜单构造](../../../../raw/current/scripts/screens/redux/mainscreen.lua#L35-L45) [标题](../../../../raw/current/scripts/screens/redux/mainscreen.lua#L71-L74) [Image 消费](../../../../raw/current/scripts/widgets/image.lua#L3-L15) [纹理交接](../../../../raw/current/scripts/widgets/image.lua#L84-L94)
+原版常规前端流程会加载 `PREFABFILES` 中的 `frontend` 定义，再加载含 `frontend` 的 `FRONTEND_PREFABS`。该定义声明 `images/frontscreen.xml` 与 `images/frontscreen.tex`。主菜单原构造调用 `DoInit`，在其中用 `Image("images/frontscreen.xml", "title.tex")` 显示标题。这里的第一个参数是图集路径，第二个参数是图集内的图元名。控件解析图集字符串，随后把解析结果和图元名交给 `ImageWidget:SetTexture`。原版文件用于说明消费方式，自有资源用下面的独立图集检查。[定义文件清单](../../../../raw/current/scripts/prefablist.lua#L474) [前端名单](../../../../raw/current/scripts/constants.lua#L417) [登记和加载](../../../../raw/current/scripts/gamelogic.lua#L234-L247) [资源声明](../../../../raw/current/scripts/prefabs/frontend.lua#L38-L39) [定义返回](../../../../raw/current/scripts/prefabs/frontend.lua#L381) [菜单构造](../../../../raw/current/scripts/screens/redux/mainscreen.lua#L35-L45) [标题](../../../../raw/current/scripts/screens/redux/mainscreen.lua#L71-L74) [Image 消费](../../../../raw/current/scripts/widgets/image.lua#L3-L15) [纹理交接](../../../../raw/current/scripts/widgets/image.lua#L84-L94)
 
 在 Steam PC 客户端建一个本地测试模组，沿用 [[cookbook/mod-starter#modinfolua|起步元信息]]，将 `client_only_mod` 设为 `true` 并保留 `all_clients_require_mod = false`。在本机启用它，并自备 `images/dstwiki_main_title.xml` 和 `images/dstwiki_main_title.tex`。XML 应引用配套的实际纹理文件，且其中一个图元的名字为 `dstwiki_title_mark.tex`。选择明显有别于原版标题的画面，保留接近原版的显示尺寸以沿用原控件的缩放。[客户端分类](../../../../raw/current/scripts/modindex.lua#L154-L161) [已启用模组的目录](../../../../raw/current/scripts/modindex.lua#L273-L285) [实际菜单模块](../../../../raw/current/scripts/gamelogic.lua#L39-L44)
 
@@ -83,5 +83,7 @@ end)
 - 游戏运行未执行。自有 XML／TEX 的载入、显示和停用后的恢复仍待客户端验证。
 
 原版菜单、HUD 与世界会话资源可查 [[reference/prefabs/runtime-session-shells#关联机制导航|会话资源壳与地图渲染实体]]。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/api/assets/index|Prefab 与资源声明 API]]。

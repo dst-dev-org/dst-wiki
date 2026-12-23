@@ -1,12 +1,12 @@
 ---
 title: "physicsmodifiedexternally"
 created: 2026-10-26
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "按来源实体汇总水平外部 motor 速度，协调船锚阻力与玩家速度同步，并在最后来源撤销时清零和移除组件。"
 aliases: ["physicsmodifiedexternally", "多来源外部速度", "漩涡牵引速度", "外部物理速度撤销"]
 tags: [component, lifecycle, event, network-sync, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/physicsmodifiedexternally.lua", "components/oceanwhirlportalphysics.lua", "prefabs/oceanwhirlbigportal.lua", "components/boatphysics.lua", "components/locomotor.lua", "prefabs/player_classified.lua", "entityscript.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -39,11 +39,11 @@ status: active
 
 每次 setter／显式重算从0开始累加各来源x、z，不乘dt、不保存惯性，也不自动限幅。传入的是外部速度分量，时间与距离公式由生产者负责。原版漩涡在地图坐标里计算径向、切向向量后传 vx/vz，本组件不理解漩涡中心或半径。[physicsmodifiedexternally.lua:38-64](../../../raw/current/scripts/components/physicsmodifiedexternally.lua#L38-L64) [oceanwhirlportalphysics.lua:222-245](../../../raw/current/scripts/components/oceanwhirlportalphysics.lua#L222-L245)
 
-若目标有 boatphysics，令合速度长度加0.001作除数得到方向，再以 `-0.5*clamp(总锚阻力/MAX_ALLOWED_VELOCITY,0,1)` 沿该方向修正x／z。默认分母常量为10；它不是把合速度限制到10，也不直接使用所有船阻力／帆力参数。GetTotalAnchorDrag 只加已登记 boatdrag 的 drag；船增删 boatdrag 时会显式触发本组件重算。[physicsmodifiedexternally.lua:43-57](../../../raw/current/scripts/components/physicsmodifiedexternally.lua#L43-L57) [boatphysics.lua:386-392](../../../raw/current/scripts/components/boatphysics.lua#L386-L392) [boatphysics.lua:222-242](../../../raw/current/scripts/components/boatphysics.lua#L222-L242) [tuning.lua:4150](../../../raw/current/scripts/tuning.lua#L4150
+若目标有 boatphysics，令合速度长度加0.001作除数得到方向，再以 `-0.5*clamp(总锚阻力/MAX_ALLOWED_VELOCITY,0,1)` 沿该方向修正x／z。默认分母常量为10；它不是把合速度限制到10，也不直接使用所有船阻力／帆力参数。GetTotalAnchorDrag 只加已登记 boatdrag 的 drag；船增删 boatdrag 时会显式触发本组件重算。[physicsmodifiedexternally.lua:43-57](../../../raw/current/scripts/components/physicsmodifiedexternally.lua#L43-L57) [boatphysics.lua:386-392](../../../raw/current/scripts/components/boatphysics.lua#L386-L392) [boatphysics.lua:222-242](../../../raw/current/scripts/components/boatphysics.lua#L222-L242) [tuning.lua:4168](../../../raw/current/scripts/tuning.lua#L4168
 
 ### 玩家同步与组件事件的时机
 
-重算同步写 locomotor.externalvelocityvectorx/z；服务端字段 setter 会更新 player_classified 的同名 net_float。客户端收到 `externalvelocityvectordirty` 后，使用两个网络分量直接 SetMotorVelExternal；组件本身不复制 sources 表给客户端，也不要求每个来源都在客户端重算。[physicsmodifiedexternally.lua:52-57](../../../raw/current/scripts/components/physicsmodifiedexternally.lua#L52-L57) [locomotor.lua:79-89](../../../raw/current/scripts/components/locomotor.lua#L79-L89) [locomotor.lua:347-348](../../../raw/current/scripts/components/locomotor.lua#L347-L348) [player_classified.lua:667-671](../../../raw/current/scripts/prefabs/player_classified.lua#L667-L671) [player_classified.lua:1224](../../../raw/current/scripts/prefabs/player_classified.lua#L1224 [player_classified.lua:1619-1620](../../../raw/current/scripts/prefabs/player_classified.lua#L1619-L1620)
+重算同步写 locomotor.externalvelocityvectorx/z；服务端字段 setter 会更新 player_classified 的同名 net_float。客户端收到 `externalvelocityvectordirty` 后，使用两个网络分量直接 SetMotorVelExternal；组件本身不复制 sources 表给客户端，也不要求每个来源都在客户端重算。[physicsmodifiedexternally.lua:52-57](../../../raw/current/scripts/components/physicsmodifiedexternally.lua#L52-L57) [locomotor.lua:80-90](../../../raw/current/scripts/components/locomotor.lua#L80-L90) [locomotor.lua:348-349](../../../raw/current/scripts/components/locomotor.lua#L348-L349) [player_classified.lua:667-671](../../../raw/current/scripts/prefabs/player_classified.lua#L667-L671) [player_classified.lua:1224](../../../raw/current/scripts/prefabs/player_classified.lua#L1224 [player_classified.lua:1619-1620](../../../raw/current/scripts/prefabs/player_classified.lua#L1619-L1620)
 
 构造会立即向目标发 `gainphysicsmodifiedexternally`。EntityScript 在构造函数返回后才把实例写入 components[name]，因此该事件回调内检查 `inst.components.physicsmodifiedexternally` 可能仍为空；不要据此判定事件无效。删除组件则先从 components 表移除，再调用清理钩子，清零后发 lose 事件。[physicsmodifiedexternally.lua:16-36](../../../raw/current/scripts/components/physicsmodifiedexternally.lua#L16-L36) [entityscript.lua:653-667](../../../raw/current/scripts/entityscript.lua#L653-L667) [entityscript.lua:670-685](../../../raw/current/scripts/entityscript.lua#L670-L685)
 
@@ -57,7 +57,7 @@ status: active
 
 ### 海洋漩涡：目标持有组件，漩涡作为来源
 
-原版 oceanwhirlbigportal 在服务端安装 oceanwhirlportalphysics。该生产者记住受影响实体时，给目标补本组件并 `AddSource(漩涡实体)`；忘记实体时 `RemoveSource(同一漩涡实体)`。目标有 boatphysics 时按船分支修正，有 locomotor 时另接玩家同步；来源与目标不能颠倒。[oceanwhirlbigportal.lua:312-343](../../../raw/current/scripts/prefabs/oceanwhirlbigportal.lua#L312-L343) [oceanwhirlportalphysics.lua:121-141](../../../raw/current/scripts/components/oceanwhirlportalphysics.lua#L121-L141)
+原版 oceanwhirlbigportal 在服务端安装 oceanwhirlportalphysics。该生产者记住受影响实体时，给目标补本组件并 `AddSource(漩涡实体)`；忘记实体时 `RemoveSource(同一漩涡实体)`。目标有 boatphysics 时按船分支修正，有 locomotor 时另接玩家同步；来源与目标不能颠倒。[oceanwhirlbigportal.lua:317-346](../../../raw/current/scripts/prefabs/oceanwhirlbigportal.lua#L317-L346) [oceanwhirlportalphysics.lua:121-141](../../../raw/current/scripts/components/oceanwhirlportalphysics.lua#L121-L141)
 
 生产者更新时检查周边对象、忘记已离开对象，再按径向／切向公式逐目标调用 SetVelocityForSource；默认有对象时采用0.1秒检查节奏，传入牵引公式的tickperiod固定0.1，而不是本组件读取dt。生产者未休眠时关闭、或启用期间进入休眠，会忘记正在追踪的目标；醒来按启用状态恢复更新。其筛选、伤害、传送与完整漩涡机制不属于本组件。[oceanwhirlportalphysics.lua:10-12](../../../raw/current/scripts/components/oceanwhirlportalphysics.lua#L10-L12) [oceanwhirlportalphysics.lua:47-62](../../../raw/current/scripts/components/oceanwhirlportalphysics.lua#L47-L62) [oceanwhirlportalphysics.lua:102-115](../../../raw/current/scripts/components/oceanwhirlportalphysics.lua#L102-L115) [oceanwhirlportalphysics.lua:215-267](../../../raw/current/scripts/components/oceanwhirlportalphysics.lua#L215-L267)
 
@@ -78,3 +78,4 @@ status: active
 相关：[[reference/components/locomotor]] · [[reference/components/boatphysics]] · [[reference/components/boatdrag]] · [[reference/components/pushable]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

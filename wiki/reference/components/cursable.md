@@ -1,12 +1,12 @@
 ---
 title: "cursable"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "玩家侧猴子诅咒计数、强制收纳、解除与死亡转移；与诅咒物品追踪及变身工具协作。"
 aliases: ["服务端净化一枚猴子代币", "玩家猴子诅咒", "诅咒物品强制收纳", "cursable"]
 tags: [component, item, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/cursable.lua", "components/curseditem.lua", "curse_monkey_util.lua", "prefabs/cursed_monkey_token.lua", "prefabs/player_common.lua", "stategraphs/SGwilson.lua", "stategraphs/SGmonkeyqueen.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,8 +17,8 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：玩家记录 curses 并处理诅咒物品收纳／解除；MONKEY 效果由 curse_monkey_util 触发，原玩家公共工厂已挂组件。不是任意 debuff 的通用计数器。[定义](../../../raw/current/scripts/components/cursable.lua#L3-L23) [宿主](../../../raw/current/scripts/prefabs/player_common.lua#L2848-L2853)
-- 优先使用：物品施咒链参看 [[reference/components/curseditem]]；解除用 RemoveCurse，连同代币消费／效果更新处理，不只写 curses.MONKEY=0。原猴王解除也走该入口。[解除](../../../raw/current/scripts/components/cursable.lua#L26-L53) [原调用](../../../raw/current/scripts/stategraphs/SGmonkeyqueen.lua#L159-L164)
+- 职责与适用：玩家记录 curses 并处理诅咒物品收纳／解除；MONKEY 效果由 curse_monkey_util 触发，原玩家公共工厂已挂组件。不是任意 debuff 的通用计数器。[定义](../../../raw/current/scripts/components/cursable.lua#L3-L23) [宿主](../../../raw/current/scripts/prefabs/player_common.lua#L2849-L2854)
+- 优先使用：物品施咒链参看 [[reference/components/curseditem]]；解除用 RemoveCurse，连同代币消费／效果更新处理，不只写 curses.MONKEY=0。原猴王解除也走该入口。[解除](../../../raw/current/scripts/components/cursable.lua#L26-L53) [原调用](../../../raw/current/scripts/stategraphs/SGmonkeyqueen.lua#L260-L267)
 - 重要副作用：ForceOntoOwner 可挤掉主栏物品、移出原主人并 GiveItem；RemoveCurse(dropitems=true) 还会生成地面代币。解除物品和改变外观／变身并非无副作用赋值。[强制收纳](../../../raw/current/scripts/components/cursable.lua#L85-L120) [落物](../../../raw/current/scripts/components/cursable.lua#L26-L53)
 - 修改边界：服务端玩家宿主，依赖 inventory、skinner、SG／talker 等实际协作。ApplyCurse 不自检资格，也不去重；其看似可选的 item 参数实际在末尾被直接使用，不能传 nil。[施加](../../../raw/current/scripts/components/cursable.lua#L8-L23) [效果工具](../../../raw/current/scripts/curse_monkey_util.lua#L81)
 
@@ -30,7 +30,7 @@ status: active
 | `RemoveCurse(curse,num,dropitems?)` | MONKEY 按 monkey_token 标签逐件查找／消费，dropitems 真时先生成新地面同名物；随后计数按**请求 num**减到最小零，再 uncurse。未找到足量物品也减请求数，调用者要核对实际库存／计数。[方法](../../../raw/current/scripts/components/cursable.lua#L26-L53) |
 | `IsCursable(item)` | ghost 标签拒绝返回 nil；spawnprotectionbuff 拒绝 false；否则主栏未满、同名堆叠有空或可挤掉直接持有且非 nosteal／非 activeitem 时可 true。不是不丢东西的收纳保证。[门禁](../../../raw/current/scripts/components/cursable.lua#L57-L81) |
 | `ForceOntoOwner(item)` | 先查宿主有效／非死亡；满栏先找同名未满堆，再尝试 DropItem 腾位，移出物品旧主人、清 prevcontainer／prevslot 并 GiveItem。不复查完整 IsCursable 门禁。[方法](../../../raw/current/scripts/components/cursable.lua#L85-L120) |
-| `Died()` | 对库存 curseditem 按堆数 RemoveCurse(type,num,true)，不是自己注册 death 监听；SGwilson 的特定死亡分支调用，不能据此假定所有复活／尸体路径都相同。[方法](../../../raw/current/scripts/components/cursable.lua#L124-L129) [宿主](../../../raw/current/scripts/stategraphs/SGwilson.lua#L3912-L3917) |
+| `Died()` | 对库存 curseditem 按堆数 RemoveCurse(type,num,true)，不是自己注册 death 监听；SGwilson 的特定死亡分支调用，不能据此假定所有复活／尸体路径都相同。[方法](../../../raw/current/scripts/components/cursable.lua#L124-L129) [宿主](../../../raw/current/scripts/stategraphs/SGwilson.lua#L3918-L3923) |
 | `curses`／`OnSave()`／`OnLoad()` | 计数表初始空；保存字段／加载恢复逻辑都被注释。实际拾取链会施咒，不能把空保存视作永远无诅咒，也不能据此证明所有换人／重载流程已覆盖。[存读](../../../raw/current/scripts/components/cursable.lua#L133-L154) [拾取](../../../raw/current/scripts/components/curseditem.lua#L166-L178) |
 
 ### 变身与恢复不是同步布尔切换
@@ -79,3 +79,4 @@ end)
 - 游戏运行：未运行；单枚／整堆、满库存／手持、局部猴化／已变身、死亡／换人／重载与其他模组计数差异待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

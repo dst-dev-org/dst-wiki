@@ -1,13 +1,13 @@
 ---
 title: "酸雨烟雾特效（acidsmoke_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: prefab
 summary: "acidinfusible 宿主在酸雨中被侵蚀时挂在身上的烟雾子实体：等级动画 idle_1~idle_4、主模拟 animover 链重播、按剩余动画长度延迟移除。"
 aliases: ["acidsmoke_fx", "酸雨烟雾", "酸液烟雾", "acid smoke"]
 tags: [prefab, fx, server-client]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/acidsmoke_fx.lua", "components/acidinfusible.lua", "prefabs/hutch.lua", "prefabs/cave_vent_mite.lua", "prefabs/mushtree.lua", "prefabs/rocky.lua", "prefabs/cave.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,7 +29,7 @@ status: active
 |---|---|---|
 | `acidsmoke_fx` | fn：Transform＋AnimState＋Network＋FX 标签 → bank/build `acidsmoke`、播 `idle_1`、SetFrame 最后一帧（为 acidinfusible kill 案例提供动画长度）、SetFinalOffset(3) → SetPristine → 主模拟：暴露 SetLevel／OnAnimOver／PlayAnim，persists=false，注册 animover→5~8 秒后重播链并先调度一次 | 单一注册。`PlayAnimation` 未显式传循环参数；主模拟的持续冒烟是事件链（animover → DoTaskInTime(5~8s) → PlayAnim），客户端无此链。[注册](../../../raw/current/scripts/prefabs/acidsmoke_fx.lua#L56)、[工厂](../../../raw/current/scripts/prefabs/acidsmoke_fx.lua#L21-L54)、[重播链](../../../raw/current/scripts/prefabs/acidsmoke_fx.lua#L13-L15) |
 
-无 NAMES.ACIDSMOKE 条目；官方仅 NAMES.ACIDRAIN "酸雨"（[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L337979-L337982)）。标题中文为已核验效果描述（acidsmoke_fx），非官方译名。
+无 NAMES.ACIDSMOKE 条目；官方仅 NAMES.ACIDRAIN "酸雨"（[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L340624-L340627)）。标题中文为已核验效果描述（acidsmoke_fx），非官方译名。
 
 ## 关联机制导航
 
@@ -71,3 +71,4 @@ inst.components.acidinfusible:SetFXLevel(1)  -- 决定烟雾档位，运行中�
 
 返回 [[index/reference/prefabs/fx-world-index|天气、地形与生态痕迹]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

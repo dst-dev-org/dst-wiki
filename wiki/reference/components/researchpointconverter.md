@@ -1,12 +1,12 @@
 ---
 title: researchpointconverter：已弃用的研究回调组件
 created: 2026-10-27
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: 识别明确弃用的 researchpointconverter，并区分旧回调签名与现用 prototyper 接入。
 aliases: [researchpointconverter, 研究点转换器, 旧研究组件]
 tags: [component, callback, recipe]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: [components/researchpointconverter.lua, components/prototyper.lua, components/builder.lua, prefabs/scienceprototyper.lua]
 reliability: verified
 validation: source-reviewed
@@ -48,3 +48,4 @@ size_class: simple
 
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 components/builder.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 2 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

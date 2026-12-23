@@ -1,12 +1,12 @@
 ---
 title: "repairable"
 created: "2026-10-17"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "被修目标的材料匹配、生命／工作量／保鲜／次数修复顺序，以及动作标签和成功消费边界。"
 aliases: ["材料修复装备", "修复目标", "石头修斧头", "建筑修复", "repairable"]
 tags: [component, item, building, equipment, callback, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/repairable.lua", "components/repairer.lua", "components/health.lua", "components/finiteuses.lua", "components/workable.lua", "components/perishable.lua", "entityscript.lua", "actions.lua", "componentactions.lua", "constants.lua", "prefabs/axe.lua", "prefabs/inv_rocks.lua", "prefabs/walls.lua", "prefabs/amulet.lua", "stategraphs/SGwilson.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：挂在**被修目标**，配合材料端 [[reference/components/repairer]] 处理 REPAIR；可修生命、工作量、腐败比例、finiteuses，按顺序选择一个分支。[repairable.lua:106](../../../raw/current/scripts/components/repairable.lua#L106
 - 优先使用：设置 `repairmaterial` 匹配原版 MATERIALS 值；选目标实际组件和材料修复量，必要时加 `testvalidrepairfn`／`checkmaterialfn`。衣物时间耐久走 [[reference/components/sewing]]，护甲自身耐久见 [[reference/components/armor]]。[repairable.lua:148](../../../raw/current/scripts/components/repairable.lua#L148
 - 重要副作用：分支认为可修后先改目标，随后消费一份材料，最后调用 onrepaired；成功不保证实际净恢复，已有高优先分支失败也不会转试后续。[repairable.lua:106](../../../raw/current/scripts/components/repairable.lua#L106)、[:168](../../../raw/current/scripts/components/repairable.lua#L168)
-- 修改边界：服务端操作；动作候选依赖材料／目标标签与 MATERIALS 枚举。直接 Repair 不以这些标签、NeedsRepairs 或“可修”字段作为最终门禁；自定义材料字符串相同不代表 UI 能选到。[componentactions.lua:1679](../../../raw/current/scripts/componentactions.lua#L1679)、[constants.lua:1940](../../../raw/current/scripts/constants.lua#L1940
+- 修改边界：服务端操作；动作候选依赖材料／目标标签与 MATERIALS 枚举。直接 Repair 不以这些标签、NeedsRepairs 或“可修”字段作为最终门禁；自定义材料字符串相同不代表 UI 能选到。[componentactions.lua:1688](../../../raw/current/scripts/componentactions.lua#L1688)、[constants.lua:1939](../../../raw/current/scripts/constants.lua#L1939
 
 ## 关键接口
 
@@ -42,7 +42,7 @@ status: active
 |---|---|---|
 | 1：生命 | 有 health，固定量或比例任一 >0；GetPercent()>=1 拒绝 | **先后两次** DoDelta：固定 HP、比例×基础 maxhealth；不乘 efficientuser，效果仍经 health 拦截／封顶。[repairable.lua:107](../../../raw/current/scripts/components/repairable.lua#L107 |
 | 2：工作量 | 有有效 workleft 且材料量 >0；不可工作或已满拒绝 | SetWorkLeft(现有+量)，按 workable 上限夹取。[repairable.lua:117](../../../raw/current/scripts/components/repairable.lua#L117)、[workable.lua:83](../../../raw/current/scripts/components/workable.lua#L83 |
-| 3：保鲜 | 有剩余腐败时间且材料比例 >0；时间已满拒绝 | SetPercent(原比例+增量)，上限 1；不是无限保鲜。[repairable.lua:126](../../../raw/current/scripts/components/repairable.lua#L126)、[perishable.lua:223](../../../raw/current/scripts/components/perishable.lua#L223 |
+| 3：保鲜 | 有剩余腐败时间且材料比例 >0；时间已满拒绝 | SetPercent(原比例+增量)，上限 1；不是无限保鲜。[repairable.lua:126](../../../raw/current/scripts/components/repairable.lua#L126)、[perishable.lua:282](../../../raw/current/scripts/components/perishable.lua#L282 |
 | 4：次数 | 有 finiteuses 且材料量 >0；比例>=1 拒绝 | Repair(次数)，不超过 total。[repairable.lua:135](../../../raw/current/scripts/components/repairable.lua#L135)、[finiteuses.lua:128](../../../raw/current/scripts/components/finiteuses.lua#L128 |
 | 无数值分支 | 以上全部未命中 | 仅 justrunonrepaired 为真才继续消费／回调；不会绕过已命中分支的失败。[repairable.lua:144](../../../raw/current/scripts/components/repairable.lua#L144 |
 
@@ -78,19 +78,19 @@ AddPrefabPostInit("rocks", function(inst)
 end)
 ```
 
-20 为次数，不是 20%：总次数 100 的斧头在剩余 10 时修到 30。已有 repairable 的斧头跳过，不覆盖其他模组的材料；石头的新数值会覆盖同字段，并影响**所有匹配 STONE 的次数修复目标**，不是斧头专属过滤。其它数值保持原值；专属限制需按需求另配目标测试／材料，勿默加全局注册。两端 MATERIALS 标签让既有 REPAIR 候选可选，骑乘等限制仍保留。[componentactions.lua:1679](../../../raw/current/scripts/componentactions.lua#L1679
+20 为次数，不是 20%：总次数 100 的斧头在剩余 10 时修到 30。已有 repairable 的斧头跳过，不覆盖其他模组的材料；石头的新数值会覆盖同字段，并影响**所有匹配 STONE 的次数修复目标**，不是斧头专属过滤。其它数值保持原值；专属限制需按需求另配目标测试／材料，勿默加全局注册。两端 MATERIALS 标签让既有 REPAIR 候选可选，骑乘等限制仍保留。[componentactions.lua:1688-1705](../../../raw/current/scripts/componentactions.lua#L1688-L1705
 
 新建／载入时重新配置，实际次数由 finiteuses 恢复并更新标签；停用后斧头不再新增此修复方式，已恢复次数不撤回。耐久耗尽的原版斧头已删除，不能用本例找回；耗尽策略见 [[reference/components/finiteuses]]。保留原装备、攻击及砍树消费。[axe.lua:115](../../../raw/current/scripts/prefabs/axe.lua#L115
 
 ### 原版模式参照
 
-墙体把 health 与 repairable 相接，并在破损墙占位等条件下用 testvalidrepairfn 校验；橙色护符用 NIGHTMARE 匹配噩梦燃料恢复 finiteuses。参照的是不同恢复对象，不必复制整个工厂。[walls.lua:109](../../../raw/current/scripts/prefabs/walls.lua#L109)、[:324](../../../raw/current/scripts/prefabs/walls.lua#L324)、[amulet.lua:555](../../../raw/current/scripts/prefabs/amulet.lua#L555
+墙体把 health 与 repairable 相接，并在破损墙占位等条件下用 testvalidrepairfn 校验；橙色护符用 NIGHTMARE 匹配噩梦燃料恢复 finiteuses。参照的是不同恢复对象，不必复制整个工厂。[walls.lua:109](../../../raw/current/scripts/prefabs/walls.lua#L109)、[:324](../../../raw/current/scripts/prefabs/walls.lua#L324)、[amulet.lua:557-565](../../../raw/current/scripts/prefabs/amulet.lua#L557-L565
 
 ## 常见陷阱与限制
 
 - **NeedsRepairs=false 就不能修**：它用 95% 提示阈值，Repair 各分支通常到 100% 才拒绝；95%～100% 仍可能可修。请分开显示提示和最终业务校验。[repairable.lua:90](../../../raw/current/scripts/components/repairable.lua#L90
-- **healthrepairable=false 是强门禁**：标签只影响候选，直接 Repair 依据真实组件和材料数值；需要硬限制放测试回调。新材料字符串还须核验双端枚举与动作链。[repairable.lua:148](../../../raw/current/scripts/components/repairable.lua#L148)、[componentactions.lua:1688](../../../raw/current/scripts/componentactions.lua#L1688
-- **修复成功一定有净恢复**：生命按基础 maxhealth 判断是否满，可用上限惩罚／无敌／redirect 等仍可能让两次 DoDelta 无有效提升但消费材料；需要更严条件在测试中实现。[repairable.lua:108](../../../raw/current/scripts/components/repairable.lua#L108)、[health.lua:613](../../../raw/current/scripts/components/health.lua#L613
+- **healthrepairable=false 是强门禁**：标签只影响候选，直接 Repair 依据真实组件和材料数值；需要硬限制放测试回调。新材料字符串还须核验双端枚举与动作链。[repairable.lua:148](../../../raw/current/scripts/components/repairable.lua#L148)、[componentactions.lua:1697-1705](../../../raw/current/scripts/componentactions.lua#L1697-L1705
+- **修复成功一定有净恢复**：生命按基础 maxhealth 判断是否满，可用上限惩罚／无敌／redirect 等仍可能让两次 DoDelta 无有效提升但消费材料；需要更严条件在测试中实现。[repairable.lua:108](../../../raw/current/scripts/components/repairable.lua#L108)、[health.lua:614](../../../raw/current/scripts/components/health.lua#L614
 - **所有“耐久”都能接入**：该实现没有 armor／fueled 分支；护甲恢复或缝补用各自实际入口，不为了同名耐久强添 health。[repairable.lua:106](../../../raw/current/scripts/components/repairable.lua#L106
 
 ## 验证记录
@@ -104,3 +104,4 @@ end)
 相关：[[reference/components/repairer]]；[[reference/components/finiteuses]]；[[reference/components/workable]]；[[reference/components/perishable]]；[[reference/components/trader]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 0 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "漂浮灯笼（miniboatlantern，附属光源 miniboatlanternlight）"
 created: "2026-11-16"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "原版海面漂浮照明物 miniboatlantern：MAGIC 燃料且不可补，放下点亮、入袋熄灭；有燃料且在开阔海面时在出生点 6 单位内自主漂移，自燃倒计时（1,296–2,870 秒）到期自动点燃、1.7 秒烧毁后消失（陆上留灰、海面不留）；同文件另注册随灯生成的附属光源实体 miniboatlanternlight。"
 aliases: ["miniboatlantern", "漂浮灯笼", "Floating Lantern", "船用微灯", "海上漂灯", "小舟灯"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/miniboatlantern.lua", "brains/miniboatlanternbrain.lua", "stategraphs/SGminiboatlantern.lua", "components/fueled.lua", "components/fuel.lua", "components/burnable.lua", "components/inventoryitem.lua", "components/timer.lua", "components/map.lua", "components/container.lua", "entityscript.lua", "mainfunctions.lua", "prefablist.lua", "mods.lua", "standardcomponents.lua", "recipes.lua", "tuning.lua", "constants.lua", "prefabs/blueprint.lua", "screens/redux/scrapbookdata.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -31,29 +31,29 @@ status: active
 
 主模拟组件顺序（[fn](../../../raw/current/scripts/prefabs/miniboatlantern.lua#L257-L313)）：inspectable → inventoryitem（`nobounce`，`SetOnDroppedFn(OnDropped)`／`SetOnPutInInventoryFn(OnPutInInventory)`）→ locomotor（`EnableGroundSpeedMultiplier(false)`、`SetTriggersCreep(false)`、初速 0.4、`pathcaps={allowocean=true, ignoreLand=true}`）→ fueled → fuel → knownlocations → `SGminiboatlantern`＋brain → `MakeSmallBurnable(MINIBOATLANTERN_BURNTIME)`＋`MakeSmallPropagator`＋`burnable.ignorefuel=true` → timer＋`StartSelfCombustionTimer` → hauntable → `TurnOn` → 监听 `on_landed`／`onburnt`／`onextinguish`／`timerdone`。
 
-名称经简中 .po `msgctxt` 核验：`STRINGS.NAMES.MINIBOATLANTERN`＝漂浮灯笼（Floating Lantern）；`MINIBOATLANTERNLIGHT` 在该文件中无 NAMES 键（按精确键检索），光源实体只有注册名。[名称](../../../raw/current/scripts/languages/chinese_s.po#L345529-L345532)
+名称经简中 .po `msgctxt` 核验：`STRINGS.NAMES.MINIBOATLANTERN`＝漂浮灯笼（Floating Lantern）；`MINIBOATLANTERNLIGHT` 在该文件中无 NAMES 键（按精确键检索），光源实体只有注册名。[名称](../../../raw/current/scripts/languages/chinese_s.po#L348234-L348237)
 
 数值（`seg_time`＝30 秒、`total_day_time`＝480 秒，[tuning.lua#L19-L29](../../../raw/current/scripts/tuning.lua#L19-L29)）：
 
 | 项 | 键 | 实际值 |
 |---|---|---|
-| 燃料续航 | `TUNING.MINIBOATLANTERN_LIGHTTIME`＝`total_day_time`×6 | 2,880 燃料单位；`fueled.rate`＝1、`period`＝1 秒 → 2,880 秒＝6 个昼夜（[tuning.lua#L5246](../../../raw/current/scripts/tuning.lua#L5246)、[rate／period](../../../raw/current/scripts/components/fueled.lua#L89-L98)） |
+| 燃料续航 | `TUNING.MINIBOATLANTERN_LIGHTTIME`＝`total_day_time`×6 | 2,880 燃料单位；`fueled.rate`＝1、`period`＝1 秒 → 2,880 秒＝6 个昼夜（[tuning.lua#L5264](../../../raw/current/scripts/tuning.lua#L5264)、[rate／period](../../../raw/current/scripts/components/fueled.lua#L89-L98)） |
 | 自燃倒计时 | `StartSelfCombustionTimer`：`math.random(maxfuel*0.45, maxfuel)` 再与 `currentfuel-10` 取小 | 构造时 1,296–2,870 秒；到期由 `OnTimerDone` 点燃（未在烧且仍有燃料时）（[实现](../../../raw/current/scripts/prefabs/miniboatlantern.lua#L53-L60)、[到期](../../../raw/current/scripts/prefabs/miniboatlantern.lua#L45-L51)） |
-| 点燃首扣 | `TURNON_FUELED_CONSUMPTION`／`TURNON_FULL_FUELED_CONSUMPTION` | 0.5 秒量／满燃料 1/60 秒量（[tuning.lua#L1668-L1669](../../../raw/current/scripts/tuning.lua#L1668-L1669)、[接线](../../../raw/current/scripts/prefabs/miniboatlantern.lua#L279)） |
-| 烧毁时长 | `TUNING.MINIBOATLANTERN_BURNTIME` | 1.7 秒（[tuning.lua#L5247](../../../raw/current/scripts/tuning.lua#L5247)） |
-| 作燃料 | `fuel.fuelvalue`＝`TUNING.SMALL_FUEL` | 15；`fueltype` 未改＝BURNABLE（`FUELTYPE.BURNABLE`＝"BURNABLE"），标签为 `BURNABLE_fuel`（[fuel 默认](../../../raw/current/scripts/components/fuel.lua#L10-L19)、[常量](../../../raw/current/scripts/constants.lua#L1995-L1997)、[接线](../../../raw/current/scripts/prefabs/miniboatlantern.lua#L281-L282)） |
-| 漂移 | `MINIBOATLANTERN_SPEED`／`_ACCELERATION`／`_WANDER_DIST` | 0.4／每帧 +0.3×FRAMES（约 1.3 秒到顶速）／以 `home` 为圆心 6 单位（[tuning.lua#L5243-L5245](../../../raw/current/scripts/tuning.lua#L5243-L5245)） |
-| 作祟 | `HAUNT_CHANCE_RARE`／`HAUNT_SMALL` | 10% 概率点燃、作祟值 3（[tuning.lua#L3053](../../../raw/current/scripts/tuning.lua#L3053)、[tuning.lua#L3058](../../../raw/current/scripts/tuning.lua#L3058)） |
-| 浮态 | `MakeInventoryFloatable("small", 0.165, 1)` | 小号浮态、纵向偏移 0.165、缩放 1（[helper](../../../raw/current/scripts/standardcomponents.lua#L1772-L1791)） |
+| 点燃首扣 | `TURNON_FUELED_CONSUMPTION`／`TURNON_FULL_FUELED_CONSUMPTION` | 0.5 秒量／满燃料 1/60 秒量（[tuning.lua#L1678-L1679](../../../raw/current/scripts/tuning.lua#L1678-L1679)、[接线](../../../raw/current/scripts/prefabs/miniboatlantern.lua#L279)） |
+| 烧毁时长 | `TUNING.MINIBOATLANTERN_BURNTIME` | 1.7 秒（[tuning.lua#L5265](../../../raw/current/scripts/tuning.lua#L5265)） |
+| 作燃料 | `fuel.fuelvalue`＝`TUNING.SMALL_FUEL` | 15；`fueltype` 未改＝BURNABLE（`FUELTYPE.BURNABLE`＝"BURNABLE"），标签为 `BURNABLE_fuel`（[fuel 默认](../../../raw/current/scripts/components/fuel.lua#L10-L19)、[常量](../../../raw/current/scripts/constants.lua#L1994-L1996)、[接线](../../../raw/current/scripts/prefabs/miniboatlantern.lua#L281-L282)） |
+| 漂移 | `MINIBOATLANTERN_SPEED`／`_ACCELERATION`／`_WANDER_DIST` | 0.4／每帧 +0.3×FRAMES（约 1.3 秒到顶速）／以 `home` 为圆心 6 单位（[tuning.lua#L5261-L5263](../../../raw/current/scripts/tuning.lua#L5261-L5263)） |
+| 作祟 | `HAUNT_CHANCE_RARE`／`HAUNT_SMALL` | 10% 概率点燃、作祟值 3（[tuning.lua#L3063](../../../raw/current/scripts/tuning.lua#L3063)、[tuning.lua#L3068](../../../raw/current/scripts/tuning.lua#L3068)） |
+| 浮态 | `MakeInventoryFloatable("small", 0.165, 1)` | 小号浮态、纵向偏移 0.165、缩放 1（[helper](../../../raw/current/scripts/standardcomponents.lua#L1565-L1584)） |
 
 获取途径：
 
 | 途径 | 条件与证据 |
 |---|---|
-| 配方 | 幸运金块 `lucky_goldnugget`×3，`TECH.PERDOFFERING_ONE`＝`{PERDOFFERING=1}`，`nounlock=true`、`actionstr="PERDOFFERING"`（供奉类配方）（[recipes.lua#L1187](../../../raw/current/scripts/recipes.lua#L1187)、[科技](../../../raw/current/scripts/constants.lua#L1272)） |
+| 配方 | 幸运金块 `lucky_goldnugget`×3，`TECH.PERDOFFERING_ONE`＝`{PERDOFFERING=1}`，`nounlock=true`、`actionstr="PERDOFFERING"`（供奉类配方）（[recipes.lua#L1191](../../../raw/current/scripts/recipes.lua#L1191)、[科技](../../../raw/current/scripts/constants.lua#L1272)） |
 | 供奉科技来源 | 使用已启用原型台的年节神龛。各神龛的供品与科技见 [[reference/prefabs/year-shrines-offerings#活动建造与供奉科技|活动建造与供奉科技]]。 |
 | 图纸 | 无：`nounlock=true` 的配方被 `CanBlueprintSpecificRecipe` 排除，不注册 `miniboatlantern_blueprint`（[blueprint.lua#L62-L74](../../../raw/current/scripts/prefabs/blueprint.lua#L62-L74)、[注册循环](../../../raw/current/scripts/prefabs/blueprint.lua#L240-L244)） |
-| 常驻加载 | `prefablist.lua` 直接列出（[L763](../../../raw/current/scripts/prefablist.lua#L763)） |
+| 常驻加载 | `prefablist.lua` 直接列出（[L766](../../../raw/current/scripts/prefablist.lua#L766)） |
 | 生成入口 | 全 scripts 按带引号字面量检索 `"miniboatlantern"`，只命中 `prefablist`、`recipes_filter`、配方、图鉴与本文件注册，没有 `SpawnPrefab("miniboatlantern")`；世界生成与掉落表也没有该 prefab（检索范围 raw/current/scripts） |
 
 ## 关联机制导航
@@ -76,7 +76,7 @@ status: active
 
 ### miniboatlanternlight（附属光源，同页简述）
 
-- 生成与父挂：`TurnOn` 在服务端 `SpawnPrefab` 后 `SetParent(inst.entity)`，并显示本体 `glow` 符号层、恢复自燃计时、播 `lp` 循环音；`TurnOff` 删除光源、隐藏 `glow`、停止移动与燃料消耗、暂停计时并推 `onturnoff`（[TurnOn／TurnOff](../../../raw/current/scripts/prefabs/miniboatlantern.lua#L62-L102)）。Lua 显式移除只见于 `TurnOff`：入袋／放入容器（`SetOnPutInInventoryFn`→`TurnOff`）与缺燃料（`nofuel`→`TurnOff`）都会 `_light:Remove()` 并置 nil（[清理](../../../raw/current/scripts/prefabs/miniboatlantern.lua#L78-L82)、[缺燃料](../../../raw/current/scripts/prefabs/miniboatlantern.lua#L117-L123)、[容器入口](../../../raw/current/scripts/components/container.lua#L537)）；烧毁（`onburnt`）与灭火（`onextinguish`）不调用 `TurnOff`，只出烟／气球并删除本体。光源用的是引擎父挂 `_light.entity:SetParent(inst.entity)`，不经 `AddChild`，因此不在 `EntityScript:Remove` 遍历的 `self.children` 里（[AddChild](../../../raw/current/scripts/entityscript.lua#L921-L934)、[Remove 遍历](../../../raw/current/scripts/entityscript.lua#L1780-L1782)）——引擎父挂随父实体删除时是否连带删光源，Lua 侧无证据，待实测（已列入未覆盖）。
+- 生成与父挂：`TurnOn` 在服务端 `SpawnPrefab` 后 `SetParent(inst.entity)`，并显示本体 `glow` 符号层、恢复自燃计时、播 `lp` 循环音；`TurnOff` 删除光源、隐藏 `glow`、停止移动与燃料消耗、暂停计时并推 `onturnoff`（[TurnOn／TurnOff](../../../raw/current/scripts/prefabs/miniboatlantern.lua#L62-L102)）。Lua 显式移除只见于 `TurnOff`：入袋／放入容器（`SetOnPutInInventoryFn`→`TurnOff`）与缺燃料（`nofuel`→`TurnOff`）都会 `_light:Remove()` 并置 nil（[清理](../../../raw/current/scripts/prefabs/miniboatlantern.lua#L78-L82)、[缺燃料](../../../raw/current/scripts/prefabs/miniboatlantern.lua#L117-L123)、[容器入口](../../../raw/current/scripts/components/container.lua#L537)）；烧毁（`onburnt`）与灭火（`onextinguish`）不调用 `TurnOff`，只出烟／气球并删除本体。光源用的是引擎父挂 `_light.entity:SetParent(inst.entity)`，不经 `AddChild`，因此不在 `EntityScript:Remove` 遍历的 `self.children` 里（[AddChild](../../../raw/current/scripts/entityscript.lua#L921-L934)、[Remove 遍历](../../../raw/current/scripts/entityscript.lua#L1788-L1790)）——引擎父挂随父实体删除时是否连带删光源，Lua 侧无证据，待实测（已列入未覆盖）。
 - 参数与同步不在本页：光强、衰减、闪烁半径／颜色算法、双端本地计算与无 netvar 的结论都归 [[reference/prefabs/wormlight#注册与构造]]。宿主不写 Light 参数——亮度与闪烁完全由光源工厂自带的常量与周期任务决定，因此单独生成一只也会按同一算法闪烁，但不会有任何父挂或开关联动。
 
 ## 典型接入
@@ -84,7 +84,7 @@ status: active
 ### 推迟漂浮灯笼的自燃（保留照明、漂移与可燃）
 
 - 前提与选择：服务端 `modmain.lua`。自燃不是 TUNING 键也不是配置项，而是工厂里写死的 `timer` 计时；直接删 timer 组件会破坏 `TurnOff` 里的 `PauseTimer` 调用，因此沿用计时器、用 `SetTimeLeft` 把到期时间推到远期。`TheWorld` 必须 `GLOBAL.` 前缀（[CreateEnvironment](../../../raw/current/scripts/mods.lua#L258-L292)）。
-- 生效与撤销：读档顺序决定“只在 postinit 改一次”不够——`SpawnSaveRecord` 先跑工厂与 postinit、再 `SetPersistData` 恢复数据（[spawn](../../../raw/current/scripts/mainfunctions.lua#L388-L411)、[恢复时机](../../../raw/current/scripts/mainfunctions.lua#L464-L503)），组件 `OnLoad` 又先于本体 `OnLoad`（[SetPersistData](../../../raw/current/scripts/entityscript.lua#L1979-L2012)），`timer:OnLoad` 会停掉同名计时并按存档剩余量重建（[timer OnLoad](../../../raw/current/scripts/components/timer.lua#L135-L139)）。本例因此分两步：新造灯在 postinit 里直接改写；读档灯包一层本体 `OnLoad`，等组件恢复完再改一次（`SetTimeLeft` 对暂停中的计时只改剩余量、保留暂停态）。改过并再次存档后倒计时按新值保存，装上模组后的首次读档即接管旧灯，停用模组后按存档剩余量继续；缺燃料读档的灯可能已被 `nofuel` 删掉计时（[读档缺燃料](../../../raw/current/scripts/prefabs/miniboatlantern.lua#L196-L198)），`TimerExists` 检查会跳过，这类灯本就不再自燃。
+- 生效与撤销：读档顺序决定“只在 postinit 改一次”不够——`SpawnSaveRecord` 先跑工厂与 postinit、再 `SetPersistData` 恢复数据（[spawn](../../../raw/current/scripts/mainfunctions.lua#L388-L411)、[恢复时机](../../../raw/current/scripts/mainfunctions.lua#L464-L503)），组件 `OnLoad` 又先于本体 `OnLoad`（[SetPersistData](../../../raw/current/scripts/entityscript.lua#L1987-L2020)），`timer:OnLoad` 会停掉同名计时并按存档剩余量重建（[timer OnLoad](../../../raw/current/scripts/components/timer.lua#L135-L139)）。本例因此分两步：新造灯在 postinit 里直接改写；读档灯包一层本体 `OnLoad`，等组件恢复完再改一次（`SetTimeLeft` 对暂停中的计时只改剩余量、保留暂停态）。改过并再次存档后倒计时按新值保存，装上模组后的首次读档即接管旧灯，停用模组后按存档剩余量继续；缺燃料读档的灯可能已被 `nofuel` 删掉计时（[读档缺燃料](../../../raw/current/scripts/prefabs/miniboatlantern.lua#L196-L198)），`TimerExists` 检查会跳过，这类灯本就不再自燃。
 
 ```lua
 -- modmain.lua：把自燃倒计时推到约一年后（等同取消自燃，兼容旧存档）
@@ -131,5 +131,6 @@ end)
 - 源码审阅：2026-11-16，Steam buildid 26474873（`raw/current/BUILD.txt`）。逐行核对 `prefabs/miniboatlantern.lua` 全文（两注册、工厂分界、TurnOn／TurnOff、nofuel、气球 FX、落地与加速、烧毁与灭火、存读）、`brains/miniboatlanternbrain.lua` 与 `stategraphs/SGminiboatlantern.lua` 全文；另核 `fueled`（rate／period／accepting／FirstPeriod／耗尽回调）、`fuel`、`burnable` 结束与灭火链、`inventoryitem` 落地事件与默认 `sinks`、`timer` 存读、`map` 可通行与海面判定、`standardcomponents` 三个 helper、配方与供奉科技、`blueprint` 注册门禁、`scrapbookdata` 条目、简中名称键；读档顺序按 `mainfunctions`（工厂→postinit→`SpawnSaveRecord` 的 `SetPersistData`）与 `entityscript.SetPersistData`（组件 `OnLoad` 先于本体 `OnLoad`）、`EntityScript:Remove` 只遍历 `AddChild` 维护的 `children` 复核。
 - 未覆盖：光源实体的视觉参数与双端同步（归 [[reference/prefabs/wormlight]]）、气球 FX 的动画与音效（归 [[reference/prefabs/boat_mast_sink_fx]]）、烧毁／灭火后引擎父挂的光源是否随本体消失（Lua 侧无证据）、动画 zip 内部符号是否存在、自燃与漂移的实际观感。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/reading-role-gear-index|读物、角色道具与便携设备（暂行索引）]]、[[index/reference/prefabs/fx-light-index|FX · 灯光、火焰与音效代理]]、[[index/reference/prefabs/index|Prefab 索引]]；同族对照 [[reference/prefabs/redlantern|红灯笼]]（同为 MAGIC 燃料不可补）与 [[reference/prefabs/lantern|提灯]]（可开关可充能）。

@@ -1,12 +1,12 @@
 ---
 title: "lunarfissureburning"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "月裂灼烧组件：给站在激活月裂上的实体动态挂载，持续扣血（骑乘时坐骑同扣）、周期性眩晕并显示灼烧特效，离开裂隙 1 秒后自毁。"
 aliases: ["月裂灼烧", "裂隙燃烧", "lunarfissureburning"]
 tags: [component]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/lunarfissureburning.lua", "prefabs/alterguardian_lunar_fissures.lua", "prefabs/wagboss_util.lua", "tuning.lua"]
 reliability: verified
@@ -20,7 +20,7 @@ status: active
 
 - 职责与适用：动态挂载组件——裂隙实体每 0.5s 扫描 AOE 内实体后 `AddComponent`（prefabs/alterguardian_lunar_fissures.lua:53-58、:65-69）；构造即 StartUpdatingComponent（components/lunarfissureburning.lua:8）。
 - 优先使用：无需手动调用；OnUpdate 按 `WagBossUtil.HasFissure`（tile 注册表，prefabs/wagboss_util.lua:7、:81）与豁免条件（InLimbo、notarget/flying、sg flight/invisible/noattack、死亡、不可被攻击）判定灼烧（:60-67）。
-- 重要副作用：DPS=`TUNING.ALTERGUARDIAN_LUNAR_FISSURE_LUNAR_BURN_DPS`（25，tuning.lua:8715），`health:DoDelta(-dmg, not pulse, "alterguardian_phase4_lunarrift")`，坐骑存活时同扣（:72-78、:88-94）；`RegisterLunarBurnSource`/注销（:80、:103）；grogginess:MaximizeGrogginess（:96-98）。
+- 重要副作用：DPS=`TUNING.ALTERGUARDIAN_LUNAR_FISSURE_LUNAR_BURN_DPS`（25，tuning.lua:8750），`health:DoDelta(-dmg, not pulse, "alterguardian_phase4_lunarrift")`，坐骑存活时同扣（:72-78、:88-94）；`RegisterLunarBurnSource`/注销（:80、:103）；grogginess:MaximizeGrogginess（:96-98）。
 - 修改边界：离开灼烧区 `cleartime` 累计 >1s 后组件自我 RemoveComponent（:106-111）；OnRemoveFromEntity 注销灼烧源并移除 fx（:12-19）。
 
 ## 关键接口
@@ -49,6 +49,7 @@ status: active
 - 源码审阅：2026-10-28，steam-buildid:26230496，通读组件全部 114 行，核验唯一挂载方（alterguardian_lunar_fissures.lua:53-69）、WagBossUtil 辅助（:7/:81/:114/:88）与 DPS 常量（tuning.lua:8715）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

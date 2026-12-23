@@ -1,12 +1,12 @@
 ---
 title: "worldstaticlayouts"
 created: "2026-10-26"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: "component"
 summary: "world 实体上的必放静态布局登记表：RegisterLayout 登记名字与放置函数，读档后 PlaceLayouts 统一执行并断言失败，placedlayouts 随档持久化防重放。"
 aliases: ["worldstaticlayouts", "世界静态布局登记", "必放布局", "RegisterLayout"]
 tags: ["component", "worldgen"]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/worldstaticlayouts.lua", "prefabs/world.lua", "prefabs/cave.lua", "maputil.lua", "constants.lua", "savefileupgrades.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -36,11 +36,11 @@ size_class: "simple"
 
 ### 原版例：cave 注册 VAULT 布局
 
-cave 主端 `RegisterLayout(VIRTUALROOMSETS.VAULT, CreateLayout_Vault)`；键名取常量 `VIRTUALROOMSETS.VAULT = "VAULT"`。[cave.lua:559](../../../raw/current/scripts/prefabs/cave.lua#L559)、[constants.lua:3049-3053](../../../raw/current/scripts/constants.lua#L3053-L3057)
+cave 主端 `RegisterLayout(VIRTUALROOMSETS.VAULT, CreateLayout_Vault)`；键名取常量 `VIRTUALROOMSETS.VAULT = "VAULT"`。[cave.lua:559](../../../raw/current/scripts/prefabs/cave.lua#L559)、[constants.lua:3052-3056](../../../raw/current/scripts/constants.lua#L3052-L3056)
 
 `CreateLayout_Vault` 的放置链：取 virtualroommanager 大厅房间集的 MARKER 实体定位 archive_portal（缺失即失败返回）→ `obj_layout.LayoutForDefinition` 取 "Vault_Lobby"／"Vault_Vault" 静态布局 → 以传送门瓦坐标为锚，`StaticLayoutPlacer.TryToPlaceStaticLayoutNear` 螺旋扫描＋不可通行瓦过滤放置两份布局，任一失败返回 false 由 PlaceLayouts 断言。[cave.lua:487-516](../../../raw/current/scripts/prefabs/cave.lua#L487-L516)
 
-位置过滤 `StaticLayoutPlacer.CreateVRSPositionFilter(roomsetname)`（全局表导出自 [maputil.lua:534-551](../../../raw/current/scripts/maputil.lua#L534-L551)）：按房间集名查 `VIRTUALROOM_BOUNDINGBOXES`，返回 `(tx, ty)` 过滤函数，内部调 `virtualroommanager:WillBoundingBoxCollideAt(boundingbox, tx, ty)` 判碰撞；无 manager 时恒 false（视为不碰撞）。[maputil.lua:432-448](../../../raw/current/scripts/maputil.lua#L432-L448)、[constants.lua:3081](../../../raw/current/scripts/constants.lua#L3081
+位置过滤 `StaticLayoutPlacer.CreateVRSPositionFilter(roomsetname)`（全局表导出自 [maputil.lua:534-551](../../../raw/current/scripts/maputil.lua#L534-L551)）：按房间集名查 `VIRTUALROOM_BOUNDINGBOXES`，返回 `(tx, ty)` 过滤函数，内部调 `virtualroommanager:WillBoundingBoxCollideAt(boundingbox, tx, ty)` 判碰撞；无 manager 时恒 false（视为不碰撞）。[maputil.lua:432-448](../../../raw/current/scripts/maputil.lua#L432-L448)、[constants.lua:3084-3090](../../../raw/current/scripts/constants.lua#L3084-L3090
 
 `WillBoundingBoxCollideAt` 语义见 [[reference/components/virtualroommanager]]；金库整套装配与迁移背景见 [[reference/mechanisms/vault-virtualroom-migration]]。
 
@@ -80,3 +80,4 @@ end)
 
 相关：[[reference/mechanisms/vault-virtualroom-migration]]；[[reference/components/virtualroommanager]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

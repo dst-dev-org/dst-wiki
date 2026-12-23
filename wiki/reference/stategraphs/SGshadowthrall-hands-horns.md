@@ -1,12 +1,12 @@
 ---
 title: "墨荒双手与犄角状态图"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: stategraph
 summary: "查双手冲跑的扫击帧、犄角拍击和跳扑、吞入与吐出，以及暗影憎恶召唤版和死亡帧。"
 aliases: [SGshadowthrall_hands, SGshadowthrall_horns, 墨荒状态图, 躁动冲跑, 刮擦拍击吞食, 双手攻击帧, 犄角吐出帧]
 tags: [mechanism, state-machine, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [stategraphs/SGshadowthrall_hands.lua, stategraphs/SGshadowthrall_horns.lua, prefabs/shadowthrall_hands.lua, prefabs/shadowthrall_horns.lua, components/combat.lua, stategraph.lua, tuning.lua]
 reliability: verified
 validation: source-reviewed
@@ -27,8 +27,8 @@ status: active
 
 | 动作 | 执行点及边界 |
 |---|---|
-| `slap` | 进态对准事件目标当时的位置，并吸附到最近 45°。第 14、20、32、36、42 帧分别扫当前朝向的前方带，每次独立，可反复尝试同一对象。筛选取前向投影严格大于 0 且小于 `5.75 + 目标物理半径`，垂直偏移绝对值严格小于 `2.5 + 目标物理半径`，先经粗搜与 `CanTarget`。第 14 帧才开始自身与队伍冷却逻辑，第 42 帧重置。[前向筛选](../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L92-L126) [拍击帧](../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L989-L1038) [距离常数](../../../raw/current/scripts/tuning.lua#L7702-L7705) |
-| `jump` | 入态缓存目标位置，第 6 帧停止更新追瞄。第 9 帧按最后坐标算距离（基准上限 9，未知用 7.5），加自身体积做 0.5 间隔通行探点，再换算速度。第 10 帧暂关障碍碰撞、写攻击时间并开始冷却。第 29／30 帧在各自当时位置找能砸的工作实体，同时以基准半径 2.8 扫战斗对象，两个攻击帧共用去重表。第 30 帧恢复碰撞并开始减速，且只有尚未记下吞入对象时才再尝试吞。[前摇到落地](../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L552-L644) [工作对象](../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L128-L162) [半径](../../../raw/current/scripts/tuning.lua#L7702-L7705) |
+| `slap` | 进态对准事件目标当时的位置，并吸附到最近 45°。第 14、20、32、36、42 帧分别扫当前朝向的前方带，每次独立，可反复尝试同一对象。筛选取前向投影严格大于 0 且小于 `5.75 + 目标物理半径`，垂直偏移绝对值严格小于 `2.5 + 目标物理半径`，先经粗搜与 `CanTarget`。第 14 帧才开始自身与队伍冷却逻辑，第 42 帧重置。[前向筛选](../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L92-L126) [拍击帧](../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L989-L1038) [距离常数](../../../raw/current/scripts/tuning.lua#L7732-L7735) |
+| `jump` | 入态缓存目标位置，第 6 帧停止更新追瞄。第 9 帧按最后坐标算距离（基准上限 9，未知用 7.5），加自身体积做 0.5 间隔通行探点，再换算速度。第 10 帧暂关障碍碰撞、写攻击时间并开始冷却。第 29／30 帧在各自当时位置找能砸的工作实体，同时以基准半径 2.8 扫战斗对象，两个攻击帧共用去重表。第 30 帧恢复碰撞并开始减速，且只有尚未记下吞入对象时才再尝试吞。[前摇到落地](../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L552-L644) [工作对象](../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L128-L162) [半径](../../../raw/current/scripts/tuning.lua#L7732-L7735) |
 | 吞入 | 扫击先记账、尝试伤害。候选另须有 SG、带 `player` 或 `devourable` 且距打击中心严格小于 2.4，才同步派 `devoured`；目标立即带吞入标签且其攻击者仍是犄角才成为吞下对象。一个对象确认后停止尝试吞其他人，其余对象仍可能受攻击和击退。帧 29 已吞者优先保留；扑击结束见有效吞入对象转 `spit`，否则走落地收尾。[攻击与接收](../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L45-L90) [结束分派](../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L646-L673) |
 | `spit` | 第 22、28、38、44、58 帧尝试咀嚼，只有对象仍有效、仍带 `devoured` 且记的攻击者是自己，才按 `CalcDamage` 和 `GetAttacked` 结算。第 58 帧还排清缓存和尝试派 `spitout` 的回调；源码未另定同帧两项的顺序。吐出时先过同一吞入门，再派事件，派完犄角仍活才尝试把该对象设为战斗目标。咀嚼若已使对象失效或脱离吞入态，吐出不会重设该对象。提前离开跳扑或吐出也会尝试吐人，并以届时自身的战斗目标尝试同步给同伴。[咀嚼和吐出门](../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L168-L202) [队伍目标](../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L263-L277) [跳扑中断](../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L646-L673) [咀嚼与离态](../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L874-L954) [时间排序](../../../raw/current/scripts/stategraph.lua#L209-L211) [构造时间线](../../../raw/current/scripts/stategraph.lua#L253-L262) |
 
@@ -41,5 +41,6 @@ status: active
 ## 验证记录
 
 - Steam build 26474873 核图事件、范围、出手、吞吐清理与主模拟掉落帧。未实机验证玩家受困状态的表现、同步撞刺、动画速度变化或地形绕行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/shadow-creatures-index|梦魇与暗影生物状态图]]。

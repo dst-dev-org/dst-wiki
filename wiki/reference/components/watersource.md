@@ -1,12 +1,12 @@
 ---
 title: "watersource"
 created: "2026-10-18"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "配置实体水源的可用标签、使用回调与补充份量，区分可耗材料、池塘和接收方行为。"
 aliases: ["一块冰补两次水", "水源消耗", "水源可用开关", "watersource"]
 tags: [component, item, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/watersource.lua", "components/fillable.lua", "prefabs/inv_rocks_ice.lua", "prefabs/wateringcan.lua", "prefabs/pond.lua", "prefabs/snowball_item.lua", "tuning.lua", "actions.lua", "componentactions.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：实体水源侧的可用标签与使用委托；不内建水量、补水数值运算或自动扣一件。[完整组件](../../../raw/current/scripts/components/watersource.lua#L1-L39)
 - 优先使用：切换动作资格改 `available`，消费逻辑用 onusefn，份量由接收方支持的 override_fill_uses 表达；不要手动只删 watersource 标签。[属性](../../../raw/current/scripts/components/watersource.lua#L1-L25) [原壶消费者](../../../raw/current/scripts/prefabs/wateringcan.lua#L26-L37)
 - 重要副作用：Use 只调用 onusefn(source)，不检查 available、不返回回调结果；是否消费和消费多少取决于该回调。[Use](../../../raw/current/scripts/components/watersource.lua#L33-L37)
-- 修改边界：本页服务端；正常实体 FILL 检查 watersource 标签，直接 Fill(source)／Use() 不含相同门禁。海水地点分支不创建 watersource 实体。[动作](../../../raw/current/scripts/actions.lua#L2150-L2164) [直接填充](../../../raw/current/scripts/components/fillable.lua#L28-L35)
+- 修改边界：本页服务端；正常实体 FILL 检查 watersource 标签，直接 Fill(source)／Use() 不含相同门禁。海水地点分支不创建 watersource 实体。[动作](../../../raw/current/scripts/actions.lua#L2151-L2165) [直接填充](../../../raw/current/scripts/components/fillable.lua#L28-L35)
 
 ## 关键接口
 
@@ -31,7 +31,7 @@ status: active
 | `override_fill_uses` | 构造未赋值；原壶读取 number | 原壶有此值则给 finiteuses 加该量并限制到 total，无该值才补满；不是通用水量，也不影响 filledprefab 换物分支。[组件注释](../../../raw/current/scripts/components/watersource.lua#L13-L25) [实际消费者](../../../raw/current/scripts/prefabs/wateringcan.lua#L26-L37) |
 | `OnRemoveFromEntity()` | 清 watersource 标签 | 组件无自有 OnSave／OnLoad；动态 availability 的存读／重建须由宿主安排，不能假定字段自动持久化。[移除](../../../raw/current/scripts/components/watersource.lua#L27-L31) |
 
-原可耗来源：ice 用回调从 stackable 取一件删除，份量 1；snowball_item 同样删一份，配置份量来自 TUNING，本快照为 0.3，不能假定只允许整数。池塘不配置这类物品消耗，结冰／解冻时改 available。[冰消费](../../../raw/current/scripts/prefabs/inv_rocks_ice.lua#L45-L51) [冰配置](../../../raw/current/scripts/prefabs/inv_rocks_ice.lua#L115-L117) [雪团消费](../../../raw/current/scripts/prefabs/snowball_item.lua#L115-L121) [雪团配置](../../../raw/current/scripts/prefabs/snowball_item.lua#L227-L229) [份量](../../../raw/current/scripts/tuning.lua#L8561) [池塘](../../../raw/current/scripts/prefabs/pond.lua#L145-L182)
+原可耗来源：ice 用回调从 stackable 取一件删除，份量 1；snowball_item 同样删一份，配置份量来自 TUNING，本快照为 0.3，不能假定只允许整数。池塘不配置这类物品消耗，结冰／解冻时改 available。[冰消费](../../../raw/current/scripts/prefabs/inv_rocks_ice.lua#L45-L51) [冰配置](../../../raw/current/scripts/prefabs/inv_rocks_ice.lua#L115-L117) [雪团消费](../../../raw/current/scripts/prefabs/snowball_item.lua#L115-L121) [雪团配置](../../../raw/current/scripts/prefabs/snowball_item.lua#L227-L229) [份量](../../../raw/current/scripts/tuning.lua#L8595) [池塘](../../../raw/current/scripts/prefabs/pond.lua#L145-L182)
 
 ## 典型接入
 
@@ -49,9 +49,9 @@ AddPrefabPostInit("ice", function(inst)
 end)
 ```
 
-适用于读取该字段的普通／高级原版洒水壶，最多补到总容量，剩余空间不足 2 时仍先消费一块冰；本例不提供退款／按容量折算。字段不改变冰的食用／修复效果，也不让蚊子血囊换出两个水球。停用并重新初始化恢复原份量，已补入的次数不回减。[原壶共享工厂](../../../raw/current/scripts/prefabs/wateringcan.lua#L140-L149) [两个注册](../../../raw/current/scripts/prefabs/wateringcan.lua#L174-L175) [先消费](../../../raw/current/scripts/components/fillable.lua#L28-L44)
+适用于读取该字段的普通／高级原版洒水壶，最多补到总容量，剩余空间不足 2 时仍先消费一块冰；本例不提供退款／按容量折算。字段不改变冰的食用／修复效果，也不让蚊子血囊换出两个水球。停用并重新初始化恢复原份量，已补入的次数不回减。[原壶共享工厂](../../../raw/current/scripts/prefabs/wateringcan.lua#L139-L148) [两个注册](../../../raw/current/scripts/prefabs/wateringcan.lua#L173-L174) [先消费](../../../raw/current/scripts/components/fillable.lua#L28-L44)
 
-实体作为水源与被填充物可在动作中互换 invobject／target，最终仍由接收者 Fill(source) 发起 Use。新水源若需要客户端动作候选，还要沿宿主工厂核验 pristine 标签与服务端组件，不把只有服务端字段改动当完整新水源骨架。[动作分派](../../../raw/current/scripts/actions.lua#L2126-L2148) [候选](../../../raw/current/scripts/componentactions.lua#L1257-L1261) [反向候选](../../../raw/current/scripts/componentactions.lua#L1926-L1930) [冰双端边界](../../../raw/current/scripts/prefabs/inv_rocks_ice.lua#L66-L77)
+实体作为水源与被填充物可在动作中互换 invobject／target，最终仍由接收者 Fill(source) 发起 Use。新水源若需要客户端动作候选，还要沿宿主工厂核验 pristine 标签与服务端组件，不把只有服务端字段改动当完整新水源骨架。[动作分派](../../../raw/current/scripts/actions.lua#L2127-L2149) [候选](../../../raw/current/scripts/componentactions.lua#L1266-L1270) [反向候选](../../../raw/current/scripts/componentactions.lua#L1935-L1939) [冰双端边界](../../../raw/current/scripts/prefabs/inv_rocks_ice.lua#L66-L77)
 
 ## 常见陷阱与限制
 
@@ -68,3 +68,4 @@ end)
 - 游戏运行：未运行；单块／堆叠／最后一份、满壶／余量不足、池塘冻结、雪团小数份量、存读与其他模组消费者待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-10）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

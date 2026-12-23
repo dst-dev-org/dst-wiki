@@ -1,12 +1,12 @@
 ---
 title: "犬牙陷阱（trap_teeth、trap_teeth_maxwell）"
 created: "2026-11-14"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: prefab
 summary: "mine 组件驱动的伤害地雷：普通犬牙陷阱（可入栏、10 次、60 点、半径 1.5、按玩家阵营过滤）经部署包布防，两版都在构造末尾 mine:Reset()，触发即打一次伤害并扣 1 次耐久，耗尽立刻卸 mine 并原地留残骸（普通版 3 秒）；麦斯威尔的犬牙陷阱（trap_teeth_maxwell）不可入栏、1 次、无玩家部署入口，残骸约 4.25 秒（先等 1.25 秒再播 used、再等 3 秒删），只做世界布景。"
 aliases: ["trap_teeth", "trap_teeth_maxwell", "犬牙陷阱", "尖牙陷阱", "麦斯威尔的犬牙陷阱", "trap_teeth_placer", "地雷陷阱", "trap_teeth_rose", "trap_teeth_tiger", "玫瑰尖刺陷阱", "虎牙陷阱"]
 tags: [prefab, item, building]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/trap_teeth.lua", "components/mine.lua", "components/finiteuses.lua", "components/deployable.lua", "components/hauntable.lua", "components/inventoryitem.lua", "components/combat.lua", "components/map.lua", "map/rooms/forest/blockers.lua", "map/rooms/test.lua", "map/terrain.lua", "map/tasks/forest.lua", "map/tasks/maxwell.lua", "map/tasksets.lua", "map/tasksets/forest.lua", "prefabs/forest.lua", "prefabs/skilltree_wormwood.lua", "recipes.lua", "actions.lua", "componentactions.lua", "prefabskins.lua", "tuning.lua", "languages/chinese_s.po", "prefabs/skinprefabs.lua", "prefabskin.lua", "components/builder.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ size_class: standard
 
 ## 快速判断
 
-- 职责与适用：两个注册共用 `common_fn`，都挂 `mine` 组件做"搜索→触发→伤害→扣次"，伤害 `TUNING.TRAP_TEETH_DAMAGE`＝**60**、半径 `TRAP_TEETH_RADIUS`＝**1.5**。普通版可入栏、10 次、可按右键复位，靠 `deployable` 布防；Maxwell 版不可入栏、**1 次**、对齐值换成 `nobody`，只由世界生成摆放。两版构造末尾都 `mine:Reset()`；只有普通版带 `inventoryitem`，玩家部署入口只在这里；耗尽后 `mine` 立即卸载，右键复位对两版都不再成立。[工厂](../../../raw/current/scripts/prefabs/trap_teeth.lua#L115-L176) [注册](../../../raw/current/scripts/prefabs/trap_teeth.lua#L210-L212) [数值](../../../raw/current/scripts/tuning.lua#L2015-L2017)
+- 职责与适用：两个注册共用 `common_fn`，都挂 `mine` 组件做"搜索→触发→伤害→扣次"，伤害 `TUNING.TRAP_TEETH_DAMAGE`＝**60**、半径 `TRAP_TEETH_RADIUS`＝**1.5**。普通版可入栏、10 次、可按右键复位，靠 `deployable` 布防；Maxwell 版不可入栏、**1 次**、对齐值换成 `nobody`，只由世界生成摆放。两版构造末尾都 `mine:Reset()`；只有普通版带 `inventoryitem`，玩家部署入口只在这里；耗尽后 `mine` 立即卸载，右键复位对两版都不再成立。[工厂](../../../raw/current/scripts/prefabs/trap_teeth.lua#L115-L176) [注册](../../../raw/current/scripts/prefabs/trap_teeth.lua#L210-L212) [数值](../../../raw/current/scripts/tuning.lua#L2025-L2027)
 - 优先使用：搜索半径／阵营／复位语义改 [[reference/components/mine]]；耐久与耗尽回调改 [[reference/components/finiteuses]]；"可入栏物＋MakePlacer 预览＋deployable"三件套的通用流程归 [[reference/prefabs/farm-plow#部署三件套共享规则主章节|耕地机页的部署三件套主章节]]，本页只写这两个宿主多出来的东西。
 - 重要副作用：触发一次只打**被选中的那一个目标**（由 `mine` 的 default 筛选给出），不是范围爆炸；扣次发生在同一次回调里，最后一次触发会立即进入耗尽清理，`onfinished_*` 先 `RemoveComponent("mine")`，`minesprung` 标签随组件移除，之后的右键复位候选和动作都不成立。两版残骸时序不同：**普通版播 `used` 后留 3 秒**，**Maxwell 版先停在 trap 帧 1.25 秒（无 used 表现）再播 `used` 并留 3 秒，合计约 4.25 秒**。[伤害](../../../raw/current/scripts/prefabs/trap_teeth.lua#L37-L46) [普通残骸](../../../raw/current/scripts/prefabs/trap_teeth.lua#L14-L22) [Maxwell 残骸](../../../raw/current/scripts/prefabs/trap_teeth.lua#L24-L35)
 - 修改边界：本页不重写 `mine` 的搜索/睡眠/存读细节，也不展开 `bramblefx` 一类外挂伤害源；Maxwell 版的世界布点只写到"哪个房间摆多少"。
@@ -31,8 +31,8 @@ size_class: standard
 | `trap_teeth_maxwell` | `MakeTeethTrapMaxwell` → `common_fn("trap_teeth_maxwell", "trap_teeth_maxwell")`（第三参省略 → **不挂** `inventoryitem`、不做漂浮 swap）→ 主模拟覆盖：`SetMaxUses(1)`／`SetOnFinished(onfinished_maxwell)`／`SetAlignment("nobody")`／`SetOnResetFn(OnResetMax)` → `Reset()` | `assets_maxwell` 含 `MINIMAP_IMAGE trap_teeth`（两版共用同名图标）；`common_fn` 仍挂了 `deployable`／`hauntable`，但无 `inventoryitem`，玩家没有部署入口。`OnResetMax` 只播 `idle`，不走普通版的 `reset` 动画。**残骸时序与普通版不同**：`onfinished_maxwell` 只卸 `mine`、关物理并排 `DoTaskInTime(1.25, onused_maxwell)`，这 1.25 秒仍停在 `trap` 帧且没有 `used` 表现；`onused_maxwell` 才播 `used`＋音效并排 3 秒删除 ⇒ 约 4.25 秒；普通版是直接播 `used` 并 3 秒删除。[Maxwell 工厂](../../../raw/current/scripts/prefabs/trap_teeth.lua#L192-L208) [Maxwell 复位](../../../raw/current/scripts/prefabs/trap_teeth.lua#L62-L70) [Maxwell 残骸](../../../raw/current/scripts/prefabs/trap_teeth.lua#L24-L35) [资产](../../../raw/current/scripts/prefabs/trap_teeth.lua#L8-L12) |
 | `trap_teeth_placer` | `MakePlacer("trap_teeth_placer", "trap_teeth", "trap_teeth", "idle")` | 只服务普通版的放置预览，自身不是可放置物。[注册](../../../raw/current/scripts/prefabs/trap_teeth.lua#L211) |
 
-- **名称核验**：`STRINGS.NAMES.TRAP_TEETH`＝**犬牙陷阱**、`STRINGS.NAMES.TRAP_TEETH_MAXWELL`＝**麦斯威尔的犬牙陷阱**，都是简中实显名（无 `SetPrefabNameOverride`）。[犬牙键](../../../raw/current/scripts/languages/chinese_s.po#L350639-L350642) [Maxwell 键](../../../raw/current/scripts/languages/chinese_s.po#L350644-L350647)
-- **皮肤**：`trap_teeth_rose`（玫瑰尖刺陷阱）、`trap_teeth_tiger`（虎牙陷阱）的 `base_prefab` 均为普通 `trap_teeth`。制作把所选皮肤交给配方产物，初始化经 `trap_teeth_init_fn` 应用各自 build，有库存组件时也改图标。部署复用原陷阱，重设 `mine` 并移位。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L13200-L13219) · [宿主列表](../../../raw/current/scripts/prefabskins.lua#L2010-L2014) · [简中皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L408150-L408157) · [配方](../../../raw/current/scripts/recipes.lua#L510) · [制作产物](../../../raw/current/scripts/components/builder.lua#L723-L727) · [初始化](../../../raw/current/scripts/prefabskin.lua#L1660-L1661) · [通用皮肤钩子](../../../raw/current/scripts/prefabskin.lua#L106-L134) · [部署](../../../raw/current/scripts/prefabs/trap_teeth.lua#L94-L98)
+- **名称核验**：`STRINGS.NAMES.TRAP_TEETH`＝**犬牙陷阱**、`STRINGS.NAMES.TRAP_TEETH_MAXWELL`＝**麦斯威尔的犬牙陷阱**，都是简中实显名（无 `SetPrefabNameOverride`）。[犬牙键](../../../raw/current/scripts/languages/chinese_s.po#L353354-L353357) [Maxwell 键](../../../raw/current/scripts/languages/chinese_s.po#L353359-L353362)
+- **皮肤**：`trap_teeth_rose`（玫瑰尖刺陷阱）、`trap_teeth_tiger`（虎牙陷阱）的 `base_prefab` 均为普通 `trap_teeth`。制作把所选皮肤交给配方产物，初始化经 `trap_teeth_init_fn` 应用各自 build，有库存组件时也改图标。部署复用原陷阱，重设 `mine` 并移位。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L13347-L13366) · [宿主列表](../../../raw/current/scripts/prefabskins.lua#L2023-L2027) · [简中皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L411505-L411512) · [配方](../../../raw/current/scripts/recipes.lua#L510) · [制作产物](../../../raw/current/scripts/components/builder.lua#L723-L727) · [初始化](../../../raw/current/scripts/prefabskin.lua#L1660-L1661) · [通用皮肤钩子](../../../raw/current/scripts/prefabskin.lua#L106-L134) · [部署](../../../raw/current/scripts/prefabs/trap_teeth.lua#L94-L98)
 - **两版都挂 `deployable`**，但只有普通版带 `inventoryitem`：Maxwell 版既不能入栏也没有放置物品的入口，其 `deployable` 实际不会被玩家走到。[公共段](../../../raw/current/scripts/prefabs/trap_teeth.lua#L168-L170) [可选段](../../../raw/current/scripts/prefabs/trap_teeth.lua#L150-L153)
 
 ## 关联机制导航
@@ -44,8 +44,8 @@ size_class: standard
 | 组件：`deployable` | `ondeploy = ondeploy`（`mine:Reset()`＋`Physics:Teleport`）、`SetDeploySpacing(DEPLOYSPACING.LESS)`；另有 `SetDeploySmartRadius(DEPLOYSPACING_RADIUS[LESS]/2 = 0.375)` | 主模拟；普通版可用 | [[reference/components/deployable]]；[ondeploy](../../../raw/current/scripts/prefabs/trap_teeth.lua#L94-L98) [智能半径](../../../raw/current/scripts/prefabs/trap_teeth.lua#L125) |
 | 组件：`inventoryitem` | 只普通版有；`SetOnDroppedFn(OnDropped)` 让"丢出"立刻 `mine:Deactivate()`——落地先失效，必须走部署动作才布防 | 主模拟 | [[reference/components/inventoryitem]]；[挂载](../../../raw/current/scripts/prefabs/trap_teeth.lua#L150-L153) |
 | 组件：`hauntable` | 自定义 `OnHaunt`：未布防→弹飞；未触发→返回 false；已触发→按 `HAUNT_CHANCE_OFTEN` 复位 | 主模拟 | [[reference/components/hauntable]]；[OnHaunt](../../../raw/current/scripts/prefabs/trap_teeth.lua#L100-L113) |
-| API／数据：`TUNING.TRAP_TEETH_*` | 次数 10／伤害 60／半径 1.5 | 编译期常量 | [tuning](../../../raw/current/scripts/tuning.lua#L2015-L2017) |
-| API／动作：`RESETMINE` | 触发后带 `minesprung` 标签 → 右键出 `RESETMINE`；带 `trap` 标签但**不挂 `trap` 组件**，故 `CHECKTRAP` 候选不会被收集（详见下文边界） | 客户端候选；分派按组件名进行 | [[reference/components/mine]]；[mine 候选](../../../raw/current/scripts/componentactions.lua#L618-L622) [执行](../../../raw/current/scripts/actions.lua#L3088-L3093) [trap 候选要求](../../../raw/current/scripts/componentactions.lua#L890-L894) |
+| API／数据：`TUNING.TRAP_TEETH_*` | 次数 10／伤害 60／半径 1.5 | 编译期常量 | [tuning](../../../raw/current/scripts/tuning.lua#L2025-L2027) |
+| API／动作：`RESETMINE` | 触发后带 `minesprung` 标签 → 右键出 `RESETMINE`；带 `trap` 标签但**不挂 `trap` 组件**，故 `CHECKTRAP` 候选不会被收集（详见下文边界） | 客户端候选；分派按组件名进行 | [[reference/components/mine]]；[mine 候选](../../../raw/current/scripts/componentactions.lua#L627-L631) [执行](../../../raw/current/scripts/actions.lua#L3089-L3094) [trap 候选要求](../../../raw/current/scripts/componentactions.lua#L899-L903) |
 | 关联 Prefab：`trap_teeth_maxwell` | 世界布景专用（不进 `prefablist`，由 `prefabs/forest.lua` 的依赖表加载） | 仅世界生成 | [依赖表](../../../raw/current/scripts/prefabs/forest.lua#L274) |
 | 关联 Prefab：bramble-trap | 同族 mine 地雷：finiteuses 10 次＋原地 bramblefx_trap 穿刺环，无锤拆 | —| [[reference/prefabs/bramble-trap]] |
 | 资源：`anim/trap_teeth.zip`／`anim/trap_teeth_maxwell.zip` | 两版各自动画包；两版 `SetIcon("trap_teeth.png")` 同名，但资产表显式 `MINIMAP_IMAGE trap_teeth` 的是 Maxwell 版 `assets_maxwell`，普通版 `assets` 无此条 | 原版资源 | [资产](../../../raw/current/scripts/prefabs/trap_teeth.lua#L3-L12) [图标](../../../raw/current/scripts/prefabs/trap_teeth.lua#L127) |
@@ -126,10 +126,10 @@ end)
 ## 常见陷阱与限制
 
 - **误区：犬牙陷阱是范围伤害。** `mine` 的默认搜索只 `FindEntity` 出**一个**目标再 `Explode`，伤害也只打这一个；想做成 AOE 要自己另写 `FindEntities` 循环。[搜索](../../../raw/current/scripts/components/mine.lua#L11-L32) [宿主伤害](../../../raw/current/scripts/prefabs/trap_teeth.lua#L37-L46)
-- **误区：丢在地上就是布防。** 普通版的 `inventoryitem` 丢弃回调是 `mine:Deactivate()`，必须走部署动作才会 `Reset()` 生效；`DROP.strfn` 也确实把它算作 `deployable` 物品走了另一条文案分支。[丢弃](../../../raw/current/scripts/prefabs/trap_teeth.lua#L90-L92) [文案](../../../raw/current/scripts/actions.lua#L1192-L1197) [部署例外](../../../raw/current/scripts/actions.lua#L1607-L1626)
+- **误区：丢在地上就是布防。** 普通版的 `inventoryitem` 丢弃回调是 `mine:Deactivate()`，必须走部署动作才会 `Reset()` 生效；`DROP.strfn` 也确实把它算作 `deployable` 物品走了另一条文案分支。[丢弃](../../../raw/current/scripts/prefabs/trap_teeth.lua#L90-L92) [文案](../../../raw/current/scripts/actions.lua#L1193-L1198) [部署例外](../../../raw/current/scripts/actions.lua#L1608-L1627)
 - **边界：Maxwell 版对齐值是 `nobody`，不是"对谁都触发"。** `mine` 的 `alignment` 是"要排除的标签"，全源码没有任何实体被打上 `nobody` 标签，所以该值等价于"除公共排除表外不额外排除任何一方"，玩家、怪物、动物都会触发；真正的过滤仍由 `_combat` 与 `monster/character/animal` 三选一保证。[过滤实现](../../../raw/current/scripts/components/mine.lua#L11-L27) [赋值](../../../raw/current/scripts/prefabs/trap_teeth.lua#L203)
-- **边界：复位只在耗尽前有效，且不返还耐久。** `RESETMINE` 只调 `mine:Reset()`，`finiteuses` 的当前值不变；触发耗尽时 `onfinished_*` 已 `RemoveComponent("mine")`，`minesprung` 标签随之移除，右键候选与动作都拿不到组件，残骸只能等删除。[候选](../../../raw/current/scripts/componentactions.lua#L618-L622) [动作](../../../raw/current/scripts/actions.lua#L3088-L3093) [普通耗尽](../../../raw/current/scripts/prefabs/trap_teeth.lua#L14-L22) [Maxwell 耗尽](../../../raw/current/scripts/prefabs/trap_teeth.lua#L30-L35)
-- **边界：`trap` 标签不等于走 `trap` 组件。** 组件动作按**组件名**分派（`COMPONENT_ACTIONS[actiontype]` 用 `actioncomponents` 里的名字查表），本宿主有 `trap` 标签但没有 `trap` 组件，所以 `trap` 那条 `CHECKTRAP` 候选根本不会收集；实际交互只有 `mine` 收集出的 `RESETMINE`。[分派](../../../raw/current/scripts/componentactions.lua#L3236-L3247) [trap 候选](../../../raw/current/scripts/componentactions.lua#L890-L894) [标签](../../../raw/current/scripts/prefabs/trap_teeth.lua#L135)
+- **边界：复位只在耗尽前有效，且不返还耐久。** `RESETMINE` 只调 `mine:Reset()`，`finiteuses` 的当前值不变；触发耗尽时 `onfinished_*` 已 `RemoveComponent("mine")`，`minesprung` 标签随之移除，右键候选与动作都拿不到组件，残骸只能等删除。[候选](../../../raw/current/scripts/componentactions.lua#L627-L631) [动作](../../../raw/current/scripts/actions.lua#L3089-L3094) [普通耗尽](../../../raw/current/scripts/prefabs/trap_teeth.lua#L14-L22) [Maxwell 耗尽](../../../raw/current/scripts/prefabs/trap_teeth.lua#L30-L35)
+- **边界：`trap` 标签不等于走 `trap` 组件。** 组件动作按**组件名**分派（`COMPONENT_ACTIONS[actiontype]` 用 `actioncomponents` 里的名字查表），本宿主有 `trap` 标签但没有 `trap` 组件，所以 `trap` 那条 `CHECKTRAP` 候选根本不会收集；实际交互只有 `mine` 收集出的 `RESETMINE`。[分派](../../../raw/current/scripts/componentactions.lua#L3245-L3256) [trap 候选](../../../raw/current/scripts/componentactions.lua#L899-L903) [标签](../../../raw/current/scripts/prefabs/trap_teeth.lua#L135)
 - **边界：两版都不提供战利品。** 工厂没有 `lootdropper`，锤子也不作用于它（无 `workable`）；拆不掉、砸不出材料，只能等耐久耗尽。[组件清单](../../../raw/current/scripts/prefabs/trap_teeth.lua#L148-L173)
 
 ## 验证记录
@@ -141,6 +141,7 @@ end)
 - 入口反查：`raw/current/scripts` 全量检索 `trap_teeth`——注册在本文件；其余命中为 `prefablist.lua`（只有 `trap_teeth`）、`prefabs/forest.lua`（`trap_teeth_maxwell` 依赖）、`map/terrain.lua`、两个房间、`recipes.lua`、`recipes_filter.lua`、`scrapbook_prefabs.lua`／`scrapbookdata.lua`、`prefabskins.lua`／`prefabskin.lua`／`skinprefabs.lua`／`skin_strings.lua`／`skins_defs_data.lua`／`skin_assets.lua`、`misc_items.lua` 的竞技者箱展示位。未发现 `SpawnPrefab("trap_teeth")` 字面调用；`trap_teeth_maxwell` 只作为房间 `distributeprefabs` 键与依赖出现，无循环工厂拼名。
 - 未覆盖：`mine` 的睡眠降频与存读全分支（归组件页）、`trap_teeth_maxwell` 在各房间里 actual 落点与分布密度、皮肤动画观感。
 - 是否运行游戏：未运行；以上均为 `26474873` 快照的源码静态审阅，行为未在游戏内复现。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

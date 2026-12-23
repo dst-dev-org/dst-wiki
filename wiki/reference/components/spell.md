@@ -1,12 +1,12 @@
 ---
 title: "spell"
 created: "2026-10-23"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "在独立效果载体上维护目标、持续时间与回调，参考光莓发光的开始、续期、结束和存读恢复。"
 aliases: ["持续效果计时", "光莓发光续期", "wormlight_light", "效果载体存档", "spell"]
 tags: [component, callback, lifecycle, item, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/spell.lua", "prefabs/wormlight.lua", "prefabs/player_common.lua", "prefabs/critters.lua"]
 reliability: verified
 validation: source-reviewed
@@ -71,3 +71,4 @@ OnSave 只返回 lifetime／timer／active，以及非 player 目标的 GUID 和
 - 结构检查：2026-10-24，本页格式、来源、本地链接及源码锚点严格检查通过，本批导航与全库登记检查通过；没有新增完整 Lua 示例。
 - 游戏运行：未运行；跨存读续期、目标死亡／变鬼／移除、重复结束、末帧效果与多人视觉待实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 prefabs/player_common.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 3 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

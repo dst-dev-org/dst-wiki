@@ -1,12 +1,12 @@
 ---
 title: "stormwatcher"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "玩家风暴观测：聚合沙尘暴/月风暴的世界状态，量化为 7 档 stormlevel 经 player_classified 同步客户端并联动减速与专用观测组件。"
 aliases: ["风暴观测", "stormwatcher", "沙尘暴等级"]
 tags: [component, network-sync, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/stormwatcher.lua", "prefabs/player_common.lua", "simutil.lua", "components/sandstormwatcher.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在玩家（所有玩家，[player_common](../../../raw/current/scripts/prefabs/player_common.lua#L2739)）的主机组件：监听世界 `ms_stormchanged` 维护各风暴开关，活跃时周期查询 sandstorms/moonstorms 世界组件，把等级量化后写入 `player_classified.stormlevel/stormtype` 同步客户端。
+- 职责与适用：挂在玩家（所有玩家，[player_common](../../../raw/current/scripts/prefabs/player_common.lua#L2740)）的主机组件：监听世界 `ms_stormchanged` 维护各风暴开关，活跃时周期查询 sandstorms/moonstorms 世界组件，把等级量化后写入 `player_classified.stormlevel/stormtype` 同步客户端。
 - 优先使用：判断玩家是否处于全屏沙尘用 `GetStormLevel() >= TUNING.SANDSTORM_FULL_LEVEL`（原版 [simutil](../../../raw/current/scripts/simutil.lua#L537)）；按类型查询传 `STORM_TYPES` 参数。
 - 重要副作用：风暴出现时启动组件更新并监听 `changearea`（[L88-L98](../../../raw/current/scripts/components/stormwatcher.lua#L88-L98)）；风暴结束移除 locomotor 上 "sandstorm"/"moonstorm" 外部速度倍率（[L119-L124](../../../raw/current/scripts/components/stormwatcher.lua#L119-L124)）。
 - 修改边界：与配套观测组件 [[reference/components/sandstormwatcher]]、[[reference/components/moonstormwatcher]] 协作——它们的等级查询实际转调本组件（[sandstormwatcher](../../../raw/current/scripts/components/sandstormwatcher.lua#L101-L103)）。
@@ -61,3 +61,4 @@ end
 - 源码审阅：2026-10-28，Steam buildid 26230496；组件全文、player_common 挂载、simutil 与 sandstormwatcher/moonstormwatcher 消费点。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

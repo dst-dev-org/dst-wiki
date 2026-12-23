@@ -1,12 +1,12 @@
 ---
 title: "updatelooper：更新回调调度与清理"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "为实体注册普通、长更新、墙钟和后置更新回调，明确首次调用、延迟删除及组件移除边界。"
 aliases: ["逐帧更新", "每帧回调", "AddOnUpdateFn", "RemoveOnUpdateFn", "首次调用时机", "延迟删除回调", "长更新回调", "墙钟更新", "post-update", "updatelooper"]
 tags: [component, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/updatelooper.lua", "entityscript.lua", "update.lua", "util.lua", "prefabs/alterguardian_lunar_fissures.lua", "components/pumpkincarvable.lua"]
 reliability: verified
 validation: source-reviewed
@@ -27,7 +27,7 @@ status: active
 | 接口 | 参数、顺序与清理 |
 |---|---|
 | AddOnUpdateFn(fn)／RemoveOnUpdateFn(fn) | fn(inst, dt)，后加入者先执行；添加不立刻调用，删除延迟到下次普通更新开头。最后一个回调删完才 StopUpdatingComponent。[注册](../../../raw/current/scripts/components/updatelooper.lua#L24-L38)、[处理](../../../raw/current/scripts/components/updatelooper.lua#L53-L68) |
-| AddLongUpdateFn(fn)／RemoveLongUpdateFn(fn) | fn(inst, dt)，倒序；删除在下次 LongUpdate 开头处理。添加只入表，不启动普通更新或另建计时器；宿主长更新会遍历具有 LongUpdate 的组件。[长更新回调](../../../raw/current/scripts/components/updatelooper.lua#L40-L82)、[宿主入口](../../../raw/current/scripts/entityscript.lua#L2051-L2061) |
+| AddLongUpdateFn(fn)／RemoveLongUpdateFn(fn) | fn(inst, dt)，倒序；删除在下次 LongUpdate 开头处理。添加只入表，不启动普通更新或另建计时器；宿主长更新会遍历具有 LongUpdate 的组件。[长更新回调](../../../raw/current/scripts/components/updatelooper.lua#L40-L82)、[宿主入口](../../../raw/current/scripts/entityscript.lua#L2059-L2069) |
 | AddOnWallUpdateFn(fn)／RemoveOnWallUpdateFn(fn) | fn(inst, dt)，顺序；首个回调启动墙钟调度，删除在该组件墙钟更新开头处理。服务器暂停时先返回，待删队列也暂不处理。[注册与删除](../../../raw/current/scripts/components/updatelooper.lua#L84-L117)、[墙钟调度](../../../raw/current/scripts/update.lua#L53-L68) |
 | AddPostUpdateFn(fn)／RemovePostUpdateFn(fn) | fn(inst)，不传 dt。登记到全局后置表；后置遍历期间删除标 nil，其他时间即时移除并紧凑化，不能套用普通更新的延迟删除规则。[增删](../../../raw/current/scripts/components/updatelooper.lua#L123-L155)、[遍历](../../../raw/current/scripts/components/updatelooper.lua#L157-L190)、[后置入口](../../../raw/current/scripts/update.lua#L142-L147) |
 
@@ -82,3 +82,4 @@ pumpkincarvable 的非网络填充图形先添加 updatelooper，夜间条件下
 
 相关：[[reference/components/timer]]；[[reference/components/oldager#关键流程]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

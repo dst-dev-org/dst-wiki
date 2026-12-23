@@ -1,12 +1,12 @@
 ---
 title: "穴居猴普通与梦魇行为树"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: "mechanism"
 summary: "查普通穴居猴回家、避玩家与投掷优先级、跟随时如何抢物和偷窃，以及梦魇穴居猴的近战追击。"
 aliases: ["monkeybrain", "nightmaremonkeybrain", "穴居猴行为树", "梦魇穴居猴AI", "穴居猴偷东西", "穴居猴偷箱子"]
 tags: [mechanism, ai, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [prefabs/monkey.lua, prefabs/monkeybarrel.lua, brains/monkeybrain.lua, brains/nightmaremonkeybrain.lua, brains/braincommon.lua, behaviours/chaseandattack.lua, behaviours/runaway.lua, behaviours/leash.lua, bufferedaction.lua, actions.lua, components/thief.lua, components/container.lua, components/homeseeker.lua]
 reliability: "verified"
 validation: "source-reviewed"
@@ -38,5 +38,6 @@ status: "active"
 
 - 源码审阅为 Steam build 26474873，覆盖两个实际装配的根、拿取和偷窃候选、武器选择、退让和回家请求。
 - 游戏未运行。未穷举外部容器、防偷组合和火炬的全部光照来源。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 behaviours/chaseandattack.lua、behaviours/runaway.lua、actions.lua、components/container.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 5 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/index|生物 AI 与行为树]]。

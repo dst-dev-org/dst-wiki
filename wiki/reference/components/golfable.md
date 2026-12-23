@@ -1,7 +1,7 @@
 ---
 title: "golfable"
 created: "2026-10-28"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: component
 summary: "让实体可被高尔夫球杆瞄准与击打：占用互斥标签 + 命中转向/施速 + 外力接口。"
 aliases: ["可击打高尔夫球", "高尔夫目标", "golfable"]
@@ -19,7 +19,7 @@ size_class: simple
 ## 快速判断
 
 - 职责与适用：装在高尔夫球（或自定义"球"）上，与 `golfclub` 组件配对：球杆瞄准时占用、挥杆命中时按方向速度给物理冲量（[命中](../../../raw/current/scripts/components/golfable.lua#L65-L74)）。
-- 优先使用：动作侧由 `componentactions` 按 `golfable` + 非 `golfable_occupied` 标签给出 `GOLF_START_AIMING`（[动作](../../../raw/current/scripts/componentactions.lua#L2355-L2359)），装组件即可被瞄准。
+- 优先使用：动作侧由 `componentactions` 按 `golfable` + 非 `golfable_occupied` 标签给出 `GOLF_START_AIMING`（[动作](../../../raw/current/scripts/componentactions.lua#L2364-L2368)），装组件即可被瞄准。
 - 重要副作用：`golfclub` setter 自动增删 `golfable_occupied` 标签（[标签同步](../../../raw/current/scripts/components/golfable.lua#L1-L3)），`OnHit` 只对当前占用的球杆生效。
 - 修改边界：组件自带 `enterlimbo` 监听与移除钩子，球进 limbo/组件被移除都会 `StopAiming`（[入 limbo](../../../raw/current/scripts/components/golfable.lua#L5-L10)、[清理](../../../raw/current/scripts/components/golfable.lua#L82-L95)）。
 

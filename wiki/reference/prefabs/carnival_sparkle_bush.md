@@ -1,13 +1,13 @@
 ---
 title: "皮肤火星与随身连缀 FX 族（carnival_sparkle_bush、carrot_spinner、fan_wheel、critterbuff_lunarmoth）"
 created: "2026-11-04"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "四个跨宿主文件的外围 FX 注册：鸦年华皮肤火星、胡萝卜旋转残影、迷你风扇叶片与小蛾子发光 buff 的工厂、端、生成点、父挂与清理。"
 aliases: ["carnival_sparkle_bush", "carrot_spinner", "fan_wheel", "critterbuff_lunarmoth", "皮肤火星", "鸦年华火星", "胡萝卜旋转特效", "迷你风扇叶片", "小蛾子发光", "随身连缀 FX", "外围 FX 族"]
 tags: [prefab, fx, network-sync, server-client]
 size_class: complex
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/carnival_sparkle_bush.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "prefabs/carrot_spinner.lua", "prefabs/veggies.lua", "prefabs/fan_wheel.lua", "prefabs/minifan.lua", "prefabs/critterbuff_lunarmoth.lua", "prefabs/critters.lua", "components/perishable.lua", "components/timer.lua", "components/updatelooper.lua", "stategraphs/SGwilson.lua", "entityscript.lua", "brains/cozy_bunnymanbrain.lua", "constants.lua", "prefablist.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -23,7 +23,7 @@ status: active
 - 重要副作用：`carnival_sparkle_bush` 与 `fan_wheel` 的可见体都是**非联网本地实体**，工厂壳只承载 Transform／net_bool（`carnival_sparkle_bush` 的壳另由宿主 `init_fn` 加 Follower）；`critterbuff_lunarmoth` 是真 Light（半径 1、强度 .6）并改宿主蛾子的 bloom／压暗／影子；`carrot_spinner` 的淡变只在主模拟。[皮肤壳](../../../raw/current/scripts/prefabs/carnival_sparkle_bush.lua#L37-L55)、[风扇壳](../../../raw/current/scripts/prefabs/fan_wheel.lua#L121-L151)、[光壳](../../../raw/current/scripts/prefabs/critterbuff_lunarmoth.lua#L75-L109)
 - 修改边界：不展开宿主玩法（皮肤系统、胡萝卜旋转小游戏、迷你风扇燃料与降温、小蛾子饥饿）；四个工厂都没有 SG／Brain，`critterbuff_lunarmoth` 无 assets、无 AnimState。
 
-官方名：`chinese_s.po` 定向检索，四个注册名都没有 `STRINGS.NAMES` 键，标题中文是已核验效果描述，非官方译名；宿主与皮肤有官方译名（浆果丛、胡萝卜、旋转的风扇、小蛾子；鸦年华灌木丛／鸦年华灌木丛帽／鸦年华遮阳棚）。[浆果丛](../../../raw/current/scripts/languages/chinese_s.po#L339499-L339502)、[胡萝卜](../../../raw/current/scripts/languages/chinese_s.po#L340739-L340742)、[小蛾子](../../../raw/current/scripts/languages/chinese_s.po#L341979-L341982)、[鸦年华灌木丛](../../../raw/current/scripts/languages/chinese_s.po#L392069-L392072)、[鸦年华灌木丛帽](../../../raw/current/scripts/languages/chinese_s.po#L395004-L395007)、[鸦年华遮阳棚](../../../raw/current/scripts/languages/chinese_s.po#L407334-L407337)
+官方名：`chinese_s.po` 定向检索，四个注册名都没有 `STRINGS.NAMES` 键，标题中文是已核验效果描述，非官方译名；宿主与皮肤有官方译名（浆果丛、胡萝卜、旋转的风扇、小蛾子；鸦年华灌木丛／鸦年华灌木丛帽／鸦年华遮阳棚）。[浆果丛](../../../raw/current/scripts/languages/chinese_s.po#L342149-L342152)、[胡萝卜](../../../raw/current/scripts/languages/chinese_s.po#L343389-L343392)、[小蛾子](../../../raw/current/scripts/languages/chinese_s.po#L344644-L344647)、[鸦年华灌木丛](../../../raw/current/scripts/languages/chinese_s.po#L395264-L395267)、[鸦年华灌木丛帽](../../../raw/current/scripts/languages/chinese_s.po#L398234-L398237)、[鸦年华遮阳棚](../../../raw/current/scripts/languages/chinese_s.po#L410684-L410687)
 
 ## 注册与构造
 
@@ -36,17 +36,17 @@ status: active
 
 ## 生成点与清理
 
-- **`carnival_sparkle_bush`**：四个皮肤声明 `fx_prefab` → `SKIN_FX_PREFAB[skin]`，皮肤 `prefabs` 表另作加载依赖（[映射](../../../raw/current/scripts/prefabskin.lua#L4146-L4148)、[构造](../../../raw/current/scripts/prefabskin.lua#L4067-L4069)）。三处宿主 init_fn：`berrybush_init_fn` 非 placer 时生成＋`SetParent(宿主)`＋`FollowSymbol("bush_berry_build", 0, 0, 0)`，clear_fn 换肤时 `Remove`（[浆果丛](../../../raw/current/scripts/prefabskin.lua#L790-L821)）；`siestahut_init_fn` 非 placer 时延迟 `1 + math.random() * 1.2` 秒再生成＋`FollowSymbol("siesta_canopy_shadow", -125, -75, 0)`（[遮阳篷](../../../raw/current/scripts/prefabskin.lua#L1914-L1939)）；`bushhat_init_fn` 主模拟门，`equipped` 时父挂 owner＋`FollowSymbol("swap_hat", 0, -55, 0)`，`unequipped`／`onremove` 时 `Remove`（[帽子](../../../raw/current/scripts/prefabskin.lua#L1945-L1986)）。壳被删后本地体靠 proxy 的 `onremove` 自删（[监听](../../../raw/current/scripts/prefabs/carnival_sparkle_bush.lua#L28-L30)）。
+- **`carnival_sparkle_bush`**：四个皮肤声明 `fx_prefab` → `SKIN_FX_PREFAB[skin]`，皮肤 `prefabs` 表另作加载依赖（[映射](../../../raw/current/scripts/prefabskin.lua#L4153-L4155)、[构造](../../../raw/current/scripts/prefabskin.lua#L4074-L4076)）。三处宿主 init_fn：`berrybush_init_fn` 非 placer 时生成＋`SetParent(宿主)`＋`FollowSymbol("bush_berry_build", 0, 0, 0)`，clear_fn 换肤时 `Remove`（[浆果丛](../../../raw/current/scripts/prefabskin.lua#L790-L821)）；`siestahut_init_fn` 非 placer 时延迟 `1 + math.random() * 1.2` 秒再生成＋`FollowSymbol("siesta_canopy_shadow", -125, -75, 0)`（[遮阳篷](../../../raw/current/scripts/prefabskin.lua#L1914-L1939)）；`bushhat_init_fn` 主模拟门，`equipped` 时父挂 owner＋`FollowSymbol("swap_hat", 0, -55, 0)`，`unequipped`／`onremove` 时 `Remove`（[帽子](../../../raw/current/scripts/prefabskin.lua#L1945-L1986)）。壳被删后本地体靠 proxy 的 `onremove` 自删（[监听](../../../raw/current/scripts/prefabs/carnival_sparkle_bush.lua#L28-L30)）。
 - **`carrot_spinner`**：唯一生成点 `Carrot_TimerDone`（`spin` 计时结束）——`SpawnPrefab`＋`AttachTo(胡萝卜)` 复制世界坐标与旋转、监听胡萝卜 `onremove`→`FadeOut`；`Spin` 由玩家 ACTIVATE（SPIN）或兔人小游戏 `carrot:Spin(5)` 触发，装包经 `SetOnPutInInventoryFn`→`Carrot_StopSpinning`→`FadeOut`。清理：timer 淡出到 alpha<0 自删。[生成](../../../raw/current/scripts/prefabs/veggies.lua#L363-L379)、[入包](../../../raw/current/scripts/prefabs/veggies.lua#L689-L702)、[小游戏](../../../raw/current/scripts/brains/cozy_bunnymanbrain.lua#L441-L444)
-- **`fan_wheel`**：唯一生成点 minifan 的 `onequip`（主模拟）——`SpawnPrefab`＋`SetParent(owner)`＋监听壳 `onremove`；`_onlocomote` 在燃料起停时调 `SetSpinning`。清理三条：①迷你风扇 `onremove`→`Remove`；②`onunequip`→`StartUnequipping`：已掉落立即 `Remove`，`item_in` 态交给 SGwilson 的 `statemem.followfx`，其他态 0 帧 `delayedremove` 等 `newstate` 判断；③无 SG 的持有者（缝纫机人台）0 帧自删。`item_in` 的 onexit 统一 `Remove` 交接的 FX。[生成](../../../raw/current/scripts/prefabs/minifan.lua#L20-L37)、[交接](../../../raw/current/scripts/prefabs/fan_wheel.lua#L80-L119)、[SG 清理](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12303-L12309)
-- **`critterbuff_lunarmoth`**：唯一生成点 `lunarmoth_special_powers_fn`（监听 `perishchange`）——无 buff 且 `percent > 0.5` 时 `SpawnPrefab`＋`SetParent(蛾子)`，并给蛾子开 bloom、`SetLightOverride(0.3)`、关影子；`percent < 0.5`→`EnableLight(false)`；buff 的 `onremove` 清引用并还原蛾子外观。`OnLoadPostPass` 在加载后补推一次 `perishchange`（构造时的首次推送在 POPULATING 下跳过）。清理：淡出首帧自删；蛾子移除时是裸 `SetParent`，引擎删除级联未核验，脚本内未监听。[生成](../../../raw/current/scripts/prefabs/critters.lua#L332-L358)、[初始化](../../../raw/current/scripts/prefabs/critters.lua#L268-L274)、[补推](../../../raw/current/scripts/prefabs/critters.lua#L98-L102)、[父移除](../../../raw/current/scripts/entityscript.lua#L1779-L1784)
+- **`fan_wheel`**：唯一生成点 minifan 的 `onequip`（主模拟）——`SpawnPrefab`＋`SetParent(owner)`＋监听壳 `onremove`；`_onlocomote` 在燃料起停时调 `SetSpinning`。清理三条：①迷你风扇 `onremove`→`Remove`；②`onunequip`→`StartUnequipping`：已掉落立即 `Remove`，`item_in` 态交给 SGwilson 的 `statemem.followfx`，其他态 0 帧 `delayedremove` 等 `newstate` 判断；③无 SG 的持有者（缝纫机人台）0 帧自删。`item_in` 的 onexit 统一 `Remove` 交接的 FX。[生成](../../../raw/current/scripts/prefabs/minifan.lua#L20-L37)、[交接](../../../raw/current/scripts/prefabs/fan_wheel.lua#L80-L119)、[SG 清理](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12354-L12360)
+- **`critterbuff_lunarmoth`**：唯一生成点 `lunarmoth_special_powers_fn`（监听 `perishchange`）——无 buff 且 `percent > 0.5` 时 `SpawnPrefab`＋`SetParent(蛾子)`，并给蛾子开 bloom、`SetLightOverride(0.3)`、关影子；`percent < 0.5`→`EnableLight(false)`；buff 的 `onremove` 清引用并还原蛾子外观。`OnLoadPostPass` 在加载后补推一次 `perishchange`（构造时的首次推送在 POPULATING 下跳过）。清理：淡出首帧自删；蛾子移除时是裸 `SetParent`，引擎删除级联未核验，脚本内未监听。[生成](../../../raw/current/scripts/prefabs/critters.lua#L332-L358)、[初始化](../../../raw/current/scripts/prefabs/critters.lua#L268-L274)、[补推](../../../raw/current/scripts/prefabs/critters.lua#L98-L102)、[父移除](../../../raw/current/scripts/entityscript.lua#L1787-L1792)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 组件：timer／updatelooper（`carrot_spinner`） | `StartTimer("begin_delay", .5)`／`("end_delay", 3)`，`timerdone`→`OnTimerDone`；`updatelooper` 每帧推进 alpha；`FadeOut` 里 `RemoveComponent("timer")` | 主模拟；组件在端分界后添加 | [[reference/components/timer|timer]]、[[reference/components/updatelooper|updatelooper]]；[计时](../../../raw/current/scripts/prefabs/carrot_spinner.lua#L90-L97) |
-| 组件：perishable（宿主 `critter_lunarmothling`） | `perishchange` 在百分比每跨 1% 时推送，驱动 `special_powers_fn` | 主模拟；`HUNGRY_PERISH_PERCENT = 0.5` | [[reference/components/perishable|perishable]]；[推送](../../../raw/current/scripts/components/perishable.lua#L131-L137)、[阈值](../../../raw/current/scripts/prefabs/critters.lua#L6) |
+| 组件：perishable（宿主 `critter_lunarmothling`） | `perishchange` 在百分比每跨 1% 时推送，驱动 `special_powers_fn` | 主模拟；`HUNGRY_PERISH_PERCENT = 0.5` | [[reference/components/perishable|perishable]]；[推送](../../../raw/current/scripts/components/perishable.lua#L190-L196)、[阈值](../../../raw/current/scripts/prefabs/critters.lua#L6) |
 | 组件：equippable／inventoryitem（宿主 minifan／carrot） | `onequip`／`onunequip` 生成与交接；`SetOnPutInInventoryFn` 停旋转 | 主模拟 | [[reference/components/equippable|equippable]]；[onequip](../../../raw/current/scripts/prefabs/minifan.lua#L20-L58) |
 | 引擎 Follower（`carnival_sparkle_bush` 壳） | `AddFollower`＋`FollowSymbol` 三个宿主符号 | 生成时一次设置；这是引擎符号跟随，不是 Lua 的 follower 组件（主人、忠诚与随从关系） | [浆果丛](../../../raw/current/scripts/prefabskin.lua#L802-L807)、[遮阳篷](../../../raw/current/scripts/prefabskin.lua#L1923-L1926)、[帽子](../../../raw/current/scripts/prefabskin.lua#L1948-L1951) |
 | 同步：`net_bool _isspinning`／`net_smallbyte _fade` | 前者主模拟 `set`→客户端 `isspinningdirty`→本地切动画音效；后者起止 `set` 弄脏、两端各自按 `FRAMES` 用 `set_local` 推进 | 壳联网、视觉本地；客户端听 `fadedirty` 后本地跑同一函数 | [风扇 netvar](../../../raw/current/scripts/prefabs/fan_wheel.lua#L137)、[光 netvar](../../../raw/current/scripts/prefabs/critterbuff_lunarmoth.lua#L95)、[客户端](../../../raw/current/scripts/prefabs/critterbuff_lunarmoth.lua#L99-L102)、同类光衰减见 [[reference/prefabs/wormlight|wormlight]] |
@@ -123,3 +123,4 @@ end
 
 返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。同属皮肤 `fx_prefab` 挂载范式的另见 [[reference/prefabs/rabbithouse_yule_glow_fx|倒挂树屋光晕特效]]；本页四注册都不走 [[reference/mechanisms/generic-fx-factory|通用 FX 工厂]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

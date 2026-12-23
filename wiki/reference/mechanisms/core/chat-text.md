@@ -1,12 +1,12 @@
 ---
 title: 聊天文本过滤、词预测、补全与 Emoji
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 区分服务器名称隐藏与聊天本地过滤，追踪聊天输入框如何生成、接受和提交 Emoji 或斜杠候选。
 aliases: [ProfanityFilter, ApplyLocalWordFilter, WordPredictor, TextCompleter, Emoji, 聊天自动补全, 服务器名称过滤]
 tags: [mechanism, ui, data, network]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - screens/playerhud.lua
   - screens/chatinputscreen.lua
@@ -41,7 +41,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：在玩家 HUD 打开聊天页后，先分清输入框候选、发送的内容和接收端显示的文本。下文按常规 `TextEdit` 路径说明按键，Steam Deck 使用另一实现。[widgets/textedit.lua:2-3](../../../../raw/current/scripts/widgets/textedit.lua#L2-L3) 斜杠与 Emoji 快捷入口分别预填 `/` 和 `:`。[screens/playerhud.lua:1567-1581](../../../../raw/current/scripts/screens/playerhud.lua#L1567-L1581) [screens/chatinputscreen.lua:162-173](../../../../raw/current/scripts/screens/chatinputscreen.lua#L162-L173)
+- 职责与适用：在玩家 HUD 打开聊天页后，先分清输入框候选、发送的内容和接收端显示的文本。下文按常规 `TextEdit` 路径说明按键，Steam Deck 使用另一实现。[widgets/textedit.lua:2-3](../../../../raw/current/scripts/widgets/textedit.lua#L2-L3) 斜杠与 Emoji 快捷入口分别预填 `/` 和 `:`。[screens/playerhud.lua:1569-1583](../../../../raw/current/scripts/screens/playerhud.lua#L1569-L1583) [screens/chatinputscreen.lua:162-173](../../../../raw/current/scripts/screens/chatinputscreen.lua#L162-L173)
 - 优先使用：调聊天补全查 `TextEdit` 挂载的 `WordPredictionWidget` 及其 `WordPredictor`。调聊天显示查 `ApplyLocalWordFilter`，服务器列表的隐藏标志另查 `ServerPreferences`。[widgets/textedit.lua:638-654](../../../../raw/current/scripts/widgets/textedit.lua#L638-L654) [widgets/wordpredictionwidget.lua:28-32](../../../../raw/current/scripts/widgets/wordpredictionwidget.lua#L28-L32) [util.lua:1726-1734](../../../../raw/current/scripts/util.lua#L1726-L1734) [serverpreferences.lua:80-86](../../../../raw/current/scripts/serverpreferences.lua#L80-L86)
 - 重要副作用：向 `ProfanityFilter` 加新词典会原地解码 `loose_match`。预测器接纳词典也会在传入对象上补默认后缀和显示函数。[util/profanityfilter.lua:18-22](../../../../raw/current/scripts/util/profanityfilter.lua#L18-L22) [util/wordpredictor.lua:12-15](../../../../raw/current/scripts/util/wordpredictor.lua#L12-L15)
 - 修改边界：候选图标仅参与显示，选词写回的是输入名加后缀。出现候选不能证明消息已经发出或被服务端接受。[util/emoji.lua:26-34](../../../../raw/current/scripts/util/emoji.lua#L26-L34) [util/wordpredictor.lua:103-123](../../../../raw/current/scripts/util/wordpredictor.lua#L103-L123) [screens/chatinputscreen.lua:182-193](../../../../raw/current/scripts/screens/chatinputscreen.lua#L182-L193)
@@ -50,7 +50,7 @@ status: active
 
 ### 服务器名称为什么被隐藏
 
-1. `Start` 引入 `gamelogic`，后者加载过滤类，再用同名全局变量保存实例，调用 `AddDictionary("default", …)` 注册默认数据。`wordfilter` 返回 `exact_match` 哈希键集合和 `loose_match` 编码字符串数组。[mainfunctions.lua:1436-1444](../../../../raw/current/scripts/mainfunctions.lua#L1436-L1444) [gamelogic.lua:4](../../../../raw/current/scripts/gamelogic.lua#L4) [gamelogic.lua:1266](../../../../raw/current/scripts/gamelogic.lua#L1266) [gamelogic.lua:1277](../../../../raw/current/scripts/gamelogic.lua#L1277) [wordfilter.lua:2-4](../../../../raw/current/scripts/wordfilter.lua#L2-L4) [wordfilter.lua:213-214](../../../../raw/current/scripts/wordfilter.lua#L213-L214)
+1. `Start` 引入 `gamelogic`，后者加载过滤类，再用同名全局变量保存实例，调用 `AddDictionary("default", …)` 注册默认数据。`wordfilter` 返回 `exact_match` 哈希键集合和 `loose_match` 编码字符串数组。[mainfunctions.lua:1440-1448](../../../../raw/current/scripts/mainfunctions.lua#L1440-L1448) [gamelogic.lua:4](../../../../raw/current/scripts/gamelogic.lua#L4) [gamelogic.lua:1266](../../../../raw/current/scripts/gamelogic.lua#L1266) [gamelogic.lua:1277](../../../../raw/current/scripts/gamelogic.lua#L1277) [wordfilter.lua:2-4](../../../../raw/current/scripts/wordfilter.lua#L2-L4) [wordfilter.lua:213-214](../../../../raw/current/scripts/wordfilter.lua#L213-L214)
 2. 字典名非 `nil`、非空串且未登记时，逐项调用 `TheSim:DecodeKleiData` 后存表。重名不会覆盖，`RemoveDictionary` 只删除该名映射。[util/profanityfilter.lua:18-27](../../../../raw/current/scripts/util/profanityfilter.lua#L18-L27)
 3. `HasProfanity` 对空串或 `nil` 返回假。其余先小写、按空白拆词取 `smallhash`，逐词查精确集合，再对整段小写输入做普通子串匹配。任一命中即返回真，函数本身不返回替换文本。[util/profanityfilter.lua:31-50](../../../../raw/current/scripts/util/profanityfilter.lua#L31-L50) [util/profanityfilter.lua:55-68](../../../../raw/current/scripts/util/profanityfilter.lua#L55-L68) [util.lua:73-77](../../../../raw/current/scripts/util.lua#L73-L77)
 4. 列表刷新单行时调用 `UpdateProfanityFilteredServer`。有服务器数据、名称过滤开关启用、该 ID 尚无临时记录且名称或描述命中时，记录值为 `not server.owner`。`IsNameAndDescriptionHidden` 还读持久化的 `hidename`，所以临时记录为假仍可能隐藏。[screens/redux/serverlistingscreen.lua:1159-1164](../../../../raw/current/scripts/screens/redux/serverlistingscreen.lua#L1159-L1164) [playerprofile.lua:1071-1077](../../../../raw/current/scripts/playerprofile.lua#L1071-L1077) [serverpreferences.lua:119-131](../../../../raw/current/scripts/serverpreferences.lua#L119-L131) [serverpreferences.lua:80-86](../../../../raw/current/scripts/serverpreferences.lua#L80-L86)
@@ -58,7 +58,7 @@ status: active
 
 ### 普通聊天何时调用本地过滤
 
-- 收到 `Networking_Say` 回调时，非空值的消息若 `utf8len()` 超过 `MAX_CHAT_INPUT_LENGTH` 会提前返回。实体有 `talker` 且不是表情动作时会尝试头顶发言，`mime` 用空串。消息存在时，另把消息传给聊天历史。[networking.lua:53-66](../../../../raw/current/scripts/networking.lua#L53-L66) [constants.lua:2355](../../../../raw/current/scripts/constants.lua#L2355)
+- 收到 `Networking_Say` 回调时，非空值的消息若 `utf8len()` 超过 `MAX_CHAT_INPUT_LENGTH` 会提前返回。实体有 `talker` 且不是表情动作时会尝试头顶发言，`mime` 用空串。消息存在时，另把消息传给聊天历史。[networking.lua:53-66](../../../../raw/current/scripts/networking.lua#L53-L66) [constants.lua:2354](../../../../raw/current/scripts/constants.lua#L2354)
 - `ChatHistory:OnSay` 在 `self.join_server` 为真时直接返回。主程序的 `JOIN_SERVER` 重置分支会设置这个标志。[main.lua:495-497](../../../../raw/current/scripts/main.lua#L495-L497) [chathistory.lua:16-17](../../../../raw/current/scripts/chathistory.lua#L16-L17) 普通消息可进入历史，低语还要求发送实体、HUD 存在，并有目标指示或在距离范围内。通过后，消息或表情动作均携带 `TEXT_FILTER_CTX_CHAT`。`AddToHistory` 生成消息时，发送方用户 ID 和上下文都非 `nil` 才对正文调用 `ApplyLocalWordFilter`。[chathistory.lua:61-74](../../../../raw/current/scripts/chathistory.lua#L61-L74) [chathistory.lua:136-139](../../../../raw/current/scripts/chathistory.lua#L136-L139) [chathistory.lua:94-98](../../../../raw/current/scripts/chathistory.lua#L94-L98) [chathistory.lua:111](../../../../raw/current/scripts/chathistory.lua#L111)
 - 该包装函数只在上下文不是 `TEXT_FILTER_CTX_GAME`，且聊天过滤启用或 `TheSim:IsSteamChinaClient()` 为真时，才调用引擎同名方法。返回值为空串会保留空串，返回 `nil` 或 `false` 才回用原文。这里读的是聊天开关，传入服务器名称上下文也沿用这个判断。[util.lua:1726-1734](../../../../raw/current/scripts/util.lua#L1726-L1734) [playerprofile.lua:1088-1094](../../../../raw/current/scripts/playerprofile.lua#L1088-L1094)
 - 头顶文字有自己的显示步骤。`talker` 有显示控件时把缺省或未知上下文转为游戏文本上下文，将过滤后的结果写入控件。`ontalkfn` 收到的是该步过滤前的 `display_message`。[components/talker.lua:202-215](../../../../raw/current/scripts/components/talker.lua#L202-L215)
@@ -88,7 +88,7 @@ status: active
 
 以 `emoji_abigail` 为例，拥有该项且成功选中时，预测显示函数可在候选前加图形，实际写回的是 `:abigail:`。排查候选缺失先查构造词典时的所有权与输入名。若候选存在但图形缺失，再核对 [[reference/mechanisms/core/localization-fonts|字体加载和回退表]]。[emoji_items.lua:5-16](../../../../raw/current/scripts/emoji_items.lua#L5-L16) [util/emoji.lua:17-33](../../../../raw/current/scripts/util/emoji.lua#L17-L33) [util/wordpredictor.lua:107-110](../../../../raw/current/scripts/util/wordpredictor.lua#L107-L110) [util/wordpredictor.lua:132-137](../../../../raw/current/scripts/util/wordpredictor.lua#L132-L137)
 
-提交输入另走 `OnTextEntered`。它取消旧任务，安排零延迟任务执行 `Run` 后关闭页面，页面转为非活动时会取消仍待执行的任务。`Run` 去除两端空白、忽略空输入，首字符为斜杠时把余串交给命令处理，普通聊天才按 `utf8len()` 不超过 150 的条件调用 `TheNet:Say`，并传低语标志。[screens/chatinputscreen.lua:247-252](../../../../raw/current/scripts/screens/chatinputscreen.lua#L247-L252) [screens/chatinputscreen.lua:182-193](../../../../raw/current/scripts/screens/chatinputscreen.lua#L182-L193) [screens/chatinputscreen.lua:40-46](../../../../raw/current/scripts/screens/chatinputscreen.lua#L40-L46) [screens/chatinputscreen.lua:162-173](../../../../raw/current/scripts/screens/chatinputscreen.lua#L162-L173) [constants.lua:2355](../../../../raw/current/scripts/constants.lua#L2355)
+提交输入另走 `OnTextEntered`。它取消旧任务，安排零延迟任务执行 `Run` 后关闭页面，页面转为非活动时会取消仍待执行的任务。`Run` 去除两端空白、忽略空输入，首字符为斜杠时把余串交给命令处理，普通聊天才按 `utf8len()` 不超过 150 的条件调用 `TheNet:Say`，并传低语标志。[screens/chatinputscreen.lua:247-252](../../../../raw/current/scripts/screens/chatinputscreen.lua#L247-L252) [screens/chatinputscreen.lua:182-193](../../../../raw/current/scripts/screens/chatinputscreen.lua#L182-L193) [screens/chatinputscreen.lua:40-46](../../../../raw/current/scripts/screens/chatinputscreen.lua#L40-L46) [screens/chatinputscreen.lua:162-173](../../../../raw/current/scripts/screens/chatinputscreen.lua#L162-L173) [constants.lua:2354](../../../../raw/current/scripts/constants.lua#L2354)
 
 ## 常见陷阱与限制
 
@@ -103,5 +103,7 @@ status: active
 - 未运行游戏。
 
 头顶发言见 [[reference/components/talker|talker]]。原版角色取词见 [[reference/mechanisms/core/character-speech|角色台词表结构与加载边界]]。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/mechanisms/core/index|核心系统与工具]]。

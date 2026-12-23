@@ -1,13 +1,13 @@
 ---
 title: "月坛破碎演出（moon_altar_break 等 3 注册）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-12-20"
 type: prefab
 summary: "月亮装置竣工倒计时破碎时三种天体祭坛的塌落 FX：工厂按祭坛动画库名拼 _break 注册，用 AddOverrideBuild 叠本体 build 播 break；唯一生成点是 moon_device 清场回调按祭坛 prefab 名映射生成，并连带天体裂缝与祭坛移除。"
 aliases: ["moon_altar_break", "moon_altar_claw_break", "moon_altar_crown_break", "月坛破碎", "天体祭坛破碎", "天体贡品破碎", "天体圣殿破碎", "月坛塌落"]
 tags: [prefab, fx, server-client]
 size_class: standard
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/moon_altar_break.lua", "prefabs/moon_device.lua", "prefabs/moon_altar.lua", "mainfunctions.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -89,13 +89,14 @@ end
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/moon_altar_break.lua` 全文（42 行）；完整读取 `prefabs/moon_device.lua` 的破碎链（ClearArea／stage1-3_break／breaksequence／break_device／do_boss_spawn／BREAK_DELAY 排定／OnSave／OnLoad）；按需读取 `prefabs/moon_altar.lua` 的 MakeAltar 工厂与三祭坛注册（bank／build 对照 crown／claw 错位）、onhammered 破坏路径。
 - 穷举复核：对 `moon_altar_break`／`moon_altar_claw_break`／`moon_altar_crown_break` 逐一全域 `grep -rn "注册名" --include=*.lua` 反查——命中仅 `prefabs/moon_altar_break.lua`（注册）、`prefabs/moon_device.lua`（prefabs 声明 L23-L25＋ALTAR_FX_PREFABS 映射 L241-L243＋生成 L261）与 `prefablist.lua` 文件清单；**生成点唯一**（ClearArea 一处，动态值来自映射表）。三祭坛本体 prefab 名经 `prefabs/moon_altar.lua` 注册清单实读核对（moon_altar／moon_altar_cosmic／moon_altar_astral）。
-- 名称核验：`languages/chinese_s.po` 定向检索——`MOON_ALTAR`＝"天体祭坛"（[po](../../../raw/current/scripts/languages/chinese_s.po#L345829-L345832)）、`MOON_ALTAR_ASTRAL`＝"天体圣殿"（[po](../../../raw/current/scripts/languages/chinese_s.po#L345834-L345837)）、`MOON_ALTAR_COSMIC`＝"天体贡品"（[po](../../../raw/current/scripts/languages/chinese_s.po#L345844-L345847)）；`MOON_ALTAR_BREAK`／`MOON_ALTAR_CLAW_BREAK`／`MOON_ALTAR_CROWN_BREAK` 均无 `STRINGS.NAMES.*` 键，标题"月坛破碎演出"为已核验效果描述，非官方译名。
+- 名称核验：`languages/chinese_s.po` 定向检索——`MOON_ALTAR`＝"天体祭坛"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348534-L348537)）、`MOON_ALTAR_ASTRAL`＝"天体圣殿"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348539-L348542)）、`MOON_ALTAR_COSMIC`＝"天体贡品"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348549-L348552)）；`MOON_ALTAR_BREAK`／`MOON_ALTAR_CLAW_BREAK`／`MOON_ALTAR_CROWN_BREAK` 均无 `STRINGS.NAMES.*` 键，标题"月坛破碎演出"为已核验效果描述，非官方译名。
 - 分档说明：`size_class: standard`——3 注册共享一个 42 行小文件工厂、单一生成链；破碎链虽横跨 moon_device 多函数，但按步骤表一层展开即可完整覆盖，未选 complex 因不存在多状态机或多种清理模式。
 - 未覆盖：月亮装置建造玩法与材料计划、天体英雄 Boss 战（三阶段）、`moon_fissure`／`moon_fissure_fx` 裂缝层（归 moon_device_pillar 页）、`moon_device_break_stage1/2/3`（分别归 moon_device_pillar 与 moonstorm_glass_fx 页）、祭坛连接与月脉冲（归 moon_altar_link_fx 页）、`moon_altar_link_contained`（归 king_cane_fx 页）、动画包内容与观感。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
 
 - 第 15 轮补正（2026-11-07）：读档改重新 `SpawnPrefab` 并重播 `break`，补 `SpawnSaveRecord` 锚点，删除静止第一帧与 1～2 秒估计；同步维护日期。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

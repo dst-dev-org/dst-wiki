@@ -1,12 +1,12 @@
 ---
 title: "witherable"
 created: "2026-10-18"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "管理草丛等植物的高温枯萎、复壮与定时保护，区分自然检查、强制调用和贫瘠／再生。"
 aliases: ["采草后防枯萎一天", "高温枯萎", "植物复壮", "witherable"]
 tags: [component, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/witherable.lua", "prefabs/grass.lua", "components/pickable.lua", "components/wateryprotection.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -42,7 +42,7 @@ status: active
 
 ### 采收普通草丛后，提供一个游戏日的自然枯萎保护
 
-放目标模组 `modmain.lua`，无需新资源；仅包装 `grass` 的 pickable.onpickedfn，保留原声音／动画和草蜥相关行为。一天使用游戏 TOTAL_DAY_TIME 秒，不是现实 24 小时。[原回调](../../../raw/current/scripts/prefabs/grass.lua#L118-L135) [组件安装](../../../raw/current/scripts/prefabs/grass.lua#L245-L257) [草丛注册](../../../raw/current/scripts/prefabs/grass.lua#L321-L323) [PostInit](../../../raw/current/scripts/modutil.lua#L593-L599)
+放目标模组 `modmain.lua`，无需新资源；仅包装 `grass` 的 pickable.onpickedfn，保留原声音／动画和草蜥相关行为。一天使用游戏 TOTAL_DAY_TIME 秒，不是现实 24 小时。[原回调](../../../raw/current/scripts/prefabs/grass.lua#L118-L135) [组件安装](../../../raw/current/scripts/prefabs/grass.lua#L247-L259) [草丛注册](../../../raw/current/scripts/prefabs/grass.lua#L323-L325) [PostInit](../../../raw/current/scripts/modutil.lua#L593-L599)
 
 ```lua
 AddPrefabPostInit("grass", function(inst)
@@ -80,3 +80,4 @@ end)
 
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

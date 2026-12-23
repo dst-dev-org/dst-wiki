@@ -1,12 +1,12 @@
 ---
 title: "follower"
 created: "2026-10-12"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "设置随从主人和忠诚期限，区分归属、战斗目标共享、实际跟随及关系清理。"
 aliases: ["随从归属", "忠诚时间", "跟随主人", "不共享战斗目标", "follower"]
 tags: [component, creature, mechanism, lifecycle, network-sync]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/follower.lua", "components/leader.lua", "prefabs/pigman.lua", "brains/pigbrain.lua", "behaviours/follow.lua", "entityscript.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -36,7 +36,7 @@ status: active
 
 ## 生命周期与实际跟随
 
-归属与行为分工：猪人 Brain 用 GetLeader 选目标，白天 Follow 节点按距离发 locomotor:GoToPoint／方向移动；其他优先行为、战斗、睡眠与夜晚逻辑可抢占。仅 AddComponent("follower")／SetLeader 不让新生物自动走动；Brain、SG、Physics 与 [[reference/components/locomotor#移动与动作边界]] 仍须匹配。[pigbrain.lua:121](../../../raw/current/scripts/brains/pigbrain.lua#L121 [pigbrain.lua:333](../../../raw/current/scripts/brains/pigbrain.lua#L333 [follow.lua:76](../../../raw/current/scripts/behaviours/follow.lua#L76 [follow.lua:143](../../../raw/current/scripts/behaviours/follow.lua#L143
+归属与行为分工：猪人 Brain 用 GetLeader 选目标，白天 Follow 节点按距离发 locomotor:GoToPoint／方向移动；其他优先行为、战斗、睡眠与夜晚逻辑可抢占。仅 AddComponent("follower")／SetLeader 不让新生物自动走动；Brain、SG、Physics 与 [[reference/components/locomotor#移动与动作边界]] 仍须匹配。[pigbrain.lua:121](../../../raw/current/scripts/brains/pigbrain.lua#L121 [pigbrain.lua:341](../../../raw/current/scripts/brains/pigbrain.lua#L341 [follow.lua:82](../../../raw/current/scripts/behaviours/follow.lua#L82 [follow.lua:152-156](../../../raw/current/scripts/behaviours/follow.lua#L152-L156
 
 StartLeashing 的离屏靠近属于特殊补位，不是通常 Follow 移动或立即传送；距离、主人醒着、地形等均有条件。[follower.lua:75](../../../raw/current/scripts/components/follower.lua#L75 [follower.lua:150](../../../raw/current/scripts/components/follower.lua#L150
 
@@ -60,7 +60,7 @@ AddPrefabPostInit("pigman", function(inst)
 end)
 ```
 
-作用于该入口初始化的猪人；不会清已有 combat 目标、使其和平、不反击或禁止主动攻击。也不保证夜晚始终跟随；仍使用原版行为。字段不由 follower 保存，启用时每次初始化应用，停用后恢复默认；其他模组／新模式直接改字段仍可能覆盖。[leader.lua:50](../../../raw/current/scripts/components/leader.lua#L50 [leader.lua:152](../../../raw/current/scripts/components/leader.lua#L152 [follower.lua:416](../../../raw/current/scripts/components/follower.lua#L416 [pigbrain.lua:358](../../../raw/current/scripts/brains/pigbrain.lua#L358
+作用于该入口初始化的猪人；不会清已有 combat 目标、使其和平、不反击或禁止主动攻击。也不保证夜晚始终跟随；仍使用原版行为。字段不由 follower 保存，启用时每次初始化应用，停用后恢复默认；其他模组／新模式直接改字段仍可能覆盖。[leader.lua:50](../../../raw/current/scripts/components/leader.lua#L50 [leader.lua:152](../../../raw/current/scripts/components/leader.lua#L152 [follower.lua:416](../../../raw/current/scripts/components/follower.lua#L416 [pigbrain.lua:366](../../../raw/current/scripts/brains/pigbrain.lua#L366
 
 ## 常见陷阱与限制
 
@@ -78,3 +78,4 @@ end)
 相关：[[reference/components/leader#关键接口]]；[[reference/components/locomotor#移动与动作边界]]；[[reference/components/trader#关键接口]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

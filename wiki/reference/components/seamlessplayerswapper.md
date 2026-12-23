@@ -1,12 +1,12 @@
 ---
 title: "seamlessplayerswapper"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "玩家无缝换体：不经选人界面把玩家替换为新 prefab（原版月风暴 wonkey 变身），转移背包与角色数据并隐藏旧实体。"
 aliases: ["无缝换角色", "seamlessplayerswapper", "wonkey变身"]
 tags: [component, lifecycle, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/seamlessplayerswapper.lua", "prefabs/player_common.lua", "networking.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在玩家实体（所有玩家，[player_common](../../../raw/current/scripts/prefabs/player_common.lua#L2684)）；通过 `TheNet:SpawnSeamlessPlayerReplacement` 生成同 userid 的新玩家实体完成 prefab 切换，用于 wonkey 变身与还原（[入口](../../../raw/current/scripts/prefabs/player_common.lua#L2348-L2357)）。
+- 职责与适用：挂在玩家实体（所有玩家，[player_common](../../../raw/current/scripts/prefabs/player_common.lua#L2685)）；通过 `TheNet:SpawnSeamlessPlayerReplacement` 生成同 userid 的新玩家实体完成 prefab 切换，用于 wonkey 变身与还原（[入口](../../../raw/current/scripts/prefabs/player_common.lua#L2349-L2358)）。
 - 优先使用：模组要做"不退场就换角色"时复用 `_StartSwap` 的两个公开包装 `DoMonkeyChange` / `SwapBackToMainCharacter`；自定义目标 prefab 无公开接口。
 - 重要副作用：旧实体触发 `ms_playerreroll`，新实体触发 `ms_playerseamlessswaped`（[L60](../../../raw/current/scripts/components/seamlessplayerswapper.lua#L60)、[L84](../../../raw/current/scripts/components/seamlessplayerswapper.lua#L84)）；旧实体被隐藏并 `SetClassifiedTarget` 到新玩家（[L68-L72](../../../raw/current/scripts/components/seamlessplayerswapper.lua#L68-L72)）。
 - 修改边界：swap 在网络层生成新实体，`OnSeamlessCharacterSwap` 运行在新玩家上（由 [networking.lua](../../../raw/current/scripts/networking.lua#L286-L288) 调用）；userid 为空直接放弃（防 c_spawn 的无主实体，[L14](../../../raw/current/scripts/components/seamlessplayerswapper.lua#L14)）。
@@ -61,3 +61,4 @@ end
 - 源码审阅：2026-10-28，Steam buildid 26230496；组件全文、player_common 挂载与变身入口、networking.lua 替换生成流程。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

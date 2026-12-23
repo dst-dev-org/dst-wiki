@@ -1,12 +1,12 @@
 ---
 title: recipestockpile：配方库存记账与逐次补货
 created: 2026-10-27
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: 按配方名维护可消费次数、单个补货任务与满缺回调，并明确它不自动阻止制作。
 aliases: [recipestockpile, 配方库存, 制作配额, 定时补货]
 tags: [component, recipe, callback, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: [components/recipestockpile.lua, components/builder.lua]
 reliability: verified
 validation: source-reviewed
@@ -39,7 +39,7 @@ status: active
 | `OnItemCrafted(recipe)` | 已登记且 `num > 0` 才减一；有间隔且无任务才启动补货，到零调用缺货回调。零库存再次收到事件会直接跳过。 | [recipestockpile.lua:113-124](../../../raw/current/scripts/components/recipestockpile.lua#L113-L124) |
 | `FullyRestockItem(recipe)` | 已登记就赋值 `num = max`、取消当前任务，并调用补货回调，即使原本已满。 | [recipestockpile.lua:90-102](../../../raw/current/scripts/components/recipestockpile.lua#L90-L102) |
 | `HasAnyStock()` | 任意记录 `num > 0` 返回真，否则返回假；不是指定配方的制作许可。 | [recipestockpile.lua:104-111](../../../raw/current/scripts/components/recipestockpile.lua#L104-L111) |
-| `RemoveStock(recipe, allow_restock)`／`RemoveAllStock(allow_restock)` | 仅处理当前数量大于零的记录：置零、取消原任务，再尝试补货分支与缺货回调；没有删除记录。补货分支存在下述源码疑点。 | [recipestockpile.lua:54-88](../../../raw/current/scripts/components/recipestockpile.lua#L54-L88) |
+| `RemoveStock(recipe, allow_restock)`／`RemoveAllStock(allow_restock)` | 仅处理当前数量大于零的记录：置零、取消原任务，再尝试补货分支与缺货回调；没有删除记录。`RemoveAllStock` 在允许补货且 `stock.restocktime` 非 nil 时，按此间隔为 `stock.recipe` 排入 `OnRestock`，随后才调已设置的 `onemptyfn`。单项清空见下。 | [recipestockpile.lua:54-88](../../../raw/current/scripts/components/recipestockpile.lua#L54-L88) |
 | `GetDebugString()` | 按记录展示配方、数量／上限与任务剩余时间。 | [recipestockpile.lua:152-162](../../../raw/current/scripts/components/recipestockpile.lua#L152-L162) |
 
 ## 关键流程
@@ -66,12 +66,13 @@ Builder 在生成可入背包产品、确认宿主有 inventory 并移除材料�
 
 ## 常见陷阱与限制
 
-- **清空后允许补货的源码疑点：** 两个清空接口都读取 `time.restocktime`，但本文件未定义 `time`；若该全局为 nil，`allow_restock` 为真时将在置零／取消任务后报错，缺货回调也不会执行。`RemoveAllStock` 的调度实参又使用未在该函数定义的 `recipe`，而非循环键或 `stock.recipe`。这是实际源码写法，不替换成推测中的正确实现，也不推荐该分支为可靠补货入口。[recipestockpile.lua:54-88](../../../raw/current/scripts/components/recipestockpile.lua#L54-L88)
+- **单项清空后允许补货的风险：** `RemoveStock` 仍检查 `time.restocktime`，本文件未定义 `time`。若该全局为 nil 且 `allow_restock` 为真，会在置零并取消旧任务后报错，缺货回调也不会执行。不要将 `RemoveAllStock` 的补货行为套用于此接口。[recipestockpile.lua:72-88](../../../raw/current/scripts/components/recipestockpile.lua#L72-L88)
 - **已空记录不参与清空：** 两接口均在 `num > 0` 内才取消任务；因此不能依靠它们统一取消所有补货任务，也不能据此构造安全卸载流程。[recipestockpile.lua:54-88](../../../raw/current/scripts/components/recipestockpile.lua#L54-L88)
 - **恢复不等于重新配置：** 保存数据没有完整配置，未知配方键被忽略；`OnLoad` 也不校验 `data` 是否为 nil。调用者应遵守有效数据及预先配置的前提。[recipestockpile.lua:126-150](../../../raw/current/scripts/components/recipestockpile.lua#L126-L150)
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。全量清空会按正库存条目的间隔和配方重排允许的补货任务，单项仍有 time.restocktime 风险。仅静态核对，未实机测试。
 - 2026-10-27，`steam-buildid:26148036`：全文审阅组件，核对 Builder 的 `DoBuild`、`HasIngredients` 及事件分支；覆盖配置、回调、逐次补货、保存恢复、卸载与上述疑点。全名定向检索未找到原版安装点，不把无命中扩大为其他版本的结论。
 - 游戏运行：未运行；未验证定时任务在单独移除组件后的实际调度、异常分支现场或模组接入。
 - 结构检查：页面格式与严格源码链接检查通过；无新增完整 Lua 示例，未执行 Lua 解析测试。

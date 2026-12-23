@@ -1,12 +1,12 @@
 ---
 title: "月树花（moon_tree_blossom、moon_tree_blossom_worldgen）"
 created: "2026-11-09"
-updated: "2026-11-15"
+updated: "2026-12-20"
 type: prefab
 summary: "prefabs/moontree_blossom.lua 的两个注册：可食、可干制、可插瓶的月树花物品（1 点生命、6 天腐坏、叠 40、DRY_FAST 干成干月树花），以及月岛地面摆放用、改名为同 prefab 且不腐坏的 worldgen 变体；连同月树三档砍伐掉落、温蒂祭坛、浴盐／月亮药水／巴甫洛娃／隐士茶等消费端。"
 aliases: ["moon_tree_blossom", "moon_tree_blossom_worldgen", "月树花", "干月树花", "月树花瓣", "祭坛花朵", "月树花干制"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/moontree_blossom.lua", "prefabs/moontree.lua", "prefabs/driedplants.lua", "prefabs/driedplants_defs.lua", "prefabs/sisturn.lua", "prefabs/pigking.lua", "components/dryable.lua", "components/dryingrack.lua", "components/vasedecoration.lua", "components/perishable.lua", "components/edible.lua", "components/stackable.lua", "components/tradable.lua", "components/lootdropper.lua", "prefabs/hermitcrabtea_defs.lua", "componentactions.lua", "containers.lua", "standardcomponents.lua", "recipes.lua", "cooking.lua", "mainfunctions.lua", "map/rooms/forest/terrain_moonisland.lua", "map/static_layouts/moontrees_2.lua", "tuning.lua", "languages/chinese_s.po", "screens/redux/scrapbookdata.lua"]
 reliability: verified
 validation: source-reviewed
@@ -33,7 +33,7 @@ status: active
 
 ### 名称核验
 
-`moon_tree_blossom`＝**月树花**（Lune Tree Blossom）、`moon_tree_blossom_dried`＝**干月树花**（Dried Lune Tree Blossom）；`moon_tree_blossom_worldgen` **没有** `NAMES` 键，靠 `SetPrefabName("moon_tree_blossom")` 取到"月树花"，所以名字层面看不出它是世界摆放版。[月树花](../../../raw/current/scripts/languages/chinese_s.po#L345960-L345962)、[干月树花](../../../raw/current/scripts/languages/chinese_s.po#L345965-L345967)、[改名](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L84-L84)
+`moon_tree_blossom`＝**月树花**（Lune Tree Blossom）、`moon_tree_blossom_dried`＝**干月树花**（Dried Lune Tree Blossom）；`moon_tree_blossom_worldgen` **没有** `NAMES` 键，靠 `SetPrefabName("moon_tree_blossom")` 取到"月树花"，所以名字层面看不出它是世界摆放版。[月树花](../../../raw/current/scripts/languages/chinese_s.po#L348665-L348667)、[干月树花](../../../raw/current/scripts/languages/chinese_s.po#L348670-L348672)、[改名](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L84-L84)
 
 ## 数值与计时
 
@@ -41,30 +41,30 @@ status: active
 
 | 项目 | 值 | 证据 |
 |---|---|---|
-| 三维（饥饿／生命／理智） | 0／1／0，`FOODTYPE.VEGGIE`；生命值来自 `HEALING_TINY`＝1，理智未写（默认 0） | [edible](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L57-L60)、[常量](../../../raw/current/scripts/tuning.lua#L2021-L2021)、[采集册](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L943-L943) |
-| 鲜度 | `PERISH_FAST`＝6 天＝2880 秒；腐坏替换 `spoiled_food` | [赋值](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L62-L65)、[档位](../../../raw/current/scripts/tuning.lua#L2046-L2046) |
+| 三维（饥饿／生命／理智） | 0／1／0，`FOODTYPE.VEGGIE`；生命值来自 `HEALING_TINY`＝1，理智未写（默认 0） | [edible](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L57-L60)、[常量](../../../raw/current/scripts/tuning.lua#L2031)、[采集册](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L950) |
+| 鲜度 | `PERISH_FAST`＝6 天＝2880 秒；腐坏替换 `spoiled_food` | [赋值](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L62-L65)、[档位](../../../raw/current/scripts/tuning.lua#L2056) |
 | 计时起点 | 常规版：`SetPerishTime` 后立刻 `StartPerishing`；worldgen 版：随后 `StopPerishing`，拾起（`OnPutInInventory`）才重启 | [常规版](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L62-L65)、[拾起回调](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L13-L15)、[worldgen 版](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L90-L90) |
 | 堆叠 | `STACK_SIZE_SMALLITEM`＝40 | [赋值](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L54-L55)、[常量](../../../raw/current/scripts/tuning.lua#L83-L83) |
-| 干制 | 产物 `moon_tree_blossom_dried`、`DRY_FAST`＝1 天＝480 秒；**架面与干后架面**都用 `meat_rack_food_petals`（干品本体仍是 `moon_tree_petal`） | [dryable](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L67-L71)、[常量](../../../raw/current/scripts/tuning.lua#L2055-L2055) |
+| 干制 | 产物 `moon_tree_blossom_dried`、`DRY_FAST`＝1 天＝480 秒；**架面与干后架面**都用 `meat_rack_food_petals`（干品本体仍是 `moon_tree_petal`） | [dryable](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L67-L71)、[常量](../../../raw/current/scripts/tuning.lua#L2065) |
 | 交易 | `tradable` 未赋值 → `goldvalue` 默认 0，进不了猪王收物门槛 | [组件默认](../../../raw/current/scripts/components/tradable.lua#L1-L7)、[猪王判定](../../../raw/current/scripts/prefabs/pigking.lua#L598-L606) |
-| 燃料 | 生花**没有** `fuel` 组件（只可燃）；干花才有 `SMALL_FUEL`＝15 | [可燃](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L73-L74)、[干花的燃料](../../../raw/current/scripts/prefabs/driedplants.lua#L63-L64)、[常量](../../../raw/current/scripts/tuning.lua#L1674-L1674) |
+| 燃料 | 生花**没有** `fuel` 组件（只可燃）；干花才有 `SMALL_FUEL`＝15 | [可燃](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L73-L74)、[干花的燃料](../../../raw/current/scripts/prefabs/driedplants.lua#L63-L64)、[常量](../../../raw/current/scripts/tuning.lua#L1684) |
 
-干花 `moon_tree_blossom_dried` 的数值来自干制件工厂：生命 `data.healthvalue or HEALING_TINY`＝1、饥饿 0、理智 `SANITY_SMALL`＝**+10**，食性仍 `VEGGIE`、叠 40、可作燃料、可燃且可蔓延、作祟只抛飞（`MakeHauntableLaunchAndPerish` 里的"加速腐坏"分支在原版已注释掉）。[干制定义](../../../raw/current/scripts/prefabs/driedplants_defs.lua#L38-L43)、[工厂默认值](../../../raw/current/scripts/prefabs/driedplants.lua#L51-L55)、[理智常量](../../../raw/current/scripts/tuning.lua#L2034-L2034)
+干花 `moon_tree_blossom_dried` 的数值来自干制件工厂：生命 `data.healthvalue or HEALING_TINY`＝1、饥饿 0、理智 `SANITY_SMALL`＝**+10**，食性仍 `VEGGIE`、叠 40、可作燃料、可燃且可蔓延、作祟只抛飞（`MakeHauntableLaunchAndPerish` 不扣鲜度，也不改已有冷却）。[干制定义](../../../raw/current/scripts/prefabs/driedplants_defs.lua#L38-L43)、[工厂默认值](../../../raw/current/scripts/prefabs/driedplants.lua#L51-L55)、[堆叠、燃料与可燃](../../../raw/current/scripts/prefabs/driedplants.lua#L60-L68)、[作祟接线](../../../raw/current/scripts/standardcomponents.lua#L1232-L1235)、[抛飞回调](../../../raw/current/scripts/standardcomponents.lua#L1064-L1072)、[理智常量](../../../raw/current/scripts/tuning.lua#L2044)
 
-S9 的两条口径要分开记：常规月树花是"构造即计时"，`OnPutInInventory` 只是再调一次 `StartPerishing`（重置任务起点，不重置剩余时间）；worldgen 版才是"拾起才开始"。`SetPerishTime` 会同时改总时长与剩余，`SetPercent` 只改剩余。[SetPerishTime](../../../raw/current/scripts/components/perishable.lua#L188-L194)、[SetPercent](../../../raw/current/scripts/components/perishable.lua#L223-L233)
+S9 的两条口径要分开记：常规月树花是"构造即计时"，`OnPutInInventory` 只是再调一次 `StartPerishing`（重置任务起点，不重置剩余时间）；worldgen 版才是"拾起才开始"。`SetPerishTime` 会同时改总时长与剩余，`SetPercent` 只改剩余。[SetPerishTime](../../../raw/current/scripts/components/perishable.lua#L247-L253)、[SetPercent](../../../raw/current/scripts/components/perishable.lua#L282-L292)
 
 ### 改名带来的两个后果
 
 `ground_fn` 在构造里就把 `inst.prefab` 改成 `moon_tree_blossom`，于是：
 
-- **玩法判定无需分支**：祭坛 `item.prefab == "moon_tree_blossom"`、花瓶 `VASE_FLOWER_MAP`、烹饪与配方都只认这一个名字，世界摆放版自动被当成普通花。[祭坛判定](../../../raw/current/scripts/containers.lua#L818-L832)、[花瓶映射](../../../raw/current/scripts/tuning.lua#L8008-L8016)
+- **玩法判定无需分支**：祭坛 `item.prefab == "moon_tree_blossom"`、花瓶 `VASE_FLOWER_MAP`、烹饪与配方都只认这一个名字，世界摆放版自动被当成普通花。[祭坛判定](../../../raw/current/scripts/containers.lua#L818-L832)、[花瓶映射](../../../raw/current/scripts/tuning.lua#L8039-L8047)
 - **postinit 会命中两次，但只在"新生成"那一次**：`SpawnPrefab` 最终走 `SpawnPrefabFromSim`——先按 `inst.prefab`（已被改成 `moon_tree_blossom`）取一次 `PrefabPostInit`，再因为 `inst.prefab ~= name` 补一次注册名（`moon_tree_blossom_worldgen`）的 postinit。所以给普通版写的 postinit 也会作用到新生成的月岛地面花。**重载不是这条路径**：存档记的是改名后的 `moon_tree_blossom`，读档只按这个名字生成，`moon_tree_blossom_worldgen` 的 postinit 不会跑在旧花上。[应用顺序](../../../raw/current/scripts/mainfunctions.lua#L387-L407)、[存档写改名后的 prefab](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L84-L84)
 
 ## 来源：月树掉落与月岛摆放
 
 | 来源 | 成立条件 | 结果 | 证据 |
 |---|---|---|---|
-| 小月树 `moontree_small` | 砍倒（8 次 `MOON_TREE_CHOPS_SMALL`）后一次性结算 | 2 根 `log` 必给，`moon_tree_blossom` 0.5（50% 一件） | [表](../../../raw/current/scripts/prefabs/moontree.lua#L43-L48)、[砍数](../../../raw/current/scripts/tuning.lua#L3868-L3870) |
+| 小月树 `moontree_small` | 砍倒（8 次 `MOON_TREE_CHOPS_SMALL`）后一次性结算 | 2 根 `log` 必给，`moon_tree_blossom` 0.5（50% 一件） | [表](../../../raw/current/scripts/prefabs/moontree.lua#L43-L48)、[砍数](../../../raw/current/scripts/tuning.lua#L3886-L3888) |
 | 普通月树 `moontree_normal` | 砍倒（12 次） | 3 根 `log`＋1 件必给花＋25% 再一件＋1 只活体 `moonbutterfly` | [表](../../../raw/current/scripts/prefabs/moontree.lua#L50-L58) |
 | 高月树 `moontree_tall` | 砍倒（16 次） | 4 根 `log`＋2 件必给花＋1 只月蛾＋50% 再一只 | [表](../../../raw/current/scripts/prefabs/moontree.lua#L60-L70) |
 | 月岛世界生成 | `MoonIsland_Forest` 权重 0.2、`MoonIsland_Meadows` 权重 0.5；另有 `moontrees_2` 等静态布局直接摆 `moon_tree_blossom_worldgen` | 地面上的花不腐坏，拾起才开始计时 | [森林房](../../../raw/current/scripts/map/rooms/forest/terrain_moonisland.lua#L64-L91)、[草甸房](../../../raw/current/scripts/map/rooms/forest/terrain_moonisland.lua#L141-L162)、[布局](../../../raw/current/scripts/map/static_layouts/moontrees_2.lua#L109-L117) |
@@ -76,11 +76,11 @@ S9 的两条口径要分开记：常规月树花是"构造即计时"，`OnPutInI
 | 消费 | 条件与消耗 | 作用 | 证据 |
 |---|---|---|---|
 | 温蒂祭坛（sisturn） | `itemtestfn` 只放行 `petals`／`moon_tree_blossom`／`petals_evil`，且要求打开者已点 `wendy_sisturn_3` 技能（无主时放行，供读档） | 祭坛内 `> 3` 朵月树花 → 判定为 `BLOSSOM`，换 `flowers_lunar` 图案并出月花特效，联动 Abigail 加成（机制归 [[reference/prefabs/petals]]） | [收花判定](../../../raw/current/scripts/containers.lua#L818-L832)、[判定与图案](../../../raw/current/scripts/prefabs/sisturn.lua#L98-L112)、[特效与事件](../../../raw/current/scripts/prefabs/sisturn.lua#L146-L169) |
-| 花瓶（vase） | 物品带 `vasedecoration` 标签、目标带 `vase` 标签时出现 `DECORATEVASE` 动作 | 按 `VASE_FLOWER_MAP.moon_tree_blossom = { 15 }` 换成第 15 号花样 | [动作](../../../raw/current/scripts/componentactions.lua#L1916-L1924)、[映射](../../../raw/current/scripts/tuning.lua#L8008-L8016) |
+| 花瓶（vase） | 物品带 `vasedecoration` 标签、目标带 `vase` 标签时出现 `DECORATEVASE` 动作 | 按 `VASE_FLOWER_MAP.moon_tree_blossom = { 15 }` 换成第 15 号花样 | [动作](../../../raw/current/scripts/componentactions.lua#L1925-L1933)、[映射](../../../raw/current/scripts/tuning.lua#L8039-L8047) |
 | 浴盐 `bathbomb` | 月树花 1＋硝石 1，`TECH.CELESTIAL_ONE`、`nounlock` | 产出浴盐；组件侧见 [[reference/components/bathbomb]] | [配方](../../../raw/current/scripts/recipes.lua#L835-L835) |
-| 月亮药水 `halloween_experiment_moon` | 月蛾翅膀 1＋月树花 1＋10 理智，`TECH.MADSCIENCE_ONE`、`manufactured` | 产出能把蝴蝶变月蛾的药水（入口归 [[reference/prefabs/butterfly]]） | [配方](../../../raw/current/scripts/recipes.lua#L1420-L1420) |
-| 冬宴巴甫洛娃 `wintercooking_pavlova` | 冬宴燃料 1＋月树花 2，`TECH.WINTERSFEASTCOOKING_ONE` | 冬宴节日料理 | [配方](../../../raw/current/scripts/recipes.lua#L1439-L1439) |
-| 隐士茶（干花） | 空瓶 1＋`moon_tree_blossom_dried` 8／6／4（对应茶铺三档），`TECH.LOST`、`manufactured` | 产出 `hermitcrabtea_moon_tree_blossom`，理智 +10 并带对应 buff | [配方](../../../raw/current/scripts/recipes.lua#L1503-L1517)、[茶定义](../../../raw/current/scripts/prefabs/hermitcrabtea_defs.lua#L48-L52)、[筹码](../../../raw/current/scripts/recipes.lua#L1504-L1504) |
+| 月亮药水 `halloween_experiment_moon` | 月蛾翅膀 1＋月树花 1＋10 理智，`TECH.MADSCIENCE_ONE`、`manufactured` | 产出能把蝴蝶变月蛾的药水（入口归 [[reference/prefabs/butterfly]]） | [配方](../../../raw/current/scripts/recipes.lua#L1424) |
+| 冬宴巴甫洛娃 `wintercooking_pavlova` | 冬宴燃料 1＋月树花 2，`TECH.WINTERSFEASTCOOKING_ONE` | 冬宴节日料理 | [配方](../../../raw/current/scripts/recipes.lua#L1449) |
+| 隐士茶（干花） | 空瓶 1＋`moon_tree_blossom_dried` 8／6／4（对应茶铺三档），`TECH.LOST`、`manufactured` | 产出 `hermitcrabtea_moon_tree_blossom`，理智 +10 并带对应 buff | [配方](../../../raw/current/scripts/recipes.lua#L1513-L1529)、[茶定义](../../../raw/current/scripts/prefabs/hermitcrabtea_defs.lua#L48-L52)、[筹码](../../../raw/current/scripts/recipes.lua#L1514) |
 | 烹饪锅 | `cooking.lua` 只把**干花**登记为食材（`decoration = 1`、`dried = 1`），生花没有登记 | 生花不被当作有效食材 | [食材登记](../../../raw/current/scripts/cooking.lua#L167-L171) |
 
 猪王不收：`tradable.goldvalue` 为 0，`AcceptTest` 要求大于 0（或万圣糖果值、`pig_token`）。[判定](../../../raw/current/scripts/prefabs/pigking.lua#L598-L606)
@@ -96,11 +96,11 @@ S9 的两条口径要分开记：常规月树花是"构造即计时"，`OnPutInI
 | 组件：dryable | 产物 `moon_tree_blossom_dried`、`DRY_FAST`、架面／干后架面都写 `meat_rack_food_petals`（干品本体仍 `moon_tree_petal`） | 主模拟；消耗端是晾肉架 | [[reference/components/dryable]]；[接线](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L67-L71)、[架面取值](../../../raw/current/scripts/components/dryingrack.lua#L62-L76) |
 | 组件：stackable | 40 | 主模拟 | [[reference/components/stackable]]；[赋值](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L54-L55) |
 | 组件：tradable | 未赋值，`goldvalue`＝0 | 主模拟 | [[reference/components/tradable]]；[默认值](../../../raw/current/scripts/components/tradable.lua#L1-L7) |
-| 组件：vasedecoration | 空组件，只作标记；真正判定读 `vasedecoration` 标签 | 主模拟 | [[reference/components/vasedecoration]]；[组件](../../../raw/current/scripts/components/vasedecoration.lua#L1-L4)、[动作门禁](../../../raw/current/scripts/componentactions.lua#L1916-L1924) |
+| 组件：vasedecoration | 空组件，只作标记；真正判定读 `vasedecoration` 标签 | 主模拟 | [[reference/components/vasedecoration]]；[组件](../../../raw/current/scripts/components/vasedecoration.lua#L1-L4)、[动作门禁](../../../raw/current/scripts/componentactions.lua#L1925-L1933) |
 | 标签：`cattoy`／`dryable`／`vasedecoration` | 浣猫玩具、晾肉架可干、可插瓶；三者在 pristine 前加，客户端也认 | 两端 | [标签](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L33-L36) |
-| 组件：burnable／propagator | 可燃（`MakeSmallBurnable`）且可把火传给邻居（`MakeSmallPropagator`）；烧完由 `DefaultBurntFn` 在脚下生成 1 个 `ash`（继承堆叠数）再移除本体——本 prefab **没有** `lootdropper`，不是掉落表改写 | 主模拟 | [[reference/components/burnable]]；[接线](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L73-L74)、[DefaultBurntFn](../../../raw/current/scripts/standardcomponents.lua#L18-L44)、[MakeSmallBurnable 接它](../../../raw/current/scripts/standardcomponents.lua#L164-L174) |
+| 组件：burnable／propagator | 可燃（`MakeSmallBurnable`）且可把火传给邻居（`MakeSmallPropagator`）；烧完由 `DefaultBurntFn` 在脚下生成 1 个 `ash`（继承堆叠数）再移除本体——本 prefab **没有** `lootdropper`，不是掉落表改写 | 主模拟 | [[reference/components/burnable]]；[接线](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L73-L74)、[DefaultBurntFn](../../../raw/current/scripts/standardcomponents.lua#L18-L44)、[MakeSmallBurnable 接它](../../../raw/current/scripts/standardcomponents.lua#L166-L176) |
 | 关联 Prefab：`moon_tree_blossom_dried` | 干制产物，独立注册（`driedplants.lua` 批量生成） | 由晾肉架完成时生成 | [定义](../../../raw/current/scripts/prefabs/driedplants_defs.lua#L38-L43)、[工厂](../../../raw/current/scripts/prefabs/driedplants.lua#L51-L70) |
-| 关联 Prefab：`spoiled_food` | 腐坏替换目标 | 到点由 `perishable` 生成 | [替换](../../../raw/current/scripts/components/perishable.lua#L293-L319) |
+| 关联 Prefab：`spoiled_food` | 腐坏替换目标 | 到点由 `perishable` 生成 | [替换](../../../raw/current/scripts/components/perishable.lua#L352-L378) |
 | 资源：`anim/moon_tree_petal.zip`／`anim/meat_rack_food_petals.zip` | 生花与干品的本体 bank／build 都是 `moon_tree_petal`；`meat_rack_food_petals` 只用于晾肉架的架面与干后架面 | 原版资源，不随页分发 | [assets](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L1-L11)、[干制定义](../../../raw/current/scripts/prefabs/driedplants_defs.lua#L38-L43) |
 
 ### 共享规则接入（S1／S3／S7／S8／S9／S10 适用；S2／S4／S5／S6 不适用）
@@ -118,8 +118,8 @@ S9 的两条口径要分开记：常规月树花是"构造即计时"，`OnPutInI
 ### 让地上的月树花也腐坏
 
 - 前提与选择：服务端 `modmain.lua`。要"地上摆的花也会烂"就挂钩**普通名字** `moon_tree_blossom`，而不是 `moon_tree_blossom_worldgen`：地球摆放版在构造时已把 `inst.prefab` 改成 `moon_tree_blossom`（`ground_fn`），存档写的也是改名后的名字，重载时按 `moon_tree_blossom` 生成——挂 `_worldgen` 的 postinit 对旧花完全不跑。
-- 生效与撤销：挂在普通名字上会**同时**作用到"新生成的地面花"和"砍树掉出来的花"，无法只挑旧 worldgen 花；启动要延后一帧（`DoTaskInTime(0, ...)`），因为读档时 `perishable:OnLoad` 会在 postinit 之后按存档 `paused` 再 `StopPerishing`。**卸载不等于回滚**：已被模组启动计时并存过档的花，存档里 `paused=nil`，卸载后仍会继续走表。要让指定目标回到暂停态，得先对它们调用 `StopPerishing()` 再存盘（`OnSave` 会写 `paused=true`），或直接把存档里的 `paused` 设成 `true`；**清掉 `paused` 只会让它继续计时**——`OnLoad` 只在 `paused` 为真时停表。新生成的花才回到原版（掉落的照常计时、地面摆放的不计时）。[OnSave 写 paused](../../../raw/current/scripts/components/perishable.lua#L329-L334)、[OnLoad 只认 paused](../../../raw/current/scripts/components/perishable.lua#L337-L348)。`SpawnPrefab` 的顺序见[改名带来的两个后果](#改名带来的两个后果)。
-- 原版依据：[worldgen 版暂停](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L81-L92)、[postinit 应用顺序](../../../raw/current/scripts/mainfunctions.lua#L387-L407)、[读档按 paused 恢复](../../../raw/current/scripts/components/perishable.lua#L337-L348)、[地面 1.5 倍](../../../raw/current/scripts/components/perishable.lua#L97-L105)。
+- 生效与撤销：挂在普通名字上会**同时**作用到"新生成的地面花"和"砍树掉出来的花"，无法只挑旧 worldgen 花；启动要延后一帧（`DoTaskInTime(0, ...)`），因为读档时 `perishable:OnLoad` 会在 postinit 之后按存档 `paused` 再 `StopPerishing`。**卸载不等于回滚**：已被模组启动计时并存过档的花，存档里 `paused=nil`，卸载后仍会继续走表。要让指定目标回到暂停态，得先对它们调用 `StopPerishing()` 再存盘（`OnSave` 会写 `paused=true`），或直接把存档里的 `paused` 设成 `true`；**清掉 `paused` 只会让它继续计时**——`OnLoad` 只在 `paused` 为真时停表。新生成的花才回到原版（掉落的照常计时、地面摆放的不计时）。[OnSave 写 paused](../../../raw/current/scripts/components/perishable.lua#L388-L393)、[OnLoad 只认 paused](../../../raw/current/scripts/components/perishable.lua#L396-L407)。`SpawnPrefab` 的顺序见[改名带来的两个后果](#改名带来的两个后果)。
+- 原版依据：[worldgen 版暂停](../../../raw/current/scripts/prefabs/moontree_blossom.lua#L81-L92)、[postinit 应用顺序](../../../raw/current/scripts/mainfunctions.lua#L387-L407)、[读档按 paused 恢复](../../../raw/current/scripts/components/perishable.lua#L396-L407)、[持有者与地面分支](../../../raw/current/scripts/components/perishable.lua#L60-L132)、[地面 1.5 倍](../../../raw/current/scripts/tuning.lua#L2093)。
 
 ```lua
 -- modmain.lua：让地上的月树花也走鲜度（挂普通名字，重载时才会跑到）
@@ -138,7 +138,7 @@ AddPrefabPostInit("moon_tree_blossom", function(inst)
 end)
 ```
 
-- 调整与验证：**满鲜度、无其它倍率**的地面花按 `PERISH_FAST`＝6 天、再乘 `PERISH_GROUND_MULT`＝1.5 计，所以约 **4 天（1920 秒）** 变 `spoiled_food`，不是 6 天；背包里的花按 1 倍（6 天）走，冰箱／雨天／冬季等其它倍率会再改这个数。验收：读档后看旧花是否开始掉鲜度、约 4 天后变腐烂物，并确认砍树掉的花也照常腐坏。示例只做语法检查，未在游戏内执行。
+- 调整与验证：**满鲜度、无其它倍率**的地面花按 `PERISH_FAST`＝6 天、再乘 `PERISH_GROUND_MULT`＝1.5 计，所以约 **4 天（1920 秒）** 变 `spoiled_food`，不是 6 天；普通背包无额外修正时按 1 倍（6 天）走，保鲜容器、直接持有者符合条件的控温装备、潮湿或气温都可能改变耗时。验收：读档后看旧花是否开始掉鲜度、约 4 天后变腐烂物，并确认砍树掉的花也照常腐坏。示例只做语法检查，未在游戏内执行。
 
 ## 常见陷阱与限制
 
@@ -151,6 +151,7 @@ end)
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。月树花用普通抛飞回调，干花用 LaunchAndPerish，不扣鲜度。地面 1.5 倍要求没有直接持有者。仅静态核对，未实机测试。
 - 源码审阅：2026-11-09，Steam buildid 26474873（`raw/current/BUILD.txt`）。通读 `prefabs/moontree_blossom.lua` 全文、`prefabs/driedplants.lua` 与 `prefabs/driedplants_defs.lua`；核对 `prefabs/moontree.lua` 三张 loot 表、`map/rooms/forest/terrain_moonisland.lua` 三处权重与 `map/static_layouts/moontrees_2.lua` 摆放、`prefabs/sisturn.lua` 的 BLOSSOM 判定与图案、`containers.lua` 的祭坛 `itemtestfn`、`prefabs/pigking.lua` 的 `AcceptTest`、`components/perishable.lua` 的计时语义、`components/dryable.lua` 与 `components/dryingrack.lua` 的架面取值、`componentactions.lua` 的 `DECORATEVASE` 门禁、`recipes.lua` 的四条配方、`cooking.lua` 的干花食材登记、`mainfunctions.lua` 的 postinit 顺序、`tuning.lua` 的常量与 `screens/redux/scrapbookdata.lua` 的采集册条目。
 - 名称核验：`languages/chinese_s.po` 的 `NAMES.MOON_TREE_BLOSSOM`＝月树花、`NAMES.MOON_TREE_BLOSSOM_DRIED`＝干月树花；`NAMES.MOON_TREE_BLOSSOM_WORLDGEN` 不存在。
 - 未覆盖：晾肉架本体的湿度／酸雨结算、隐士茶 buff 的实际数值、月树本体与生长链（见 [[reference/prefabs/moontree]]）。

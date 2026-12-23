@@ -1,13 +1,13 @@
 ---
 title: "裂隙晶体生成烟尘（lunarrift_crystal_spawn_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: prefab
 summary: "月裂隙晶体（Ryftstal）破土生成时的环状烟尘：0.5 秒自移除的联网粒子实体，作为晶体子实体生成；专用服务器因工厂提前 return 不会自毁。"
 aliases: ["lunarrift_crystal_spawn_fx", "裂隙晶体生成特效", "晶体烟尘", "ryftstal spawn fx"]
 tags: [prefab, fx, server-client]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lunarrift_crystal_spawn_fx.lua", "prefabs/lunarrift_crystals.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：月裂隙晶体（官方译名"裂隙晶体"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L344344-L344347)）完成 spawnin 时的**一次性环状烟尘**：联网单发射器粒子实体，父级挂到晶体上，非专用机器 0.5 秒后自移除；工厂无玩法组件。[工厂](../../../raw/current/scripts/prefabs/lunarrift_crystal_spawn_fx.lua#L64-L120)
+- 职责与适用：月裂隙晶体（官方译名"裂隙晶体"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L347029-L347032)）完成 spawnin 时的**一次性环状烟尘**：联网单发射器粒子实体，父级挂到晶体上，非专用机器 0.5 秒后自移除；工厂无玩法组件。[工厂](../../../raw/current/scripts/prefabs/lunarrift_crystal_spawn_fx.lua#L64-L120)
 - 优先使用：查"晶体生成特效／一次性粒子环绕"选本页；晶体的 spawnin 阻挡重试与挖矿玩法在晶体工厂源码（本批未建页）。
 - 重要副作用：**专用服务器不自毁**：`TheNet:IsDedicated()` 提前 return 在前（[L76-L78](../../../raw/current/scripts/prefabs/lunarrift_crystal_spawn_fx.lua#L76-L78)），`DoTaskInTime(0.5, inst.Remove)` 在后（[L117](../../../raw/current/scripts/prefabs/lunarrift_crystal_spawn_fx.lua#L117)），专用机上主模拟生成的实体没有自移除任务，会滞留到晶体本体被移除为止（persists=false 不入存档）。
 - 修改边界：persists=false；粒子参数（0.5 秒寿命、50 上限、圆域 1.0、高度 1.0、reveal 着色器）写死在工厂。[粒子配置](../../../raw/current/scripts/prefabs/lunarrift_crystal_spawn_fx.lua#L83-L97)
@@ -29,7 +29,7 @@ status: active
 |---|---|---|
 | `lunarrift_crystal_spawn_fx` | fn：Transform＋Network＋FX 标签 → SetPristine → persists=false → 专用服务器提前 return → 注册色/缩放包 → VFXEffect 单发射器（烟粒子）→ EmitterManager 每帧回调（父级 IsCloudEnabled 门控，无父级则常发）→ 0.5 秒自移除任务（仅非专用走到） | 单一注册；自移除任务在 fn 末尾，属于非专用路径的一部分。[工厂](../../../raw/current/scripts/prefabs/lunarrift_crystal_spawn_fx.lua#L64-L120)、[注册](../../../raw/current/scripts/prefabs/lunarrift_crystal_spawn_fx.lua#L122) |
 
-晶体本体官方译名"裂隙晶体"（NAMES.LUNARRIFT_CRYSTAL_BIG，[译名](../../../raw/current/scripts/languages/chinese_s.po#L344344-L344347)）；本 FX 注册名无 NAMES 条目，标题"生成烟尘"为已核验效果描述，非官方译名。
+晶体本体官方译名"裂隙晶体"（NAMES.LUNARRIFT_CRYSTAL_BIG，[译名](../../../raw/current/scripts/languages/chinese_s.po#L347029-L347032)）；本 FX 注册名无 NAMES 条目，标题"生成烟尘"为已核验效果描述，非官方译名。
 
 ## 关联机制导航
 
@@ -72,3 +72,4 @@ end
 
 返回 [[index/reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "groundpounder"
 created: "2026-10-23"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "以逐环震地执行范围战斗、工作破坏、点燃和物品／船只推开，并由宿主 SG 决定触发时机。"
 aliases: ["groundpounder", "震地攻击", "震地环", "范围砸树矿", "熊獾砸地", "地面冲击波"]
 tags: [component, actions, callback, state-machine, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: [components/groundpounder.lua, components/combat.lua, prefabs/bearger.lua, stategraphs/SGbearger.lua, prefabs/minotaur.lua, prefabs/woodie.lua, entityscript.lua]
 reliability: verified
 validation: source-reviewed
@@ -57,8 +57,8 @@ status: active
 
 - **“一个波次肯定只影响一次”**：默认 PointMode 的命中表在每次 DestroyPoints 内新建，跨环可能重复战斗；RingMode 只共享战斗与船只表，工作／点燃／物品弹射仍逐环执行。需要整次战斗去重先启用 RingMode，不把该保证扩展到工作。[旧表](../../../raw/current/scripts/components/groundpounder.lua#L75-L85) [共享表](../../../raw/current/scripts/components/groundpounder.lua#L327-L353) [工作／战斗分流](../../../raw/current/scripts/components/groundpounder.lua#L193-L244)
 - **伤害记录不等于实际扣血**：先写 ents_hit，再调用 Combat:DoAttack；后者仍可走 CanHitTarget 失败／onmissother。因此共享表表示已处理攻击尝试，不能当伤害结算证明；玩家友军过滤也只在宿主 `isplayer` 为真时额外启用。[写表时机](../../../raw/current/scripts/components/groundpounder.lua#L224-L233) [Combat 拒绝](../../../raw/current/scripts/components/combat.lua#L1147-L1153)
-- **自定义 Combat 门禁被复原覆盖**：结束时固定 EnableAreaDamage(true)、ignorehitrange=false，不保存旧值；与原本禁用范围伤害／忽略距离的其他机制组合时需审查并协调，不能认为组件自动恢复任意旧状态。[入口](../../../raw/current/scripts/components/groundpounder.lua#L173-L175) [出口](../../../raw/current/scripts/components/groundpounder.lua#L292-L294) [EnableAreaDamage 语义](../../../raw/current/scripts/components/combat.lua#L171-L172)
-- **只移除组件／退出 SG 就中止波次**：GroundPound 不保存任务句柄，任务闭包仍持有 self；RemoveComponent 只停止组件更新并调用其可选清理，而此组件未实现该钩子。不要运行中临时增删来取消余波；宿主真正移除才由实体生命周期取消其挂载任务。[调度](../../../raw/current/scripts/components/groundpounder.lua#L303-L304) [排队](../../../raw/current/scripts/components/groundpounder.lua#L344-L354) [移除组件](../../../raw/current/scripts/entityscript.lua#L670-L683) [实体任务清理](../../../raw/current/scripts/entityscript.lua#L1746)
+- **自定义 Combat 门禁被复原覆盖**：结束时固定 EnableAreaDamage(true)、ignorehitrange=false，不保存旧值；与原本禁用范围伤害／忽略距离的其他机制组合时需审查并协调，不能认为组件自动恢复任意旧状态。[入口](../../../raw/current/scripts/components/groundpounder.lua#L173-L175) [出口](../../../raw/current/scripts/components/groundpounder.lua#L292-L294) [EnableAreaDamage 语义](../../../raw/current/scripts/components/combat.lua#L169-L170)
+- **只移除组件／退出 SG 就中止波次**：GroundPound 不保存任务句柄，任务闭包仍持有 self；RemoveComponent 只停止组件更新并调用其可选清理，而此组件未实现该钩子。不要运行中临时增删来取消余波；宿主真正移除才由实体生命周期取消其挂载任务。[调度](../../../raw/current/scripts/components/groundpounder.lua#L303-L304) [排队](../../../raw/current/scripts/components/groundpounder.lua#L344-L354) [移除组件](../../../raw/current/scripts/entityscript.lua#L670-L683) [实体任务清理](../../../raw/current/scripts/entityscript.lua#L1754)
 - **复用屏外接口**：GroundPound_Offscreen 源码明确标为废弃且未使用，并有“不符合预期”注释；不要以其名义承诺休眠区伤害，新增接入使用已审阅的 GroundPound 链。[警告](../../../raw/current/scripts/components/groundpounder.lua#L365-L368)
 
 ## 验证记录
@@ -71,3 +71,4 @@ status: active
 
 相关：[[reference/components/combat]]、[[reference/components/workable]]、[[reference/components/inventoryitem]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

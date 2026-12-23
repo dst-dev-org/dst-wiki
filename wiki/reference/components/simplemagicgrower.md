@@ -1,12 +1,12 @@
 ---
 title: "simplemagicgrower：连续推进到指定成长阶段"
 created: 2026-10-26
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "调用 growable 的自然成长路径并短延迟重试，达到配置阶段后恢复自然计时并清魔法成长标签。"
 aliases: [simplemagicgrower, 连续魔法催熟, 树木魔法成长, magicgrowth 标签残留]
 tags: [component, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [components/simplemagicgrower.lua, components/growable.lua, prefabs/evergreens.lua, prefabs/books.lua]
 reliability: verified
 validation: source-reviewed
@@ -19,9 +19,9 @@ size_class: simple
 ## 快速判断
 
 - 职责与适用：借 growable:DoGrowth 逐步推进到 last_stage；尚未到达时排0–1秒随机延迟重试，到达或超过时调用 growable:StartGrowing 并清 `magicgrowth`。不直接 SetStage，也不提供独立的成熟算法。[simplemagicgrower.lua:9-27](../../../raw/current/scripts/components/simplemagicgrower.lua#L9-L27)
-- 优先使用：原版树木已配置并运行 growable、希望沿自然阶段回调连续推进时参考本组件；普通阶段时长／暂停控制见 [[reference/components/growable]]，不是只加 magicgrowable 标记就自动获得这条链。[evergreens.lua:893-902](../../../raw/current/scripts/prefabs/evergreens.lua#L893-L902)、[books.lua:66-80](../../../raw/current/scripts/prefabs/books.lua#L66-L80)
+- 优先使用：原版树木已配置并运行 growable、希望沿自然阶段回调连续推进时参考本组件；普通阶段时长／暂停控制见 [[reference/components/growable]]，不是只加 magicgrowable 标记就自动获得这条链。[evergreens.lua:896-905](../../../raw/current/scripts/prefabs/evergreens.lua#L896-L905)、[books.lua:66-80](../../../raw/current/scripts/prefabs/books.lua#L66-L80)
 - 重要副作用：StartGrowing 先加 magicgrowth，再立即 Grow；Grow 缺依赖时直接返回而不清标签，忽略 DoGrowth 返回值，并且没有任务句柄、重复启动保护或取消接口。[simplemagicgrower.lua:1-29](../../../raw/current/scripts/components/simplemagicgrower.lua#L1-L29)
-- 修改边界：原版常绿树在服务端添加并设末阶段；组件没有自己的端断言、存读或移除／休眠钩子。last_stage 必须与宿主阶段和推进条件匹配，不能把调用成功等同于已成熟。[evergreens.lua:866-868](../../../raw/current/scripts/prefabs/evergreens.lua#L866-L868)、[evergreens.lua:893-902](../../../raw/current/scripts/prefabs/evergreens.lua#L893-L902)
+- 修改边界：原版常绿树在服务端添加并设末阶段；组件没有自己的端断言、存读或移除／休眠钩子。last_stage 必须与宿主阶段和推进条件匹配，不能把调用成功等同于已成熟。[evergreens.lua:864-866](../../../raw/current/scripts/prefabs/evergreens.lua#L864-L866)、[evergreens.lua:896-905](../../../raw/current/scripts/prefabs/evergreens.lua#L896-L905)
 
 ## 关键接口
 
@@ -45,7 +45,7 @@ DoGrowth 的 true 不保证 stage 增加：growonly 可跳过 SetStage，末阶�
 
 ### 常绿树配置与林业书籍调用
 
-常绿树服务端工厂先配置 growable.stages、初始阶段、循环／春季成长及 magicgrowable=true，再自然 StartGrowing；随后添加 simplemagicgrower，将 last_stage 设为 `#stages - 1`。其他植物应按自身阶段意义选择目标，不复制树的表达式。[evergreens.lua:893-902](../../../raw/current/scripts/prefabs/evergreens.lua#L893-L902)
+常绿树服务端工厂先配置 growable.stages、初始阶段、循环／春季成长及 magicgrowable=true，再自然 StartGrowing；随后添加 simplemagicgrower，将 last_stage 设为 `#stages - 1`。其他植物应按自身阶段意义选择目标，不复制树的表达式。[evergreens.lua:896-905](../../../raw/current/scripts/prefabs/evergreens.lua#L896-L905)
 
 `book_silviculture` 在读者30范围内按标签筛候选，其中 magicgrowth 被排除；随后分散调用 trygrowth。trygrowth 先拒绝失效、limbo 或枯萎对象，再在 growable 允许魔法成长或非树桩树类分支中优先调用本组件的 StartGrowing，并立即返回 true；否则才考虑 domagicgrowthfn 或单次 DoGrowth。书籍采用该返回值不代表魔法推进已完成，也不验证本组件 last_stage 是否配置。[books.lua:19-23](../../../raw/current/scripts/prefabs/books.lua#L19-L23)、[books.lua:49-80](../../../raw/current/scripts/prefabs/books.lua#L49-L80)、[books.lua:515-547](../../../raw/current/scripts/prefabs/books.lua#L515-L547)
 
@@ -64,3 +64,4 @@ DoGrowth 的 true 不保证 stage 增加：growonly 可跳过 SetStage，末阶�
 - 版本沿用：2026-10-28 批量沿用-70（哈希等价升版），见 [[updates/build-26230496/index#wiki-沿用记录]]；本批依据见[[updates/build-26335394/index#wiki-沿用记录]]（批次-2）。
 相关：[[reference/components/growable]]、[[reference/components/book]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

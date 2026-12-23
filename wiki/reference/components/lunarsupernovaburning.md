@@ -1,12 +1,12 @@
 ---
 title: "lunarsupernovaburning"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "月耀超新星灼烧：目标被超新星点着后的 DOT 状态，多光源汇聚、按脉冲扣血并叠加眩晕与染色。"
 aliases: ["超新星灼烧", "lunarsupernovaburning", "月耀燃烧"]
 tags: [component, energy]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/lunarsupernovaburning.lua", "stategraphs/SGalterguardian_phase4_lunarrift.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -46,7 +46,7 @@ inst:AddComponent("lunarsupernovaburning")
 inst.components.lunarsupernovaburning:AddSource(lunarrift_guardian)
 ```
 
-- 调整与验证：DPS 取 `TUNING.ALTERGUARDIAN_LUNAR_SUPERNOVA_LUNAR_BURN_DPS`（[调参](../../../raw/current/scripts/tuning.lua#L8718)），实际扣血经 `CalcLunarBurnTickDamage` 按源数叠加（[结算](../../../raw/current/scripts/components/lunarsupernovaburning.lua#L120-L121)）。
+- 调整与验证：DPS 取 `TUNING.ALTERGUARDIAN_LUNAR_SUPERNOVA_LUNAR_BURN_DPS`（[调参](../../../raw/current/scripts/tuning.lua#L8752)），实际扣血经 `CalcLunarBurnTickDamage` 按源数叠加（[结算](../../../raw/current/scripts/components/lunarsupernovaburning.lua#L120-L121)）。
 
 ## 常见陷阱与限制
 
@@ -59,3 +59,4 @@ inst.components.lunarsupernovaburning:AddSource(lunarrift_guardian)
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09-rest）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

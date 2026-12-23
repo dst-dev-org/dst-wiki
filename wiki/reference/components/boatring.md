@@ -1,12 +1,12 @@
 ---
 title: "boatring"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "服务端整船旋转与船缘 bumper 登记：驱动船体朝向，并给 hullhealth 提供命中点上的 bumper。"
 aliases: ["整船旋转", "船体转向", "船缘保险杠", "boatring"]
 tags: [component, lifecycle, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/boatring.lua", "components/boatringdata.lua", "components/boatrotator.lua", "components/hullhealth.lua", "prefabs/boat.lua", "prefabs/yotd_boats.lua", "prefabs/boat_rotator.lua", "prefabs/boat_bumpers.lua", "componentactions.lua", "actions.lua", "util.lua"]
 reliability: verified
 validation: source-reviewed
@@ -49,10 +49,10 @@ status: active
 
 - 控件实体是 `boat_rotator`（可部署建筑，另带 `_kit` 与 placer）；服务端加 `boatrotator` 组件，不直接碰 `boatring`。[注册](../../../raw/current/scripts/prefabs/boat_rotator.lua#L78)、[L106-L108](../../../raw/current/scripts/prefabs/boat_rotator.lua#L106-L108)
 - `boatrotator` 构造后用 0 延迟任务取 `GetCurrentPlatform()`，要求平台带 `boat` tag 且已有 `boatring`，然后 `AddRotator` 并同步 `sg.mem.direction`；船被移除或死亡时 `RemoveRotator`。[SetBoat](../../../raw/current/scripts/components/boatrotator.lua#L44-L66)
-- 玩家动作 `ROTATE_BOAT_CLOCKWISE`／`COUNTERCLOCKWISE`／`STOP` 调 `boatrotator:SetRotationDirection`，后者改 `boatring` 并 `PushEvent("rotationdirchanged")`；`boatring` 监听该事件，把所有 rotator 的状态机切到 `on`／`off`。[动作](../../../raw/current/scripts/actions.lua#L4972-L4994)、[转发](../../../raw/current/scripts/components/boatrotator.lua#L31-L42)、[监听](../../../raw/current/scripts/components/boatring.lua#L17-L35)
+- 玩家动作 `ROTATE_BOAT_CLOCKWISE`／`COUNTERCLOCKWISE`／`STOP` 调 `boatrotator:SetRotationDirection`，后者改 `boatring` 并 `PushEvent("rotationdirchanged")`；`boatring` 监听该事件，把所有 rotator 的状态机切到 `on`／`off`。[动作](../../../raw/current/scripts/actions.lua#L4980-L5002)、[转发](../../../raw/current/scripts/components/boatrotator.lua#L31-L42)、[监听](../../../raw/current/scripts/components/boatring.lua#L17-L35)
 - bumper 链：`boat_bumper_*` 建造时吸附并 `AddBumper`，死亡时 `RemoveBumper`；读档由船的 `OnLoadPostPass` 按半径重新登记并修正朝向。撞击时 `hullhealth` 用 `GetBumperAtPoint` 让 bumper 吃伤害。[建造](../../../raw/current/scripts/prefabs/boat_bumpers.lua#L160-L179)、[读档](../../../raw/current/scripts/prefabs/boat.lua#L165-L186)、[死亡](../../../raw/current/scripts/prefabs/boat_bumpers.lua#L210-L217)、[hullhealth](../../../raw/current/scripts/components/hullhealth.lua#L167-L185)
-- 客户端没有 `boatring`：`COMPONENT_ACTIONS` 用 `boatringdata:IsRotating()` 决定显示“停止”还是顺／逆时针；`locomotor` 在船间跳跃时也用它判断平台是否静止。[actions](../../../raw/current/scripts/componentactions.lua#L215-L226)、[跳跃](../../../raw/current/scripts/components/locomotor.lua#L1296-L1302)
-- 宿主与注册名：`boat`、`boat_pirate`、`boat_ancient`、`boat_otterden`、`boat_grass`、`boat_ice`、`boat_ice_crabking`，以及 `dragonboat_body`／`dragonboat_shadowboat`；`boatringdata` 在这些 prefab 的公共预构造里先加，`boatring` 在 master postinit 里后加。[boat.lua](../../../raw/current/scripts/prefabs/boat.lua#L450-L452)、[L576](../../../raw/current/scripts/prefabs/boat.lua#L576)、[注册](../../../raw/current/scripts/prefabs/boat.lua#L1639-L1665)、[龙舟](../../../raw/current/scripts/prefabs/yotd_boats.lua#L915-L920)
+- 客户端没有 `boatring`：`COMPONENT_ACTIONS` 用 `boatringdata:IsRotating()` 决定显示“停止”还是顺／逆时针；`locomotor` 在船间跳跃时也用它判断平台是否静止。[actions](../../../raw/current/scripts/componentactions.lua#L215-L226)、[跳跃](../../../raw/current/scripts/components/locomotor.lua#L1416-L1422)
+- 宿主与注册名：`boat`、`boat_pirate`、`boat_ancient`、`boat_otterden`、`boat_grass`、`boat_ice`、`boat_ice_crabking`，以及 `dragonboat_body`／`dragonboat_shadowboat`；`boatringdata` 在这些 prefab 的公共预构造里先加，`boatring` 在 master postinit 里后加。[boat.lua](../../../raw/current/scripts/prefabs/boat.lua#L450-L452)、[L576](../../../raw/current/scripts/prefabs/boat.lua#L576)、[注册](../../../raw/current/scripts/prefabs/boat.lua#L1648-L1674)、[龙舟](../../../raw/current/scripts/prefabs/yotd_boats.lua#L915-L920)
 
 ### 模组调参（服务端 postinit）
 
@@ -101,3 +101,4 @@ end)
 
 相关：[[reference/components/boatphysics]]、[[reference/components/hullhealth]]、[[reference/components/health]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

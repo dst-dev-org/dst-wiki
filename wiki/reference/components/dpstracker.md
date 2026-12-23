@@ -1,12 +1,12 @@
 ---
 title: "dpstracker"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "按宿主生命事件采样短窗口净失血速率，供 Boss 威胁等级等本地服务端逻辑使用。"
 aliases: ["dpstracker", "短窗口失血速率", "Boss威胁等级", "净失血DPS"]
 tags: [component, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/dpstracker.lua", "components/health.lua", "prefabs/alterguardian_phase4_lunarrift.lua", "prefabs/wagboss_robot.lua", "entityscript.lua", "modutil.lua", "mainfunctions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -61,8 +61,8 @@ end)
 
 - **第一击数值等于伤害／两秒**：空缓冲第一次只记录变化后的生命，结果为 0，首击前生命没有被采样；有前置样本时才可计入两样本之间的净差。同时间的多次变化只保留该时刻最终生命。[dpstracker.lua:40](../../../raw/current/scripts/components/dpstracker.lua#L40)、[:84](../../../raw/current/scripts/components/dpstracker.lua#L84)
 - **停手两秒后读取会自动归零**：GetDps 只取缓存，直到下一次 DoUpdate 才淘汰旧样本；如需实时空窗显示，应由自有展示／采样机制明确处理。[dpstracker.lua:26](../../../raw/current/scripts/components/dpstracker.lua#L26)、[:75](../../../raw/current/scripts/components/dpstracker.lua#L75)
-- **当作累计伤害或 amount 速率**：算法忽略事件 data，使用封顶后的当前生命，回血抵扣、净回血可负；直接 SetCurrentHealth 不触发事件，后续事件采样仍可能把期间生命变化反映到差值。事件监听顺序和嵌套改血也可能影响读取时生命。[dpstracker.lua:1](../../../raw/current/scripts/components/dpstracker.lua#L1)、[health.lua:499](../../../raw/current/scripts/components/health.lua#L499)、[:642](../../../raw/current/scripts/components/health.lua#L642)
-- **缓冲跨存档延续**：无保存／加载钩子，构造重新创建空缓冲；宿主保存威胁或阶段不代表保存历史样本。机器人显式保存 threat，第四阶段守护者保存 engaged 并恢复阶段。[entityscript.lua:1928](../../../raw/current/scripts/entityscript.lua#L1928)、[wagboss_robot.lua:1300](../../../raw/current/scripts/prefabs/wagboss_robot.lua#L1300)、[alterguardian_phase4_lunarrift.lua:747](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L747
+- **当作累计伤害或 amount 速率**：算法忽略事件 data，使用封顶后的当前生命，回血抵扣、净回血可负；直接 SetCurrentHealth 不触发事件，后续事件采样仍可能把期间生命变化反映到差值。事件监听顺序和嵌套改血也可能影响读取时生命。[dpstracker.lua:1](../../../raw/current/scripts/components/dpstracker.lua#L1)、[health.lua:500](../../../raw/current/scripts/components/health.lua#L500)、[:643](../../../raw/current/scripts/components/health.lua#L643)
+- **缓冲跨存档延续**：无保存／加载钩子，构造重新创建空缓冲；宿主保存威胁或阶段不代表保存历史样本。机器人显式保存 threat，第四阶段守护者保存 engaged 并恢复阶段。[entityscript.lua:1936](../../../raw/current/scripts/entityscript.lua#L1936)、[wagboss_robot.lua:1300](../../../raw/current/scripts/prefabs/wagboss_robot.lua#L1300)、[alterguardian_phase4_lunarrift.lua:747](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L747
 
 ## 验证记录
 
@@ -73,3 +73,4 @@ end)
 
 相关：[[reference/components/health]]；[[reference/components/healthtrigger]]；[[reference/components/damagetracker]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

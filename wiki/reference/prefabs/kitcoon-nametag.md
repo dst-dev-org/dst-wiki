@@ -1,12 +1,12 @@
 ---
 title: "小浣猫项圈（kitcoon_nametag）"
 created: "2026-11-17"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "浣猫年（YOT_CATCOON）神龛供奉制作的命名道具：对小浣猫使用打开 20 字命名界面、写入 named 组件并消耗；不建立也不解除跟随；附 kitcoon 九个生物变体与 hider／hide FX 的注册归属和最小宿主行为。"
 aliases: ["kitcoon_nametag", "小浣猫项圈", "项圈", "小浣猫命名"]
 tags: [prefab, item, recipe]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/kitcoon_nametag.lua", "prefabs/kitcoon.lua", "prefabs/kitcoonden.lua", "components/named.lua", "components/writeable.lua", "components/useabletargeteditem.lua", "components/follower.lua", "components/leader.lua", "recipes.lua", "tuning.lua", "techtree.lua", "constants.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,21 +29,21 @@ status: active
 | 注册名／变体 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
 | `kitcoon_nametag` | `fn()`：Transform／AnimState／Network → `MakeInventoryPhysics` → bank／build `kitcoon_nametag`、播 `idle` → `MakeInventoryFloatable` → 设客户端目标校验 `UseableTargetedItem_ValidTarget = IsKitcoon`（注释明确 runs on client）→ `SetPristine` → 端分界；主模拟挂 `inspectable`、`writeable`、`inventoryitem`、`useabletargeteditem`。[L86-L127](../../../raw/current/scripts/prefabs/kitcoon_nametag.lua#L86-L127) | 单注册；无 `leader`／`follower`／`container`；写名字用 `remove_after_write = true`。 |
-| 命名界面布局 | `require("writeables").AddLayout("kitcoon_nametag", {...})` 在文件加载时执行：提示用 `STRINGS.KITCOON_NAMING.MENU_PROMPT`，bank／build 都是 `ui_board_5x3`，`maxcharacters = TUNING.KITCOON_NAMING_MAX_LENGTH`（20），取消／随机名／确认三键。[L11-L36](../../../raw/current/scripts/prefabs/kitcoon_nametag.lua#L11-L36) | 随机名取 `STRINGS.KITCOON_NAMING.NAMES`；上限与距离见 [tuning](../../../raw/current/scripts/tuning.lua#L5266-L5267)。 |
+| 命名界面布局 | `require("writeables").AddLayout("kitcoon_nametag", {...})` 在文件加载时执行：提示用 `STRINGS.KITCOON_NAMING.MENU_PROMPT`，bank／build 都是 `ui_board_5x3`，`maxcharacters = TUNING.KITCOON_NAMING_MAX_LENGTH`（20），取消／随机名／确认三键。[L11-L36](../../../raw/current/scripts/prefabs/kitcoon_nametag.lua#L11-L36) | 随机名取 `STRINGS.KITCOON_NAMING.NAMES`；上限与距离见 [tuning](../../../raw/current/scripts/tuning.lua#L5284-L5285)。 |
 | 注册尾 | `Prefab("kitcoon_nametag", fn, assets)` | 预载表为空；没有预生成对象。[L127-L127](../../../raw/current/scripts/prefabs/kitcoon_nametag.lua#L127-L127) |
 
-**名称核验**：`STRINGS.NAMES.KITCOON_NAMETAG` 为 **小浣猫项圈**（Kit Collar），键名与注册名同名，各命中一次。[po](../../../raw/current/scripts/languages/chinese_s.po#L344360-L344362)
+**名称核验**：`STRINGS.NAMES.KITCOON_NAMETAG` 为 **小浣猫项圈**（Kit Collar），键名与注册名同名，各命中一次。[po](../../../raw/current/scripts/languages/chinese_s.po#L347045-L347047)
 
 ## 获取
 
 | 途径 | 条件与结算 | 证据 |
 |---|---|---|
-| 浣猫神龛供奉 | 配方 `lucky_goldnugget`×6，`TECH.CATCOONOFFERING_THREE`，`nounlock = true`，`actionstr = "PERDOFFERING"` | [配方](../../../raw/current/scripts/recipes.lua#L1147-L1147) |
+| 浣猫神龛供奉 | 配方 `lucky_goldnugget`×6，`TECH.CATCOONOFFERING_THREE`，`nounlock = true`，`actionstr = "PERDOFFERING"` | [配方](../../../raw/current/scripts/recipes.lua#L1151) |
 | 浣猫神龛 | 交入供品后，原型台可提供项圈所需的供奉科技。 | [[reference/prefabs/year-shrines-offerings#活动建造与供奉科技|浣猫神龛的建造与供品]] |
-| 其它来源 | 在全部 `scripts/**/*.lua` 检索 `kitcoon_nametag`，命中只有配方、预制体、前端／交易界面与清单，没有掉落表或生物产出点 | [配方](../../../raw/current/scripts/recipes.lua#L1147-L1147)、[前端引用](../../../raw/current/scripts/prefabs/frontend.lua#L255-L255) |
+| 其它来源 | 在全部 `scripts/**/*.lua` 检索 `kitcoon_nametag`，命中只有配方、预制体、前端／交易界面与清单，没有掉落表或生物产出点 | [配方](../../../raw/current/scripts/recipes.lua#L1151)、[前端引用](../../../raw/current/scripts/prefabs/frontend.lua#L255-L255) |
 
 - `TECH.CATCOONOFFERING_THREE` 要求 `CATCOONOFFERING = 3`。[科技常量](../../../raw/current/scripts/constants.lua#L1278)
-- 浣猫年活动 `year_of_the_catcoon` 对应的 `TECH.YOT_CATCOON` 用于神龛建造。上表的项圈配方使用供奉科技。[活动键](../../../raw/current/scripts/constants.lua#L852) [神龛配方](../../../raw/current/scripts/recipes.lua#L1455)
+- 浣猫年活动 `year_of_the_catcoon` 对应的 `TECH.YOT_CATCOON` 用于神龛建造。上表的项圈配方使用供奉科技。[活动键](../../../raw/current/scripts/constants.lua#L852) [神龛配方](../../../raw/current/scripts/recipes.lua#L1465)
 
 ## 关键流程
 
@@ -51,7 +51,7 @@ status: active
 
 ### 使用与解除
 
-1. **动作入口**：`useabletargeteditem` 的动作只对带 `kitcoon` tag 的目标出现；判定函数是客户端的 `IsKitcoon`，物品没有调用 `SetTargetPrefab`（所以不会有 `kitcoon_targeter` tag）。[目标校验](../../../raw/current/scripts/prefabs/kitcoon_nametag.lua#L82-L84)、[组件动作](../../../raw/current/scripts/componentactions.lua#L1900-L1913)
+1. **动作入口**：`useabletargeteditem` 的动作只对带 `kitcoon` tag 的目标出现；判定函数是客户端的 `IsKitcoon`，物品没有调用 `SetTargetPrefab`（所以不会有 `kitcoon_targeter` tag）。[目标校验](../../../raw/current/scripts/prefabs/kitcoon_nametag.lua#L82-L84)、[组件动作](../../../raw/current/scripts/componentactions.lua#L1909-L1922)
 2. **开始命名**：`OnUseOnKitcoon` 记下 `naming_target`、调 `writeable:BeginWriting(doer)`、停掉目标移动、置 `target.is_being_named = true`，并监听目标的 `onremove` 以便提前收尾。[L38-L60](../../../raw/current/scripts/prefabs/kitcoon_nametag.lua#L38-L60)
 3. **确认**：界面提交调用 `writeable:Write(doer, text)`；长度不超过布局的 20 字才继续，`onwritten` 回调把 `new_name` 写进 `named:SetName(new_name, writer.userid)`；随后 `EndWriting`，因为 `remove_after_write` 为真且 `text ~= nil`，项圈 `Remove()`。[写入](../../../raw/current/scripts/components/writeable.lua#L184-L205)、[回调](../../../raw/current/scripts/prefabs/kitcoon_nametag.lua#L62-L66)
 4. **取消／中断**：`EndWriting` 只清 `is_being_named`、移除 `onremove` 监听、清 `naming_target` 并 `StopUsingItem`；没有写入就不会走到 `remove_after_write`，项圈留在背包。[L68-L76](../../../raw/current/scripts/prefabs/kitcoon_nametag.lua#L68-L76)、[EndWriting](../../../raw/current/scripts/components/writeable.lua#L207-L226)
@@ -144,6 +144,7 @@ end)
 - 源码审阅：2026-11-17，Steam buildid 26474873；通读 `kitcoon_nametag.lua` 全文、`kitcoon.lua` 的工厂与跟随段、`named`／`writeable`／`useabletargeteditem` 相关段、浣猫神龛与配方／科技树、`tuning` 的命名上限、`chinese_s.po` 名称键。
 - 未覆盖：命名 UI 在多语言与超长输入下的实际观感、目标在写名字时被其他玩家带走／击杀的时序、藏匿小游戏与项圈的交互、`kitcoon_yot` 唯一变体的活动生成。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

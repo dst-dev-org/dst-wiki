@@ -1,13 +1,13 @@
 ---
 title: "毒菌蟾蜍帽毒雾吸收与释放（toadstool_cap_absorbfx、toadstool_cap_releasefx）"
 created: "2026-11-05"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: prefab
 summary: "毒菌蟾蜍帽变暗／复原的两段叠加演出：MakeFX 工厂一鱼两吃（吸收用蘑菇动画库、释放复用金丝雀爆炸动画），引擎父挂帽子并逐帧驱动宿主染色；触发链是中毒金丝雀爆毒与暗态计时器，不是 Boss 状态机。"
 aliases: ["toadstool_cap_absorbfx", "toadstool_cap_releasefx", "毒菌蟾蜍帽吸收", "毒菌蟾蜍帽释放", "毒菌蟾蜍帽变暗", "蛤蟆菇帽吸收", "蛤蟆菇帽释放", "帽子吸收毒雾"]
 tags: [prefab, fx, server-client]
 size_class: standard
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/toadstool_cap.lua", "stategraphs/SGcanarypoisoned.lua", "prefabs/birds.lua", "prefabs/birdcage.lua", "components/toadstoolspawner.lua", "map/terrain.lua", "map/static_layouts/toadstool_arena.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -22,7 +22,7 @@ status: active
 - 优先使用：要给固定地物复刻"事件触发的一过性变装演出＋宿主染色"时，`SpawnPrefab` 后引擎父挂到宿主即可——客户端侧的染色协议经 `OnEntityReplicated` 自动挂接，非专服主机需照原版手动调一次（见[典型接入](#在自定义宿主上复刻染色演出)）。
 - 重要副作用：染色目标是**宿主**（`parent.AnimState:OverrideMultColour`）不是 FX 自身；FX 删除时经 `OnRemoveEntity` 复位宿主染色。生成有"非 instant"门禁：帽子睡眠（离屏）或读档时直接改 build 不出 FX。
 - 修改边界：只覆盖 2 个注册的工厂、生成点、染色协议与触发链；帽子本体玩法（砍帽出 Boss、重生计时、`ms_spawntoadstool` 世界事件）只在辨析与链路里带过，Boss（toadstool／toadstool_dark）战斗不展开。
-- 名称：`TOADSTOOL`／`TOADSTOOL_CAP`＝"毒菌蟾蜍"（[po](../../../raw/current/scripts/languages/chinese_s.po#L350510-L350512)、[L350515-L350517](../../../raw/current/scripts/languages/chinese_s.po#L350515-L350517)）、`TOADSTOOL_CAP_DARK`／`TOADSTOOL_DARK`＝"悲惨的毒菌蟾蜍"（[L350520-L350522](../../../raw/current/scripts/languages/chinese_s.po#L350520-L350522)、[L350525-L350527](../../../raw/current/scripts/languages/chinese_s.po#L350525-L350527)）、`TOADSTOOL_HOLE`＝"洞"、`CANARY_POISONED`＝"金丝雀（中毒）"（[L340175-L340177](../../../raw/current/scripts/languages/chinese_s.po#L340175-L340177)）；2 个 FX 注册名在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键；标题采用宿主官方名“毒菌蟾蜍”，旧称“蛤蟆菇帽”保留为别名。
+- 名称：`TOADSTOOL`／`TOADSTOOL_CAP`＝"毒菌蟾蜍"（[po](../../../raw/current/scripts/languages/chinese_s.po#L353225-L353227)、[L353230-L353232](../../../raw/current/scripts/languages/chinese_s.po#L353230-L353232)）、`TOADSTOOL_CAP_DARK`／`TOADSTOOL_DARK`＝"悲惨的毒菌蟾蜍"（[L353235-L353237](../../../raw/current/scripts/languages/chinese_s.po#L353235-L353237)、[L353240-L353242](../../../raw/current/scripts/languages/chinese_s.po#L353240-L353242)）、`TOADSTOOL_HOLE`＝"洞"、`CANARY_POISONED`＝"金丝雀（中毒）"（[L342825-L342827](../../../raw/current/scripts/languages/chinese_s.po#L342825-L342827)）；2 个 FX 注册名在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键；标题采用宿主官方名“毒菌蟾蜍”，旧称“蛤蟆菇帽”保留为别名。
 
 ## 注册与构造
 
@@ -112,12 +112,13 @@ end
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/toadstool_cap.lua`；按需读取 `stategraphs/SGcanarypoisoned.lua`（EXPLODE_MUST_TAGS 与 explode 状态）、`prefabs/birds.lua`（gas 吸呼与 TestGasLevel）、`prefabs/birdcage.lua`（OnBirdPoisoned）、`components/toadstoolspawner.lua`（重生定时与 IsEmittingGas）、`tuning.lua`（seg_time/total_day_time，TOTAL_DAY_TIME＝480）。全域反查（`grep -rn "toadstool_cap_absorbfx\|toadstool_cap_releasefx"`）：仅命中 toadstool_cap.lua（依赖 L26-L27、生成 L56／L78、注册 L378-L379）——生成点唯一且全在本文件；`poisonburst` 全域仅 SGcanarypoisoned.lua:269 推送、toadstool_cap.lua 监听；`absorbpoison` 标签仅 toadstool_cap.lua:285 持有（另见 SGcanarypoisoned.lua:3 的过滤表）。台账批 21 分诊结论复核属实（releasefx L56、absorbfx L78、MakeFX L340-L375、FX+NOCLICK、persists=false）；台账"触发链（Boss 状态机）"的预期与实际不符——见[触发链](#触发链金丝雀爆毒--帽子变暗--复原)，触发源是金丝雀 SG 与帽子计时器。
-- 名称核验：`languages/chinese_s.po` 定向检索——`TOADSTOOL`＝"毒菌蟾蜍"（[L350510-L350512](../../../raw/current/scripts/languages/chinese_s.po#L350510-L350512)）、`TOADSTOOL_CAP` 同名"毒菌蟾蜍"（[L350515-L350517](../../../raw/current/scripts/languages/chinese_s.po#L350515-L350517)）、`TOADSTOOL_CAP_DARK`／`TOADSTOOL_DARK`＝"悲惨的毒菌蟾蜍"（[L350520-L350522](../../../raw/current/scripts/languages/chinese_s.po#L350520-L350522)）、`TOADSTOOL_HOLE`＝"洞"（[L350530-L350532](../../../raw/current/scripts/languages/chinese_s.po#L350530-L350532)）、`CANARY`＝"金丝雀"（[L340170-L340172](../../../raw/current/scripts/languages/chinese_s.po#L340170-L340172)）、`CANARY_POISONED`＝"金丝雀（中毒）"（[L340175-L340177](../../../raw/current/scripts/languages/chinese_s.po#L340175-L340177)）；`TOADSTOOL_CAP_ABSORBFX`／`RELEASEFX` 无 `STRINGS.NAMES` 键。
+- 名称核验：`languages/chinese_s.po` 定向检索——`TOADSTOOL`＝"毒菌蟾蜍"（[L353225-L353227](../../../raw/current/scripts/languages/chinese_s.po#L353225-L353227)）、`TOADSTOOL_CAP` 同名"毒菌蟾蜍"（[L353230-L353232](../../../raw/current/scripts/languages/chinese_s.po#L353230-L353232)）、`TOADSTOOL_CAP_DARK`／`TOADSTOOL_DARK`＝"悲惨的毒菌蟾蜍"（[L353235-L353237](../../../raw/current/scripts/languages/chinese_s.po#L353235-L353237)）、`TOADSTOOL_HOLE`＝"洞"（[L353245-L353247](../../../raw/current/scripts/languages/chinese_s.po#L353245-L353247)）、`CANARY`＝"金丝雀"（[L342820-L342822](../../../raw/current/scripts/languages/chinese_s.po#L342820-L342822)）、`CANARY_POISONED`＝"金丝雀（中毒）"（[L342825-L342827](../../../raw/current/scripts/languages/chinese_s.po#L342825-L342827)）；`TOADSTOOL_CAP_ABSORBFX`／`RELEASEFX` 无 `STRINGS.NAMES` 键。
 - 分档说明：`size_class: standard`——2 注册单工厂，但需承载跨 5 文件的触发链、各端本地染色协议与本体辨析；无多形态生命周期，未升 complex。
 - 未覆盖：toadstool／toadstool_dark Boss 战与 SG、`toadstoolspawner` 重生调时全貌（TOADSTOOL_RESPAWN_TIME/SPAWN_TIME）、sleepbomb 配方侧的中毒金丝雀用途（鸟侧见 [[reference/prefabs/canary-poisoned]]）、动画包实际内容与帧长、canary_poisoned 其余状态；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录（0 error 0 warning 后交付）。
 - 第 16 轮补正（2026-11-07）：正文引用的 `map/terrain.lua`、`map/static_layouts/toadstool_arena.lua` 补入 sources 并核验锚点。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

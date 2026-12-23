@@ -1,12 +1,12 @@
 ---
 title: "暗影触手状态图（SGshadowtentacle）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: stategraph
 summary: "查受设敌出土、起手门槛、攻击第 7／17 帧、仇恨返还及收招移除。"
 aliases: ["SGshadowtentacle", "暗影触手状态图", "暗影触手攻击帧", "暗影触手仇恨返还"]
 tags: [mechanism, state-machine, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/shadowtentacle.lua", "stategraphs/SGshadowtentacle.lua", "stategraphs/commonstates.lua", "components/combat.lua", "components/health.lua"]
 reliability: verified
 validation: source-reviewed
@@ -26,11 +26,13 @@ status: active
 
 ## 留敌、收招与死亡
 
-- 本体保敌回调恒真，战斗组件仍拦无效、离场或不可被其攻击的目标。攻击动画队列耗尽进 `attack_post`，该动画事件移除；生成时另排 9 秒直接移除。 `death` 事件播死亡并撤碰撞，图上没有掉落或死亡动画完毕移除处理，通用生命组件可排侵蚀。 [本体保敌](../../../raw/current/scripts/prefabs/shadowtentacle.lua#L8-L10) [构造时限](../../../raw/current/scripts/prefabs/shadowtentacle.lua#L48-L68) · [通用留敌](../../../raw/current/scripts/components/combat.lua#L317-L343) · [收招与死亡](../../../raw/current/scripts/stategraphs/SGshadowtentacle.lua#L90-L118) · [通用死亡](../../../raw/current/scripts/components/health.lua#L583-L602)
+- 本体保敌回调恒真，战斗组件仍拦无效、离场或不可被其攻击的目标。攻击动画队列耗尽进 `attack_post`，该动画事件移除；生成时另排 9 秒直接移除。 `death` 事件播死亡并撤碰撞，图上没有掉落或死亡动画完毕移除处理，通用生命组件可排侵蚀。 [本体保敌](../../../raw/current/scripts/prefabs/shadowtentacle.lua#L8-L10) [构造时限](../../../raw/current/scripts/prefabs/shadowtentacle.lua#L48-L68) · [通用留敌](../../../raw/current/scripts/components/combat.lua#L315-L341) · [收招与死亡](../../../raw/current/scripts/stategraphs/SGshadowtentacle.lua#L90-L118) · [通用死亡](../../../raw/current/scripts/components/health.lua#L584-L603)
 - 图安装通用冻结状态，事件表只有死亡和新战斗目标两个全局处理器。单有冻结状态定义并不会登记 `freeze` 全局事件。 [全局表](../../../raw/current/scripts/stategraphs/SGshadowtentacle.lua#L3-L11) [冻结状态装入](../../../raw/current/scripts/stategraphs/SGshadowtentacle.lua#L121-L123) · [共用冻结定义](../../../raw/current/scripts/stategraphs/commonstates.lua#L1343)
 
 ## 验证记录
 
 Steam 26474873 静态回源，核图的实际装配、设敌起手、伤害尝试、仇恨和清理。未实测不同召唤落点的实际命中。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/shadow-creatures-index|梦魇与暗影生物状态图]]。

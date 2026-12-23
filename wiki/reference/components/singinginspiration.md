@@ -1,12 +1,12 @@
 ---
 title: "singinginspiration"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "Wathgrithr 战歌灵感值系统：按造成/受到的伤害与骑乘积累灵感，兑换常驻战歌槽位或瞬时歌，向范围内友军施加 debuff 形式的战歌。"
 aliases: ["singinginspiration", "战歌灵感", "灵感值", "battlesong", "战歌槽位"]
 tags: [component, energy]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/singinginspiration.lua", "prefabs/wathgrithr.lua", "components/singable.lua", "prefabs/battlesongs.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -26,7 +26,7 @@ status: active
 
 | 接口／字段 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
-| `current`／`max` | number（默认 0/100） | 经 player_classified `currentinspiration`（百分比 0-255）与 `inspirationdraining` 同步；`GetPercent()` 比例读取。[同步](../../../raw/current/scripts/components/singinginspiration.lua#L3-L16) [上限常量](../../../raw/current/scripts/tuning.lua#L4956-L4965) |
+| `current`／`max` | number（默认 0/100） | 经 player_classified `currentinspiration`（百分比 0-255）与 `inspirationdraining` 同步；`GetPercent()` 比例读取。[同步](../../../raw/current/scripts/components/singinginspiration.lua#L3-L16) [上限常量](../../../raw/current/scripts/tuning.lua#L4974-L4983) |
 | `DoDelta(delta, forceupdate?)` | — | clamp 后重算可用槽位并推 `inspirationdelta {newpercent, slots_available}`；槽位减少时从栈顶逐个 PopSong；current 从 0 变正或 forceupdate 时启动 OnUpdate 消耗循环。[增量](../../../raw/current/scripts/components/singinginspiration.lua#L155-L177) |
 | `AddSong(songdata, skip_inspire?, inst?)` | — | INSTANT 歌走 `OnAddInstantSong`（扣灵感或 discharge 歌器冷却）；常驻歌入 `active_songs` 栈、 Inspire 施加、启动 0.5s 重施加任务与特效任务、同步 classified `inspirationsongs[slot]`、推 `inspirationsongchanged {songdata, slotnum}`。[加歌](../../../raw/current/scripts/components/singinginspiration.lua#L254-L280) |
 | `CanAddSong(songdata, inst?)` | → bool | REQUIRE_SKILL 需技能树激活；INSTANT 要求 current≥DELTA 且目标歌器已充能；常驻歌要求 `#active_songs < available_slots`。[资格](../../../raw/current/scripts/components/singinginspiration.lua#L179-L191) [消费方](../../../raw/current/scripts/prefabs/battlesongs.lua#L5-L6) |
@@ -66,7 +66,7 @@ end
 - **瞬时歌不等于免费：** 未激活 `wathgrithr_songs_instantsong_cd` 技能时扣灵感（DoDelta(-DELTA)），激活后改为消耗歌器 rechargeable 冷却；两条路径互斥。[瞬时扣费](../../../raw/current/scripts/components/singinginspiration.lua#L241-L252)
 - **PVP 下 Inspire 只唱给自己：** 非友军目标搜索在 PVP 时不收集附近玩家，追随者仍收集；想给队友上歌需关闭 PVP。[PVP 分支](../../../raw/current/scripts/components/singinginspiration.lua#L313-L315)
 - **灵感只在攻击/受击窗口内保持：** 7.5 秒无攻击交互即开始流失；`max_enemy_health`、`inspiration_gain_bonus` 等构造字段当前在组件内赋值但未见被读取（历史残留），不要基于它们写逻辑。[残留字段](../../../raw/current/scripts/components/singinginspiration.lua#L31-L32)
-- **骑乘积累上限 50：** OnRidingTick 最多补到 `INSPIRATION_RIDING_GAIN_MAX=50`，不会推满 100；上限值绑定 BATTLESONG_THRESHOLDS[2]。[骑乘上限](../../../raw/current/scripts/components/singinginspiration.lua#L138-L142) [常量](../../../raw/current/scripts/tuning.lua#L4962
+- **骑乘积累上限 50：** OnRidingTick 最多补到 `INSPIRATION_RIDING_GAIN_MAX=50`，不会推满 100；上限值绑定 BATTLESONG_THRESHOLDS[2]。[骑乘上限](../../../raw/current/scripts/components/singinginspiration.lua#L138-L142) [常量](../../../raw/current/scripts/tuning.lua#L4980
 
 ## 验证记录
 
@@ -76,6 +76,7 @@ end
 
 相关：[[reference/components/singable]]、[[reference/components/battleborn]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

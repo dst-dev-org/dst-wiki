@@ -1,12 +1,12 @@
 ---
 title: linkeditemmanager
 created: "2026-10-23"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "世界侧按 userid 管理绑定物品，恢复在线主人与技能初始化，并批量处理同一玩家的关联物品。"
 aliases: [linkeditemmanager, 绑定物品管理器, 批量解除物品绑定, 玩家重连物品恢复, 玩家关联物品遍历]
 tags: [component, item, lifecycle, event, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: [components/linkeditemmanager.lua, components/linkeditem.lua, prefabs/forest.lua, prefabs/cave.lua, prefabs/world.lua, prefabs/player_common_extensions.lua, prefabs/skilltree_wortox.lua, prefabs/wortox_reviver.lua, util.lua]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：世界服务端维护 `userid → 物品集合` 与在线玩家映射；玩家离开／重连时更新关联实体。物品本身用 [[reference/components/linkeditem]]，不要把管理器装到物品上。[构造与监听](../../../raw/current/scripts/components/linkeditemmanager.lua#L5-L33)
 - 优先使用：通过物品 `LinkToOwnerUserID` 登记／解绑；确需批处理时用 `TheWorld.components.linkeditemmanager:ForEachLinkedItemForPlayer…`。[登记协议](../../../raw/current/scripts/components/linkeditem.lua#L61-L76)、[遍历](../../../raw/current/scripts/components/linkeditemmanager.lua#L35-L53)
 - 重要副作用：登记到在线玩家会立即设置主人实体，已完成技能初始化时立即通知物品；玩家离开会清空实体，但不清除 userid 关系。[登记](../../../raw/current/scripts/components/linkeditemmanager.lua#L99-L113)、[离开](../../../raw/current/scripts/components/linkeditemmanager.lua#L80-L97)
-- 修改边界：原版 forest／cave 的 master_postinit 已创建管理器，客户端不能创建；它管理当前世界记录，不是跨分片远程查询服务。[forest](../../../raw/current/scripts/prefabs/forest.lua#L639)、[添加位置](../../../raw/current/scripts/prefabs/forest.lua#L671-L674)、[cave](../../../raw/current/scripts/prefabs/cave.lua#L518-L534)、[世界分端](../../../raw/current/scripts/prefabs/world.lua#L568-L606)
+- 修改边界：原版 forest／cave 的 master_postinit 已创建管理器，客户端不能创建；它管理当前世界记录，不是跨分片远程查询服务。[forest](../../../raw/current/scripts/prefabs/forest.lua#L642)、[添加位置](../../../raw/current/scripts/prefabs/forest.lua#L674-L677)、[cave](../../../raw/current/scripts/prefabs/cave.lua#L518-L534)、[世界分端](../../../raw/current/scripts/prefabs/world.lua#L568-L606)
 
 ## 关键接口
 
@@ -70,3 +70,4 @@ status: active
 
 相关：[[reference/components/linkeditem]]、[[reference/components/inventoryitem]]、[[reference/components/entitytracker]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

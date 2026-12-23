@@ -1,12 +1,12 @@
 ---
 title: "尖刺发射物与发射传送回退（build 26148036）"
 created: "2026-10-26"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: mechanism
 summary: "fossilspike／fossilspike2／sandspike 族／sharkboi_icespike 四族地面尖刺共用 SpikeLaunch 发射模式（角度抖动＋弧线抛射＋SetLanded 空中标记）；本 build 统一给发射起点加 TryTeleportToLaunchPos 失败回退——洞穴 void 传送失败时垫高原地发射，不再卡进地下。"
 aliases: ["尖刺发射", "SpikeLaunch", "发射传送回退", "groundspike"]
 tags: [mechanism, data]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/fossil_spike.lua", "prefabs/fossil_spike2.lua", "prefabs/sand_spike.lua", "prefabs/sharkboi_icespike.lua", "physics.lua", "prefabs/stalker.lua", "stategraphs/SGantlion_angry.lua", "components/lootdropper.lua"]
 reliability: verified
 validation: source-reviewed
@@ -85,3 +85,4 @@ end
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 相关：[[reference/components/inventoryitem]]（SetLanded 语义与拾取门禁）、[[reference/mechanisms/vault-virtualroom-migration]]（同为 26148036 行为域转正）。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：sharkboi_icespike.lua 的 3 条变化（掉落概率、OnEntitySleep 移除、icetunnel_fx 的 RestartFx/StopFx）都不在页内引用的发射/伤害段；页内未述掉落或冰道表现。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

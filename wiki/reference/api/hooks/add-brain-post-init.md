@@ -1,13 +1,13 @@
 ---
 title: AddBrainPostInit：在 Brain 实例启动后修改行为树
 created: 2026-12-03
-updated: 2026-12-03
+updated: "2026-12-20"
 type: api
 summary: 在 modmain.lua 按 Brain 模块名注册回调，扩展原版生物的决策逻辑，等 Brain 实例启动后调整其行为树。
 aliases: [AddBrainPostInit, 扩展原版生物的决策逻辑, 修改原版生物行为树, Brain 实例启动后接入]
 tags: [modding, ai, callback, post-init, server-client]
 size_class: simple
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources: [modutil.lua, mods.lua, modindex.lua, class.lua, brain.lua, entityscript.lua, mainfunctions.lua, behaviourtree.lua, brains/babybeefalobrain.lua, prefabs/babybeefalo.lua, prefabs/world.lua, behaviours/wander.lua, consolecommands.lua, util.lua]
 reliability: verified
 validation: source-reviewed
@@ -75,5 +75,6 @@ end)
 - Steam build 26797476 源码审阅覆盖模组环境与加载失败、类登记、实例分发、延迟构造、停止与暂停的组合，以及小皮弗娄牛示例的字段读写和生成条件。
 - 未覆盖其他 Brain 的节点形态、模组组合或引擎原生睡眠与唤醒时机。跨分片加载与配置差异未实测。
 - 未运行游戏，示例日志及运行时游荡路径待实测。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 entityscript.lua、mainfunctions.lua、consolecommands.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 13 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/api/hooks/index|Hook API 索引]]。

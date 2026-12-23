@@ -1,13 +1,13 @@
 ---
 title: "天体祭坛部件与吸引人的结构（moon_altar_pieces）"
 created: "2026-11-07"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 size_class: standard
 summary: "moon_altar_pieces.lua 的 9 个注册：6 件 BODY heavy 天体部件（idol/glass/seed/crown/ward/icon）与 3 种“吸引人的结构”（Inviting Formation；「岩石包裹」为旧检索词）。部件可装备、可在裂隙入槽或作为祭坛分阶段补件、沉水后由 archive_resonator 检索；岩石用 MINE 20 下挖出部件。入槽三件 socket_product 分别为 moon_altar／cosmic／astral，另三件按 stage 当补件材料。"
 aliases: ["moon_altar_idol", "moon_altar_glass", "moon_altar_seed", "moon_altar_crown", "moon_altar_ward", "moon_altar_icon", "moon_altar_rock_idol", "moon_altar_rock_glass", "moon_altar_rock_seed", "天体祭坛雕像", "天体祭坛底座", "天体祭坛宝球", "未激活天体贡品", "天体圣殿卫戍", "天体圣殿象征", "祭坛部件", "月坛部件", "月坛岩石", "岩石包裹", "吸引人的结构", "Inviting Formation"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/moon_altar_pieces.lua", "prefabs/moon_fissure.lua", "prefabs/moon_altar.lua", "prefabs/archive_resonator.lua", "components/equippable.lua", "components/inventoryitem.lua", "components/heavyobstaclephysics.lua", "components/repairer.lua", "components/submersible.lua", "components/symbolswapdata.lua", "components/workable.lua", "components/lootdropper.lua", "standardcomponents.lua", "constants.lua", "tuning.lua", "strings.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -45,13 +45,13 @@ status: active
 
 所以 idol／seed／ward 不是“没有对应祭坛”，它们不进裂隙、只作补件材料。补件的量也要看清：每件按 `workrepairvalue = MOON_ALTAR_COMPLETE_WORK/3 = 1` 给祭坛 `workable.workleft` **加 1 点**；普通祭坛满值 `MOON_ALTAR_COMPLETE_WORK = 3`（一件占 1/3），星界祭坛满值 `MOON_ALTAR_ASTRAL_COMPLETE_WORK = 2`（一件占 1/2）。所以不是“每件都能修所有祭坛”，也不是“修一次补满”。
 
-[装备槽](../../../raw/current/scripts/prefabs/moon_altar_pieces.lua#L69-L74)、[heavy 小障碍](../../../raw/current/scripts/prefabs/moon_altar_pieces.lua#L37-L38)、[修复配置](../../../raw/current/scripts/prefabs/moon_altar_pieces.lua#L76-L80)、[裂隙入槽](../../../raw/current/scripts/prefabs/moon_fissure.lua#L69-L83)、[祭坛补件 checkmaterialfn](../../../raw/current/scripts/prefabs/moon_altar.lua#L234-L270)、[workleft 加值](../../../raw/current/scripts/components/repairable.lua#L117-L123)、[常量](../../../raw/current/scripts/tuning.lua#L4065-L4070)
+[装备槽](../../../raw/current/scripts/prefabs/moon_altar_pieces.lua#L69-L74)、[heavy 小障碍](../../../raw/current/scripts/prefabs/moon_altar_pieces.lua#L37-L38)、[修复配置](../../../raw/current/scripts/prefabs/moon_altar_pieces.lua#L76-L80)、[裂隙入槽](../../../raw/current/scripts/prefabs/moon_fissure.lua#L69-L83)、[祭坛补件 checkmaterialfn](../../../raw/current/scripts/prefabs/moon_altar.lua#L234-L270)、[workleft 加值](../../../raw/current/scripts/components/repairable.lua#L117-L123)、[常量](../../../raw/current/scripts/tuning.lua#L4083-L4088)
 
 ### 吸引人的结构（旧检索词“岩石包裹”）与挖取
 
-三种岩石用 `MakeObstaclePhysics(1)`＋`boulder` 标签，`workable` 为 MINE、`MOONALTAR_ROCKS_MINE=20` 下。三个键 `MOON_ALTAR_ROCK_GLASS`／`_IDOL`／`_SEED` 的简中都译「吸引人的结构」（[.po](../../../raw/current/scripts/languages/chinese_s.po#L345874-L345887)）；「岩石包裹」保留作旧检索词，现有证据不足以确认它是玩家俗称。`OnWork` 在 `workleft<=0` 时按 `inst._altar_piece` Spawn `moon_altar_<name>` 与 `collapse_small`，并让玩家说 `ANNOUNCE_MOONALTAR_MINE` 的 `_REVEAL` 台词；未挖穿时按剩余 1/3、2/3 阈值播 `_LOW`／`_MED` 并切 `low`／`med`／`full` 动画。岩石的 lootdropper 也列了对应部件，但挖穿实际由 `OnWork` 的 Spawn 生成；不要把两者当成两条独立掉落。
+三种岩石用 `MakeObstaclePhysics(1)`＋`boulder` 标签，`workable` 为 MINE、`MOONALTAR_ROCKS_MINE=20` 下。三个键 `MOON_ALTAR_ROCK_GLASS`／`_IDOL`／`_SEED` 的简中都译「吸引人的结构」（[.po](../../../raw/current/scripts/languages/chinese_s.po#L348579-L348592)）；「岩石包裹」保留作旧检索词，现有证据不足以确认它是玩家俗称。`OnWork` 在 `workleft<=0` 时按 `inst._altar_piece` Spawn `moon_altar_<name>` 与 `collapse_small`，并让玩家说 `ANNOUNCE_MOONALTAR_MINE` 的 `_REVEAL` 台词；未挖穿时按剩余 1/3、2/3 阈值播 `_LOW`／`_MED` 并切 `low`／`med`／`full` 动画。岩石的 lootdropper 也列了对应部件，但挖穿实际由 `OnWork` 的 Spawn 生成；不要把两者当成两条独立掉落。
 
-[岩石工厂](../../../raw/current/scripts/prefabs/moon_altar_pieces.lua#L129-L198)、[挖取回调](../../../raw/current/scripts/prefabs/moon_altar_pieces.lua#L99-L127)、[常量](../../../raw/current/scripts/tuning.lua#L4070-L4070)
+[岩石工厂](../../../raw/current/scripts/prefabs/moon_altar_pieces.lua#L129-L198)、[挖取回调](../../../raw/current/scripts/prefabs/moon_altar_pieces.lua#L99-L127)、[常量](../../../raw/current/scripts/tuning.lua#L4088)
 
 ### 沉水与 `calling_moon_relics`
 
@@ -67,7 +67,7 @@ status: active
 - **六件对应关系分两条链，别混成一条**：`_socket_product` 只决定**裂隙**接受哪件、生成哪个祭坛（glass→moon_altar、crown→cosmic、icon→astral）；seed／idol／ward 是祭坛 `checkmaterialfn` 按 stage 认的**补件材料**（moon_altar 收 seed 再收 idol，astral 收 ward），不是“没有对应祭坛”。[socket](../../../raw/current/scripts/prefabs/moon_altar_pieces.lua#L226-L235)
 - **岩石不是部件**：岩石是 boulder＋MINE 20，挖穿才 Spawn 部件；部件本身是 BODY heavy、可装备、可修复，两者组件与获取路径不同。[岩石工厂](../../../raw/current/scripts/prefabs/moon_altar_pieces.lua#L129-L198)
 - **沉水不等于丢失**：部件带 `submersible` 与 `calling_moon_relics` 监听；但 `archive_resonator` 的检索依赖事件与 `registered_devices`，不能只凭“沉水”就断言任意时刻都能找回。[检索](../../../raw/current/scripts/prefabs/archive_resonator.lua#L123-L150)
-- **官方名与文件名不同**：idol／glass／seed 是“天体祭坛雕像／底座／宝球”，crown／ward／icon 是“未激活天体贡品／天体圣殿卫戍／天体圣殿象征”；按文件名硬译会错。[中文名](../../../raw/current/scripts/languages/chinese_s.po#L345849-L345897)
+- **官方名与文件名不同**：idol／glass／seed 是“天体祭坛雕像／底座／宝球”，crown／ward／icon 是“未激活天体贡品／天体圣殿卫戍／天体圣殿象征”；按文件名硬译会错。[中文名](../../../raw/current/scripts/languages/chinese_s.po#L348554-L348602)
 
 ## 验证记录
 
@@ -77,3 +77,4 @@ status: active
 
 返回 [[index/reference/prefabs/storage-heavy-index|背包收纳与重物搬运]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

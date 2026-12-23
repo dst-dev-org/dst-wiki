@@ -1,12 +1,12 @@
 ---
 title: "座狼行为树（wargbrain）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: mechanism
 summary: "查座狼和青年座狼为何请求嚎叫、先啃尸或继续追击，区分节点成功、状态接收、生成结果与各形态的行为门禁。"
 aliases: ["wargbrain", "座狼行为树", "座狼嚎叫召唤", "座狼召唤间隔", "座狼啃尸与追击"]
 tags: [mechanism, ai]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["brains/wargbrain.lua", "brains/braincommon.lua", "brains/houndbrain.lua", "prefabs/warg.lua", "prefabs/warglet.lua", "prefabs/corpses.lua", "stategraphs/SGwarg.lua", "stategraphs/SGhound.lua", "stategraph.lua", "entityscript.lua", "simutil.lua", "brain.lua", "behaviourtree.lua", "behaviours/minperiod.lua", "behaviours/leash.lua", "behaviours/standstill.lua", "behaviours/faceentity.lua", "behaviours/chaseandattack.lua", "behaviours/wander.lua", "components/combat.lua", "components/hounded.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - [[reference/prefabs/warg|座狼家族]]和[[reference/prefabs/warglet|青年座狼]]在主模拟实际安装 `wargbrain`。成年工厂接 [[reference/stategraphs/SGwarg|座狼状态图]]，青年座狼接 [[reference/stategraphs/SGhound|猎犬状态图]]。共用这棵树的宿主仍按各自的状态图、召唤计数和战斗配置执行。[成年工厂](../../../../raw/current/scripts/prefabs/warg.lua#L1041-L1068)、[青年座狼工厂](../../../../raw/current/scripts/prefabs/warglet.lua#L275-L309)
-- 排查为何嚎叫没有出怪，先分清 Brain 的 `dohowl` 请求、SG 的接收或延后、第 10 帧的实际生成。`MinPeriod` 默认 `15` 秒，从召唤动作节点上次 `SUCCESS` 起算。该节点执行回调后总是置为 `SUCCESS`，即使 SG 未进嚎叫也可能开始计时。[召唤节点](../../../../raw/current/scripts/brains/wargbrain.lua#L76-L86)、[节点结果](../../../../raw/current/scripts/behaviourtree.lua#L259-L267)、[间隔实现](../../../../raw/current/scripts/behaviours/minperiod.lua#L1-L29)、[默认值](../../../../raw/current/scripts/tuning.lua#L3019)
+- 排查为何嚎叫没有出怪，先分清 Brain 的 `dohowl` 请求、SG 的接收或延后、第 10 帧的实际生成。`MinPeriod` 默认 `15` 秒，从召唤动作节点上次 `SUCCESS` 起算。该节点执行回调后总是置为 `SUCCESS`，即使 SG 未进嚎叫也可能开始计时。[召唤节点](../../../../raw/current/scripts/brains/wargbrain.lua#L76-L86)、[节点结果](../../../../raw/current/scripts/behaviourtree.lua#L259-L267)、[间隔实现](../../../../raw/current/scripts/behaviours/minperiod.lua#L1-L29)、[默认值](../../../../raw/current/scripts/tuning.lua#L3029)
 - 普通宿主先处理恐慌和电栏避让，然后尝试召唤、啃尸，随后才是追击。`clay` 和 `lunar_aligned` 在 `OnStart` 时读取，姜饼形态的开场分支则动态读取 `intro_state` 状态标签。[建树与顺序](../../../../raw/current/scripts/brains/wargbrain.lua#L59-L125)
 
 ## 关键流程
@@ -42,10 +42,10 @@ status: active
 | 顺序 | 判定与让位 |
 |---|---|
 | 1. 开场停下 | 当前 SG 带 `intro_state` 时使用 `StandStill`，访问时让 locomotor 停下。状态标签消失后这条让位。[分支](../../../../raw/current/scripts/brains/wargbrain.lua#L62-L65)、[站定节点](../../../../raw/current/scripts/behaviours/standstill.lua#L10-L29) |
-| 2. 雕像尝试复苏 | `clay` 且 SG 带 `statue` 时寻找最近的可见存活玩家。距离平方须严格小于 `25`，否则重置计时。首次合格时记下当前时间加 `3` 秒，某次重评严格超过截止时把字段置为 `true`，下一次仍合格才把当次玩家随 `reanimate` 送给 SG。雕像当前态在消费时切到复苏态。[查玩家](../../../../raw/current/scripts/entityscript.lua#L1444-L1452)、[存活与可见条件](../../../../raw/current/scripts/simutil.lua#L64-L85)、[计时](../../../../raw/current/scripts/brains/wargbrain.lua#L24-L35)、[决策](../../../../raw/current/scripts/brains/wargbrain.lua#L67-L68)、[雕像接收](../../../../raw/current/scripts/stategraphs/SGwarg.lua#L731-L766) |
+| 2. 雕像尝试复苏 | `clay` 且 SG 带 `statue` 时寻找最近的可见存活玩家。距离平方须严格小于 `25`，否则重置计时。首次合格时记下当前时间加 `3` 秒，某次重评严格超过截止时把字段置为 `true`，下一次仍合格才把当次玩家随 `reanimate` 送给 SG。雕像当前态在消费时切到复苏态。[查玩家](../../../../raw/current/scripts/entityscript.lua#L1452-L1460)、[存活与可见条件](../../../../raw/current/scripts/simutil.lua#L64-L85)、[计时](../../../../raw/current/scripts/brains/wargbrain.lua#L24-L35)、[决策](../../../../raw/current/scripts/brains/wargbrain.lua#L67-L68)、[雕像接收](../../../../raw/current/scripts/stategraphs/SGwarg.lua#L731-L766) |
 | 3. 恐慌、电栏避让 | 非 `lunar_aligned` 宿主先判断火焰伤害、月火标志或作祟恐慌，再看 `panic_electric_field`。[树中门禁](../../../../raw/current/scripts/brains/wargbrain.lua#L70-L74)、[触发条件](../../../../raw/current/scripts/brains/braincommon.lua#L87-L106) |
 | 4. 请求召唤 | `MinPeriod` 允许评估时，依次检查出生已严格超过 `5` 秒、宿主计数大于 `0`、已有战斗目标。任一条件失败可让位。动作还会检查 `howling` 和 `sg.mem.dohowl`，详见下节。[出生计时](../../../../raw/current/scripts/entityscript.lua#L435-L437)、[请求资格](../../../../raw/current/scripts/brains/wargbrain.lua#L18-L22)、[请求节点](../../../../raw/current/scripts/brains/wargbrain.lua#L76-L86)、[间隔实现](../../../../raw/current/scripts/behaviours/minperiod.lua#L1-L29) |
-| 5. 找尸体、接近、啃咬 | 非 `lunar_aligned` 宿主在无战斗目标，或距上次被攻击**严格超过** `HOUND_FIND_CARCASS_DELAY`（默认 `10` 秒）时可选尸体。因此有目标时也可能在召唤分支让位后先啃尸，再评估追击。[门禁与分支](../../../../raw/current/scripts/brains/wargbrain.lua#L88-L110)、[受击时间读取](../../../../raw/current/scripts/components/combat.lua#L867-L869)、[默认值](../../../../raw/current/scripts/tuning.lua#L1498) |
+| 5. 找尸体、接近、啃咬 | 非 `lunar_aligned` 宿主在无战斗目标，或距上次被攻击**严格超过** `HOUND_FIND_CARCASS_DELAY`（默认 `10` 秒）时可选尸体。因此有目标时也可能在召唤分支让位后先啃尸，再评估追击。[门禁与分支](../../../../raw/current/scripts/brains/wargbrain.lua#L88-L110)、[受击时间读取](../../../../raw/current/scripts/components/combat.lua#L867-L869)、[默认值](../../../../raw/current/scripts/tuning.lua#L1508) |
 | 6. 追击 | `ChaseAndAttack(self.inst)` 使用 `combat` 当前目标。启动时验证目标，追击中按位置移动并尝试 `TryAttack()`，目标丢失或已死亡可结束追击。此处未配置该节点的重新找敌回调、时间、距离或出手次数上限。[调用](../../../../raw/current/scripts/brains/wargbrain.lua#L113)、[启动与目标终止](../../../../raw/current/scripts/behaviours/chaseandattack.lua#L1-L10)、[目标检查](../../../../raw/current/scripts/behaviours/chaseandattack.lua#L36-L63)、[试攻与可选限制](../../../../raw/current/scripts/behaviours/chaseandattack.lua#L84-L117) |
 | 7. 陶土静止、常规游荡 | 前面让位后，`clay` 分支让宿主站定，循环等待 `3` 秒再推 `becomestatue`，SG 还会确认活着且不忙。其后是 `Wander(self.inst)`，此调用没有传家位置。[树尾](../../../../raw/current/scripts/brains/wargbrain.lua#L115-L125)、[等待节点](../../../../raw/current/scripts/behaviourtree.lua#L273-L299)、[SG 门禁](../../../../raw/current/scripts/stategraphs/SGwarg.lua#L204-L209)、[游荡参数](../../../../raw/current/scripts/behaviours/wander.lua#L1-L34) |
 
@@ -68,7 +68,7 @@ status: active
 
 ## 常见陷阱与限制
 
-- 青年座狼与普通猎犬共享 `SGhound`。普通猎犬由 [[reference/mechanisms/ai/houndbrain|猎犬行为树]]选择咬墙、地面食物、跟随和归家等分支。青年座狼在 `wargbrain` 走上文的召唤、啃尸、追击与游荡序列，领袖关系和索敌限制另看 [[reference/prefabs/warglet#战斗目标领袖归属和移动各有入口|宿主配置]]。[普通猎犬树](../../../../raw/current/scripts/brains/houndbrain.lua#L188-L242)、[座狼树](../../../../raw/current/scripts/brains/wargbrain.lua#L59-L127)
+- 青年座狼与普通猎犬共享 `SGhound`。普通猎犬由 [[reference/mechanisms/ai/houndbrain|猎犬行为树]]选择咬墙、地面食物、跟随和归家等分支。青年座狼在 `wargbrain` 走上文的召唤、啃尸、追击与游荡序列，领袖关系和索敌限制另看 [[reference/prefabs/warglet#战斗目标领袖归属和移动各有入口|宿主配置]]。[普通猎犬树](../../../../raw/current/scripts/brains/houndbrain.lua#L196-L250)、[座狼树](../../../../raw/current/scripts/brains/wargbrain.lua#L59-L127)
 - `0.25` 秒是优先级重选设置，`15` 秒是同一 `MinPeriod` 实例记录的最小间隔。调度器只更新有效且未休眠的实体，也可据节点睡眠时间延迟更新。整树停止会调用子节点 `OnStop`，追击节点会解除命中和落空监听。同一节点的普通 `Reset` 仅重置运行状态，不清除 `MinPeriod` 的上次成功记录。[调度](../../../../raw/current/scripts/brain.lua#L134-L151)、[整树停止](../../../../raw/current/scripts/brain.lua#L246-L259)、[重置／停止](../../../../raw/current/scripts/behaviourtree.lua#L171-L191)、[最小间隔](../../../../raw/current/scripts/behaviours/minperiod.lua#L1-L29)、[监听清理](../../../../raw/current/scripts/behaviours/chaseandattack.lua#L12-L28)
 
 ## 验证记录
@@ -76,5 +76,6 @@ status: active
 - 2026-11-22，Steam build `26474873` 源码核对，覆盖五个宿主的装配与门禁、优先级和节点结果、召唤请求到两个状态图的消费、啃尸发起和执行边界。
 - 未展开各形态所有状态、路线可达性和世界配置对召唤物的完整影响。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/index|生物 AI 与行为树]]。

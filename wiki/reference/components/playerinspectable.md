@@ -1,13 +1,13 @@
 ---
 title: "playerinspectable"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "玩家外观检查组件：把玩家装备皮肤与技能选择写进引擎网络变量，供头像弹窗等远端界面读取玩家形象。"
 aliases: ["玩家检查", "playerinspectable", "头像弹窗数据"]
 tags: [component, network]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/playerinspectable.lua", "prefabs/player_common.lua", "prefabs/slingshot.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在玩家实体上，监听 `equip/unequip` 把每个装备栏的皮肤名写入 `Network:SetPlayerEquip`，监听技能选择三事件把技能选择写入 `Network:SetPlayerSkillSelection`；用途注释为"玩家头像弹窗检查"（Player avatar popup inspection）。[监听集合](../../../raw/current/scripts/components/playerinspectable.lua#L20-L28)
-- 优先使用：不要手动挂载。原版在 ([player_common.lua:2728-2729](../../../raw/current/scripts/prefabs/player_common.lua#L2728-L2729) 随玩家构造加入，所有玩家实体自动具备。
+- 优先使用：不要手动挂载。原版在 ([player_common.lua:2729-2730](../../../raw/current/scripts/prefabs/player_common.lua#L2729-L2730) 随玩家构造加入，所有玩家实体自动具备。
 - 重要副作用：写入的是引擎级网络变量（SetPlayerEquip/SetPlayerSkillSelection），客户端无需 classified 即可读；这就是头像弹窗能在远端显示装备皮肤的基础。
 - 修改边界：组件只做"装备/技能 → 网络变量"的单向同步；读取侧逻辑不归本组件，也不监听穿戴栏之外的物品变化。
 
@@ -60,3 +60,4 @@ inst.playerinspectable_override = "my_custom_armor"
 相关：[[reference/components/inspectable]]
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09-rest）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

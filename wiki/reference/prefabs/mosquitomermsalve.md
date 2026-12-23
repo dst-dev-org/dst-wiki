@@ -1,12 +1,12 @@
 ---
 title: "蚊血注射液（mosquitomermsalve）"
 created: "2026-11-11"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "沃特蚊子技能线专属治疗品（2 蚊子血囊，wurt_mosquito_craft_2）：healer 组件治疗量置 0、回血全在回调，CanHealFn 只放行带 merm 标签且非鱼人伪装的目标——即时回血按目标分流（带 player 标签 +16、鱼人 NPC +100，无技能的沃特自用即 +16）；使用者激活 wurt_mosquito_craft_3、有效活体目标允许 debuff 时附加 10 秒再生 buff（鱼人 5/秒、玩家 1/秒；两类目标名义均至多 10 跳，满打 50／10 点，末跳可能落空）。堆叠 40、无新鲜度、不可燃。"
 aliases: ["mosquitomermsalve", "merm_healthregenbuff", "蚊血注射液", "Blood Shot", "鱼人药膏", "鱼人再生"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/mosquitomermsalve.lua", "prefabs/merm_healthregenbuff.lua", "components/healer.lua", "components/stackable.lua", "components/builder.lua", "components/debuffable.lua", "components/timer.lua", "entityscript.lua", "scheduler.lua", "prefabs/wurt.lua", "prefabs/player_common.lua", "prefabs/hats.lua", "prefabs/skilltree_wurt.lua", "actions.lua", "componentactions.lua", "recipes.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -28,7 +28,7 @@ status: active
 |---|---|---|
 | `mosquitomermsalve` | `fn` 单工厂：网络段（`MakeInventoryPhysics`；bank/build 均 `mosquitomermsalve`、播 `idle`；`MakeInventoryFloatable("small", 0.2, 0.95)`）→ `SetPristine` → 客户端返回 → master 段（`inspectable`／`inventoryitem`／`stackable`（上限取 `TUNING.STACK_SIZE_SMALLITEM`，40）／`healer`（0＋OnHeal＋CanHeal）；`MakeHauntableLaunch`） | 无变体。prefabs 依赖 `merm_healthregenbuff`。**没有 burnable／propagator——不可燃、不传火**，与血囊、小痒痒不同。[构造全文](../../../raw/current/scripts/prefabs/mosquitomermsalve.lua#L43-L78) |
 
-- 名称键 `STRINGS.NAMES.MOSQUITOMERMSALVE`＝蚊血注射液（英文 Blood Shot）。[po L346020-L346022](../../../raw/current/scripts/languages/chinese_s.po#L346020-L346022)
+- 名称键 `STRINGS.NAMES.MOSQUITOMERMSALVE`＝蚊血注射液（英文 Blood Shot）。[po L348725-L348727](../../../raw/current/scripts/languages/chinese_s.po#L348725-L348727)
 - `stackable` 构造默认取 `TUNING.STACK_SIZE_MEDITEM`（20），注射液工厂添加组件后选 `TUNING.STACK_SIZE_SMALLITEM`（40）。[组件默认值](../../../raw/current/scripts/components/stackable.lua#L23-L28)、[物品赋值](../../../raw/current/scripts/prefabs/mosquitomermsalve.lua#L67-L68)、[档位数值](../../../raw/current/scripts/tuning.lua#L82-L83)
 
 ## 获得：沃特蚊子技能配方
@@ -45,24 +45,24 @@ status: active
    - 沃特本体带 `merm`（连同 `playermerm`/`mermguard` 等基础标签，[wurt.lua L403-L410](../../../raw/current/scripts/prefabs/wurt.lua#L403-L410)）→ 可以给自己用药；
    - 鱼人 NPC 带 `merm` → 有效；
    - 穿鱼人帽的伪装玩家：帽子给 `merm`＋`mermdisguise` 双标签（[hats.lua L2945-L2953](../../../raw/current/scripts/prefabs/hats.lua#L2945-L2953)）→ **被拒绝**。
-2. **回血来源（OnHealFn）**：`SetHealthAmount(0)` 使组件自身 delta 为 0（0×efficientuser 乘数仍 0），真实回血全部在回调里直连 `health:DoDelta`——目标带 `player` 标签回 `HEALING_MEDSMALL×2`＝16，否则（鱼人 NPC）回 `HEALING_SUPERHUGE`＝100（[L26](../../../raw/current/scripts/prefabs/mosquitomermsalve.lua#L26)、[tuning L2023/L2030](../../../raw/current/scripts/tuning.lua#L2022-L2030)）。手动分支不乘 efficientuser。
+2. **回血来源（OnHealFn）**：`SetHealthAmount(0)` 使组件自身 delta 为 0（0×efficientuser 乘数仍 0），真实回血全部在回调里直连 `health:DoDelta`——目标带 `player` 标签回 `HEALING_MEDSMALL×2`＝16，否则（鱼人 NPC）回 `HEALING_SUPERHUGE`＝100（[L26](../../../raw/current/scripts/prefabs/mosquitomermsalve.lua#L26)、[tuning L2033/L2040](../../../raw/current/scripts/tuning.lua#L2032-L2040)）。手动分支不乘 efficientuser。
 3. **canheal 双保险**：回调里 `DoDelta` 前先查 `target.components.health.canheal`（防 `healerbuffs` 标签把 Heal 引到不可治疗对象上，[L28-L31](../../../raw/current/scripts/prefabs/mosquitomermsalve.lua#L28-L31)、[healer.lua L38](../../../raw/current/scripts/components/healer.lua#L38)）；本品自身**没有** `healerbuffs` 标签，不会给不可常规治疗的目标冒出 HEAL 候选。
-4. **再生 buff（技能加成）**：正常 `HEAL` 动作先拒绝已死亡目标或玩家鬼魂，此时不进入 `healer:Heal`，也不消耗注射液。有效活体经治疗门禁进入回调后，若使用者激活 `wurt_mosquito_craft_3`，便用 `merm_healthregenbuff` 作为状态键和 Prefab 名向目标请求挂接。`AddDebuff` 再确认目标活体且启用了 debuff。目标仍存活但禁用 debuff 时没有再生，回调不读取挂接结果，`healer:Heal` 仍消耗注射液。`_3` 节点的效果在用药者回调侧执行。[动作门禁](../../../raw/current/scripts/actions.lua#L3217-L3225)、[治疗与消耗](../../../raw/current/scripts/components/healer.lua#L21-L50)、[挂接请求](../../../raw/current/scripts/prefabs/mosquitomermsalve.lua#L33-L38)、[二次门禁](../../../raw/current/scripts/entityscript.lua#L2140-L2154)、[技能定义](../../../raw/current/scripts/prefabs/skilltree_wurt.lua#L211-L215)
+4. **再生 buff（技能加成）**：正常 `HEAL` 动作先拒绝已死亡目标或玩家鬼魂，此时不进入 `healer:Heal`，也不消耗注射液。有效活体经治疗门禁进入回调后，若使用者激活 `wurt_mosquito_craft_3`，便用 `merm_healthregenbuff` 作为状态键和 Prefab 名向目标请求挂接。`AddDebuff` 再确认目标活体且启用了 debuff。目标仍存活但禁用 debuff 时没有再生，回调不读取挂接结果，`healer:Heal` 仍消耗注射液。`_3` 节点的效果在用药者回调侧执行。[动作门禁](../../../raw/current/scripts/actions.lua#L3218-L3226)、[治疗与消耗](../../../raw/current/scripts/components/healer.lua#L21-L50)、[挂接请求](../../../raw/current/scripts/prefabs/mosquitomermsalve.lua#L33-L38)、[二次门禁](../../../raw/current/scripts/entityscript.lua#L2148-L2162)、[技能定义](../../../raw/current/scripts/prefabs/skilltree_wurt.lua#L211-L215)
 
 ### 再生 buff 结算（merm_healthregenbuff）
 
 - `merm_healthregenbuff` 独立注册，简中 `STRINGS.NAMES` 未找到同名键。「鱼人再生」是效果描述。主模拟构造隐藏的 `CLASSIFIED`、`debuff` 与 `timer`，客户端实例在零秒任务中自删。[注册](../../../raw/current/scripts/prefabs/merm_healthregenbuff.lua#L69)、[构造](../../../raw/current/scripts/prefabs/merm_healthregenbuff.lua#L37-L67)
-- 周期 1 秒一跳、持续 `MERM_HEALTHREGEN_DURATION`＝10 秒：玩家目标每跳 1 点、其他（鱼人）每跳 5 点；两类目标名义均至多 10 跳（满打 10／50 点）；目标死亡或计时结束即停止（[OnTick L1-L13](../../../raw/current/scripts/prefabs/merm_healthregenbuff.lua#L1-L13)、[OnAttached L15-L22](../../../raw/current/scripts/prefabs/merm_healthregenbuff.lua#L15-L22)、[tuning L8296-L8300](../../../raw/current/scripts/tuning.lua#L8296-L8300)）。
+- 周期 1 秒一跳、持续 `MERM_HEALTHREGEN_DURATION`＝10 秒：玩家目标每跳 1 点、其他（鱼人）每跳 5 点；两类目标名义均至多 10 跳（满打 10／50 点）；目标死亡或计时结束即停止（[OnTick L1-L13](../../../raw/current/scripts/prefabs/merm_healthregenbuff.lua#L1-L13)、[OnAttached L15-L22](../../../raw/current/scripts/prefabs/merm_healthregenbuff.lua#L15-L22)、[tuning L8327-L8331](../../../raw/current/scripts/tuning.lua#L8327-L8331)）。
 - 计时与跳的节拍：10 秒计时器在 buff 实体工厂创建即启动（[fn L62-L64](../../../raw/current/scripts/prefabs/merm_healthregenbuff.lua#L62-L64)），1 秒周期在挂接（`OnAttached`）时才开始；刷新（同名 buff 重复挂接走 `OnExtended`）先重开 10 秒计时、再取消并重建周期任务（[OnExtended L30-L35](../../../raw/current/scripts/prefabs/merm_healthregenbuff.lua#L30-L35)）。到期与第 10 跳可能落在同一 tick（调度表按 `pairs` 遍历、无固定先后，[scheduler L179-L200](../../../raw/current/scripts/scheduler.lua#L179-L200)），末跳不保证执行——上文「至多」即此含义；本 buff 无额外帧余量（对照犁地草膏的 1 帧设计）。
 - 玩家移除前的 `OnDespawn` 会调用 `debuffable:RemoveOnDespawn()`。再生载体设 `keepondespawn=true`，该步保留状态。目标死亡事件仍会停止再生。[载体配置](../../../raw/current/scripts/prefabs/merm_healthregenbuff.lua#L56-L60)、[移除前清理](../../../raw/current/scripts/prefabs/player_common.lua#L1434)、[标记消费](../../../raw/current/scripts/components/debuffable.lua#L39-L49)、[死亡监听](../../../raw/current/scripts/prefabs/merm_healthregenbuff.lua#L15-L22)
 - 存读档：buff 实体自身 `persists = false`（[L52](../../../raw/current/scripts/prefabs/merm_healthregenbuff.lua#L52)），不入常规存档，由宿主 `debuffable` 的 OnSave／OnLoad 嵌套存取整体还原（[debuffable.lua L126-L150](../../../raw/current/scripts/components/debuffable.lua#L126-L150)），到期剩余时间随实体 timer 的 timeleft 恢复（[timer.lua L135-L142](../../../raw/current/scripts/components/timer.lua#L135-L142)），读档后经 `RegisterDebuff` 重走挂接、重起 1 秒周期（[debuffable L72-L93](../../../raw/current/scripts/components/debuffable.lua#L72-L93)）。
 
 ## 常见陷阱与限制
 
-- **边界：只认 `merm` 标签**：对满足通用候选条件的非鱼人目标（韦伯、其他未伪装玩家等）使用 → 动作候选仍会出现（HEAL 候选只看通用条件：场景路径另查骑乘、自用路径只查 `CanHeal()`，均不看本品 CanHealFn），点下去才知道无效——且被拒绝时不消耗；被通用条件挡住的目标（如 `cannotheal` 的 Wanda）连候选都没有。[healer.lua L28-L34](../../../raw/current/scripts/components/healer.lua#L28-L34)、[componentactions L1346-L1362](../../../raw/current/scripts/componentactions.lua#L1346-L1362)、[componentactions L2737-L2741](../../../raw/current/scripts/componentactions.lua#L2737-L2741)
+- **边界：只认 `merm` 标签**：对满足通用候选条件的非鱼人目标（韦伯、其他未伪装玩家等）使用 → 动作候选仍会出现（HEAL 候选只看通用条件：场景路径另查骑乘、自用路径只查 `CanHeal()`，均不看本品 CanHealFn），点下去才知道无效——且被拒绝时不消耗；被通用条件挡住的目标（如 `cannotheal` 的 Wanda）连候选都没有。[healer.lua L28-L34](../../../raw/current/scripts/components/healer.lua#L28-L34)、[componentactions L1355-L1371](../../../raw/current/scripts/componentactions.lua#L1355-L1371)、[componentactions L2746-L2750](../../../raw/current/scripts/componentactions.lua#L2746-L2750)
 - **边界：鱼人帽是反例**：伪装玩家有 `merm` 标签但被 `mermdisguise` 排除；给伪装玩家用药是无效消耗前的拒绝（不消耗）。[hats.lua L2945-L2953](../../../raw/current/scripts/prefabs/hats.lua#L2945-L2953)
 - **误区：改 `SetHealthAmount` 只会"无效"**：`Heal` 先按组件基础量（`self.health`×efficientuser 乘数）`DoDelta`，**再**调 `OnHeal`（[healer.lua L36-L44](../../../raw/current/scripts/components/healer.lua#L36-L44)）——把 `SetHealthAmount` 改成正数不是无效也不是替换，而是在原回调（+16／+100）之外**叠加**一份基础回血；要改实际回血数值须覆写 `OnHeal`（见下节示例）。[L70-L73](../../../raw/current/scripts/prefabs/mosquitomermsalve.lua#L70-L73)
-- **边界：再生技能看使用者，即时数值按目标分档**。无 `_3` 的沃特自用即时回复 16 点、给鱼人 NPC 即时回复 100 点，两者均无再生。使用者有 `_3` 且通过目标的状态门禁时，治疗目标（含沃特自己）才获得追加再生。[治疗回调](../../../raw/current/scripts/prefabs/mosquitomermsalve.lua#L26-L38)、[状态门禁](../../../raw/current/scripts/entityscript.lua#L2140-L2154)
+- **边界：再生技能看使用者，即时数值按目标分档**。无 `_3` 的沃特自用即时回复 16 点、给鱼人 NPC 即时回复 100 点，两者均无再生。使用者有 `_3` 且通过目标的状态门禁时，治疗目标（含沃特自己）才获得追加再生。[治疗回调](../../../raw/current/scripts/prefabs/mosquitomermsalve.lua#L26-L38)、[状态门禁](../../../raw/current/scripts/entityscript.lua#L2148-L2162)
 - **边界：不可燃**：无 `burnable`／`propagator`，作祟 `MakeHauntableLaunch` 只弹飞（[L75](../../../raw/current/scripts/prefabs/mosquitomermsalve.lua#L75)）；**无新鲜度**（全文无 `perishable`，逐文件复核）。
 
 ## 关联机制导航
@@ -108,7 +108,7 @@ end)
 - 调整与验证（示例按四条路径回源走查，[healer.lua L36-L44](../../../raw/current/scripts/components/healer.lua#L36-L44)、[原回调 L21-L39](../../../raw/current/scripts/prefabs/mosquitomermsalve.lua#L21-L39)）：
   1. **玩家目标**（含无 `_3` 的沃特自用）：即时 +32，无再生——`player` 标签分支。
   2. **鱼人 NPC 目标**：即时 +200，无再生——非 `player` 分支。
-  3. **使用者有 `_3`**：新回调通过 `AddDebuff` 请求给目标挂 `merm_healthregenbuff`。目标存活、未变成玩家鬼魂且允许 debuff 时，再生才会生效，每跳回复玩家 1 点或鱼人 NPC 5 点。[挂接门禁](../../../raw/current/scripts/entityscript.lua#L2140-L2154)
+  3. **使用者有 `_3`**：新回调通过 `AddDebuff` 请求给目标挂 `merm_healthregenbuff`。目标存活、未变成玩家鬼魂且允许 debuff 时，再生才会生效，每跳回复玩家 1 点或鱼人 NPC 5 点。[挂接门禁](../../../raw/current/scripts/entityscript.lua#L2148-L2162)
   4. **伪装鱼人（鱼人帽）**：`canhealfn` 未动，`NOT_MERM` 拒绝发生在回调之前——不治疗、不消耗，示例代码不执行。
 - 反例（不要这样写）：新回调里算完 32／200 后再"补调"保存的原回调——原回调自带 +16／+100，两份即时治疗都会执行；或只替换 delta 计算而删掉 `_3` 分支——技能再生静默丢失。
 
@@ -122,5 +122,7 @@ end)
 - 机械校验（页面、导航、严格链接、索引一致性）：2026-11-14 外部复检修订，随报告回执执行（见修订回执）。
 
 相关：[[reference/components/healer]]、[[reference/prefabs/mosquitomusk]]、[[reference/prefabs/mosquitosack]]。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/remedies-index|药剂与修补]]、[[index/reference/prefabs/index|原版 Prefab 索引]]。

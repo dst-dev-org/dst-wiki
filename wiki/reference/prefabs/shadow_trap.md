@@ -1,13 +1,13 @@
 ---
 title: "暗影陷阱与减速表现（shadow_trap）"
 created: "2026-11-04"
-updated: "2026-11-20"
+updated: "2026-12-20"
 type: prefab
 summary: "暗影秘典“暗影陷阱”法术的两个注册：玩法陷阱 shadow_trap 与目标减速贴片 shadow_trap_debuff_fx；核验工厂、端、生成点、父挂与清理。"
 aliases: ["shadow_trap", "shadow_trap_debuff_fx", "暗影陷阱", "影陷阱", "Shadow Sneak", "陷阱减速贴片"]
 tags: [prefab, fx, server-client]
 size_class: standard
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/shadow_trap.lua", "stategraphs/SGshadow_trap.lua", "prefabs/waxwelljournal.lua", "prefabs/reticuleaoe.lua", "prefabs/shadow_pillar.lua", "prefabs/shadowwaxwell.lua", "prefabs/rabbit.lua", "prefabs/bunnyman.lua", "prefabs/monkey.lua", "prefablist.lua", "tuning.lua", "components/locomotor.lua", "components/hauntable.lua", "components/timer.lua", "components/map.lua", "scrapbook_prefabs.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -20,23 +20,23 @@ status: active
 
 - 职责与适用：同文件两注册。`shadow_trap` 是法术落地的陷阱（无生命／战斗／物理，靠 SG 播动画，醒来每 0.1 秒探测 3 距离，爆炸在 6 距离结算）；`shadow_trap_debuff_fx` 是目标减速／恐慌贴片（`CLASSIFIED`、`FinalOffset(7)`）。[注册](../../../raw/current/scripts/prefabs/shadow_trap.lua#L415-L416)、[陷阱](../../../raw/current/scripts/prefabs/shadow_trap.lua#L299-L349)、[贴片](../../../raw/current/scripts/prefabs/shadow_trap.lua#L383-L413)
 - 优先使用：查“暗影陷阱／影陷阱／减速贴片”选本页；柱底贴片归 [[reference/prefabs/shadow_pillar]]，施法圈与落点见 [[reference/prefabs/reticuleaoe]]。
-- 重要副作用：命中目标各出 `shadow_despawn`、补 0 伤害 `attacked`（`noattack` 状态跳过）；可恐慌且非噩梦目标再 `Panic(12)`＋`"shadow_trap"` 键 2/3 外部移速 12 秒；带 `has_nightmare_state` 的兔子／兔人／猴子改推 `ms_forcenightmarestate`，不减速。[结算](../../../raw/current/scripts/prefabs/shadow_trap.lua#L140-L184)、[参数](../../../raw/current/scripts/tuning.lua#L2829-L2832)
+- 重要副作用：命中目标各出 `shadow_despawn`、补 0 伤害 `attacked`（`noattack` 状态跳过）；可恐慌且非噩梦目标再 `Panic(12)`＋`"shadow_trap"` 键 2/3 外部移速 12 秒；带 `has_nightmare_state` 的兔子／兔人／猴子改推 `ms_forcenightmarestate`，不减速。[结算](../../../raw/current/scripts/prefabs/shadow_trap.lua#L140-L184)、[参数](../../../raw/current/scripts/tuning.lua#L2839-L2842)
 - 修改边界：激活、爆炸与驱散由 SG 驱动，`TriggerTrap` 仅在 `activated` 标签下开始扫描；陷阱加 `NOBLOCK` 退出部署检查。施法成本见 [[reference/prefabs/waxwelljournal#轮盘法术与扣减|暗影秘典]]。动画包与专服表现未运行核验。[触发](../../../raw/current/scripts/prefabs/shadow_trap.lua#L190-L207)
 
 ## 注册与构造
 
-两注册同文件末尾返回，均 `CreateEntity` 手工组装并联网：`shadow_trap` 仅主模拟建柱底贴片、计时器与 SG；`shadow_trap_debuff_fx` 的 `persists=false`，仅主模拟排队循环动画并暴露 `OnSetTarget`／`KillFX`。[返回](../../../raw/current/scripts/prefabs/shadow_trap.lua#L415-L416) `prefablist.lua` 登记文件，加载即注册两名。[prefablist](../../../raw/current/scripts/prefablist.lua#L1116-L1116)
+两注册同文件末尾返回，均 `CreateEntity` 手工组装并联网：`shadow_trap` 仅主模拟建柱底贴片、计时器与 SG；`shadow_trap_debuff_fx` 的 `persists=false`，仅主模拟排队循环动画并暴露 `OnSetTarget`／`KillFX`。[返回](../../../raw/current/scripts/prefabs/shadow_trap.lua#L415-L416) `prefablist.lua` 登记文件，加载即注册两名。[prefablist](../../../raw/current/scripts/prefablist.lua#L1120)
 
 | 注册名／变体 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
 | `shadow_trap` | `fn`：Transform／AnimState／SoundEmitter／Network → 双平台忽略标签 → bank／build `shadow_trap` 播 `spawn` → `net_event("shadow_trap.shockwave")` → `SetPristine` → 非主模拟早退；主模拟建 `base`、`timer`（`lifetime`＝3 个 `total_day_time`）、监听 `timerdone`／`onsink`、`SetStateGraph`，暴露 `EnableGroundFX`／`EnableTargetFX`／`TriggerTrap` 与睡醒／读档回调。 | 联网玩法陷阱，默认持久化，触发或驱散后 `persists=false`；`OnShockwave` 在生成端本地建非联网冲击波（黑色半透明、缩放 1.9、animover 自删），专服不建。[工厂](../../../raw/current/scripts/prefabs/shadow_trap.lua#L299-L349)、[冲击波](../../../raw/current/scripts/prefabs/shadow_trap.lua#L273-L297) |
 | `shadow_trap_debuff_fx` | `fxfn`：Transform／AnimState／Network → `NOCLICK`、`CLASSIFIED`（`FX` 被注释：父挂后仍会悬浮）→ bank／build `shadow_trap_debuff`、播 `debuff_pre_medium`、alpha 0.5、`SetFinalOffset(7)` → `SetPristine` → 非主模拟早退；主模拟 `PushAnimation("debuff_loop_medium")`、暴露 `OnSetTarget`／`KillFX`、`persists=false`。 | 联网贴附表现；`OnSetTarget` 按目标 `smallcreature`／`largecreature` 切 small／large，否则 medium；`KillFX` 播 `debuff_pst_*` 后 animover 自删。[工厂](../../../raw/current/scripts/prefabs/shadow_trap.lua#L383-L413)、[收尾](../../../raw/current/scripts/prefabs/shadow_trap.lua#L351-L381) |
 
-名称核验：`languages/chinese_s.po` 只有 `STRINGS.SPELLS.SHADOW_TRAP`＝“暗影陷阱”（msgid “Shadow Sneak”），两注册名都无 `STRINGS.NAMES.*`；标题用官方法术名＋效果描述。[po](../../../raw/current/scripts/languages/chinese_s.po#L415774-L415777)
+名称核验：`languages/chinese_s.po` 只有 `STRINGS.SPELLS.SHADOW_TRAP`＝“暗影陷阱”（msgid “Shadow Sneak”），两注册名都无 `STRINGS.NAMES.*`；标题用官方法术名＋效果描述。[po](../../../raw/current/scripts/languages/chinese_s.po#L419204-L419207)
 
 ### 生成点与清理
 
-- `shadow_trap`：唯一生成点是 `waxwelljournal.lua` 的 `TrapSpellFn`（平台落点移除 `ignorewalkableplatforms`）。`prefablist`／`prefabs` 表只是加载／预载声明；`scrapbook` 条目被注释，兔子／兔人／猴子只留注释，`magic_pumpkin` 只播同名音效。[施法](../../../raw/current/scripts/prefabs/waxwelljournal.lua#L56-L68)、[预载](../../../raw/current/scripts/prefabs/waxwelljournal.lua#L10-L20)、[注释](../../../raw/current/scripts/scrapbook_prefabs.lua#L2193-L2193)
+- `shadow_trap`：唯一生成点是 `waxwelljournal.lua` 的 `TrapSpellFn`（平台落点移除 `ignorewalkableplatforms`）。`prefablist`／`prefabs` 表只是加载／预载声明；`scrapbook` 条目被注释，兔子／兔人／猴子只留注释，`magic_pumpkin` 只播同名音效。[施法](../../../raw/current/scripts/prefabs/waxwelljournal.lua#L56-L68)、[预载](../../../raw/current/scripts/prefabs/waxwelljournal.lua#L10-L20)、[注释](../../../raw/current/scripts/scrapbook_prefabs.lua#L2225)
 - `shadow_trap_debuff_fx`：唯一生成点在同文件 `TryTrapTarget`，父挂目标后立即 `OnSetTarget`；同文件 `prefabs` 表预载。[生成](../../../raw/current/scripts/prefabs/shadow_trap.lua#L171-L179)
 - 父挂：柱底贴片、目标圈、冲击波父挂陷阱（:327-328、:104-105、:296）；贴片父挂目标（:175）；`shadow_despawn` 命中时随目标平台、驱散时父挂陷阱（:150-158、SG :199）；`shadow_glob_fx` 平台父挂平台。[父挂](../../../raw/current/scripts/prefabs/shadow_trap.lua#L327-L330)、[平台脱钩](../../../raw/current/scripts/prefabs/shadow_trap.lua#L150-L158)
 - 清理（陷阱）：`lifetime` 到期 → `DispellTrap`：睡着直接 Remove，否则 `GoToState("dispell")` 后 1 秒 Remove；触发态关目标圈、`base:KillFX()`、`TriggerTrap`，扫描 0.75 秒停、0.5 秒关地面痕、1.2 秒＋10 帧 Remove；触发后 `DispellTrap` 直接返回。[驱散](../../../raw/current/scripts/prefabs/shadow_trap.lua#L209-L224)、[扫描收尾](../../../raw/current/scripts/prefabs/shadow_trap.lua#L190-L207)、[SG 驱散](../../../raw/current/scripts/stategraphs/SGshadow_trap.lua#L189-L231)
@@ -50,7 +50,7 @@ status: active
 | `组件：hauntable／locomotor（目标侧）` | 读 `panicable` 判可恐慌；`Panic(12)` 后设 2/3 外部移速，12 秒后移除。 | 主模拟；贴片与减速只在目标有 locomotor 时挂。 | [[reference/components/hauntable]]、[[reference/components/locomotor]]；[结算](../../../raw/current/scripts/prefabs/shadow_trap.lua#L168-L180) |
 | `组件：rooted` | **未使用**：陷阱只减速＋恐慌，不定身；定身对照 [[reference/prefabs/shadow_pillar]]。 | — | [[reference/components/rooted]]；[对照](../../../raw/current/scripts/prefabs/shadow_trap.lua#L168-L180) |
 | `SG／状态标签` | 工厂暴露 `base` 与 `TriggerTrap`／`EnableTargetFX`／`EnableGroundFX`；陷阱 Lua 读 `canactivate`／`candetect`／`near`／`activated` 并调 `GoToState`。 | 主模拟；`activate`／`activating_loop`／`trigger`／`dispell` 带 `activated`。 | [SG](../../../raw/current/scripts/stategraphs/SGshadow_trap.lua#L97-L231) |
-| `事件：ms_forcenightmarestate` | 对 `has_nightmare_state` 目标推该事件（时长 480 秒＋随机）；兔子、兔人、[[reference/prefabs/monkey#梦魇转换与掉落|猴子]]监听并变形。 | 主模拟；与恐慌／减速互斥。 | [推送](../../../raw/current/scripts/prefabs/shadow_trap.lua#L162-L164)、[兔子](../../../raw/current/scripts/prefabs/rabbit.lua#L436-L437)、[兔人](../../../raw/current/scripts/prefabs/bunnyman.lua#L688-L689)、[猴子](../../../raw/current/scripts/prefabs/monkey.lua#L514-L515) |
+| `事件：ms_forcenightmarestate` | 对 `has_nightmare_state` 目标推该事件（时长 480 秒＋随机）；兔子、兔人、[[reference/prefabs/monkey#梦魇转换与掉落|猴子]]监听并变形。 | 主模拟；与恐慌／减速互斥。 | [推送](../../../raw/current/scripts/prefabs/shadow_trap.lua#L162-L164)、[兔子](../../../raw/current/scripts/prefabs/rabbit.lua#L436-L437)、[兔人](../../../raw/current/scripts/prefabs/bunnyman.lua#L689-L690)、[猴子](../../../raw/current/scripts/prefabs/monkey.lua#L514-L515) |
 | `关联 FX：shadow_pillar_base_fx` | 生成、父挂并缩放 0.7；`trigger` 态 `KillFX`，`collidewithboat` 时直接 `Remove`。 | 联网 FX；工厂与降下表现归影柱页。 | [[reference/prefabs/shadow_pillar]]；[生成](../../../raw/current/scripts/prefabs/shadow_trap.lua#L327-L330) |
 | `关联 FX：reticuleaoeshadowtarget_6` | `EnableTargetFX(true)` 生成并父挂陷阱，关闭时 `KillFX`；黑色 `idle_target_6` 目标圈。 | 联网 target FX；`trigger` 态关闭。 | [[reference/prefabs/reticuleaoe]]；[开关](../../../raw/current/scripts/prefabs/shadow_trap.lua#L101-L111) |
 | `关联 FX：shadow_glob_fx` | 激活期间每帧按环状偏移尝试（26 点），0.7 内无 `shadowtrail` 才落痕；触发／非撞船驱散时各一枚。 | 主模拟；平台父挂平台，海面无平台开涟漪。 | [[reference/prefabs/shadow_glob_fx]]；[地面痕](../../../raw/current/scripts/prefabs/shadow_trap.lua#L28-L97) |
@@ -97,7 +97,7 @@ end
 
 ## 常见陷阱与限制
 
-- **误区：`prefablist` 登记名字不等于会生成**：该表登记要加载的文件，实际生成点只有 waxwelljournal 的 `TrapSpellFn`；`scrapbook_prefabs` 条目被注释，其余命中只是注释或音效名。[生成](../../../raw/current/scripts/prefabs/waxwelljournal.lua#L56-L68)、[注释](../../../raw/current/scripts/scrapbook_prefabs.lua#L2193-L2193)
+- **误区：`prefablist` 登记名字不等于会生成**：该表登记要加载的文件，实际生成点只有 waxwelljournal 的 `TrapSpellFn`；`scrapbook_prefabs` 条目被注释，其余命中只是注释或音效名。[生成](../../../raw/current/scripts/prefabs/waxwelljournal.lua#L56-L68)、[注释](../../../raw/current/scripts/scrapbook_prefabs.lua#L2225)
 - **误区：陷阱是纯视觉或“地雷”组件**：源码注释明确不用 `mine`，自建探测、激活与结算；本体无生命／战斗／物理，伤害为 0。[注释](../../../raw/current/scripts/prefabs/shadow_trap.lua#L23-L23)、[结算](../../../raw/current/scripts/prefabs/shadow_trap.lua#L140-L184)
 - **边界：探测半径与命中半径不同，实体 `noattack` 标签与 SG 的 `noattack` 状态也不是同一条件**：3 距离激活、6 距离结算；实体 `noattack` 标签只在探测排除表中，爆炸命中表不排除，带该标签仍可被命中；命中后是否跳过 0 伤害 `attacked`，另由目标是否有 SG 且当前带 `noattack` 状态标签判定（无 SG 时不跳过）。[常量](../../../raw/current/scripts/prefabs/shadow_trap.lua#L115-L123)、[命中](../../../raw/current/scripts/prefabs/shadow_trap.lua#L162-L179)
 - **边界：噩梦生物走另一条分支**：带 `has_nightmare_state` 的兔子／兔人／猴子不进入恐慌／减速分支，改为被推噩梦状态；`CanPanic` 也认该字段。[判定](../../../raw/current/scripts/prefabs/shadow_trap.lua#L125-L129)、[分支](../../../raw/current/scripts/prefabs/shadow_trap.lua#L162-L180)
@@ -113,3 +113,4 @@ end
 
 返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]、[[index/reference/prefabs/index|Prefab 索引]]；其他外围表现见 [[index/reference/prefabs/fx-index|FX 主题总索引]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 3 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-11）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

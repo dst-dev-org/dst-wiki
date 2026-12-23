@@ -1,12 +1,12 @@
 ---
 title: "铲子与黄金铲子（shovel／goldenshovel）"
 created: "2026-11-05"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: prefab
 summary: "MakeShovel 工厂两注册的基础挖掘工具族：DIG 工具与弱武器、耐久消耗（金铲折算）、HANDS 装备持握与皮肤接线、耗尽即移除的组装入口。"
 aliases: ["shovel", "goldenshovel", "铲子", "黄金铲子", "Shovel", "Regal Shovel", "金铲", "挖掘工具", "铲子挖坑", "shovel_feathered", "shovel_heart", "shovel_invisible", "shovel_northern", "shovel_rose", "shovel_spoon", "shovel_victorian", "goldenshovel_advent", "薄荷金铲子", "goldenshovel_invisible", "goldenshovel_northern"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/shovel.lua", "components/equippable.lua", "components/tool.lua", "components/weapon.lua", "components/finiteuses.lua", "actions.lua", "componentactions.lua", "bufferedaction.lua", "entityscript.lua", "standardcomponents.lua", "modutil.lua", "mainfunctions.lua", "constants.lua", "tuning.lua", "languages/chinese_s.po", "prefabskins.lua", "prefabskin.lua", "prefabs/skinprefabs.lua"]
 reliability: verified
 validation: source-reviewed
@@ -29,11 +29,11 @@ status: active
 | `shovel` | `MakeShovel("shovel", nil, nil, nil, assets)`：data 为 nil 走全默认——bank／build `shovel`、anim `idle`、swap_build／sym_name `swap_shovel`、`maxfiniteuses=TUNING.SHOVEL_USES` | 铲子本体；无 common／master postinit，行为全部来自共同初始化。[调用](../../../raw/current/scripts/prefabs/shovel.lua#L249)、[默认值](../../../raw/current/scripts/prefabs/shovel.lua#L33-L41) |
 | `goldenshovel` | `MakeShovel("goldenshovel", nil, gold_master_postinit, GOLD_DATA, gold_assets)`：共同初始化后追加 master postinit | GOLD_DATA 改 bank／build `goldenshovel`、swap_build／sym_name `swap_goldenshovel`（anim 仍默认 `idle`）；postinit 把 DIG 消耗与攻击磨损折算为 1/`TUNING.GOLDENTOOLFACTOR`，并接装备金音。[GOLD_DATA](../../../raw/current/scripts/prefabs/shovel.lua#L131-L137)、[postinit](../../../raw/current/scripts/prefabs/shovel.lua#L145-L150) |
 
-名称键核验：`STRINGS.NAMES.SHOVEL`＝"铲子"（Shovel）、`STRINGS.NAMES.GOLDENSHOVEL`＝"黄金铲子"（Regal Shovel），均出自本快照 `languages/chinese_s.po`。[SHOVEL](../../../raw/current/scripts/languages/chinese_s.po#L349424-L349427)、[GOLDENSHOVEL](../../../raw/current/scripts/languages/chinese_s.po#L343454-L343457)
+名称键核验：`STRINGS.NAMES.SHOVEL`＝"铲子"（Shovel）、`STRINGS.NAMES.GOLDENSHOVEL`＝"黄金铲子"（Regal Shovel），均出自本快照 `languages/chinese_s.po`。[SHOVEL](../../../raw/current/scripts/languages/chinese_s.po#L352129-L352132)、[GOLDENSHOVEL](../../../raw/current/scripts/languages/chinese_s.po#L346119-L346122)
 
 工厂共同初始化顺序：实体基础＋`MakeInventoryPhysics` → 动画 → 公共端 `AddTag("tool")`、非 quagmire 加 `AddTag("weapon")`、`MakeInventoryFloatable` → `SetPristine` 端分界（客户端到此返回）→ 主模拟 inspectable／inventoryitem／tool →（非 quagmire）finiteuses／weapon → `AddInherentAction(ACTIONS.DIG)` → equippable → `MakeHauntableLaunch` → master postinit。[fn 全文](../../../raw/current/scripts/prefabs/shovel.lua#L57-L124)
 
-> 同文件 `prefabs/shovel.lua` 还注册 `fumaroleshovel`（气孔铲：共用工厂＋fumaroletool 机制与分档外观，官方名"呲啦铲"）；本页不展开，机制见 [[reference/prefabs/fumarole-tools]]。[同文件注册](../../../raw/current/scripts/prefabs/shovel.lua#L251)、[名称键](../../../raw/current/scripts/languages/chinese_s.po#L343159-L343162)
+> 同文件 `prefabs/shovel.lua` 还注册 `fumaroleshovel`（气孔铲：共用工厂＋fumaroletool 机制与分档外观，官方名"呲啦铲"）；本页不展开，机制见 [[reference/prefabs/fumarole-tools]]。[同文件注册](../../../raw/current/scripts/prefabs/shovel.lua#L251)、[名称键](../../../raw/current/scripts/languages/chinese_s.po#L345824-L345827)
 
 ## 关联机制导航
 
@@ -44,9 +44,9 @@ status: active
 | 组件：`weapon` | `SetDamage(TUNING.SHOVEL_DAMAGE)`；攻击扣次走 `attackwear`（组件默认 1，金铲 1/4） | 仅非 quagmire | [[reference/components/weapon#关键接口]]；[配置](../../../raw/current/scripts/prefabs/shovel.lua#L107-L108)、[攻击磨损](../../../raw/current/scripts/components/weapon.lua#L105-L121) |
 | 组件：`equippable` | `SetOnEquip`／`SetOnUnequip` 接持握与皮肤回调；槽位为组件默认 `EQUIPSLOTS.HANDS` | 两注册同（默认回调，未被 data 覆盖） | [[reference/components/equippable#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/shovel.lua#L113-L115)、[默认槽](../../../raw/current/scripts/components/equippable.lua#L29) |
 | 组件：`inspectable`／`inventoryitem` | 主模拟挂载，检视与拾取 | 两注册同 | [[reference/components/inspectable#关键接口]]、[[reference/components/inventoryitem#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/shovel.lua#L91-L92) |
-| helper：漂浮与作祟 | 公共端 `MakeInventoryFloatable("med", 0.05, {0.8,0.4,0.8}, true, 7, swap_data)`；主模拟 `MakeHauntableLaunch` | swap_data 用各注册的 swap_build／sym_name，漂浮换装与持握一致 | [[reference/components/floater#关键接口]]、[[reference/components/hauntable#按效果选工厂]]；[漂浮](../../../raw/current/scripts/prefabs/shovel.lua#L79)、[作祟](../../../raw/current/scripts/prefabs/shovel.lua#L117)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1772-L1790) |
-| 动作：`ACTIONS.DIG` | DIG 是 TOOLACTIONS 成员（`rmb=true, invalid_hold_action=true`）；`fn` 走 `DoToolWork`，要求目标 `workable` 的工作动作匹配并按 tool 效率结算；成功后 `BufferedAction:Do` 调 `invobject:OnUsedAsItem` 扣次 | 目标端资格归 workable；Lua 侧动作提供走 `DIG_tool` 标签处理器（USEITEM／EQUIPPED 两处） | [[reference/components/workable#关键接口]]；[DIG 定义](../../../raw/current/scripts/actions.lua#L369)、[fn 与 validfn](../../../raw/current/scripts/actions.lua#L1793-L1804)、[DoToolWork](../../../raw/current/scripts/actions.lua#L1693-L1738)、[TOOLACTIONS](../../../raw/current/scripts/constants.lua#L2187-L2196)、[EQUIPPED 处理器](../../../raw/current/scripts/componentactions.lua#L2507-L2520)、[USEITEM 处理器](../../../raw/current/scripts/componentactions.lua#L1845-L1857)、[扣次入口](../../../raw/current/scripts/bufferedaction.lua#L22-L37) |
-| API／登记：`AddInherentAction(ACTIONS.DIG)` | 把 DIG 登记为物品内置动作（写入 `inst.inherentactions`）并经 net_bytearray 同步客户端还原 | 登记、同步与 `EntityScript:CanDoAction` 的 Lua 消费均已核验（先查 `inherentactions[action]`，再查 `<action>_tool` 标签与持有者物品）；引擎侧动作扫描仍另有一层 | [登记](../../../raw/current/scripts/entityscript.lua#L419-L433)、[同步与还原](../../../raw/current/scripts/entityscript.lua#L101-L137)、[net 字段](../../../raw/current/scripts/entityscript.lua#L182)、[CanDoAction](../../../raw/current/scripts/entityscript.lua#L1819-L1835) |
+| helper：漂浮与作祟 | 公共端 `MakeInventoryFloatable("med", 0.05, {0.8,0.4,0.8}, true, 7, swap_data)`；主模拟 `MakeHauntableLaunch` | swap_data 用各注册的 swap_build／sym_name，漂浮换装与持握一致 | [[reference/components/floater#关键接口]]、[[reference/components/hauntable#按效果选工厂]]；[漂浮](../../../raw/current/scripts/prefabs/shovel.lua#L79)、[作祟](../../../raw/current/scripts/prefabs/shovel.lua#L117)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1565-L1583) |
+| 动作：`ACTIONS.DIG` | DIG 是 TOOLACTIONS 成员（`rmb=true, invalid_hold_action=true`）；`fn` 走 `DoToolWork`，要求目标 `workable` 的工作动作匹配并按 tool 效率结算；成功后 `BufferedAction:Do` 调 `invobject:OnUsedAsItem` 扣次 | 目标端资格归 workable；Lua 侧动作提供走 `DIG_tool` 标签处理器（USEITEM／EQUIPPED 两处） | [[reference/components/workable#关键接口]]；[DIG 定义](../../../raw/current/scripts/actions.lua#L369)、[fn 与 validfn](../../../raw/current/scripts/actions.lua#L1794-L1805)、[DoToolWork](../../../raw/current/scripts/actions.lua#L1694-L1739)、[TOOLACTIONS](../../../raw/current/scripts/constants.lua#L2186-L2195)、[EQUIPPED 处理器](../../../raw/current/scripts/componentactions.lua#L2516-L2529)、[USEITEM 处理器](../../../raw/current/scripts/componentactions.lua#L1854-L1866)、[扣次入口](../../../raw/current/scripts/bufferedaction.lua#L22-L37) |
+| API／登记：`AddInherentAction(ACTIONS.DIG)` | 把 DIG 登记为物品内置动作（写入 `inst.inherentactions`）并经 net_bytearray 同步客户端还原 | 登记、同步与 `EntityScript:CanDoAction` 的 Lua 消费均已核验（先查 `inherentactions[action]`，再查 `<action>_tool` 标签与持有者物品）；引擎侧动作扫描仍另有一层 | [登记](../../../raw/current/scripts/entityscript.lua#L419-L433)、[同步与还原](../../../raw/current/scripts/entityscript.lua#L101-L137)、[net 字段](../../../raw/current/scripts/entityscript.lua#L182)、[CanDoAction](../../../raw/current/scripts/entityscript.lua#L1827-L1843) |
 | API／数据：`TUNING` | `SHOVEL_USES`=25；`SHOVEL_DAMAGE`=`wilson_attack*.5`，wilson_attack=34×`multiplayer_attack_modifier`(1)→17（源码推导值）；`GOLDENTOOLFACTOR`=4×`multiplayer_goldentool_modifier`(1)→4 | 构造时读取；基数与被注释的调档值同段 | [SHOVEL_USES](../../../raw/current/scripts/tuning.lua#L159)、[SHOVEL_DAMAGE](../../../raw/current/scripts/tuning.lua#L363)、[基数](../../../raw/current/scripts/tuning.lua#L31-L37)、[GOLDENTOOLFACTOR](../../../raw/current/scripts/tuning.lua#L95) |
 | 资源：动画 | shovel：`shovel.zip`／`swap_shovel.zip`；goldenshovel：`goldenshovel.zip`／`swap_goldenshovel.zip` | 声明即使用：SetBank／SetBuild／swap 持握 | [assets](../../../raw/current/scripts/prefabs/shovel.lua#L1-L11)、[使用](../../../raw/current/scripts/prefabs/shovel.lua#L67-L69) |
 
@@ -58,8 +58,8 @@ status: active
 
 Steam build `27075228` 的注册与简中名如下。
 
-- `shovel`（7 款）包括 `shovel_feathered`（猎人铲子）、`shovel_heart`（红桃铲子）、`shovel_invisible`（拟真铲子）、`shovel_northern`（北欧铲子）、`shovel_rose`（怒放铲子）、`shovel_spoon`（巨人汤匙）、`shovel_victorian`（华丽铲子）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L1736-L1744)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11280-L11353)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L407310-L407342)
-- `goldenshovel`（3 款）依次为 `goldenshovel_advent`（薄荷金铲子）、`goldenshovel_invisible`（拟真黄金铲子）、`goldenshovel_northern`（华丽北欧铲子）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L957-L961)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6289-L6319)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L397730-L397742)
+- `shovel`（7 款）包括 `shovel_feathered`（猎人铲子）、`shovel_heart`（红桃铲子）、`shovel_invisible`（拟真铲子）、`shovel_northern`（北欧铲子）、`shovel_rose`（怒放铲子）、`shovel_spoon`（巨人汤匙）、`shovel_victorian`（华丽铲子）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L1748-L1756)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11415-L11488)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L410660-L410692)
+- `goldenshovel`（3 款）依次为 `goldenshovel_advent`（薄荷金铲子）、`goldenshovel_invisible`（拟真黄金铲子）、`goldenshovel_northern`（华丽北欧铲子）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L964-L968)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6366-L6396)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L400985-L400997)
 
 ## 典型接入
 
@@ -89,7 +89,7 @@ end)
 - **误区：金铲只能挖 25 次**：总量是 25"点"，DIG 每次消耗 1/`TUNING.GOLDENTOOLFACTOR`=1/4，约 100 次；攻击磨损同为 1/4（普通铲每击 1，约 25 击耗尽）。[折算](../../../raw/current/scripts/prefabs/shovel.lua#L145-L150)、[磨损取值](../../../raw/current/scripts/components/weapon.lua#L111-L120)
 - **quagmire 分支**：`TheNet:GetServerGameMode() == "quagmire"` 时两注册都不加 finiteuses／weapon，公共端也不加 weapon 标签；此时构造 `goldenshovel` 会因 gold postinit 直接索引 `inst.components.finiteuses` 报错（原版代码未判空），是否有 quagmire 生成点未核验，模组接入须判空。[分支一](../../../raw/current/scripts/prefabs/shovel.lua#L74-L77)、[分支二](../../../raw/current/scripts/prefabs/shovel.lua#L97-L109)
 - **耗尽即移除**：`SetOnFinished(inst.Remove)`，当前值降到 ≤0 且由正转非正时执行，物品直接消失并带 `usesdepleted` 标签；持有者另收 `toolbroke`（tool 组件监听 `percentusedchange`，无 rechargeable 时）。移除与进行中动作的时序未实测。[耗尽](../../../raw/current/scripts/components/finiteuses.lua#L64-L79)、[toolbroke](../../../raw/current/scripts/components/tool.lua#L1-L9)
-- **AddInherentAction 不是 DIG 资格的唯一天然来源**：客户端 Lua 的动作提供走 `DIG_tool` 标签处理器；服务端 `EntityScript:CanDoAction` 也会先查 `inherentactions`，两者是不同入口，不能因为看到标签处理器就断言数组无 Lua 消费。[处理器](../../../raw/current/scripts/componentactions.lua#L2507-L2520)、[登记](../../../raw/current/scripts/entityscript.lua#L419-L433)、[CanDoAction](../../../raw/current/scripts/entityscript.lua#L1819-L1835)
+- **AddInherentAction 不是 DIG 资格的唯一天然来源**：客户端 Lua 的动作提供走 `DIG_tool` 标签处理器；服务端 `EntityScript:CanDoAction` 也会先查 `inherentactions`，两者是不同入口，不能因为看到标签处理器就断言数组无 Lua 消费。[处理器](../../../raw/current/scripts/componentactions.lua#L2516-L2529)、[登记](../../../raw/current/scripts/entityscript.lua#L419-L433)、[CanDoAction](../../../raw/current/scripts/entityscript.lua#L1827-L1843)
 - **TUNING 读取时机**：三个键在实体构造时读取，改 tuning 只影响此后生成的物品；`GOLDENTOOLFACTOR` 与被注释的调档基数同段，改基数按 4×基数直接改变折算值。[基数](../../../raw/current/scripts/tuning.lua#L31-L32)
 
 ## 验证记录
@@ -102,3 +102,4 @@ end)
 
 返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

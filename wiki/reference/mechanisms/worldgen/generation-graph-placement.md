@@ -1,12 +1,12 @@
 ---
 title: 任务图连边与布局坐标
 created: "2026-12-12"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: mechanism
 summary: 从房间栈和图边追到 WorldSim 定位，按布局类型检查圆形坐标、空间预留和实体落点。
 aliases: [任务图连边, 房间栈, 布局坐标, 圆形布局, Graph, Edge, Stack, placement, RunForceDirected, ResetextentsForPoly]
 tags: [mechanism, worldgen, data]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources:
   - map/stack.lua
   - map/graphedge.lua
@@ -33,10 +33,10 @@ status: active
 
 ## 快速判断
 
-- **职责与适用**　新图上两个房间是否相连，先追 `Story` 和 `Graph`。同一房间内一圈对象如何排列，查 `object_layout` 对布局类型的分派。[建图入口](../../../../raw/current/scripts/map/forest_map.lua#L493-L506) [布局分派](../../../../raw/current/scripts/map/object_layout.lua#L109-L115)
+- **职责与适用**　新图上两个房间是否相连，先追 `Story` 和 `Graph`。同一房间内一圈对象如何排列，查 `object_layout` 对布局类型的分派。[建图入口](../../../../raw/current/scripts/map/forest_map.lua#L503-L516) [布局分派](../../../../raw/current/scripts/map/object_layout.lua#L109-L115)
 - **优先使用**　调整任务内连线看 `hub_room`、`make_loop` 和 `crosslink_factor`。调整一组对象的相对距离看布局的 `scale` 与点集。[任务参数](../../../../raw/current/scripts/map/storygen.lua#L870-L875) [连线分支](../../../../raw/current/scripts/map/storygen.lua#L1352-L1386) [落点缩放](../../../../raw/current/scripts/map/object_layout.lua#L476-L481)
 - **重要副作用**　构造 `Edge` 就会改两端的 `edges`。图方法还要登记边并通知 `WorldSim`，自行向节点列表塞一条记录会漏掉后两步。[构造](../../../../raw/current/scripts/map/graphedge.lua#L4-L13) [登记与提交](../../../../raw/current/scripts/map/network.lua#L331-L346)
-- **修改边界**　地表和洞穴的位置定义给出不同的 `layout_mode`，这里选择任务连接算法。建图之后由 `WorldSim` 初始化点并执行 Voronoi 分区。[位置默认值](../../../../raw/current/scripts/map/locations.lua#L2-L33) [分支](../../../../raw/current/scripts/map/storygen.lua#L885-L889) [初始化](../../../../raw/current/scripts/map/forest_map.lua#L497-L506)
+- **修改边界**　地表和洞穴的位置定义给出不同的 `layout_mode`，这里选择任务连接算法。建图之后由 `WorldSim` 初始化点并执行 Voronoi 分区。[位置默认值](../../../../raw/current/scripts/map/locations.lua#L2-L33) [分支](../../../../raw/current/scripts/map/storygen.lua#L885-L889) [初始化](../../../../raw/current/scripts/map/forest_map.lua#L507-L516)
 
 ## 关键流程
 
@@ -53,8 +53,8 @@ status: active
 |---|---|
 | 图内 `AddEdge` | 按 ID 调用时先断言两端已在图中，再转交 `AddEdgeByNode`。后者可以接收节点对象、补登缺少的节点，把边放入 `edges` 并调用 `AddLink`。[按 ID 查找](../../../../raw/current/scripts/map/network.lua#L349-L366) [对象路径](../../../../raw/current/scripts/map/network.lua#L310-L346) |
 | 跨图 `LockGraph` | 要求 `lock` 为真值、出口边 ID 未占用。新边放入 `exit_edges`，调用 `AddExternalLink`。边保存 `locked` 和颜色，未传颜色时用默认红色。[出口边](../../../../raw/current/scripts/map/network.lua#L257-L276) [边数据](../../../../raw/current/scripts/map/graphedge.lua#L21-L33) |
-| 地图定型 | 主分区调用 `WorldGen_VoronoiPass(100)`，添加区域的回调会补点并调用 `WorldGen_VoronoiPass(50)`。`WorldGen_Commit` 失败返回 `nil`，成功后转换地皮图。[分区](../../../../raw/current/scripts/map/forest_map.lua#L497-L506) [提交](../../../../raw/current/scripts/map/forest_map.lua#L520-L531) |
-| `save.map.topology` | `Edge:SaveEncode` 仅给两端 ID 和颜色。`Graph:SaveEncode` 汇集两类边，将颜色转成色表索引，写入节点时把匹配的端点 ID 改成节点序号，再递归子图。追锁条件应看建图时的任务和边。[边编码](../../../../raw/current/scripts/map/graphedge.lua#L61-L65) [颜色和边表](../../../../raw/current/scripts/map/network.lua#L101-L148) [端点替换](../../../../raw/current/scripts/map/network.lua#L151-L193) [地图入口](../../../../raw/current/scripts/map/forest_map.lua#L581-L588) |
+| 地图定型 | 主分区调用 `WorldGen_VoronoiPass(100)`，添加区域的回调会补点并调用 `WorldGen_VoronoiPass(50)`。`WorldGen_Commit` 失败返回 `nil`，成功后转换地皮图。[分区](../../../../raw/current/scripts/map/forest_map.lua#L507-L516) [提交](../../../../raw/current/scripts/map/forest_map.lua#L530-L541) |
+| `save.map.topology` | `Edge:SaveEncode` 仅给两端 ID 和颜色。`Graph:SaveEncode` 汇集两类边，将颜色转成色表索引，写入节点时把匹配的端点 ID 改成节点序号，再递归子图。追锁条件应看建图时的任务和边。[边编码](../../../../raw/current/scripts/map/graphedge.lua#L61-L65) [颜色和边表](../../../../raw/current/scripts/map/network.lua#L101-L148) [端点替换](../../../../raw/current/scripts/map/network.lua#L151-L193) [地图入口](../../../../raw/current/scripts/map/forest_map.lua#L591-L598) |
 
 ## 典型接入
 
@@ -83,5 +83,7 @@ status: active
 - 未运行游戏，未测具体种子下的连通性与落点。
 
 相关机制见 [[reference/mechanisms/worldgen/generation-terrain|房间地皮回调与海面生成]]、[[reference/mechanisms/worldgen/generation-selection|入口房间与随机布景分配]]。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/worldgen/index|世界生成与场景脚本]]。

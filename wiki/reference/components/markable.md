@@ -1,12 +1,12 @@
 ---
 title: "markable"
 created: "2026-10-20"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "牛年评选目标的按执行者标记／取消、编号池与业务回调；不是通用地图标记或持久投票系统。"
 aliases: ["牛年评选柱最多四个标记", "牛年投票标记", "重复标记取消", "markable"]
 tags: [component, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/markable.lua", "components/markable_proxy.lua", "components/yotb_stager.lua", "prefabs/yotb_post.lua", "actions.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -33,7 +33,7 @@ status: active
 | `Unmarkall()`／`unmarkallfn` | 先 fn(target) 清业务显示，再重建编号池和 marks；不逐项调用 unmarkfn，不修改 canbemarked。原比赛收尾显式使用。[方法](../../../raw/current/scripts/components/markable.lua#L70-L79) [收尾](../../../raw/current/scripts/components/yotb_stager.lua#L1151-L1161) |
 | `SetMarkable(bool)`／`canbemarked` | 维护 markable 标签，不拦直接 Mark；原柱子初始 false，由赛程阶段启停。[方法](../../../raw/current/scripts/components/markable.lua#L78-L79) [安装](../../../raw/current/scripts/prefabs/yotb_post.lua#L208-L213) |
 
-原 MARK 动作先试目标 markable，未成功才试 markable_proxy；文案的 UNMARK 分支仅查直接 markable，不应据显示文字反推代理标记状态。[动作](../../../raw/current/scripts/actions.lua#L2767-L2787) [候选](../../../raw/current/scripts/componentactions.lua#L578-L587)
+原 MARK 动作先试目标 markable，未成功才试 markable_proxy；文案的 UNMARK 分支仅查直接 markable，不应据显示文字反推代理标记状态。[动作](../../../raw/current/scripts/actions.lua#L2768-L2788) [候选](../../../raw/current/scripts/componentactions.lua#L587-L596)
 
 ## 典型接入
 
@@ -74,3 +74,4 @@ end)
 - 结构检查：本批格式、来源、链接／锚点、大小和登记；完整上限例经已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；四票上限、旧票取消／转投、NPC、阶段关闭与已排队动作、读档／断线待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

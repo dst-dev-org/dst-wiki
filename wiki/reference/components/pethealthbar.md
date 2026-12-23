@@ -1,12 +1,12 @@
 ---
 title: "pethealthbar"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "玩家侧宠物血条的双端同步桥接，绑定一个宠物并消费生命／附加条事件；不修改实际生命。"
 aliases: ["刷新阿比盖尔血条上限", "宠物血条同步", "pethealthbar"]
 tags: [component, ui, network-sync, event, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/pethealthbar.lua", "prefabs/wendy.lua", "prefabs/willow.lua", "prefabs/abigail.lua", "widgets/statusdisplays.lua"]
 reliability: verified
 validation: source-reviewed
@@ -27,13 +27,13 @@ status: active
 | 接口／字段 | 条件、作用与证据 |
 |---|---|
 | `SetPet(pet,symbol,maxhealth)` | 服务端用；pet 必须非 nil，随后直接读 pet.skinname／监听事件。换目标重设皮肤与百分比，**不能用 SetPet(nil) 解绑**；没有通用解绑方法。[实现](../../../raw/current/scripts/components/pethealthbar.lua#L257-L309) |
-| `SetMaxHealth(max_health)` | 只写 _maxhealth 的 net_ushortint，发 clientpetmaxhealthdirty；不写宠物 health，不自动跟踪其 maxhealth 变化。原阿比盖尔调实际生命上限后另更新玩家显示。[方法](../../../raw/current/scripts/components/pethealthbar.lua#L234-L239) [原桥接](../../../raw/current/scripts/prefabs/abigail.lua#L59-L74) |
-| `SetSymbol`／`SetSymbol2`／`SetPetSkin` | 前两者更新哈希与符号事件，皮肤 nil 映射 0；不是添加图标／皮肤资源接口。原阿比盖尔用两条符号表示已有药剂 Buff。[方法](../../../raw/current/scripts/components/pethealthbar.lua#L220-L250) [绑定初始化](../../../raw/current/scripts/prefabs/abigail.lua#L415-L425) |
+| `SetMaxHealth(max_health)` | 只写 _maxhealth 的 net_ushortint，发 clientpetmaxhealthdirty；不写宠物 health，不自动跟踪其 maxhealth 变化。原阿比盖尔调实际生命上限后另更新玩家显示。[方法](../../../raw/current/scripts/components/pethealthbar.lua#L234-L239) [原桥接](../../../raw/current/scripts/prefabs/abigail.lua#L61-L76) |
+| `SetSymbol`／`SetSymbol2`／`SetPetSkin` | 前两者更新哈希与符号事件，皮肤 nil 映射 0；不是添加图标／皮肤资源接口。原阿比盖尔用两条符号表示已有药剂 Buff。[方法](../../../raw/current/scripts/components/pethealthbar.lua#L220-L250) [绑定初始化](../../../raw/current/scripts/prefabs/abigail.lua#L417-L427) |
 | `GetPercent`／`GetMaxHealth` | 返回同步显示值；绑定后零延迟 InitPet 从宠物 health:GetPercent 取初值，随后听 healthdelta {newpercent,oldpercent,overtime}。不是服务端实时生命查询。[初始化](../../../raw/current/scripts/components/pethealthbar.lua#L252-L255) [事件消费](../../../raw/current/scripts/components/pethealthbar.lua#L37-L55) |
-| `pethealthbar_bonuschange` | 事件发在宠物，支持 max、newpercent、oldpercent、overtime；_maxbonus>0 才展示附加条。只消费数据，不给予实际额外生命。[接收](../../../raw/current/scripts/components/pethealthbar.lua#L57-L76) [原发送](../../../raw/current/scripts/prefabs/abigail.lua#L615-L631) |
+| `pethealthbar_bonuschange` | 事件发在宠物，支持 max、newpercent、oldpercent、overtime；_maxbonus>0 才展示附加条。只消费数据，不给予实际额外生命。[接收](../../../raw/current/scripts/components/pethealthbar.lua#L57-L76) [原发送](../../../raw/current/scripts/prefabs/abigail.lua#L617-L633) |
 | `GetOverTime()`／`GetPulse()`／`ResetPulse()` | 变化箭头由冻热／饥饿／火伤／腐蚀和恢复来源推断，不是净回血率；GetOverTime 映射状态为 -2～2，实际 OnUpdate 产生 0／1／2／3 状态。ResetPulse 仅 set_local(0)，供本地 HUD 消费。[读取](../../../raw/current/scripts/components/pethealthbar.lua#L188-L215) [状态](../../../raw/current/scripts/components/pethealthbar.lua#L312-L338) |
 
-组件没有存读和通用宠物删除清理钩子，绑定／重建归宿主；不能保留失效引用还继续 OnUpdate，也不能把热更新移除组件当完整解绑。原阿比盖尔 linktoplayer 设置跟随并绑定玩家血条，皮肤／Buff 图标也在该宿主链初始化。[宿主](../../../raw/current/scripts/prefabs/abigail.lua#L405-L425) [更新前提](../../../raw/current/scripts/components/pethealthbar.lua#L312-L326)
+组件没有存读和通用宠物删除清理钩子，绑定／重建归宿主；不能保留失效引用还继续 OnUpdate，也不能把热更新移除组件当完整解绑。原阿比盖尔 linktoplayer 设置跟随并绑定玩家血条，皮肤／Buff 图标也在该宿主链初始化。[宿主](../../../raw/current/scripts/prefabs/abigail.lua#L407-L427) [更新前提](../../../raw/current/scripts/components/pethealthbar.lua#L312-L326)
 
 ## 典型接入
 
@@ -54,7 +54,7 @@ AddPrefabPostInit("wendy", function(inst)
 end)
 ```
 
-仅更新当前目标的显示上限，不触发回血、不改变绑定／百分比／附加条；正常 healthdelta 仍由原监听消费。自定义巨大值、负值或小数应另核验 net_ushortint 的表示边界，不靠这段代码扩展网络类型。组件未安装、尚未绑定或宠物无效时不处理；重载仍由原宿主重绑，不保存自定义事件。停用重载移除接收端，后续阿比盖尔原逻辑仍可覆盖显示值。[原上限桥接](../../../raw/current/scripts/prefabs/abigail.lua#L59-L74)
+仅更新当前目标的显示上限，不触发回血、不改变绑定／百分比／附加条；正常 healthdelta 仍由原监听消费。自定义巨大值、负值或小数应另核验 net_ushortint 的表示边界，不靠这段代码扩展网络类型。组件未安装、尚未绑定或宠物无效时不处理；重载仍由原宿主重绑，不保存自定义事件。停用重载移除接收端，后续阿比盖尔原逻辑仍可覆盖显示值。[原上限桥接](../../../raw/current/scripts/prefabs/abigail.lua#L61-L76)
 
 ## 常见陷阱与限制
 
@@ -74,3 +74,4 @@ end)
 
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

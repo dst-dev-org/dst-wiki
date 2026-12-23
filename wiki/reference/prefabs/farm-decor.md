@@ -1,12 +1,12 @@
 ---
 title: "旧农场装饰（farm_decor 的 15 个注册）"
 created: "2026-11-28"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: prefab
 summary: "按注册查旧农场的岩石、栅栏柱、木枝和标牌。涵盖普通、烧毁及放置预览；装饰表只在未注册的一档农场对应的普通布局中选用 signright。"
 aliases: ["farm_decor", "farmrock", "farmrocktall", "farmrockflat", "stick", "stickright", "stickleft", "signleft", "fencepost", "fencepostright", "signright", "burntstickleft", "burntstick", "burntfencepostright", "burntfencepost", "burntstickright", "旧农场装饰", "旧农场放置预览装饰", "旧农场烧毁装饰"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: [prefabs/farm_decor.lua, prefabs/farmplot.lua, prefabs/world.lua, prefabutil.lua, components/placer.lua, components/burnable.lua, standardcomponents.lua, entityscript.lua, gamelogic.lua, recipes.lua, debugkeys.lua, map/layouts.lua, map/static_layouts/teleportato_potato_layout.lua, languages/chinese_s.po]
 reliability: verified
 validation: source-reviewed
@@ -64,8 +64,8 @@ status: active
 ### 农场本体
 
 - `plot(level)` 在非专服端初始化 `inst.decor` 并 `RefreshDecor(inst, false)`。刷新先逐件 `Remove()` 并取出旧装饰，再从当前表的每个键 `SpawnPrefab(item_name)`，将实体父节点设为农场、按原偏移定位并记入 `inst.decor`。该分支服务本地主机、远端画面，专服跳过装饰生成。[构造分支](../../../raw/current/scripts/prefabs/farmplot.lua#L297-L312)、[刷新](../../../raw/current/scripts/prefabs/farmplot.lua#L207-L222)
-- 结构烧尽的 `DefaultBurntStructureFn` 推 `burntup`，本体令 `_burnt` net 布尔为真，非专服主机直接刷新，远端通过 `burntdirty` 消费当前真值。存档记录的是本体正在燃烧或已烧毁的状态；载入 `data.burnt` 时直接调用 `burnable.onburnt`，因此按同一烧毁链重建装饰。烧毁表只生成当前档登记的焦枝或焦柱。[结构回调绑定](../../../raw/current/scripts/standardcomponents.lua#L188-L197)、[烧毁通知](../../../raw/current/scripts/standardcomponents.lua#L52-L58)、[装饰回调](../../../raw/current/scripts/prefabs/farmplot.lua#L224-L233)、[存读档](../../../raw/current/scripts/prefabs/farmplot.lua#L243-L253)、[宿主接线](../../../raw/current/scripts/prefabs/farmplot.lua#L297-L325)
-- 旧实体组键 `farmplot`、`farmplot2`、`farmplot3` 可由 `PopulateWorld` 补成对应基础、改良农场的注册名，记录已有显式 `v.prefab` 时保留该值。调试基地直接生成两种旧农场；旧结构的配方入口登记为拆解。更多本体入口见 [[reference/prefabs/legacy-farm-plots#实际入口]]。[替换表](../../../raw/current/scripts/gamelogic.lua#L348-L356)、[应用顺序](../../../raw/current/scripts/gamelogic.lua#L613-L620)、[调试生成](../../../raw/current/scripts/debugkeys.lua#L552-L581)、[拆解配方](../../../raw/current/scripts/recipes.lua#L1701-L1704)
+- 结构烧尽的 `DefaultBurntStructureFn` 推 `burntup`，本体令 `_burnt` net 布尔为真，非专服主机直接刷新，远端通过 `burntdirty` 消费当前真值。存档记录的是本体正在燃烧或已烧毁的状态；载入 `data.burnt` 时直接调用 `burnable.onburnt`，因此按同一烧毁链重建装饰。烧毁表只生成当前档登记的焦枝或焦柱。[结构回调绑定](../../../raw/current/scripts/standardcomponents.lua#L190-L199)、[烧毁通知](../../../raw/current/scripts/standardcomponents.lua#L52-L58)、[装饰回调](../../../raw/current/scripts/prefabs/farmplot.lua#L224-L233)、[存读档](../../../raw/current/scripts/prefabs/farmplot.lua#L243-L253)、[宿主接线](../../../raw/current/scripts/prefabs/farmplot.lua#L297-L325)
+- 旧实体组键 `farmplot`、`farmplot2`、`farmplot3` 可由 `PopulateWorld` 补成对应基础、改良农场的注册名，记录已有显式 `v.prefab` 时保留该值。调试基地直接生成两种旧农场；旧结构的配方入口登记为拆解。更多本体入口见 [[reference/prefabs/legacy-farm-plots#实际入口]]。[替换表](../../../raw/current/scripts/gamelogic.lua#L348-L356)、[应用顺序](../../../raw/current/scripts/gamelogic.lua#L613-L620)、[调试生成](../../../raw/current/scripts/debugkeys.lua#L552-L581)、[拆解配方](../../../raw/current/scripts/recipes.lua#L1715-L1718)
 
 ### 放置预览
 
@@ -81,13 +81,14 @@ status: active
 
 ## 常见陷阱与限制
 
-- 本体的 `inst.decor` 和预览的 `placer.linked` 是两个不同的 Lua 列表。切换本体装饰时有逐件移除；删除整个本体或预览时，所核 Lua 路径只见 `SetParent(inst.entity)` 的引擎父接，未见两路径登记到 `EntityScript.children` 或显式遍历列表删除。整机删除后的引擎侧装饰处置待实测。[本体刷新](../../../raw/current/scripts/prefabs/farmplot.lua#L207-L222)、[锤拆本体](../../../raw/current/scripts/prefabs/farmplot.lua#L38-L52)、[预览装饰](../../../raw/current/scripts/prefabs/farmplot.lua#L354-L372)、[placer 移除](../../../raw/current/scripts/components/placer.lua#L29-L41)、[Lua 子对象清理](../../../raw/current/scripts/entityscript.lua#L1779-L1796)
+- 本体的 `inst.decor` 和预览的 `placer.linked` 是两个不同的 Lua 列表。切换本体装饰时有逐件移除；删除整个本体或预览时，所核 Lua 路径只见 `SetParent(inst.entity)` 的引擎父接，未见两路径登记到 `EntityScript.children` 或显式遍历列表删除。整机删除后的引擎侧装饰处置待实测。[本体刷新](../../../raw/current/scripts/prefabs/farmplot.lua#L207-L222)、[锤拆本体](../../../raw/current/scripts/prefabs/farmplot.lua#L38-L52)、[预览装饰](../../../raw/current/scripts/prefabs/farmplot.lua#L354-L372)、[placer 移除](../../../raw/current/scripts/components/placer.lua#L29-L41)、[Lua 子对象清理](../../../raw/current/scripts/entityscript.lua#L1787-L1804)
 - 地图脚本中的 `TeleportatoPotatoLayout` 有 `farmplot` 布局记录。当前 `scripts/map` 精确查询仅定位到布局定义，默认世界选择该布局的条件及其实际复现未核实；旧存档兼容映射也不能补作 `signright` 的放置证据。[布局登记](../../../raw/current/scripts/map/layouts.lua#L691)、[布局记录](../../../raw/current/scripts/map/static_layouts/teleportato_potato_layout.lua#L85-L96)、[存档映射](../../../raw/current/scripts/gamelogic.lua#L348-L356)
 
 ## 验证记录
 
-- 源码审阅：2026-11-28，Steam build 26797476。核验 15 项实际注册、普通与烧毁布局和生成循环、预览、旧档入口。简中词条有「基础农场」和「改良农场」；装饰自身未定位对应 `NAMES` 键。[基础农场](../../../raw/current/scripts/languages/chinese_s.po#L349714-L349717)、[改良农场](../../../raw/current/scripts/languages/chinese_s.po#L342734-L342737)
+- 源码审阅：2026-11-28，Steam build 26797476。核验 15 项实际注册、普通与烧毁布局和生成循环、预览、旧档入口。简中词条有「基础农场」和「改良农场」；装饰自身未定位对应 `NAMES` 键。[基础农场](../../../raw/current/scripts/languages/chinese_s.po#L352429-L352432)、[改良农场](../../../raw/current/scripts/languages/chinese_s.po#L345399-L345402)
 - 未覆盖：`signright` 的原版运行时生成入口、默认世界布局选择、引擎父实体整体移除时的装饰处置、动画包内图像。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/farming-and-planting-index|农业、栽种与地皮（暂行索引）]]。

@@ -1,12 +1,12 @@
 ---
 title: "hideandseekhidingspot"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "捉迷藏藏身点：运行时把 kitcoon 藏进任意实体（假身体跟随符号），被翻找/破坏等互动即放人并自移除组件。"
 aliases: ["捉迷藏藏身点", "藏猫点", "hideandseekhidingspot"]
 tags: [component, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/hideandseekhidingspot.lua", "components/hideandseekhider.lua", "components/hideandseekgame.lua", "components/specialeventsetup.lua", "prefabs/kitcoonden.lua", "prefabs/ticoon.lua", "actions.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -28,7 +28,7 @@ status: active
 |---|---|---|
 | `SetHider(hider)` | 无返回 | 只登记将到未到的藏匿者并挂其 `onremove`（移除时自动拆组件）；已有人则忽略。[L50-L56](../../../raw/current/scripts/components/hideandseekhidingspot.lua#L50-L56) |
 | `HideInSpot(hider)` | 无返回 | 登记后把 hider 挂进藏身点、生成 `hider._hiding_prop` 假身并按 `TUNING.KITCOON_HIDING_OFFSET[self.inst.prefab]` 跟随符号；翻出监听挂在假身上以便假身清理时自动解绑。[L58-L83](../../../raw/current/scripts/components/hideandseekhidingspot.lua#L58-L83) |
-| `SearchHidingSpot(doer)` | 无返回 | 放出 hider（记 `finder`）并 `RemoveComponent`；`HIDEANSEEK_FIND` 动作入口，doer 只接受玩家。[L85-L88](../../../raw/current/scripts/components/hideandseekhidingspot.lua#L85-L88)、[动作](../../../raw/current/scripts/actions.lua#L4263-L4272) |
+| `SearchHidingSpot(doer)` | 无返回 | 放出 hider（记 `finder`）并 `RemoveComponent`；`HIDEANSEEK_FIND` 动作入口，doer 只接受玩家。[L85-L88](../../../raw/current/scripts/components/hideandseekhidingspot.lua#L85-L88)、[动作](../../../raw/current/scripts/actions.lua#L4264-L4273) |
 | `Abort()` | 无返回 | 不记 finder 直接放出并拆组件；游戏结束/超时的清理路径。[L90-L93](../../../raw/current/scripts/components/hideandseekhidingspot.lua#L90-L93) |
 | `_ReleaesHider(doer)`（内部） | 无返回 | hider 回到场景并定位到藏身点坐标，调 `hideandseekhider:Found(doer)`；假身未生成时跳过坐标复位。[L18-L32](../../../raw/current/scripts/components/hideandseekhidingspot.lua#L18-L32) |
 | `finder` | 玩家或 nil | 最近翻出者；组件拆除时随 `onhidingspotremoved` 事件带出。[L43](../../../raw/current/scripts/components/hideandseekhidingspot.lua#L43) |
@@ -45,7 +45,7 @@ status: active
 ### 原版宿主：kitcoon 捉迷藏活动
 
 - 候选筛选：kitcoonden 与 YOT 猫活动都在"无本组件 + 地图可通行 + 距离达标"的实体里挑藏身点（树丛、构造物等），然后经 `hideandseekhider:GoHide` 动态挂组件。[den 挑选](../../../raw/current/scripts/prefabs/kitcoonden.lua#L164-L170)、[活动布置](../../../raw/current/scripts/components/specialeventsetup.lua#L121-L126)
-- 翻找入口：右键动作 `HIDEANSEEK_FIND`（componentactions 注入）；`hideandseekgame` 在轮次推进/收尾时对藏身点 `Abort()`。[动作过滤](../../../raw/current/scripts/componentactions.lua#L425-L428)、[游戏清理](../../../raw/current/scripts/components/hideandseekgame.lua#L52-L63)
+- 翻找入口：右键动作 `HIDEANSEEK_FIND`（componentactions 注入）；`hideandseekgame` 在轮次推进/收尾时对藏身点 `Abort()`。[动作过滤](../../../raw/current/scripts/componentactions.lua#L434-L437)、[游戏清理](../../../raw/current/scripts/components/hideandseekgame.lua#L52-L63)
 - 活动汇总：`ms_collecthiddenkitcoons` 世界事件把带本组件的实体收进清单，供 ticoon（猫型 NPC）巡场找猫。[登记](../../../raw/current/scripts/components/hideandseekhidingspot.lua#L14-L15)、[收集](../../../raw/current/scripts/prefabs/ticoon.lua#L95)
 
 ### 模组：新增可藏身的建筑
@@ -68,3 +68,4 @@ status: active
 
 相关：[[reference/components/hideandseeker]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

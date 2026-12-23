@@ -1,7 +1,7 @@
 ---
 title: 巨兽与 Boss
 created: 2026-11-22
-updated: 2026-11-23
+updated: 2026-12-20
 type: index
 tags: [overview]
 ---
@@ -24,7 +24,7 @@ tags: [overview]
 | [[reference/prefabs/toadstool|毒菌蟾蜍与悲惨的毒菌蟾蜍（toadstool、toadstool_dark）]] | 砍尽洞穴蘑菇帽后按出场时的暗态选形态。查血量阶段抛皮、孢子帽强化与炸弹结算。原版洞穴第 35 帧且仍可存档时直接掉落，留尸需额外接线 | toadstool、toadstool_dark、toadstoolcorpse、毒菌蟾蜍、悲惨的毒菌蟾蜍、毒菌蟾蜍掉落、mushroombomb、mushroombomb_dark、mushroombomb_projectile、mushroombomb_dark_projectile、炸弹蘑菇、悲惨的炸弹蘑菇 / active |
 | [[reference/prefabs/malbatross|邪天翁（malbatross）]] | 查鱼群调度、收鱼仇恨、撞桅与飞离换区。死亡帧单独生成羽毛，肉、喙等战利品另按清单结算或条件留尸 | malbatross、邪天翁、malbatrosscorpse、邪天翁刷新、邪天翁拉仇恨、邪天翁掉落 / active |
 | [[reference/prefabs/sharkboi|大霜鲨（sharkboi）]] | 冰钓洞累计收鱼召出，满足开战门禁才移洞并缩冰。1 点生命投降后可换出逃腿靴，最后一只在册大霜鲨移除时启动清场和冷却。另查外圈冰块采矿与融化、独立水上实体 | sharkboi、大霜鲨、大霜鲨怎么召唤、大霜鲨投降、大霜鲨换腿靴、大霜鲨怎么退场、sharkboi_ice_hazard、sharkboi_water / active |
-| [[reference/prefabs/crabking|帝王蟹（crabking）]] | 查海域生成器的重刷、九件入槽唤醒、宝石加成与冰障破除。普通战利品入死亡态结算，第 26 帧返还入槽物，有完好珍珠时另出贡品并换成一颗开裂珍珠 | crabking、crabking_spawner、crabking_icewall、冰障、帝王蟹、蟹王、蟹王镶嵌宝石、蟹王冰场、帝王蟹掉落、crabking_geyserspawner、crabking_chip_high、crabking_chip_med、crabking_chip_low / active |
+| [[reference/prefabs/crabking|帝王蟹（crabking）]] | 查海域生成器的重刷、九件入槽唤醒、宝石加成与冰障破除。普通战利品入死亡态结算，第 26 帧先抛地图卷轴再返还入槽物，有完好珍珠时另出贡品并换成一颗开裂珍珠 | crabking、crabking_spawner、crabking_icewall、冰障、帝王蟹、蟹王、蟹王镶嵌宝石、蟹王冰场、帝王蟹掉落、crabking_geyserspawner、crabking_chip_high、crabking_chip_med、crabking_chip_low / active |
 | [[reference/prefabs/eyeofterror|恐怖之眼与双子魔眼]] | 普通盒召单眼，红盒经协调器召双子。查生命变身门禁、啃咬落点与共用地陷修复、返场、跨天清场及双子额外掉落 | eyeofterror、twinofterror1、twinofterror2、twinmanager、eyeofterror_sinkhole、恐怖之眼、双子魔眼、激光眼、魔焰眼、恐怖盾牌掉落 / active |
 | [[reference/prefabs/daywalker|梦魇疯猪与拾荒疯猪]] | 查洞穴场地标记、震柱与砸地地陷，地表翻堆与再埋、败北掉落，以及在册且已败个体移除后的跨分片轮转。埋伏由堆读档重建，获释者自行存档 | daywalker、daywalker2、daywalkerspawningground、daywalker_sinkhole、梦魇疯猪、拾荒疯猪、疯猪洞穴地表轮转、疯猪掉落 / active |
 | [[reference/prefabs/shadowchesspieces|暗影棋子（暗影主教、暗影骑士、暗影战车）]] | 查采掘棋体、锤击陶轮成品和发条腐化生成。异型死亡通知经门禁登记来源，随后在变身帧应用晋阶。三级死亡清单含暗影心房、暗夜剑和暗夜甲 | shadow_bishop、shadow_knight、shadow_rook、暗影棋子召唤、暗影棋子升级、暗影棋子掉落 / active |

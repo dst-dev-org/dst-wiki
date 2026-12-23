@@ -1,12 +1,12 @@
 ---
 title: 自定义 Buff 与 Debuff 的施加、续期与撤销
 created: "2026-12-12"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: cookbook
 summary: 用进食事件施加独立的加速和减速效果，同键刷新计时，死亡时撤销，普通离线时只让加速随玩家会话保存。
 aliases: [自定义 Buff, 自定义 Debuff, 限时移速倍率, 重复施加续期, 死亡清除效果, 重连保留增益, buffs-and-debuffs]
 tags: [cookbook, modding, lifecycle, event, callback, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - mods.lua
   - modutil.lua
@@ -40,7 +40,7 @@ status: active
 
 ## 适用条件
 
-给已有 DST 世界模组增加两种限时效果。选能吃浆果和烤浆果、具有 `locomotor` 和 `debuffable` 的普通玩家。为方便对照，下面把两种食物作为不同触发器。倍率、时长与离线策略都是示例设定。[玩家组件](../../raw/current/scripts/prefabs/player_common.lua#L2681-L2682) [进食与效果管理](../../raw/current/scripts/prefabs/player_common.lua#L2794-L2819) [两种物品的注册](../../raw/current/scripts/prefabs/veggies.lua#L1096-L1106) [译名](../../raw/current/scripts/languages/chinese_s.po#L339480-L339487)
+给已有 DST 世界模组增加两种限时效果。选能吃浆果和烤浆果、具有 `locomotor` 和 `debuffable` 的普通玩家。为方便对照，下面把两种食物作为不同触发器。倍率、时长与离线策略都是示例设定。[玩家组件](../../raw/current/scripts/prefabs/player_common.lua#L2682-L2683) [进食与效果管理](../../raw/current/scripts/prefabs/player_common.lua#L2795-L2820) [两种物品的注册](../../raw/current/scripts/prefabs/veggies.lua#L1096-L1106) [译名](../../raw/current/scripts/languages/chinese_s.po#L342130-L342137)
 
 | 玩家吃下 | 效果管理键与 Prefab 名 | 外部移速倍率 | 每次施加后的时长 | 普通离线处理 |
 |---|---|---|---|---|
@@ -100,7 +100,7 @@ end)
 
 ### 两个效果共用一个工厂
 
-新建 `scripts/prefabs/my_mod_pace_effects.lua`。文件在游戏环境中执行，返回两个 `Prefab`，无需美术或音频。`inst` 是本次效果，`target` 是玩家。每个效果实例各有一个计时器和一对监听目标的回调，两个实例可安全复用相同的计时器名和倍率键。[文件加载](../../raw/current/scripts/mainfunctions.lua#L188-L202) [原版父子关系与撤销](../../raw/current/scripts/prefabs/foodbuffs.lua#L150-L179) [计时器按名查找](../../raw/current/scripts/components/timer.lua#L27-L48) [倍率按来源和键登记](../../raw/current/scripts/components/locomotor.lua#L490-L511)
+新建 `scripts/prefabs/my_mod_pace_effects.lua`。文件在游戏环境中执行，返回两个 `Prefab`，无需美术或音频。`inst` 是本次效果，`target` 是玩家。每个效果实例各有一个计时器和一对监听目标的回调，两个实例可安全复用相同的计时器名和倍率键。[文件加载](../../raw/current/scripts/mainfunctions.lua#L188-L202) [原版父子关系与撤销](../../raw/current/scripts/prefabs/foodbuffs.lua#L150-L179) [计时器按名查找](../../raw/current/scripts/components/timer.lua#L27-L48) [倍率按来源和键登记](../../raw/current/scripts/components/locomotor.lua#L506-L527)
 
 ```lua
 local EXPIRY = "my_mod_expiry"
@@ -190,10 +190,10 @@ return MakePace("my_mod_haste", 1.2, 60, true),
 
 ### 一次施加到一次撤销
 
-1. **施加**。`player:AddDebuff(key, prefab)` 默认检查管理器启用状态以及死亡、幽灵状态。本例让两个参数取同一个字符串。实体入口返回 `true` 只说明通过门禁并调用了组件。需要确认实际结果时，查 `player:GetDebuff(key)` 和该来源的倍率。[实体入口](../../raw/current/scripts/entityscript.lua#L2135-L2154) [死亡判断](../../raw/current/scripts/componentutil.lua#L7-L20) [组件登记](../../raw/current/scripts/components/debuffable.lua#L72-L91)
+1. **施加**。`player:AddDebuff(key, prefab)` 默认检查管理器启用状态以及死亡、幽灵状态。本例让两个参数取同一个字符串。实体入口返回 `true` 只说明通过门禁并调用了组件。需要确认实际结果时，查 `player:GetDebuff(key)` 和该来源的倍率。[实体入口](../../raw/current/scripts/entityscript.lua#L2143-L2162) [死亡判断](../../raw/current/scripts/componentutil.lua#L7-L20) [组件登记](../../raw/current/scripts/components/debuffable.lua#L72-L91)
 2. **挂载**。新键先登记后调用 `OnAttached`。效果监听玩家的 `death` 和 `onremove`，回调首参会是事件源玩家，所以用闭包捕获效果。撤销时要交回原函数和原事件源。玩家缺少移动组件时，示例安排下一次调度停止，避免在登记通知尚未结束时同步删除。[回调参数](../../raw/current/scripts/components/debuff.lua#L35-L40) [监听](../../raw/current/scripts/entityscript.lua#L1214-L1229) [事件派发](../../raw/current/scripts/entityscript.lua#L1312-L1327) [调度](../../raw/current/scripts/scheduler.lua#L276-L285)
 3. **续期**。同键命中旧对象时调用 `OnExtended`，即使传入另一种 Prefab 也不会替换。直接对已存在的计时器再次 `StartTimer` 只会打印提示并返回。本例先停再开，不叠加倍率，不重复挂监听。计时器到期先清掉自身记录，再向效果实体发 `timerdone`。[续期分支](../../raw/current/scripts/components/debuffable.lua#L95-L106) [参数](../../raw/current/scripts/components/debuff.lua#L53-L56) [计时与停止](../../raw/current/scripts/components/timer.lua#L31-L66)
-4. **撤销**。到期或目标退出时，`Stop` 请求目标按键移除。主动驱散也用 `player:RemoveDebuff(key)`。管理器先删键并撤下对效果的移除监听，再通知并调用 `OnDetach`。组件清空 `name` 和 `target` 后才把旧目标传给 `OnDetached`，因此按回调入参撤销倍率，最后删除效果。[停止](../../raw/current/scripts/components/debuff.lua#L28-L31) [移除顺序](../../raw/current/scripts/components/debuffable.lua#L110-L123) [旧目标](../../raw/current/scripts/components/debuff.lua#L44-L50) [取消监听](../../raw/current/scripts/entityscript.lua#L1249-L1256) [移除实体](../../raw/current/scripts/entityscript.lua#L1739-L1746)
+4. **撤销**。到期或目标退出时，`Stop` 请求目标按键移除。主动驱散也用 `player:RemoveDebuff(key)`。管理器先删键并撤下对效果的移除监听，再通知并调用 `OnDetach`。组件清空 `name` 和 `target` 后才把旧目标传给 `OnDetached`，因此按回调入参撤销倍率，最后删除效果。[停止](../../raw/current/scripts/components/debuff.lua#L28-L31) [移除顺序](../../raw/current/scripts/components/debuffable.lua#L110-L123) [旧目标](../../raw/current/scripts/components/debuff.lua#L44-L50) [取消监听](../../raw/current/scripts/entityscript.lua#L1249-L1256) [移除实体](../../raw/current/scripts/entityscript.lua#L1747-L1754)
 
 ## 按需求扩展
 
@@ -203,22 +203,24 @@ return MakePace("my_mod_haste", 1.2, 60, true),
 
 ## 边界与验证
 
-**多人移动**。本例由主模拟按来源相乘，两个效果同时存在时贡献 `1.2 × 0.75 = 0.9`。装备、地面等仍会另外参与计算。玩家存在 `player_classified` 时，外部倍率通过其网络字段传递，客户端读取并结合预测倍率。不要在客户端再施加一份。[来源乘积](../../raw/current/scripts/components/locomotor.lua#L480-L487) [写入](../../raw/current/scripts/components/locomotor.lua#L73-L76) [网络字段](../../raw/current/scripts/prefabs/player_classified.lua#L1614-L1618) [远端读取](../../raw/current/scripts/components/locomotor.lua#L154-L160) [服务端合算](../../raw/current/scripts/components/locomotor.lua#L178-L204)
+**多人移动**。本例由主模拟按来源相乘，两个效果同时存在时贡献 `1.2 × 0.75 = 0.9`。装备、地面等仍会另外参与计算。玩家存在 `player_classified` 时，外部倍率通过其网络字段传递，客户端读取并结合预测倍率。不要在客户端再施加一份。[来源乘积](../../raw/current/scripts/components/locomotor.lua#L496-L503) [写入](../../raw/current/scripts/components/locomotor.lua#L74-L77) [网络字段](../../raw/current/scripts/prefabs/player_classified.lua#L1614-L1618) [远端读取](../../raw/current/scripts/components/locomotor.lua#L155-L161) [服务端合算](../../raw/current/scripts/components/locomotor.lua#L179-L205)
 
-**死亡和离线分开处理**。`keepondespawn` 只控制 `RemoveOnDespawn` 是否略过该效果。生命组件发出 `death` 时两个效果都请求停止。玩家的 `CommonPlayerDeath` 还会禁用管理器并移除全部效果，不能用 `Enable(false)` 只清本模组的键。[死亡事件](../../raw/current/scripts/components/health.lua#L583-L590) [玩家清理](../../raw/current/scripts/prefabs/player_common_extensions.lua#L632-L648) [禁用与退场的差异](../../raw/current/scripts/components/debuffable.lua#L28-L48)
+**死亡和离线分开处理**。`keepondespawn` 只控制 `RemoveOnDespawn` 是否略过该效果。生命组件发出 `death` 时两个效果都请求停止。玩家的 `CommonPlayerDeath` 还会禁用管理器并移除全部效果，不能用 `Enable(false)` 只清本模组的键。[死亡事件](../../raw/current/scripts/components/health.lua#L584-L591) [玩家清理](../../raw/current/scripts/prefabs/player_common_extensions.lua#L632-L648) [禁用与退场的差异](../../raw/current/scripts/components/debuffable.lua#L28-L48)
 
 | 路径 | 两个效果的去向 |
 |---|---|
-| 普通玩家离线 | 主模拟发 `ms_playerdespawn`，退场过程完成后调用玩家 `OnDespawn`。其中 `RemoveOnDespawn` 先撤减速，保留加速。会话有效且走保存分支时先序列化，再移除玩家。此时旧加速实例也会随玩家 `onremove` 停止，已保存的数据仍可恢复。[离线](../../raw/current/scripts/mainfunctions.lua#L1788-L1801) [监听](../../raw/current/scripts/components/playerspawner.lua#L211-L213) [退场回调](../../raw/current/scripts/components/playerspawner.lua#L134-L149) [清理](../../raw/current/scripts/prefabs/player_common.lua#L1417-L1435) [保存与移除](../../raw/current/scripts/components/playerspawner.lua#L81-L103) [会话条件](../../raw/current/scripts/networking.lua#L303-L318) |
-| 玩家在线时保存 | 若未先调用退场清理，仍在管理器中的两个键都可写入。`persists = false` 让效果不作为独立世界实体保存，管理器却会主动对效果调用 `GetSaveRecord`，记录其计时器。[世界实体筛选](../../raw/current/scripts/mainfunctions.lua#L1113-L1116) [玩家保存](../../raw/current/scripts/mainfunctions.lua#L1198-L1204) [组件存档](../../raw/current/scripts/entityscript.lua#L1928-L1938) [管理器存档](../../raw/current/scripts/components/debuffable.lua#L126-L136) |
-| 重连恢复已有会话 | 服务端恢复玩家组件。管理器只为缺失的键调用 `SpawnSaveRecord`，先构造效果，读入 `timer` 保存的剩余时间，再登记并执行 `OnAttached` 重挂倍率。不要在挂载回调重启倒计时，也别依赖首次传入的 `data`、`buffer`。本例没有按现实离线时长扣时，若实际调用 `LongUpdate(dt)`，计时器会另减 `dt`。[恢复入口](../../raw/current/scripts/mainfunctions.lua#L2101-L2106) [逐组件读取](../../raw/current/scripts/entityscript.lua#L1992-L2007) [按键恢复](../../raw/current/scripts/components/debuffable.lua#L139-L149) [恢复效果数据](../../raw/current/scripts/mainfunctions.lua#L503-L509) [剩余时间](../../raw/current/scripts/components/timer.lua#L122-L148) |
+| 普通玩家离线 | 主模拟发 `ms_playerdespawn`，退场过程完成后调用玩家 `OnDespawn`。其中 `RemoveOnDespawn` 先撤减速，保留加速。会话有效且走保存分支时先序列化，再移除玩家。此时旧加速实例也会随玩家 `onremove` 停止，已保存的数据仍可恢复。[离线](../../raw/current/scripts/mainfunctions.lua#L1803-L1816) [监听](../../raw/current/scripts/components/playerspawner.lua#L211-L213) [退场回调](../../raw/current/scripts/components/playerspawner.lua#L134-L149) [清理](../../raw/current/scripts/prefabs/player_common.lua#L1417-L1435) [保存与移除](../../raw/current/scripts/components/playerspawner.lua#L81-L103) [会话条件](../../raw/current/scripts/networking.lua#L303-L318) |
+| 玩家在线时保存 | 若未先调用退场清理，仍在管理器中的两个键都可写入。`persists = false` 让效果不作为独立世界实体保存，管理器却会主动对效果调用 `GetSaveRecord`，记录其计时器。[世界实体筛选](../../raw/current/scripts/mainfunctions.lua#L1117-L1120) [玩家保存](../../raw/current/scripts/mainfunctions.lua#L1202-L1208) [组件存档](../../raw/current/scripts/entityscript.lua#L1936-L1946) [管理器存档](../../raw/current/scripts/components/debuffable.lua#L126-L136) |
+| 重连恢复已有会话 | 服务端恢复玩家组件。管理器只为缺失的键调用 `SpawnSaveRecord`，先构造效果，读入 `timer` 保存的剩余时间，再登记并执行 `OnAttached` 重挂倍率。不要在挂载回调重启倒计时，也别依赖首次传入的 `data`、`buffer`。本例没有按现实离线时长扣时，若实际调用 `LongUpdate(dt)`，计时器会另减 `dt`。[恢复入口](../../raw/current/scripts/mainfunctions.lua#L2120-L2125) [逐组件读取](../../raw/current/scripts/entityscript.lua#L2000-L2015) [按键恢复](../../raw/current/scripts/components/debuffable.lua#L139-L149) [恢复效果数据](../../raw/current/scripts/mainfunctions.lua#L503-L509) [剩余时间](../../raw/current/scripts/components/timer.lua#L122-L148) |
 
 **待执行验收**。在隔离世界分别用主机和远端角色测试，命令均在服务端执行。用 `c_listallplayers()` 按 `userid` 找到测试玩家的当前序号，代入 `c_select(AllPlayers[n])` 的 `n`。依次执行 `c_give("berries", 2, true)`、`c_give("berries_cooked", 1, true)`。两次都传 `dontselect = true`，避免改选食物。每次发放或查询前用 `print(c_sel() == ConsoleCommandPlayer(), ConsoleCommandPlayer().userid)` 核对选中的是同一测试玩家，若不符先重新选人。未选中玩家时会回退到 `ThePlayer` 或 `AllPlayers[1]`。[列表与选择](../../raw/current/scripts/consolecommands.lua#L291-L309) [控制台选人](../../raw/current/scripts/consolecommands.lua#L2-L4) [发放](../../raw/current/scripts/consolecommands.lua#L486-L505) [选中对象](../../raw/current/scripts/mainfunctions.lua#L672-L686)
 
-1. 吃一份浆果，等数秒再吃第二份。查询 `ConsoleCommandPlayer():GetDebuff("my_mod_haste")`，确认同一对象的 `components.timer:GetTimeLeft("my_mod_expiry")` 回到接近 60。再吃烤浆果，检查两键并存。对返回的效果 `effect`，用 `player.components.locomotor:GetExternalSpeedMultiplier(effect, "my_mod_pace")` 分别检查来源。[查询倍率](../../raw/current/scripts/components/locomotor.lua#L533-L545)
-2. 分别试自然到期、主动驱散、死亡和复活。检查对应键消失、该来源倍率回到 1，其他独立来源未被本例的逐键清理误删。直接删除效果时，管理器的 `onremove` 监听会清键，移动组件也会清理失效来源，但管理器不会经此调用 `OnDetached`。仍应走正常撤销路径。[外部移除](../../raw/current/scripts/components/debuffable.lua#L72-L85) [来源移除监听](../../raw/current/scripts/components/locomotor.lua#L497-L507) [移除倍率](../../raw/current/scripts/components/locomotor.lua#L515-L531)
+1. 吃一份浆果，等数秒再吃第二份。查询 `ConsoleCommandPlayer():GetDebuff("my_mod_haste")`，确认同一对象的 `components.timer:GetTimeLeft("my_mod_expiry")` 回到接近 60。再吃烤浆果，检查两键并存。对返回的效果 `effect`，用 `player.components.locomotor:GetExternalSpeedMultiplier(effect, "my_mod_pace")` 分别检查来源。[查询倍率](../../raw/current/scripts/components/locomotor.lua#L549-L561)
+2. 分别试自然到期、主动驱散、死亡和复活。检查对应键消失、该来源倍率回到 1，其他独立来源未被本例的逐键清理误删。直接删除效果时，管理器的 `onremove` 监听会清键，移动组件也会清理失效来源，但管理器不会经此调用 `OnDetached`。仍应走正常撤销路径。[外部移除](../../raw/current/scripts/components/debuffable.lua#L72-L85) [来源移除监听](../../raw/current/scripts/components/locomotor.lua#L513-L523) [移除倍率](../../raw/current/scripts/components/locomotor.lua#L531-L547)
 3. 重新施加两个效果，趁尚有足够余量让远端玩家正常退场并重连。重连后重新执行 `c_listallplayers()`，按原 `userid` 选中新玩家实体，再查两个效果，不沿用旧序号、玩家或效果引用。核对只恢复加速，剩余时间按保存时的值继续。另用在线存档快照对比。停用前让受影响角色上线并驱散两个键，确认再次保存，备份后停用并重启。示例不迁移未清理的离线记录，也不支持运行中热卸载。见 [移除时清空选择](../../raw/current/scripts/mainfunctions.lua#L527-L536) 和 [[reference/components/debuffable#保存恢复与移除|保存与移除边界]]。
 
 核验范围为 Steam buildid 26797476 的进食触发、同键续期、来源倍率、死亡与移除、普通会话保存和恢复的 Lua 调用链。未覆盖原生会话调度、跨分片、换角、异常断线和网络预测表现。未运行游戏。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/cookbook/index|cookbook 场景导航]]。

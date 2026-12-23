@@ -1,12 +1,12 @@
 ---
 title: "drawable：接收和保存绘制图样"
 created: "2026-10-23"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "维护小木牌、相框的可绘制状态与图像数据，由宿主回调处理外观、名称和绘制后锁定。"
 aliases: ["drawable", "可绘制目标", "小木牌重绘", "物品相框", "绘图存档"]
 tags: [component, item, building, actions, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/drawable.lua", "components/drawingtool.lua", "components/burnable.lua", "prefabs/minisign.lua", "prefabs/decor_pictureframe.lua", "actions.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -26,7 +26,7 @@ status: active
 
 | 接口／字段 | 签名或约束 | 条件、作用与证据 |
 |---|---|---|
-| `SetCanDraw`／`CanDraw` | `(boolean)`／`() → candraw` | 默认 true；赋值回调增删 `drawable` 标签，不清已有图像；正常 DRAW 执行才检查这一门禁。[状态](../../../raw/current/scripts/components/drawable.lua#L1-L37)、[动作](../../../raw/current/scripts/actions.lua#L4282-L4295) |
+| `SetCanDraw`／`CanDraw` | `(boolean)`／`() → candraw` | 默认 true；赋值回调增删 `drawable` 标签，不清已有图像；正常 DRAW 执行才检查这一门禁。[状态](../../../raw/current/scripts/components/drawable.lua#L1-L37)、[动作](../../../raw/current/scripts/actions.lua#L4283-L4296) |
 | `SetOnDrawnFn` | `(fn)`；回调 `(inst, image, src, atlas, bgimage, bgatlas)` | 替换单个回调；显示、名字、锁定、音效由宿主决定。[设置](../../../raw/current/scripts/components/drawable.lua#L39-L41)、[小木牌实现](../../../raw/current/scripts/prefabs/minisign.lua#L67-L93) |
 | `OnDrawn` | `(image, src, atlas, bgimage, bgatlas)`；无成功返回 | 四种图像字段的空串归一为 nil，再比较字段决定回调；本方法不查 candraw。[实现](../../../raw/current/scripts/components/drawable.lua#L43-L65) |
 | `GetImage`／`GetAtlas`／`GetBGImage`／`GetBGAtlas` | `() → 对应字段` | 读取组件中当前保存的图名和图集，不等于宿主显示名。[实现](../../../raw/current/scripts/components/drawable.lua#L67-L81) |
@@ -85,7 +85,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **只调用 SetCanDraw(false) 却仍被代码重绘：** 它控制标签及正常动作门禁；直接 `OnDrawn` 或工具 `Draw` 不检查，内部复制／读档仍能写入。[动作边界](../../../raw/current/scripts/actions.lua#L4282-L4295)、[直接写入](../../../raw/current/scripts/components/drawable.lua#L43-L65)
+- **只调用 SetCanDraw(false) 却仍被代码重绘：** 它控制标签及正常动作门禁；直接 `OnDrawn` 或工具 `Draw` 不检查，内部复制／读档仍能写入。[动作边界](../../../raw/current/scripts/actions.lua#L4283-L4296)、[直接写入](../../../raw/current/scripts/components/drawable.lua#L43-L65)
 - **同图换素材没有回调：** 四图字段未变时，换 `src` 不算变化；不能依靠 src 更新触发名称或奖励。工具消费仍可能执行。[比较](../../../raw/current/scripts/components/drawable.lua#L56-L63)、[工具顺序](../../../raw/current/scripts/components/drawingtool.lua#L43-L50)
 - **读档 src=nil 导致报错或名字丢失：** src 不持久化；宿主须像小木牌／相框一样处理 nil 并独立恢复名称，不保存实体引用冒充图样数据。[组件存读](../../../raw/current/scripts/components/drawable.lua#L83-L96)、[小木牌名称](../../../raw/current/scripts/prefabs/minisign.lua#L123-L142)
 - **设置 nil 清图后永久不能画：** 清理外观和解锁是宿主回调责任；原版仅在未燃烧时重新启用。自定义回调不要漏掉背景清理和可绘状态。[小木牌清理分支](../../../raw/current/scripts/prefabs/minisign.lua#L84-L90)
@@ -100,3 +100,4 @@ end)
 
 相关：[[reference/components/drawingtool]]、[[reference/components/burnable]]、[[reference/components/inventoryitem]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

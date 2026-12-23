@@ -1,12 +1,12 @@
 ---
 title: "远古档案机关声画实体（archive_ambient_sfx 等 5 注册）"
 created: "2026-11-05"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "远古档案设施与星象探测仪的 5 个声画注册：档案环境音发射器（世界生成 50% 铺设、电源事件驱动循环声）、华丽基座的双层贴图地面（大底座＋小踏板）、警戒光球环绕飞行音（Lua 子实体每帧绕圈）、星象探测仪地面标记（持久实体，1 天 timer 到期自删）。"
 aliases: ["archive_ambient_sfx", "archive_switch_pad", "archive_switch_base", "archive_security_pulse_sfx", "archive_resonator_base", "远古档案环境音", "华丽基座地面", "档案电源贴图", "警戒光球环绕音", "星象探测仪标记", "archive 电源声效"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/archive_props.lua", "prefabs/archive_resonator.lua", "components/archivemanager.lua", "components/timer.lua", "components/grottowarmanager.lua", "prefabs/archive_lockbox.lua", "prefabs/atrium_gate_pulsesfx.lua", "prefabs/cave.lua", "prefabs/vault_teleporter.lua", "map/maze_layouts.lua", "map/layouts.lua", "map/static_layouts/rooms/archive_end/archive_end.lua", "prefabs/archive_chandelier.lua", "entityscript.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：远古档案设施（洞穴遗迹区）与星象探测仪的 **5 个机关声画注册**，共性是"零玩法组件、被机关/世界驱动"：`archive_ambient_sfx`（档案环境音发射器，世界生成按 50% 概率铺设，监听世界电源事件播循环环境声）、`archive_switch_base`／`archive_switch_pad`（华丽基座机关的**双层贴图地面**：大底座 SortOrder 1＋小踏板 SortOrder 2）、`archive_security_pulse_sfx`（警戒光球 `archive_security_pulse` 的**环绕飞行音**子实体，每帧绕圈）、`archive_resonator_base`（星象探测仪瞄准时的**地面标记**，带 1 天到期 timer）。注册行：[archive_security_pulse_sfx](../../../raw/current/scripts/prefabs/archive_props.lua#L1192)、[archive_switch_pad](../../../raw/current/scripts/prefabs/archive_props.lua#L1195)、[archive_switch_base](../../../raw/current/scripts/prefabs/archive_props.lua#L1196)、[archive_ambient_sfx](../../../raw/current/scripts/prefabs/archive_props.lua#L1198)、[archive_resonator_base](../../../raw/current/scripts/prefabs/archive_resonator.lua#L560)
 - 重要副作用：5 个注册自身都无伤害、无玩法结算；发声与光效全部由**世界电源事件**（`arhivepoweron`／`arhivepoweroff`，由 archivemanager 推送，[L38](../../../raw/current/scripts/components/archivemanager.lua#L38-L42)）或宿主机关驱动。`archive_ambient_sfx` **不带 `FX` 标签**（只有 `NOBLOCK`＋`NOCLICK`）且**不关 persists**——随世界存档常驻；`archive_resonator_base` 同样是持久实体，靠 timer 组件 480 秒（一个整天周期）到期自删。
 - 修改边界：只覆盖 5 注册的工厂、生成点、父子与清理；机关本体（`archive_switch` 华丽基座、`archive_security_pulse` 警戒光球、`archive_resonator` 探测仪、`archive_security_desk` 哨所）只在辨析链条时展开必要部分，玩法细节不入本页。
-- 名称：`ARCHIVE_SWITCH_BASE` 有官方名"华丽基座"（与本体 `ARCHIVE_SWITCH` 同名，[po](../../../raw/current/scripts/languages/chinese_s.po#L338859-L338862)）；本体 `ARCHIVE_RESONATOR`＝"星象探测仪"（[po](../../../raw/current/scripts/languages/chinese_s.po#L338834-L338837)）仅作链条辨析用。覆盖的 5 注册中 `ARCHIVE_AMBIENT_SFX`、`ARCHIVE_SWITCH_PAD`、`ARCHIVE_SECURITY_PULSE_SFX`、`ARCHIVE_RESONATOR_BASE` 在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键，标题中文为已核验效果描述，非官方译名。
+- 名称：`ARCHIVE_SWITCH_BASE` 有官方名"华丽基座"（与本体 `ARCHIVE_SWITCH` 同名，[po](../../../raw/current/scripts/languages/chinese_s.po#L341504-L341507)）；本体 `ARCHIVE_RESONATOR`＝"星象探测仪"（[po](../../../raw/current/scripts/languages/chinese_s.po#L341479-L341482)）仅作链条辨析用。覆盖的 5 注册中 `ARCHIVE_AMBIENT_SFX`、`ARCHIVE_SWITCH_PAD`、`ARCHIVE_SECURITY_PULSE_SFX`、`ARCHIVE_RESONATOR_BASE` 在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键，标题中文为已核验效果描述，非官方译名。
 
 ## 注册与构造
 
@@ -67,7 +67,7 @@ status: active
 | `archive_ambient_sfx` | 无自删、随世界存档常驻；世界生成只铺一次 | 若要移除需外部主动 Remove，本仓脚本层无此调用（全名反查见[验证记录](#验证记录)） |
 | `archive_switch_pad` | 无显式移除；persists=false → 本会话常驻，读档不还原，由本体再铺新块 | 同一存档反复读写不会堆叠旧块（不存档），但会话内 debug 重复生成本体时旧块不清理 |
 | `archive_switch_base` | 世界生成实体：随布局持久存在，无自删 | 电源动画是状态循环不是退场；布局删除它才会消失 |
-| `archive_security_pulse_sfx` | 环绕更新里父字段为空即自删；父级光球 `Remove` 时经 `SpawnChild`→`AddChild` 登记的 Lua `children` 表删除（[entityscript Remove](../../../raw/current/scripts/entityscript.lua#L1779-L1796)），不是原生 `SetParent` 级联（该级联未核验） | [OnUpdatePulseSFX](../../../raw/current/scripts/prefabs/archive_props.lua#L638-L639)、[子实体生成](../../../raw/current/scripts/prefabs/archive_props.lua#L624) |
+| `archive_security_pulse_sfx` | 环绕更新里父字段为空即自删；父级光球 `Remove` 时经 `SpawnChild`→`AddChild` 登记的 Lua `children` 表删除（[entityscript Remove](../../../raw/current/scripts/entityscript.lua#L1787-L1804)），不是原生 `SetParent` 级联（该级联未核验） | [OnUpdatePulseSFX](../../../raw/current/scripts/prefabs/archive_props.lua#L638-L639)、[子实体生成](../../../raw/current/scripts/prefabs/archive_props.lua#L624) |
 | `archive_resonator_base` | timer `expire` 480 秒到期 Remove；旋转存档还原，timer 存档续走（timer 组件 OnSave/OnLoad 保留 timeleft，[timer.lua](../../../raw/current/scripts/components/timer.lua#L122-L136)） | 不挂 animover——即使动画被打断也走满 480 秒；被 hammer/移除探测仪**不**连带删除它 |
 
 ## 典型接入
@@ -93,7 +93,7 @@ end, TheWorld)
 
 - **边界：`archive_ambient_sfx` 不带 `FX` 标签。** 工厂只有 `NOBLOCK`＋`NOCLICK`（[L1151-L1152](../../../raw/current/scripts/prefabs/archive_props.lua#L1151-L1152)）；按 `"FX"` 标签检索档案氛围声会落空。它也不 `persists=false`——是随存档常驻的世界实体。
 - **边界：`archive_switch_pad` 没有退场路径。** 工厂无自删、无监听；它靠"不存档"在换图/重启后自然消失，会话内永远在场。想复用为临时贴片必须自己配移除逻辑（[工厂](../../../raw/current/scripts/prefabs/archive_props.lua#L974-L998)）。
-- **边界：华丽基座官方名是底座与本体共享的。** `ARCHIVE_SWITCH_BASE` 与 `ARCHIVE_SWITCH` 在 po 中同为"华丽基座"（[L338854-L338862](../../../raw/current/scripts/languages/chinese_s.po#L338854-L338862)）；图鉴页（scrapbook）也以 base 为代理展示本体（[L929](../../../raw/current/scripts/prefabs/archive_props.lua#L929)）。检索名称时两者都命中属预期。
+- **边界：华丽基座官方名是底座与本体共享的。** `ARCHIVE_SWITCH_BASE` 与 `ARCHIVE_SWITCH` 在 po 中同为"华丽基座"（[L341499-L341507](../../../raw/current/scripts/languages/chinese_s.po#L341499-L341507)）；图鉴页（scrapbook）也以 base 为代理展示本体（[L929](../../../raw/current/scripts/prefabs/archive_props.lua#L929)）。检索名称时两者都命中属预期。
 - **边界：`archive_resonator_base` 不是播完即删的 FX。** 它持久存档（旋转＋timer 都存）、480 秒前不会被任何档案机关连带清理；拆探测仪留下的"孤儿标记"会继续亮满一整天。需要短命标记时应自配 timer 或 animover（[到期链](../../../raw/current/scripts/prefabs/archive_resonator.lua#L507-L512)）。
 - **边界：`archive_security_pulse_sfx` 的环绕只在服务端算。** 客户端副本不含 updatelooper 更新，靠网络声效收听；AnimState 调试段整段注释，实体无任何可见动画。
 - **误区：电源事件叫 `archivepoweron`。** 源码事件名是 `arhivepoweron`/`arhivepoweroff`（拼写少一个 c，推送方与全部监听方一致，[推送](../../../raw/current/scripts/components/archivemanager.lua#L38-L42)）；按正确拼写监听永远收不到。
@@ -108,6 +108,7 @@ end, TheWorld)
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录。
 - 第 16 轮补正（2026-11-07）：警戒光球音的清理由“引擎父挂级联”改为 `SpawnChild`→`AddChild` 的 Lua `children` 删除，补 `entityscript.lua`；正文引用的 `archive_chandelier.lua`、`tuning.lua` 补入 sources。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

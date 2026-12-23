@@ -1,12 +1,12 @@
 ---
 title: "沃比饥饿、指令与晾晒架代理"
 created: "2026-11-29"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "查询沃比饥饿徽章、指令轮盘与晾晒架槽位的宿主、网络目标、换形交接和界面消费。"
 aliases: ["pet_hunger_classified", "woby_commands_classified", "woby_rack_container", "沃比饥饿徽章", "沃比指令同步", "沃比晾晒架容器", "沃比换形代理"]
 tags: [prefab, network-sync, server-client]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/pet_hunger_classified.lua", "prefabs/woby_commands_classified.lua", "prefabs/woby_rack.lua", "prefabs/wobysmall.lua", "prefabs/wobybig.lua", "prefabs/walter.lua", "prefabs/wobycommon.lua", "components/hunger.lua", "components/hunger_replica.lua", "components/wobyrack.lua", "components/dryingrack.lua", "components/container.lua", "components/container_replica.lua", "prefabs/container_classified.lua", "networkclientrpc.lua", "brains/wobycommon.lua", "containers.lua", "entityscript.lua", "mainfunctions.lua", "widgets/statusdisplays.lua", "screens/playerhud.lua", "widgets/containerwidget.lua"]
 reliability: verified
 validation: source-reviewed
@@ -47,7 +47,7 @@ status: active
 ### woby_commands_classified
 
 1. 以拾取切换为例，轮盘条目调用玩家代理的 `ExecuteCommand`。普通客户端切换要通过 `IsBusy_Client` 和该命令的技能检查；临时把相反值写入 `_preview.pickup` 并发 `RPC.WobyCommand`。轮盘的环形标记每帧通过 `GetValue("pickup")` 读预览优先值，因此可先反馈点击。收到 `isdirty` 或预览超时时清预览。[轮盘命令](../../../raw/current/scripts/prefabs/wobycommon.lua#L234-L252) · [调用代理](../../../raw/current/scripts/prefabs/wobycommon.lua#L72-L77) · [预览写入与撤销](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L747-L789) · [客户端分派](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L796-L805) · [忙碌门禁](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L827-L843) · [优先读取](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L896-L911) · [图标反馈](../../../raw/current/scripts/prefabs/wobycommon.lua#L88-L116) · [dirty 监听](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L915-L924)
-2. RPC 服务器端要求命令编号通过 `checkuint`，且该玩家有 `playercontroller` 和命令代理，再从该玩家的代理分派。`PICKUP` 服务端再查 `walter_woby_itemfetcher`，通过才翻转 `pickup` 的 `net_bool`。沃比共有拾取行为节点通过 `ShouldPickup()` 消费该值，另外还检查当前是否允许拾取行为。[RPC](../../../raw/current/scripts/networkclientrpc.lua#L1258-L1270) · [技能映射](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L17-L29) · [检查](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L73-L79) · [服务端翻转](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L286-L292) · [拾取命令](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L375-L377) · [服务端分派](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L433-L440) · [同步字段](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L989-L996) · [行为节点](../../../raw/current/scripts/brains/wobycommon.lua#L83-L89)
+2. RPC 服务器端要求命令编号通过 `checkuint`，且该玩家有 `playercontroller` 和命令代理，再从该玩家的代理分派。`PICKUP` 服务端再查 `walter_woby_itemfetcher`，通过才翻转 `pickup` 的 `net_bool`。沃比共有拾取行为节点通过 `ShouldPickup()` 消费该值，另外还检查当前是否允许拾取行为。[RPC](../../../raw/current/scripts/networkclientrpc.lua#L1281-L1293) · [技能映射](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L17-L29) · [检查](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L73-L79) · [服务端翻转](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L286-L292) · [拾取命令](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L375-L377) · [服务端分派](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L433-L440) · [同步字段](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L989-L996) · [行为节点](../../../raw/current/scripts/brains/wobycommon.lua#L83-L89)
 3. 普通包的锁包命令使用专用 `baglockdirty`。服务端改变 `baglock` 后写回玩家字段，并通过 `RestrictContainer` 修改沃比本体普通包的准入标签。对有 HUD 的玩家，dirty 处理重设锁包／解锁用户命令并更新本机 Profile。[锁包状态](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L331-L337) · [命令分支](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L417-L430) · [准入写入](../../../raw/current/scripts/prefabs/wobycommon.lua#L636-L655) · [界面消费](../../../raw/current/scripts/prefabs/woby_commands_classified.lua#L98-L123)
 
 ## 晾晒架容器的打开与槽位同步
@@ -71,5 +71,6 @@ status: active
 - 源码审阅于 2026-11-29，Steam build `26797476`。核对三个内部注册的创建、父实体、目标切换和清理，以及饥饿徽章、拾取和锁包、晾晒槽位界面的代表读写链。精确简中名称键无匹配，标题使用职责描述。
 - 未覆盖公共预测与技能树握手、玩家先移除后无主载体的引擎清理、直接删除沃比时引擎移除架子实体的细节、晾晒数值及快递执行细节。
 - 游戏运行未执行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/runtime-character-index|角色附属与装置代理]]。

@@ -1,12 +1,12 @@
 ---
 title: "yotc_racestart"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "卡拉特赛跑起点柱的赛跑开关：START_CARRAT_RACE 动作调 StartRace，比赛结束调 EndRace，用 race_on tag 表达状态。"
 aliases: ["赛跑起点组件", "卡拉特比赛开始", "yotc_racestart"]
 tags: [component, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/yotc_racestart.lua", "prefabs/yotc_carrat_race_start.lua", "actions.lua", "componentactions.lua", "prefabs/rat_gym.lua", "prefabs/carrat.lua"]
 reliability: verified
@@ -36,8 +36,8 @@ status: active
 
 ### 原版动作链
 
-- 右键起点柱时 `componentactions` 按 `yotc_racestart` 组件插入 `ACTIONS.START_CARRAT_RACE`，排除 burnt／fire／race_on（[componentactions.lua#L1031-L1034](../../../raw/current/scripts/componentactions.lua#L1031-L1034)）。
-- 动作执行再做三重检查：组件存在、`CanInteract()`、以及赛跑管理器报名的 `num_racers > 0`，通过才 `StartRace()`；结束后 `OnRaceOver` 调 `EndRace()`（[actions.lua#L4696-L4709](../../../raw/current/scripts/actions.lua#L4696-L4709)、[OnRaceOver](../../../raw/current/scripts/prefabs/yotc_carrat_race_start.lua#L128-L129)）。
+- 右键起点柱时 `componentactions` 按 `yotc_racestart` 组件插入 `ACTIONS.START_CARRAT_RACE`，排除 burnt／fire／race_on（[componentactions.lua#L1040-L1043](../../../raw/current/scripts/componentactions.lua#L1040-L1043)）。
+- 动作执行再做三重检查：组件存在、`CanInteract()`、以及赛跑管理器报名的 `num_racers > 0`，通过才 `StartRace()`；结束后 `OnRaceOver` 调 `EndRace()`（[actions.lua#L4704-L4717](../../../raw/current/scripts/actions.lua#L4704-L4717)、[OnRaceOver](../../../raw/current/scripts/prefabs/yotc_carrat_race_start.lua#L128-L129)）。
 
 ## 常见陷阱与限制
 
@@ -50,3 +50,4 @@ status: active
 - 游戏运行：未运行。
 - 结构检查：validate_page.py 通过（0 issue；51 行、4576 字节，simple 档内）；validate_source_links.py --strict 通过（14 处源码引用，0 error／0 warning）；本页无完整 Lua 代码块。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

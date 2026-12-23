@@ -1,12 +1,12 @@
 ---
 title: "宝库设施表现族：路标指针、净化雾、地纹贴片与冷火（vault_compass_visual 等 4 注册）"
 created: "2026-11-05"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "宝库（Rifts6/7）四个设施表现 FX：路标导航仪装备期生成的贴地指向指针（按虚室方位切三态动画）、圣殿净化器启雾时父挂的 VFX 粒子雾（8→50/秒渐升）、宝库房间撒下并可存档的地纹贴片（18 处生成、非默认值才入档）与火炬复用 coldfire_fire 资产的三档冷火（无 heater、熄灭转烟自删）。"
 aliases: ["vault_compass_visual", "vault_decon_mister_fx", "vault_ground_pattern_fx", "vault_torch_flame", "路标导航仪指针", "圣殿净化器雾效", "宝库地纹贴片", "宝库冷火", "净化器雾粒子"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/vault_compass.lua", "prefabs/vault_decon_mister.lua", "prefabs/vault_ground_pattern.lua", "prefabs/vault_torch.lua", "prefabs/vaultroom_defs.lua", "prefabs/vault_key_trial.lua", "prefabs/lightsout_trial.lua", "prefabs/vault_decon_switch.lua", "components/vaulttorchgrid.lua", "components/machine.lua", "entityscript.lua", "components/firefx.lua", "components/wisecracker.lua", "stategraphs/SGshadowcreature.lua", "stategraphs/SGoceanshadowcreature.lua", "map/static_layouts/vault_lobby.lua", "mainfunctions.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 优先使用：查"罗盘为什么转/什么时候变绿"用 compass 链；查"净化房绿雾是谁、驱散影子怎么触发"用 mister 链；查"宝库地板花纹怎么摆放、读档为什么不乱"用 pattern；查"火炬冷火几档、怎么熄"用 torch 链。
 - 重要副作用：火炬宿主熄灭时令 `vault_torch_flame` 转烟，并在火焰实体上排定移除。罗盘的 `ClearMarker` 显式移除 `vault_compass_visual`，净化器的 `StopMisting` 移除雾效。ground_pattern_fx **不设 persists=false**——它是随世界存档持久化的贴片（与其他 FX 相反）。粒子和指针在专用服务器上是空壳或由宿主驱动。
 - 修改边界：只覆盖 4 注册的工厂、生成点、端、挂接与清理；虚室（virtualroom）系统、lightsout 点灯谜题与 key 试用玩法、净化门时序玩法不展开；宿主 `vault_compass`／`vault_decon_mister`／`vault_torch` 本体只在链条里辨析。
-- 名称：宿主官方名 `VAULT_COMPASS`＝"路标导航仪"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351279-L351282)）、`VAULT_DECON_MISTER`＝"圣殿净化器"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351304-L351307)）、`VAULT_TORCH`＝"谜之火焰"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351409-L351412)）；4 个 FX 注册名在简中 po 全文 0 命中，标题中文为已核验效果描述，非官方译名。
+- 名称：宿主官方名 `VAULT_COMPASS`＝"路标导航仪"（[po](../../../raw/current/scripts/languages/chinese_s.po#L353994-L353997)）、`VAULT_DECON_MISTER`＝"圣殿净化器"（[po](../../../raw/current/scripts/languages/chinese_s.po#L354019-L354022)）、`VAULT_TORCH`＝"谜之火焰"（[po](../../../raw/current/scripts/languages/chinese_s.po#L354124-L354127)）；4 个 FX 注册名在简中 po 全文 0 命中，标题中文为已核验效果描述，非官方译名。
 
 ## 注册与构造
 
@@ -42,7 +42,7 @@ status: active
 | 方位驱动 | 罗盘起 `DoPeriodicTask(0, OnUpdateDirection)` 每 tick 判定：VAULT 虚室内当前房==key1 → `idle_marker_success`；否则找通向 key1 的方向及朝该方向的传送器 → `idle_marker`＋FacePoint；LOBBYVAULT 内找 `vaultmarker_lobby_to_vault`；室外找 archive_portal 标记（2.5 格内直接 success）。VAULT 分支 direction 为 nil 时没有 else，保留旧动画／方向；LOBBY 与室外找不到标记才切 `idle_marker_fail`；VAULT 内 direction 有值但找不到匹配传送器也切 fail | [OnUpdateDirection](../../../raw/current/scripts/prefabs/vault_compass.lua#L21-L80) |
 | 端与清理 | 罗盘是普通可装备物品（另可被 lore1 房间摆在地上，[vaultroom_defs.lua:467](../../../raw/current/scripts/prefabs/vaultroom_defs.lua#L467)）；OnUnequip／OnEquipToModel 走 `ClearMarker`：取消任务并同删 marker 与指针 | [ClearMarker](../../../raw/current/scripts/prefabs/vault_compass.lua#L102-L111) |
 
-辨析：marker 与 pointer 都有 `staysthroughvirtualrooms` 标签（虚室重载时不被清除）；marker **未置 persists=false**，但装备期间已 `SetParent` 到持有者，[世界存档入口](../../../raw/current/scripts/mainfunctions.lua#L1113-L1115) 还要求 `entity:GetParent()==nil`，因此不能据此推出装备期会把 marker 写入世界存档、读档留下无指针 marker；该跨会话表现未实测。
+辨析：marker 与 pointer 都有 `staysthroughvirtualrooms` 标签（虚室重载时不被清除）；marker **未置 persists=false**，但装备期间已 `SetParent` 到持有者，[世界存档入口](../../../raw/current/scripts/mainfunctions.lua#L1117-L1119) 还要求 `entity:GetParent()==nil`，因此不能据此推出装备期会把 marker 写入世界存档、读档留下无指针 marker；该跨会话表现未实测。
 
 ### 净化雾：净化器启停与雾效生灭
 
@@ -66,7 +66,7 @@ API 语义（台账批 8 结论复核属实）：`SetVariation` 播 `idle..n` �
 | 生成 | 火炬 `DoTurnOn`（TurnOn/BrokenTurnOn 动画后 0.2 秒，或 asleep/POPULATING 直进）：SpawnPrefab → `AddChild(火炬)` → Follower 跟随火炬 `fire_marker` 符号（偏移 0,40,0）→ 置 `persists=false` → `SetLevel`（损坏 1／卡死 3／正常 2）→ `AttachLightTo(火炬)` | [DoTurnOn](../../../raw/current/scripts/prefabs/vault_torch.lua#L22-L32) |
 | 等级 | firefx 协议：SetLevel 播 `levelN_redux` 循环＋设光参数＋coldfire_LP（usedayparamforsound 把昼夜写进音效参数）；光实体是 firefx 自建的 `firefx_light`（另页），AttachLightTo 把它改挂火炬本体 | [firefx:SetLevel](../../../raw/current/scripts/components/firefx.lua#L88-L135)、[AttachLightTo](../../../raw/current/scripts/components/firefx.lua#L33-L49) |
 | 熄灭 | `DoTurnOff`：`Extinguish(true)` 因三档都无 pst 动画返回 false → 火炬直接把 flame 换成烟：build 换 `smoke_plants`、bank smoke_out 播 smoke_single、清泛光、随机镜像缩放（损坏 0.6 倍）与 0.8–1.3 倍速、加 NOCLICK、关光，动画播完 1 帧后 Remove——**同一实体冷火转烟自删** | [DoTurnOff](../../../raw/current/scripts/prefabs/vault_torch.lua#L70-L92)、[Extinguish 返回值](../../../raw/current/scripts/components/firefx.lua#L139-L155) |
-| 三态宿主 | [[reference/prefabs/vault-fixtures-and-socket#谜之火焰|谜之火焰]]的 machine 三态：normal（turnon/turnoff＋冷却 0.5）、stuck（MakeStuckOn/Off 摘除 turnonfn/turnofffn，对 machineturnedoff/on 事件播 stuck 动画与音效）、broken（machine.enabled=false，BrokenTurnOn/Off）；单体亮灭由 machine 存读，宿主返回的 stuck/broken 表被框架收为保存引用，未写入宿主 OnLoad 所读数据；lightsout 试用以 vaulttorchgrid 生成 3×3 火炬阵（间距 6、每台 `persists=false`），灯阵开关状态序列化在 trial 实体的组件存档里（cols/rows/bits），读档重建网格并逐台 PopTorch | [三态函数](../../../raw/current/scripts/prefabs/vault_torch.lua#L178-L247)、[亮灭存读](../../../raw/current/scripts/components/machine.lua#L50-L61)、[宿主存读](../../../raw/current/scripts/prefabs/vault_torch.lua#L271-L291)、[收集返回值](../../../raw/current/scripts/entityscript.lua#L1949-L1960)、[读取数据](../../../raw/current/scripts/entityscript.lua#L1992-L2013)、[灯阵生成](../../../raw/current/scripts/components/vaulttorchgrid.lua#L49-L67)、[网格存读](../../../raw/current/scripts/components/vaulttorchgrid.lua#L196-L231) |
+| 三态宿主 | [[reference/prefabs/vault-fixtures-and-socket#谜之火焰|谜之火焰]]的 machine 三态：normal（turnon/turnoff＋冷却 0.5）、stuck（MakeStuckOn/Off 摘除 turnonfn/turnofffn，对 machineturnedoff/on 事件播 stuck 动画与音效）、broken（machine.enabled=false，BrokenTurnOn/Off）；单体亮灭由 machine 存读，宿主返回的 stuck/broken 表被框架收为保存引用，未写入宿主 OnLoad 所读数据；lightsout 试用以 vaulttorchgrid 生成 3×3 火炬阵（间距 6、每台 `persists=false`），灯阵开关状态序列化在 trial 实体的组件存档里（cols/rows/bits），读档重建网格并逐台 PopTorch | [三态函数](../../../raw/current/scripts/prefabs/vault_torch.lua#L178-L247)、[亮灭存读](../../../raw/current/scripts/components/machine.lua#L50-L61)、[宿主存读](../../../raw/current/scripts/prefabs/vault_torch.lua#L271-L291)、[收集返回值](../../../raw/current/scripts/entityscript.lua#L1957-L1968)、[读取数据](../../../raw/current/scripts/entityscript.lua#L2000-L2021)、[灯阵生成](../../../raw/current/scripts/components/vaulttorchgrid.lua#L49-L67)、[网格存读](../../../raw/current/scripts/components/vaulttorchgrid.lua#L196-L231) |
 
 与 [[reference/prefabs/fire|火焰、火光与烟雾特效族]] 的 coldfire 体系辨析：`vault_torch_flame` 复用 `coldfire_fire` bank/build 与 firefx 等级表协议，但与 `coldfirefire`（fire.md 登记）差异是——**只有 3 档**（coldfirefire 4 档）、**无 heater 组件**（不吸热不供热，纯光＋动画）、**无 pre/pst 动画**（Extinguish 恒 false，熄灭表现由宿主换烟实现）、光色为冷白 (180,240,255)/255 而非 00B7FF、光挂在宿主火炬上。fire.md 的 firefx 协议描述适用于本注册，等级参数各自维护。
 
@@ -116,6 +116,7 @@ fx:HideCenter():ChangeSortOrder(-2) -- 方法返回 inst，可链式
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
 
 - 第 15 轮补正（2026-11-07）：撤回 marker 必入世界存档、补朝向折算与 VAULT 无方向保留旧动画；同步维护日期。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

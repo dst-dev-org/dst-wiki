@@ -1,12 +1,12 @@
 ---
 title: "crewmember：AI 船员归船与划船施力"
 created: 2026-10-26
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "为 AI 船员保存所属船引用、判定是否应划船并向船体施加一次划船力，由船队管理器和 Brain／SG 协作驱动。"
 aliases: [crewmember, AI船员划船, 海盗猴船员, 龙舟船员, 船员退队]
 tags: [component, lifecycle, callback, ai, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: [components/crewmember.lua, components/boatcrew.lua, components/boatracecrew.lua, components/piratespawner.lua, prefabs/powdermonkey.lua, brains/powdermonkeybrain.lua, stategraphs/SGpowdermonkey.lua, prefabs/yotd_boats.lua, prefabs/boatrace_primemate.lua]
 reliability: verified
 validation: source-reviewed
@@ -18,9 +18,9 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在 AI 船员上，保存船引用并提供划船条件查询／单次施力；实际成员表、航向、目标与状态由船上的 `boatcrew` 或 `boatracecrew` 提供，与 commander 士兵登记独立。[crewmember.lua:33-68](../../../raw/current/scripts/components/crewmember.lua#L33-L68)、[crewmember.lua:93-164](../../../raw/current/scripts/components/crewmember.lua#L93-L164)
-- 优先使用：参考海盗生成器动态加组件并调用船端 AddMember，再由猴子 Brain／SG 控制划船时机；不是给人物装桨或自动持续划船的组件。玩家物品桨走 [[reference/components/oar]]，船体力学见 [[reference/components/boatphysics#关键接口]]。[piratespawner.lua:157-175](../../../raw/current/scripts/components/piratespawner.lua#L157-L175)、[SGpowdermonkey.lua:328-366](../../../raw/current/scripts/stategraphs/SGpowdermonkey.lua#L328-L366)
+- 优先使用：参考海盗生成器动态加组件并调用船端 AddMember，再由猴子 Brain／SG 控制划船时机；不是给人物装桨或自动持续划船的组件。玩家物品桨走 [[reference/components/oar]]，船体力学见 [[reference/components/boatphysics#关键接口]]。[piratespawner.lua:157-175](../../../raw/current/scripts/components/piratespawner.lua#L157-L175)、[SGpowdermonkey.lua:326-364](../../../raw/current/scripts/stategraphs/SGpowdermonkey.lua#L326-L364)
 - 重要副作用：`Row()` 直接调用船的 `boatphysics:ApplyRowForce` 并向船发 `rowed`（数据为船员）；没有经过 oar，也没有向执行者发 `rowing`。`Row` 本身不检查 enabled、当前平台或 `Shouldrow()`。[crewmember.lua:93-165](../../../raw/current/scripts/components/crewmember.lua#L93-L165)
-- 修改边界：原版 piratespawner 断言服务端，猴子 Brain／SG 也在服务端安装；组件未定义网络字段、更新任务或自己的存读。移除组件只删 `crewmember` 标签，不能作为完整退船方案。[piratespawner.lua:6-8](../../../raw/current/scripts/components/piratespawner.lua#L6-L8)、[powdermonkey.lua:257-259](../../../raw/current/scripts/prefabs/powdermonkey.lua#L257-L259)、[powdermonkey.lua:327-328](../../../raw/current/scripts/prefabs/powdermonkey.lua#L327-L328)、[crewmember.lua:1-31](../../../raw/current/scripts/components/crewmember.lua#L1-L31)
+- 修改边界：原版 piratespawner 断言服务端，猴子 Brain／SG 也在服务端安装；组件未定义网络字段、更新任务或自己的存读。移除组件只删 `crewmember` 标签，不能作为完整退船方案。[piratespawner.lua:6-8](../../../raw/current/scripts/components/piratespawner.lua#L6-L8)、[powdermonkey.lua:257-259](../../../raw/current/scripts/prefabs/powdermonkey.lua#L257-L259)、[powdermonkey.lua:329-330](../../../raw/current/scripts/prefabs/powdermonkey.lua#L329-L330)、[crewmember.lua:1-31](../../../raw/current/scripts/components/crewmember.lua#L1-L31)
 
 ## 关键接口
 
@@ -54,11 +54,11 @@ crewmember 没有保存接口或剩余划船计时；boatcrew 保存成员 GUID 
 
 ### 海盗猴：动态船员组件由 Brain 和 SG 驱动
 
-`piratespawner` 给船长和船员添加 crewmember 后，在船端 boatcrew:AddMember；普通船员的 leavecrewfn 会清除既有 tinkertarget。`powder_monkey` 的服务端构造安装 Brain／`SGpowdermonkey`；Brain 的 rowboat 先检查 Shouldrow 和 busy、核对平台，再寻找站位并提交 ROW 动作；SG 的 row 状态在第7帧调用 Row，动画结束再次按 Shouldrow 选择继续或退出。组件不决定动作频率与动画。[piratespawner.lua:157-175](../../../raw/current/scripts/components/piratespawner.lua#L157-L175)、[powdermonkey.lua:327-328](../../../raw/current/scripts/prefabs/powdermonkey.lua#L327-L328)、[powdermonkey.lua:356](../../../raw/current/scripts/prefabs/powdermonkey.lua#L356)、[powdermonkeybrain.lua:45-92](../../../raw/current/scripts/brains/powdermonkeybrain.lua#L45-L92)、[SGpowdermonkey.lua:328-366](../../../raw/current/scripts/stategraphs/SGpowdermonkey.lua#L328-L366)
+`piratespawner` 给船长和船员添加 crewmember 后，在船端 boatcrew:AddMember；普通船员的 leavecrewfn 会清除既有 tinkertarget。`powder_monkey` 的服务端构造安装 Brain／`SGpowdermonkey`；Brain 的 rowboat 先检查 Shouldrow 和 busy、核对平台，再寻找站位并提交 ROW 动作；SG 的 row 状态在第7帧调用 Row，动画结束再次按 Shouldrow 选择继续或退出。组件不决定动作频率与动画。[piratespawner.lua:157-175](../../../raw/current/scripts/components/piratespawner.lua#L157-L175)、[powdermonkey.lua:329-330](../../../raw/current/scripts/prefabs/powdermonkey.lua#L329-L330)、[powdermonkey.lua:358](../../../raw/current/scripts/prefabs/powdermonkey.lua#L358)、[powdermonkeybrain.lua:45-92](../../../raw/current/scripts/brains/powdermonkeybrain.lua#L45-L92)、[SGpowdermonkey.lua:326-364](../../../raw/current/scripts/stategraphs/SGpowdermonkey.lua#L326-L364)
 
 ### 龙舟 AI：另一管理器与独立调度
 
-`yotd_boats` 的 spawn_ai_captain 生成 `boatrace_primemate`、添加 crewmember，设置平方距离阈值，再加入 boatracecrew；后者 Add／RemoveMember 同样设置／清空船引用并通知 OnLeftCrew。竞赛猴的 sleep_ai_update 先核对所在平台、优先修漏，存在目标时也可直接 Row；这说明并非所有原版调用都由 Shouldrow 开始，门禁是宿主协议的一部分。[yotd_boats.lua:560-566](../../../raw/current/scripts/prefabs/yotd_boats.lua#L560-L566)、[boatracecrew.lua:65-107](../../../raw/current/scripts/components/boatracecrew.lua#L65-L107)、[boatrace_primemate.lua:121-146](../../../raw/current/scripts/prefabs/boatrace_primemate.lua#L121-L146)
+`yotd_boats` 的 spawn_ai_captain 生成 `boatrace_primemate`、添加 crewmember，设置平方距离阈值，再加入 boatracecrew；后者 Add／RemoveMember 同样设置／清空船引用并通知 OnLeftCrew。竞赛猴的 sleep_ai_update 先核对所在平台、优先修漏，存在目标时也可直接 Row；这说明并非所有原版调用都由 Shouldrow 开始，门禁是宿主协议的一部分。[yotd_boats.lua:560-566](../../../raw/current/scripts/prefabs/yotd_boats.lua#L560-L566)、[boatracecrew.lua:65-107](../../../raw/current/scripts/components/boatracecrew.lua#L65-L107)、[boatrace_primemate.lua:117-142](../../../raw/current/scripts/prefabs/boatrace_primemate.lua#L117-L142)
 
 ## 常见陷阱与限制
 
@@ -74,3 +74,4 @@ crewmember 没有保存接口或剩余划船计时；boatcrew 保存成员 GUID 
 
 相关：[[reference/components/boatphysics]]、[[reference/components/oar]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

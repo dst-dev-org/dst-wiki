@@ -1,12 +1,12 @@
 ---
 title: "带电的羊奶（goatmilk）"
 created: "2026-11-09"
-updated: "2026-11-10"
+updated: "2026-12-20"
 type: prefab
 summary: "prefabs/goatmilk.lua 的单一注册：3／12.5／10 三维、只对 WX-78 生效的 chargevalue=1、fooddrink／catfood 标签、40 堆叠与 6 天腐坏，以及充能伏特羊掉落与冬盛宴克劳斯袋两条获取路径。"
 aliases: ["goatmilk", "带电的羊奶", "羊奶", "电羊奶"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/goatmilk.lua", "prefabs/lightninggoat.lua", "prefabs/wx78_common.lua", "components/upgrademoduleowner.lua", "prefabs/catcoon.lua", "prefabs/klaus_sack.lua", "components/klaussackloot.lua", "components/lootdropper.lua", "components/edible.lua", "components/perishable.lua", "components/stackable.lua", "components/tradable.lua", "cooking.lua", "recipes.lua", "actions.lua", "speech_wx78.lua", "prefabs/cookpot.lua", "componentactions.lua", "tuning.lua", "languages/chinese_s.po", "screens/redux/scrapbookdata.lua"]
 reliability: verified
 validation: source-reviewed
@@ -32,7 +32,7 @@ status: active
 
 ### 名称核验
 
-简中实显为**带电的羊奶**（英文 Electric Milk），`STRINGS.NAMES.GOATMILK` 一个键命中一次，与注册名同名。[名称](../../../raw/current/scripts/languages/chinese_s.po#L343430-L343432)
+简中实显为**带电的羊奶**（英文 Electric Milk），`STRINGS.NAMES.GOATMILK` 一个键命中一次，与注册名同名。[名称](../../../raw/current/scripts/languages/chinese_s.po#L346095-L346097)
 
 ## 数值与获取
 
@@ -40,18 +40,18 @@ status: active
 |---|---|---|---|---|
 | 12.5／3／10（`CALORIES_SMALL`／`HEALING_SMALL`／`SANITY_SMALL`） | 1（`WX78_CHARGE_SMALL`） | `PERISH_FAST`＝6 天＝2880 秒 → `spoiled_food` | 40（`STACK_SIZE_SMALLITEM`） | `catfood`、`fooddrink`；`tradable.goldvalue` 保持默认 0 |
 
-数值来源：[三维与充电值](../../../raw/current/scripts/prefabs/goatmilk.lua#L35-L39)、[鲜度](../../../raw/current/scripts/prefabs/goatmilk.lua#L43-L46)、[堆叠](../../../raw/current/scripts/prefabs/goatmilk.lua#L48-L49)、[常量](../../../raw/current/scripts/tuning.lua#L82-L83)、[三维档位](../../../raw/current/scripts/tuning.lua#L2022-L2059)、[充电常量](../../../raw/current/scripts/tuning.lua#L9411-L9411)、[`tradable` 默认值](../../../raw/current/scripts/components/tradable.lua#L1-L7)、[`edible` 默认食性](../../../raw/current/scripts/components/edible.lua#L19-L25)。采集册同项写作 `hungervalue=12.5`、`healthvalue=3`、`sanityvalue=10`、`stacksize=40`、`perishable=2880`、`foodtype="GENERIC"`，与源码一致。[采集册](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L614-L614)
+数值来源：[三维与充电值](../../../raw/current/scripts/prefabs/goatmilk.lua#L35-L39)、[鲜度](../../../raw/current/scripts/prefabs/goatmilk.lua#L43-L46)、[堆叠](../../../raw/current/scripts/prefabs/goatmilk.lua#L48-L49)、[常量](../../../raw/current/scripts/tuning.lua#L82-L83)、[三维档位](../../../raw/current/scripts/tuning.lua#L2032-L2069)、[充电常量](../../../raw/current/scripts/tuning.lua#L9446)、[`tradable` 默认值](../../../raw/current/scripts/components/tradable.lua#L1-L7)、[`edible` 默认食性](../../../raw/current/scripts/components/edible.lua#L19-L25)。采集册同项写作 `hungervalue=12.5`、`healthvalue=3`、`sanityvalue=10`、`stacksize=40`、`perishable=2880`、`foodtype="GENERIC"`，与源码一致。[采集册](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L616)
 
 ### 获得路径
 
 | 来源 | 成立条件 | 产出与证据 |
 |---|---|---|
 | 充能状态的伏特羊 | 伏特羊被充能后，`lootdropper` 换成带电掉落表；此时死亡即按该表结算 | `chargedlightninggoat` 表内 `goatmilk` 的 chance 是 1.00（未被燃烧改写时必掉 1 瓶）；普通表没有奶。若它死于常规燃烧／已燃状态，S2 会把奶改写成 `ash`；受控燃烧保留原物。[充能切换](../../../raw/current/scripts/prefabs/lightninggoat.lua#L109-L131)、[两张表](../../../raw/current/scripts/prefabs/lightninggoat.lua#L21-L34)、[燃烧改写](../../../raw/current/scripts/components/lootdropper.lua#L424-L442) |
-| 克劳斯袋（冬季盛宴） | 仅在冬季盛宴活动生效时，冬盛宴战利品组额外加入袋子 | 该组固定 `goatmilk`、`goatmilk` 加一份 `winter_food`（4 个），即每袋 2 瓶奶。[冬盛宴组](../../../raw/current/scripts/components/klaussackloot.lua#L83-L88)、[按活动加入](../../../raw/current/scripts/components/klaussackloot.lua#L127-L142)、[成包投出](../../../raw/current/scripts/prefabs/klaus_sack.lua#L34-L50) |
+| 克劳斯袋（冬季盛宴） | 仅在冬季盛宴活动生效时，冬盛宴战利品组额外加入袋子 | 该组固定 `goatmilk`、`goatmilk` 加一份 `winter_food`（4 个），即每袋 2 瓶奶。[冬盛宴组](../../../raw/current/scripts/components/klaussackloot.lua#L95-L100)、[按活动加入](../../../raw/current/scripts/components/klaussackloot.lua#L139-L154)、[成包投出](../../../raw/current/scripts/prefabs/klaus_sack.lua#L34-L50) |
 
 ### 用途
 
-- **生吃充电**：`eater:Eat` 走 `wx78_common` 的 `OnEat`，读到 `edible.chargevalue` 就调用 `upgrademoduleowner:DoDeltaCharge(1)`；`SetChargeLevel` 会把结果夹在 0～`max_charge` 之间（默认上限 `WX78_INITIAL_MAXCHARGELEVEL`＝6，模块会抬高上限），所以接近满充时增量会被截断。其他角色没有这个消费者，吃了只得三维。[充电消费](../../../raw/current/scripts/prefabs/wx78_common.lua#L979-L992)、[夹取](../../../raw/current/scripts/components/upgrademoduleowner.lua#L335-L346)、[默认上限](../../../raw/current/scripts/tuning.lua#L9408-L9408)（组件见 [[reference/components/upgrademoduleowner]]）
+- **生吃充电**：`eater:Eat` 走 `wx78_common` 的 `OnEat`，读到 `edible.chargevalue` 就调用 `upgrademoduleowner:DoDeltaCharge(1)`；`SetChargeLevel` 会把结果夹在 0～`max_charge` 之间（默认上限 `WX78_INITIAL_MAXCHARGELEVEL`＝6，模块会抬高上限），所以接近满充时增量会被截断。其他角色没有这个消费者，吃了只得三维。[充电消费](../../../raw/current/scripts/prefabs/wx78_common.lua#L979-L992)、[夹取](../../../raw/current/scripts/components/upgrademoduleowner.lua#L335-L346)、[默认上限](../../../raw/current/scripts/tuning.lua#L9443)（组件见 [[reference/components/upgrademoduleowner]]）
 - **喝的动作**：`fooddrink` 标签让 `ACTIONS.EAT.strfn` 返回 `DRINK`，走喝的分支而不是咬。[动作字符串](../../../raw/current/scripts/actions.lua#L787-L797)
 - **烹饪食材**：登记 `dairy = 1`，因为没传 `cancook`，不会派生 `goatmilk_cooked` 条目；物品本身也没有 `cookable` 组件，所以**不能烤**。[食材值](../../../raw/current/scripts/cooking.lua#L145-L145)、[派生条件](../../../raw/current/scripts/cooking.lua#L46-L72)
 - **WX-78 模块配方**：`wx78module_taser` 用 5 个 `scandata`＋1 瓶羊奶，`TECH.ROBOTMODULECRAFT_ONE`、`builder_tag = "upgrademoduleowner"`。[配方](../../../raw/current/scripts/recipes.lua#L768-L768)
@@ -75,7 +75,7 @@ status: active
 - **S4 烹饪登记**：`AddIngredientValues({"goatmilk"}, {dairy=1})`，第三参未传 → 不生成 `goatmilk_cooked` 的派生食材条目。[登记](../../../raw/current/scripts/cooking.lua#L145-L145)
 - **S5 堆叠**：文件里显式写 `TUNING.STACK_SIZE_SMALLITEM`（＝40），照写为 40。[常量](../../../raw/current/scripts/tuning.lua#L83-L83)
 - **S6 腐坏替换**：`onperishreplacement = "spoiled_food"`，不是 `spoiled_fish` 也不是 `rottenegg`。[替换](../../../raw/current/scripts/prefabs/goatmilk.lua#L46-L46)
-- **S1 的反面**：本页物品**没有** `cookable` 组件与标签，COOK 动作不会出现；即使拿到带 `cooker` 的实体旁也无法烤。[构造](../../../raw/current/scripts/prefabs/goatmilk.lua#L41-L55)、[COOK 门禁](../../../raw/current/scripts/componentactions.lua#L1096-L1105)
+- **S1 的反面**：本页物品**没有** `cookable` 组件与标签，COOK 动作不会出现；即使拿到带 `cooker` 的实体旁也无法烤。[构造](../../../raw/current/scripts/prefabs/goatmilk.lua#L41-L55)、[COOK 门禁](../../../raw/current/scripts/componentactions.lua#L1105-L1114)
 
 ## 典型接入
 
@@ -102,11 +102,11 @@ end)
 
 ## 常见陷阱与限制
 
-- **误区：可以对伏特羊“挤奶”。** 在 `components/`、`actions.lua`、`prefabs/` 与台词／字符串表中检索 `MILK`、`milking`、`Milkable`，命中只有角色描述台词（WX-78 的 `GOATMILK = "EXCITED MILK"`）与字符串表里的同名条目，没有挤奶动作或挤奶组件；奶只由击杀充能羊时的掉落表产出。[台词](../../../raw/current/scripts/speech_wx78.lua#L2619-L2619)、[掉落表](../../../raw/current/scripts/prefabs/lightninggoat.lua#L28-L34)
+- **误区：可以对伏特羊“挤奶”。** 在 `components/`、`actions.lua`、`prefabs/` 与台词／字符串表中检索 `MILK`、`milking`、`Milkable`，命中只有角色描述台词（WX-78 的 `GOATMILK = "EXCITED MILK"`）与字符串表里的同名条目，没有挤奶动作或挤奶组件；奶只由击杀充能羊时的掉落表产出。[台词](../../../raw/current/scripts/speech_wx78.lua#L2636)、[掉落表](../../../raw/current/scripts/prefabs/lightninggoat.lua#L28-L34)
 - **误区：任何伏特羊都掉奶。** 普通表只有两份肉与 0.25 的羊角；奶只在充能状态的 `chargedlightninggoat` 表里，且放电后立即换回普通表。[两张表](../../../raw/current/scripts/prefabs/lightninggoat.lua#L21-L34)、[放电](../../../raw/current/scripts/prefabs/lightninggoat.lua#L84-L98)
 - **边界：`chargevalue` 不是通用属性。** 只有 WX-78 的 `OnEat` 消费它；其它吃者不会因此获得任何充电。[消费端](../../../raw/current/scripts/prefabs/wx78_common.lua#L979-L992)
 - **边界：它不是“奶类食物类型”。** `foodtype` 保持 `GENERIC`，按食性判定的吃者（如只吃某类食物的角色）不会把它当 `dairy`；`dairy` 只在烹饪结算里生效。[食材值](../../../raw/current/scripts/cooking.lua#L145-L145)
-- **边界：克劳斯袋的奶有活动门槛。** 冬盛宴战利品组只在 `IsSpecialEventActive(WINTERS_FEAST)` 时加入；非活动期开袋拿不到这 2 瓶。[加入条件](../../../raw/current/scripts/components/klaussackloot.lua#L127-L142)
+- **边界：克劳斯袋的奶有活动门槛。** 冬盛宴战利品组只在 `IsSpecialEventActive(WINTERS_FEAST)` 时加入；非活动期开袋拿不到这 2 瓶。[加入条件](../../../raw/current/scripts/components/klaussackloot.lua#L139-L154)
 - **未核验**：本页未运行游戏；冬盛宴袋的实际开袋结果、`DRINK` 动画与 WX-78 充能条表现都只按源码推导。
 
 ## 验证记录
@@ -116,6 +116,7 @@ end)
 - 未覆盖：WX-78 模块系统与 `upgrademoduleowner` 内部、`WX78_CHARGING_FOODS` 旧表的迁移、以及冬盛宴礼物包装的拆包细节。
 - 游戏运行：未运行。
 - 结构检查：`validate_page.py` 通过（standard 档内）；`validate_source_links.py --strict` 0 错 0 警。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

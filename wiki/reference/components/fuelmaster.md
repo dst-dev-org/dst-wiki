@@ -1,12 +1,12 @@
 ---
 title: "fuelmaster"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "配置添燃料者提供的补充量倍率，按燃料与目标计算，并区分补充收益和持续消耗率。"
 aliases: ["添燃料加成", "人物燃料效率", "薇洛添火倍率", "补充燃料倍率", "fuelmaster"]
 tags: [component, energy, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/fuelmaster.lua", "components/fueled.lua", "prefabs/willow.lua", "prefabs/campfire.lua", "actions.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：挂在**添燃料者 doer** 身上；接收端 `fueled:TakeFuelItem(item, doer)` 查询它，为本次补充量提供倍率。放在燃料物品或接收目标上不会因其位置自动生效。[fueled.lua:197](../../../raw/current/scripts/components/fueled.lua#L197
 - 优先使用：全局基础倍率用 `SetBonusMult`；按燃料／接收目标区分用 `SetBonusFn`，可参照原版薇洛。[fuelmaster.lua:7](../../../raw/current/scripts/components/fuelmaster.lua#L7)、[willow.lua:62](../../../raw/current/scripts/prefabs/willow.lua#L62
 - 重要副作用：改变补充值，不改变 `fueled.rate`、燃料资格、库存拆分和耗尽逻辑；最终量仍被接收端上限截断。倍率为零也不表示取消动作或返还物品。[fueled.lua:200](../../../raw/current/scripts/components/fueled.lua#L200)、[:305](../../../raw/current/scripts/components/fueled.lua#L305)
-- 修改边界：服务端结算；必须把真实 doer 传给 TakeFuelItem。直接 `DoDelta`、初始化燃料或缺少 doer 的调用不经过该人物加成。原版 ADDFUEL 会传动作执行者。[actions.lua:2188](../../../raw/current/scripts/actions.lua#L2188
+- 修改边界：服务端结算；必须把真实 doer 传给 TakeFuelItem。直接 `DoDelta`、初始化燃料或缺少 doer 的调用不经过该人物加成。原版 ADDFUEL 会传动作执行者。[actions.lua:2189](../../../raw/current/scripts/actions.lua#L2189
 
 ## 关键接口
 
@@ -32,7 +32,7 @@ status: active
 
 ### 实参、补充值与消耗顺序
 
-原版 `TakeFuelItem` 中，`fuel_obj = item or doer`。普通添料时它是从库存拆出的燃料；fueler 自身供能路径调用 `TakeFuelItem(nil, doer)`，此时第二个回调参数就是 doer 自己。第三参始终是拥有 fueled 的接收实体，并非火焰特效。[fueled.lua:197](../../../raw/current/scripts/components/fueled.lua#L197)、[actions.lua:2207](../../../raw/current/scripts/actions.lua#L2207
+原版 `TakeFuelItem` 中，`fuel_obj = item or doer`。普通添料时它是从库存拆出的燃料；fueler 自身供能路径调用 `TakeFuelItem(nil, doer)`，此时第二个回调参数就是 doer 自己。第三参始终是拥有 fueled 的接收实体，并非火焰特效。[fueled.lua:197](../../../raw/current/scripts/components/fueled.lua#L197)、[actions.lua:2208-2211](../../../raw/current/scripts/actions.lua#L2208-L2211
 
 成功通过 fueled 的 accepting、fueltype／secondaryfueltype 和自定义接收门禁后，补充值按下式计算：
 
@@ -65,7 +65,7 @@ AddPrefabPostInit("willow", function(inst)
 end)
 ```
 
-2 是无单位乘数，作用于此人物之后成功执行的每次补充。原版薇洛回调：目标有 `firefuellight` 或 `campfire` 标签，或 prefab 为 `nightlight` 时取 `TUNING.WILLOW_CAMPFIRE_FUEL_MULT = 1.5`，其余取 1；本例在原版基础上分别变为 3 和 2，**也会增强其他可接受燃料的目标**。若需求只针对某目标，应串联旧 bonusfn 并在回调中判断 target，不能用全局基础倍率假装目标限定。[willow.lua:62](../../../raw/current/scripts/prefabs/willow.lua#L62)、[tuning.lua:3773](../../../raw/current/scripts/tuning.lua#L3773
+2 是无单位乘数，作用于此人物之后成功执行的每次补充。原版薇洛回调：目标有 `firefuellight` 或 `campfire` 标签，或 prefab 为 `nightlight` 时取 `TUNING.WILLOW_CAMPFIRE_FUEL_MULT = 1.5`，其余取 1；本例在原版基础上分别变为 3 和 2，**也会增强其他可接受燃料的目标**。若需求只针对某目标，应串联旧 bonusfn 并在回调中判断 target，不能用全局基础倍率假装目标限定。[willow.lua:62](../../../raw/current/scripts/prefabs/willow.lua#L62)、[tuning.lua:3791](../../../raw/current/scripts/tuning.lua#L3791
 
 可用原版木头给尚能添料的 campfire 观察：木头是 fuel 来源，campfire 有 `campfire` 标签、fueled 和 accepting 配置，动作将薇洛作为 doer。先选择剩余空间充足的营火，避免上限遮住数值差异；不需要修改 campfire 的消耗率或火焰资源。[campfire.lua:144](../../../raw/current/scripts/prefabs/campfire.lua#L144)、[:176](../../../raw/current/scripts/prefabs/campfire.lua#L176)、[[reference/components/fuel#典型接入]]。
 
@@ -89,3 +89,4 @@ end)
 相关：[[reference/components/fueled]]；[[reference/components/fuel]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

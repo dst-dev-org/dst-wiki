@@ -1,12 +1,12 @@
 ---
 title: 洞穴掉落：蘑菇皮（shroom_skin）与啜食者皮（slurper_pelt）
 created: "2026-11-10"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: 两件洞穴生物产物的收集口径：蘑菇皮堆叠 10、不可食不可燃，靠毒菌蟾蜍按血量阈值 70%／40% 的阶段抛出（悲惨版另有 20%）与击杀表（普通 1 张、悲惨 2 张）获得；啜食者皮堆叠 40、edible 只设 HORRIBLE（三维仍是默认 10/10/0）、交易金值 1、可燃且烧尽成灰，来源是啜食者基础 0.5 掉落（仅正向幸运提高）。本页同时写清蘑菇灯／睡袋炸弹／饥饿腰带／WX-78 饥饿模块四道配方与蓝图门禁。
 aliases: ["shroom_skin", "蘑菇皮", "Shroom Skin", "slurper_pelt", "啜食者皮", "Slurper Pelt", "slurperpelt", "洞穴生物掉落"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/shroom_skin.lua", "prefabs/slurperpelt.lua", "prefabs/toadstool.lua", "prefabs/slurper.lua", "prefabs/corpses_defs.lua", "prefabs/blueprint.lua", "componentutil.lua", "prefabs/pigking.lua", "prefabs/pigman.lua", "prefabs/sketch.lua", "prefabs/lightbulb.lua", "prefabs/ash.lua", "components/edible.lua", "components/eater.lua", "components/tradable.lua", "components/stackable.lua", "components/burnable.lua", "components/healthtrigger.lua", "components/health.lua", "components/lootdropper.lua", "components/teacher.lua", "components/builder.lua", "stategraphs/SGslurper.lua", "standardcomponents.lua", "physics.lua", "cooking.lua", "containers.lua", "recipes.lua", "constants.lua", "tuning.lua", "wx78_moduledefs.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -31,8 +31,8 @@ status: active
 
 ### 名称与实显
 
-- `STRINGS.NAMES.SHROOM_SKIN`＝**蘑菇皮**（英文 Shroom Skin）。[名称](../../../raw/current/scripts/languages/chinese_s.po#L349444-L349447)
-- `STRINGS.NAMES.SLURPER_PELT`＝**啜食者皮**（英文 Slurper Pelt）。[名称](../../../raw/current/scripts/languages/chinese_s.po#L349724-L349727)
+- `STRINGS.NAMES.SHROOM_SKIN`＝**蘑菇皮**（英文 Shroom Skin）。[名称](../../../raw/current/scripts/languages/chinese_s.po#L352149-L352152)
+- `STRINGS.NAMES.SLURPER_PELT`＝**啜食者皮**（英文 Slurper Pelt）。[名称](../../../raw/current/scripts/languages/chinese_s.po#L352439-L352442)
 
 两件物品都没有 `nameoverride`，物品栏与检视按注册名取 `NAMES` 键。台账／候选清单里写的 `slurperpelt` 是文件名，**不是注册名**；检索时两个写法都会命中，正文与 aliases 以 `slurper_pelt` 为准。
 
@@ -42,8 +42,8 @@ status: active
 |---|---|---|---|
 | 堆叠上限 | 10（`STACK_SIZE_LARGEITEM`） | 40（`STACK_SIZE_SMALLITEM`） | [蘑菇皮](../../../raw/current/scripts/prefabs/shroom_skin.lua#L31-L32)、[皮](../../../raw/current/scripts/prefabs/slurperpelt.lua#L27-L28)、[常量](../../../raw/current/scripts/tuning.lua#L81-L83) |
 | 可食 | 无 | 有：HORRIBLE，三维取默认 10／10／0 | [皮](../../../raw/current/scripts/prefabs/slurperpelt.lua#L40-L41)、[默认值](../../../raw/current/scripts/components/edible.lua#L19-L23) |
-| 交易金值 | 无 `tradable`（`GIVE` 动作不出现） | 1（`GOLD_VALUES.MEAT`） | [皮](../../../raw/current/scripts/prefabs/slurperpelt.lua#L35-L36)、[常量](../../../raw/current/scripts/tuning.lua#L1946-L1952) |
-| 可燃 | 无 | `MakeSmallBurnable`（默认 10 秒）＋`MakeSmallPropagator`；烧尽转灰烬 | [皮](../../../raw/current/scripts/prefabs/slurperpelt.lua#L32-L33)、[烧尽](../../../raw/current/scripts/standardcomponents.lua#L164-L174) |
+| 交易金值 | 无 `tradable`（`GIVE` 动作不出现） | 1（`GOLD_VALUES.MEAT`） | [皮](../../../raw/current/scripts/prefabs/slurperpelt.lua#L35-L36)、[常量](../../../raw/current/scripts/tuning.lua#L1956-L1962) |
+| 可燃 | 无 | `MakeSmallBurnable`（默认 10 秒）＋`MakeSmallPropagator`；烧尽转灰烬 | [皮](../../../raw/current/scripts/prefabs/slurperpelt.lua#L32-L33)、[烧尽](../../../raw/current/scripts/standardcomponents.lua#L166-L176) |
 | 作祟 | `MakeHauntableLaunch`（只弹飞） | 没有 `hauntable`，不能被作祟 | [蘑菇皮](../../../raw/current/scripts/prefabs/shroom_skin.lua#L34-L34)、[全文](../../../raw/current/scripts/prefabs/slurperpelt.lua#L6-L44) |
 | 浮水 | `large`、缩放 0.6 | 无参 → `small` | [蘑菇皮](../../../raw/current/scripts/prefabs/shroom_skin.lua#L20-L20)、[皮](../../../raw/current/scripts/prefabs/slurperpelt.lua#L19-L19) |
 
@@ -51,15 +51,15 @@ status: active
 
 `components/edible.lua` 构造时就把 `healthvalue = 10`、`hungervalue = 10`、`sanityvalue = 0` 写死；`slurper_pelt` 只改 `foodtype`，所以吃下它的实际基础值是 **10 生命／10 饥饿／0 理智**，且它没有 `perishable`，不会因腐败再打折。[构造默认值](../../../raw/current/scripts/components/edible.lua#L19-L23)、[三个 getter](../../../raw/current/scripts/components/edible.lua#L72-L143)
 
-“有 `edible`”不等于“玩家能吃”：食用资格由食用者侧的 `caneat` 决定，`Eater:TestFood` 只匹配物品上的 `edible_<类型>` 标签。玩家 `eater` 的默认 `caneat` 是 `{ FOODGROUP.OMNI }`，而 `OMNI` 只含 MEAT／VEGGIE／INSECT／SEEDS／GENERIC／GOODIES 六类，**不含 HORRIBLE**；因此默认玩家吃不到它。把 HORRIBLE 放进 diet 的生物（猪人、蜘蛛、猎犬等）能吃，喂猪人时 HORRIBLE 与 MEAT 走同一分支：保持跟随并按饥饿值折算忠诚时间。[默认食性](../../../raw/current/scripts/components/eater.lua#L18-L24)、[判定](../../../raw/current/scripts/components/eater.lua#L288-L302)、[OMNI 组成](../../../raw/current/scripts/constants.lua#L2051-L2062)、[猪人收食](../../../raw/current/scripts/prefabs/pigman.lua#L62-L78)、[猪人食性](../../../raw/current/scripts/prefabs/pigman.lua#L746-L746)、[跟随与忠诚](../../../raw/current/scripts/prefabs/pigman.lua#L98-L111)
+“有 `edible`”不等于“玩家能吃”：食用资格由食用者侧的 `caneat` 决定，`Eater:TestFood` 只匹配物品上的 `edible_<类型>` 标签。玩家 `eater` 的默认 `caneat` 是 `{ FOODGROUP.OMNI }`，而 `OMNI` 只含 MEAT／VEGGIE／INSECT／SEEDS／GENERIC／GOODIES 六类，**不含 HORRIBLE**；因此默认玩家吃不到它。把 HORRIBLE 放进 diet 的生物（猪人、蜘蛛、猎犬等）能吃，喂猪人时 HORRIBLE 与 MEAT 走同一分支：保持跟随并按饥饿值折算忠诚时间。[默认食性](../../../raw/current/scripts/components/eater.lua#L18-L24)、[判定](../../../raw/current/scripts/components/eater.lua#L288-L302)、[OMNI 组成](../../../raw/current/scripts/constants.lua#L2050-L2061)、[猪人收食](../../../raw/current/scripts/prefabs/pigman.lua#L62-L78)、[猪人食性](../../../raw/current/scripts/prefabs/pigman.lua#L746-L746)、[跟随与忠诚](../../../raw/current/scripts/prefabs/pigman.lua#L98-L111)
 
 ### 交易金值
 
-`slurper_pelt` 的 `tradable.goldvalue = TUNING.GOLD_VALUES.MEAT`，常量表里 `MEAT = 1`。猪王收到 `goldvalue > 0` 的物品时进入 `cointoss`，按 `goldvalue` 的次数各生成一个金块；`GIVE` 动作本身只对带 `tradable` 的物品注册，所以蘑菇皮这类无 `tradable` 的物品根本不会出现交付选项。[设置](../../../raw/current/scripts/prefabs/slurperpelt.lua#L35-L36)、[金值表](../../../raw/current/scripts/tuning.lua#L1946-L1952)、[发放](../../../raw/current/scripts/prefabs/pigking.lua#L59-L78)、[接受判定](../../../raw/current/scripts/prefabs/pigking.lua#L598-L606)、[GIVE 注册](../../../raw/current/scripts/componentactions.lua#L1860-L1868)
+`slurper_pelt` 的 `tradable.goldvalue = TUNING.GOLD_VALUES.MEAT`，常量表里 `MEAT = 1`。猪王收到 `goldvalue > 0` 的物品时进入 `cointoss`，按 `goldvalue` 的次数各生成一个金块；`GIVE` 动作本身只对带 `tradable` 的物品注册，所以蘑菇皮这类无 `tradable` 的物品根本不会出现交付选项。[设置](../../../raw/current/scripts/prefabs/slurperpelt.lua#L35-L36)、[金值表](../../../raw/current/scripts/tuning.lua#L1956-L1962)、[发放](../../../raw/current/scripts/prefabs/pigking.lua#L59-L78)、[接受判定](../../../raw/current/scripts/prefabs/pigking.lua#L598-L606)、[GIVE 注册](../../../raw/current/scripts/componentactions.lua#L1869-L1877)
 
 ### 可燃与烧毁
 
-`MakeSmallBurnable(inst)` 给啜食者皮挂 `burnable`：默认燃烧 10 秒、点燃时 `persists = false`；烧尽时走 `DefaultBurntFn`——在位置生成一个 `ash`（叠数取 `min(灰烬上限 40, 原叠数)`）再移除本体，海上位置不生成。它不是“烧掉耐久”而是整件消失；也没有 `fuel`，不能当燃料添进火堆。[工厂](../../../raw/current/scripts/standardcomponents.lua#L164-L174)、[烧尽](../../../raw/current/scripts/standardcomponents.lua#L18-L44)、[灰烬上限](../../../raw/current/scripts/prefabs/ash.lua#L70-L70)
+`MakeSmallBurnable(inst)` 给啜食者皮挂 `burnable`：默认燃烧 10 秒、点燃时 `persists = false`；烧尽时走 `DefaultBurntFn`——在位置生成一个 `ash`（叠数取 `min(灰烬上限 40, 原叠数)`）再移除本体，海上位置不生成。它不是“烧掉耐久”而是整件消失；也没有 `fuel`，不能当燃料添进火堆。[工厂](../../../raw/current/scripts/standardcomponents.lua#L166-L176)、[烧尽](../../../raw/current/scripts/standardcomponents.lua#L18-L44)、[灰烬上限](../../../raw/current/scripts/prefabs/ash.lua#L70-L70)
 
 ## 获得：蘑菇皮（毒菌蟾蜍）
 
@@ -75,7 +75,7 @@ status: active
 | 悲惨的毒菌蟾蜍 | 40% | `EnterPhase3TriggerDark`：当前 > 20% | 抛 1 张 | [触发](../../../raw/current/scripts/prefabs/toadstool.lua#L720-L728)、[登记](../../../raw/current/scripts/prefabs/toadstool.lua#L1029-L1029) |
 | 悲惨的毒菌蟾蜍 | 20% | `EnterPhase4TriggerDark`：未死亡 | 抛 1 张 | [触发](../../../raw/current/scripts/prefabs/toadstool.lua#L730-L738)、[登记](../../../raw/current/scripts/prefabs/toadstool.lua#L1031-L1031) |
 
-阈值是 `PHASE2_HEALTH = .7`、`PHASE3_HEALTH = .4`、`PHASE4_HEALTH = .2` 三个血量百分比常量。[常量](../../../raw/current/scripts/prefabs/toadstool.lua#L676-L678)、[触发语义](../../../raw/current/scripts/components/healthtrigger.lua#L25-L38)、[百分比载荷](../../../raw/current/scripts/components/health.lua#L642-L642)
+阈值是 `PHASE2_HEALTH = .7`、`PHASE3_HEALTH = .4`、`PHASE4_HEALTH = .2` 三个血量百分比常量。[常量](../../../raw/current/scripts/prefabs/toadstool.lua#L676-L678)、[触发语义](../../../raw/current/scripts/components/healthtrigger.lua#L25-L38)、[百分比载荷](../../../raw/current/scripts/components/health.lua#L643)
 
 抛出方式：`DropShroomSkin` 先 `SpawnPrefab("shroom_skin")`，再 `LaunchAt(..., inst, player, 1, 4, 2)`；其中 `player` 是取最近玩家的那行被注释后留下的 `nil`，所以 `LaunchAt` 的目标为 nil、走无目标分支（内部用 `TheCamera:GetDownVec()` 取基准方向），投掷参数为 `speedmult=1`、`startheight=4`、`startradius=2`。它**不写 `lootdropper`**，与击杀表完全独立。[抛出](../../../raw/current/scripts/prefabs/toadstool.lua#L695-L698)、[LaunchAt](../../../raw/current/scripts/physics.lua#L114-L137)
 
@@ -86,7 +86,7 @@ status: active
 | `toadstool`（普通） | 1 条 `1.00`（必掉 1 张） | 3 条 `meat` 1.00＋0.5＋0.25、`froglegs` 1.00、毒菌蟾蜍雕塑草图（`chesspiece_toadstool_sketch`）1.00、三色蘑菇各 1 条 1.00、各另有 2 条 0.33 | [表](../../../raw/current/scripts/prefabs/toadstool.lua#L88-L111)、[挂表](../../../raw/current/scripts/prefabs/toadstool.lua#L1008-L1008) |
 | `toadstool_dark`（悲惨） | 2 条 `1.00`（必掉 2 张） | 另有毒菌蟾蜍雕塑草图 1.00、`mushroom_light2_blueprint` 与 `sleepbomb_blueprint` 各 1.00 | [表](../../../raw/current/scripts/prefabs/toadstool.lua#L113-L140)、[挂表](../../../raw/current/scripts/prefabs/toadstool.lua#L1035-L1035) |
 
-击杀表在死亡时经 `DropDeathLoot` 结算：没有化尸就直接 `DropLoot`，化尸则把掷好的名单存进 `toadstoolcorpse`。**普通燃烧死亡**时每条都会过 `DropLoot` 的改写分支——蘑菇皮没有覆盖项、没有熟态变体、蟾蜍不是建筑，于是换成 `ash`；**受控燃烧**（Willow 控火点燃的蟾蜍或尸体）下该分支保留原物，蘑菇皮正常落地且不会冒烟（它没有 `burnable`）；阶段抛出的那几张完全不受影响（见上节）。[死亡结算](../../../raw/current/scripts/entityscript.lua#L2181-L2192)、[改写](../../../raw/current/scripts/components/lootdropper.lua#L415-L445)、[受控分支](../../../raw/current/scripts/components/lootdropper.lua#L436-L437)、[尸体定义](../../../raw/current/scripts/prefabs/corpses_defs.lua#L1107-L1118)、[名单转入尸体](../../../raw/current/scripts/componentutil.lua#L1571-L1579)
+击杀表在死亡时经 `DropDeathLoot` 结算：没有化尸就直接 `DropLoot`，化尸则把掷好的名单存进 `toadstoolcorpse`。**普通燃烧死亡**时每条都会过 `DropLoot` 的改写分支——蘑菇皮没有覆盖项、没有熟态变体、蟾蜍不是建筑，于是换成 `ash`；**受控燃烧**（Willow 控火点燃的蟾蜍或尸体）下该分支保留原物，蘑菇皮正常落地且不会冒烟（它没有 `burnable`）；阶段抛出的那几张完全不受影响（见上节）。[死亡结算](../../../raw/current/scripts/entityscript.lua#L2189-L2200)、[改写](../../../raw/current/scripts/components/lootdropper.lua#L415-L445)、[受控分支](../../../raw/current/scripts/components/lootdropper.lua#L436-L437)、[尸体定义](../../../raw/current/scripts/prefabs/corpses_defs.lua#L1107-L1118)、[名单转入尸体](../../../raw/current/scripts/componentutil.lua#L1571-L1579)
 
 ### 蓝图
 
@@ -95,7 +95,7 @@ status: active
 - 普通形态的 `AddSpecialLoot` 必给一顶蘑菇帽蓝图，并按 `math.random() < .33` 给 `mushroom_light2_blueprint`，否则给 `mushroom_light_blueprint`，另加 2–3 个孢子。[普通额外掉落](../../../raw/current/scripts/prefabs/toadstool.lua#L68-L77)、[孢子](../../../raw/current/scripts/prefabs/toadstool.lua#L60-L66)
 - 悲惨形态的 `AddSpecialLootDark` 给两顶蘑菇帽蓝图＋孢子；`sleepbomb_blueprint` 与 `mushroom_light2_blueprint` 由它的掉落表直接必掉。[悲惨额外掉落](../../../raw/current/scripts/prefabs/toadstool.lua#L79-L86)
 
-击杀表里的 `chesspiece_toadstool_sketch` 是**雕塑草图**：条目名取 `NAMES.SKETCH` 的 `{item}草图` 模板＋`NAMES.CHESSPIECE_TOADSTOOL_BUILDER`＝“毒菌蟾蜍雕塑”，与蘑菇帽蓝图无关；蘑菇帽蓝图只由 `AddSpecialLoot`／`AddSpecialLootDark` 发放。[草图条目](../../../raw/current/scripts/prefabs/sketch.lua#L26-L26)、[草图命名](../../../raw/current/scripts/prefabs/sketch.lua#L158-L176)、[模板](../../../raw/current/scripts/languages/chinese_s.po#L349524-L349527)、[雕塑名](../../../raw/current/scripts/languages/chinese_s.po#L341479-L341482)；命名与纸类消耗对照见 [[reference/prefabs/sketches|雕塑草图与钓具广告]]。
+击杀表里的 `chesspiece_toadstool_sketch` 是**雕塑草图**：条目名取 `NAMES.SKETCH` 的 `{item}草图` 模板＋`NAMES.CHESSPIECE_TOADSTOOL_BUILDER`＝“毒菌蟾蜍雕塑”，与蘑菇帽蓝图无关；蘑菇帽蓝图只由 `AddSpecialLoot`／`AddSpecialLootDark` 发放。[草图条目](../../../raw/current/scripts/prefabs/sketch.lua#L26-L26)、[草图命名](../../../raw/current/scripts/prefabs/sketch.lua#L159-L177)、[模板](../../../raw/current/scripts/languages/chinese_s.po#L352239-L352242)、[雕塑名](../../../raw/current/scripts/languages/chinese_s.po#L344129-L344132)；命名与纸类消耗对照见 [[reference/prefabs/sketches|雕塑草图与钓具广告]]。
 
 ## 获得：啜食者皮（啜食者）
 
@@ -150,8 +150,8 @@ status: active
 - **误区：蘑菇皮只有击杀毒菌蟾蜍才掉。** 阶段抛出才是更早、更稳的来源：普通形态血量阈值 70%／40%、各阶段满足回调条件时各 1 张（最多 2 张），悲惨形态另有 20% 档（最多 3 张），再加击杀表的 1／2 张。[阶段](../../../raw/current/scripts/prefabs/toadstool.lua#L700-L738)
 - **误区：一击把蟾蜍打到低血量，低档阶段的皮会漏发。** 同一击跨多档时按高→低回调，高档回调先看到“当前血量已低于下一档”就跳过，由真正跨过的那一档补发：普通形态 71%→39% 的一击**只抛 1 张**（40% 档补发）；如果这一击直接打死（`IsDead` 为真），则所有阶段回调都不抛——致死一击不产阶段皮。[条件](../../../raw/current/scripts/prefabs/toadstool.lua#L700-L738)、[触发顺序](../../../raw/current/scripts/components/healthtrigger.lua#L25-L38)
 - **误区：燃烧死亡只是把肉烤熟。** 普通燃烧时击杀表里没有熟态变体的条目都会变成 `ash`，蘑菇皮与啜食者皮都在此列；受控燃烧除外——两者保留原物，且皮与灯泡都会因自身 `burnable` 冒烟。阶段抛出的蘑菇皮完全不走这条分支，因为它不经过 `lootdropper`。[改写](../../../raw/current/scripts/components/lootdropper.lua#L418-L442)
-- **误区：有 `edible` 就能吃。** 啜食者皮是 HORRIBLE，默认玩家的 `FOODGROUP.OMNI` 不含这一类；它也不能进锅（锅料判定只查 `cooking.ingredients`，而 `slurper_pelt` 在 `cooking.lua` 全文 0 命中），没有 `cookable` 也不能烤。[默认食性](../../../raw/current/scripts/components/eater.lua#L18-L24)、[OMNI](../../../raw/current/scripts/constants.lua#L2051-L2062)、[锅料判定](../../../raw/current/scripts/cooking.lua#L185-L187)
-- **边界：啜食者皮点燃等于销毁。** `MakeSmallBurnable` 烧尽后整件转灰烬（叠数受灰烬上限 40 约束），不是掉耐久；它也没有 `fuel` 组件，不能当燃料。[工厂](../../../raw/current/scripts/standardcomponents.lua#L164-L174)、[烧尽](../../../raw/current/scripts/standardcomponents.lua#L18-L44)
+- **误区：有 `edible` 就能吃。** 啜食者皮是 HORRIBLE，默认玩家的 `FOODGROUP.OMNI` 不含这一类；它也不能进锅（锅料判定只查 `cooking.ingredients`，而 `slurper_pelt` 在 `cooking.lua` 全文 0 命中），没有 `cookable` 也不能烤。[默认食性](../../../raw/current/scripts/components/eater.lua#L18-L24)、[OMNI](../../../raw/current/scripts/constants.lua#L2050-L2061)、[锅料判定](../../../raw/current/scripts/cooking.lua#L185-L187)
+- **边界：啜食者皮点燃等于销毁。** `MakeSmallBurnable` 烧尽后整件转灰烬（叠数受灰烬上限 40 约束），不是掉耐久；它也没有 `fuel` 组件，不能当燃料。[工厂](../../../raw/current/scripts/standardcomponents.lua#L166-L176)、[烧尽](../../../raw/current/scripts/standardcomponents.lua#L18-L44)
 - **边界：`TECH.LOST` 不等于不能造。** 它表示“科技等级到不了”，蘑菇灯与睡袋炸弹要靠毒菌蟾蜍掉落的蓝图学；`TECH.LOST` 配方在自动生成蓝图时被判成稀有蓝图。[LOST 值](../../../raw/current/scripts/constants.lua#L1324-L1324)、[生成](../../../raw/current/scripts/prefabs/blueprint.lua#L237-L244)
 - **未核验**：阶段抛出的落点与拾取体验、蟾蜍化尸与尸体烧毁的实际频率、喂猪人的实际忠诚时长都只按源码推导，未运行游戏。
 
@@ -161,6 +161,7 @@ status: active
 - 未覆盖：毒菌蟾蜍与啜食者的战斗、阶段技能与生成调度；蘑菇灯／菌伞灯、睡袋炸弹、饥饿腰带、WX-78 模块的本体行为（链到已有页或标待建）；运行表现。
 - 游戏运行：未运行；掉率、阶段条件与配方门禁均为源码推导。
 - 结构检查：见交付回报。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

@@ -1,12 +1,12 @@
 ---
 title: "复活的骨架与远古织影者状态图（SGstalker）"
 created: "2026-11-22"
-updated: "2026-11-23"
+updated: "2026-12-20"
 type: stategraph
 summary: "查四种骨架共用状态图的复活、攻击帧、召唤和心控执行、NPC 腐化，以及普通、衰亡和中庭击杀的死亡分流。"
 aliases: [SGstalker, 远古织影者状态图, 复活的骨架状态图, 骨架攻击帧, 织影者吞食帧, 织影者死亡掉落帧]
 tags: [state-machine, event, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [stategraphs/SGstalker.lua, prefabs/stalker.lua, prefabs/fossil_mound.lua, components/combat.lua, tuning.lua]
 reliability: verified
 validation: source-reviewed
@@ -45,7 +45,7 @@ status: active
 ### 死亡与结算时点
 
 - 通用 `death` 事件跳过带 `delaydeath` 的状态。常规洞穴、NPC 和中庭衰亡走 `death`，地表走移动收尾 `death2`，两者都是第 55 帧在 `persists` 成立时结算。地表若正抽搐，动画队列结束按是否死亡转 `death2`。从散架回到 `idle` 时先检查地表是否已死。[全局分流](../../../raw/current/scripts/stategraphs/SGstalker.lua#L120-L129) · [空闲补判](../../../raw/current/scripts/stategraphs/SGstalker.lua#L243-L258) · [常规掉落](../../../raw/current/scripts/stategraphs/SGstalker.lua#L562-L600) · [地表掉落](../../../raw/current/scripts/stategraphs/SGstalker.lua#L605-L656) · [抽搐收尾](../../../raw/current/scripts/stategraphs/SGstalker.lua#L1396-L1415) · [散架回空闲](../../../raw/current/scripts/stategraphs/SGstalker.lua#L1460-L1490)
-- 中庭分流先撤引导者，非衰亡进 `death3` 并开镜头焦点，首段动画正常结束进入 `death3_pst`。后段第 304 帧用 `persists` 一次性结算种玫瑰及掉落，镜头超时设为大门过载延时减 15 帧，15 秒执行 `ErodeAway`。中庭离屏死亡也可由 Prefab 处理种花与掉落，奖励分支和大门事件由 [[reference/prefabs/stalker#死亡结算与大门|本体结算]] 对照。[分流和撤兵](../../../raw/current/scripts/stategraphs/SGstalker.lua#L120-L129) · [镜头与掉落](../../../raw/current/scripts/stategraphs/SGstalker.lua#L667-L779) · [过载延时调值](../../../raw/current/scripts/tuning.lua#L3419) · [离屏兜底](../../../raw/current/scripts/prefabs/stalker.lua#L1046-L1069)
+- 中庭分流先撤引导者，非衰亡进 `death3` 并开镜头焦点，首段动画正常结束进入 `death3_pst`。后段第 304 帧用 `persists` 一次性结算种玫瑰及掉落，镜头超时设为大门过载延时减 15 帧，15 秒执行 `ErodeAway`。中庭离屏死亡也可由 Prefab 处理种花与掉落，奖励分支和大门事件由 [[reference/prefabs/stalker#死亡结算与大门|本体结算]] 对照。[分流和撤兵](../../../raw/current/scripts/stategraphs/SGstalker.lua#L120-L129) · [镜头与掉落](../../../raw/current/scripts/stategraphs/SGstalker.lua#L667-L779) · [过载延时调值](../../../raw/current/scripts/tuning.lua#L3429) · [离屏兜底](../../../raw/current/scripts/prefabs/stalker.lua#L1046-L1069)
 
 ### NPC 对话与腐化
 
@@ -56,5 +56,6 @@ status: active
 
 - 2026-11-22 源码审阅，Steam buildid 26474873。核验加载名、四形态入场、关键战斗状态、动作时点、死亡状态和 NPC 事件边界。
 - 未穷举视听帧、各腐化目标的目标侧状态图或客户端表现。未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/giants-and-bosses-index|巨兽与 Boss 状态图]]。

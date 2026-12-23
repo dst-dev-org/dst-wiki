@@ -1,7 +1,7 @@
 ---
 title: "角色附属与装置代理"
 created: "2026-11-29"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: index
 tags: [overview]
 ---
@@ -14,7 +14,7 @@ tags: [overview]
 | [[reference/prefabs/runtime-woby-proxies|沃比饥饿、指令与晾晒架代理]] | 3 注册。查主人侧徽章、轮盘的写读和换形沿用，以及沃比挂架槽位的开启与界面 | pet_hunger_classified、woby_commands_classified、woby_rack_container、沃比饥饿徽章、沃比指令同步、沃比晾晒架容器、沃比换形代理 / active |
 | [[reference/prefabs/runtime-gear-classifieds|装备台词的网络代理]] | 4 注册。按装备查台词索引、持有或佩戴期间的接收目标，以及超时、卸下和移除时的处理 | lucy_classified、shadow_battleaxe_classified、voidcloth_scythe_classified、wagpunkhat_classified / active |
 | [[reference/prefabs/runtime-slingshot-mods-container|弹弓改装容器]] | 1 注册。按需建立三槽部件容器，核对打开门禁、打开者定向同步、换框转移与关闭行为 | slingshotmodscontainer、弹弓部件槽、改装界面打开者 / active |
-| [[reference/prefabs/runtime-wendy-recipe-gravestone|温蒂的墓碑建造代理与预览]] | 2 注册。本地预览吸附遗骸，主模拟生成书写代理，结束写入时重查遗骸并在代理位置立碑 | wendy_recipe_gravestone、wendy_recipe_gravestone_placer、温蒂墓碑、遗骸吸附、书写墓志铭 / active |
+| [[reference/prefabs/runtime-wendy-recipe-gravestone|温蒂的墓碑建造代理与预览]] | 2 注册。本地预览排除平台上的遗骸后吸附首项，主模拟生成书写代理，结束写入时重查遗骸并在代理位置立碑 | wendy_recipe_gravestone、wendy_recipe_gravestone_placer、温蒂墓碑、遗骸吸附、书写墓志铭 / active |
 | [[reference/prefabs/runtime-abigail-forcefields|阿比盖尔的三种受击力场]] | 3 注册。阿比盖尔在 attacked 回调末尾按当前药剂选择吸收力场，反击检查受击时已有力场与当前药剂 | abigailforcefield、abigailforcefieldbuffed、abigailforcefieldretaliation、阿比盖尔受击护盾、不屈药剂力场、蒸馏复仇力场 / active |
 | [[reference/prefabs/runtime-waxwell-shadowstriker|暗影（waxwell_shadowstriker）]] | 1 注册。查麦斯威尔的熔炉暗影依赖、初始隐藏的联网构造与主模拟事件接线，召唤与退场待活动包 | waxwell_shadowstriker、麦斯威尔熔炉暗影、熔炉暗影突袭 / active |
 | [[reference/prefabs/runtime-webber-spider-minion|蜘蛛宝宝（webber_spider_minion）]] | 1 注册。查韦伯的熔炉蜘蛛宝宝依赖、单数注册／复数加载文件及联网工厂，召唤和跟随待活动包 | webber_spider_minion、蜘蛛宝宝、韦伯熔炉蜘蛛 / active |

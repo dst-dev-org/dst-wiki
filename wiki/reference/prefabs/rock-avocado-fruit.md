@@ -1,12 +1,12 @@
 ---
 title: "石果与多肉植物（成熟石果、熟石果、发芽的石果与两个多肉注册）"
 created: "2026-11-08"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: prefab
 summary: "成熟、熟制与发芽石果的构造、三维与鲜度。石果丛四阶段、外壳逐次采掘的 65%／1%／34% 产出、落地石果苗的计时与挖回，以及同名多肉两态的入栏边界。"
 aliases: ["rock_avocado_fruit_ripe", "rock_avocado_fruit_ripe_cooked", "rock_avocado_fruit_sprout", "rock_avocado_fruit_sprout_placer", "rock_avocado_fruit_sprout_sapling", "succulent_plant", "succulent_picked", "rock_avocado_fruit", "rock_avocado_bush", "成熟石果", "熟石果", "发芽的石果", "发芽石果放置预览", "石果树苗", "挖回发芽石果", "多肉植物", "石果", "石果灌木丛"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/rock_avocado_fruit.lua", "prefabs/rock_avocado_bush.lua", "prefabs/succulent_plant.lua", "prefabs/oasislake.lua", "prefabs/plantables.lua", "components/pickable.lua", "components/workable.lua", "components/growable.lua", "components/edible.lua", "components/perishable.lua", "components/stackable.lua", "components/deployable.lua", "components/inventoryitem_replica.lua", "components/playercontroller.lua", "components/dryable.lua", "components/dryer.lua", "components/witherable.lua", "components/timer.lua", "stategraphs/SGwilson.lua", "prefabutil.lua", "standardcomponents.lua", "tuning.lua", "constants.lua", "cooking.lua", "recipes.lua", "map/static_layouts/oasis.lua", "map/rooms/forest/terrain_moonisland.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -36,7 +36,7 @@ status: active
 
 ### 名称核验
 
-`rock_avocado_fruit_ripe`＝成熟石果、`rock_avocado_fruit_ripe_cooked`＝熟石果、`rock_avocado_fruit_sprout`＝发芽的石果；`succulent_plant` 与 `succulent_picked` 两个键的 msgstr 都是**多肉植物**，这是同名不同形态的根源。世界宿主 `rock_avocado_fruit`＝石果、`rock_avocado_bush`＝石果灌木丛、`dug_rock_avocado_bush`＝石果灌木丛；`rock_avocado_fruit_sprout_sapling` 没有独立 `NAMES` 键，靠 `SetPrefabNameOverride("ROCK_AVOCADO_FRUIT_SPROUT")` 显示为发芽的石果。[RIPE](../../../raw/current/scripts/languages/chinese_s.po#L348805-L348807)、[COOKED](../../../raw/current/scripts/languages/chinese_s.po#L348810-L348812)、[SPROUT](../../../raw/current/scripts/languages/chinese_s.po#L348815-L348817)、[SUCCULENT_PLANT](../../../raw/current/scripts/languages/chinese_s.po#L350205-L350207)、[SUCCULENT_PICKED](../../../raw/current/scripts/languages/chinese_s.po#L350195-L350197)、[FRUIT](../../../raw/current/scripts/languages/chinese_s.po#L348800-L348802)、[BUSH](../../../raw/current/scripts/languages/chinese_s.po#L348795-L348797)、[DUG_BUSH](../../../raw/current/scripts/languages/chinese_s.po#L342425-L342427)
+`rock_avocado_fruit_ripe`＝成熟石果、`rock_avocado_fruit_ripe_cooked`＝熟石果、`rock_avocado_fruit_sprout`＝发芽的石果；`succulent_plant` 与 `succulent_picked` 两个键的 msgstr 都是**多肉植物**，这是同名不同形态的根源。世界宿主 `rock_avocado_fruit`＝石果、`rock_avocado_bush`＝石果灌木丛、`dug_rock_avocado_bush`＝石果灌木丛；`rock_avocado_fruit_sprout_sapling` 没有独立 `NAMES` 键，靠 `SetPrefabNameOverride("ROCK_AVOCADO_FRUIT_SPROUT")` 显示为发芽的石果。[RIPE](../../../raw/current/scripts/languages/chinese_s.po#L351510-L351512)、[COOKED](../../../raw/current/scripts/languages/chinese_s.po#L351515-L351517)、[SPROUT](../../../raw/current/scripts/languages/chinese_s.po#L351520-L351522)、[SUCCULENT_PLANT](../../../raw/current/scripts/languages/chinese_s.po#L352920-L352922)、[SUCCULENT_PICKED](../../../raw/current/scripts/languages/chinese_s.po#L352910-L352912)、[FRUIT](../../../raw/current/scripts/languages/chinese_s.po#L351505-L351507)、[BUSH](../../../raw/current/scripts/languages/chinese_s.po#L351500-L351502)、[DUG_BUSH](../../../raw/current/scripts/languages/chinese_s.po#L345090-L345092)
 
 ## 世界丛、采集中间态与种植链
 
@@ -56,21 +56,21 @@ status: active
 `rock_avocado_fruit` 是“石果外壳”，也是唯一能直接入栏的石果前体：`stackable` 40、`inventoryitem` 把图像换成 `rock_avocado_fruit_rockhard` 并 `SetSinks(true)`（会沉水），同时挂 `workable(MINE)`；`workleft = ROCK_FRUIT_MINES * stacksize`，并在 `stacksizechange` 时同步。[构造](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L114-L167)、[沉水与图像](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L138-L145)
 
 - 采掘回调是 `SetOnWorkCallback(on_mine)`，不是完成回调：每命中一次就按 `ceil(workdone / ROCK_FRUIT_MINES)` 取果、生成战利品，再从堆叠里 `Get(n)` 后删除；`ROCK_FRUIT_MINES=1` 时普通 1 点工作量消耗 1 个外壳，结果还会 clamp 到当前堆叠数（多段工作或调高 `ROCK_FRUIT_MINES` 时按 `ceil` 合并结算）。[挂接](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L149-L153)、[采掘主体](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L45-L98)
-- 每次采掘独立掷一次：`RIPE_CHANCE=0.65` → 成熟石果；`SEED_CHANCE=0.01` 且按累计概率 `0.65+0.01` 判断 → 发芽的石果；剩余 0.34 → `rocks`。[概率](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L60-L72)、[常量](../../../raw/current/scripts/tuning.lua#L3800-L3809)
+- 每次采掘独立掷一次：`RIPE_CHANCE=0.65` → 成熟石果；`SEED_CHANCE=0.01` 且按累计概率 `0.65+0.01` 判断 → 发芽的石果；剩余 0.34 → `rocks`。[概率](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L60-L72)、[常量](../../../raw/current/scripts/tuning.lua#L3818-L3827)
 - 它自己的 `edible` 只显式设 `foodtype=ELEMENTAL` 与 `hungervalue=2`，`healthvalue` 未赋值，沿用组件默认 **10**，`sanityvalue` 默认 0；所以不能按“石头”推断它为零收益。[edible 默认值](../../../raw/current/scripts/components/edible.lua#L19-L44)、[外壳接线](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L155-L158)
 
 ### 发芽石果的种植链
 
-玩家进入部署预览时，手中的发芽石果按 `prefab .. "_placer"` 取名，控制器生成预览并通过物品的 `CanDeploy` 检查落点。实际部署按 PLANT 门禁检查，主模拟的 `on_deploy_fn` 先从堆叠取一件并删除，再在落点生成 `rock_avocado_fruit_sprout_sapling`、播放种树音效。[预览取名](../../../raw/current/scripts/components/inventoryitem_replica.lua#L360-L369)、[预览执行](../../../raw/current/scripts/components/playercontroller.lua#L2887-L2917)、[PLANT 门禁](../../../raw/current/scripts/components/deployable.lua#L104-L115)、[部署回调](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L374-L381)、[接线](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L420-L422)
+玩家进入部署预览时，手中的发芽石果按 `prefab .. "_placer"` 取名，控制器生成预览并通过物品的 `CanDeploy` 检查落点。实际部署按 PLANT 门禁检查，主模拟的 `on_deploy_fn` 先从堆叠取一件并删除，再在落点生成 `rock_avocado_fruit_sprout_sapling`、播放种树音效。[预览取名](../../../raw/current/scripts/components/inventoryitem_replica.lua#L360-L369)、[预览执行](../../../raw/current/scripts/components/playercontroller.lua#L2899-L2929)、[PLANT 门禁](../../../raw/current/scripts/components/deployable.lua#L104-L115)、[部署回调](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L374-L381)、[接线](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L420-L422)
 
-- 树苗构造时起 `"grow"` 计时，时长 `TUNING.ROCK_FRUIT_SPROUT_GROWTIME = 5*day_time`＝1500 秒。到点先挂 `animover` 并播放 `seed_growth`，动画结束回调再删除树苗并在原位生成 `rock_avocado_bush`。[计时与动画](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L299-L311)、[长成](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L289-L296)、[构造起表](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L359-L369)、[常量](../../../raw/current/scripts/tuning.lua#L3810)
+- 树苗构造时起 `"grow"` 计时，时长 `TUNING.ROCK_FRUIT_SPROUT_GROWTIME = 5*day_time`＝1500 秒。到点先挂 `animover` 并播放 `seed_growth`，动画结束回调再删除树苗并在原位生成 `rock_avocado_bush`。[计时与动画](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L299-L311)、[长成](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L289-L296)、[构造起表](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L359-L369)、[常量](../../../raw/current/scripts/tuning.lua#L3828)
 - 计时期间点燃会删除 `"grow"`，熄灭且当时无该计时才从完整 1500 秒重计。树苗完成 1 点 `DIG` 时掉 1 个 `rock_avocado_fruit_sprout` 并移除。[计时增删](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L308-L317)、[计时组件](../../../raw/current/scripts/components/timer.lua#L56-L66)、[燃烧接线](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L362-L369)、[挖取回调](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L284-L287)、[挖取配置](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L351-L357)
-- 苗的部署智能半径为 `DEPLOYSPACING_RADIUS[DEPLOYSPACING.DEFAULT] / 2`＝1。公共端调用 `SetPrefabNameOverride("ROCK_AVOCADO_FRUIT_SPROUT")`，主模拟另设 `inspectable.nameoverride`；苗和物品共用「发芽的石果」这个名称。[树苗初始化](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L329-L349)、[译文](../../../raw/current/scripts/languages/chinese_s.po#L348815-L348817)
+- 苗的部署智能半径为 `DEPLOYSPACING_RADIUS[DEPLOYSPACING.DEFAULT] / 2`＝1。公共端调用 `SetPrefabNameOverride("ROCK_AVOCADO_FRUIT_SPROUT")`，主模拟另设 `inspectable.nameoverride`；苗和物品共用「发芽的石果」这个名称。[树苗初始化](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L329-L349)、[译文](../../../raw/current/scripts/languages/chinese_s.po#L351520-L351522)
 - 长出的 `rock_avocado_bush` 在构造时 `SetStage(math.random(1, 4))`，因此新丛可能是空丛、预采态或直接成熟；不保证种下即结果。[随机阶段](../../../raw/current/scripts/prefabs/rock_avocado_bush.lua#L306-L312)
 
 ### 多肉的世界态与物品态
 
-`succulent_plant` 只在世界侧存在：`pickable:SetUp("succulent_picked")`、`remove_when_picked=true`、`quickpick=true`，没有 `inventoryitem` 也没有 `deployable`，所以它**不能进物品栏、不能移栽**；摘取动作走 `quickpick` 的短动作，产物直接进采摘者物品栏（或落地），摘完整株 `Remove()`。[采摘构造](../../../raw/current/scripts/prefabs/succulent_plant.lua#L62-L73)、[remove_when_picked](../../../raw/current/scripts/components/pickable.lua#L577-L579)、[短动作](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1133-L1135)
+`succulent_plant` 只在世界侧存在：`pickable:SetUp("succulent_picked")`、`remove_when_picked=true`、`quickpick=true`，没有 `inventoryitem` 也没有 `deployable`，所以它**不能进物品栏、不能移栽**；摘取动作走 `quickpick` 的短动作，产物直接进采摘者物品栏（或落地），摘完整株 `Remove()`。[采摘构造](../../../raw/current/scripts/prefabs/succulent_plant.lua#L62-L73)、[remove_when_picked](../../../raw/current/scripts/components/pickable.lua#L577-L579)、[短动作](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1138-L1140)
 
 `succulent_picked` 是唯一的物品态：可堆叠 40、可入栏、可干制（`succulent_picked_dried`，`DRY_FAST`＝480 秒）或作燃料（`TINY_FUEL`＝7.5）；它没有 `deployable`，不能把多肉直接种回地里，盆栽多肉是另一个配方产物 `succulent_potted`（2 个多肉＋1 个石砖，科学二本）。[物品态](../../../raw/current/scripts/prefabs/succulent_plant.lua#L116-L138)、[盆栽配方](../../../raw/current/scripts/recipes.lua#L736-L736)
 
@@ -78,7 +78,7 @@ status: active
 
 ## 数值与获得
 
-时间基准：`seg_time`＝30 秒、`day_time`＝300 秒、`total_day_time`＝480 秒；生长常量用 `day_time`，鲜度常量用 `total_day_time`，换算差 1.6 倍，不能把“天”直接套到生长常量上。[基准](../../../raw/current/scripts/tuning.lua#L19-L27)、[鲜度表](../../../raw/current/scripts/tuning.lua#L2043-L2051)
+时间基准：`seg_time`＝30 秒、`day_time`＝300 秒、`total_day_time`＝480 秒；生长常量用 `day_time`，鲜度常量用 `total_day_time`，换算差 1.6 倍，不能把“天”直接套到生长常量上。[基准](../../../raw/current/scripts/tuning.lua#L19-L27)、[鲜度表](../../../raw/current/scripts/tuning.lua#L2053-L2061)
 
 | 注册 | 饥饿／生命／理智 | 食性 | 新鲜度 | 堆叠 | 漂浮／沉水 |
 |---|---|---|---|---|---|
@@ -88,7 +88,7 @@ status: active
 | `succulent_picked` | 0／1／0（`HEALING_TINY`） | `VEGGIE` | `PERISH_FAST`＝6 天＝2880 秒 | 40 | `med`，scale 0.8 |
 | `rock_avocado_fruit`（外壳） | 2／默认 10／0 | `ELEMENTAL` | 无 | 40 | 沉水（`SetSinks(true)`） |
 
-`rock_avocado_fruit_ripe` 的 3 天名叫 `PERISH_SUPERFAST`，比熟态的 2 天更长；熟制提升的是生命（1→3），不是保质。外壳的生命 10 来自 `edible` 构造默认，不是显式配置。[常量](../../../raw/current/scripts/tuning.lua#L2043-L2051)、[外壳默认](../../../raw/current/scripts/components/edible.lua#L19-L44)
+`rock_avocado_fruit_ripe` 的 3 天名叫 `PERISH_SUPERFAST`，比熟态的 2 天更长；熟制提升的是生命（1→3），不是保质。外壳的生命 10 来自 `edible` 构造默认，不是显式配置。[常量](../../../raw/current/scripts/tuning.lua#L2053-L2061)、[外壳默认](../../../raw/current/scripts/components/edible.lua#L19-L44)
 
 ### 获得路径
 
@@ -112,7 +112,7 @@ status: active
 | 组件：workable | 丛 `DIG`、外壳 `MINE`；都是每次 work 回调而非完成回调 | 丛挖起 1 次；外壳按堆叠数给 workleft | [[reference/components/workable#关键接口]]；[丛](../../../raw/current/scripts/prefabs/rock_avocado_bush.lua#L280-L285)、[外壳](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L149-L153) |
 | 组件：deployable | 发芽石果 PLANT 部署；多肉没有部署 | 仅发芽石果；主模拟执行 `on_deploy_fn` | [[reference/components/deployable#关键接口]]；[接线](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L420-L422) |
 | 组件：edible | 成熟／熟／多肉／外壳的饥饿、生命与食性 | 外壳默认生命 10；发芽石果无 edible | [[reference/components/edible#关键接口]]；[熟](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L198-L202)、[多肉](../../../raw/current/scripts/prefabs/succulent_plant.lua#L124-L127) |
-| 组件：perishable | 成熟／熟／多肉腐坏→`spoiled_food`；外壳与发芽石果无 | 1440／960／2880 秒 | [[reference/components/perishable#关键接口]]；[`SetPerishTime`](../../../raw/current/scripts/components/perishable.lua#L188-L194) |
+| 组件：perishable | 成熟／熟／多肉腐坏→`spoiled_food`；外壳与发芽石果无 | 1440／960／2880 秒 | [[reference/components/perishable#关键接口]]；[`SetPerishTime`](../../../raw/current/scripts/components/perishable.lua#L247-L253) |
 | 组件：stackable | 五个物品 40；外壳堆叠变化同步 workleft | 全部主模拟 | [[reference/components/stackable#关键接口]]；[外壳同步](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L108-L112) |
 | 组件：dryable／fuel | 多肉干制为 `succulent_picked_dried`（1 天）、作燃料 7.5 | 仅物品态 | [[reference/components/dryable#关键接口]]、[[reference/components/fuel#关键接口]]；[干制](../../../raw/current/scripts/prefabs/succulent_plant.lua#L134-L138) |
 | 组件：timer（树苗侧） | 发芽石果树苗用 `"grow"` 计时器，5*day_time | 点燃 `StopTimer` 删除计时、熄灭 `StartTimer` 从满 1500 秒重计；DIG 返还 | [[reference/components/timer#关键接口]]；[计时器](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L299-L311) |
@@ -144,7 +144,7 @@ GLOBAL.TUNING.ROCK_FRUIT_LOOT.SEED_CHANCE = 0
 
 - **误区：两个“多肉植物”都能入栏。** `succulent_plant` 没有 `inventoryitem`、没有 `deployable`，摘取即整株删除；只有 `succulent_picked` 能进物品栏、堆叠、干制或做盆栽。两者同名，检索时看注册名而不是看中文名。[世界态](../../../raw/current/scripts/prefabs/succulent_plant.lua#L43-L81)、[物品态](../../../raw/current/scripts/prefabs/succulent_plant.lua#L84-L142)
 - **边界：发芽石果不是食物。** 它没有 `edible` 也没有 `perishable`，三维与鲜度都不适用；唯一用途是种下或挖回。[构造](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L383-L429)
-- **边界：熟石果比成熟石果烂得快。** 生命从 1 升到 3，但鲜度从 3 天降到 2 天；不要按“熟制更耐放”推断。[常量](../../../raw/current/scripts/tuning.lua#L2043-L2051)
+- **边界：熟石果比成熟石果烂得快。** 生命从 1 升到 3，但鲜度从 3 天降到 2 天；不要按“熟制更耐放”推断。[常量](../../../raw/current/scripts/tuning.lua#L2053-L2061)
 - **边界：移栽石果丛先枯死。** `plantables` 部署后立即 `OnTransplant`→`MakeBarren`，必须施肥；施肥把 `cycles_left` 重置为 3，之后每摘一次扣 1，扣到 0 再枯死。枯死或枯萎时挖起只给 2 个树枝，灌木丛本体不返还。[移栽](../../../raw/current/scripts/prefabs/plantables.lua#L22-L24)、[施肥](../../../raw/current/scripts/components/pickable.lua#L274-L290)、[挖起损失](../../../raw/current/scripts/prefabs/rock_avocado_bush.lua#L142-L149)
 - **边界：采摘不重置 growable 计时。** `onpickedfn` 只 `SetStage(1)`；stage3 的计时器仍在跑，到点后进入 stage2，再过 `PREPICK` 的 180±60 秒才回到 stage3。下一次成熟不是从采摘时刻固定重算 900 秒。[摘后阶段](../../../raw/current/scripts/prefabs/rock_avocado_bush.lua#L165-L181)、[阶段表](../../../raw/current/scripts/prefabs/rock_avocado_bush.lua#L89-L114)
 - **边界：外壳的 10 点生命是默认值。** `rock_avocado_fruit` 只显式设 `hungervalue=2` 与 `foodtype=ELEMENTAL`；`healthvalue` 沿用 `edible` 构造默认 10。改组件默认会连带改它。[默认](../../../raw/current/scripts/components/edible.lua#L19-L44)、[外壳](../../../raw/current/scripts/prefabs/rock_avocado_fruit.lua#L155-L158)
@@ -158,6 +158,7 @@ GLOBAL.TUNING.ROCK_FRUIT_LOOT.SEED_CHANCE = 0
 - 游戏运行：未运行。三维、天数、秒数与阶段区间均为 tuning 推导（`day_time`＝300 秒、`total_day_time`＝480 秒）。
 - 复核：2026-11-08，Steam buildid 26474873。核对本页引用源在 26335394→26474873 间的差异（`tuning.lua`、`plantables.lua` 各插入 1 行，`SGwilson.lua` 仅换声效），锚点按新树重定位、结论未变；上一条 26335394 审阅记录保留作历史。
 - Steam buildid 26474873 的地面苗核验涵盖注册、名称覆盖、部署、挖取、火中计时与动画结束换丛。2026-11-28 在 Steam buildid 26797476 核对预览注册、取名及实际部署分界。动画打断与预览实显未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

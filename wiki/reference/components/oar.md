@@ -1,12 +1,12 @@
 ---
 title: oar
 created: 2026-10-21
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "手部船桨的划船入口：校验平台与 boatphysics、按朝向施加划船力并触发划船事件，时机失败时加湿并返回台词键。"
 aliases: ["船桨组件", "划船组件", "划桨", "划船失败", "Row", "RowFail", "BAD_TIMING", "oar"]
 tags: [component, item, equipment]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/oar.lua", "prefabs/oar.lua", "actions.lua", "componentactions.lua", "components/boatphysics.lua", "components/expertsailor.lua", "components/mightiness.lua", "tuning.lua", "stategraphs/commonstates.lua", "prefabs/wolfgang.lua", "prefabs/wx78_possessedbody.lua", "speech_wilson.lua", "components/crewmember.lua"]
 reliability: verified
 validation: source-reviewed
@@ -35,7 +35,7 @@ status: active
 | 消耗与冷却 | 组件无字段、无 `OnSave` | 耐久由宿主 `finiteuses` 按动作扣：`ROW`／`ROW_CONTROLLER` 各 1，`ROW_FAIL` 为 `ROW_FAIL_WEAR`（原版 25，马巴罗斯喙桨 6）。[prefabs/oar.lua:137-144](../../../raw/current/scripts/prefabs/oar.lua#L137-L144) |
 | 专家水手修正 | 无显式字段 | `doer.components.expertsailor` 存在时取力倍率与额外速度；用 `and ... or 1/0` 兜底，字段为 nil 时取默认值。[oar.lua:26-27](../../../raw/current/scripts/components/oar.lua#L26-L27) |
 
-动作链（服务端生效）：客户端右击水面/目标 → [componentactions.lua:2152-2157](../../../raw/current/scripts/componentactions.lua#L2153-L2158) 的 `oar` 收集器（要求所在平台带 `boat` 标签）→ `ROW`／`ROW_CONTROLLER`／`ROW_FAIL`（定义见 [actions.lua:565-567](../../../raw/current/scripts/actions.lua#L565-L567)）→ 服务端 [actions.lua:1356-1384](../../../raw/current/scripts/actions.lua#L1356-L1384) 取手持桨并调用 `Row`，随后补发 `working`。`ROW_FAIL` 由动画帧判定（`row_pre` 前 30 帧或 `row` 前 4 帧内再按），服务端在 `row` 状态第 8 帧执行动作。[componentactions.lua:32-54](../../../raw/current/scripts/componentactions.lua#L32-L54)、[commonstates.lua:1973-2006](../../../raw/current/scripts/stategraphs/commonstates.lua#L1972-L2005)
+动作链（服务端生效）：客户端右击水面/目标 → [componentactions.lua:2162-2167](../../../raw/current/scripts/componentactions.lua#L2162-L2167) 的 `oar` 收集器（要求所在平台带 `boat` 标签）→ `ROW`／`ROW_CONTROLLER`／`ROW_FAIL`（定义见 [actions.lua:565-567](../../../raw/current/scripts/actions.lua#L565-L567)）→ 服务端 [actions.lua:1357-1385](../../../raw/current/scripts/actions.lua#L1357-L1385) 取手持桨并调用 `Row`，随后补发 `working`。`ROW_FAIL` 由动画帧判定（`row_pre` 前 30 帧或 `row` 前 4 帧内再按），服务端在 `row` 状态第 8 帧执行动作。[componentactions.lua:32-54](../../../raw/current/scripts/componentactions.lua#L32-L54)、[commonstates.lua:1973-2006](../../../raw/current/scripts/stategraphs/commonstates.lua#L1972-L2005)
 
 ## 典型接入
 
@@ -113,7 +113,7 @@ return Prefab("my_oar", fn, assets)
 - 平台没有 `boatphysics` → `Row` 在 [oar.lua:15-16](../../../raw/current/scripts/components/oar.lua#L15-L16) 直接返回，无报错、无推力；在深渊柱等“可行走平台”上划桨表现为完全没反应。平台如何维护成员见 [[reference/components/walkableplatform]]。
 - 客户端是否出现划船动作由 `oar` 收集器决定，它要求所在平台 `HasTag("boat")`（[componentactions.lua:15-19](../../../raw/current/scripts/componentactions.lua#L15-L19)）；但服务端 `Row` 不检查该标签。自定义平台若想用鼠标划船必须补 `boat` 标签，否则只能用代码直接压 `BufferedAction`。
 - `RowFail` 不检查平台与桨（[oar.lua:35-43](../../../raw/current/scripts/components/oar.lua#L35-L43)），原版 WX78 身体就是直连 `ROW_FAIL`（[prefabs/wx78_possessedbody.lua:267-275](../../../raw/current/scripts/prefabs/wx78_possessedbody.lua#L267-L275)）；用它做“失败反馈”时不要假定角色一定在船上。
-- `fail_idx` 初值 0、先自增后取模：第一次失败返回 `BAD_TIMING1`，随后 2、0 循环。自定义角色需提供 `BAD_TIMING0..2` 三条台词，否则 `talker:Say(nil)` 无有效文本（原版见 [speech_wilson.lua:363-368](../../../raw/current/scripts/speech_wilson.lua#L363-L368)）。
+- `fail_idx` 初值 0、先自增后取模：第一次失败返回 `BAD_TIMING1`，随后 2、0 循环。自定义角色需提供 `BAD_TIMING0..2` 三条台词，否则 `talker:Say(nil)` 无有效文本（原版见 [speech_wilson.lua:364-369](../../../raw/current/scripts/speech_wilson.lua#L364-L369)）。
 - 组件本身无冷却、无耐久；早划判定依赖动画帧与 `is_rowing` 标签，服务端并不阻止连续调用 `Row`。要限速应在动作层或宿主侧做，而不是改 `oar.lua` 的这两处事件；耗次配置见 [[reference/components/finiteuses]]。
 - `max_velocity` 只参与 `ApplyRowForce` 的分向阻尼插值；船速最终仍被 `DoApplyForce` 截到 `TUNING.BOAT.MAX_ALLOWED_VELOCITY`，把它当“最高船速”会得到错误预期。[boatphysics.lua:300-308](../../../raw/current/scripts/components/boatphysics.lua#L300-L308)
 - 船员／随从划船走另一条链：`crewmember:Row()` 直接调 `ApplyRowForce` 并只发 `rowed`，不经过 `oar`，也不会发 `rowing`；给 AI 船加“划船加成”时不要只改 `oar`。[components/crewmember.lua:93-164](../../../raw/current/scripts/components/crewmember.lua#L93-L164)
@@ -128,3 +128,4 @@ return Prefab("my_oar", fn, assets)
 - 结构检查：见本页交付报告（validate_page、validate_source_links、示例 `--syntax-only` 的实际结果）。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 0 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

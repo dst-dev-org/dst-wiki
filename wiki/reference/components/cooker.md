@@ -1,12 +1,12 @@
 ---
 title: "cooker"
 created: "2026-10-17"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "配置火堆类直接烤制设备的门禁、生成结果回调与原料消费边界。"
 aliases: ["火堆烤食物", "烤熟恢复新鲜", "烹饪设备", "cooker"]
 tags: [component, food, callback, building]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/cooker.lua", "components/cookable.lua", "components/perishable.lua", "actions.lua", "prefabs/firepit.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 
 - 职责与适用：处理单件食材的直接烤制设备，如石头营火；产物来自食材 [[reference/components/cookable]]，锅中四格配方用 [[reference/components/stewer]]。[门禁与执行](../../../raw/current/scripts/components/cooker.lua#L12-L27)
 - 优先使用：正常交互沿用 COOK 动作；修改炉具结果用 `oncookfn(cooker, product, chef)`，保留已有回调。[完成回调](../../../raw/current/scripts/components/cooker.lua#L43-L48)
-- 重要副作用：CookItem 会删除交给它的原料实体，即使产物未生成；拆堆和发放不在本组件内。[删除](../../../raw/current/scripts/components/cooker.lua#L47)／[动作发放](../../../raw/current/scripts/actions.lua#L2033-L2035)
+- 重要副作用：CookItem 会删除交给它的原料实体，即使产物未生成；拆堆和发放不在本组件内。[删除](../../../raw/current/scripts/components/cooker.lua#L47)／[动作发放](../../../raw/current/scripts/actions.lua#L2034-L2036)
 - 修改边界：服务端；原版火堆共同声明 cooker 标签，服务端装组件并配置燃料。CanCook 不检查所有权／持有状态。[原版声明](../../../raw/current/scripts/prefabs/firepit.lua#L164-L165)／[组件](../../../raw/current/scripts/prefabs/firepit.lua#L211)／[门禁范围](../../../raw/current/scripts/components/cooker.lua#L12-L22)
 
 ## 关键接口
@@ -35,7 +35,7 @@ status: active
 
 ### 石头营火烤出的食物恢复全新鲜度
 
-目标模组 `modmain.lua`，复用原版 firepit 和食材，不增加资源。包裹结果回调，在 cookable 已完成默认新鲜度换算后修改产物；先执行旧回调，再检查结果仍有效。[默认换算](../../../raw/current/scripts/components/cookable.lua#L29-L35)／[SetPercent](../../../raw/current/scripts/components/perishable.lua#L223)／[PostInit](../../../raw/current/scripts/modutil.lua#L593)
+目标模组 `modmain.lua`，复用原版 firepit 和食材，不增加资源。包裹结果回调，在 cookable 已完成默认新鲜度换算后修改产物；先执行旧回调，再检查结果仍有效。[默认换算](../../../raw/current/scripts/components/cookable.lua#L29-L35)／[SetPercent](../../../raw/current/scripts/components/perishable.lua#L282)／[PostInit](../../../raw/current/scripts/modutil.lua#L593)
 
 ```lua
 AddPrefabPostInit("firepit", function(inst)
@@ -58,8 +58,8 @@ end)
 
 ## 常见陷阱与限制
 
-- **CookItem 接收整堆：** 方法直接 `item:Remove()`，不扣单件；走正常动作的拆分／失败放回与成功发放流程，详见 [[reference/components/stackable]]。[动作转移](../../../raw/current/scripts/actions.lua#L2016-L2035)／[手持炉具路径拆堆](../../../raw/current/scripts/actions.lua#L2067-L2068)
-- **CanCook 已经验证角色与距离：** 源码明确不在此检查 held／canbepickedup；dangerouscooker 分支还会直接使用 chef。自定义服务端入口须另行核验执行者、距离和物品归属。[门禁](../../../raw/current/scripts/components/cooker.lua#L12-L22)／[原版距离与所有权](../../../raw/current/scripts/actions.lua#L2061-L2068)
+- **CookItem 接收整堆：** 方法直接 `item:Remove()`，不扣单件；走正常动作的拆分／失败放回与成功发放流程，详见 [[reference/components/stackable]]。[动作转移](../../../raw/current/scripts/actions.lua#L2017-L2036)／[手持炉具路径拆堆](../../../raw/current/scripts/actions.lua#L2068-L2069)
+- **CanCook 已经验证角色与距离：** 源码明确不在此检查 held／canbepickedup；dangerouscooker 分支还会直接使用 chef。自定义服务端入口须另行核验执行者、距离和物品归属。[门禁](../../../raw/current/scripts/components/cooker.lua#L12-L22)／[原版距离与所有权](../../../raw/current/scripts/actions.lua#L2062-L2069)
 - **产物 nil 就原料无损：** 通过 CanCook 后仍会删除原料；先保证 cookable.product 是有效已加载 Prefab，不用返回 nil 当失败门禁。[执行尾部](../../../raw/current/scripts/components/cooker.lua#L43-L48)
 - **cooker 就是 stewer：** cooker 没有材料组合计算、料理等待与锅内腐败；后者另见 [[reference/components/stewer#关键接口]]。
 
@@ -71,3 +71,4 @@ end)
 - 结构／示例检查：本批格式、来源文件、链接／行锚点、导航登记及完整 Lua 5.1 示例语法检查通过。
 - 游戏运行：未运行；堆叠取用、回调叠加、联网和新鲜度显示需验证。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

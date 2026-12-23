@@ -1,12 +1,12 @@
 ---
 title: "waterphysics"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "水面碰撞弹性数据：唯一字段 restitution 决定船对船碰撞的反弹推力倍率，默认 1，脚本侧唯一读取者是 boatphysics。"
 aliases: ["水面物理弹性", "船碰撞反弹系数", "waterphysics"]
 tags: [component]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/waterphysics.lua", "components/boatphysics.lua", "standardcomponents.lua", "prefabs/boat.lua", "prefabs/boatrace_seastack.lua", "prefabs/world.lua", "prefabs/yotd_boats.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ size_class: simple
 ## 快速判断
 
 - 职责与适用：宿主（船、比赛浮标、世界实体、海上障碍）的碰撞弹性数据，无方法、无更新逻辑；脚本侧唯一读取者是 [[reference/components/boatphysics]] 的碰撞回调，用对方 `restitution` 计算反弹推力 `push_back = restitution × max(speed, 0) × |hit_dot_velocity|`。[组件](../../../raw/current/scripts/components/waterphysics.lua#L1-L7)、[读取](../../../raw/current/scripts/components/boatphysics.lua#L120-L123)
-- 优先使用：静态水面障碍用 `MakeWaterObstaclePhysics(inst, rad, height, restitution)` 一并建 Physics 与组件（[辅助函数](../../../raw/current/scripts/standardcomponents.lua#L664-L678)）；船类宿主在物理构建旁直接 AddComponent。
+- 优先使用：静态水面障碍用 `MakeWaterObstaclePhysics(inst, rad, height, restitution)` 一并建 Physics 与组件（[辅助函数](../../../raw/current/scripts/standardcomponents.lua#L672-L686)）；船类宿主在物理构建旁直接 AddComponent。
 - 重要副作用：纯被动数据；碰撞对方没有本组件时按 1 处理（[回退](../../../raw/current/scripts/components/boatphysics.lua#L120)）；被撞毁的对方推力再乘 0.35（[折减](../../../raw/current/scripts/components/boatphysics.lua#L122-L123)）。
 - 修改边界：原版宿主都在各自 mastersim 判定之前添加，双端存在（[boat](../../../raw/current/scripts/prefabs/boat.lua#L420-L421)、[判定位置](../../../raw/current/scripts/prefabs/boat.lua#L454)）；数值为无量纲倍率，不影响子弹物理的普通碰撞。
 
@@ -32,8 +32,8 @@ size_class: simple
 ## 原版取值
 
 - `boat` 0.75、`yotd_boat*` 0.75、world 实体 0.75（[boat](../../../raw/current/scripts/prefabs/boat.lua#L420-L421)、[yotd](../../../raw/current/scripts/prefabs/yotd_boats.lua#L178-L179)、[world](../../../raw/current/scripts/prefabs/world.lua#L565-L566)）。
-- `boatrace_seastack*` 1.5：`1.0 + TUNING.BOATRACE_SEASTACK_EXTRA_RESTITUTION`（tuning.lua:8158 值为 0.5），比赛浮标故意弹得更高（[设置](../../../raw/current/scripts/prefabs/boatrace_seastack.lua#L95-L96)、[第二形态](../../../raw/current/scripts/prefabs/boatrace_seastack.lua#L188-L189)）。
-- `MakeWaterObstaclePhysics` 调用者多取 0.75（sharkboi_ice_hazard、ocean_trawler、boatrace_checkpoint、crabking_cannontower、waterplant_baby），crabking 取 0.1 抑制反弹（[调用](../../../raw/current/scripts/prefabs/crabking.lua#L1589)）。
+- `boatrace_seastack*` 1.5：`1.0 + TUNING.BOATRACE_SEASTACK_EXTRA_RESTITUTION`（tuning.lua:8190 值为 0.5），比赛浮标故意弹得更高（[设置](../../../raw/current/scripts/prefabs/boatrace_seastack.lua#L95-L96)、[第二形态](../../../raw/current/scripts/prefabs/boatrace_seastack.lua#L188-L189)）。
+- `MakeWaterObstaclePhysics` 调用者多取 0.75（sharkboi_ice_hazard、ocean_trawler、boatrace_checkpoint、crabking_cannontower、waterplant_baby），crabking 取 0.1 抑制反弹（[调用](../../../raw/current/scripts/prefabs/crabking.lua#L1591)）。
 
 ## 典型接入
 
@@ -65,3 +65,4 @@ end)
 - 结构检查：本批 validate_page、validate_source_links 及示例 lua 语法探测（见批级记录）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

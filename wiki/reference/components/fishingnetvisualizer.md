@@ -1,12 +1,12 @@
 ---
 title: fishingnetvisualizer
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "渔网的表现与捕获执行实体：抛收网运动、动画事件、溅水特效，以及把附近可拾取物卷入网中再撒回投掷者脚边。"
 aliases: ["渔网表现", "渔网视觉", "投网动画", "网捕获", "fishingnetvisualizer"]
 tags: [component, state-machine, network-sync]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/fishingnetvisualizer.lua", "components/fishingnet.lua", "prefabs/fishingnetvisualizer.lua", "prefabs/fishingnetvisualizerfx.lua", "prefabs/fishingnet.lua", "stategraphs/SGfishingnetvisualizer.lua", "stategraphs/SGwilson.lua", "stategraphs/SGantchovies.lua", "components/fishschool.lua", "prefabs/antchovies.lua", "prefabs/boatpatch.lua", "prefabs/player_common.lua", "tuning.lua", "vecutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -31,7 +31,7 @@ status: active
 | 字段 | 默认值 | 含义与消费点 |
 |---|---|---|
 | `velocity` / `retrieve_velocity` | `10` / `12`（世界单位每秒） | 去程沿 `dir` 前进、回程朝投掷者的水平速度。[:37-49](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L37-L49) |
-| `collect_radius` | `2` | 捕获半径；`on_pre_net` 半径为其加 `TUNING.MAX_FISH_SCHOOL_SIZE`（=4）。[:102](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L102)、[tuning.lua:4042](../../../raw/current/scripts/tuning.lua#L4042 |
+| `collect_radius` | `2` | 捕获半径；`on_pre_net` 半径为其加 `TUNING.MAX_FISH_SCHOOL_SIZE`（=4）。[:102](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L102)、[tuning.lua:4060](../../../raw/current/scripts/tuning.lua#L4060 |
 | `collect_velocity` / `max_captured_entity_collect_distance` | `4` / `0.25` | 开网阶段拉向网心的速度与单个物品的最大位移上限。[:79-94](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L79-L94) |
 | `retrieve_distance` / `distance_to_play_open_anim` | `1.5` / `1.65` | 距投掷者小于前者即判定收网完成；剩余距离进入后者推一次 `play_throw_pst`。[:200-204](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L200-L204)、[:51-54](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L51-L54) |
 | `captured_entities` / `captured_entities_collect_distance` | 数组／按实体索引的表 | 捕获清单与各自已拉近距离；只增不重置，靠一次性收网消化。[:11-12](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L11-L12) |
@@ -58,9 +58,9 @@ status: active
 |---|---|---|
 | `play_throw_pst` | 本组件 → 宿主 SG `casting` | 剩余距离 ≤ 1.65 时播 `throw_pst`，只推一次。[:51-54](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L51-L54)、[SG:17-19](../../../raw/current/scripts/stategraphs/SGfishingnetvisualizer.lua#L17-L19) |
 | `begin_opening` | 本组件 → 宿主 SG `casting` | 抵达目标后切 `opening`。[:46-46](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L46 |
-| `begin_retrieving` | 本组件 → 投掷者 | 投掷者 SG 切 `cast_net_retrieving`；当前仅 `SGwilson` 有此状态。[SGwilson.lua:13906-13908](../../../raw/current/scripts/stategraphs/SGwilson.lua#L13918-L13920) |
+| `begin_retrieving` | 本组件 → 投掷者 | 投掷者 SG 切 `cast_net_retrieving`；当前仅 `SGwilson` 有此状态。[SGwilson.lua:13994-13996](../../../raw/current/scripts/stategraphs/SGwilson.lua#L13994-L13996) |
 | `begin_final_pickup` | 本组件 → 宿主 SG `retrieving` | 切 `final_pickup`。[:201-201](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L201)、[SG:74-74](../../../raw/current/scripts/stategraphs/SGfishingnetvisualizer.lua#L74 |
-| `begin_final_pickup` | 本组件 → 投掷者 | 投掷者 SG 切 `cast_net_release`。[:169-169](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L169)、[SGwilson:13940-13942](../../../raw/current/scripts/stategraphs/SGwilson.lua#L13952-L13954) |
+| `begin_final_pickup` | 本组件 → 投掷者 | 投掷者 SG 切 `cast_net_release`。[:169-169](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L169)、[SGwilson:14028-14030](../../../raw/current/scripts/stategraphs/SGwilson.lua#L14028-L14030) |
 | `on_pre_net` | 本组件 → 半径 4 内所有实体 | 鱼群据此换算成鱼（`fishschool` 是本组件之外唯一的原版监听者）。[fishschool.lua:11](../../../raw/current/scripts/components/fishschool.lua#L11 |
 | `on_release_from_net` | 本组件 → 每个撒落物品 | 原版仅 `SGantchovies` 监听，但该 SG 在 `antchovies` prefab 中被注释掉，实际无消费者。[SGantchovies.lua:28](../../../raw/current/scripts/stategraphs/SGantchovies.lua#L28)、[prefabs/antchovies.lua:37](../../../raw/current/scripts/prefabs/antchovies.lua#L37 |
 
@@ -102,3 +102,4 @@ status: active
 相关：[[reference/components/fishingnet]]、[[reference/components/fishingrod]]、[[reference/components/fishable]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

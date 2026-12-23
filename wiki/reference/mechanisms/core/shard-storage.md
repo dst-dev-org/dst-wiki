@@ -1,12 +1,12 @@
 ---
 title: 分片存档索引、死亡记录与本地键值
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 区分前端槽位与单分片索引，追踪旧档转换、死亡记录截断、账户键值合并及各自的持久化格式。
 aliases: [ShardSaveGameIndex, ShardGameIndex, PlayerDeaths, Morgue, TheGenericKV, util/savedata, fileutil, json.encode]
 tags: [mechanism, data, server-client, network]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources:
   - shardsaveindex.lua
   - shardindex.lua
@@ -90,9 +90,9 @@ status: active
 
 ### 为什么账户计数按字符串比较
 
-`main` 直接把 `require("generickv")` 的返回值赋给 `TheGenericKV`，调用 `Load` 后开启 `save_enabled`。`SetKV` 对相同值直接返回真。值变化时要求字符串，先置脏，未启用保存时返回假且不更新表。启用后非专服还会通知 `TheInventory`，随后改本地表并强制保存。客户端成就 RPC 写 `"1"`，计数路径读回转数字、检查上限、加一再转字符串。技能锁在非只读分支比较字符串 `"1"`。[启动](../../../../raw/current/scripts/main.lua#L427-L429) · [写入和保存](../../../../raw/current/scripts/generickv.lua#L12-L41) · [RPC](../../../../raw/current/scripts/networkclientrpc.lua#L1469-L1480) · [技能锁](../../../../raw/current/scripts/prefabs/skilltree_defs.lua#L165-L170)
+`main` 直接把 `require("generickv")` 的返回值赋给 `TheGenericKV`，调用 `Load` 后开启 `save_enabled`。`SetKV` 对相同值直接返回真。值变化时要求字符串，先置脏，未启用保存时返回假且不更新表。启用后非专服还会通知 `TheInventory`，随后改本地表并强制保存。客户端成就 RPC 写 `"1"`，计数路径读回转数字、检查上限、加一再转字符串。技能锁在非只读分支比较字符串 `"1"`。[启动](../../../../raw/current/scripts/main.lua#L427-L429) · [写入和保存](../../../../raw/current/scripts/generickv.lua#L12-L41) · [RPC](../../../../raw/current/scripts/networkclientrpc.lua#L1500-L1511) · [技能锁](../../../../raw/current/scripts/prefabs/skilltree_defs.lua#L165-L170)
 
-多人主界面会重试 `ApplyOnlineProfileData`。尚未同步、库存已下载，且支持离线皮肤或当前满足在线条件时才进入合并。双方都有同一键但值不同时，以转小写后的 `stringidsorter` 结果选值，并标记冲突合并。仅缓存有的键补入本地，仅本地有的键在非专服回写库存。末尾置 `synced`，未加载过或发生冲突合并才强制保存。仅补入缺键本身不会置 `merged`。界面还会把 `dlcs_seen` 作为一层额外的 JSON 字符串读写。[合并与落盘条件](../../../../raw/current/scripts/generickv.lua#L61-L103) · [界面重试与读取](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L1284-L1298) · [更新记录](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L1327-L1331)
+多人主界面会重试 `ApplyOnlineProfileData`。尚未同步、库存已下载，且支持离线皮肤或当前满足在线条件时才进入合并。双方都有同一键但值不同时，以转小写后的 `stringidsorter` 结果选值，并标记冲突合并。仅缓存有的键补入本地，仅本地有的键在非专服回写库存。末尾置 `synced`，未加载过或发生冲突合并才强制保存。仅补入缺键本身不会置 `merged`。界面还会把 `dlcs_seen` 作为一层额外的 JSON 字符串读写。[合并与落盘条件](../../../../raw/current/scripts/generickv.lua#L61-L103) · [界面重试与读取](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L1287-L1301) · [更新记录](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L1330-L1334)
 
 ## 常见陷阱与限制
 
@@ -106,5 +106,6 @@ status: active
 - 源码审阅覆盖 Steam build 26797476 的前端与分片索引、旧档转换分支、死亡记录、账户键值、JSON 与两个通用工具的调用边界。
 - 未核引擎持久化与回调调度、云端实际同步结果、动态模块名及全部旧档升级组合。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/core/index|核心系统与工具]]。

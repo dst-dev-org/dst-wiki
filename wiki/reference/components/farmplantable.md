@@ -1,12 +1,12 @@
 ---
 title: "farmplantable"
 created: "2026-10-18"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "把种子种进农田土堆，明确产物选择、单颗拆分、实体消费与直接部署的区别。"
 aliases: ["种子播种", "土堆种植", "普通种子固定种胡萝卜", "farmplantable"]
 tags: [component, item, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/farmplantable.lua", "actions.lua", "componentactions.lua", "components/inventory.lua", "prefabs/seeds.lua", "prefabs/veggies.lua", "prefabs/farm_plants.lua", "prefabs/farm_plant_defs.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：种子侧的土堆播种执行器；删除 soil 目标，在原位置生成植物并消费自身。不是锄地器或完整植物成长系统。[Plant](../../../raw/current/scripts/components/farmplantable.lua#L7-L29)
-- 优先使用：改土堆播种产物设 `plant`；正常人物播种走 `ACTIONS.PLANTSOIL`，由动作先从物品栏取出一颗。[动作](../../../raw/current/scripts/actions.lua#L4727-L4745) [拆分](../../../raw/current/scripts/components/inventory.lua#L1390-L1403)
+- 优先使用：改土堆播种产物设 `plant`；正常人物播种走 `ACTIONS.PLANTSOIL`，由动作先从物品栏取出一颗。[动作](../../../raw/current/scripts/actions.lua#L4735-L4753) [拆分](../../../raw/current/scripts/components/inventory.lua#L1390-L1403)
 - 重要副作用：成功先删土堆，再生成植物／推事件，最后删除传入种子实体；直接对整堆调用会删除整堆。SpawnPrefab 结果未做 nil 检查。[执行顺序](../../../raw/current/scripts/components/farmplantable.lua#L11-L26)
 - 修改边界：本页服务端。该路径需要已有 soil；植物本体、人物地面部署与旧农场 plantable 是不同路径，不能只改一个字段便称全部播种生效。[原种子三种接入](../../../raw/current/scripts/prefabs/seeds.lua#L159-L173)
 
@@ -31,13 +31,13 @@ status: active
 | `on_planted` | 植物事件，`{doer,seed,in_soil=true}` | 此时种子尚未删除，稍后即失效；原植物仅在 doer 有 plantkin 时设置 long_life。[发送](../../../raw/current/scripts/components/farmplantable.lua#L15-L25) [消费者](../../../raw/current/scripts/prefabs/farm_plants.lua#L693-L697) |
 | `itemplanted` | 世界事件，`{doer,pos}` | 发给 TheWorld，不发给种子；源码注明其他路径也会发送，不能据事件名反推必走本组件。[发送](../../../raw/current/scripts/components/farmplantable.lua#L23-L26) |
 
-人物候选还排除目标 NOCLICK；动作要求 invobject、人物 inventory、soil 目标，优先 quagmire_plantable，再走本组件；返回失败时尝试 GiveItem 还回拆出的种子。直接 Plant 不含这些动作门禁。[候选](../../../raw/current/scripts/componentactions.lua#L1235-L1239) [动作](../../../raw/current/scripts/actions.lua#L4727-L4745)
+人物候选还排除目标 NOCLICK；动作要求 invobject、人物 inventory、soil 目标，优先 quagmire_plantable，再走本组件；返回失败时尝试 GiveItem 还回拆出的种子。直接 Plant 不含这些动作门禁。[候选](../../../raw/current/scripts/componentactions.lua#L1244-L1248) [动作](../../../raw/current/scripts/actions.lua#L4735-L4753)
 
 ## 典型接入
 
 ### 普通种子种进土堆时，固定生成种植胡萝卜
 
-放目标模组 `modmain.lua`，只改 `seeds` 的服务端 farmplantable.plant；无需新资源。原普通种子返回 farm_plant_randomseed，具名蔬菜种子则用 farm_plant_<name>。胡萝卜原植物已注册，普通种子依赖表也收集可播种蔬菜的植物名。[普通选择](../../../raw/current/scripts/prefabs/seeds.lua#L60-L62) [依赖](../../../raw/current/scripts/prefabs/seeds.lua#L29-L34) [具名种子](../../../raw/current/scripts/prefabs/veggies.lua#L514-L515) [植物名](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L254-L258) [工厂注册](../../../raw/current/scripts/prefabs/farm_plants.lua#L926-L937) [PostInit](../../../raw/current/scripts/modutil.lua#L593-L599)
+放目标模组 `modmain.lua`，只改 `seeds` 的服务端 farmplantable.plant；无需新资源。原普通种子返回 farm_plant_randomseed，具名蔬菜种子则用 farm_plant_<name>。胡萝卜原植物已注册，普通种子依赖表也收集可播种蔬菜的植物名。[普通选择](../../../raw/current/scripts/prefabs/seeds.lua#L60-L62) [依赖](../../../raw/current/scripts/prefabs/seeds.lua#L29-L34) [具名种子](../../../raw/current/scripts/prefabs/veggies.lua#L514-L515) [植物名](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L254-L258) [工厂注册](../../../raw/current/scripts/prefabs/farm_plants.lua#L928-L939) [PostInit](../../../raw/current/scripts/modutil.lua#L593-L599)
 
 ```lua
 AddPrefabPostInit("seeds", function(inst)
@@ -67,3 +67,4 @@ end)
 - 结构检查：格式、来源、链接／行号、大小与登记通过；完整 modmain 示例通过已有 Full Moon Lua 5.1 syntax-only，不证明资源加载或实际播种成功。
 - 游戏运行：未运行；主栏／背包／活动物品拆分、地面部署、plantkin 寿命、存读与其他模组产物覆盖待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

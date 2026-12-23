@@ -1,12 +1,12 @@
 ---
 title: "鼹鼠（mole）"
 created: "2026-11-17"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "单个注册的地表穴居小动物：从鼹鼠丘按昼夜刷出，偷走带 molebait 标签且带 bait 组件（或铃铛）的地面物品塞进自己 3 格背包，回洞时把背包里持久化的物品转进丘的库存；洞口被挖开时，丘自己的随机矿物与它收下的赃物一定会掉出来，洞里的鼹鼠会被弹出并吐掉背包，而在外的鼹鼠只会被记下「需要新家」。显示名随钻地状态在「鼹鼠」与「隆起的土堆」之间切换；带 canbetrapped 却把 trappable 两处都置 false，所以触发陷阱只会弹起放空、既不记录猎物也不删除自己，还会把它挂着的诱饵一起销毁；没有 burnable 且 fire_damage_scale = 0，因此没有烧成灰的掉落分支。"
 aliases: ["mole", "鼹鼠", "Moleworm", "鼹鼠虫", "隆起的土堆", "偷东西的鼹鼠"]
 tags: [prefab, creature, ai]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/mole.lua", "prefabs/molehill.lua", "brains/molebrain.lua", "stategraphs/SGmole.lua", "components/trap.lua", "components/lootdropper.lua", "components/eater.lua", "components/cookable.lua", "components/spawner.lua", "components/periodicspawner.lua", "prefabs/gunpowder.lua", "prefabs/beef_bell.lua", "actions.lua", "recipes.lua", "cooking.lua", "map/customize.lua", "map/forest_map.lua", "map/rooms/forest/terrain_grass.lua", "map/rooms/forest/terrain_forest.lua", "map/rooms/forest/terrain_noise.lua", "map/rooms/forest/terrain_rocky.lua", "map/rooms/forest/DLCrooms.lua", "worldsettings_overrides.lua", "standardcomponents.lua", "tuning.lua", "languages/chinese_s.po", "components/inventory.lua", "constants.lua"]
 reliability: verified
 validation: source-reviewed
@@ -28,9 +28,9 @@ status: active
 |---|---|---|
 | `mole` | `fn()`：实体 → Transform／AnimState／SoundEmitter／Network → `MakeCharacterPhysics` → `SetUnderPhysics`（进入即「地下」：`notdrawable`、碰撞只留 WORLD／OBSTACLES）→ bank `mole`／build `mole_build`／播 `idle_under` → 标签 → `MakeFeedableSmallLivestockPristine` → `displaynamefn` → `SetPristine` 端分界。主模拟按顺序挂 `tradable`／`locomotor`／`SGmole`／`molebrain`／`cookable`／`health`／`combat`／`eater`／`lootdropper`／`inventory`／`inventoryitem`／`knownlocations`／`inspectable`／`sleeper`，再把 `SetUnderPhysics`／`SetAbovePhysics` 挂到实例上，最后接冻结、存读、事件与 `MakeFeedableSmallLivestock` | 唯一注册；`MakeSmallBurnableCharacter` 在源码里被注释掉，可燃性不存在。[工厂头](../../../raw/current/scripts/prefabs/mole.lua#L160-L194)、[组件段](../../../raw/current/scripts/prefabs/mole.lua#L208-L280)、[可燃被注释](../../../raw/current/scripts/prefabs/mole.lua#L263-L264) |
 
-- **名称核验（三键，不是单键）**：工厂设了 `inst.displaynamefn`，显示名按状态取 `STRINGS.NAMES.MOLE_UNDERGROUND`（**隆起的土堆**，`Raised Dirt`）或 `STRINGS.NAMES.MOLE_ABOVEGROUND`（**鼹鼠**，`Moleworm`）；`STRINGS.NAMES.MOLE` 本身是「鼹鼠」但这条路径不走它。判定条件是「有 `noattack` 状态标签、不在 Limbo、且客户端拿不到拾取权」，命中显示「隆起的土堆」，否则显示「鼹鼠」；检视状态文本另由 `getstatus` 给 `HELD`／`UNDERGROUND`／`ABOVEGROUND`。[显示名](../../../raw/current/scripts/prefabs/mole.lua#L112-L124)、[MOLE](../../../raw/current/scripts/languages/chinese_s.po#L345585-L345587)、[MOLE_UNDERGROUND](../../../raw/current/scripts/languages/chinese_s.po#L345615-L345617)、[MOLE_ABOVEGROUND](../../../raw/current/scripts/languages/chinese_s.po#L345610-L345612)
+- **名称核验（三键，不是单键）**：工厂设了 `inst.displaynamefn`，显示名按状态取 `STRINGS.NAMES.MOLE_UNDERGROUND`（**隆起的土堆**，`Raised Dirt`）或 `STRINGS.NAMES.MOLE_ABOVEGROUND`（**鼹鼠**，`Moleworm`）；`STRINGS.NAMES.MOLE` 本身是「鼹鼠」但这条路径不走它。判定条件是「有 `noattack` 状态标签、不在 Limbo、且客户端拿不到拾取权」，命中显示「隆起的土堆」，否则显示「鼹鼠」；检视状态文本另由 `getstatus` 给 `HELD`／`UNDERGROUND`／`ABOVEGROUND`。[显示名](../../../raw/current/scripts/prefabs/mole.lua#L112-L124)、[MOLE](../../../raw/current/scripts/languages/chinese_s.po#L348290-L348292)、[MOLE_UNDERGROUND](../../../raw/current/scripts/languages/chinese_s.po#L348320-L348322)、[MOLE_ABOVEGROUND](../../../raw/current/scripts/languages/chinese_s.po#L348315-L348317)
 - **标签**：`animal`、`prey`、`mole`、`smallcreature`、`canbetrapped`（源码注释写明只用于触发、留存另由 `trappable = false` 否掉）、`baitstealer`、`cattoy`、`catfood`、`whackable`、`stunnedbybomb`、`cookable`。[标签段](../../../raw/current/scripts/prefabs/mole.lua#L177-L190)
-- **常量**：生命 `MOLE_HEALTH`＝30；移动速度 2.75；背包 3 格；`make_home_delay`＝随机 5–10 秒、`peek_interval`＝随机 15–25 秒（首次值，之后由状态机改写）；入栏鲜度 `TOTAL_DAY_TIME * 2`（2 天）。[常量](../../../raw/current/scripts/tuning.lua#L1474)、[初始值](../../../raw/current/scripts/prefabs/mole.lua#L249-L251)、[鲜度](../../../raw/current/scripts/prefabs/mole.lua#L276)
+- **常量**：生命 `MOLE_HEALTH`＝30；移动速度 2.75；背包 3 格；`make_home_delay`＝随机 5–10 秒、`peek_interval`＝随机 15–25 秒（首次值，之后由状态机改写）；入栏鲜度 `TOTAL_DAY_TIME * 2`（2 天）。[常量](../../../raw/current/scripts/tuning.lua#L1484)、[初始值](../../../raw/current/scripts/prefabs/mole.lua#L249-L251)、[鲜度](../../../raw/current/scripts/prefabs/mole.lua#L276)
 
 ## 关联机制导航
 
@@ -43,10 +43,10 @@ status: active
 | 组件：`cookable` | 直接烤制产物 `cookedsmallmeat`，并播一声鼹鼠死亡音效 | 主模拟 | [[reference/components/cookable#关键接口]]；[接线](../../../raw/current/scripts/prefabs/mole.lua#L216-L218) |
 | 组件：`health`＋`combat` | 生命 30；`fire_damage_scale = 0`（火不造成伤害）；有 `combat` 但 Brain 无攻击节点 | 服务端 | [[reference/components/health]]；[生命与火伤](../../../raw/current/scripts/prefabs/mole.lua#L220-L225) |
 | 组件：`sleeper` | `watchlight = true`＋`SetNocturnal(true)`：夜行、见光醒 | 主模拟 | [[reference/components/sleeper]]；[睡眠](../../../raw/current/scripts/prefabs/mole.lua#L256-L258) |
-| 组件：`spawner`（宿主侧鼹鼠丘） | 丘按 `MOLE_ENABLED`／`MOLE_RESPAWN_TIME` 配成 `mole` 的 spawner；只在天黑后起刷 | 世界设置 `moles` 调 never 时 `MOLE_ENABLED = false` | [[reference/components/spawner]]；[丘的 spawner](../../../raw/current/scripts/prefabs/molehill.lua#L119-L123)、[世界设置](../../../raw/current/scripts/worldsettings_overrides.lua#L1669-L1693) |
+| 组件：`spawner`（宿主侧鼹鼠丘） | 丘按 `MOLE_ENABLED`／`MOLE_RESPAWN_TIME` 配成 `mole` 的 spawner；只在天黑后起刷 | 世界设置 `moles` 调 never 时 `MOLE_ENABLED = false` | [[reference/components/spawner]]；[丘的 spawner](../../../raw/current/scripts/prefabs/molehill.lua#L119-L123)、[世界设置](../../../raw/current/scripts/worldsettings_overrides.lua#L1903-L1927) |
 | 组件：`homeseeker`（运行时才加） | 不是本工厂挂的：`spawner:TakeOwnership` 给子体补 `homeseeker` 并 `SetHome`，`ReleaseChild` 会移除它；因此非丘生成的鼹鼠没有家 | 服务端；由宿主决定 | [[reference/components/spawner]]；[补挂](../../../raw/current/scripts/components/spawner.lua#L206-L209)、[移除](../../../raw/current/scripts/components/spawner.lua#L306-L312) |
 | SG／Brain：`SGmole`／`molebrain` | 状态含 `enter`／`peek`／`steal(_pre_above|_pre_under)`／`exit`／`gohome`／`make_molehill`／`stunned`；Brain 优先级：恐慌 → 建新家 → 逃跑 → 酸雨回家 → 定时探头 → 背包满回家 → `gohome` → 偷饵 → 白天回家 → 游荡 | 服务端决策、客户端表现 | [状态表](../../../raw/current/scripts/stategraphs/SGmole.lua#L94-L150)、[Brain](../../../raw/current/scripts/brains/molebrain.lua#L98-L119) |
-| API／数据：`NAUGHTY_VALUE` | 击杀计孽值 1（与兔子同值） | 玩家击杀事件 | [常量](../../../raw/current/scripts/constants.lua#L2288) |
+| API／数据：`NAUGHTY_VALUE` | 击杀计孽值 1（与兔子同值） | 玩家击杀事件 | [常量](../../../raw/current/scripts/constants.lua#L2287) |
 | 关联 Prefab：`molehill` | 出生点与赃物仓库；挖开时吐出全部赃物 | 见 [[reference/prefabs/ground-burrows#鼹鼠丘|鼹鼠丘的巢侧机制]] 和[本页布点段](#生成鼹鼠丘与地表布点) | [丘](../../../raw/current/scripts/prefabs/molehill.lua#L88-L131) |
 | 关联 Prefab：`gunpowder` | 火药带 `molebait`＋`bait`，会被偷，且进鼹鼠背包的瞬间自爆 | 见[钻地、出土与偷窃](#钻地出土与偷窃) | [火药](../../../raw/current/scripts/prefabs/gunpowder.lua#L26-L30)、[偷窃判定](../../../raw/current/scripts/brains/molebrain.lua#L56-L58) |
 
@@ -54,10 +54,10 @@ status: active
 
 ### 生成：鼹鼠丘与地表布点
 
-- 鼹鼠本体不自己刷，靠 `molehill` 的 `spawner`：丘在天黑（且不是洞穴白天）时排 `math.random(5, 20)` 秒的延迟生成，白天把队列停掉；子体死亡、被拖走、被收进背包都会通知丘，按 `MOLE_RESPAWN_TIME`（4 个游戏日×野生动物重生修正）再刷。[丘的刷怪](../../../raw/current/scripts/prefabs/molehill.lua#L34-L61)、[延迟配置](../../../raw/current/scripts/prefabs/molehill.lua#L119-L123)、[常量](../../../raw/current/scripts/tuning.lua#L1807-L1808)
-- 没有家的鼹鼠会自己造一个：`TestForMakeHome` 在没有有效 `homeseeker.home` 时记下时间戳，`make_home_delay`（5–10 秒）到点后由 Brain 触发 `ACTIONS.MAKEMOLEHILL`；该动作在鼹鼠脚下生成一个新的 `molehill` 并 `AdoptChild` 把它收作子体。[判定](../../../raw/current/scripts/prefabs/mole.lua#L126-L132)、[Brain 条件](../../../raw/current/scripts/brains/molebrain.lua#L31-L52)、[动作实现](../../../raw/current/scripts/actions.lua#L3740-L3746)
-- 世界布点只在地表（森林）房间：`map/customize.lua` 的 `moles` 只声明 `world = {"forest"}`，`moles_setting` 用 `MOLE_ENABLED`／`MOLE_RESPAWN_TIME` 控制开关与周期；房间侧以 `molehill` 计数出现（草地／噪声地的 `smallmammal` 小包、森林与岩石地、DLC 房间各有权重）。[世界设置](../../../raw/current/scripts/worldsettings_overrides.lua#L1669-L1693)、[customize](../../../raw/current/scripts/map/customize.lua#L316)、[草地小包](../../../raw/current/scripts/map/rooms/forest/terrain_grass.lua#L16)、[森林](../../../raw/current/scripts/map/rooms/forest/terrain_forest.lua#L228)、[岩石地](../../../raw/current/scripts/map/rooms/forest/terrain_rocky.lua#L116)
-- 洞穴侧检索范围：在本快照 `map/rooms/cave/**`、`map/rooms/cave` 的 `terrain_*` 与 `map/forest_map.lua`／`map/terrain.lua` 的注册表里，`molehill` 只出现在森林资源表与森林地形白名单中，未发现洞穴布点条目。[资源表](../../../raw/current/scripts/map/forest_map.lua#L174-L175)
+- 鼹鼠本体不自己刷，靠 `molehill` 的 `spawner`：丘在天黑（且不是洞穴白天）时排 `math.random(5, 20)` 秒的延迟生成，白天把队列停掉；子体死亡、被拖走、被收进背包都会通知丘，按 `MOLE_RESPAWN_TIME`（4 个游戏日×野生动物重生修正）再刷。[丘的刷怪](../../../raw/current/scripts/prefabs/molehill.lua#L34-L61)、[延迟配置](../../../raw/current/scripts/prefabs/molehill.lua#L119-L123)、[常量](../../../raw/current/scripts/tuning.lua#L1817-L1818)
+- 没有家的鼹鼠会自己造一个：`TestForMakeHome` 在没有有效 `homeseeker.home` 时记下时间戳，`make_home_delay`（5–10 秒）到点后由 Brain 触发 `ACTIONS.MAKEMOLEHILL`；该动作在鼹鼠脚下生成一个新的 `molehill` 并 `AdoptChild` 把它收作子体。[判定](../../../raw/current/scripts/prefabs/mole.lua#L126-L132)、[Brain 条件](../../../raw/current/scripts/brains/molebrain.lua#L31-L52)、[动作实现](../../../raw/current/scripts/actions.lua#L3741-L3747)
+- 世界布点只在地表（森林）房间：`map/customize.lua` 的 `moles` 只声明 `world = {"forest"}`，`moles_setting` 用 `MOLE_ENABLED`／`MOLE_RESPAWN_TIME` 控制开关与周期；房间侧以 `molehill` 计数出现（草地／噪声地的 `smallmammal` 小包、森林与岩石地、DLC 房间各有权重）。[世界设置](../../../raw/current/scripts/worldsettings_overrides.lua#L1903-L1927)、[customize](../../../raw/current/scripts/map/customize.lua#L333)、[草地小包](../../../raw/current/scripts/map/rooms/forest/terrain_grass.lua#L16)、[森林](../../../raw/current/scripts/map/rooms/forest/terrain_forest.lua#L228)、[岩石地](../../../raw/current/scripts/map/rooms/forest/terrain_rocky.lua#L116)
+- 洞穴侧检索范围：在本快照 `map/rooms/cave/**`、`map/rooms/cave` 的 `terrain_*` 与 `map/forest_map.lua`／`map/terrain.lua` 的注册表里，`molehill` 只出现在森林资源表与森林地形白名单中，未发现洞穴布点条目。[资源表](../../../raw/current/scripts/map/forest_map.lua#L182-L183)
 
 ### 钻地、出土与偷窃
 
@@ -84,7 +84,7 @@ status: active
 
 ### 入栏、带走与爆物
 
-- 拾取走活捉：`canbepickedupalive = true`；入栏开始按 `TOTAL_DAY_TIME * 2` 腐坏、落地停表并切 `stunned`；拾起回调还会推一次不带数据的 `ontrapped` 事件（本文件没有监听它）。[拾取段](../../../raw/current/scripts/prefabs/mole.lua#L239-L246)、[拾起回调](../../../raw/current/scripts/prefabs/mole.lua#L68-L82)、[鲜度](../../../raw/current/scripts/prefabs/mole.lua#L276)、[helper](../../../raw/current/scripts/standardcomponents.lua#L972-L994)
+- 拾取走活捉：`canbepickedupalive = true`；入栏开始按 `TOTAL_DAY_TIME * 2` 腐坏、落地停表并切 `stunned`；拾起回调还会推一次不带数据的 `ontrapped` 事件（本文件没有监听它）。[拾取段](../../../raw/current/scripts/prefabs/mole.lua#L239-L246)、[拾起回调](../../../raw/current/scripts/prefabs/mole.lua#L68-L82)、[鲜度](../../../raw/current/scripts/prefabs/mole.lua#L276)、[helper](../../../raw/current/scripts/standardcomponents.lua#L980-L1002)
 - 火药是它唯一会自伤的偷窃物：`gunpowder` 同时带 `molebait` 与 `bait`，鼹鼠会把它偷进背包；而火药自己的 `OnPutInInventoryFn` 里写着「owner 是 `mole` 就 `explosive:OnBurnt()`」，进包瞬间起爆。[火药标签与组件](../../../raw/current/scripts/prefabs/gunpowder.lua#L48-L78)、[入栏即爆](../../../raw/current/scripts/prefabs/gunpowder.lua#L26-L30)
 - 配方消费三处：`molehat`（鼹鼠帽）2 只、`rainhat`（雨帽）2 只、`wx78module_nightvision` 1 只。[鼹鼠帽](../../../raw/current/scripts/recipes.lua#L432)、[雨帽](../../../raw/current/scripts/recipes.lua#L532)、[夜视模块](../../../raw/current/scripts/recipes.lua#L769)
 
@@ -145,6 +145,7 @@ end)
 - 否定断言的检索范围：洞穴布点（`map/rooms/cave/**`、`map/forest_map.lua`、`map/terrain.lua` 全量检索 `molehill`／`mole` 字面量）、可燃性（`prefabs/mole.lua` 全文、`standardcomponents.lua` 的 `MakeSmallBurnableCharacter` 定义、`DropLoot` 改写条件）、锅料（`cooking.lua` 全文的 `AddIngredientValues` 与 `aliases`）、攻击行为（`brains/molebrain.lua` 全文节点表）。未覆盖引擎侧运行期拼名。
 - 未覆盖：鼹鼠丘各房间权重与实际刷出数量的世界生成结果（只核到权重与配置）、`molehat`／`rainhat`／夜视模块本体机制、`MOLEPEEK` 动作的动画细节。
 - 是否运行游戏：未运行；偷窃门禁、回家入库与火药自爆均未在游戏内复现。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

@@ -1,12 +1,12 @@
 ---
 title: "裁判席（yotb_stage）"
 created: "2026-11-19"
-updated: "2026-11-19"
+updated: "2026-12-20"
 type: prefab
 summary: "牛年时装赛的舞台与裁判台：yotb_stager／timer/SGyotb_stage 的宿主，开赛检查要求 12 距离内拴牛桩＞3；部署包是手写 item（非 MakeDeployableKitItem），不堆叠、可燃但不可作燃料，锤击与拆解杖都不返还；本体结构无 burnable。比赛链、报名门禁与玩偶鉴定归 yotb_stager／appraisable 等组件页。"
 aliases: ["yotb_stage", "yotb_stage_item", "yotb_stage_voice", "yotb_stage_item_placer", "裁判席", "Judge's Booth", "牛年舞台", "时装比赛舞台", "舞台裁判席"]
 tags: [prefab, building, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/yotb_stage.lua", "stategraphs/SGyotb_stage.lua", "components/yotb_stager.lua", "prefabs/yotb_placer_common.lua", "components/deployable.lua", "prefabutil.lua", "standardcomponents.lua", "recipes.lua", "componentactions.lua", "actions.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -31,7 +31,7 @@ status: active
 | `yotb_stage_item`（套装，item） | **手写 itemfn，非 `MakeDeployableKitItem`**：MakeInventoryPhysics、bank/build `yotb_stagebooth_item`、`deploykititem` 标签、`MakeInventoryFloatable("med", 0.05, 0.9)`、inventoryitem、deployable(`ondeploy` 自定义)＋hauntable＋`MakeMediumBurnable(inst)`＋`MakeSmallPropagator`；**没有 stackable → 不堆叠；没有 fuel 组件 → 不能当燃料投** | [itemfn](../../../raw/current/scripts/prefabs/yotb_stage.lua#L190-L228)；对比 [[reference/prefabs/carnival-decor#部署包共同口径|部署包共同口径]] 的工厂默认行为 |
 | `yotb_stage_item_placer` | `MakePlacer("stagebooth", "yotb_stagebooth", "idle_closed", …, placer_postinit_fn)`：`AddPlacerRing` 叠 `firefighter_placement` 环（scale 2）并设 `deployhelper_key = "yotb_stage"`（拴牛桩预览用 `yotb_post`，裁判席成品只过滤该键） | [placer](../../../raw/current/scripts/prefabs/yotb_stage.lua#L233)、[环数据](../../../raw/current/scripts/prefabs/yotb_stage.lua#L32-L38) |
 
-名称经简中 `.po` 精确键核验：`YOTB_STAGE`＝裁判席、`YOTB_STAGE_ITEM`＝裁判席（物品与结构同名）。[名称键](../../../raw/current/scripts/languages/chinese_s.po#L352950-L352957)
+名称经简中 `.po` 精确键核验：`YOTB_STAGE`＝裁判席、`YOTB_STAGE_ITEM`＝裁判席（物品与结构同名）。[名称键](../../../raw/current/scripts/languages/chinese_s.po#L355705-L355712)
 
 **部署与放置表现**：套装的 `deployable` 未设模式，走组件默认 `DEPLOYMODE.DEFAULT`＝仅 `CanDeployAtPoint`，**没有**"附近必须有拴牛桩"之类的自定义门禁（与拴牛桩套装相反）；`ondeploy` 手动 `SpawnPrefab("yotb_stage")`＋`Physics:Teleport` 落点、播 place 动画音效后删包，并调 `PreventCharacterCollisionsWithPlacedObjects` 防卡人（[ondeploy](../../../raw/current/scripts/prefabs/yotb_stage.lua#L176-L188)、[默认模式](../../../raw/current/scripts/components/deployable.lua#L116-L117)）。放置预览的 `deployhelper_key = "yotb_stage"` 与拴牛桩 placer 的 `yotb_post` 键互不配对——拿着裁判席套装不会让已有裁判席高亮（键过滤器在裁判席结构上，过滤键是 `yotb_post`；全库没有任何结构登记 `yotb_stage` 键）。
 
@@ -44,17 +44,17 @@ status: active
 | 组件：`workable` | HAMMER 4 下；`onhit` 按 SG 的 `ready` 标签分流 `hit_ready`／`hit_closed` | 主模拟；比赛期间 `SetWorkable(false)` | [onhit](../../../raw/current/scripts/prefabs/yotb_stage.lua#L49-L55) |
 | SG：`SGyotb_stage` | 状态机承载待赛／开演／收工：`contestenabled` 事件切 `idle_closed_ready`（带 `ready` 标签，4–6 秒超时进闪光循环）、`trader_arrives`/`trader_leaves`、`ontalk`、`onflourishstart/end`、`yotb_throwprizes`；`place` 态结束后按 `IsContestEnabled()` 分流 | **仅主模拟构造**：`SetPristine` 后非主模拟提前返回、`SetStateGraph` 在其后（[fn 分界](../../../raw/current/scripts/prefabs/yotb_stage.lua#L97-L100)、[装配](../../../raw/current/scripts/prefabs/yotb_stage.lua#L123)）；talker 等 pristine 前装配的组件两端都有，但客户端没有状态图；`ready` 标签由 SG 在主模拟设置并被 workable 读取 | [事件表](../../../raw/current/scripts/stategraphs/SGyotb_stage.lua#L1-L23)、[place 态](../../../raw/current/scripts/stategraphs/SGyotb_stage.lua#L347-L365)、[ready 态](../../../raw/current/scripts/stategraphs/SGyotb_stage.lua#L69-L81) |
 | API／事件：`yotb_onstagebuilt`／`yotb_onstagedestroyed` | 舞台登记协议：建成 0 拍推 built，删除推 destroyed；世界组件 `yotb_stagemanager` 监听前者维护舞台列表与单槽状态 | 仅主模拟语义；世界级事件 | [建](../../../raw/current/scripts/prefabs/yotb_stage.lua#L125-L127)、[毁](../../../raw/current/scripts/prefabs/yotb_stage.lua#L61-L64)；登记方见 [[reference/components/yotb_stagemanager]] |
-| API／动作：`YOTB_STARTCONTEST` | 开赛入口；候选门禁＝`yotb_conteststartable` 标签（由 stager `EnableContest` 打上）＋**`IsSpecialEventActive(SPECIAL_EVENTS.YOTB)`**；动作实现过世界组件与商人门卫后调 `StartContest` 并**返回 true**——场地条件失败不改变动作结果，由 `StartContest` 排队说失败台词（见[常见陷阱与限制](#常见陷阱与限制)） | 主模拟结算；客户端按标签出候选 | [候选门禁](../../../raw/current/scripts/componentactions.lua#L1015-L1018)、[动作实现](../../../raw/current/scripts/actions.lua#L5599-L5618) |
-| API／动作：`APPRAISE` | `appraiser` 标签让舞台成为鉴定目标：拿着牛玩偶对舞台 USEITEM 触发，委托 stager 的玩偶鉴定演出 | 主模拟结算；物品侧见玩偶页 | [候选](../../../raw/current/scripts/componentactions.lua#L1040-L1043)；鉴定语义见 [[reference/components/appraisable]]、[[reference/prefabs/yotb-dolls]] |
+| API／动作：`YOTB_STARTCONTEST` | 开赛入口；候选门禁＝`yotb_conteststartable` 标签（由 stager `EnableContest` 打上）＋**`IsSpecialEventActive(SPECIAL_EVENTS.YOTB)`**；动作实现过世界组件与商人门卫后调 `StartContest` 并**返回 true**——场地条件失败不改变动作结果，由 `StartContest` 排队说失败台词（见[常见陷阱与限制](#常见陷阱与限制)） | 主模拟结算；客户端按标签出候选 | [候选门禁](../../../raw/current/scripts/componentactions.lua#L1024-L1027)、[动作实现](../../../raw/current/scripts/actions.lua#L5607-L5626) |
+| API／动作：`APPRAISE` | `appraiser` 标签让舞台成为鉴定目标：拿着牛玩偶对舞台 USEITEM 触发，委托 stager 的玩偶鉴定演出 | 主模拟结算；物品侧见玩偶页 | [候选](../../../raw/current/scripts/componentactions.lua#L1049-L1052)；鉴定语义见 [[reference/components/appraisable]]、[[reference/prefabs/yotb-dolls]] |
 | 关联 Prefab：`yotb_stage_voice` | 台词替身：stager 生成并设 `proxy`，舞台 talker 说话时 SG `talk` 态播声；`donetalking` 回流舞台 | 比赛期间存在、不存档 | [voicefn](../../../raw/current/scripts/prefabs/yotb_stage.lua#L157-L166) |
 | 关联 Prefab：`confetti_fx`／`yotb_pattern_fragment_1..3` | stager 颁奖时在评选桩处生成 `confetti_fx`。投掷碎片的分支随机取一件款式碎片 | 主模拟 | [撒花](../../../raw/current/scripts/components/yotb_stager.lua#L950-L956)、[抛碎片](../../../raw/current/scripts/components/yotb_stager.lua#L1029-L1030)；流程见 [[reference/components/yotb_stager]] |
 | 资源：`anim/tent.zip`＋`anim/yotb_stagebooth.zip` | 结构共用两个动画包；套装另有 `yotb_stagebooth_item.zip` | 原版自带 | [assets](../../../raw/current/scripts/prefabs/yotb_stage.lua#L3-L9)、[item assets](../../../raw/current/scripts/prefabs/yotb_stage.lua#L22-L25) |
 
 ## 常见陷阱与限制
 
-- **边界：锤击／拆解杖都不返材料**——结构无 `DeconstructRecipe`（`recipes.lua` 中牛年设施仅 `yotb_post` 有返还配方，[对照](../../../raw/current/scripts/recipes.lua#L1622)），4 锤拆除只播 `collapse_big`（metal）自删；拆解魔杖因目标不在 `AllRecipes` 无法施放（门槛见 [[reference/prefabs/carnival-decor#部署包共同口径|部署包共同口径]]）。容器／奖品不在舞台上，没有散落物。
-- **边界：结构点不着，套装点得着**——结构无 `Make*Burnable`；套装 `MakeMediumBurnable(inst)` 未传 `structure`，烧尽走 `DefaultBurntFn`：地面掉 1 个 ash、海面不掉，随后实体消失，不留焦壳、不返套装（[选择器](../../../raw/current/scripts/standardcomponents.lua#L176-L183)、[DefaultBurntFn](../../../raw/current/scripts/standardcomponents.lua#L18-L44)）。套装烧 20 秒（Medium 默认），且因无 `fuel` 组件不能投入火源供能。
-- **边界：开赛要活动期＋商人不在场＋周围干净，动作成功≠判定开赛**——行动候选要求 `IsSpecialEventActive(YOTB)`；动作实现还查 stagemanager：无组件报 `DOESNTWORK`、比赛已进行报 `ALREADYACTIVE`、漫游商人在场报 `RIGHTTHERE`／`NORESPONSE`；过了这层动作即调 `StartContest` 并**返回 true**。`StartContest` 先 `SetWorkable(false)`，再跑 `TestStartContest`（猎犬警报、敌对实体、距夜晚时间、**12 距离内拴牛桩＞3**、至少一头拴牛）；场地条件失败时不打断动作结果，而是排队 `Start_fail` 按失败原因说原版台词（`YOTB_START_FAIL_DANGER`／`_LATE`／`_NOT_ENOUGH_POSTS`／`_NO_CONTESTANTS`），4 秒后推 `trader_leaves` 并恢复 `workable`（[动作实现](../../../raw/current/scripts/actions.lua#L5599-L5618)、[StartContest](../../../raw/current/scripts/components/yotb_stager.lua#L495-L524)、[Start_fail](../../../raw/current/scripts/components/yotb_stager.lua#L476-L493)）。舞台本身建成不会自动开赛：`EnableContest` 由 stagemanager 按日与终局回调驱动（[候选](../../../raw/current/scripts/componentactions.lua#L1015-L1018)、[检查](../../../raw/current/scripts/components/yotb_stager.lua#L433-L474)）。注意装配分界：`yotb_stager` 组件与 `SGyotb_stage` 状态图都只在主模拟构造（`SetPristine` 后非主模拟提前返回、`SetStateGraph` 在其后），talker 等 pristine 前装配的组件两端都有（[fn 分界](../../../raw/current/scripts/prefabs/yotb_stage.lua#L97-L100)、[SG 装配](../../../raw/current/scripts/prefabs/yotb_stage.lua#L123)）。
+- **边界：锤击／拆解杖都不返材料**——结构无 `DeconstructRecipe`（`recipes.lua` 中牛年设施仅 `yotb_post` 有返还配方，[对照](../../../raw/current/scripts/recipes.lua#L1634)），4 锤拆除只播 `collapse_big`（metal）自删；拆解魔杖因目标不在 `AllRecipes` 无法施放（门槛见 [[reference/prefabs/carnival-decor#部署包共同口径|部署包共同口径]]）。容器／奖品不在舞台上，没有散落物。
+- **边界：结构点不着，套装点得着**——结构无 `Make*Burnable`；套装 `MakeMediumBurnable(inst)` 未传 `structure`，烧尽走 `DefaultBurntFn`：地面掉 1 个 ash、海面不掉，随后实体消失，不留焦壳、不返套装（[选择器](../../../raw/current/scripts/standardcomponents.lua#L178-L185)、[DefaultBurntFn](../../../raw/current/scripts/standardcomponents.lua#L18-L44)）。套装烧 20 秒（Medium 默认），且因无 `fuel` 组件不能投入火源供能。
+- **边界：开赛要活动期＋商人不在场＋周围干净，动作成功≠判定开赛**——行动候选要求 `IsSpecialEventActive(YOTB)`；动作实现还查 stagemanager：无组件报 `DOESNTWORK`、比赛已进行报 `ALREADYACTIVE`、漫游商人在场报 `RIGHTTHERE`／`NORESPONSE`；过了这层动作即调 `StartContest` 并**返回 true**。`StartContest` 先 `SetWorkable(false)`，再跑 `TestStartContest`（猎犬警报、敌对实体、距夜晚时间、**12 距离内拴牛桩＞3**、至少一头拴牛）；场地条件失败时不打断动作结果，而是排队 `Start_fail` 按失败原因说原版台词（`YOTB_START_FAIL_DANGER`／`_LATE`／`_NOT_ENOUGH_POSTS`／`_NO_CONTESTANTS`），4 秒后推 `trader_leaves` 并恢复 `workable`（[动作实现](../../../raw/current/scripts/actions.lua#L5607-L5626)、[StartContest](../../../raw/current/scripts/components/yotb_stager.lua#L495-L524)、[Start_fail](../../../raw/current/scripts/components/yotb_stager.lua#L476-L493)）。舞台本身建成不会自动开赛：`EnableContest` 由 stagemanager 按日与终局回调驱动（[候选](../../../raw/current/scripts/componentactions.lua#L1024-L1027)、[检查](../../../raw/current/scripts/components/yotb_stager.lua#L433-L474)）。注意装配分界：`yotb_stager` 组件与 `SGyotb_stage` 状态图都只在主模拟构造（`SetPristine` 后非主模拟提前返回、`SetStateGraph` 在其后），talker 等 pristine 前装配的组件两端都有（[fn 分界](../../../raw/current/scripts/prefabs/yotb_stage.lua#L97-L100)、[SG 装配](../../../raw/current/scripts/prefabs/yotb_stage.lua#L123)）。
 - **边界：套装部署无桩检查**——裁判席套装只走 `CanDeployAtPoint`，可以在没有拴牛桩的地方独立部署；比赛需要桩时才被 `notenoughposts` 卡住。两件套装的部署门禁不对称，不要互相照抄。
 - **边界：世界重建依赖 stagemanager**——舞台 GUID 列表由 `yotb_stagemanager` OnSave/LoadPostPass 重建；没有该世界组件（如自定义世界没装）时舞台仍存在，但 `yotb_onstagebuilt`／`YOTB_STARTCONTEST` 都会落空（动作返回 `DOESNTWORK`）。登记与存档语义见 [[reference/components/yotb_stagemanager]]。
 
@@ -62,5 +62,6 @@ status: active
 
 - 源码审阅：2026-11-19，Steam buildid 26474873。通读 `yotb_stage.lua`（233 行）与 `SGyotb_stage.lua`（367 行）全文；部署链核对手写 itemfn 与 `deployable` 默认模式；烧毁链核对 `MakeMediumBurnable` 未传 `structure` 的两分支；开赛链读 `componentactions` 候选、`actions` 实现、`yotb_stager` 的 `TestStartContest`／`StartContest`／voice proxy；返还配方以 `recipes.lua` 全文检索确认牛年设施仅 `yotb_post` 有 `DeconstructRecipe`；`.po` 两条精确键。外部复检增核：主模拟装配分界（`SetPristine` 后提前返回与 `SetStateGraph` 的先后）、`Start_fail` 的原版台词键与 4 秒 `trader_leaves`／恢复 workable 退出流程。未覆盖：比赛演出完整流程与台词（归 [[reference/components/yotb_stager]]）、stagemanager 单槽与存档细节（归其组件页）、漫游商人交互。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/year-events-index|新年活动设施（暂行索引）]]、[[index/reference/prefabs/index|原版 Prefab 索引]]。

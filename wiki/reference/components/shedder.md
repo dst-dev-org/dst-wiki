@@ -1,12 +1,12 @@
 ---
 title: "shedder"
 created: "2026-10-26"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "按周期或手动生成指定脱落物，区分绝对出生高度、批量水平散射及熊獾宿主的冬眠和死亡停机。"
 aliases: ["熊獾掉毛", "定时脱落物", "批量散落毛簇", "shedder"]
 tags: [component, loot, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/shedder.lua", "prefabs/bearger.lua", "entityscript.lua", "scheduler.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -28,7 +28,7 @@ size_class: simple
 | 接口／字段 | 参数或返回 | 条件、作用与证据 |
 |---|---|---|
 | `shedItemPrefab`／`shedHeight` | prefab 名，默认 nil／世界 y，默认 6.5 | nil 名称不生成；高度是绝对值，宿主 x/z 各随机偏移约 ±0.5，不检查地形或落点。[shedder.lua:1](../../../raw/current/scripts/components/shedder.lua#L1 [shedder.lua:26](../../../raw/current/scripts/components/shedder.lua#L26 |
-| `StartShedding(interval)` | 秒，省略时 60 | 取消已有 shedTask 后重排周期任务；初次也等待该间隔，不立即掉物。重复调用是重置等待，不是叠加多个任务。[shedder.lua:12](../../../raw/current/scripts/components/shedder.lua#L12 [entityscript.lua:1537](../../../raw/current/scripts/entityscript.lua#L1537 [scheduler.lua:295](../../../raw/current/scripts/scheduler.lua#L295 |
+| `StartShedding(interval)` | 秒，省略时 60 | 取消已有 shedTask 后重排周期任务；初次也等待该间隔，不立即掉物。重复调用是重置等待，不是叠加多个任务。[shedder.lua:12](../../../raw/current/scripts/components/shedder.lua#L12 [entityscript.lua:1545](../../../raw/current/scripts/entityscript.lua#L1545 [scheduler.lua:295](../../../raw/current/scripts/scheduler.lua#L295 |
 | `StopShedding()` | 无参数 | 取消任务并把 shedTask 清 nil；多次调用可重复。它只停周期，手动生成方法仍可调用。[shedder.lua:19](../../../raw/current/scripts/components/shedder.lua#L19 |
 | `DoSingleShed()` | 返回生成实体或 nil | SpawnPrefab 成功后定位；没有 Physics 也能生成，不赋初始速度，不查周期是否开启。[shedder.lua:26](../../../raw/current/scripts/components/shedder.lua#L26 |
 | `DoMultiShed(max, random)` | max 宜为正整数；无显式返回 | random 为真值时取 1～max，否则取 max 次尝试；不校验参数。逐次调用 DoSingleShed，仅活动 Physics 才设水平速度模长 4、竖直速度 0，不返回产物数组。[shedder.lua:35](../../../raw/current/scripts/components/shedder.lua#L35 |
@@ -37,7 +37,7 @@ size_class: simple
 
 ### 原版熊獾：定时毛簇与震地额外掉毛
 
-bearger、mutatedbearger 共用 commonfn 的服务端组装：添加 shedder，设置 `shedItemPrefab="furtuft"`、shedHeight=6.5，并以 TUNING.BEARGER_SHED_INTERVAL 启动；本版该间隔为 45 秒。这里生成的是毛簇，不是其 lootdropper 掉落表中的 bearger_fur。[bearger.lua:487](../../../raw/current/scripts/prefabs/bearger.lua#L487 [bearger.lua:555](../../../raw/current/scripts/prefabs/bearger.lua#L555 [bearger.lua:796](../../../raw/current/scripts/prefabs/bearger.lua#L796 [bearger.lua:845](../../../raw/current/scripts/prefabs/bearger.lua#L845 [tuning.lua:2662](../../../raw/current/scripts/tuning.lua#L2662 [bearger.lua:76](../../../raw/current/scripts/prefabs/bearger.lua#L76
+bearger、mutatedbearger 共用 commonfn 的服务端组装：添加 shedder，设置 `shedItemPrefab="furtuft"`、shedHeight=6.5，并以 TUNING.BEARGER_SHED_INTERVAL 启动；本版该间隔为 45 秒。这里生成的是毛簇，不是其 lootdropper 掉落表中的 bearger_fur。[bearger.lua:487](../../../raw/current/scripts/prefabs/bearger.lua#L487 [bearger.lua:555](../../../raw/current/scripts/prefabs/bearger.lua#L555 [bearger.lua:796](../../../raw/current/scripts/prefabs/bearger.lua#L796 [bearger.lua:845](../../../raw/current/scripts/prefabs/bearger.lua#L845 [tuning.lua:2672](../../../raw/current/scripts/tuning.lua#L2672 [bearger.lua:76](../../../raw/current/scripts/prefabs/bearger.lua#L76
 
 commonfn 将 groundpounder.groundpoundFn 设为 OnGroundPound；该回调按 TUNING.BEARGER_MULTISHED_CHANCE 判定，成功时 DoMultiShed(3,false)，即固定尝试生成 3 个毛簇，并非随机 0～3 个。这是宿主的额外触发，不依赖周期任务是否存在。[bearger.lua:261](../../../raw/current/scripts/prefabs/bearger.lua#L261 [bearger.lua:504](../../../raw/current/scripts/prefabs/bearger.lua#L504
 
@@ -58,3 +58,4 @@ commonfn 将 groundpounder.groundpoundFn 设为 OnGroundPound；该回调按 TUN
 相关：掉落名单与死亡掉落见 [[reference/components/lootdropper]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

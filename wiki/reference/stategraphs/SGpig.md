@@ -1,12 +1,12 @@
 ---
 title: 猪人家族状态图
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-20
 type: stategraph
 summary: 对照 SGpig 与 SGwerepig 的攻击时序、缓冲动作、变身打断和死亡结算。
 aliases: [SGpig, SGwerepig, 猪人攻击帧, 疯猪攻击帧, 科学怪猪扑击]
 tags: [state-machine, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [prefabs/pigman.lua, prefabs/corpses_defs.lua, stategraphs/SGpig.lua, stategraphs/SGwerepig.lua, stategraphs/commonstates.lua, components/combat.lua, components/werebeast.lua, entityscript.lua, bufferedaction.lua, stategraph.lua, actions.lua]
 reliability: verified
 validation: source-reviewed
@@ -35,7 +35,7 @@ status: active
 ### SGpig 工作、交易反馈与回家
 
 - `CHOP` 进入 `chop` 后第 13 帧发起缓冲动作结算，`EAT` 进入 `eat` 后第 10 帧，`DROP`、`MARK` 共用 `dropitem` 的第 10 帧。交易拒绝由宿主回调直入 `refuse`。[动作表](../../../raw/current/scripts/stategraphs/SGpig.lua#L3-L15)、[砍伐与进食](../../../raw/current/scripts/stategraphs/SGpig.lua#L276-L320)、[丢弃](../../../raw/current/scripts/stategraphs/SGpig.lua#L348-L367)、[拒绝态](../../../raw/current/scripts/stategraphs/SGpig.lua#L640-L644)、[拒绝回调](../../../raw/current/scripts/prefabs/pigman.lua#L129-L134)
-- `ADDFUEL` 等动作在公共 `pickup` 第 10 帧结算，`GOHOME` 在公共 `gohome` 第 4 帧。两态都播放 `pig_pickup`，可从映射及时间区别行为。选定目标后若动作被清掉，`PerformBufferedAction` 无事可做；若目标已失效，`BufferedAction:Do` 会先拒绝执行。目标还有效时，行为结果仍由对应动作函数按当前组件决定。[映射](../../../raw/current/scripts/stategraphs/SGpig.lua#L3-L15)、[状态生成](../../../raw/current/scripts/stategraphs/SGpig.lua#L640-L645)、[helper](../../../raw/current/scripts/stategraphs/commonstates.lua#L493-L523)、[提交](../../../raw/current/scripts/entityscript.lua#L1679-L1712)、[缓冲动作门禁](../../../raw/current/scripts/bufferedaction.lua#L22-L47)
+- `ADDFUEL` 等动作在公共 `pickup` 第 10 帧结算，`GOHOME` 在公共 `gohome` 第 4 帧。两态都播放 `pig_pickup`，可从映射及时间区别行为。选定目标后若动作被清掉，`PerformBufferedAction` 无事可做；若目标已失效，`BufferedAction:Do` 会先拒绝执行。目标还有效时，行为结果仍由对应动作函数按当前组件决定。[映射](../../../raw/current/scripts/stategraphs/SGpig.lua#L3-L15)、[状态生成](../../../raw/current/scripts/stategraphs/SGpig.lua#L640-L645)、[helper](../../../raw/current/scripts/stategraphs/commonstates.lua#L493-L523)、[提交](../../../raw/current/scripts/entityscript.lua#L1687-L1720)、[缓冲动作门禁](../../../raw/current/scripts/bufferedaction.lua#L22-L47)
 
 ### SGwerepig 疯猪攻击与变身
 
@@ -46,12 +46,13 @@ status: active
 
 ### 死亡与尸体
 
-`SGpig` 的 `death` 进场通常移除碰撞并调用 `DropDeathLoot()`，动画完成进入 `corpse`；若同时有暗影寄生托管死亡标记及世界管理组件，进场跳过该释放，动画事件交给 `ReviveHosted`。科学怪猪另设 `sg.mem.nocorpse` 及 `noparasitehost`。疯猪自身的 `death` 进场调用 `DropDeathLoot()`，动画完成使用公共尸体事件处理，组件生成掉落时会按尸体模式决定暂存还是就地释放。独立 `pigcorpse` 的数据也指定 `SGpig`。[普通死亡](../../../raw/current/scripts/stategraphs/SGpig.lua#L169-L194)、[科学怪猪限制](../../../raw/current/scripts/prefabs/pigman.lua#L632-L635)、[疯猪死亡](../../../raw/current/scripts/stategraphs/SGwerepig.lua#L47-L63)、[掉落暂存](../../../raw/current/scripts/entityscript.lua#L2181-L2192)、[尸体图配置](../../../raw/current/scripts/prefabs/corpses_defs.lua#L514-L517)
+`SGpig` 的 `death` 进场通常移除碰撞并调用 `DropDeathLoot()`，动画完成进入 `corpse`；若同时有暗影寄生托管死亡标记及世界管理组件，进场跳过该释放，动画事件交给 `ReviveHosted`。科学怪猪另设 `sg.mem.nocorpse` 及 `noparasitehost`。疯猪自身的 `death` 进场调用 `DropDeathLoot()`，动画完成使用公共尸体事件处理，组件生成掉落时会按尸体模式决定暂存还是就地释放。独立 `pigcorpse` 的数据也指定 `SGpig`。[普通死亡](../../../raw/current/scripts/stategraphs/SGpig.lua#L169-L194)、[科学怪猪限制](../../../raw/current/scripts/prefabs/pigman.lua#L632-L635)、[疯猪死亡](../../../raw/current/scripts/stategraphs/SGwerepig.lua#L47-L63)、[掉落暂存](../../../raw/current/scripts/entityscript.lua#L2189-L2200)、[尸体图配置](../../../raw/current/scripts/prefabs/corpses_defs.lua#L514-L517)
 
 ## 验证记录
 
 - 源码审阅：2026-11-22，Steam build 26474873。核验两图在对应形态的主模拟安装，攻击目标、帧数、变身事件、工作缓冲动作与死亡交接。
 - 未覆盖：月猪图、音画资源实显、暗影寄生管理器和后续尸体变异全流程。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/index|生物状态图]]。

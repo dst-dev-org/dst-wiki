@@ -1,12 +1,12 @@
 ---
 title: "playervision"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "玩家视觉状态组件：按装备标签与强制栈维护夜视/幽灵/梦魇等颜色立方表，经事件驱动 colourcube 切换画面滤镜。"
 aliases: ["playervision", "玩家视觉", "夜视组件", "颜色立方覆盖"]
 tags: [component, mechanism, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/playervision.lua", "prefabs/player_common.lua", "components/colourcube.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：玩家实体组件，维护各视觉开关并计算当前颜色立方（CC）表；真正的画面切换由世界 colourcube 组件监听玩家 `ccoverrides`/`ccphasefn` 事件完成。原版在 player_common 公共段安装，主客机都有。[安装](../../../raw/current/scripts/prefabs/player_common.lua#L2493) [事件消费](../../../raw/current/scripts/components/colourcube.lua#L343-L344)
+- 职责与适用：玩家实体组件，维护各视觉开关并计算当前颜色立方（CC）表；真正的画面切换由世界 colourcube 组件监听玩家 `ccoverrides`/`ccphasefn` 事件完成。原版在 player_common 公共段安装，主客机都有。[安装](../../../raw/current/scripts/prefabs/player_common.lua#L2494) [事件消费](../../../raw/current/scripts/components/colourcube.lua#L343-L344)
 - 优先使用：装备驱动的视觉只需给装备 prefab 加对应标签（`nightvision`、`goggles`、`nutrientsvision`、`scrapmonolevision`、`inspectaclesvision`、`roseglassesvision`）；脚本强制用 `ForceNightVision(force)` 或强制栈 `PushForcedNightVision`。[标签检测](../../../raw/current/scripts/components/playervision.lua#L41-L80) [强制栈](../../../raw/current/scripts/components/playervision.lua#L229-L248)
 - 重要副作用：CC 表变化向玩家推 `ccoverrides` 与 `ccphasefn`；夜视环境覆盖推 `nightvisionambientoverrides`；营养视觉事件推到**世界**而非玩家。[CC 推送](../../../raw/current/scripts/components/playervision.lua#L188-L193) [世界事件](../../../raw/current/scripts/components/playervision.lua#L56-L61)
 - 修改边界：无 OnSave/OnLoad——全部状态由装备、区域与调用方在运行时重算；强制栈是纯内存。[状态重算](../../../raw/current/scripts/components/playervision.lua#L41-L103)
@@ -72,3 +72,4 @@ inst.components.playervision:PushForcedNightVision("mymod_blackout", 1, nil, tru
 
 相关：[[reference/components/ambientlighting]]、[[reference/components/dsp]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

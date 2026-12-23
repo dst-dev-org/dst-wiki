@@ -1,7 +1,7 @@
 ---
 title: 船只与航海组件索引
 created: 2026-10-21
-updated: 2026-11-26
+updated: 2026-12-20
 type: index
 tags: [overview]
 ---
@@ -44,14 +44,14 @@ tags: [overview]
 | 页面入口 | 需求摘要 | 别名 / 状态 |
 |---|---|---|
 | [[reference/components/boatrotator]] | 控件绑定船、方向归一化与 SG 联动，含解绑残留 | 船转向控件、boat_rotator / active |
-| [[reference/components/boattrailmover]] | 船尾水花 FX 方向漂移驱动，含死字段 track_boat_time | 船尾水花移动器 / active |
+| [[reference/components/boattrailmover]] | 尾迹漂移由 Setup 启动，回池用 Stop 停更 | 船尾水花移动器 / active |
 | [[reference/components/boatdrifter]] | 船移动/漂移状态机，延迟停物理与唤醒测试 | 船漂移 / active |
 | [[reference/components/walkableplatformmanager]] | 平台 UID 注册表＋每帧成员更新驱动 | 平台管理器 / active |
 | [[reference/components/steeringwheeluser]] | 玩家操舵：登舵钉位、方向转舵向、左右转动画，断舵自动回落 | 操舵 / active |
 | [[reference/components/anchor]] | 船锚状态机：多人合力起锚/自动落锚进度、boatdrag 联动 | 船锚 / active |
 | [[reference/components/expertsailor]] | 四组航海加成 getter/setter 数值容器（沃尔夫冈） | 资深水手 / active |
 | [[reference/components/walkingplank]] | 船踏板占用与伸缩/登板/弃船事件控制端 | 船踏板 / active |
-| [[reference/components/boattrail]] | 按移动距离在船尾生成水花 FX 交给 boattrailmover | 船尾水花 / active |
+| [[reference/components/boattrail]] | 按位移从本地池取水花，三轴缩放 | 船尾水花 / active |
 | [[reference/components/boatai]] | 原型期船 AI：模仿附近升帆船航向；全库无消费者 | 船 AI、船只跟随原型 / active |
 | [[reference/components/savedrotation]] | 朝向持久化：OnSave/LoadPostPass 复原，船载物件需后处理兜底 | 朝向存档 / active |
 

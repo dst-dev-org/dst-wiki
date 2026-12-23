@@ -1,12 +1,12 @@
 ---
 title: "itemmimic：拟态物品现形与 TurnEvil"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "把物品登记为拟态。使用事件和到期任务分别触发现形判定，显形时换成 itemmimic_revealed，可向有效且带状态图的目标发惊吓事件。"
 aliases: [物品拟态, 拟态物品现形, itemmimic, 拟怪物品]
 tags: [component, callback, item, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/itemmimic.lua", "components/itemmimicconfig.lua", "componentutil.lua", "components/shadowthrall_mimics.lua", "components/builder.lua", "actions.lua", "components/trader.lua", "components/hauntable.lua", "components/pocketwatch_dismantler.lua", "prefabs/staff_common.lua", "prefabs/wx78_mimicspawner.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -45,7 +45,7 @@ status: active
 
 ### 自制拟态物品（对照原版来源）
 
-- 前提与选择：物品 Prefab 服务端构造段。原版由 `shadowthrall_mimics` 生成拟态实体时挂载（[来源](../../../raw/current/scripts/components/shadowthrall_mimics.lua#L59)），场景与调试命令也可直接挂（[场景](../../../raw/current/scripts/scenarios/chest_labyrinth_mimic.lua#L19)、[debug](../../../raw/current/scripts/debugcommands.lua#L4274)）。
+- 前提与选择：物品 Prefab 服务端构造段。原版由 `shadowthrall_mimics` 生成拟态实体时挂载（[来源](../../../raw/current/scripts/components/shadowthrall_mimics.lua#L59)），场景与调试命令也可直接挂（[场景](../../../raw/current/scripts/scenarios/chest_labyrinth_mimic.lua#L19)、[debug](../../../raw/current/scripts/debugcommands.lua#L4275)）。
 - 生效与撤销：挂上即开始自动现形倒计时；玩家正常拾取/装备/丢弃不触发现形，只有白名单外的使用动作或到期才现形。
 
 ```lua
@@ -58,11 +58,11 @@ inst.components.itemmimic:SetNoLoot(true)  -- 现形怪不掉该物品承载的�
 inst:RemoveComponent("itemmimic")
 ```
 
-- 调整与验证：自动判定周期为 `ITEMMIMIC_AUTO_REVEAL_BASE + rand×RAND`（各一天，[调谐](../../../raw/current/scripts/tuning.lua#L8519-L8520)）。显形后的跳跃、踩散与重新伪装见[[reference/prefabs/mimics|拟态蠕虫]]。
+- 调整与验证：自动判定周期为 `ITEMMIMIC_AUTO_REVEAL_BASE + rand×RAND`（各一天，[调谐](../../../raw/current/scripts/tuning.lua#L8551-L8552)）。显形后的跳跃、踩散与重新伪装见[[reference/prefabs/mimics|拟态蠕虫]]。
 
 ## 常见陷阱与限制
 
-- **多处系统绕过判定直接现形**：GIVE 动作（([actions.lua:2290-2291](../../../raw/current/scripts/actions.lua#L2290-L2291)）、制造消耗与拟态折扣（([builder.lua:522-539](../../../raw/current/scripts/components/builder.lua#L522-L539)）、作祟（([hauntable.lua:84-85](../../../raw/current/scripts/components/hauntable.lua#L84-L85)）、拆解（([pocketwatch_dismantler.lua:21-26](../../../raw/current/scripts/components/pocketwatch_dismantler.lua#L21-L26)）、绿星杖（([staff_common.lua:652-657](../../../raw/current/scripts/prefabs/staff_common.lua#L656-L661)）都直接调 `TurnEvil`，不走 itemmimicconfig 白名单。
+- **多处系统绕过判定直接现形**：GIVE 动作（([actions.lua:2291-2292](../../../raw/current/scripts/actions.lua#L2291-L2292)）、制造消耗与拟态折扣（([builder.lua:522-539](../../../raw/current/scripts/components/builder.lua#L522-L539)）、作祟（([hauntable.lua:84-85](../../../raw/current/scripts/components/hauntable.lua#L84-L85)）、拆解（([pocketwatch_dismantler.lua:21-26](../../../raw/current/scripts/components/pocketwatch_dismantler.lua#L21-L26)）、绿星杖（([staff_common.lua:652-657](../../../raw/current/scripts/prefabs/staff_common.lua#L656-L661)）都直接调 `TurnEvil`，不走 itemmimicconfig 白名单。
 - **trader 默认拒收拟态物**：`acceptsmimics` 未开启时交易入参即被拒（[trader.lua:109](../../../raw/current/scripts/components/trader.lua#L109）。
 - **暂停源只管自动倒计时**：`pausesources` 不拦截事件驱动的判定（WX-78 插座按住是靠判定链对普通使用者返回 false＋强制刷新暂停源实现，见 [刷新暂停](../../../raw/current/scripts/components/itemmimic.lua#L112-L119)）。
 - **无 `AddComponent("itemmimic")` 的 prefab 原版挂载**：原版挂载发生在 `shadowthrall_mimics` 组件运行时与场景/调试脚本，prefab 文件内无构造期挂载（全库 grep 核验）。
@@ -75,3 +75,4 @@ inst:RemoveComponent("itemmimic")
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-08）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

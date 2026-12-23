@@ -1,12 +1,12 @@
 ---
 title: 曼德拉草状态图
 created: 2026-11-22
-updated: 2026-11-22
+updated: "2026-12-20"
 type: stategraph
 summary: 查活体曼德拉草的采摘动画、受击门禁、死亡动画与烧死结算的 21 帧超时。
 aliases: [SGMandrake, 曼德拉草状态图, 活体曼德拉草烧死帧, 曼德拉草采摘动画]
 tags: [state-machine, actions, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [prefabs/mandrake_active.lua, prefabs/mandrake_planted.lua, stategraphs/SGMandrake.lua, stategraphs/commonstates.lua]
 reliability: verified
 validation: source-reviewed
@@ -33,5 +33,6 @@ status: active
 - 源码审阅：Steam build 26474873 的活体装配、状态图入口、受击和死亡回调、植株重建和物品外观。
 - 未覆盖：动画资源实际时长与同帧回调先后、通用异常状态的全部交互。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 stategraphs/commonstates.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 2 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/stategraphs/index|生物状态图]]。

@@ -1,12 +1,12 @@
 ---
 title: "联网地图图标与目标坐标代理"
 created: "2026-11-29"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "选择雾上、雾下与具名的地图图标，区分坐标跟踪、网络定向、绘制参数和地图动作门禁，并核对 WX-78 成对追踪工厂。"
 aliases: ["globalmapicon", "globalmapiconnamed", "globalmapiconnoproxy", "globalmapiconseeable", "globalmapiconunderfog", "MakeGlobalTrackingIcons", "地图坐标代理", "全图追踪", "迷雾图标", "WX 地图标记"]
 tags: [prefab, network, ui, network-sync, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/globalmapicon.lua", "simutil.lua", "components/maprevealable.lua", "components/globaltrackingicon.lua", "prefabs/player_common.lua", "prefabs/player_common_extensions.lua", "prefabs/wormhole.lua", "prefabs/oceanwhirlbigportal.lua", "components/vaultorbteleportdestination.lua", "prefabs/wx78_backupbody.lua", "prefabs/wx78_drone_scout.lua", "screens/mapscreen.lua", "actions.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 五个基础注册都是带 `Transform`、`MiniMapEntity` 和 `Network` 的地图代理。主模拟创建并绑定目标；基础工厂和共同跟踪函数均未设置网络接收者，私人揭示另由调用方定向。客户端收到代理后可供地图读取坐标和图标；部分地图动作还会在主模拟查实际目标和玩法条件。 [构造与跟踪](../../../raw/current/scripts/prefabs/globalmapicon.lua#L10-L53) [私人揭示](../../../raw/current/scripts/components/maprevealable.lua#L158-L174) [换身动作门禁](../../../raw/current/scripts/actions.lua#L6929-L6939)
+- 五个基础注册都是带 `Transform`、`MiniMapEntity` 和 `Network` 的地图代理。主模拟创建并绑定目标；基础工厂和共同跟踪函数均未设置网络接收者，私人揭示另由调用方定向。客户端收到代理后可供地图读取坐标和图标；部分地图动作还会在主模拟查实际目标和玩法条件。 [构造与跟踪](../../../raw/current/scripts/prefabs/globalmapicon.lua#L10-L53) [私人揭示](../../../raw/current/scripts/components/maprevealable.lua#L158-L174) [换身动作门禁](../../../raw/current/scripts/actions.lua#L6937-L6947)
 - 需要兼顾某位所有者的全图标记与其他玩家的近处或揭示标记时，参见[成对追踪图标工厂](#成对追踪图标工厂)。这套工厂用联网坐标实体承载地图查询，再生成本地图标子实体显示。远侧揭示图标沿用宿主 `maprevealable` 的实际配置。 [本地图标](../../../raw/current/scripts/prefabs/globalmapicon.lua#L136-L152) [联网实体](../../../raw/current/scripts/prefabs/globalmapicon.lua#L324-L360) [远侧配置分支](../../../raw/current/scripts/components/globaltrackingicon.lua#L42-L49)
 - 查询某人能否看到或选中图标时，分别看 `Network` 定向、各工厂的 `MiniMapEntity` 绘制参数，以及地图动作的标签和 VRS 检查。见[注册与构造](#注册与构造)与[基础图标绑定与查询](#基础图标绑定与查询)。
 
@@ -28,7 +28,7 @@ status: active
 | 注册名 | 工厂与绘制设置 | 网络接收者与可见门禁 | 查询桶及已核验入口 |
 |---|---|---|---|
 | `globalmapicon` | `overfog_fn`，`SetDrawOverFogOfWar(true)`，保留 proxy 标志。 [工厂](../../../raw/current/scripts/prefabs/globalmapicon.lua#L56-L68) | 工厂未设。作为 `maprevealable` 的默认 Prefab，公开揭示路径可传图标 restriction，私人揭示路径另设网络目标。 [默认选择](../../../raw/current/scripts/components/maprevealable.lua#L1-L15) [公开创建](../../../raw/current/scripts/components/maprevealable.lua#L133-L145) [私人创建](../../../raw/current/scripts/components/maprevealable.lua#L158-L174) | `globalmapicon` 桶。 |
-| `globalmapiconnamed` | `overfog_named_fn`，雾上、保留 proxy 标志，加 `net_string` `_target_displayname`。 [工厂](../../../raw/current/scripts/prefabs/globalmapicon.lua#L87-L99) | 工厂未设。采用该 Prefab 的玩家 `maprevealable` 走私人揭示时，网络目标为揭示来源玩家 `k`，可与图标跟踪的宿主不同。 [玩家设置](../../../raw/current/scripts/prefabs/player_common.lua#L2672-L2676) [私人目标](../../../raw/current/scripts/components/maprevealable.lua#L158-L174) | 独立 `globalmapiconnamed` 桶。玩家建图标时标 `globalmapicon_player` 并写 `GetDisplayName()`，地图发货动作读非空名称作提示。 [标签设置](../../../raw/current/scripts/prefabs/player_common.lua#L2672-L2676) [写入](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L1143-L1146) [提示消费](../../../raw/current/scripts/actions.lua#L3523-L3536) |
+| `globalmapiconnamed` | `overfog_named_fn`，雾上、保留 proxy 标志，加 `net_string` `_target_displayname`。 [工厂](../../../raw/current/scripts/prefabs/globalmapicon.lua#L87-L99) | 工厂未设。采用该 Prefab 的玩家 `maprevealable` 走私人揭示时，网络目标为揭示来源玩家 `k`，可与图标跟踪的宿主不同。 [玩家设置](../../../raw/current/scripts/prefabs/player_common.lua#L2673-L2677) [私人目标](../../../raw/current/scripts/components/maprevealable.lua#L158-L174) | 独立 `globalmapiconnamed` 桶。玩家建图标时标 `globalmapicon_player` 并写 `GetDisplayName()`，地图发货动作读非空名称作提示。 [标签设置](../../../raw/current/scripts/prefabs/player_common.lua#L2673-L2677) [写入](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L1143-L1146) [提示消费](../../../raw/current/scripts/actions.lua#L3524-L3537) |
 | `globalmapiconnoproxy` | `overfog_noproxy_fn`，雾上且显式 `SetIsProxy(false)`。 [工厂](../../../raw/current/scripts/prefabs/globalmapicon.lua#L71-L83) | 工厂未设。球体传送目标为这个近处图标和跟踪图标设相同的 restriction。 [接线](../../../raw/current/scripts/components/vaultorbteleportdestination.lua#L9-L20) | 归 `globalmapicon` 桶。球体传送目标将这个近处图标父接到追踪坐标的 `globalmapicon`。 [父接](../../../raw/current/scripts/components/vaultorbteleportdestination.lua#L9-L16) |
 | `globalmapiconseeable` | `overfog_seeable_fn`，`SetDrawOverFogOfWar(true, true)`，保留 proxy 标志；第二个实参的引擎语义在本版 Lua 脚本内未能确认。 [工厂](../../../raw/current/scripts/prefabs/globalmapicon.lua#L117-L128) | 工厂未设。普通虫洞给图标设 `wormholetracker` restriction；对应地图装饰另查 `wormholetrackericon` 标签。 [创建](../../../raw/current/scripts/prefabs/wormhole.lua#L107-L112) [地图过滤](../../../raw/current/scripts/screens/mapscreen.lua#L241-L255) | 独立 `globalmapiconseeable` 桶。普通虫洞在主模拟排零延迟创建任务。 [排任务](../../../raw/current/scripts/prefabs/wormhole.lua#L181-L186) |
 | `globalmapiconunderfog` | `underfog_fn`，沿用 MiniMapEntity 的雾层默认设置并保留 proxy 标志。 [工厂](../../../raw/current/scripts/prefabs/globalmapicon.lua#L103-L113) | 工厂未设。大型海洋漩涡入口按开关创建或移除图标，绑定时传 nil restriction。 [启闭](../../../raw/current/scripts/prefabs/oceanwhirlbigportal.lua#L28-L39) | 独立 `globalmapiconunderfog` 桶。漩涡传 `noupdate=true` 固定跟踪坐标。 [固定坐标](../../../raw/current/scripts/prefabs/oceanwhirlbigportal.lua#L31-L35) |
@@ -38,7 +38,7 @@ Lua 可核对 `SetRestriction`、`SetIsProxy` 和雾层参数的写入，以及�
 ## 基础图标绑定与查询
 
 1. **绑定和定位。** 主模拟调用 `TrackEntity(target, restriction, icon, noupdate)`。Lua 保存 `_target`，`restriction` 非 nil 才写到 `MiniMapEntity`。贴图依次取显式 `icon`、复制目标 `MiniMapEntity` 图标、使用 `target.prefab..".png"`。立即将坐标放到目标的 `(x, 0, z)`；通常挂 `updatelooper`，后续仅在目标 x 或 z 变化时更新。`noupdate` 跳过循环，保留初次定位与目标移除监听。 [位置更新与绑定](../../../raw/current/scripts/prefabs/globalmapicon.lua#L1-L29)
-2. **查找和权限。** `RegisterGlobalMapIcon` 按传入名称建立 `GlobalMapIconsDB.prefabs[name]`，代理 `onremove` 时注销。`FindClosestMapIconInRangeSq` 在桶内比较平面平方距离，以严格小于 `rangesq` 为界。传 `restricted_doer` 时，基础图标查 `MiniMapEntity:EntityHasRestriction(doer.GUID)`，成对工厂的全图坐标代理在主模拟查 `owner`；两条路径接着按 `alwaysoutsidevrs` 做 VRS 可见性判断。地图动作若另检查标签、技能、屏障或实体组件，仍需走自己的分支。 [登记与注销](../../../raw/current/scripts/simutil.lua#L862-L893) [过滤与距离](../../../raw/current/scripts/simutil.lua#L896-L940) [换身动作门禁](../../../raw/current/scripts/actions.lua#L6894-L6939)
+2. **查找和权限。** `RegisterGlobalMapIcon` 按传入名称建立 `GlobalMapIconsDB.prefabs[name]`，代理 `onremove` 时注销。`FindClosestMapIconInRangeSq` 在桶内比较平面平方距离，以严格小于 `rangesq` 为界。传 `restricted_doer` 时，基础图标查 `MiniMapEntity:EntityHasRestriction(doer.GUID)`，成对工厂的全图坐标代理在主模拟查 `owner`；两条路径接着按 `alwaysoutsidevrs` 做 VRS 可见性判断。地图动作若另检查标签、技能、屏障或实体组件，仍需走自己的分支。 [登记与注销](../../../raw/current/scripts/simutil.lua#L862-L893) [过滤与距离](../../../raw/current/scripts/simutil.lua#L896-L940) [换身动作门禁](../../../raw/current/scripts/actions.lua#L6902-L6947)
 3. **撤销。** `TrackEntity` 监听目标 `onremove`，回调移除代理；上层也可主动移除，如漩涡入口关闭自己的标记。此跟踪链依靠 `_target` 与事件监听。球体例的近处图标另外调用引擎 `SetParent`。 [目标监听](../../../raw/current/scripts/prefabs/globalmapicon.lua#L10-L29) [漩涡关闭](../../../raw/current/scripts/prefabs/oceanwhirlbigportal.lua#L37-L39) [球体父接](../../../raw/current/scripts/components/vaultorbteleportdestination.lua#L9-L16)
 
 ## 成对追踪图标工厂
@@ -60,8 +60,8 @@ Lua 可核对 `SetRestriction`、`SetIsProxy` 和雾层参数的写入，以及�
 
 | WX-78 接入 | 注册参数与实际消费 |
 |---|---|
-| 备用躯壳 | 用 `wx78_backupbody` 派生一对注册，所有者贴图 `wx78_backupbody_global`，其余使用基础 `wx78_backupbody`；地图远程换身查 `wx78_backupbody` 桶，真正在主模拟确认 `_target` 有效并校验 `activatable`。 [注册](../../../raw/current/scripts/prefabs/wx78_backupbody.lua#L1125-L1139) [动作](../../../raw/current/scripts/actions.lua#L6894-L6939) |
-| 旋翼测绘机 | 用 `wx78_drone_scout` 派生一对注册，自己一侧有单独的全图与选中贴图，开启 `fogrevealer`、`alwaysoutsidevrs`。共用 hook 在全图坐标代理上安装 `GetDroneRange` 给后续侦察指令使用；选择动作先找图标，再通过地图界面事件切换选中态。 [注册与 hook](../../../raw/current/scripts/prefabs/wx78_drone_scout.lua#L353-L373) [选择与后续动作入口](../../../raw/current/scripts/actions.lua#L6747-L6794) [选中事件](../../../raw/current/scripts/screens/mapscreen.lua#L581-L590) |
+| 备用躯壳 | 用 `wx78_backupbody` 派生一对注册，所有者贴图 `wx78_backupbody_global`，其余使用基础 `wx78_backupbody`；地图远程换身查 `wx78_backupbody` 桶，真正在主模拟确认 `_target` 有效并校验 `activatable`。 [注册](../../../raw/current/scripts/prefabs/wx78_backupbody.lua#L1130-L1144) [动作](../../../raw/current/scripts/actions.lua#L6902-L6947) |
+| 旋翼测绘机 | 用 `wx78_drone_scout` 派生一对注册，自己一侧有单独的全图与选中贴图，开启 `fogrevealer`、`alwaysoutsidevrs`。共用 hook 在全图坐标代理上安装 `GetDroneRange` 给后续侦察指令使用；选择动作先找图标，再通过地图界面事件切换选中态。 [注册与 hook](../../../raw/current/scripts/prefabs/wx78_drone_scout.lua#L353-L373) [选择与后续动作入口](../../../raw/current/scripts/actions.lua#L6755-L6802) [选中事件](../../../raw/current/scripts/screens/mapscreen.lua#L581-L590) |
 
 ## 关联机制导航
 
@@ -80,5 +80,6 @@ Lua 可核对 `SetRestriction`、`SetIsProxy` 和雾层参数的写入，以及�
 
 - 源码审阅 2026-11-29，Steam build `26797476`。核对五个基础注册、跟踪和注销、原版代表性生成点、WX 成对工厂与地图消费链，以及宿主已有或缺少 `maprevealable` 时的创建和清理。五个内部注册的 `STRINGS.NAMES` 精确简中键无匹配，页面用职责描述。引擎的默认复制范围、雾层及 proxy 标志的内部绘制、VRS 原生实现和跨分片显示时序待核。
 - 游戏运行未执行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/runtime-system-index|世界、会话与运行代理]]。

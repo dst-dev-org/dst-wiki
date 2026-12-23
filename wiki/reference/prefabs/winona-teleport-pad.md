@@ -1,12 +1,12 @@
 ---
 title: "传送运输站（winona_teleport_pad）"
 created: "2026-11-16"
-updated: "2026-11-16"
+updated: "2026-12-20"
 type: prefab
 summary: "薇诺娜工程传送垫：本体自报到世界注册表供传送伞选点，物品态部署成型，收传送事件时按距离扣供电电池。"
 aliases: ["winona_teleport_pad", "winona_teleport_pad_item", "winona_teleport_pad_item_placer", "薇诺娜传送台", "传送运输站", "Teletransport Station"]
 tags: [prefab, building, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/winona_teleport_pad.lua", "components/winonateleportpadmanager.lua", "components/remoteteleporter.lua", "prefabs/winona_telebrella.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：三注册名一组——`winona_teleport_pad` 是建成后的世界设施，`winona_teleport_pad_item` 是可携带物品，`winona_teleport_pad_item_placer` 是部署预览。本体不是虫洞配对出口，而是向世界注册表自报的传送落点。官方简中名「传送运输站」取自物品名键 `STRINGS.NAMES.WINONA_TELEPORT_PAD_ITEM`＝「Teletransport Station」的简中译文。[注册](../../../raw/current/scripts/prefabs/winona_teleport_pad.lua#L904-L906)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L352200-L352202)
+- 职责与适用：三注册名一组——`winona_teleport_pad` 是建成后的世界设施，`winona_teleport_pad_item` 是可携带物品，`winona_teleport_pad_item_placer` 是部署预览。本体不是虫洞配对出口，而是向世界注册表自报的传送落点。官方简中名「传送运输站」取自物品名键 `STRINGS.NAMES.WINONA_TELEPORT_PAD_ITEM`＝「Teletransport Station」的简中译文。[注册](../../../raw/current/scripts/prefabs/winona_teleport_pad.lua#L904-L906)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L354915-L354917)
 - 优先使用：要复用「传送伞／技能从已建垫子中挑落点」时用本工厂；配对、物品转移与落点选择的完整语义见 [[reference/components/remoteteleporter]]，注册表见 [[reference/components/winonateleportpadmanager]]。虫洞配对见 [[reference/components/teleporter]]，本垫子**没有** `teleporter` 组件。[自报](../../../raw/current/scripts/prefabs/winona_teleport_pad.lua#L810)
 - 重要副作用：本体在工厂末尾推 `ms_registerwinonateleportpad`，但注册表要等该实体的 `onbuilt`／`entitywake`／`entitysleep` 之一触发才真正入表——「已入表」不等于「落点可用」：传送伞侧还要求目标是有效落点且 `IsPowered()` 为真（原型垫的 `IsPowered` 返回 `_powertask`）。收到 `remoteteleportreceived` 时按起点距离在相连电池间分摊燃料／碎片消耗；拆除或烧毁会退回物品或碎裂。[入表](../../../raw/current/scripts/components/winonateleportpadmanager.lua#L28-L48)、[伞端校验](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L281-L283)、[耗能](../../../raw/current/scripts/prefabs/winona_teleport_pad.lua#L656-L683)
 - 修改边界：信标、红蓝接线与火花是 `CreateBeacon`／`CreateWire`／`DoWireSparks` 创建的未注册内部表现，不写成注册 FX；客户端只监听 `_wired`／`_syncanims`／`_led` 的 dirty 事件，专用服不挂 `deployhelper` 与本地表现。[表现](../../../raw/current/scripts/prefabs/winona_teleport_pad.lua#L572-L652)
@@ -78,5 +78,7 @@ end
 - 游戏运行：未运行；落点登记、耗能、拆除与客户端表现待实测。
 
 相关：[[reference/components/winonateleportpadmanager]]、[[reference/components/remoteteleporter]]、[[reference/components/teleporter]]
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/machinery-automation-index|机械、自动化与角色装备边界（暂行索引）]]、[[index/reference/prefabs/index|Prefab 索引]]。

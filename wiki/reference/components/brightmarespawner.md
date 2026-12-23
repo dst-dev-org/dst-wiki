@@ -1,12 +1,12 @@
 ---
 title: "brightmarespawner"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "月狂（lunacy）状态下 gestalt（Brightmare 影灵）人口的世界宿主组件：按玩家理智百分比映射档位掷运生成与迁移点，Boss 竞技场内禁生成，击败 Wagstaff 员工后生成翻倍。"
 aliases: ["brightmarespawner", "月狂影灵生成器", "gestalt 人口管理", "Brightmare spawner"]
 tags: [component, ai, callback]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/brightmarespawner.lua", "prefabs/forest.lua", "prefabs/cave.lua", "prefabs/gestalt.lua", "tuning.lua", "componentutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -27,7 +27,7 @@ status: active
 | 接口／字段 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
 | 玩家登记 | `sanitymodechanged` 监听 | 月狂模式进入 `_players`，退出移除；`ms_playerjoined`／`ms_playerleft` 维护监听；最后一个玩家退出月狂即 `Stop()`。([brightmarespawner.lua:179-203](../../../raw/current/scripts/components/brightmarespawner.lua#L179-L203) |
-| `GetTuningLevelForPlayer(player)` | 私有闭包 → 档位 | 竞技场内返回 0；月狂且 `GetPercentWithPenalty() >= GESTALT_MIN_SANITY_TO_SPAWN`(0.25) 时按 `GESTALT_POPULATION_LEVEL` 表取 `MAX_SANITY` 命中档。([brightmarespawner.lua:33-48](../../../raw/current/scripts/components/brightmarespawner.lua#L33-L48) [档位表](../../../raw/current/scripts/tuning.lua#L3965-L3982) |
+| `GetTuningLevelForPlayer(player)` | 私有闭包 → 档位 | 竞技场内返回 0；月狂且 `GetPercentWithPenalty() >= GESTALT_MIN_SANITY_TO_SPAWN`(0.25) 时按 `GESTALT_POPULATION_LEVEL` 表取 `MAX_SANITY` 命中档。([brightmarespawner.lua:33-48](../../../raw/current/scripts/components/brightmarespawner.lua#L33-L48) [档位表](../../../raw/current/scripts/tuning.lua#L3983-L4000) |
 | `FindGestaltSpawnPtForPlayer(player, wantstomorph)` | 私有闭包 → 点 | 竞技场内 nil；`FindValidPositionByFan` 扇形采样，半径按 `GESTALT_SPAWN_DIST`(14)/`GESTALT_SPAWN_MORPH_DIST`(8) ± 方差，6 距内不能有玩家/幽灵/既有 gestalt。([brightmarespawner.lua:59-79](../../../raw/current/scripts/components/brightmarespawner.lua#L59-L79) |
 | 人口循环 | 私有闭包 `UpdatePopulation` | 每玩家统计有效档位；按周围 `GESTALT_POPULATION_DIST`(30) 内 gestalt 数与档位取 `BRIGHTMARE_SPAWN_INC_CHANCES.LOW/MED/HIGH` 概率，经 `TryLuckRoll`（`LuckFormulas.BrightmareSpawn`）生成。([brightmarespawner.lua:93-129](../../../raw/current/scripts/components/brightmarespawner.lua#L93-L129) [公式](../../../raw/current/scripts/componentutil.lua#L2135 |
 | `FindBestPlayer(gestalt)` | 返回 player, level | 给定 gestalt 找 `GESTALT_POPULATION_DIST` 内档位 >0 且未超 `MAX_SPAWNS+1` 的最近玩家；gestalt 归属判定用。([brightmarespawner.lua:148-169](../../../raw/current/scripts/components/brightmarespawner.lua#L148-L169) [gestalt.lua:60](../../../raw/current/scripts/prefabs/gestalt.lua#L60 |
@@ -38,9 +38,9 @@ status: active
 
 ### 调整月狂影灵的生成压力
 
-- 前提与选择：覆盖 `TUNING.GESTALT_*`／`BRIGHTMARE_SPAWN_INC_CHANCES`／`GESTALT_POPULATION_LEVEL` 即可整调节奏；组件在 forest 与 cave 都挂载（[forest.lua:662](../../../raw/current/scripts/prefabs/forest.lua#L662)、[cave.lua:522](../../../raw/current/scripts/prefabs/cave.lua#L522），地表洞穴各自运行。
+- 前提与选择：覆盖 `TUNING.GESTALT_*`／`BRIGHTMARE_SPAWN_INC_CHANCES`／`GESTALT_POPULATION_LEVEL` 即可整调节奏；组件在 forest 与 cave 都挂载（[forest.lua:665](../../../raw/current/scripts/prefabs/forest.lua#L665)、[cave.lua:522](../../../raw/current/scripts/prefabs/cave.lua#L522），地表洞穴各自运行。
 - 生效与撤销：调谐在下次档位/概率读取时生效（除构造捕获项外多为逐次读取）；玩家退出月狂即停止该玩家参与。
-- 原版依据：档位与概率结构见 ([tuning.lua:3944-3982](../../../raw/current/scripts/tuning.lua#L3944-L3982)、([tuning.lua:9394](../../../raw/current/scripts/tuning.lua#L9395)。
+- 原版依据：档位与概率结构见 ([tuning.lua:3962-4000](../../../raw/current/scripts/tuning.lua#L3962-L4000)、([tuning.lua:9430](../../../raw/current/scripts/tuning.lua#L9430)。
 
 ```lua
 -- 在 modmain/tuning override 中（示例：更激进的生成概率档）
@@ -69,3 +69,4 @@ status: active
 相关链接：[[reference/components/sanity]]、[[reference/components/shard_wagbossinfo]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-08）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

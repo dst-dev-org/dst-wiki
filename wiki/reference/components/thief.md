@@ -1,12 +1,12 @@
 ---
 title: thief：从背包或容器偷落物品
 created: 2026-10-22
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: 调用偷窃时按防盗与物品筛选条件让目标掉落物品，并区分回调和返回值的真实含义
 aliases: [thief, 偷窃, 青蛙打落物品, onitemstolen, nosteal, 防盗]
 tags: [component, callback, item, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: [components/thief.lua, components/inventory.lua, components/container.lua, prefabs/frog.lua]
 reliability: verified
 validation: source-reviewed
@@ -34,7 +34,7 @@ status: active
 
 ### 默认选物与两种掉落分支
 
-- **选物范围：** `inventory:FindItem` 查普通物品槽、activeitem、overflow 容器，不遍历装备槽；`container:FindItem` 查自身 slots。遍历槽位使用 `pairs`，没有随机选择或按价值排序保证。防盗条件分别读取两组件的 `thiefproof`。[背包查找](../../../raw/current/scripts/components/inventory.lua#L623-L636)、[容器查找](../../../raw/current/scripts/components/container.lua#L763-L769)、[背包防盗](../../../raw/current/scripts/components/inventory.lua#L262-L264)、[容器防盗](../../../raw/current/scripts/components/container.lua#L1647-L1649)
+- **选物范围：** `inventory:FindItem` 查普通物品槽、activeitem、overflow 容器，不遍历装备槽；`container:FindItem` 查自身 slots。遍历槽位使用 `pairs`，没有随机选择或按价值排序保证。防盗条件分别读取两组件的 `thiefproof`。[背包查找](../../../raw/current/scripts/components/inventory.lua#L623-L636)、[容器查找](../../../raw/current/scripts/components/container.lua#L763-L769)、[背包防盗](../../../raw/current/scripts/components/inventory.lua#L262-L264)、[容器防盗](../../../raw/current/scripts/components/container.lua#L1655-L1657)
 - **背包：** 有候选物品时用 `inventory:DropItem(item, false, direction)`，并将其返回值重新赋给 `item`，再传回调和事件；`direction` 由受害者指向偷窃者。若候选存在，最后无条件返回 `true`，即使 `DropItem` 因物品类型或锁槽检查返回 `nil`。回调须防御空物品。[偷窃分支](../../../raw/current/scripts/components/thief.lua#L20-L37)、[掉落返回与限制](../../../raw/current/scripts/components/inventory.lua#L721-L753)
 - **容器：** 调用 `container:DropItem(item)` 后不接收实际掉落对象，回调和事件仍传原候选；最后仅按候选是否非空返回。`DropItem` 本身不返回 `DropItemAt` 的结果；后者可能受锁槽或只读条件影响，也可能拆出新实体。因此原候选非空不证明成功落地。[偷窃分支](../../../raw/current/scripts/components/thief.lua#L38-L54)、[DropItem](../../../raw/current/scripts/components/container.lua#L220-L226)、[DropItemAt](../../../raw/current/scripts/components/container.lua#L247-L267)、[只读与拆堆](../../../raw/current/scripts/components/container.lua#L1019-L1038)
 - **拆堆对象差异：** 容器掉落调用 `RemoveItem`，未要求整堆；堆叠物取出一个时返回拆出的实体，原候选可能继续留在容器中。不要在 `onstolen` 中把容器分支传来的 `item` 直接当作地面战利品交给偷窃者。[移除入口](../../../raw/current/scripts/components/container.lua#L1009-L1017)、[拆堆](../../../raw/current/scripts/components/container.lua#L1025-L1038)
@@ -71,3 +71,4 @@ status: active
 
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "编织暗影状态图（SGstalker_minion）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: stategraph
 summary: "查编织暗影出土破坏和抛掷、两形的保护与步进时间、被吃与普通死亡退场。"
 aliases: [SGstalker_minion, 编织暗影状态图, 织影者小兵出土, 编织暗影破坏抛掷, 编织暗影被吃]
 tags: [mechanism, state-machine, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [prefabs/stalker_minions.lua, prefabs/stalker.lua, stategraphs/SGstalker_minion.lua, components/combat_replica.lua, stategraph.lua, componentutil.lua, physics.lua]
 reliability: verified
 validation: source-reviewed
@@ -33,6 +33,7 @@ status: active
 ## 验证记录
 
 - Steam build 26474873 静态核对出土两段、工作和库存件分支、步进与退场。未运行游戏或核验动画文件的长度。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 componentutil.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 1 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/stategraphs/boss-minions-index|首领随从状态图]]。
 

@@ -1,7 +1,7 @@
 ---
 title: 物品收纳与显示组件索引
 created: 2026-10-17
-updated: 2026-10-29
+updated: 2026-12-20
 type: index
 tags: [overview]
 ---
@@ -25,7 +25,7 @@ tags: [overview]
 | [[reference/components/inspectable]] | 固定／动态检查描述、角色检查语与状态分支 | 检查物品、动态描述 / active |
 | [[reference/components/named]] | 实例显示名同步／存档，与固定名称和检查语区分 | 动态名称、物品改名 / active |
 | [[reference/components/symbolswapdata]] | 物品build／symbol／皮肤标记数据，供搬运或展示宿主读取，不自行换符号 | 搬重物外观、展示符号数据 / active |
-| [[reference/components/autojiggle]] | 装备跟随 FX 的自动摆动表现：盯 owner 奔跑／受击／冰冻／电击动画边际触发回调 | 自动摆动、跑动摆动回调 / active |
+| [[reference/components/autojiggle]] | 装备跟随 FX 读取 owner 状态，按奔跑边沿、滑冰和扫帚动画帧触发摆动 | 自动摆动、跑动摆动回调 / active |
 
 
 ## 物品显示、外观与交互声音
@@ -62,7 +62,7 @@ tags: [overview]
 | [[reference/components/inventoryitemmoisture]] | 物品湿度／湿润标志、环境目标／外部控制、睡醒存读与堆叠 | 物品自身湿度、暂停自然吸湿 / active |
 | [[reference/components/inventoryitemtemperature]] | 物品可选温度、目标偏移／绝热／容器与网络编码；区别热源 | 物品温度偏移、吸湿器温度 / active |
 | [[reference/components/moistureabsorbersource]] | 吸湿物品的速率回调与持有者 user 注册，雨天效率折算 | 吸湿物品、干燥剂、desiccant / active |
-| [[reference/components/nonslipgritsource]] | 防滑砂来源：持有者 user 注册与燃料扣减回调 | 防滑砂、nonslipgrit / active |
+| [[reference/components/nonslipgritsource]] | 防滑粉与防滑颗粒的来源登记、燃料扣减与铺池回调 | 防滑砂、nonslipgrit / active |
 
 ## 容器与保鲜
 

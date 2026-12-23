@@ -1,12 +1,12 @@
 ---
 title: "暴食的炊具套装、旧街废墟与公园布景"
 created: "2026-11-28"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "定位锅具、烤箱与烤架套装的配方和拆箱接线，以及旧街碎石的本地生成、街灯光源和公园铁栅栏的布局及寻路障碍。"
 aliases: ["quagmire_crate", "quagmire_crate_grill", "quagmire_crate_grill_small", "quagmire_crate_oven", "quagmire_crate_pot_hanger", "quagmire_old_rubble", "quagmire_rubble_bike", "quagmire_rubble_carriage", "quagmire_rubble_cathedral", "quagmire_rubble_chimney", "quagmire_rubble_chimney2", "quagmire_rubble_clock", "quagmire_rubble_clocktower", "quagmire_rubble_empty", "quagmire_rubble_house", "quagmire_rubble_pubdoor", "quagmire_rubble_roof", "quagmire_lamp_post", "quagmire_lamp_short", "quagmire_parkspike", "quagmire_parkspike_short", "锅具套装", "烤箱套装", "烤架套装", "大型烤架套装", "暴食炊具木箱", "暴食旧街废墟", "街灯", "小街灯", "铁栅栏"]
 tags: [prefab, event, recipe, network-sync, worldgen]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefablist.lua", "prefabs/quagmire_crates.lua", "prefabs/quagmire_oldstructures.lua", "prefabs/quagmire_lamp_post.lua", "prefabs/quagmire_parkspike.lua", "prefabs/quagmire.lua", "mainfunctions.lua", "entityscript.lua", "componentactions.lua", "actions.lua", "fx.lua", "map/layouts.lua", "map/static_layout.lua", "map/object_layout.lua", "map/static_layouts/events/quagmire_kitchen.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,13 +17,13 @@ status: active
 
 ## 快速判断
 
-- 炊具套装是带物品物理的木箱族，四款交易配方走类型专用注册，共用基础箱的显示名回调。套装表和拆包动作门禁可查公开脚本，开箱实际掉落和事件流程仍需主端扩展。[木箱构造](../../../raw/current/scripts/prefabs/quagmire_crates.lua#L37-L94) [拆包门禁](../../../raw/current/scripts/actions.lua#L4374-L4382)
+- 炊具套装是带物品物理的木箱族，四款交易配方走类型专用注册，共用基础箱的显示名回调。套装表和拆包动作门禁可查公开脚本，开箱实际掉落和事件流程仍需主端扩展。[木箱构造](../../../raw/current/scripts/prefabs/quagmire_crates.lua#L37-L94) [拆包门禁](../../../raw/current/scripts/actions.lua#L4382-L4390)
 - 旧街结构是联网的布局宿主。带装饰开关的实例在客户端和非专用主机各自生成非联网、不入档的 `quagmire_old_rubble`，专用服务器跳过碎石任务。街灯在构造时亮灯，铁栅栏另向寻路器登记墙点。[碎石生成](../../../raw/current/scripts/prefabs/quagmire_oldstructures.lua#L32-L61) [任务门禁](../../../raw/current/scripts/prefabs/quagmire_oldstructures.lua#L82-L92) [亮灯](../../../raw/current/scripts/prefabs/quagmire_lamp_post.lua#L12-L29) [墙点](../../../raw/current/scripts/prefabs/quagmire_parkspike.lua#L6-L16)
 - 进入暴食的模式与地图前提见 [[reference/prefabs/event-dependencies#旧模式入口与世界选择|旧模式入口与世界选择]]。查询具体产物时，交易配方、厨房对象表、运行时调用分别见下文。
 
 ## 注册与构造
 
-加载清单分别指向 `quagmire_crates`、`quagmire_oldstructures`、`quagmire_lamp_post`、`quagmire_parkspike`。套装名由 `_kitid` 对应的 `STRINGS.NAMES.QUAGMIRE_CRATE_*` 给出，废墟与街灯核对各自的可显示键。两种铁栅栏都覆写名称为 `quagmire_parkspike`，简中为“铁栅栏”。[木箱文件](../../../raw/current/scripts/prefablist.lua#L975) [布景文件](../../../raw/current/scripts/prefablist.lua#L989-L996) [套装译文](../../../raw/current/scripts/languages/chinese_s.po#L347580-L347597) [废墟译文](../../../raw/current/scripts/languages/chinese_s.po#L348215-L348262) [街灯译文](../../../raw/current/scripts/languages/chinese_s.po#L348035-L348042) [铁栅栏译文](../../../raw/current/scripts/languages/chinese_s.po#L348105-L348107) [名称覆写消费者](../../../raw/current/scripts/entityscript.lua#L687-L692)
+加载清单分别指向 `quagmire_crates`、`quagmire_oldstructures`、`quagmire_lamp_post`、`quagmire_parkspike`。套装名由 `_kitid` 对应的 `STRINGS.NAMES.QUAGMIRE_CRATE_*` 给出，废墟与街灯核对各自的可显示键。两种铁栅栏都覆写名称为 `quagmire_parkspike`，简中为“铁栅栏”。[木箱文件](../../../raw/current/scripts/prefablist.lua#L979) [布景文件](../../../raw/current/scripts/prefablist.lua#L993-L1000) [套装译文](../../../raw/current/scripts/languages/chinese_s.po#L350285-L350302) [废墟译文](../../../raw/current/scripts/languages/chinese_s.po#L350920-L350967) [街灯译文](../../../raw/current/scripts/languages/chinese_s.po#L350740-L350747) [铁栅栏译文](../../../raw/current/scripts/languages/chinese_s.po#L350810-L350812) [名称覆写消费者](../../../raw/current/scripts/entityscript.lua#L687-L692)
 
 ### 炊具木箱
 
@@ -68,7 +68,7 @@ status: active
 ### 炊具木箱与拆包
 
 - **配方。** 锅具、烤箱和烤架套装列在玛姆茜页签，大型烤架套装列在皮普顿页签。价格和制作者标签查 [[reference/prefabs/quagmire-traders-and-goats#商店页签与配方|商人商品表]]。套装实物的安装入口见 [[reference/prefabs/quagmire-cooking-stations#安装与木箱|烤箱和烤架安装]] 与 [[reference/prefabs/quagmire-cooking-vessels#挂锅装置与取得渠道|挂锅装置]]。[玛姆茜配方](../../../raw/current/scripts/prefabs/quagmire.lua#L192-L198) [皮普顿配方](../../../raw/current/scripts/prefabs/quagmire.lua#L242-L248)
-- **名称与拆包。** `displaynamefn` 读 `net_tinybyte` 类型的 `_kitid`，按 `KIT_NAMES` 拼出套装名称键，设值时机需追主端回调。通用场景／物品栏拆包入口检查 `unwrappable` 标签及各自条件，执行 `ACTIONS.UNWRAP` 还需目标有已允许拆开的 `unwrappable` 组件才调用 `Unwrap(act.doer)`。该木箱工厂把 `KIT_ITEMS` 等传给事件模块，公共脚本确认的是配置和动作入口。基础箱的 `quagmire_crate_unwrap` 依赖对应现有 [[reference/prefabs/bundle_unwrap#注册与构造|开包特效]]，其实际触发时点待核验。[名称回调](../../../raw/current/scripts/prefabs/quagmire_crates.lua#L37-L39) [网络槽与主端传参](../../../raw/current/scripts/prefabs/quagmire_crates.lua#L77-L89) [场景候选](../../../raw/current/scripts/componentactions.lua#L919-L922) [物品栏候选](../../../raw/current/scripts/componentactions.lua#L3015-L3018) [拆包执行](../../../raw/current/scripts/actions.lua#L4374-L4382) [特效条目](../../../raw/current/scripts/fx.lua#L1639-L1642)
+- **名称与拆包。** `displaynamefn` 读 `net_tinybyte` 类型的 `_kitid`，按 `KIT_NAMES` 拼出套装名称键，设值时机需追主端回调。通用场景／物品栏拆包入口检查 `unwrappable` 标签及各自条件，执行 `ACTIONS.UNWRAP` 还需目标有已允许拆开的 `unwrappable` 组件才调用 `Unwrap(act.doer)`。该木箱工厂把 `KIT_ITEMS` 等传给事件模块，公共脚本确认的是配置和动作入口。基础箱的 `quagmire_crate_unwrap` 依赖对应现有 [[reference/prefabs/bundle_unwrap#注册与构造|开包特效]]，其实际触发时点待核验。[名称回调](../../../raw/current/scripts/prefabs/quagmire_crates.lua#L37-L39) [网络槽与主端传参](../../../raw/current/scripts/prefabs/quagmire_crates.lua#L77-L89) [场景候选](../../../raw/current/scripts/componentactions.lua#L928-L931) [物品栏候选](../../../raw/current/scripts/componentactions.lua#L3024-L3027) [拆包执行](../../../raw/current/scripts/actions.lua#L4382-L4390) [特效条目](../../../raw/current/scripts/fx.lua#L1289-L1292)
 
 ### 布景放置、生成与清理
 
@@ -78,7 +78,7 @@ status: active
 | `PopulateDecor` 与 `SpawnDecor` | 工厂在 `ismastersim` 分界前检查 `not TheNet:IsDedicated()` 和 `add_decor`，两项同时成立时安排 0 延时任务。客户端和非专用主机各自执行，专用服务器跳过。任务以宿主世界坐标的绝对值重设伪随机种子，沿正方形周边采样，各点以随机数小于 .8 为生成条件。命中后运行 `SpawnPrefab("quagmire_old_rubble")`、引擎 `entity:SetParent`，再设随机偏移、尺寸、色调和变体动画。这里能确认引擎父挂，未见 Lua `AddChild` 或显式移除回调，父体移除时的客户端表现待实测。[任务与端分界](../../../raw/current/scripts/prefabs/quagmire_oldstructures.lua#L82-L92) [随机过程与父挂](../../../raw/current/scripts/prefabs/quagmire_oldstructures.lua#L26-L61) |
 | `Light`、`inspectable` | 两种街灯默认启用光源，使用 bloom 和 `idle`，共享半径 .5 的障碍物理。主模拟挂检查组件。[光源与检查](../../../raw/current/scripts/prefabs/quagmire_lamp_post.lua#L5-L29) |
 | `quagmire_parkspike_row` | 厨房对象表的矩形布局标记经静态布局解析为以 64 像素为一单位的宽高，再由区域回调用间距 .18 沿较长维度展开（宽高相等时按横向），个数向上取整。纵向从高栅栏开始，横向从低栅栏开始，随后交替。对象布局以展开结果替换原标记。[示例矩形记录](../../../raw/current/scripts/map/static_layouts/events/quagmire_kitchen.lua#L1889-L1897) [尺寸换算](../../../raw/current/scripts/map/static_layout.lua#L84-L91) [区域生成](../../../raw/current/scripts/map/layouts.lua#L1001-L1025) [区域调用](../../../raw/current/scripts/map/object_layout.lua#L187-L205) [记录替换](../../../raw/current/scripts/map/object_layout.lua#L230-L242) |
-| `Pathfinder` | 高低栅栏都有 0 延时的 `InitializePathFinding`，第一次执行用当时的位置存入 `_pfpos` 并 `AddWall`。脚本移除路径会取消未运行任务并调用 `OnRemoveEntity`，栅栏回调用记录的位置 `RemoveWall` 并清空字段。该回调直接读 `_pfpos`，移除早于登记的边界待运行确认。[登记和移除](../../../raw/current/scripts/prefabs/quagmire_parkspike.lua#L6-L16) [任务安装](../../../raw/current/scripts/prefabs/quagmire_parkspike.lua#L31-L42) [取消任务](../../../raw/current/scripts/entityscript.lua#L1741-L1746) [移除回调](../../../raw/current/scripts/entityscript.lua#L1792-L1796) |
+| `Pathfinder` | 高低栅栏都有 0 延时的 `InitializePathFinding`，第一次执行用当时的位置存入 `_pfpos` 并 `AddWall`。脚本移除路径会取消未运行任务并调用 `OnRemoveEntity`，栅栏回调用记录的位置 `RemoveWall` 并清空字段。该回调直接读 `_pfpos`，移除早于登记的边界待运行确认。[登记和移除](../../../raw/current/scripts/prefabs/quagmire_parkspike.lua#L6-L16) [任务安装](../../../raw/current/scripts/prefabs/quagmire_parkspike.lua#L31-L42) [取消任务](../../../raw/current/scripts/entityscript.lua#L1749-L1754) [移除回调](../../../raw/current/scripts/entityscript.lua#L1800-L1804) |
 
 ## 待核验问题
 
@@ -91,5 +91,6 @@ status: active
 - 源码审阅（2026-11-28，Steam buildid 26797476）覆盖 21 个注册、名称键、木箱配方与动作门禁、旧街碎石生成、照明与栅栏布局及寻路接线。局部源码审阅（2026-11-29，同版）覆盖套装所属商人和木箱显示名回调的无效索引边界。
 - 木箱主端产出、套装编号的初值及读写时点、碎石父体移除后表现和栅栏提前移除未覆盖。
 - 游戏未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/quagmire-index|暴食]]。

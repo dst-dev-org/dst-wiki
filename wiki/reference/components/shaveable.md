@@ -1,12 +1,12 @@
 ---
 title: "shaveable"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "无毛发生长模型的剃取目标：资格、奖品和宿主回调；产后重置与再生由宿主管理。"
 aliases: ["一级蜘蛛巢不允许剃取", "剃蜘蛛巢", "剃海草藤壶", "shaveable"]
 tags: [component, creature, building, actions, callback, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/shaveable.lua", "actions.lua", "componentactions.lua", "prefabs/spiderden.lua", "prefabs/waterplant.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：目标端保存奖品及数量、调用资格与剃后回调；适合蜘蛛巢降级、海上植物剃取等宿主。需要毛发生长／分阶段剃毛的对象另用 beard；SHAVE 优先 beard，之后才 shaveable。[实现](../../../raw/current/scripts/components/shaveable.lua#L26-L65) [动作分流](../../../raw/current/scripts/actions.lua#L2833-L2843)
+- 职责与适用：目标端保存奖品及数量、调用资格与剃后回调；适合蜘蛛巢降级、海上植物剃取等宿主。需要毛发生长／分阶段剃毛的对象另用 beard；SHAVE 优先 beard，之后才 shaveable。[实现](../../../raw/current/scripts/components/shaveable.lua#L26-L65) [动作分流](../../../raw/current/scripts/actions.lua#L2834-L2844)
 - 优先使用：SetPrize(prefab,count)，字段 can_shave_test／on_shaved 提供回调；Shave 自行调用 CanShave，不须重复手工产物循环。[入口](../../../raw/current/scripts/components/shaveable.lua#L26-L42)
 - 重要副作用：先给奖品（继承目标世界湿度），后 on_shaved；组件不减少 prize_count、不自动再生，也不统一发 shaved 事件。[发放与回调](../../../raw/current/scripts/components/shaveable.lua#L45-L65)
 - 修改边界：没有默认角色／死亡／燃烧／冷冻门禁；宿主必须实现。bearded 标签只随正 prize_count 联动，不能代替 CanShave 的所有检查。[标签](../../../raw/current/scripts/components/shaveable.lua#L1-L7) [默认测试](../../../raw/current/scripts/components/shaveable.lua#L31-L37)
@@ -63,13 +63,13 @@ end
 
 原蜘蛛巢的 growable 阶段管理见 [[reference/components/growable]]；本例只加剃取限制，不阻止战斗／锤击／火烧。保存中没有此闭包，重载按构造重装；停用重载回原门禁，不回滚已发生的等级变化。原注册与回调依据为 [三工厂](../../../raw/current/scripts/prefabs/spiderden.lua#L838-L840)、[配置](../../../raw/current/scripts/prefabs/spiderden.lua#L813-L815) 与 [降级](../../../raw/current/scripts/prefabs/spiderden.lua#L637-L662)。
 
-原版另一模式：waterplant 的 harvestable 生长／采收同步 prize_count，剃后清 harvestable.produce 并重新生长；同一份资源由宿主协调，不能仅另加奖励而保留采收库存。[同步](../../../raw/current/scripts/prefabs/waterplant.lua#L136-L162) [剃后](../../../raw/current/scripts/prefabs/waterplant.lua#L165-L185) [组装](../../../raw/current/scripts/prefabs/waterplant.lua#L446-L449)
+原版另一模式：waterplant 的 harvestable 生长／采收同步 prize_count，剃后清 harvestable.produce 并重新生长；同一份资源由宿主协调，不能仅另加奖励而保留采收库存。[同步](../../../raw/current/scripts/prefabs/waterplant.lua#L136-L162) [剃后](../../../raw/current/scripts/prefabs/waterplant.lua#L165-L185) [组装](../../../raw/current/scripts/prefabs/waterplant.lua#L444-L447)
 
 ## 常见陷阱与限制
 
 - **Shave 会把数量扣到零**：没有这个步骤；宿主须通过资格、产量同步或阶段变化防止重复收益。只有组件而没有宿主消费协议容易重复产物。[完整结算](../../../raw/current/scripts/components/shaveable.lua#L39-L65)
-- **蜘蛛巢候选只给韦伯就足够安全**：候选和服务器测试分开；自定义直接调用也须遵守宿主测试，shaver 不能随意传 nil，原巢测试直接读其标签。[候选](../../../raw/current/scripts/componentactions.lua#L1716-L1726) [门禁](../../../raw/current/scripts/prefabs/spiderden.lua#L632-L635)
-- **与 beard 可随意同挂**：动作优先 beard，新增 shaveable 可能完全不被调用；先选模型，不用重复组件拼同一份奖励。[分流](../../../raw/current/scripts/actions.lua#L2833-L2843)
+- **蜘蛛巢候选只给韦伯就足够安全**：候选和服务器测试分开；自定义直接调用也须遵守宿主测试，shaver 不能随意传 nil，原巢测试直接读其标签。[候选](../../../raw/current/scripts/componentactions.lua#L1725-L1735) [门禁](../../../raw/current/scripts/prefabs/spiderden.lua#L632-L635)
+- **与 beard 可随意同挂**：动作优先 beard，新增 shaveable 可能完全不被调用；先选模型，不用重复组件拼同一份奖励。[分流](../../../raw/current/scripts/actions.lua#L2834-L2844)
 
 ## 验证记录
 
@@ -79,3 +79,4 @@ end
 - 结构检查：本批格式、来源、链接／行号、大小及登记通过；完整三巢门禁例通过已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；三级到二级到一级、一级拒绝／角色与冻结拒绝、存读和其他模组包装顺序待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

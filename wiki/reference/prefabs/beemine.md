@@ -1,12 +1,12 @@
 ---
 title: "蜜蜂地雷（beemine、beemine_maxwell）"
 created: "2026-11-14"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: prefab
 summary: "mine 组件驱动的阵营地雷：普通蜜蜂地雷（可入栏、无耐久，两版都可锤拆）触发后播 explode 动画，9 帧后先判触发时捕获的目标，为空或失效则在 25 格内兜底找目标，找到才尝试生成 4 只 bee；有选中目标就由地雷给目标发一次 coveredinbees（即使生成全失败或个体无 combat 也发），SetTarget 只对生成成功且有 combat 的个体逐只执行；找不到目标则既不生成也不发事件；布防／弹起状态下每 4~5 秒摇一次铃；麦斯威尔的蚊子陷阱（beemine_maxwell）同工厂、改生成 mosquito、不可入栏，仅世界布景。"
 aliases: ["beemine", "beemine_maxwell", "beemine_placer", "蜜蜂地雷", "麦斯威尔的蚊子陷阱", "蚊子陷阱", "蜂雷", "beemine_heart", "beemine_jamjar", "你要蜜蜂地雷吗？", "爆炸蜜蜂罐"]
 tags: [prefab, item, building]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/beemine.lua", "components/mine.lua", "components/workable.lua", "components/lootdropper.lua", "components/hauntable.lua", "components/inventoryitem.lua", "components/deployable.lua", "components/map.lua", "prefabs/bee.lua", "prefabs/mosquito.lua", "components/wisecracker.lua", "map/rooms/forest/blockers.lua", "map/rooms/test.lua", "map/terrain.lua", "map/static_layouts/skeleton_entomologist.lua", "map/tasks.lua", "map/tasks/maxwell.lua", "map/tasksets.lua", "map/tasksets/forest.lua", "prefabs/forest.lua", "prefabskins.lua", "recipes.lua", "actions.lua", "componentactions.lua", "tuning.lua", "languages/chinese_s.po", "prefabs/skinprefabs.lua", "prefabskin.lua", "components/builder.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ size_class: standard
 
 ## 快速判断
 
-- 职责与适用：`BeeMine(name, alignment, skin, spawnprefab, isinventory)` 一个工厂出两个注册。触发由 `mine` 组件负责（半径 `TUNING.BEEMINE_RADIUS`＝3、对齐 `player`），命中后**不直接造成伤害**；9 帧后以触发时捕获的 `mine:GetTarget()` 为准，原目标为空或失效时在 25 格内兜底找目标，找到才尝试生成 `TUNING.BEEMINE_BEES`＝4 只 `bee`，且只有生成成功、带 `combat` 的个体才 `SetTarget`。普通版可入栏；两版都可锤拆；Maxwell 版生成 `mosquito`、对齐 `nobody`、不可入栏。[工厂](../../../raw/current/scripts/prefabs/beemine.lua#L175-L256) [注册](../../../raw/current/scripts/prefabs/beemine.lua#L258-L260) [数值](../../../raw/current/scripts/tuning.lua#L1105-L1106)
+- 职责与适用：`BeeMine(name, alignment, skin, spawnprefab, isinventory)` 一个工厂出两个注册。触发由 `mine` 组件负责（半径 `TUNING.BEEMINE_RADIUS`＝3、对齐 `player`），命中后**不直接造成伤害**；9 帧后以触发时捕获的 `mine:GetTarget()` 为准，原目标为空或失效时在 25 格内兜底找目标，找到才尝试生成 `TUNING.BEEMINE_BEES`＝4 只 `bee`，且只有生成成功、带 `combat` 的个体才 `SetTarget`。普通版可入栏；两版都可锤拆；Maxwell 版生成 `mosquito`、对齐 `nobody`、不可入栏。[工厂](../../../raw/current/scripts/prefabs/beemine.lua#L175-L256) [注册](../../../raw/current/scripts/prefabs/beemine.lua#L258-L260) [数值](../../../raw/current/scripts/tuning.lua#L1111-L1112)
 - 优先使用：触发半径／对齐／复位语义改 [[reference/components/mine]]；锤拆流程改 [[reference/components/workable]]；"可入栏物＋MakePlacer 预览＋deployable"三件套的通用流程归 [[reference/prefabs/farm-plow#部署三件套共享规则主章节|耕地机页的部署三件套主章节]]，本页只写本宿主多出来的部分。
 - 重要副作用：**爆炸后会立即 `RemoveComponent("mine")` 与 `RemoveComponent("inventoryitem")` 并 `persists = false`**，实体靠 `animover` 自删——这 9 帧里存档会丢掉整颗雷（源码注释自认）。[爆炸清理](../../../raw/current/scripts/prefabs/beemine.lua#L82-L98)
 - 修改边界：本页不重写 `mine` 的搜索／睡眠／存读，也不展开蜂群 AI（`bee`／`mosquito` 的行为归各自页）。
@@ -31,9 +31,9 @@ size_class: standard
 | `beemine_maxwell` | `BeeMine("beemine_maxwell", "nobody", "bee_mine_maxwell", "mosquito", false)` | 资产多插一张 `MINIMAP_IMAGE beemine`（`name ~= "beemine"` 分支）；`isinventory = false` → 不挂 `inventoryitem`／`deployable`，也不做进去的 `SetSinks`；`workable` 在 `isinventory` 判断之前挂，两版都可锤。[资产分支](../../../raw/current/scripts/prefabs/beemine.lua#L176-L188) [调用](../../../raw/current/scripts/prefabs/beemine.lua#L260) |
 | `beemine_placer` | `MakePlacer("beemine_placer", "bee_mine", "bee_mine", "idle")` | 只服务普通版放置预览。[注册](../../../raw/current/scripts/prefabs/beemine.lua#L259) |
 
-- **名称核验**：`STRINGS.NAMES.BEEMINE`＝**蜜蜂地雷**、`STRINGS.NAMES.BEEMINE_MAXWELL`＝**麦斯威尔的蚊子陷阱**，均为简中实显名。[蜂雷键](../../../raw/current/scripts/languages/chinese_s.po#L339414-L339417) [Maxwell 键](../../../raw/current/scripts/languages/chinese_s.po#L339419-L339422)
-- **皮肤**：`beemine_heart`（你要蜜蜂地雷吗？）、`beemine_jamjar`（爆炸蜜蜂罐）的 `base_prefab` 均为 `beemine`。两种皮肤经 `beemine_init_fn` 应用各自 build，有库存组件时也改图标。制作把所选皮肤交给配方产物，部署在同一个地雷实体上布防与移位。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2091-L2110) · [宿主列表](../../../raw/current/scripts/prefabskins.lua#L267-L271) · [简中皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L392015-L392022) · [初始化](../../../raw/current/scripts/prefabskin.lua#L1657-L1658) · [通用皮肤钩子](../../../raw/current/scripts/prefabskin.lua#L106-L134) · [配方](../../../raw/current/scripts/recipes.lua#L509) · [制作产物](../../../raw/current/scripts/components/builder.lua#L723-L727) · [部署](../../../raw/current/scripts/prefabs/beemine.lua#L106-L110)
-- **注意：带 `deployable` 的物品不会拿到 `SETMINE`／`SETTRAP` 文案。** `DROP.strfn` 只在 `not invobject:HasActionComponent("deployable")` 时才按标签给文案；普通版挂了 `deployable`，所以那条分支根本不会进入，玩家看到的是部署动作文案而非"设置地雷"（Maxwell 版 `isinventory = false`，连 `deployable` 都没有，也就谈不上丢弃文案）。[drop 分支](../../../raw/current/scripts/actions.lua#L1192-L1205) [deployable 挂载](../../../raw/current/scripts/prefabs/beemine.lua#L239-L241)
+- **名称核验**：`STRINGS.NAMES.BEEMINE`＝**蜜蜂地雷**、`STRINGS.NAMES.BEEMINE_MAXWELL`＝**麦斯威尔的蚊子陷阱**，均为简中实显名。[蜂雷键](../../../raw/current/scripts/languages/chinese_s.po#L342064-L342067) [Maxwell 键](../../../raw/current/scripts/languages/chinese_s.po#L342069-L342072)
+- **皮肤**：`beemine_heart`（你要蜜蜂地雷吗？）、`beemine_jamjar`（爆炸蜜蜂罐）的 `base_prefab` 均为 `beemine`。两种皮肤经 `beemine_init_fn` 应用各自 build，有库存组件时也改图标。制作把所选皮肤交给配方产物，部署在同一个地雷实体上布防与移位。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2136-L2155) · [宿主列表](../../../raw/current/scripts/prefabskins.lua#L271-L275) · [简中皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L395210-L395217) · [初始化](../../../raw/current/scripts/prefabskin.lua#L1657-L1658) · [通用皮肤钩子](../../../raw/current/scripts/prefabskin.lua#L106-L134) · [配方](../../../raw/current/scripts/recipes.lua#L509) · [制作产物](../../../raw/current/scripts/components/builder.lua#L723-L727) · [部署](../../../raw/current/scripts/prefabs/beemine.lua#L106-L110)
+- **注意：带 `deployable` 的物品不会拿到 `SETMINE`／`SETTRAP` 文案。** `DROP.strfn` 只在 `not invobject:HasActionComponent("deployable")` 时才按标签给文案；普通版挂了 `deployable`，所以那条分支根本不会进入，玩家看到的是部署动作文案而非"设置地雷"（Maxwell 版 `isinventory = false`，连 `deployable` 都没有，也就谈不上丢弃文案）。[drop 分支](../../../raw/current/scripts/actions.lua#L1193-L1206) [deployable 挂载](../../../raw/current/scripts/prefabs/beemine.lua#L239-L241)
 
 ## 关联机制导航
 
@@ -46,7 +46,7 @@ size_class: standard
 | 组件：`deployable` | `ondeploy = ondeploy`（`mine:Reset()`＋传送）、`SetDeploySpacing(DEPLOYSPACING.LESS)` | 仅普通版 | [[reference/components/deployable]]；[配置](../../../raw/current/scripts/prefabs/beemine.lua#L239-L241) |
 | 组件：`hauntable` | `OnHaunt`：未布防→弹飞；已触发→false；按 `HAUNT_CHANCE_RARE` 直接 `mine:Explode(nil)`；否则重播一次摇晃 | 主模拟 | [[reference/components/hauntable]]；[OnHaunt](../../../raw/current/scripts/prefabs/beemine.lua#L155-L173) |
 | API／数据：摇晃任务 | `StartRattling`／`StopRattling`／`MineRattle`：`Reset`（构造与部署）与 `SetSprung` 启动，`MineRattle` 每 `4+math.random()` 秒播 `hit`→`idle` 与音效；进包、`Deactivate`、爆炸停止；睡眠记 `nextrattletime`，醒来按剩余或 0.5~5 秒补排 | 主模拟；普通版进包即停 | [任务](../../../raw/current/scripts/prefabs/beemine.lua#L3-L56) [睡眠衔接](../../../raw/current/scripts/prefabs/beemine.lua#L43-L56) |
-| API／数据：`TUNING.BEEMINE_*` | 蜂数 4、半径 3 | 编译期常量 | [tuning](../../../raw/current/scripts/tuning.lua#L1105-L1106) |
+| API／数据：`TUNING.BEEMINE_*` | 蜂数 4、半径 3 | 编译期常量 | [tuning](../../../raw/current/scripts/tuning.lua#L1111-L1112) |
 | 关联 Prefab：`bee`／`mosquito` | `inst.beeprefab` 决定生成什么（普通版 bee、Maxwell 版 mosquito） | 主模拟 | [[reference/prefabs/bee-fireflies|蜜蜂与杀人蜂]]、[[reference/prefabs/mosquito-lightflier|蚊子与光飞者]]；[赋值](../../../raw/current/scripts/prefabs/beemine.lua#L224) |
 | 关联 Prefab：bramble-trap | 同族 mine 地雷：可部署、按玩家阵营搜索、耗尽留残骸 | —| [[reference/prefabs/bramble-trap]] |
 | 消费端：`coveredinbees` | 找到有效目标后由地雷发一次该事件（生成全失败或个体无 combat 也发）；当前唯一监听者是 `wisecracker`（说一句 `ANNOUNCE_BEES`） | 主模拟派发 | [派发](../../../raw/current/scripts/prefabs/beemine.lua#L78) [监听](../../../raw/current/scripts/components/wisecracker.lua#L157-L159) |
@@ -132,6 +132,7 @@ end)
 - 入口反查：`raw/current/scripts` 全量检索 `beemine`——生成／摆放入口为 `map/rooms/forest/blockers.lua#L146`（`beemine_maxwell`）、`map/rooms/test.lua#L50`（`beemine_maxwell`）、`map/static_layouts/skeleton_entomologist.lua#L83`／`#L138`（`type = "beemine"`）；合成入口 `recipes.lua#L509`（木板 1＋蜜蜂 4＋燧石 1，`TECH.SCIENCE_TWO`）；其余命中是皮肤／图鉴／竞技者箱展示位与 `BeeMine` 工厂内的资产分支。未发现 `SpawnPrefab("beemine")` 字面调用；`beemine_maxwell` 只作为房间 `distributeprefabs` 键与 `prefabs/forest.lua` 依赖出现，无循环工厂拼名。
 - 未覆盖：`bee`／`mosquito` 的 AI、伤害与生命周期（归各自页）、`PICKABLE` 之外的蜂群行为；`Minefield` 已按字面量全量检索确认为仅调试路径可达，但未核验是否有事件／模组在运行期向任务表追加该房间。
 - 是否运行游戏：未运行；以上均为 `26474873` 快照的源码静态审阅，行为未在游戏内复现。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

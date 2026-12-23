@@ -1,13 +1,13 @@
 ---
 title: "wagboss_tracker"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "forest 世界组件：记录 Wagstaff 首领是否被击败，存读持久化并广播事件，供裂隙 loot、稀有刷怪与分片同步读取。"
 aliases: ["wagboss_tracker", "wagboss击败记录", "瓦格斯首领状态"]
 tags: [component, event, server-client]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/wagboss_tracker.lua", "prefabs/forest.lua", "components/shard_wagbossinfo.lua", "stategraphs/SGalterguardian_phase4_lunarrift.lua"]
 reliability: verified
 validation: source-reviewed
@@ -35,7 +35,7 @@ status: active
 
 ### 按击败状态解锁内容（原版消费模式）
 
-- 前提与选择：forest 世界组件，读取方一律 `TheWorld.components.wagboss_tracker and ...:IsWagbossDefeated()` 判空后再用；裂隙熊獾／独眼鹿／战犬的额外战利品、月暴管理、围栏笼刷新都走这一模式。[挂载](../../../raw/current/scripts/prefabs/forest.lua#L736) [loot 判定](../../../raw/current/scripts/prefabs/bearger.lua#L755)
+- 前提与选择：forest 世界组件，读取方一律 `TheWorld.components.wagboss_tracker and ...:IsWagbossDefeated()` 判空后再用；裂隙熊獾／独眼鹿／战犬的额外战利品、月暴管理、围栏笼刷新都走这一模式。[挂载](../../../raw/current/scripts/prefabs/forest.lua#L739) [loot 判定](../../../raw/current/scripts/prefabs/bearger.lua#L755)
 - 生效与撤销：状态只进不退（无复位路径）；依赖它的分支在重载后由 OnLoad 广播重新生效。
 
 ```lua
@@ -59,3 +59,4 @@ end
 - 结构检查：2026-10-28 validate_page.py 通过；validate_source_links.py --strict 锚点通过（见批级记录）。
 - 游戏运行：未运行；击败链路未实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

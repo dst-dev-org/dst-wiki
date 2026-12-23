@@ -1,12 +1,12 @@
 ---
 title: "实体身份代理与本地相机焦点"
 created: "2026-11-29"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "定位 entityproxy 的原实体标识字段，以及世界创建的 focalpoint 如何随本地玩家挂接、驱动镜头和提供音效发射器。"
 aliases: ["entityproxy", "focalpoint", "TheFocalPoint", "回放代理实体", "本地相机焦点", "焦点音效发射器"]
 tags: [prefab, lifecycle, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/entityproxy.lua", "prefabs/focalpoint.lua", "components/replayproxy.lua", "components/focalpoint.lua", "prefablist.lua", "prefabs/world.lua", "main.lua", "prefabs/player_common.lua", "cameras/followcamera.lua", "widgets/crafting.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -26,7 +26,7 @@ size_class: simple
 
 | 注册名 | 工厂与端边界 | 生命周期证据 |
 |---|---|---|
-| `entityproxy` | `fn` 禁止休眠，添加 Transform、AnimState、`replayproxy`，设 `persists=false` 并加 `entityproxy` 标签。工厂没有 Network 或主模拟分支。 | 所选 Lua 源码只在加载名单和世界依赖表中引用该注册，两处均为声明。按名检索未发现生成调用；引擎是否生成及其生命周期待核。 [构造与实际注册](../../../raw/current/scripts/prefabs/entityproxy.lua#L1-L17) [加载名单](../../../raw/current/scripts/prefablist.lua#L396) [世界依赖](../../../raw/current/scripts/prefabs/world.lua#L71) |
+| `entityproxy` | `fn` 禁止休眠，添加 Transform、AnimState、`replayproxy`，设 `persists=false` 并加 `entityproxy` 标签。工厂没有 Network 或主模拟分支。 | 所选 Lua 源码只在加载名单和世界依赖表中引用该注册，两处均为声明。按名检索未发现生成调用；引擎是否生成及其生命周期待核。 [构造与实际注册](../../../raw/current/scripts/prefabs/entityproxy.lua#L1-L17) [加载名单](../../../raw/current/scripts/prefablist.lua#L397) [世界依赖](../../../raw/current/scripts/prefabs/world.lua#L71) |
 | `focalpoint` | `fn` 创建隐藏的非联网 `CLASSIFIED`，添加 Transform、SoundEmitter、`focalpoint` 组件，设 `persists=false`。创建位于世界的共用初始化，早于 `ismastersim` 返回门。 | `main.lua` 先把名字登记成全局并置 nil；`MakeWorld` 创建后设置 `TheCamera` 目标，世界销毁时移除并把 `TheFocalPoint` 清空。 [实际注册](../../../raw/current/scripts/prefabs/focalpoint.lua#L33) [构造](../../../raw/current/scripts/prefabs/focalpoint.lua#L11-L28) [全局初值](../../../raw/current/scripts/main.lua#L330-L331) [共用创建](../../../raw/current/scripts/prefabs/world.lua#L543-L569) [销毁](../../../raw/current/scripts/prefabs/world.lua#L357-L365) |
 
 ## 本地玩家与相机焦点
@@ -51,7 +51,8 @@ size_class: simple
 ## 验证记录
 
 - 源码审阅 2026-11-29，Steam build `26797476`。核对两个内部注册、世界的本地焦点创建和卸载、玩家父接、相机及提示音消费。两个注册的 `STRINGS.NAMES` 精确简中键无匹配，页面用职责描述。
-- 从所选快照根运行 `rg -n -i --hidden --no-ignore -g '*.lua' '\b(entityproxy|replayproxy|SetRealEntityGUID|SetRealEntityPrefabName|GetRealEntityGUID|GetRealEntityPrefabName|real_entity_guid|real_entity_prefab_name)\b' scripts`。除工厂、组件自身外，命中为加载名单和世界依赖；未检出字面 `SpawnPrefab` 调用或组件字段与方法的外部读写。此检索覆盖 Lua 源码中的具名引用；动态拼名和原生回放的创建、挂接、消费及销毁仍待核验。 [加载名单](../../../raw/current/scripts/prefablist.lua#L396) [世界依赖](../../../raw/current/scripts/prefabs/world.lua#L71) [字段与方法定义](../../../raw/current/scripts/components/replayproxy.lua#L1-L20)
+- 从所选快照根运行 `rg -n -i --hidden --no-ignore -g '*.lua' '\b(entityproxy|replayproxy|SetRealEntityGUID|SetRealEntityPrefabName|GetRealEntityGUID|GetRealEntityPrefabName|real_entity_guid|real_entity_prefab_name)\b' scripts`。除工厂、组件自身外，命中为加载名单和世界依赖；未检出字面 `SpawnPrefab` 调用或组件字段与方法的外部读写。此检索覆盖 Lua 源码中的具名引用；动态拼名和原生回放的创建、挂接、消费及销毁仍待核验。 [加载名单](../../../raw/current/scripts/prefablist.lua#L397) [世界依赖](../../../raw/current/scripts/prefabs/world.lua#L71) [字段与方法定义](../../../raw/current/scripts/components/replayproxy.lua#L1-L20)
 - 游戏运行未执行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/runtime-system-index|世界、会话与运行代理]]。

@@ -1,12 +1,12 @@
 ---
 title: "化石碎裂与化石化特效（fossilized_break_fx）"
 created: "2026-10-29"
-updated: "2026-11-15"
+updated: "2026-12-20"
 type: prefab
 summary: "化石主题四注册特效族：fossilized_break_fx 碎裂一次后侵蚀消散，fossilizing_fx／_1／_2 代理＋本地动画的『石化进行中』尘雾（与蚁狮塌陷共用 sinkhole_spawn_fx 资源），1 秒后自删。"
 aliases: ["fossilized_break_fx", "fossilizing_fx", "fossilizing_fx_1", "fossilizing_fx_2", "化石碎裂特效", "化石碎片特效", "fossilizing fx"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/fossilized_fx.lua", "prefabs/lavaarena_beetletaur.lua", "prefabs/lavaarena_rhinodrill.lua", "prefabs/lavaarena_boarrior.lua", "prefabs/eyeofterror_sinkhole.lua", "languages/chinese_s.po"]
 size_class: simple
 reliability: verified
@@ -33,7 +33,7 @@ status: active
 
 本地尘雾：bank/build `sinkhole_spawn_fx`、MultColour(0.75,0.5,0.5,1) 红调、FinalOffset 2、缩放按代理父级物理半径（缺省 0.5）+1、animover 自删。[本地实体](../../../raw/current/scripts/prefabs/fossilized_fx.lua#L45-L73)
 
-本族均无 NAMES 中文条目；"化石碎片"（[NAMES.FOSSIL_PIECE](../../../raw/current/scripts/languages/chinese_s.po#L343064-L343067)）是 fossil_piece 物品的官方译名，仅作主题参照——本快照未见本族 FX 与该物品的直接调用关系。标题中文为已核验效果描述，非官方译名。
+本族均无 NAMES 中文条目；"化石碎片"（[NAMES.FOSSIL_PIECE](../../../raw/current/scripts/languages/chinese_s.po#L345729-L345732)）是 fossil_piece 物品的官方译名，仅作主题参照——本快照未见本族 FX 与该物品的直接调用关系。标题中文为已核验效果描述，非官方译名。
 
 ## 关联机制导航
 
@@ -71,3 +71,4 @@ fx.Transform:SetPosition(x, y, z)
 
 返回 [[index/reference/prefabs/fx-material-index|采集、制作、碎裂与生成烟]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

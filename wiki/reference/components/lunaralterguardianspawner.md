@@ -1,12 +1,12 @@
 ---
 title: "lunaralterguardianspawner"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "世界级月裂守卫生成器：从发起者位置搜索可行走点后延时生成 alterguardian_phase1_lunarrift，并跨存档跟踪在世守卫。"
 aliases: ["月裂守卫生成器", "lunaralterguardianspawner"]
 tags: [component]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/lunaralterguardianspawner.lua", "components/wagpunk_arena_manager.lua", "prefabs/forest.lua", "brains/wagstaff_npcbrain.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ size_class: simple
 
 ## 快速判断
 
-- 职责与适用：挂在 TheWorld 的世界组件（仅主机，构造即断言 [L7](../../../raw/current/scripts/components/lunaralterguardianspawner.lua#L7)），从发起者位置找可行走生成点并延时生成月裂守卫 `alterguardian_phase1_lunarrift`；原版由 forest.lua 注册（[L735](../../../raw/current/scripts/prefabs/forest.lua#L735)）。
+- 职责与适用：挂在 TheWorld 的世界组件（仅主机，构造即断言 [L7](../../../raw/current/scripts/components/lunaralterguardianspawner.lua#L7)），从发起者位置找可行走生成点并延时生成月裂守卫 `alterguardian_phase1_lunarrift`；原版由 forest.lua 注册（[L738](../../../raw/current/scripts/prefabs/forest.lua#L738)）。
 - 优先使用：Wagpunk 竞技场装配完成时 `TrySpawnLunarGuardian`（[调用点](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L822-L823)）；查询在世守卫用 `GetGuardian`（[wagstaff 大脑](../../../raw/current/scripts/brains/wagstaff_npcbrain.lua#L246)）。
 - 重要副作用：生成后跟踪守卫并在其 `onremove` 时清空记录；同一时间最多一个在世守卫或一个待生成点。
 - 修改边界：纯主机端；延迟由发起者 prefab 决定（`wagstaff_npc_wagpunk_arena` 14 秒、其余 4 秒，[L72-L81](../../../raw/current/scripts/components/lunaralterguardianspawner.lua#L72-L81)）。
@@ -60,3 +60,4 @@ end
 - 源码审阅：2026-10-28，Steam buildid 26230496；组件全文，及 wagpunk_arena_manager、forest.lua、wagstaff_npcbrain 的调用点。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

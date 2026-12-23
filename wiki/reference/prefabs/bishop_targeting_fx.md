@@ -1,13 +1,13 @@
 ---
 title: "发条主教预警瞄准圈（bishop_targeting_fx）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-12-20"
 type: prefab
 summary: "发条主教蓄力攻击的联网预警圈：地面 reticule 动画＋淡黄光，SGbishop attack 状态生成后逐帧推位置／朝向／距离（net_float dist 同步），各端据 dist 在瞄准线上挂本地光斑，状态超时（1 秒）后 KillFx 转 pst 自删、开火交给 bishop_charge2_fx 结算。"
 aliases: ["bishop_targeting_fx", "发条主教瞄准圈", "主教预警圈", "主教攻击预警", "主教蓄力瞄准", "电击预警圈"]
 tags: [prefab, fx, creature, server-client]
 size_class: standard
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/bishop.lua", "stategraphs/SGbishop.lua", "prefabs/bishop_charge.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：`bishop_targeting_fx` 是发条主教（bishop／bishop_nightmare 两形态共用）蓄力射击前的**联网预警圈**——贴地 reticule 动画＋淡黄点光，指示这次电击将命中的落点；位置、朝向、与主教的距离都由宿主状态机逐帧推给它。attack 状态计时为 1 秒，但圈到时间线第 6 帧才生成，玩家从圈出现到开火约 0.8 秒（帧调度未实测），不是完整 1 秒（[注册](../../../raw/current/scripts/prefabs/bishop.lua#L445)）。
-- 本体辨析：`bishop`（官方名"发条主教"，[po](../../../raw/current/scripts/languages/chinese_s.po#L339570-L339572)）与 `bishop_nightmare`（官方名"损坏的发条主教"，[po](../../../raw/current/scripts/languages/chinese_s.po#L339575-L339577)）是同一 `MakeBishop` 包装工厂的两个注册（build／掉落／酸浸差异）；两者的攻击伤害不在主教本体直接结算，而是开火帧生成 `bishop_charge2_fx`（ bishop_charge.lua 注册）按 AOE 电击结算——见[本体侧辨析](#本体侧辨析与攻击链分工)。
+- 本体辨析：`bishop`（官方名"发条主教"，[po](../../../raw/current/scripts/languages/chinese_s.po#L342220-L342222)）与 `bishop_nightmare`（官方名"损坏的发条主教"，[po](../../../raw/current/scripts/languages/chinese_s.po#L342225-L342227)）是同一 `MakeBishop` 包装工厂的两个注册（build／掉落／酸浸差异）；两者的攻击伤害不在主教本体直接结算，而是开火帧生成 `bishop_charge2_fx`（ bishop_charge.lua 注册）按 AOE 电击结算——见[本体侧辨析](#本体侧辨析与攻击链分工)。
 - 重要副作用：FX 自带 Light（半径 0.6）且专服也参与光照；除动画与光外**零玩法组件**——伤害、击退、电击状态全在 `bishop_charge2_fx` 与宿主 combat 上。
 - 修改边界：只覆盖 bishop_targeting_fx 的工厂、生成点、端与清理；主教攻击状态机其余状态、`bishop_charge2_fx` 内部结算、已弃用的 `bishop_charge` 弹体不展开。
 - 名称：`BISHOP_TARGETING_FX` 在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键（检索无命中），标题中文为已核验效果描述，非官方译名。
@@ -103,6 +103,7 @@ inst.targetingfx:KillFx()                                -- 超时：摘光斑�
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录（0 error 0 warning 后入库）。
 - 第 16 轮补正（2026-11-07）：区分 attack 状态 1 秒计时与圈第 6 帧生成后的约 0.8 秒可见窗口；删除“宿主死亡引擎级联”，改为显式引用清理；旧弹体改为“无现役生成入口，但旧链仍生成命中特效”，撤回零引用结论。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

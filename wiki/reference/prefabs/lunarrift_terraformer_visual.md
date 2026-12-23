@@ -1,12 +1,12 @@
 ---
 title: "裂隙地皮改造视觉层与河灯影层（lunarrift_terraformer_visual、floatinglantern_shadow）"
 created: "2026-11-05"
-updated: "2026-11-18"
+updated: "2026-12-20"
 type: prefab
 summary: "两个宿主附层注册：月裂传送门的地皮改造管理器本身无 AnimState，全靠 lunarrift_terraformer_visual 按 23 秒阶段表演出瓦片改造进度；天灯（河灯）的 floatinglantern_shadow 是引擎父挂的地面影子，动画由本体 PlaySyncedAnimation 成对驱动。"
 aliases: ["lunarrift_terraformer_visual", "floatinglantern_shadow", "rift_terraformer", "月裂地皮改造视觉", "裂隙地皮改造者", "河灯影层", "天灯影子", "天灯"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/rift_terraformer.lua", "prefabs/lunarrift_portal.lua", "prefabs/floatinglantern.lua", "recipes.lua", "simutil.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 本体辨析：`rift_terraformer`（[工厂](../../../raw/current/scripts/prefabs/rift_terraformer.lua#L231-L267)）持有 `_terraform_tasks` 任务表、调度地皮变换，本身不可见；`floatinglantern`（[工厂](../../../raw/current/scripts/prefabs/floatinglantern.lua#L378-L455)）是可拾取、可燃、随风飞走的玩法实体，两者玩法均不在本页展开。
 - 重要副作用：visual 由 master 侧 timer 组件驱动 `appear→glow→finish` 阶段并排队约 25 条爬行音效；收到 `earlyexit` 时随机 0–1 秒后自删（若还没出现过则先放爆炸）。shadow 自身无任何清理钩子：燃尽收尾时由宿主显式 `ErodeAway`，宿主直接 `Remove` 时是否随引擎父子回收未核验。
 - 修改边界：只覆盖 2 个注册的工厂、生成点、阶段驱动／跟随与清理；瓦片改造的 `SetTile`／`undertile` 数据流、裂隙传送门的阶段玩法、天灯的燃料与风系统不展开。`lunarrift_terraformer_explosion` 与 `lunarrift_portal_shadow` 已由 [[reference/prefabs/impact|impact（命中与落点伤害表现及传送门投影 FX 族）]] 覆盖，本页只在交叉点互链。
-- 名称：宿主 `STRINGS.NAMES.FLOATINGLANTERN`＝"天灯"（[po](../../../raw/current/scripts/languages/chinese_s.po#L342979-L342982)）；`LUNARRIFT_TERRAFORMER`／`LUNARRIFT_TERRAFORMER_VISUAL`／`FLOATINGLANTERN_SHADOW` 无 `STRINGS.NAMES.*` 键，标题中"裂隙地皮改造视觉层""河灯影层"是已核验的效果描述，**非官方译名**。
+- 名称：宿主 `STRINGS.NAMES.FLOATINGLANTERN`＝"天灯"（[po](../../../raw/current/scripts/languages/chinese_s.po#L345644-L345647)）；`LUNARRIFT_TERRAFORMER`／`LUNARRIFT_TERRAFORMER_VISUAL`／`FLOATINGLANTERN_SHADOW` 无 `STRINGS.NAMES.*` 键，标题中"裂隙地皮改造视觉层""河灯影层"是已核验的效果描述，**非官方译名**。
 
 ## 注册与构造
 
@@ -56,7 +56,7 @@ status: active
 |---|---|---|---|
 | `rift_terraformer.lua` `terraformer_addtask` | `lunarrift_terraformer_visual` | 主模拟；`not is_revert`（正向改造）时生成，定位到瓦片中心、`SetAppearTime(time)`、可选 `SetFacing`；全库唯一生成点。同瓦片已有任务时先推 `earlyexit` 给旧 visual | [生成](../../../raw/current/scripts/prefabs/rift_terraformer.lua#L116-L124)、[覆盖旧任务](../../../raw/current/scripts/prefabs/rift_terraformer.lua#L99-L108) |
 | `lunarrift_portal.lua` `make_terraformer_proxy` | `rift_terraformer`（宿主） | 主模拟；裂隙传送门按阶段调用 `do_portal_tiles` 时惰性生成代理（`SpawnPrefab` 后监听其 onremove）；全库唯一生成点 | [生成](../../../raw/current/scripts/prefabs/lunarrift_portal.lua#L47-L56)、[瓦片任务](../../../raw/current/scripts/prefabs/lunarrift_portal.lua#L75-L94) |
-| `floatinglantern.lua` `fn` 主模拟段 | `floatinglantern_shadow` | 主模拟；河灯创建即生成影子并父挂＋登记 `highlightchildren`；全库唯一生成点。本体进入世界走制作配方（`recipes.lua`：幸运金块×4，`PERDOFFERING_ONE`），脚本层无 `SpawnPrefab("floatinglantern")` | [生成＋父挂](../../../raw/current/scripts/prefabs/floatinglantern.lua#L415-L417)、[配方](../../../raw/current/scripts/recipes.lua#L1098) |
+| `floatinglantern.lua` `fn` 主模拟段 | `floatinglantern_shadow` | 主模拟；河灯创建即生成影子并父挂＋登记 `highlightchildren`；全库唯一生成点。本体进入世界走制作配方（`recipes.lua`：幸运金块×4，`PERDOFFERING_ONE`），脚本层无 `SpawnPrefab("floatinglantern")` | [生成＋父挂](../../../raw/current/scripts/prefabs/floatinglantern.lua#L415-L417)、[配方](../../../raw/current/scripts/recipes.lua#L1102) |
 
 ### 层、跟随与端模型
 
@@ -101,7 +101,7 @@ end
 - **边界：earlyexit 挂起会吞掉后续阶段。** `do_earlyexit` 存在期间 `do_appear`／`do_glow`／`do_finish` 一律不执行；对同一个 visual 既推 earlyexit 又等 finish 会得到 earlyexit 的结果（随机延时自删＋可能补爆炸）。[timerdone 门控](../../../raw/current/scripts/prefabs/rift_terraformer.lua#L392-L404)
 - **边界：shadow 不跟随飞行。** `idle_air`／`fall_pre`／`fall_loop` 不在 `SHADOW_ANIMS` 表里，飞行全程影子隐藏，落地 `fall_pst` 才重新显示；给本体单独 `AnimState:PlayAnimation` 会绕过成对同步导致影期错位。[SHADOW_ANIMS](../../../raw/current/scripts/prefabs/floatinglantern.lua#L16-L22)、[同步方法](../../../raw/current/scripts/prefabs/floatinglantern.lua#L53-L75)
 - **边界：shadow 无自身清理。** 除燃尽收尾的显式 `ErodeAway(inst.shadow)` 外，影子没有自身清理；宿主直接 `Remove` 时是否随引擎父子回收未核验。本体 `OnPickup` 不处理影子，入库存期间影子的场景状态也由引擎父子层级决定（未运行核验）。[DoErodeAway](../../../raw/current/scripts/prefabs/floatinglantern.lua#L191-L196)、[OnPickup](../../../raw/current/scripts/prefabs/floatinglantern.lua#L284-L292)
-- **边界：本体河灯没有脚本生成点。** 只能通过制作配方进入世界（作祟／风把点燃的灯吹上天）；把它当"世界里随手能捞的实体"检索会扑空。[配方](../../../raw/current/scripts/recipes.lua#L1098)、[反查记录](#验证记录)
+- **边界：本体河灯没有脚本生成点。** 只能通过制作配方进入世界（作祟／风把点燃的灯吹上天）；把它当"世界里随手能捞的实体"检索会扑空。[配方](../../../raw/current/scripts/recipes.lua#L1102)、[反查记录](#验证记录)
 
 ## 验证记录
 
@@ -112,6 +112,7 @@ end
 - 未覆盖：瓦片改造的 `SetTile`／`undertile`／`WORLD_TILES.RIFT_MOON` 数据流与 `TERRAFORM_TILE_REMOVE_*` 清场规则；裂隙传送门的阶段推进与 grazer 生成；天灯燃料／风／`camerafade` 细节与 `floatinglanternfire` 燃烧层（见 fire 页）；`globalmapicon` 地图图标；动画包内容与观感。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

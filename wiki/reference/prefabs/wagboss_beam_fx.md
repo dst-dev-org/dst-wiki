@@ -1,12 +1,12 @@
 ---
 title: "W.A.R.B.O.T. 轨道光束与机械 Boss 战伴随特效族（wagboss_beam_fx 等 4 注册）"
 created: "2026-11-05"
-updated: "2026-11-23"
+updated: "2026-12-20"
 type: prefab
 summary: "Wagstaff 机械 Boss 战的 4 个伴随注册：轨道打击光束（FX＋Light＋combat/planardamage 的混合载体，伤害由光束实体自身结算）、机械腿超新星灼烧阻挡的地面喷射标记（弹射落地的是腿本体，本 FX 在阻挡时才出现）、终场演出里被拽走的瓦格斯塔夫联网说话体（自带本地白剪影子层）与其伴随的 containment 装置（官方名'月亮精华提取器'，混合载体）。"
 aliases: ["wagboss_beam_fx", "wagboss_robot_leg_fx", "wagstaff_npc_finale_fx", "alterguardian_contained", "轨道打击光束", "机械腿灼烧标记", "瓦格斯塔夫剪影", "月亮精华提取器", "战争瓦器人", "W.A.R.B.O.T.", "颗粒状传输", "机械Boss战特效"]
 tags: [prefab, fx, creature, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/wagboss_beam.lua", "prefabs/wagboss_robot_leg.lua", "prefabs/wagstaff_npc.lua", "stategraphs/SGwagboss_robot.lua", "stategraphs/SGalterguardian_phase4_lunarrift.lua", "stategraphs/SGwagstaff_npc.lua", "components/lunarsupernovablocker.lua", "prefabs/wagboss_util.lua", "prefabs/alterguardian_phase3dead.lua", "components/wagpunk_arena_manager.lua", "components/health.lua", "components/colouradder.lua", "entityscript.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,16 +18,16 @@ status: active
 ## 快速判断
 
 - 职责与适用：本页收拢机械 Boss 战相关 3 个工厂文件里的 **4 个注册**：`wagboss_beam_fx` 是 W.A.R.B.O.T.（战争瓦器人）轨道打击的光束——**混合载体**，FX 外观之下带 combat/planardamage 真实结算；`wagboss_robot_leg_fx` 是机械腿阻挡月相超新星时的地面喷射标记（纯本地子层伴随的联网壳）；`wagstaff_npc_finale_fx` 是终场演出中瓦格斯塔夫被天体拽走的联网说话体（本地白剪影子层负责"剪影"观感）；`alterguardian_contained` 是官方名"月亮精华提取器"的伴随装置——混合载体，随瓦格斯塔夫 NPC 的工作流出现、收集、erosion 进出场。[beam 注册](../../../raw/current/scripts/prefabs/wagboss_beam.lua#L492)、[leg_fx 注册](../../../raw/current/scripts/prefabs/wagboss_robot_leg.lua#L267)、[finale 注册](../../../raw/current/scripts/prefabs/wagstaff_npc.lua#L1767)、[contained 注册](../../../raw/current/scripts/prefabs/wagstaff_npc.lua#L1768)
-- 本体辨析：`wagboss_robot`（W.A.R.B.O.T.，官方名见 [po](../../../raw/current/scripts/languages/chinese_s.po#L351474-L351477)）、`wagboss_robot_leg`（机械腿本体，落地后成 `lunarsupernovablocker` 阻挡物）、`wagstaff_npc`／`wagstaff_npc_pstboss`（瓦格斯塔夫 NPC）与 `alterguardian_phase4_lunarrift`（月相天体 Boss）是玩法实体，不在本页覆盖。
+- 本体辨析：`wagboss_robot`（W.A.R.B.O.T.，官方名见 [po](../../../raw/current/scripts/languages/chinese_s.po#L354189-L354192)）、`wagboss_robot_leg`（机械腿本体，落地后成 `lunarsupernovablocker` 阻挡物）、`wagstaff_npc`／`wagstaff_npc_pstboss`（瓦格斯塔夫 NPC）与 `alterguardian_phase4_lunarrift`（月相天体 Boss）是玩法实体，不在本页覆盖。
 - 重要副作用：光束生成后 6 秒执行 `KillFx`。休眠立即移除，清醒时先撤伤害并开始退场。机械腿 FX **无自删**，生命期挂在组件的 source 单槽映射上。`wagstaff_npc_finale_fx` 动画播完会推全局事件 `ms_wagboss_snatched_wagstaff`，驱动竞技场管理器移除 NPC。[计时](../../../raw/current/scripts/prefabs/wagboss_beam.lua#L479-L481) [光束退场](../../../raw/current/scripts/prefabs/wagboss_beam.lua#L393-L419) [NPC 事件](../../../raw/current/scripts/prefabs/wagstaff_npc.lua#L1583-L1591)
 - 修改边界：只覆盖 4 注册的工厂、生成点、父子/跟随与清理；Boss 战状态机全貌、超新星伤害体系（lunarsupernovaburning）、提取器工作流剧情与竞技场管理器不展开。
-- 名称：官方名 `ALTERGUARDIAN_CONTAINED`＝"月亮精华提取器"（[po](../../../raw/current/scripts/languages/chinese_s.po#L338614-L338617)）、宿主 `WAGSTAFF_NPC`＝"颗粒状传输"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351604-L351607)）；`WAGBOSS_BEAM_FX`／`WAGBOSS_ROBOT_LEG_FX`／`WAGSTAFF_NPC_FINALE_FX` 无 `STRINGS.NAMES.*` 键，标题中文为已核验效果描述，**非官方译名**。
+- 名称：官方名 `ALTERGUARDIAN_CONTAINED`＝"月亮精华提取器"（[po](../../../raw/current/scripts/languages/chinese_s.po#L341259-L341262)）、宿主 `WAGSTAFF_NPC`＝"颗粒状传输"（[po](../../../raw/current/scripts/languages/chinese_s.po#L354319-L354322)）；`WAGBOSS_BEAM_FX`／`WAGBOSS_ROBOT_LEG_FX`／`WAGSTAFF_NPC_FINALE_FX` 无 `STRINGS.NAMES.*` 键，标题中文为已核验效果描述，**非官方译名**。
 
 ## 注册与构造
 
 | 注册名 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
-| `wagboss_beam_fx` | `fn`：Transform／AnimState／SoundEmitter／Light／Network；标签 `FX`＋`NOCLICK`；AnimState `beam_pre`→`beam_loop`＋泛光＋LightOverride 0.3；Light 蓝色（0.01,0.35,1）初始禁用；`animsync` net_bool；`SetPrefabNameOverride("wagboss_robot")`（死亡播报归属）；非专服造本地地面标记子体 | **混合载体**：主模拟加 combat（默认伤害 0）＋planardamage（[TUNING.WAGBOSS_BEAM_PLANAR_DAMAGE＝50](../../../raw/current/scripts/tuning.lua#L8693-L8695)），AOE 由光束自身每帧结算（见导航）。[工厂](../../../raw/current/scripts/prefabs/wagboss_beam.lua#L423-L488)、[结算组件](../../../raw/current/scripts/prefabs/wagboss_beam.lua#L472-L477) |
+| `wagboss_beam_fx` | `fn`：Transform／AnimState／SoundEmitter／Light／Network；标签 `FX`＋`NOCLICK`；AnimState `beam_pre`→`beam_loop`＋泛光＋LightOverride 0.3；Light 蓝色（0.01,0.35,1）初始禁用；`animsync` net_bool；`SetPrefabNameOverride("wagboss_robot")`（死亡播报归属）；非专服造本地地面标记子体 | **混合载体**：主模拟加 combat（默认伤害 0）＋planardamage（[TUNING.WAGBOSS_BEAM_PLANAR_DAMAGE＝50](../../../raw/current/scripts/tuning.lua#L8727-L8729)），AOE 由光束自身每帧结算（见导航）。[工厂](../../../raw/current/scripts/prefabs/wagboss_beam.lua#L423-L488)、[结算组件](../../../raw/current/scripts/prefabs/wagboss_beam.lua#L472-L477) |
 | `wagboss_robot_leg_fx` | `fxfn`：Transform／AnimState／Network；标签 `FX`＋`NOCLICK`；bank/build `wagboss_leg`、`ground_spray` 循环、贴地＋`LAYER_BACKGROUND` 排序 3＋泛光；非专服加本地子体 `CreateFx2`（`wagboss_lunar_blast/supernova_hit_large`，偏移 0.6）；主模拟仅 `persists=false` | **无自删、无净变量**：方向/显隐全由宿主组件每帧写入；子体与壳都是纯视觉。[工厂](../../../raw/current/scripts/prefabs/wagboss_robot_leg.lua#L228-L262)、[本地子体](../../../raw/current/scripts/prefabs/wagboss_robot_leg.lua#L206-L226) |
 | `wagstaff_npc_finale_fx` | `finale_fn`：Transform／AnimState／SoundEmitter／Follower／Network；六向；bank `wilson`、build `wagstaff`、播 `wagstaff_finale`→`wagstaff_finale2`；遮 face/帽子符号并覆盖 `fx_white`；erosion 参数 -1.0（初始隐藏）；talker（chatter）＋npc_talker；非专服造本地剪影子体 | 联网体是"被拽走的瓦格斯塔夫"本体层（可说话、可 Materialize/Brighten）；**剪影观感来自本地子体** `finale_CreateSilhouette`（build `wagstaff_finale`、Hide bgwhite、FinalOffset 1）。[工厂](../../../raw/current/scripts/prefabs/wagstaff_npc.lua#L1593-L1639)、[剪影子体](../../../raw/current/scripts/prefabs/wagstaff_npc.lua#L1559-L1575) |
 | `alterguardian_contained` | `alterguardian_containedfn`：Transform／AnimState／SoundEmitter／Light／Network；MakeInventoryPhysics(50,.5)；bank/build `alterguardian_contained`、`idle`、erosion -1.0；Light 橙色（255,179,107）初始禁用；主模拟 `persists=false`＋lootdropper＋inspectable＋`erode` 方法，听 `docollect` 事件 | **混合载体**：装置带掉落与光照（收集时亮灯、冬熟节掉 Boss 挂饰），可见状态全由动画与 erosion 事件驱动，无战斗组件。[工厂](../../../raw/current/scripts/prefabs/wagstaff_npc.lua#L1687-L1716)、[docollect](../../../raw/current/scripts/prefabs/wagstaff_npc.lua#L1676-L1685) |
@@ -36,7 +36,7 @@ status: active
 
 ### wagboss_beam_fx 的伤害结算归属
 
-[[reference/prefabs/wagboss_robot|战争瓦器人]]进入 `signal_loop` 时，`onenter` 先检查接管资格，满足即刷新接管冷却并尝试接管无人机。随后若仍有轨道打击资格且冷却计时不存在，调用 `TryOrbitalStrike` 重选目标，成功生成光束才设 24–30 秒冷却。[循环入口](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1888-L1921) [生成](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L395-L408) [冷却调值](../../../raw/current/scripts/tuning.lua#L8702)
+[[reference/prefabs/wagboss_robot|战争瓦器人]]进入 `signal_loop` 时，`onenter` 先检查接管资格，满足即刷新接管冷却并尝试接管无人机。随后若仍有轨道打击资格且冷却计时不存在，调用 `TryOrbitalStrike` 重选目标，成功生成光束才设 24–30 秒冷却。[循环入口](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1888-L1921) [生成](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L395-L408) [冷却调值](../../../raw/current/scripts/tuning.lua#L8736)
 
 搜索先筛 `grouptargeter`。机体场内时检查候选在场内，机体场外时要求水平距离小于 18 单位。结果为空才查当前 `combat.target`，排除已有生命组件且死亡的目标。此回退分支在场内用目标的 x、y 和机体的 z 检查场地。执行时从 n 个合格候选中最多取 `min(6, floor(n / 2) + 1)` 个，每个生成一束，`TrackTarget` 使光束在 `beam_pre` 期间向目标滑移。[距离常量](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L279) [筛选与数量](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L298-L330) [生成](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L395-L408) [跟踪](../../../raw/current/scripts/prefabs/wagboss_beam.lua#L100-L120)
 
@@ -75,7 +75,7 @@ status: active
 ### 复刻"伤害与视觉同体"的 Boss AOE 光束
 
 - 前提与选择：需要 AOE 表现自带真实结算（破坏/采集/伤害记在 FX 而非 Boss）时，复刻 beam 模式：FX 实体挂 combat＋planardamage，`updatelooper` 每帧跑结算函数；死亡归属用 `SetPrefabNameOverride` 记回宿主。
-- 生效与撤销：用 `DoTaskInTime` 调度伤害停用及退场。光束在清醒退场时显式注销本束月灼，已有加色经淡出后弹出。原版把光束实体本身作为来源传给 `health:RegisterLunarBurnSource` 和 `colouradder:PushColour`。两组件监听该来源的 `onremove`，因此提前移除光束也会注销它的月灼及加色项目。[月灼登记与注销](../../../raw/current/scripts/components/health.lua#L267-L309) [加色回调](../../../raw/current/scripts/components/colouradder.lua#L1-L8) [加色登记](../../../raw/current/scripts/components/colouradder.lua#L84-L107) [加色回收](../../../raw/current/scripts/components/colouradder.lua#L109-L120) [移除事件](../../../raw/current/scripts/entityscript.lua#L1739-L1745)
+- 生效与撤销：用 `DoTaskInTime` 调度伤害停用及退场。光束在清醒退场时显式注销本束月灼，已有加色经淡出后弹出。原版把光束实体本身作为来源传给 `health:RegisterLunarBurnSource` 和 `colouradder:PushColour`。两组件监听该来源的 `onremove`，因此提前移除光束也会注销它的月灼及加色项目。[月灼登记与注销](../../../raw/current/scripts/components/health.lua#L268-L310) [加色回调](../../../raw/current/scripts/components/colouradder.lua#L1-L8) [加色登记](../../../raw/current/scripts/components/colouradder.lua#L84-L107) [加色回收](../../../raw/current/scripts/components/colouradder.lua#L109-L120) [移除事件](../../../raw/current/scripts/entityscript.lua#L1747-L1753)
 - 原版依据：[结算函数](../../../raw/current/scripts/prefabs/wagboss_beam.lua#L153-L311)、[KillFx](../../../raw/current/scripts/prefabs/wagboss_beam.lua#L393-L419)。
 
 ```lua
@@ -100,6 +100,7 @@ fx:TrackTarget(target, x, z) -- beam_pre 期间向 target 滑移
 - 早期覆盖（2026-11-05，Steam build 26335394）：核对四个注册的工厂、生成与跟随、清理链及简中名称。版本沿用记录见页尾。
 - 未覆盖：瓦器人战斗图全貌、机械腿本体的落地物理、超新星伤害与月灼抗性、天体后裔其余状态、竞技场和剧情完整流程，以及演出动画资源。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

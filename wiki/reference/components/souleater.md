@@ -1,13 +1,13 @@
 ---
 title: "souleater"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "食魂者能力：EAT 灵魂物品时取出单件、推 oneatsoul 事件并回调宿主效果，随后删除灵魂；原版唯一宿主是沃拓克斯。"
 aliases: ["souleater", "食魂者", "食魂组件"]
 tags: [component, actions, callback]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/souleater.lua", "prefabs/wortox.lua", "actions.lua", "componentactions.lua", "stategraphs/SGwilson.lua"]
 reliability: verified
 validation: source-reviewed
@@ -36,7 +36,7 @@ status: active
 ### 让自定义角色吃灵魂（原版装配参照）
 
 - 前提与选择：标签在 pristine 前加、组件在 mastersim 分支挂；进食者无需其他组件。[装配](../../../raw/current/scripts/prefabs/wortox.lua#L777-L778)
-- 生效与撤销：进食链由 EAT 动作与 SGwilson 食用状态驱动——SG 校验发现 soul 物品而无 souleater 时推 `wonteatfood` 并中止；有组件则在动画帧里调 `EatSoul`。[SG 校验](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1241-L1244) [执行](../../../raw/current/scripts/stategraphs/SGwilson.lua#L6474-L6475)
+- 生效与撤销：进食链由 EAT 动作与 SGwilson 食用状态驱动——SG 校验发现 soul 物品而无 souleater 时推 `wonteatfood` 并中止；有组件则在动画帧里调 `EatSoul`。[SG 校验](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1246-L1249) [执行](../../../raw/current/scripts/stategraphs/SGwilson.lua#L6478-L6479)
 
 ```lua
 -- prefab 内：pristine 前加标签
@@ -48,11 +48,11 @@ inst.components.souleater:SetOnEatSoulFn(function(inst, soul)
 end)
 ```
 
-- 调整与验证：非玩家生物也能吃灵魂——hermitcrab／WX-78 附身体的状态图在动画帧按组件存在与否分支调用 `EatSoul`，均为判空守卫后调用。[hermitcrab](../../../raw/current/scripts/stategraphs/SGhermitcrab.lua#L1847-L1848) [possessedbody](../../../raw/current/scripts/stategraphs/SGwx78_possessedbody.lua#L2177-L2178)
+- 调整与验证：非玩家生物也能吃灵魂——hermitcrab／WX-78 附身体的状态图在动画帧按组件存在与否分支调用 `EatSoul`，均为判空守卫后调用。[hermitcrab](../../../raw/current/scripts/stategraphs/SGhermitcrab.lua#L1847-L1848) [possessedbody](../../../raw/current/scripts/stategraphs/SGwx78_possessedbody.lua#L2189-L2190)
 
 ## 常见陷阱与限制
 
-- **只加组件不加标签：** 服务端 EatSoul 能跑，但动作候选按 `souleater` 标签过滤（componentactions 两处），客户端看不到"吃"选项；标签必须在 pristine 前加。[候选](../../../raw/current/scripts/componentactions.lua#L2937)
+- **只加组件不加标签：** 服务端 EatSoul 能跑，但动作候选按 `souleater` 标签过滤（componentactions 两处），客户端看不到"吃"选项；标签必须在 pristine 前加。[候选](../../../raw/current/scripts/componentactions.lua#L2946)
 - **在 onusefn 式回调里假设 soul 仍有效：** 组件在回调后才删灵魂，但回调本身允许删除；`EatSoul` 用 `soul:IsValid()` 兜底，回调里不要二次 PushEvent oneatsoul 或重复计数。[兜底](../../../raw/current/scripts/components/souleater.lua#L26-L28)
 
 ## 验证记录
@@ -62,3 +62,4 @@ end)
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

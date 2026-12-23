@@ -1,13 +1,13 @@
 ---
 title: "仿制遗物族（ruinsrelic_*）"
 created: "2026-11-17"
-updated: "2026-12-01"
+updated: "2026-12-20"
 type: prefab
 summary: "玩家可在遗迹科学机器制作的仿真遗物家具：6 个 ruinsrelic_* 注册由同一 item(name,…) 工厂生成，2 个 placer；碟子／碗／盘子／花瓶是可摆放装饰，椅子／桌子是带碰撞设施但仅椅子可坐；原版未燃烧且未受外部改动时敲碎每件返 1 个 cutstone，椅子落成推隐士 CHEVO_makechair 事件。"
 aliases: ["ruinsrelic", "ruinsrelic_plate", "ruinsrelic_bowl", "ruinsrelic_chipbowl", "ruinsrelic_vase", "ruinsrelic_chair", "ruinsrelic_table", "ruinsrelic_chair_placer", "ruinsrelic_table_placer", "仿制遗物", "仿制遗物碟子", "仿制遗物碗", "仿制遗物盘子", "仿制遗物花瓶", "仿制遗物椅子", "仿制遗物桌子", "replica relic", "ruinsrelic_chair_tesla", "ruinsrelic_chair_toilet"]
 tags: [prefab, building, item]
-dst_build: "steam-buildid:26474873"
-sources: ["prefabs/ruinsrelic.lua", "prefabs/hermitcrab.lua", "prefabs/furniture_chairs.lua", "stategraphs/SGhermitcrab.lua", "recipes.lua", "components/lootdropper.lua", "tuning.lua", "components/inspectable.lua", "stringutil.lua", "entityscript.lua", "languages/chinese_s.po", "prefabs/skinprefabs.lua", "prefabskins.lua", "prefabskin.lua"]
+dst_build: "steam-buildid:27519578"
+sources: ["prefabs/ruinsrelic.lua", "prefabs/hermitcrab.lua", "prefabs/furniture_chairs.lua", "stategraphs/SGhermitcrab.lua", "recipes.lua", "components/lootdropper.lua", "tuning.lua", "components/inspectable.lua", "stringutil.lua", "entityscript.lua", "languages/chinese_s.po", "prefabs/skinprefabs.lua", "prefabskins.lua", "prefabskin.lua", "standardcomponents.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -32,11 +32,11 @@ status: active
 | `ruinsrelic_chair_placer`／`ruinsrelic_table_placer` | `MakePlacer` 预览实体，非成品；对应椅子／桌子的建造预览 | 仅 placer，不是成品注册。[L158-L159](../../../raw/current/scripts/prefabs/ruinsrelic.lua#L158-L159) |
 
 - 实际返回逐字核实：`return item("plate"...), item("bowl"...), item("chipbowl"...), item("vase"...), item("chair"...), item("table"...), MakePlacer(...chair...), MakePlacer(...table...)`；注册名由 `"ruinsrelic_"..name` 拼出（L148），静态索引按字面 `Prefab("...")` 查不到，**不要据索引 no-match 判定不存在**。[L148-L159](../../../raw/current/scripts/prefabs/ruinsrelic.lua#L148-L159)
-- 名称：六件分别对应 `STRINGS.NAMES.RUINSRELIC_*`，简中为“仿制遗物碟子（plate）／碗（bowl）／盘子（chipbowl）／花瓶／椅子／桌子”。`inspectable.nameoverride = "relic"` 只是**检查台词键**（inspectable 源码注释明确它是 inspect string name、非对象显示名），让检查文案取 `RELIC` 的描述；物品实显名称仍走实体显示链的各自 `NAMES` 键，标题与译名不随台词覆盖改变。[po L348915-L348942](../../../raw/current/scripts/languages/chinese_s.po#L348915-L348942)、[L115](../../../raw/current/scripts/prefabs/ruinsrelic.lua#L115)、[inspectable 注释 L1-L21](../../../raw/current/scripts/components/inspectable.lua#L1-L21)、[台词取键 L375](../../../raw/current/scripts/stringutil.lua#L375)、[实体显示链 L687-L692](../../../raw/current/scripts/entityscript.lua#L687-L692)
+- 名称：六件分别对应 `STRINGS.NAMES.RUINSRELIC_*`，简中为“仿制遗物碟子（plate）／碗（bowl）／盘子（chipbowl）／花瓶／椅子／桌子”。`inspectable.nameoverride = "relic"` 只是**检查台词键**（inspectable 源码注释明确它是 inspect string name、非对象显示名），让检查文案取 `RELIC` 的描述；物品实显名称仍走实体显示链的各自 `NAMES` 键，标题与译名不随台词覆盖改变。[po L351620-L351647](../../../raw/current/scripts/languages/chinese_s.po#L351620-L351647)、[L115](../../../raw/current/scripts/prefabs/ruinsrelic.lua#L115)、[inspectable 注释 L1-L21](../../../raw/current/scripts/components/inspectable.lua#L1-L21)、[台词取键 L375](../../../raw/current/scripts/stringutil.lua#L375)、[实体显示链 L687-L692](../../../raw/current/scripts/entityscript.lua#L687-L692)
 
 ### 仿制遗物椅皮肤
 
-`ruinsrelic_chair_tesla`（超级电容椅）与 `ruinsrelic_chair_toilet`（旧式冲水马桶）都绑定 `ruinsrelic_chair`。两款共用换肤与清理回调，应用各自 build，清肤回到 `ruins_chair` build。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11068-L11086) [宿主列表](../../../raw/current/scripts/prefabskins.lua#L1686-L1690) [应用与清理](../../../raw/current/scripts/prefabskin.lua#L1361-L1362) [简中皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L407210-L407217)
+`ruinsrelic_chair_tesla`（超级电容椅）与 `ruinsrelic_chair_toilet`（旧式冲水马桶）都绑定 `ruinsrelic_chair`。两款共用换肤与清理回调，应用各自 build，清肤回到 `ruins_chair` build。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11203-L11221) [宿主列表](../../../raw/current/scripts/prefabskins.lua#L1698-L1702) [应用与清理](../../../raw/current/scripts/prefabskin.lua#L1361-L1362) [简中皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L410560-L410567)
 
 带面向或独立椅背符号的皮肤回调见 [[reference/prefabs/furniture-chairs#椅凳皮肤|木工椅凳皮肤]]。
 
@@ -62,11 +62,12 @@ status: active
 
 - **仿制品 ≠ 洞穴遗物**：本文件只产玩家制作版；洞穴里可敲的真遗物在 `smashables.lua`，两者的生成来源与掉落不同。[注释 L151](../../../raw/current/scripts/prefabs/ruinsrelic.lua#L151)
 - **静态索引查不到注册名**：注册名由拼接产生，`source_index prefab ruinsrelic` 返回 no-match 属预期；判定存在须回读 `item(...)` 调用与 `return Prefab("ruinsrelic_"..name...)`。[L148-L159](../../../raw/current/scripts/prefabs/ruinsrelic.lua#L148-L159)
-- **作祟 helper 不同**：本族用 `MakeHauntableWork`（工作型），不是 `MakeHauntableLaunch`；本版 Launch 系点燃／砸碎段整段注释的情形与此处无关。[L143](../../../raw/current/scripts/prefabs/ruinsrelic.lua#L143)
+- **作祟不推进工作**：本族用 `MakeHauntableWork`，回调返回 false，既不消耗工作量也不弹飞。[L143](../../../raw/current/scripts/prefabs/ruinsrelic.lua#L143)、[空回调与挂载](../../../raw/current/scripts/standardcomponents.lua#L1060-L1108)
 - **装饰与设施分界**：只有传了 `deploy_smart_radius` 的椅子／桌子走障碍物理与 `onbuilt`；盘／碗／碟／花瓶是带 `inventoryitem` 的装饰，别按设施预期它们有碰撞或落成事件。[L78-L93](../../../raw/current/scripts/prefabs/ruinsrelic.lua#L78-L93)
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。本族实际使用 MakeHauntableWork，空回调返回假，不推进工作或抛飞。仅静态核对，未实机测试。
 - 页头 `dst_build` 记整页核验基线 Steam build 26474873。2026-11-29 在 Steam build 26797476 定向核对仿制遗物椅的 2 个皮肤注册、宿主、简中键和外观回调。
 
 - 源码审阅：2026-11-17，build 26474873；核实 6 注册＋2 placer 由拼接工厂产出、装饰／设施两分支（仅椅子可坐并推隐士事件）、敲击与家具槽切换、默认 droprecipeloot 与配方返料（原版未燃烧时每件 1 个 cutstone）、6 条 cutstone 配方（仅椅子显式 min_spacing）与两款 smart radius、6 个简中名、`nameoverride` 的检查台词键语义。 2026-11-21，Steam build `26474873`。复核仿制遗物与洞穴原生遗物椅的工厂区分及椅形入口。

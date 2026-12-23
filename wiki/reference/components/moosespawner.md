@@ -1,12 +1,12 @@
 ---
 title: "moosespawner"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "春季驼鹿(Moose)生成调度世界组件：进入春季且过了新手保护期后，按密度抽样驼鹿巢并经软/硬两条路径生成 moose 与 mooseegg。"
 aliases: ["驼鹿生成调度", "春季驼鹿刷新", "moosespawner"]
 tags: [component, creature]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/moosespawner.lua", "prefabs/forest.lua", "prefabs/mooseegg.lua", "tuning.lua"]
 reliability: verified
@@ -18,8 +18,8 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂 forest 世界（prefabs/forest.lua:657），仅服务器（assert，components/moosespawner.lua:12）；`WatchWorldState("isspring")` 在进入春季且 `TheWorld.state.cycles > TUNING.NO_BOSS_TIME`（26，tuning.lua:3041）时初始化巢（:100-106）。
-- 优先使用：改生成密度→`TUNING.MOOSE_DENSITY`（0.5，tuning.lua:6015，即 50% 巢会被启用）；组件无 OnSave，季节抽样不持久化。
+- 职责与适用：挂 forest 世界（prefabs/forest.lua:660），仅服务器（assert，components/moosespawner.lua:12）；`WatchWorldState("isspring")` 在进入春季且 `TheWorld.state.cycles > TUNING.NO_BOSS_TIME`（26，tuning.lua:3051）时初始化巢（:100-106）。
+- 优先使用：改生成密度→`TUNING.MOOSE_DENSITY`（0.5，tuning.lua:6033，即 50% 巢会被启用）；组件无 OnSave，季节抽样不持久化。
 - 重要副作用：`DoSoftSpawn`/`DoHardSpawn` 直接 SpawnPrefab `moose`/`mooseegg`；给巢置 `mooseIncoming` 与 `CallMoose` timer（:84-87）。
 - 修改边界：生成位置由巢/蛋坐标决定；`OverrideAttackDensity` 为已废弃空函数（:47-49）。
 
@@ -52,3 +52,4 @@ status: active
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

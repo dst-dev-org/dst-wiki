@@ -1,13 +1,13 @@
 ---
 title: "hounded"
 created: "2026-10-28"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: component
 summary: "世界级猎犬袭击组件：等待→警告→分批放狗的状态机，按玩家年龄/聚团定波次，支持季节变体、地表青年座狼升级、洞穴蠕虫首领覆写、断线重连的波次保存与地点豁免。"
 aliases: ["猎犬袭击", "狗群波次", "hounded"]
 tags: [component, creature, state-machine]
 size_class: complex
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/hounded.lua", "prefabs/cave.lua", "prefabs/worm_boss.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,9 +18,9 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：世界级组件（仅主端），地表与洞穴各一份（[forest](../../../raw/current/scripts/prefabs/forest.lua#L643)、[cave](../../../raw/current/scripts/prefabs/cave.lua#L553-L555)，洞穴装配用 `SetSpawnData(wormspawn)` 换成蠕虫波数据）；按平均玩家年龄自动升级波次强度。
+- 职责与适用：世界级组件（仅主端），地表与洞穴各一份（[forest](../../../raw/current/scripts/prefabs/forest.lua#L646)、[cave](../../../raw/current/scripts/prefabs/cave.lua#L553-L555)，洞穴装配用 `SetSpawnData(wormspawn)` 换成蠕虫波数据）；按平均玩家年龄自动升级波次强度。
 - 优先使用：改难度走世界事件 `hounded_setdifficulty`（never/rare/default/often/always，[L651-L663](../../../raw/current/scripts/components/hounded.lua#L651-L663)、[L720-L726](../../../raw/current/scripts/components/hounded.lua#L720-L726)）；暂停/恢复用 `pausehounded`/`unpausehounded`（带 source 的 SourceModifierList，[L612-L622](../../../raw/current/scripts/components/hounded.lua#L612-L622)）。
-- 重要副作用：给陆上玩家推 `houndwarning`（HOUNDWARNINGTYPE LVL1~4，[constants](../../../raw/current/scripts/constants.lua#L2462)）与警告语音；洞穴蠕虫波在警告声里伴随 `ms_miniquake`（[L901-L903](../../../raw/current/scripts/components/hounded.lua#L901-L903)）；释放的猎犬默认 `SuggestTarget` 目标玩家。
+- 重要副作用：给陆上玩家推 `houndwarning`（HOUNDWARNINGTYPE LVL1~4，[constants](../../../raw/current/scripts/constants.lua#L2461)）与警告语音；洞穴蠕虫波在警告声里伴随 `ms_miniquake`（[L901-L903](../../../raw/current/scripts/components/hounded.lua#L901-L903)）；释放的猎犬默认 `SuggestTarget` 目标玩家。
 - 修改边界：生成数与间隔全由 `_spawndata` 表驱动，`SetSpawnData` 可整体替换（洞穴 wormspawn 见 [cave.lua](../../../raw/current/scripts/prefabs/cave.lua#L240)）；组件不管猎犬 AI 与掉落。
 
 ## 关键接口
@@ -30,9 +30,9 @@ status: active
 | `_spawndata` 默认结构 | `base_prefab/winter_prefab/summer_prefab/upgrade_spawn`、`attack_levels`（warnduration+numspawns）、`attack_delays`、`warning_speech`、`warning_sound_thresholds`、`ShouldUpgrade(amount, wave_pre_upgraded)`、可选 `specialupgradecheck` | 默认 `hound`／`icehound`／`firehound`／`warglet`，等级 intro→crazy。`ShouldUpgrade` 的第一项返回值决定是否升级，后两项可指定扣多少名额及预升级标记。[默认表](../../../raw/current/scripts/components/hounded.lua#L44-L94)、[返回值处理](../../../raw/current/scripts/components/hounded.lua#L945-L971) |
 | `SetSpawnData(data)` | 同上结构 | 装配期调用（洞穴在装配行即调）；影响后续所有波次的 prefab 与节奏（[L748-L750](../../../raw/current/scripts/components/hounded.lua#L748-L750)）。 |
 | `SpawnModeNever/Light/Normal/Med/Heavy` | — | `never` 关闭；`light/med/heavy` 用 constant 模式固定延迟与警告时长；`normal`（escalating）按平均玩家年龄 <8/25/50/100 天分档（[L790-L821](../../../raw/current/scripts/components/hounded.lua#L790-L821)、[L120-L140](../../../raw/current/scripts/components/hounded.lua#L120-L140)）。 |
-| `SetSummerVariant(bool)` / `SetWinterVariant(bool)` | — | 开关季节变体（`hounded_setsummervariant`/`setwintervariant` 世界事件驱动，[L679-L693](../../../raw/current/scripts/components/hounded.lua#L679-L693)）；按 `TUNING.HOUND_SPECIAL_CHANCE`（夏季 ×1.5）掷出时冬/春出 icehound、夏/秋出 firehound（[L395-L425](../../../raw/current/scripts/components/hounded.lua#L395-L425)、[tuning](../../../raw/current/scripts/tuning.lua#L1481)）。 |
+| `SetSummerVariant(bool)` / `SetWinterVariant(bool)` | — | 开关季节变体（`hounded_setsummervariant`/`setwintervariant` 世界事件驱动，[L679-L693](../../../raw/current/scripts/components/hounded.lua#L679-L693)）；按 `TUNING.HOUND_SPECIAL_CHANCE`（夏季 ×1.5）掷出时冬/春出 icehound、夏/秋出 firehound（[L395-L425](../../../raw/current/scripts/components/hounded.lua#L395-L425)、[tuning](../../../raw/current/scripts/tuning.lua#L1491)）。 |
 | `SetWaveOverrideSettings({wavetype, setting})` | 洞穴蠕虫首领预升级设置 | `hounds_worm_boss_setdifficulty` 将难度映射为 `0`、`0.5`、`1`、`2` 或 `9999`。`wormspawn.specialupgradecheck` 决定预升级，设置为 `0` 时即使存在已存首领记录也不会选中。[难度映射](../../../raw/current/scripts/components/hounded.lua#L665-L677)、[写入](../../../raw/current/scripts/components/hounded.lua#L786-L788)、[洞穴门禁](../../../raw/current/scripts/prefabs/cave.lua#L265-L285) |
-| `hounded_storeupgraded` 事件 | 上行实体 | 蠕虫首领被收进包裹时保存其记录，并重排波次。规划时若已有该记录，倒计时乘 `UPGRADEDSPAWN_NOTKILLED_DELAY_MULT`（`1/6`）。释放时选中升级且找到落点，才用 `SpawnSaveRecord` 并清除记录。[推送](../../../raw/current/scripts/prefabs/worm_boss.lua#L568)、[保存与调度](../../../raw/current/scripts/components/hounded.lua#L695-L698)、[倍率](../../../raw/current/scripts/components/hounded.lua#L20)、[规划时应用](../../../raw/current/scripts/components/hounded.lua#L185-L189)、[还原](../../../raw/current/scripts/components/hounded.lua#L427-L436) |
+| `hounded_storeupgraded` 事件 | 上行实体 | 蠕虫首领被收进包裹时保存其记录，并重排波次。规划时若已有该记录，倒计时乘 `UPGRADEDSPAWN_NOTKILLED_DELAY_MULT`（`1/6`）。释放时选中升级且找到落点，才用 `SpawnSaveRecord` 并清除记录。[推送](../../../raw/current/scripts/prefabs/worm_boss.lua#L569)、[保存与调度](../../../raw/current/scripts/components/hounded.lua#L695-L698)、[倍率](../../../raw/current/scripts/components/hounded.lua#L20)、[规划时应用](../../../raw/current/scripts/components/hounded.lua#L185-L189)、[还原](../../../raw/current/scripts/components/hounded.lua#L427-L436) |
 | `GetWorldEscalationLevel()` | → attack_levels 条目 | 与 CalcEscalationLevel 同档位，注释说明供树石 loot 数据使用（[L752-L768](../../../raw/current/scripts/components/hounded.lua#L752-L768)）。 |
 | `ForceReleaseSpawn(target)` / `SummonSpawn(pt, radius_override)` / `ForceNextWave()` | 调试/强制入口 | 直接生成一只攻击目标的狗／在指定点半径内生成／立即打完当前波（[L823-L841](../../../raw/current/scripts/components/hounded.lua#L823-L841)）。 |
 | `GetTimeToAttack` / `GetWarning` / `GetAttacking` | 读取器 | 外部 UI/模组查询倒计时与阶段；`GetAttacking` ＝ 倒计时到点**且已规划**（`_timetoattack <= 0 and _attackplanned`）（[L736-L746](../../../raw/current/scripts/components/hounded.lua#L736-L746)）。 |
@@ -71,3 +71,4 @@ status: active
 相关：[[reference/components/houndedtarget]]、[[reference/components/luckuser]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：语义修订——`PlanNextAttack` 存档恢复早退路径补 `_attackplanned = true`（存档标记为假／缺失而倒计时仍 >0 时，旧版读档后 `GetAttacking()` 保持 false、袭击不推进；带 true 的存档不受影响），读取器条目补该语义；锚点迁移 19 处。依据：[C-1](../../updates/build-26474873/detail-components.md)；本页升版与批次记录见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-01）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

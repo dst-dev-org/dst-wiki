@@ -1,12 +1,12 @@
 ---
 title: "麋鹿鹅幼崽旋转电光（mossling_spin_fx）"
 created: "2026-10-29"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "麋鹿鹅幼崽旋转攻击时挂在身上的电光动画与电音效：无玩法组件，闪电打击是宿主 SG 状态的行为。"
 aliases: ["mossling_spin_fx", "麋鹿鹅幼崽旋转电光", "mossling 旋转特效", "spin electric fx"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/mossling_spin_fx.lua", "stategraphs/SGmossling.lua", "languages/chinese_s.po"]
 size_class: simple
 reliability: verified
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：Mossling（官方译名"麋鹿鹅幼崽"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L345414-L345417)）旋转攻击期间套在身上的电光动画，bank/build `mossling_spin_fx` 播 `spin_loop`；不是会攻击的实体。[工厂](../../../raw/current/scripts/prefabs/mossling_spin_fx.lua#L16-L44)
+- 职责与适用：Mossling（官方译名"麋鹿鹅幼崽"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L348119-L348122)）旋转攻击期间套在身上的电光动画，bank/build `mossling_spin_fx` 播 `spin_loop`；不是会攻击的实体。[工厂](../../../raw/current/scripts/prefabs/mossling_spin_fx.lua#L16-L44)
 - 优先使用：想要"跟随宿主的自旋光效＋重复音效"参照选本页；生成与闪电行为见下文宿主状态。
 - 重要副作用：FX 自身无伤害组件；旋转期间打落的闪电是宿主 SG `spin_loop` 状态的 `LightningStrike`（每 5 帧 10% 概率），不在 FX 上。[闪电](../../../raw/current/scripts/stategraphs/SGmossling.lua#L358-L362)
 - 修改边界：联网实体，客户端早退；声音任务与 animover 自删只在主模拟。[构造](../../../raw/current/scripts/prefabs/mossling_spin_fx.lua#L33-L43)
@@ -52,3 +52,4 @@ status: active
 返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 6 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-11）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

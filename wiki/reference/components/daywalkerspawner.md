@@ -1,12 +1,12 @@
 ---
 title: "daywalkerspawner"
 created: "2026-10-28"
-updated: "2026-11-23"
+updated: "2026-12-20"
 type: component
 summary: "洞穴梦魇疯猪生成器。分片组件存在时按 cavejail 位置门控，计时到期后择地清场并布置囚禁柱。"
 aliases: ["洞穴挖掘者生成", "daywalkerspawner"]
 tags: [component, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/daywalkerspawner.lua", "prefabs/cave.lua", "components/shard_daywalkerspawner.lua", "stategraphs/SGdaywalker_imprisoned.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -35,7 +35,7 @@ status: active
 ## 生成条件与流程（关键流程）
 
 1. `OnDayChange` 在已有在册疯猪时返回。若挂有 [[reference/components/shard_daywalkerspawner|分片位置组件]]，其位置必须是 `cavejail` 才能继续。该组件不存在时直接进入后续的计时判断。[在册与位置门控](../../../raw/current/scripts/components/daywalkerspawner.lua#L194-L209)
-2. 天数倒计时：`days_to_spawn > 0` 先扣减返回；归 0 才尝试生成，成功后重置为 10 天（[L205-L218](../../../raw/current/scripts/components/daywalkerspawner.lua#L205-L218)；[常量](../../../raw/current/scripts/tuning.lua#L6914-L6916)）。
+2. 天数倒计时：`days_to_spawn > 0` 先扣减返回；归 0 才尝试生成，成功后重置为 10 天（[L205-L218](../../../raw/current/scripts/components/daywalkerspawner.lua#L205-L218)；[常量](../../../raw/current/scripts/tuning.lua#L6932-L6934)）。
 3. 择点：3×3 瓦片全在地面＋35 半径无玩家＋无蚁狮陷坑＋优先无建筑者；全不理想退化为建筑最少者，再退化为 5/10/15 环找可走偏移（[L125-L180](../../../raw/current/scripts/components/daywalkerspawner.lua#L125-L180)）。
 4. 造场：过滤后，带 `workable` 的结构走 `Destroy(daywalker)`，无此组件的结构与落入植物或树分支的目标直接移除。剩余候选若有 `workable`，工作动作为空且带 `NPC_workable`，或可工作且动作是 CHOP／DIG／HAMMER／MINE，也走 `Destroy(daywalker)`。摧毁后尚存的树桩直接移除。最后生成三根柱子绑定 [[reference/prefabs/daywalker#洞穴选址与震柱|梦魇疯猪]]。[过滤及工作列表](../../../raw/current/scripts/components/daywalkerspawner.lua#L39-L58)、[造场实现](../../../raw/current/scripts/components/daywalkerspawner.lua#L79-L123)
 5. 战败记录：监听 daywalker onremove，`defeated` 则 `IncrementPowerLevel` 并 `Shard_SyncBossDefeated("daywalker")` 广播跨分片（[L220-L229](../../../raw/current/scripts/components/daywalkerspawner.lua#L220-L229)）。
@@ -54,3 +54,4 @@ status: active
 相关：[[reference/components/shard_daywalkerspawner]]、[[reference/components/forestdaywalkerspawner]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-08）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

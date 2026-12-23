@@ -1,12 +1,12 @@
 ---
 title: "旋翼测绘机的全图与可揭示图标"
 created: "2026-11-29"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "查旋翼测绘机的成对地图代理怎样随追踪者改目标，区分机主全图选中、其他玩家的近侧与远侧标记，以及实际揭图。"
 aliases: ["wx78_drone_scout_globalicon", "wx78_drone_scout_revealableicon", "旋翼测绘机地图图标", "测绘机全图标记", "测绘机地图选中", "测绘机私有揭图"]
 tags: [prefab, network, network-sync, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/wx78_drone_scout.lua", "prefabs/globalmapicon.lua", "prefabs/wx78.lua", "components/globaltrackingicon.lua", "components/maprevealable.lua", "components/maprevealer.lua", "components/wx78_dronescouttracker.lua", "actions.lua", "simutil.lua", "screens/mapscreen.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ size_class: simple
 
 ## 快速判断
 
-- 全图代理由测绘机的追踪组件指向机主，供小地图显示、地图选中和取飞行范围。可揭示代理有近侧父接实例及按揭示源生成的远侧实例，用于雾下显示。 [宿主接线](../../../raw/current/scripts/prefabs/wx78_drone_scout.lua#L316-L327) [追踪启动](../../../raw/current/scripts/components/globaltrackingicon.lua#L17-L49) [地图选中](../../../raw/current/scripts/actions.lua#L6747-L6781)
+- 全图代理由测绘机的追踪组件指向机主，供小地图显示、地图选中和取飞行范围。可揭示代理有近侧父接实例及按揭示源生成的远侧实例，用于雾下显示。 [宿主接线](../../../raw/current/scripts/prefabs/wx78_drone_scout.lua#L316-L327) [追踪启动](../../../raw/current/scripts/components/globaltrackingicon.lua#L17-L49) [地图选中](../../../raw/current/scripts/actions.lua#L6755-L6789)
 - 测绘机通过私有 `maprevealer` 周期揭图，飞行回调满足条件时也可直接为机主揭图。`maprevealable` 处理测绘机自身如何被别的揭示源发现。 [定时揭图](../../../raw/current/scripts/components/maprevealer.lua#L79-L87) [沿途揭图](../../../raw/current/scripts/prefabs/wx78_drone_scout.lua#L176-L195) [远侧揭示源](../../../raw/current/scripts/components/maprevealable.lua#L189-L232)
 
 ## 注册与构造
@@ -30,7 +30,7 @@ size_class: simple
 | `wx78_drone_scout_globalicon` | 联网坐标代理按 `wx78_drone_scout` 登记地图查询，通用初始化挂 `GetDroneRange`、设置 `SetPrefabNameOverride("wx78_drone_scout")`。普通贴图为 `wx78_drone_scout_global`，优先级 21，选中贴图为 `wx78_drone_scout_selected`，选中时用 `MINIMAP_DECORATION_PRIORITY`。`fogrevealer` 与 `alwaysoutsidevrs` 为真，前者设在全图的远侧本地显示子实体上。 [宿主配置](../../../raw/current/scripts/prefabs/wx78_drone_scout.lua#L353-L369) [通用构造](../../../raw/current/scripts/prefabs/globalmapicon.lua#L323-L360) [本地对图](../../../raw/current/scripts/prefabs/globalmapicon.lua#L198-L210) |
 | `wx78_drone_scout_revealableicon` | 联网坐标代理复制 `owner` 与 `isproxy`。宿主没有专用 `revealableicon` 覆盖，工厂取 `icon = "wx78_drone_scout"` 与优先级 21，显示子实体使用雾下配置。 [配图分支](../../../raw/current/scripts/prefabs/globalmapicon.lua#L307-L321) [复制和初始化](../../../raw/current/scripts/prefabs/globalmapicon.lua#L369-L409) [雾下显示条件](../../../raw/current/scripts/prefabs/globalmapicon.lua#L228-L249) |
 
-简中名称「旋翼测绘机」取自本体 `STRINGS.NAMES.WX78_DRONE_SCOUT`，也是全图代理的名称覆盖目标。两份派生注册的独立 `STRINGS.NAMES` 精确键未命中。 [本体译名](../../../raw/current/scripts/languages/chinese_s.po#L352765-L352767) [名称覆盖](../../../raw/current/scripts/prefabs/wx78_drone_scout.lua#L365-L368)
+简中名称「旋翼测绘机」取自本体 `STRINGS.NAMES.WX78_DRONE_SCOUT`，也是全图代理的名称覆盖目标。两份派生注册的独立 `STRINGS.NAMES` 精确键未命中。 [本体译名](../../../raw/current/scripts/languages/chinese_s.po#L355520-L355522) [名称覆盖](../../../raw/current/scripts/prefabs/wx78_drone_scout.lua#L365-L368)
 
 ## 宿主启动、改机主与远侧揭示
 
@@ -43,7 +43,7 @@ size_class: simple
 
 | 对象 | 本组用法与读取端 | Wiki／源码入口及证据 |
 |---|---|---|
-| 全图索引、地图动作与 `MapScreen` | `MAPSCOUTSELECT_MAP` 按本体名查全图代理，并把它交给地图界面。主模拟查询时用 `ent.owner` 校验操作人，客户端依赖网络定向。地图界面发选中和取消事件，调用代理的 `GetDroneRange`；发送时将范围限制后的目标交给本体的 `mapdeliverable`，由联网代理的 `_target` 找回本体。 | [[reference/prefabs/wx78-scout-and-shadow-drones#旋翼测绘机]]。 [点击筛选](../../../raw/current/scripts/actions.lua#L6747-L6781) [查询过滤](../../../raw/current/scripts/simutil.lua#L882-L941) [地图事件](../../../raw/current/scripts/screens/mapscreen.lua#L581-L591) [范围读端](../../../raw/current/scripts/screens/mapscreen.lua#L722-L726) [贴图事件](../../../raw/current/scripts/prefabs/globalmapicon.lua#L157-L176) [发送动作](../../../raw/current/scripts/actions.lua#L6788-L6837) |
+| 全图索引、地图动作与 `MapScreen` | `MAPSCOUTSELECT_MAP` 按本体名查全图代理，并把它交给地图界面。主模拟查询时用 `ent.owner` 校验操作人，客户端依赖网络定向。地图界面发选中和取消事件，调用代理的 `GetDroneRange`；发送时将范围限制后的目标交给本体的 `mapdeliverable`，由联网代理的 `_target` 找回本体。 | [[reference/prefabs/wx78-scout-and-shadow-drones#旋翼测绘机]]。 [点击筛选](../../../raw/current/scripts/actions.lua#L6755-L6789) [查询过滤](../../../raw/current/scripts/simutil.lua#L882-L941) [地图事件](../../../raw/current/scripts/screens/mapscreen.lua#L581-L591) [范围读端](../../../raw/current/scripts/screens/mapscreen.lua#L722-L726) [贴图事件](../../../raw/current/scripts/prefabs/globalmapicon.lua#L157-L176) [发送动作](../../../raw/current/scripts/actions.lua#L6796-L6845) |
 | `maprevealable`／`globaltrackingicon`／`updatelooper` | 追踪组件生成一对代理，可揭示组件按源增删远侧实例，全图和远侧的坐标更新挂 `updatelooper`。 | [[reference/components/globaltrackingicon]]、[[reference/components/maprevealable]]、[[reference/components/updatelooper]]。 [坐标跟踪](../../../raw/current/scripts/prefabs/globalmapicon.lua#L178-L195) [源移除](../../../raw/current/scripts/components/maprevealable.lua#L98-L119) |
 | `maprevealer`／`player_classified.MapExplorer` | 周期任务为当前有效的私有玩家揭图，要求握手就绪且有 `player_classified`。飞行回调以起飞位置为初始基准，此后以上次飞行揭图位置为准。在可飞点、机主满足上述握手和 `player_classified` 条件且距基准至少 4 单位时，直接调用机主的 `RevealArea`。随后的 `RestartPrivateRevealCooldown()` 仅在 `self.task` 存在时将等待重排为一个揭图周期。 | [[reference/components/maprevealer]]。 [私有人选](../../../raw/current/scripts/components/maprevealer.lua#L40-L55) [定时揭图](../../../raw/current/scripts/components/maprevealer.lua#L79-L87) [起飞位置](../../../raw/current/scripts/prefabs/wx78_drone_scout.lua#L117-L126) [飞行揭图](../../../raw/current/scripts/prefabs/wx78_drone_scout.lua#L176-L195) [重排门禁](../../../raw/current/scripts/components/maprevealer.lua#L104-L115) |
 
@@ -57,5 +57,6 @@ size_class: simple
 - 源码审阅覆盖成对注册、测绘机启动及机主变更、地图选中与派送读端、公开／私人揭示源及清理，核对本体简中键与派生注册的独立名称键。
 - 待核范围包括宿主直接删除时近侧实体的引擎退役行为、虚拟房间内的实显，以及完整跨片恢复和角色技能树／预测控制。
 - 游戏运行未执行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/runtime-character-index|角色附属与装置代理]]。

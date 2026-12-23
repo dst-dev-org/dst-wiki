@@ -1,12 +1,12 @@
 ---
 title: "corpsepersistmanager"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "世界级尸体留驻管理器：注册来源函数决定哪些尸体不腐烂消失，并执行全图 200 具尸体上限。"
 aliases: ["尸体留驻", "corpsepersistmanager", "尸体持久化"]
 tags: [component, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/corpsepersistmanager.lua", "prefabs/world.lua", "componentutil.lua", "components/mutatedbuzzardmanager.lua", "prefabs/corpses.lua"]
 reliability: verified
 validation: source-reviewed
@@ -70,3 +70,4 @@ end)
 - 源码审阅：2026-10-28，steam-buildid:26230496，覆盖组件全文、world 安装点、componentutil 死亡判定、mutatedbuzzardmanager 注册链与 corpses 登记实现；未运行游戏。
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 componentutil.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 2 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

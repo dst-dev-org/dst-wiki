@@ -1,13 +1,13 @@
 ---
 title: "伏特羊（lightninggoat）"
 created: "2026-11-09"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "查伏特羊的雷击与电击充能、带电的羊奶、放电和存档，以及伏特羊群如何建群和周期补员。"
 aliases: ["lightninggoat", "lightninggoatherd", "伏特羊", "伏特加羊", "电羊", "伏特羊群"]
 tags: [prefab, creature]
-dst_build: "steam-buildid:27075228"
-sources: ["prefabs/lightninggoat.lua", "prefabs/lightninggoatherd.lua", "components/lootdropper.lua", "components/weather.lua", "components/worldstate.lua", "components/electricattacks.lua", "components/combat.lua", "components/herdmember.lua", "components/herd.lua", "components/periodicspawner.lua", "components/saltlicker.lua", "brains/lightninggoatbrain.lua", "stategraphs/SGlightninggoat.lua", "stategraphs/commonstates.lua", "standardcomponents.lua", "entityscript.lua", "componentutil.lua", "tuning.lua", "worldsettings_overrides.lua", "languages/chinese_s.po", "screens/redux/scrapbookdata.lua", "prefablist.lua"]
+dst_build: "steam-buildid:27519578"
+sources: ["prefabs/lightninggoat.lua", "prefabs/lightninggoatherd.lua", "components/lootdropper.lua", "components/weather.lua", "components/worldstate.lua", "components/electricattacks.lua", "components/combat.lua", "components/herdmember.lua", "components/herd.lua", "components/periodicspawner.lua", "components/saltlicker.lua", "brains/lightninggoatbrain.lua", "stategraphs/SGlightninggoat.lua", "stategraphs/commonstates.lua", "standardcomponents.lua", "entityscript.lua", "componentutil.lua", "tuning.lua", "worldsettings_overrides.lua", "languages/chinese_s.po", "screens/redux/scrapbookdata.lua", "prefablist.lua", "worldsettingsutil.lua", "components/worldsettingstimer.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -27,19 +27,19 @@ status: active
 | 注册名／变体 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
 | `lightninggoat` | `prefabs/lightninggoat.lua` 的 `fn`，先做动画／物理／光照／网络，`SetPristine` 后非主模拟返回 | 主模拟挂 `health`（700）、`combat`（伤害 25、射程 3、间隔 2）、`sleeper`、`lootdropper`（默认普通表）、`inspectable`、`knownlocations`、`herdmember`（群类型 `lightninggoatherd`）、`timer`、`saltlicker`（`SetUp(1)`，每次舔盐扣 1 点耐久）、中型可燃／可冻，最后 `SetStateGraph("SGlightninggoat")` 与 `SetBrain`。[主体](../../../raw/current/scripts/prefabs/lightninggoat.lua#L187-L304) |
-| `lightninggoatherd` 伏特羊群 | 独立工厂 `fn`，只建 Transform，带 `herd`、`NOBLOCK`、`NOCLICK`，无 Network、Brain 或 SG。 | 加载条目在 `prefablist.lua`。工厂实装 `herd` 和 `periodicspawner`，分别管理成员和周期补员。[加载](../../../raw/current/scripts/prefablist.lua#L687)、[群工厂](../../../raw/current/scripts/prefabs/lightninggoatherd.lua#L16-L46) |
+| `lightninggoatherd` 伏特羊群 | 独立工厂 `fn`，只建 Transform，带 `herd`、`NOBLOCK`、`NOCLICK`，无 Network、Brain 或 SG。 | 加载条目在 `prefablist.lua`。工厂实装 `herd` 和 `periodicspawner`，分别管理成员和周期补员。[加载](../../../raw/current/scripts/prefablist.lua#L690)、[群工厂](../../../raw/current/scripts/prefabs/lightninggoatherd.lua#L16-L53) |
 
 固定细节：实体标签为 `lightninggoat`／`animal`／`lightningrod`（pristine 之前加），并预先声明 `herdmember`／`saltlicker` 两个组件标签；`Light` 默认关闭、半径 0.85；监听 `attacked`／`electrocute`／`lightningstrike`／`spawnedforhunt` 四个事件；`OnSave` 只在充能时写 `charged` 与 `chargeleft`。[标签与光照](../../../raw/current/scripts/prefabs/lightninggoat.lua#L210-L224)、[监听与存档](../../../raw/current/scripts/prefabs/lightninggoat.lua#L270-L290)
 
 ### 名称核验
 
-`STRINGS.NAMES.LIGHTNINGGOAT` 的简中译名为**伏特羊**（英文 Volt Goat），“伏特加羊”为俗称。精确检索简中 `.po` 未找到 `STRINGS.NAMES.LIGHTNINGGOATHERD`，本页用“伏特羊群”说明内部节点的职责。[伏特羊译名](../../../raw/current/scripts/languages/chinese_s.po#L344820-L344822)
+`STRINGS.NAMES.LIGHTNINGGOAT` 的简中译名为**伏特羊**（英文 Volt Goat），“伏特加羊”为俗称。精确检索简中 `.po` 未找到 `STRINGS.NAMES.LIGHTNINGGOATHERD`，本页用“伏特羊群”说明内部节点的职责。[伏特羊译名](../../../raw/current/scripts/languages/chinese_s.po#L347505-L347507)
 
 ## 伏特羊群
 
-- 伏特羊在主模拟把 [[reference/components/herdmember|herdmember]] 指向 `lightninggoatherd`。组件默认启用，初始任务在 8.1 秒后检查成员是否活着且没有有效群，满足时在羊所在位置建群并立即招募。[[reference/components/herd|herd]] 搜索带 `lightninggoat` 和 `herdmember` 的成员，聚拢范围 40、中心更新范围 20，设 `nomerging=true` 禁止主动合群。Brain 取 `knownlocations.herd` 当游荡中心。[成员接线](../../../raw/current/scripts/prefabs/lightninggoat.lua#L264-L266)、[初始任务](../../../raw/current/scripts/components/herdmember.lua#L9-L29)、[建群门禁](../../../raw/current/scripts/components/herdmember.lua#L51-L61)、[群配置](../../../raw/current/scripts/prefabs/lightninggoatherd.lua#L27-L33)、[招募与合并](../../../raw/current/scripts/components/herd.lua#L151-L193)、[游荡中心](../../../raw/current/scripts/brains/lightninggoatbrain.lua#L49-L58)
-- [[reference/components/periodicspawner|周期生成器]] 在工厂启动，未接发情或季节事件，以群节点休眠且未满为门禁。新羊在群节点生成并由回调登记，生成对象直接是 `lightninggoat`。默认容量为 6，常规排程为 1.5 至不足 2 个游戏日，`rare`／`often`／`always` 的世界设置可覆盖容量与时长。[工厂和门禁](../../../raw/current/scripts/prefabs/lightninggoatherd.lua#L6-L14)、[生成配置](../../../raw/current/scripts/prefabs/lightninggoatherd.lua#L27-L46)、[周期与生成](../../../raw/current/scripts/components/periodicspawner.lua#L89-L95)、[休眠门禁](../../../raw/current/scripts/components/periodicspawner.lua#L117-L129)、[生成与回调](../../../raw/current/scripts/components/periodicspawner.lua#L178-L202)、[默认值](../../../raw/current/scripts/tuning.lua#L671-L674)、[世界设置](../../../raw/current/scripts/worldsettings_overrides.lua#L1932-L1962)
-- 伏特羊死亡或移除会退群，清掉群引用和游荡中心。最后一个成员退群时删除群节点和随节点运行的任务。存档分别保存成员 GUID 与剩余生成秒数，加载后重连找到的成员并在有剩余计时数据时续挂任务。[事件](../../../raw/current/scripts/components/herd.lua#L5-L12)、[退群](../../../raw/current/scripts/components/herd.lua#L127-L148)、[空群回调](../../../raw/current/scripts/prefabs/lightninggoatherd.lua#L27-L33)、[移除任务](../../../raw/current/scripts/entityscript.lua#L1739-L1749)、[成员存读](../../../raw/current/scripts/components/herd.lua#L243-L266)、[计时存读](../../../raw/current/scripts/components/periodicspawner.lua#L223-L235)
+- 伏特羊在主模拟把 [[reference/components/herdmember|herdmember]] 指向 `lightninggoatherd`。组件默认启用，初始任务在 8.1 秒后检查成员是否活着且没有有效群，满足时在羊所在位置建群并立即招募。[[reference/components/herd|herd]] 搜索带 `lightninggoat` 和 `herdmember` 的成员，聚拢范围 40、中心更新范围 20，设 `nomerging=true` 禁止主动合群。Brain 取 `knownlocations.herd` 当游荡中心。[成员接线](../../../raw/current/scripts/prefabs/lightninggoat.lua#L264-L266)、[初始任务](../../../raw/current/scripts/components/herdmember.lua#L9-L29)、[建群门禁](../../../raw/current/scripts/components/herdmember.lua#L51-L61)、[群配置](../../../raw/current/scripts/prefabs/lightninggoatherd.lua#L31-L37)、[招募与合并](../../../raw/current/scripts/components/herd.lua#L151-L193)、[游荡中心](../../../raw/current/scripts/brains/lightninggoatbrain.lua#L49-L58)
+- [[reference/components/periodicspawner|周期生成器]] 在工厂接入 `worldsettingstimer` 并启动，未接发情或季节事件，以群节点休眠且未满为门禁。新羊在群节点生成并由回调登记，生成对象直接是 `lightninggoat`。默认容量为 6，常规排程为 1.5 至不足 2 个游戏日，`rare`／`often`／`always` 的世界设置可覆盖容量与时长。`never` 将上限改为 4，并禁用补员计时，不直接清退现有成员。[工厂和门禁](../../../raw/current/scripts/prefabs/lightninggoatherd.lua#L6-L14)、[生成配置](../../../raw/current/scripts/prefabs/lightninggoatherd.lua#L31-L53)、[周期与生成](../../../raw/current/scripts/components/periodicspawner.lua#L91-L102)、[休眠门禁](../../../raw/current/scripts/components/periodicspawner.lua#L128-L140)、[生成与回调](../../../raw/current/scripts/components/periodicspawner.lua#L189-L213)、[默认值](../../../raw/current/scripts/tuning.lua#L671-L675)、[世界设置](../../../raw/current/scripts/worldsettings_overrides.lua#L2166-L2197)
+- 伏特羊死亡或移除会退群，清掉群引用和游荡中心。最后一个成员退群时删除群节点和随节点运行的任务。群按 GUID 恢复可找到的成员。外部计时下 `periodicspawner` 跳过自身存读，`PeriodicSpawner_BaseTime` 保存剩余时间与最大时长之比，读档乘当前最大时长。仅当旧档有 `periodicspawner.time` 且无 `worldsettingstimer` 数据时，`OnPreLoad` 将旧秒数截到当前上限（基础时间＋随机量上限），除以上限后写入世界计时记录。[羊群预载](../../../raw/current/scripts/prefabs/lightninggoatherd.lua#L16-L18)、[转换和接线](../../../raw/current/scripts/worldsettingsutil.lua#L301-L324)、[世界计时存读](../../../raw/current/scripts/components/worldsettingstimer.lua#L176-L202)、[事件](../../../raw/current/scripts/components/herd.lua#L5-L12)、[退群](../../../raw/current/scripts/components/herd.lua#L127-L148)、[空群回调](../../../raw/current/scripts/prefabs/lightninggoatherd.lua#L31-L37)、[移除任务](../../../raw/current/scripts/entityscript.lua#L1747-L1757)、[成员存读](../../../raw/current/scripts/components/herd.lua#L243-L266)、[计时存读](../../../raw/current/scripts/components/periodicspawner.lua#L236-L252)
 
 ## 充能与放电
 
@@ -64,7 +64,7 @@ status: active
 
 权重语义按 `lootdropper` 的概率表：`chance >= 1.0` 的条目必出，其余逐条按概率判定，所以两张表里 1.00 的肉、以及充能表里 1.00 的奶都是固定产出（前提是未被 S2 改写），0.25 的羊角才是随机项。上表是正常死亡按当前掉落表结算的结果；常规燃烧／已燃状态死亡会先被 S2 改写（受控燃烧保留原物；见下节“共享规则接入”）。[判定](../../../raw/current/scripts/components/lootdropper.lua#L213-L224)
 
-数值：生命 700、伤害 25、攻击射程 3、攻击间隔 2、走速 4／跑速 8、索敌 8、追击 30；`saltlicker:SetUp(1)` 让每次舔盐块扣盐块 1 点耐久。[常量](../../../raw/current/scripts/tuning.lua#L662-L672)、[舔盐块次数](../../../raw/current/scripts/tuning.lua#L3271-L3271)、[采集册](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L779-L779)
+数值：生命 700、伤害 25、攻击射程 3、攻击间隔 2、走速 4／跑速 8、索敌 8、追击 30；`saltlicker:SetUp(1)` 让每次舔盐块扣盐块 1 点耐久。[常量](../../../raw/current/scripts/tuning.lua#L662-L672)、[舔盐块次数](../../../raw/current/scripts/tuning.lua#L3281)、[采集册](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L783)
 
 ## 关联机制导航
 
@@ -83,7 +83,7 @@ status: active
 
 ### 共享规则接入（S2 适用；S1／S3–S6 不适用）
 
-- **S2 燃烧掉落适用**：伏特羊可燃烧（`MakeMediumBurnableCharacter`），死亡统一走 `DropDeathLoot`；未化尸时直接 `lootdropper:DropLoot()`，而燃烧中的实体不能化尸，所以燃烧／已燃状态的死亡会进入 S2 的换名分支——两份 `meat` → `cookedmeat`，`goatmilk` 与 `lightninggoathorn` 都没有熟态变体 → `ash`。**结论：常规燃烧烧死的羊拿不到奶与羊角；受控燃烧保留原物。** [可燃烧](../../../raw/current/scripts/standardcomponents.lua#L258-L269)、[死亡状态调用](../../../raw/current/scripts/stategraphs/commonstates.lua#L1446-L1456)、[掉落分支](../../../raw/current/scripts/entityscript.lua#L2181-L2192)、[不能化尸](../../../raw/current/scripts/componentutil.lua#L1546-L1553)、[换名](../../../raw/current/scripts/components/lootdropper.lua#L424-L442)
+- **S2 燃烧掉落适用**：伏特羊可燃烧（`MakeMediumBurnableCharacter`），死亡统一走 `DropDeathLoot`；未化尸时直接 `lootdropper:DropLoot()`，而燃烧中的实体不能化尸，所以燃烧／已燃状态的死亡会进入 S2 的换名分支——两份 `meat` → `cookedmeat`，`goatmilk` 与 `lightninggoathorn` 都没有熟态变体 → `ash`。**结论：常规燃烧烧死的羊拿不到奶与羊角；受控燃烧保留原物。** [可燃烧](../../../raw/current/scripts/standardcomponents.lua#L264-L275)、[死亡状态调用](../../../raw/current/scripts/stategraphs/commonstates.lua#L1446-L1456)、[掉落分支](../../../raw/current/scripts/entityscript.lua#L2189-L2200)、[不能化尸](../../../raw/current/scripts/componentutil.lua#L1546-L1553)、[换名](../../../raw/current/scripts/components/lootdropper.lua#L424-L442)
 - **S1／S3／S4／S6 不适用**：本页对象不是食物、没有 `perishable`，不走 COOK、晾晒或烹饪登记；S5 的堆叠口径也不涉及（生物没有 `stackable`）。
 
 ## 典型接入
@@ -120,6 +120,7 @@ end)
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。羊群改用世界计时保存相对余量。仅缺世界计时记录且有旧秒数才转换，关闭补员时群上限为 4。仅静态核对，未实机测试。
 - 源码审阅：2026-11-09，Steam buildid 26474873。核对 `prefabs/lightninggoat.lua` 全文（两张掉落表、`setcharged`／`discharge`／`ReduceCharges`、反伤、存读、标签与组件挂载）；`components/weather` 的雷击改道与事件推送；`components/lootdropper` 的概率表判定；`components/combat` 的电系判定与 `electricattacks`；`components/herdmember`／`saltlicker` 的挂载；`SGlightninggoat` 的 `shocked`／`discharge`／兼容状态；`OnAttacked` 的分支界线（未充能时的电系充能 vs 已充能时的反伤）；`commonstates` 的死亡状态与 `DropDeathLoot`、`entityscript` 的 `DropDeathLoot` 分支、`componentutil` 的“燃烧不能化尸”、`standardcomponents` 的 `MakeMediumBurnableCharacter`；`tuning` 的数值与 `scrapbookdata` 交叉核对。
 - 名称核验：`languages/chinese_s.po` 的 `NAMES.LIGHTNINGGOAT`＝伏特羊（英文 Volt Goat）；“伏特加羊”仅作俗称。
 - Steam buildid 26797476 核对伏特羊群的注册、建群和补员、容量设置及读档。既有来源除 `.po` 外与 26474873 字节相同，`LIGHTNINGGOAT` 的译值和行号一致。

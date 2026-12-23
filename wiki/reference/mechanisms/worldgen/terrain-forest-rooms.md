@@ -1,12 +1,12 @@
 ---
 title: 森林生物房间、空白地形与虫洞配对
 created: "2026-12-12"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: mechanism
 summary: 分清森林默认与经典任务选用的生物房间、备用地形模板，以及任务集布置虫洞和洞口的路径。
 aliases: [BeeClearing, BeeQueenBee, BeefalowPlain, SpiderVillage, BurntForestStart, SafeSwamp, TallbirdNests, BGDirt, BGImpassableRock, WormholeGrass, wormhole_MARKER, GrassySinkhole]
 tags: [mechanism, worldgen, data]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - map/locations.lua
   - map/levels/forest.lua
@@ -78,7 +78,7 @@ status: active
 | [TallbirdNests](../../../../raw/current/scripts/map/rooms/forest/tallbird.lua#L2-L15) | ROCKY，分布 0.1，`rock1`、`rock2` 各 2，`tallbirdnest` 1.8，`rock_ice` 0.5，另有少量蛛巢和蓝蘑菇权重 | [Lots-o-Tallbirds](../../../../raw/current/scripts/map/tasks/forest.lua#L436-L447) 取 2–4 份，未入两套森林名单 |
 | [BGDirt](../../../../raw/current/scripts/map/rooms/forest/terrain_dirt.lua#L2-L12) | DIRT，分布 0.1，`rock1` 与 `rock2` 各 1，`rock_ice` 0.2 | 在所查任务、起点和背景取名处未见启用。设置 `room_bg=DIRT` 另需核对 `background_room`，例如 [Badlands](../../../../raw/current/scripts/map/tasks/dst_tasks_forestworld.lua#L125-L136) 用 `BGBadlands` |
 | [BGImpassable、Nothing](../../../../raw/current/scripts/map/rooms/forest/terrain_impassable.lua#L2-L19) | 均为 IMPASSABLE、`NODE_TYPE.Blank`、空内容 | 跨任务成环命中分隔分支时，生成的 [LOOP_BLANK 图](../../../../raw/current/scripts/map/storygen.lua#L1156-L1166) 指定 `BGImpassable` 为背景。[成环条件](../../../../raw/current/scripts/map/storygen.lua#L899-L909) [MaxHome](../../../../raw/current/scripts/map/tasks/maxwell.lua#L35-L43) 也写这个键。`Nothing` 在 [Spider swamp 后的代码](../../../../raw/current/scripts/map/tasks/forest.lua#L463-L483) 仅见注释引用 |
-| [BGImpassableRock](../../../../raw/current/scripts/map/rooms/forest/terrain_impassable.lua#L8-L12) | ABYSS_NOISE、`NODE_TYPE.Blank`、空内容 | [CentipedeCaveIslandTask](../../../../raw/current/scripts/map/tasks/caves.lua#L220-L234) 以它为背景，属于 `ruins_island`。洞穴主表列的是 [CentipedeCaveTask](../../../../raw/current/scripts/map/tasksets/caves.lua#L30-L36)。[通用分区](../../../../raw/current/scripts/map/storygen.lua#L799-L803) 排除该岛，另接此岛的 [实验开关](../../../../raw/current/scripts/map/forest_map.lua#L506-L514) 为假 |
+| [BGImpassableRock](../../../../raw/current/scripts/map/rooms/forest/terrain_impassable.lua#L8-L12) | ABYSS_NOISE、`NODE_TYPE.Blank`、空内容 | [CentipedeCaveIslandTask](../../../../raw/current/scripts/map/tasks/caves.lua#L220-L234) 以它为背景，属于 `ruins_island`。洞穴主表列的是 [CentipedeCaveTask](../../../../raw/current/scripts/map/tasksets/caves.lua#L30-L36)。[通用分区](../../../../raw/current/scripts/map/storygen.lua#L799-L803) 排除该岛，另接此岛的 [实验开关](../../../../raw/current/scripts/map/forest_map.lua#L516-L524) 为假 |
 
 `TallbirdNests` 和 `BGDirt` 都有 `ExitPiece`、`Chester_Eyebone`，另各有 `Astral_1`、`Astral_2`。`ExitPiece` 保留为节点标签，旧部件逻辑还取决于关卡的 `ordered_story_setpieces`。另三种标签分别尝试追加 `chester_eyebone` 和两种 `moon_altar_astral_marker`，各键处理后置为 `false`。同一 Story 中其他房间可能先消耗相应机会。[标签返回](../../../../raw/current/scripts/map/maptags.lua#L59-L60) [眼骨](../../../../raw/current/scripts/map/maptags.lua#L83-L88) [两种标记](../../../../raw/current/scripts/map/maptags.lua#L182-L194) [处理队列](../../../../raw/current/scripts/map/storygen.lua#L1175-L1195) [旧布局入口](../../../../raw/current/scripts/map/storygen.lua#L173-L189)
 
@@ -98,7 +98,7 @@ status: active
 
 1. 两套森林 `set_pieces` 都请求 `WormholeGrass` 8 份、`CaveEntrance` 10 份。`ChooseSetPieces` 对每个布局分别把候选与已选任务求交，无候选会断言。每抽一个任务就从本次候选中删除，数量或候选先耗尽就停止。[候选与分配](../../../../raw/current/scripts/map/level.lua#L187-L214)
 2. `InsertAdditionalSetPieces` 的 `set_pieces` 分支排除 `entrance=true`、类型为字符串 `"blank"` 或地皮不可通行的节点。若 `restrict_to="background"`，节点类型还须是字符串 `"background"`。数值 `NODE_TYPE.Blank` 为 1，单凭这个值不会被字符串检查排除，另一路 `random_set_pieces` 才直接比较该枚举。选中后写入节点的 `countstaticlayouts`，无合适节点会警告并跳出当前任务的 `set_pieces` 循环。布局各含一个 [虫洞标记](../../../../raw/current/scripts/map/static_layouts/wormhole_grass.lua#L57) 或 [洞口](../../../../raw/current/scripts/map/static_layouts/cave_entrance.lua#L65)。[节点筛选与中断](../../../../raw/current/scripts/map/storygen.lua#L225-L251) [枚举](../../../../raw/current/scripts/constants.lua#L1346-L1354) [随机分支](../../../../raw/current/scripts/map/storygen.lua#L263-L277) [写入](../../../../raw/current/scripts/map/storygen.lua#L256-L260) [虫洞映射](../../../../raw/current/scripts/map/layouts.lua#L643) [洞口映射](../../../../raw/current/scripts/map/layouts.lua#L718)
-3. 生成后处理按 `ipairs` 顺序两两取标记，为两端分配连续 ID，互写 `teleporter.target` 再加入 `wormhole_prefab` 对应列表。森林位置默认传 `wormhole`。若有标记表却没有目标 prefab 键会断言，若数量为奇数，末个未配对标记随标记表清除。因此八份请求不能直接当作八对虫洞。[参数](../../../../raw/current/scripts/map/forest_map.lua#L451-L452) [交给根图](../../../../raw/current/scripts/map/storygen.lua#L76-L78) [后处理调用](../../../../raw/current/scripts/map/forest_map.lua#L889) [顺序](../../../../raw/current/scripts/map/network.lua#L770-L776) [配对与清理](../../../../raw/current/scripts/map/network.lua#L901-L933)
+3. 生成后处理按 `ipairs` 顺序两两取标记，为两端分配连续 ID，互写 `teleporter.target` 再加入 `wormhole_prefab` 对应列表。森林位置默认传 `wormhole`。若有标记表却没有目标 prefab 键会断言，若数量为奇数，末个未配对标记随标记表清除。因此八份请求不能直接当作八对虫洞。[参数](../../../../raw/current/scripts/map/forest_map.lua#L461-L462) [交给根图](../../../../raw/current/scripts/map/storygen.lua#L76-L78) [后处理调用](../../../../raw/current/scripts/map/forest_map.lua#L899) [顺序](../../../../raw/current/scripts/map/network.lua#L770-L776) [配对与清理](../../../../raw/current/scripts/map/network.lua#L901-L933)
 
 ## 常见陷阱与限制
 
@@ -109,6 +109,7 @@ status: active
 - 源码审阅覆盖上述模板、两套森林名单、任务选房、背景与起点取名、布局分配、标记配对。未见启用限原版 map 目录对应键、任务引用和生成时动态取房路径。
 - 未覆盖模组注入、特定种子选点、备用任务单独启用后的运行表现及读档后实体状态。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 
 返回 [[index/reference/mechanisms/worldgen/index|世界生成与场景脚本]]。

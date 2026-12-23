@@ -1,12 +1,12 @@
 ---
 title: "sheltered"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "服务端逐帧判定实体是否处于庇护，驱动庇护副本、sheltered 事件与雨天防水贡献。"
 aliases: ["庇护", "树荫庇护", "避雨判定", "庇护等级", "sheltered"]
 tags: [component, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/sheltered.lua", "components/sheltered_replica.lua", "components/moisture.lua", "components/rider.lua", "components/lunarhailmanager.lua", "prefabs/player_common.lua", "prefabs/wx78_possessedbody.lua", "prefabs/wx78_backupbody.lua", "prefabs/player_common_extensions.lua", "prefabs/oceantree_pillar.lua", "prefabs/torch.lua", "entityreplica.lua", "entityscript.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在**需要避雨／遮荫状态的实体**上，逐帧用世界实体重算庇护，并把结果写进副本、事件与雨天防雨贡献；原版宿主只有玩家与 WX78 备份身体。[构造](../../../raw/current/scripts/components/sheltered.lua#L1-L13) [玩家装配](../../../raw/current/scripts/prefabs/player_common.lua#L2737-L2739) [WX78 装配](../../../raw/current/scripts/prefabs/wx78_possessedbody.lua#L655)
+- 职责与适用：挂在**需要避雨／遮荫状态的实体**上，逐帧用世界实体重算庇护，并把结果写进副本、事件与雨天防雨贡献；原版宿主只有玩家与 WX78 备份身体。[构造](../../../raw/current/scripts/components/sheltered.lua#L1-L13) [玩家装配](../../../raw/current/scripts/prefabs/player_common.lua#L2738-L2740) [WX78 装配](../../../raw/current/scripts/prefabs/wx78_possessedbody.lua#L655)
 - 优先使用：判断“是否被遮住”在服务端读 `inst.components.sheltered.sheltered`，变更用 `sheltered` 事件（payload 含 `sheltered`、`level`）；要**提供**庇护则给附近实体加 `shelter` 标签，或维护目标的 `canopytrees` 计数。[等级判定](../../../raw/current/scripts/components/sheltered.lua#L65-L82)
 - 重要副作用：庇护不等于免湿，只向 moisture 的雨水速率贡献 `waterproofness = 0.35`，等级 2 不额外加成；原版还据它去掉雨天火把的额外耗油，并让庇护中的玩家不被月雹碎块命中。[防水贡献](../../../raw/current/scripts/components/moisture.lua#L212-L235) [火把](../../../raw/current/scripts/prefabs/torch.lua#L212-L218) [月雹](../../../raw/current/scripts/components/lunarhailmanager.lua#L146-L148)
 - 修改边界：仅服务端运行，客户端只有 replica；构造即开始逐帧更新，死亡 `Stop`、复活 `Start`；无存档字段，读档由工厂重建后自行重算。[停止／重启](../../../raw/current/scripts/components/sheltered.lua#L19-L33)
@@ -28,7 +28,7 @@ status: active
 |---|---|---|
 | `sheltered`／`presheltered` | boolean | 前者表示已发出 `sheltered` 事件，后者表示已向副本下发庇护；两者时序不同，见下节。[状态机](../../../raw/current/scripts/components/sheltered.lua#L35-L61) |
 | `sheltered_level` | number | 最近一次 `SetSheltered` 的等级；只进事件 payload，原版消费者不区分 1／2。[赋值](../../../raw/current/scripts/components/sheltered.lua#L39) |
-| `waterproofness` | number，默认 `TUNING.WATERPROOFNESS_SMALLMED`＝0.35 | 仅当 `sheltered` 为真时被 moisture 计入雨水防水汇总。[默认值](../../../raw/current/scripts/components/sheltered.lua#L10) [常量](../../../raw/current/scripts/tuning.lua#L2950) [汇总](../../../raw/current/scripts/components/moisture.lua#L218-L220) |
+| `waterproofness` | number，默认 `TUNING.WATERPROOFNESS_SMALLMED`＝0.35 | 仅当 `sheltered` 为真时被 moisture 计入雨水防水汇总。[默认值](../../../raw/current/scripts/components/sheltered.lua#L10) [常量](../../../raw/current/scripts/tuning.lua#L2960) [汇总](../../../raw/current/scripts/components/moisture.lua#L218-L220) |
 | `mounted` | boolean，默认 false | rider 骑乘／下骑时置位；为真时 `level < 2` 一律不算庇护（骑乘只享受树冠级）。[骑乘](../../../raw/current/scripts/components/rider.lua#L116-L118) [门槛](../../../raw/current/scripts/components/sheltered.lua#L36-L38) |
 | `announcecooldown` | number，秒 | 庇护台词冷却；触发后置 `TUNING.TOTAL_DAY_TIME`（480 秒）。[触发](../../../raw/current/scripts/components/sheltered.lua#L55-L59) [常量](../../../raw/current/scripts/tuning.lua#L19-L20) |
 | `Start()`／`Stop()` | 无参 | 重新开始／停止逐帧更新；`Stop` 以停机时刻记录 `stoptime` 并立即解除庇护。[L19-L33](../../../raw/current/scripts/components/sheltered.lua#L19-L33) |
@@ -51,14 +51,14 @@ status: active
 
 ### 原版玩家宿主
 
-- 前提与位置：`player_common` 在 `SetPristine` 与服务端守卫之后装配 moisture／sheltered，任何角色 prefab 经 `MakePlayerCharacter` 都会带上。[守卫](../../../raw/current/scripts/prefabs/player_common.lua#L2611-L2614) [装配](../../../raw/current/scripts/prefabs/player_common.lua#L2737-L2739)
+- 前提与位置：`player_common` 在 `SetPristine` 与服务端守卫之后装配 moisture／sheltered，任何角色 prefab 经 `MakePlayerCharacter` 都会带上。[守卫](../../../raw/current/scripts/prefabs/player_common.lua#L2612-L2615) [装配](../../../raw/current/scripts/prefabs/player_common.lua#L2738-L2740)
 - 端与资源：仅服务端；无贴图／音频资源；单位为世界单位，`shelter` 查询半径 2。
 - 生效与撤销：常驻更新；死亡流程 `Stop()`，复活流程 `Start()` 并抵扣停机期间的台词冷却。[死亡](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L632-L646) [复活](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L267-L302)
 - 原版依据：庇护来源由 `oceantree_pillar`／`watertree_pillar` 的 playerprox 增减玩家 `canopytrees`，其余来源靠 `shelter` 标签。[增减](../../../raw/current/scripts/prefabs/oceantree_pillar.lua#L68-L82)
 
 ### 非玩家宿主参照
 
-- `wx78_possessedbody` 在服务端守卫之后同样 `AddComponent("sheltered")`，由 `wx78_backupbody` 生成备份身体时走同一工厂。[守卫](../../../raw/current/scripts/prefabs/wx78_possessedbody.lua#L569-L571) [装配](../../../raw/current/scripts/prefabs/wx78_possessedbody.lua#L655) [生成点](../../../raw/current/scripts/prefabs/wx78_backupbody.lua#L175)
+- `wx78_possessedbody` 在服务端守卫之后同样 `AddComponent("sheltered")`，由 `wx78_backupbody` 生成备份身体时走同一工厂。[守卫](../../../raw/current/scripts/prefabs/wx78_possessedbody.lua#L569-L571) [装配](../../../raw/current/scripts/prefabs/wx78_possessedbody.lua#L655) [生成点](../../../raw/current/scripts/prefabs/wx78_backupbody.lua#L179)
 - 可加在任意服务端实体上：`AddComponent` 会先登记可复刻组件再构造，`inst.replica.sheltered` 在构造函数内已可用，客户端副本是否存在由 `_sheltered` 标签决定。[可复刻清单](../../../raw/current/scripts/entityreplica.lua#L5-L26) [登记标签](../../../raw/current/scripts/entityreplica.lua#L39-L45) [标签判定](../../../raw/current/scripts/entityreplica.lua#L30-L32) [构造顺序](../../../raw/current/scripts/entityscript.lua#L648-L656)
 - 给实体提供庇护的两种等级：① 在目标 2 单位内放置带 `shelter` 标签的实体（`FX`／`NOCLICK`／`DECOR`／`INLIMBO`／`stump`／`burnt` 会被排除）；② 维护目标的 `canopytrees` 计数，原版由 playerprox 的 near／far 成对增减。[排除标签](../../../raw/current/scripts/components/sheltered.lua#L63-L64) [增减](../../../raw/current/scripts/prefabs/oceantree_pillar.lua#L68-L82) [距离](../../../raw/current/scripts/prefabs/oceantree_pillar.lua#L581-L585)
 - 撤销：移除或隐藏提供者；用 `canopytrees` 方案时必须在提供者移除时归零，原版在 `OnRemoveEntity` 遍历玩家补发 `OnFar`。[清理](../../../raw/current/scripts/prefabs/oceantree_pillar.lua#L353-L368)
@@ -88,3 +88,4 @@ status: active
 相关：[[reference/components/moisture]]；[[reference/components/rider]]；[[reference/components/rainimmunity]]；[[reference/components/talker]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

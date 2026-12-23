@@ -1,12 +1,12 @@
 ---
 title: "兔毛球（hareball）"
 created: "2026-11-09"
-updated: "2026-11-09"
+updated: "2026-12-20"
 type: prefab
 summary: "兔年活动里舒适的兔人作为奖品递出的 hareball：cattoy／renewable 标签、GOODIES 三维 0/0/0、6 天鲜度腐坏成 spoiled_food、可点燃并蔓延且作祟只会抛飞，以及 brain 生成与 SG 吃／丢交互。"
 aliases: ["hareball", "兔毛球", "兔球", "舒适的兔人奖品"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/hareball.lua", "prefabs/cozy_bunnyman.lua", "brains/cozy_bunnymanbrain.lua", "stategraphs/SGcozy_bunnyman.lua", "prefablist.lua", "tuning.lua", "constants.lua", "components/edible.lua", "components/eater.lua", "components/perishable.lua", "components/tradable.lua", "components/floater.lua", "components/propagator.lua", "components/inventoryitem.lua", "standardcomponents.lua", "prefabs/catcoon.lua", "prefabs/grass.lua", "components/forestresourcespawner.lua", "scrapbook_prefabs.lua", "actions.lua", "componentactions.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 
 - 职责与适用：`prefabs/hareball.lua` 只注册一件 `hareball`，是兔年活动（YoTR 2023）里舒适的兔人给获胜玩家递上的奖品：可食（`FOODTYPE.GOODIES`，三维全 0）、6 天鲜度、腐坏成 `spoiled_food`；带 `cattoy` 与 `renewable` 标签；可点燃、会传播火焰，被作祟只会抛飞。[工厂](../../../raw/current/scripts/prefabs/hareball.lua#L10-L58)
 - 优先使用：改数值看[数值与交互](#数值与交互)；要看它怎么被生成和递出看[来源与交互](#来源与交互)；要改食用收益看[典型接入](#典型接入)。
-- 重要副作用：`MakeSmallBurnable` 加 `MakeSmallPropagator` 让它能起火并向外传热，火焰还会按 `damages = true`、距离 2 对附近「同时带 `propagator` 与 `health`」的目标结算烧伤（[传播器](../../../raw/current/scripts/components/propagator.lua#L219-L229)）；`MakeHauntableLaunchAndIgnite` 的点火分支在快照里被 `#HAUNTFIX` 注释掉，作祟实际只抛飞（[作祟](../../../raw/current/scripts/standardcomponents.lua#L1191-L1217)）。
+- 重要副作用：`MakeSmallBurnable` 加 `MakeSmallPropagator` 让它能起火并向外传热，火焰还会按 `damages = true`、距离 2 对附近「同时带 `propagator` 与 `health`」的目标结算烧伤（[传播器](../../../raw/current/scripts/components/propagator.lua#L219-L229)）；`MakeHauntableLaunchAndIgnite` 的回调只抛飞，不点火（[作祟](../../../raw/current/scripts/standardcomponents.lua#L1127-L1131)、[OnHauntLaunch](../../../raw/current/scripts/standardcomponents.lua#L1064-L1072)）。
 - 修改边界：本页只写物品本身与它和兔人的交互关系；舒适的兔人本体（Brain 其余节点、活动流程、金块结算）Wiki 待建（源码入口 `prefabs/cozy_bunnyman.lua`、`brains/cozy_bunnymanbrain.lua`）；没有堆叠组件，每格只放 1 个。
 
 ## 注册与构造
@@ -34,7 +34,7 @@ status: active
 
 ### 名称核验
 
-`hareball` 的简中实显是**兔毛球**（Hare Ball），键命中一次，注册名与 `STRINGS.NAMES.HAREBALL` 同名；采集册把该条目注释掉（`--["hareball"]=true`），所以游戏内采集册查不到它。[HAREBALL](../../../raw/current/scripts/languages/chinese_s.po#L343820-L343822)、[采集册清单](../../../raw/current/scripts/scrapbook_prefabs.lua#L180)
+`hareball` 的简中实显是**兔毛球**（Hare Ball），键命中一次，注册名与 `STRINGS.NAMES.HAREBALL` 同名；采集册把该条目注释掉（`--["hareball"]=true`），所以游戏内采集册查不到它。[HAREBALL](../../../raw/current/scripts/languages/chinese_s.po#L346485-L346487)、[采集册清单](../../../raw/current/scripts/scrapbook_prefabs.lua#L180)
 
 ## 数值与交互
 
@@ -43,14 +43,14 @@ status: active
 | 项 | 值 | 证据 |
 |---|---|---|
 | 饥饿／生命／理智 | 0／0／0（理智未写，用 `edible` 默认 0） | [赋值](../../../raw/current/scripts/prefabs/hareball.lua#L37-L40)、[默认](../../../raw/current/scripts/components/edible.lua#L19-L44) |
-| 食物类型 | `FOODTYPE.GOODIES`，同时属于 `FOODGROUP.OMNI` 与 `FOODGROUP.VEGETARIAN` 的可食类型 | [类型](../../../raw/current/scripts/constants.lua#L2042)、[分组](../../../raw/current/scripts/constants.lua#L2049-L2108) |
-| 鲜度 | `PERISH_FAST`＝6 天＝2880 秒，腐坏替换 `spoiled_food` | [赋值](../../../raw/current/scripts/prefabs/hareball.lua#L45-L48)、[常量](../../../raw/current/scripts/tuning.lua#L2043-L2051) |
+| 食物类型 | `FOODTYPE.GOODIES`，同时属于 `FOODGROUP.OMNI` 与 `FOODGROUP.VEGETARIAN` 的可食类型 | [类型](../../../raw/current/scripts/constants.lua#L2041)、[分组](../../../raw/current/scripts/constants.lua#L2048-L2107) |
+| 鲜度 | `PERISH_FAST`＝6 天＝2880 秒，腐坏替换 `spoiled_food` | [赋值](../../../raw/current/scripts/prefabs/hareball.lua#L45-L48)、[常量](../../../raw/current/scripts/tuning.lua#L2053-L2061) |
 | 堆叠 | 无 `stackable` 组件，每格 1 个 | [工厂](../../../raw/current/scripts/prefabs/hareball.lua#L35-L43) |
-| 漂浮 | `med`、垂直偏移 0.05、缩放 0.68，两端同参 | [漂浮](../../../raw/current/scripts/prefabs/hareball.lua#L27)、[默认值](../../../raw/current/scripts/components/floater.lua#L30-L45) |
+| 漂浮 | `med`、垂直偏移 0.05、缩放 0.68，两端同参 | [漂浮](../../../raw/current/scripts/prefabs/hareball.lua#L27)、[默认值](../../../raw/current/scripts/components/floater.lua#L46-L60) |
 | 交易值 | 未写，`tradable` 默认 0，猪王不收 | [组件默认](../../../raw/current/scripts/components/tradable.lua#L1-L7) |
-| 燃烧 | 小火，燃烧时长 `SMALL_BURNTIME`＝7.5 秒；会传播火焰并结算烧伤 | [燃烧](../../../raw/current/scripts/prefabs/hareball.lua#L50)、[常量](../../../raw/current/scripts/tuning.lua#L1681)、[传播器默认](../../../raw/current/scripts/standardcomponents.lua#L200-L213) |
+| 燃烧 | 小火，燃烧时长 `SMALL_BURNTIME`＝7.5 秒；会传播火焰并结算烧伤 | [燃烧](../../../raw/current/scripts/prefabs/hareball.lua#L50)、[常量](../../../raw/current/scripts/tuning.lua#L1691)、[传播器默认](../../../raw/current/scripts/standardcomponents.lua#L202-L215) |
 
-采食判定走 `eater` 的默认 diet：`caneat = { FOODGROUP.OMNI }`，`GOODIES` 在 OMNI 的类型表里，所以玩家与吃 OMNI 的生物都能吃；三维全 0，赋值不产生负值，因此不会带 `badfood`。「能喂给其他玩家」只解决食品安全这一层：`spoiled`／`badfood`／`unsafefood` 会被喂食动作的可用性判定挡掉，旁路有三条：目标带 `possessedbody`、PVP 开启、或目标带 `ignoresspoilage` 且物品不是 `badfood`／`unsafefood`（兔毛球三维非负、不会带这两个标签，所以腐坏的那份仍可喂给这类目标）；前两条跳过的只是食品安全这一层（[安全门槛](../../../raw/current/scripts/actions.lua#L2397-L2410)、[动作可用性](../../../raw/current/scripts/componentactions.lua#L1164-L1171)）；目标还须处于可被喂的状态（idle、不在忙／攻击／睡觉、非 `wereplayer`，骑乘关系也要允许），且其食性组接受 `edible_GOODIES`。[吃者默认](../../../raw/current/scripts/components/eater.lua#L22-L24)、[`badfood`](../../../raw/current/scripts/components/edible.lua#L1-L7)
+采食判定走 `eater` 的默认 diet：`caneat = { FOODGROUP.OMNI }`，`GOODIES` 在 OMNI 的类型表里，所以玩家与吃 OMNI 的生物都能吃；三维全 0，赋值不产生负值，因此不会带 `badfood`。「能喂给其他玩家」只解决食品安全这一层：`spoiled`／`badfood`／`unsafefood` 会被喂食动作的可用性判定挡掉，旁路有三条：目标带 `possessedbody`、PVP 开启、或目标带 `ignoresspoilage` 且物品不是 `badfood`／`unsafefood`（兔毛球三维非负、不会带这两个标签，所以腐坏的那份仍可喂给这类目标）；前两条跳过的只是食品安全这一层（[安全门槛](../../../raw/current/scripts/actions.lua#L2398-L2411)、[动作可用性](../../../raw/current/scripts/componentactions.lua#L1173-L1180)）；目标还须处于可被喂的状态（idle、不在忙／攻击／睡觉、非 `wereplayer`，骑乘关系也要允许），且其食性组接受 `edible_GOODIES`。[吃者默认](../../../raw/current/scripts/components/eater.lua#L22-L24)、[`badfood`](../../../raw/current/scripts/components/edible.lua#L1-L7)
 
 ### 来源与交互
 
@@ -69,11 +69,11 @@ status: active
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 组件：edible | `GOODIES`、饥饿 0、生命 0；理智与 `ismeat` 都未写 | 仅主模拟 | [[reference/components/edible#关键接口]]；[赋值](../../../raw/current/scripts/prefabs/hareball.lua#L37-L40) |
-| 组件：perishable | `SetPerishTime(PERISH_FAST)`＋`StartPerishing`，腐坏替换成 `spoiled_food` | 仅主模拟；到点 `SpawnPrefab` 替换并按原堆叠数给予（本件恒为 1） | [[reference/components/perishable#关键接口]]；[赋值](../../../raw/current/scripts/prefabs/hareball.lua#L45-L48)、[替换](../../../raw/current/scripts/components/perishable.lua#L293-L302) |
+| 组件：perishable | `SetPerishTime(PERISH_FAST)`＋`StartPerishing`，腐坏替换成 `spoiled_food` | 仅主模拟；到点 `SpawnPrefab` 替换并按原堆叠数给予（本件恒为 1） | [[reference/components/perishable#关键接口]]；[赋值](../../../raw/current/scripts/prefabs/hareball.lua#L45-L48)、[替换](../../../raw/current/scripts/components/perishable.lua#L352-L361) |
 | 组件：inventoryitem | 未设 `SetSinks`、未设丢弃回调：`sinks` 用默认 `false`，掉进水里不会沉 | 仅主模拟 | [[reference/components/inventoryitem#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/hareball.lua#L35)、[默认](../../../raw/current/scripts/components/inventoryitem.lua#L75) |
 | 组件：floater | `med` 尺寸、偏移 0.05、缩放 0.68 | `MakeInventoryFloatable` 在 `SetPristine` 之前，两端都有 | [[reference/components/floater#关键接口]]；[调用](../../../raw/current/scripts/prefabs/hareball.lua#L27) |
 | 组件：burnable／propagator | `MakeSmallBurnable(SMALL_BURNTIME)` 加 `MakeSmallPropagator`：小火、7.5 秒、能向外传热并烧伤 | 主模拟；烧伤只打「同时有 `propagator` 与 `health`」且 `vulnerabletoheatdamage ~= false` 的目标 | [[reference/components/burnable#关键接口]]；[接线](../../../raw/current/scripts/prefabs/hareball.lua#L50-L51)、[伤害条件](../../../raw/current/scripts/components/propagator.lua#L219-L229) |
-| 组件：hauntable | `MakeHauntableLaunchAndIgnite`：作祟只 `Launch` | 点火分支被注释，函数名与行为不一致 | [[reference/components/hauntable#关键接口]]；[作祟](../../../raw/current/scripts/standardcomponents.lua#L1191-L1217) |
+| 组件：hauntable | `MakeHauntableLaunchAndIgnite`：作祟只 `Launch` | 回调返回 true，不点火 | [[reference/components/hauntable#关键接口]]；[作祟](../../../raw/current/scripts/standardcomponents.lua#L1127-L1131)、[OnHauntLaunch](../../../raw/current/scripts/standardcomponents.lua#L1064-L1072) |
 | 标签：`cattoy` | 浣猫 `ShouldAcceptItem` 直接接受 | 标签两端都有；接受判定在服务端（`trader:SetAcceptTest` 挂在主模拟段） | [浣猫](../../../raw/current/scripts/prefabs/catcoon.lua#L273-L279) |
 | 标签：`renewable` | 快照内没有 `HasTag("renewable")` 的直接消费者；`ForestResourceSpawner` 只把它当 `FindEntities` 的粗筛，随后仍按 `matches` 里的 prefab 名比对 | 同标签也出现在割下的草、树枝、燧石等物上 | [粗筛](../../../raw/current/scripts/components/forestresourcespawner.lua#L73-L113) |
 | 关联 Prefab：`spoiled_food` | 腐坏产物 | 到点替换 | [赋值](../../../raw/current/scripts/prefabs/hareball.lua#L48) |
@@ -105,15 +105,16 @@ end)
 
 ## 常见陷阱与限制
 
-- **误区：`MakeHauntableLaunchAndIgnite` 会把它点着。** 点火那段在 `#HAUNTFIX` 注释里，作祟只抛飞并给 `HAUNT_TINY`。[作祟](../../../raw/current/scripts/standardcomponents.lua#L1191-L1217)
+- **误区：`MakeHauntableLaunchAndIgnite` 会把它点着。** 回调抛飞后写入 `HAUNT_TINY`。[作祟](../../../raw/current/scripts/standardcomponents.lua#L1127-L1131)、[OnHauntLaunch](../../../raw/current/scripts/standardcomponents.lua#L1064-L1072)
 - **误区：带 `renewable` 标签就等于可再生。** 快照内没有 `HasTag("renewable")` 的消费者；资源再生器只拿它做 `FindEntities` 的粗筛，判定仍按 `matches` 里的具体 prefab 名，割草变蜥蜴的判定还额外要求 `v.prefab == "grass"`。[再生器](../../../raw/current/scripts/components/forestresourcespawner.lua#L73-L113)、[割草](../../../raw/current/scripts/prefabs/grass.lua#L32-L61)
-- **边界：小火也会伤人。** `MakeSmallPropagator` 设了 `damages = true`、`damagerange` 2，烧伤按「目标有 `propagator` 与 `health`」结算；把它堆在可燃物旁边会连营。[传播器](../../../raw/current/scripts/standardcomponents.lua#L200-L213)、[伤害条件](../../../raw/current/scripts/components/propagator.lua#L219-L229)
+- **边界：小火也会伤人。** `MakeSmallPropagator` 设了 `damages = true`、`damagerange` 2，烧伤按「目标有 `propagator` 与 `health`」结算；把它堆在可燃物旁边会连营。[传播器](../../../raw/current/scripts/standardcomponents.lua#L202-L215)、[伤害条件](../../../raw/current/scripts/components/propagator.lua#L219-L229)
 - **边界：吃掉它是流程的一部分。** 三维全 0 不代表没用：兔人靠 `oneaten` 推进阶段，而且只有 `data.eater` 等于获胜玩家、计时器还在时才发金块；所以「谁来吃」是判定的一部分，`yotr_waitforplayertoeat` 的兜底分支本页未核。[brain](../../../raw/current/scripts/brains/cozy_bunnymanbrain.lua#L540-L548)
 - **边界：没堆叠。** 一件一格，别按 20 或 40 规划背包。[工厂](../../../raw/current/scripts/prefabs/hareball.lua#L35-L43)
 - **未核验**：本页未运行游戏；活动流程只按 Brain 与 SG 源码读出，未实测整局兔年奖品链。
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。MakeHauntableLaunchAndIgnite 只抛飞、不点燃，抛飞回调的返回值由假改为真。仅静态核对，未实机测试。
 - 源码审阅：2026-11-09，Steam buildid 26474873。通读 `prefabs/hareball.lua` 全文；核对 `brains/cozy_bunnymanbrain.lua` 的奖品生成与递出、`stategraphs/SGcozy_bunnyman.lua` 的 `eat`／`pickup` 状态、`prefabs/cozy_bunnyman.lua` 的依赖表；`edible`／`eater`／`perishable`／`tradable`／`floater`／`propagator`／`inventoryitem` 的相关分支与 `standardcomponents.lua` 的三个 helper；`constants.lua` 的 `FOODTYPE.GOODIES` 与 `FOODGROUP`；`tuning` 的鲜度与燃烧时长；`prefabs/catcoon.lua` 的接受条件、`prefabs/grass.lua` 与 `components/forestresourcespawner.lua` 的 `renewable` 用法。
   名称核验：`languages/chinese_s.po` 的 `NAMES.HAREBALL`＝兔毛球；采集册条目被注释，未额外查动态选名。
   未覆盖：兔人的 Brain 其余节点、活动金块结算与刷新；`yotr` 其它物品；模组注入。

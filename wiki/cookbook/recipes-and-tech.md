@@ -1,12 +1,12 @@
 ---
 title: 制作配方、自定义筛选器与科技原型机
 created: "2026-12-12"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: cookbook
 summary: 注册可建造的原型机和独立科技维度，让角色在自定义分类中用木头与精神试制木板，学会后可离站制作。
 aliases: [自定义制作筛选器, 新增科技树, 新科技原型机, 配方排序与解锁, 消耗精神制作, 原型机不生效, recipes-and-tech]
 tags: [cookbook, modding, recipe, building, ui, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - main.lua
   - mods.lua
@@ -53,9 +53,9 @@ status: active
 
 ## 适用条件
 
-在已有 DST 世界模组中做一台“木工试验台”。玩家用 4 个木头建台，靠近后花 2 个木头和 5 点精神试制 1 个木板。试制成功后，该角色能离开机器继续用这个配方。原版木板配方保留，学习记录按各自的配方名区分。[原版做法](../../raw/current/scripts/recipes.lua#L459) [木板](../../raw/current/scripts/languages/chinese_s.po#L339670-L339672) [木头](../../raw/current/scripts/languages/chinese_s.po#L344870-L344872)
+在已有 DST 世界模组中做一台“木工试验台”。玩家用 4 个木头建台，靠近后花 2 个木头和 5 点精神试制 1 个木板。试制成功后，该角色能离开机器继续用这个配方。原版木板配方保留，学习记录按各自的配方名区分。[原版做法](../../raw/current/scripts/recipes.lua#L459) [木板](../../raw/current/scripts/languages/chinese_s.po#L342320-L342322) [木头](../../raw/current/scripts/languages/chinese_s.po#L347555-L347557)
 
-按需求决定是否增加科技维度。仅想换材料或改用一级科学时，保留 `AddRecipe2`，科技参数用 `GLOBAL.TECH.NONE` 或 `GLOBAL.TECH.SCIENCE_ONE` 即可。本例需要原版科学机器无法提供的新等级，所以要改两端共用的科技列表。请用隔离世界，保证服务器和所有客户端加载相同版本、相同顺序的科技扩展。[科技档](../../raw/current/scripts/constants.lua#L1241-L1246) [科学机器的树](../../raw/current/scripts/tuning.lua#L1260-L1265) [玩家网络字段](../../raw/current/scripts/prefabs/player_classified.lua#L1525-L1538)
+按需求决定是否增加科技维度。仅想换材料或改用一级科学时，保留 `AddRecipe2`，科技参数用 `GLOBAL.TECH.NONE` 或 `GLOBAL.TECH.SCIENCE_ONE` 即可。本例需要原版科学机器无法提供的新等级，所以要改两端共用的科技列表。请用隔离世界，保证服务器和所有客户端加载相同版本、相同顺序的科技扩展。[科技档](../../raw/current/scripts/constants.lua#L1241-L1246) [科学机器的树](../../raw/current/scripts/tuning.lua#L1270-L1275) [玩家网络字段](../../raw/current/scripts/prefabs/player_classified.lua#L1525-L1538)
 
 ## 最小 demo
 
@@ -175,14 +175,14 @@ return Prefab("my_mod_bench", make_bench, assets),
     MakePlacer("my_mod_bench_placer", "researchlab", "researchlab", "idle")
 ```
 
-共同端复用科学机器的动画包、bank、build、`idle`、碰撞和虚影，机台没有礼物功能。原版图集提供分类、机台按钮与物品图标，木板沿用产物的默认图元。替换 `my_mod_*` 时同步文件名、注册键、配方、虚影和大写字符串键，保留所复用的原版资源名。[机台资源](../../raw/current/scripts/prefabs/scienceprototyper.lua#L73-L76) [工厂与分端](../../raw/current/scripts/prefabs/scienceprototyper.lua#L173-L217) [机台与虚影配对](../../raw/current/scripts/prefabs/scienceprototyper.lua#L299-L301) [物理](../../raw/current/scripts/standardcomponents.lua#L650-L661) [分类图](../../raw/current/scripts/recipes_filter.lua#L24-L38) [机台图](../../raw/current/scripts/recipes.lua#L9) [图集](../../raw/current/scripts/prefabs/global.lua#L309-L310) [产物图元](../../raw/current/scripts/recipe.lua#L98-L107)
+共同端复用科学机器的动画包、bank、build、`idle`、碰撞和虚影，机台没有礼物功能。原版图集提供分类、机台按钮与物品图标，木板沿用产物的默认图元。替换 `my_mod_*` 时同步文件名、注册键、配方、虚影和大写字符串键，保留所复用的原版资源名。[机台资源](../../raw/current/scripts/prefabs/scienceprototyper.lua#L73-L76) [工厂与分端](../../raw/current/scripts/prefabs/scienceprototyper.lua#L173-L217) [机台与虚影配对](../../raw/current/scripts/prefabs/scienceprototyper.lua#L299-L301) [物理](../../raw/current/scripts/standardcomponents.lua#L658-L669) [分类图](../../raw/current/scripts/recipes_filter.lua#L24-L38) [机台图](../../raw/current/scripts/recipes.lua#L9) [图集](../../raw/current/scripts/prefabs/global.lua#L312-L313) [产物图元](../../raw/current/scripts/recipe.lua#L98-L107)
 
 ### 配方、筛选器与排序
 
 1. `AddRecipeFilter(定义, 插入位置)` 把名字转为大写并初始化空成员表。位置影响分类按钮的定义顺序，省略则追加。选中分类时界面会用它的悬停文本，需填 `STRINGS.UI.CRAFTING_FILTERS`。[登记](../../raw/current/scripts/modutil.lua#L687-L711) [按钮文案](../../raw/current/scripts/widgets/redux/craftingmenu_widget.lua#L738-L749)
 2. `AddRecipe2(配方名, 材料数组, 科技, 配置, 分类键数组)` 以配方名登记。这里两个普通配方自动进入 `MODS`，又依次加入 `MY_MOD_WOOD`。`product` 缺省用配方名，第二个配方另指向 `boards`。详情标题先按配方名取值，说明默认按产物取值，故单独给第二个配方传 `description`。[分类与返回](../../raw/current/scripts/modutil.lua#L713-L720) [注册顺序](../../raw/current/scripts/modutil.lua#L732-L756) [登记键](../../raw/current/scripts/recipe.lua#L178-L179) [标题](../../raw/current/scripts/widgets/redux/craftingmenu_details.lua#L249-L253) [说明](../../raw/current/scripts/widgets/redux/craftingmenu_details.lua#L362)
-3. 制作栏部件构造时，默认排序会复制普通分类的成员列表。选中本例的“木工试验”（`MY_MOD_WOOD`），清空搜索并使用默认排序，两项都可见时按注册顺序先显示“木工试验台”，再显示“压制木板”。晚注册的新键可能未被收进这份快照。切到“所有”（`EVERYTHING`）或“收藏夹”（`FAVORITES`）时，不能据此推断两项的顺序，后者会读取个人收藏列表。[排序构造](../../raw/current/scripts/widgets/redux/craftingmenu_widget.lua#L31-L34) [复制](../../raw/current/scripts/crafting_sorting.lua#L6-L16) [迭代](../../raw/current/scripts/crafting_sorting.lua#L79-L89) [选中分类](../../raw/current/scripts/widgets/redux/craftingmenu_widget.lua#L707-L723) [筛选](../../raw/current/scripts/widgets/redux/craftingmenu_widget.lua#L212-L228) [所有](../../raw/current/scripts/recipes_filter.lua#L57) [收藏夹](../../raw/current/scripts/recipes_filter.lua#L1694-L1695) [分类译名](../../raw/current/scripts/languages/chinese_s.po#L427540-L427547)
-4. 远端制作普通物品还要用配方名派生的 `rpc_id` 发请求，服务端按 ID 找配方，启动日志若报哈希冲突应换配方名。[RPC 标识](../../raw/current/scripts/recipe.lua#L200-L208) [发送](../../raw/current/scripts/components/playercontroller.lua#L5712-L5726) [接收](../../raw/current/scripts/networkclientrpc.lua#L943-L948)
+3. 制作栏部件构造时，默认排序会复制普通分类的成员列表。选中本例的“木工试验”（`MY_MOD_WOOD`），清空搜索并使用默认排序，两项都可见时按注册顺序先显示“木工试验台”，再显示“压制木板”。晚注册的新键可能未被收进这份快照。切到“所有”（`EVERYTHING`）或“收藏夹”（`FAVORITES`）时，不能据此推断两项的顺序，后者会读取个人收藏列表。[排序构造](../../raw/current/scripts/widgets/redux/craftingmenu_widget.lua#L31-L34) [复制](../../raw/current/scripts/crafting_sorting.lua#L6-L16) [迭代](../../raw/current/scripts/crafting_sorting.lua#L79-L89) [选中分类](../../raw/current/scripts/widgets/redux/craftingmenu_widget.lua#L707-L723) [筛选](../../raw/current/scripts/widgets/redux/craftingmenu_widget.lua#L212-L228) [所有](../../raw/current/scripts/recipes_filter.lua#L57) [收藏夹](../../raw/current/scripts/recipes_filter.lua#L1718-L1719) [分类译名](../../raw/current/scripts/languages/chinese_s.po#L430970-L430977)
+4. 远端制作普通物品还要用配方名派生的 `rpc_id` 发请求，服务端按 ID 找配方，启动日志若报哈希冲突应换配方名。[RPC 标识](../../raw/current/scripts/recipe.lua#L200-L208) [发送](../../raw/current/scripts/components/playercontroller.lua#L5778-L5792) [接收](../../raw/current/scripts/networkclientrpc.lua#L966-L971)
 
 ### 新维度怎样生效
 
@@ -191,7 +191,7 @@ return Prefab("my_mod_bench", make_bench, assets),
 | 给 `AVAILABLE_TECH` 追加维度，给 `TECH.NONE` 补零 | `player_classified` 从 `TECH.NONE` 复制初值，按列表逐项创建等级网络变量。主模拟写入，远端脏事件更新科技表。此例只加等级，不扩展 `BONUS_TECH` 的人物加成。[列表与补零](../../raw/current/scripts/techtree.lua#L63-L85) [字段初始化](../../raw/current/scripts/prefabs/player_classified.lua#L1525-L1538) [写入](../../raw/current/scripts/components/builder_replica.lua#L133-L138) [读取](../../raw/current/scripts/prefabs/player_classified.lua#L559-L568) |
 | 旧配方的 `level` 和旧机台树都补零 | 两端 `KnowsRecipe` 会按列表比较等级，缺数值可能报错。`CanPrototypeRecipe` 反而跳过机器缺失的键，缺项会干扰提示候选筛选。新配方构造会再用 `TechTree.Create` 补齐维度。[服务端](../../raw/current/scripts/components/builder.lua#L896-L905) [远端](../../raw/current/scripts/components/builder_replica.lua#L332-L339) [比较](../../raw/current/scripts/widgets/widgetutil.lua#L16-L23) [构造](../../raw/current/scripts/recipe.lua#L113-L117) |
 | 配方要求和机台产能各建一张表 | `MY_MOD_JOINERY_ONE` 是所需等级，`MY_MOD_BENCH` 是提供的树。提示算法在 `TUNING.PROTOTYPER_TREES` 中找可用机器，只有本台匹配时拼出 `NEEDS` 加树名，再查 `STRINGS.UI.CRAFTING`。[候选](../../raw/current/scripts/widgets/redux/craftingmenu_details.lua#L44-L64) [显示](../../raw/current/scripts/widgets/redux/craftingmenu_details.lua#L132-L137) |
-| `AddPrototyperDef` 和 `prototyper.trees` 分别设置 | 前者以 Prefab 名登记界面定义，控制图标和专用制作站按钮。后者才给人物提供科技。普通扫描取首个符合条件的站点，附近几台机器不会合并供给。[定义](../../raw/current/scripts/modutil.lua#L666-L671) [图标](../../raw/current/scripts/widgets/redux/craftingmenu_pinbar.lua#L433-L436) [专用按钮](../../raw/current/scripts/widgets/redux/craftingmenu_widget.lua#L276-L285) [选站](../../raw/current/scripts/components/builder.lua#L255-L274) [其余站点](../../raw/current/scripts/components/builder.lua#L301-L305) |
+| `AddPrototyperDef` 和 `prototyper.trees` 分别设置 | 前者以 Prefab 名登记界面定义，控制图标和专用制作站按钮。后者才给人物提供科技。普通扫描取首个符合条件的站点，附近几台机器不会合并供给。[定义](../../raw/current/scripts/modutil.lua#L666-L671) [图标](../../raw/current/scripts/widgets/redux/craftingmenu_pinbar.lua#L433-L436) [专用按钮](../../raw/current/scripts/widgets/redux/craftingmenu_widget.lua#L276-L285) [选站](../../raw/current/scripts/components/builder.lua#L254-L274) [其余站点](../../raw/current/scripts/components/builder.lua#L301-L305) |
 
 ## 按需求扩展
 
@@ -201,7 +201,7 @@ return Prefab("my_mod_bench", make_bench, assets),
 
 ## 边界与验证
 
-**先看材料消耗，再看学习奖励。** 当前生命和当前精神材料用 5 的整数倍。精神按向上取整的当前值检查是否至少为 5，普通制作扣料时调用 `DoDelta(-5)`。木头数量另受材料系数影响。木板是物品，正常路径先生成产物再扣料。首次原型成功后，解锁还会调用精神奖励，所以不能用首次制作的精神净变化倒推成本。[材料种类](../../raw/current/scripts/constants.lua#L2127-L2138) [构造检查](../../raw/current/scripts/recipe.lua#L5-L17) [门禁](../../raw/current/scripts/components/builder.lua#L606-L610) [普通材料](../../raw/current/scripts/components/builder.lua#L929-L938) [生成扣料](../../raw/current/scripts/components/builder.lua#L723-L741) [精神消耗](../../raw/current/scripts/components/builder.lua#L576-L577) [成功回调](../../raw/current/scripts/components/builder.lua#L1079-L1087) [奖励与学习](../../raw/current/scripts/components/builder.lua#L463-L472)
+**先看材料消耗，再看学习奖励。** 当前生命和当前精神材料用 5 的整数倍。精神按向上取整的当前值检查是否至少为 5，普通制作扣料时调用 `DoDelta(-5)`。木头数量另受材料系数影响。木板是物品，正常路径先生成产物再扣料。首次原型成功后，解锁还会调用精神奖励，所以不能用首次制作的精神净变化倒推成本。[材料种类](../../raw/current/scripts/constants.lua#L2126-L2137) [构造检查](../../raw/current/scripts/recipe.lua#L5-L17) [门禁](../../raw/current/scripts/components/builder.lua#L606-L610) [普通材料](../../raw/current/scripts/components/builder.lua#L929-L938) [生成扣料](../../raw/current/scripts/components/builder.lua#L723-L741) [精神消耗](../../raw/current/scripts/components/builder.lua#L576-L577) [成功回调](../../raw/current/scripts/components/builder.lua#L1079-L1087) [奖励与学习](../../raw/current/scripts/components/builder.lua#L463-L472)
 
 **待执行验收**。选无折扣、无科技加成、未学习且关闭自由制作的普通角色，物品栏留空位，主机和远端各测一遍。
 
@@ -210,5 +210,7 @@ return Prefab("my_mod_bench", make_bench, assets),
 3. 试验结束先拆台，备份世界，再停用并重启两端。不要在运行中删除科技列表项或重复执行顶层注册。该列表参与网络字段构造，本例没有热卸载或旧存档迁移逻辑。
 
 核验范围为 Steam buildid 26797476 的两端加载、配方与图标、科技同步、原型判定、普通物品扣料和学习、机台拆除。未覆盖其他科技扩展并存、跨版本存档和原生网络实现，未检查安装资源实物，未运行游戏。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/cookbook/index|cookbook 场景导航]]。

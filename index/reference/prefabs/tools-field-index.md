@@ -1,7 +1,7 @@
 ---
 title: "装备·工具与野外实用"
 created: "2026-11-07"
-updated: 2026-12-12
+updated: 2026-12-20
 type: index
 tags: [overview]
 ---
@@ -19,7 +19,7 @@ tags: [overview]
 | [[reference/prefabs/shovel|铲子与黄金铲子（shovel／goldenshovel）]] | HANDS 槽；MakeShovel 两注册：DIG 工具＋弱武器、耐久 25、黄金铲子 1/4 折算、quagmire 分支与 AddInherentAction 边界。普通与黄金铲共 10 款，拟真皮肤关闭漂浮 bank 切换 | shovel、goldenshovel、铲子、黄金铲子、Regal Shovel、金铲、挖掘工具、铲子挖坑 / active |
 | [[reference/prefabs/hammer|锤子（hammer）]] | HANDS 槽；MakeHammer 单注册：HAMMER 拆解工具＋武器、耐久 75、耗尽即移除；hammer 标签消费端（鼹鼠眩晕掉物）。锤子五款皮肤及蘑菇锤拆解音效 | hammer、锤子、Hammer、拆除建筑的工具、拆建筑 / active |
 | [[reference/prefabs/multitool_axe_pickaxe|多用斧镐（multitool_axe_pickaxe）]] | HANDS 槽；一工具登记 CHOP+MINE 双动作分档扣次（1/3）、可通过默认 tough work 门禁、shadowlevel 静态 1 级；远古祭坛配方与宝箱生成点。镐斧皮肤的持握与图标接线 | multitool_axe_pickaxe、多用斧镐、Pick/Axe、多功能工具斧镐、斧镐 / active |
-| [[reference/prefabs/farm-hoe|园艺锄（farm_hoe、golden_farm_hoe）]] | HANDS 槽；MakeFarmHoe 两注册：farmtiller 右键锄地生成 farm_soil、TILL 消耗、黄金园艺锄 1/4 折算；锄地候选不经 tool 组件。两种园艺锄共 5 款，黄金锄宿主键与皮肤前缀有别 | farm_hoe、golden_farm_hoe、园艺锄、黄金园艺锄、Garden Hoe、Splendid Garden Hoe、金锄、锄头、锄地工具、翻耕土壤 / active |
+| [[reference/prefabs/farm-hoe|园艺锄（farm_hoe、golden_farm_hoe）]] | HANDS 槽；MakeFarmHoe 两注册：farmtiller 右键锄地生成 farm_soil、TILL 消耗、黄金园艺锄 1/4 折算；锄地候选不经 tool 组件。两种园艺锄共 5 款，黄金园艺锄宿主键与皮肤前缀有别 | farm_hoe、golden_farm_hoe、园艺锄、黄金园艺锄、Garden Hoe、Splendid Garden Hoe、金锄、锄头、锄地工具、翻耕土壤 / active |
 | [[reference/prefabs/fence_rotator|栅栏击剑（fence_rotator）]] | 手持时右键对合格目标转向 45°，部分椅子需可坐。旋转扣 1 次，挥击共用初始 200 次耐久，耗尽移除 | fence_rotator、栅栏击剑、栅栏旋转工具、栅栏击剑耐久 / active |
 | [[reference/prefabs/fumarole-tools|气孔工具族（fumaroleaxe、fumarolepickaxe、fumaroleshovel、fumarolehammer、fumarole_farm_hoe）]] | HANDS 槽；五件温度工具共享 MakeFumaroleTool 协议：使用降温、冷却自毁、重热自修、分档外观效率、对冻结目标增伤；工作攻击不磨损，4 次破损即毁 | fumaroleaxe、fumarolepickaxe、fumaroleshovel、fumarolehammer、fumarole_farm_hoe、炽热斧、烈焰鹤嘴锄、呲啦铲、炎头锤、烧灼园艺锄、气孔工具、气孔斧、气孔镐 / active |
 | [[reference/prefabs/lunarplant-tools|亮茄工具族（pickaxe_lunarplant、shovel_lunarplant）]] | 手部工具的动作、头盔套装加成、破损修补和月亮锻造台配方。亮茄触手由装备协战或外壳弹生成，分别走普通与快速攻击 | pickaxe_lunarplant、shovel_lunarplant、lunarplanttentacle、亮茄粉碎者、亮茄锄铲、Brightshade Smasher、Brightshade Shoevel、亮茄工具、月晶工具、亮茄触手 / active |
@@ -43,7 +43,7 @@ tags: [overview]
 |---|---|---|
 | [[reference/prefabs/umbrella|伞族（雨伞、花伞、暗影伞、传送伞）]] | HANDS 槽手持防雨与传送伞族：防水保温、暗影伞雨罩、传送伞技能门禁与 pad 供电、酸雨回充陷阱；四把伞都占 HANDS 槽。雨伞与花伞皮肤 | 雨伞、花伞、暗影伞、传送伞、手持防雨 / active |
 | [[reference/prefabs/cane|步行手杖（cane）]] | HANDS 槽；装备加速、持握，七皮肤雪花／花瓣／彩纸／紫烟／闪光／影子／棋子与 FX 入口 | 手杖、加速手杖、Walking Cane、手杖皮肤特效；远古手杖、拐杖糖手杖、城堡手杖、愚人手杖、玫瑰红手杖、腐败手杖、山羊头手杖 / active |
-| [[reference/prefabs/tools-misc|探具与仪式工具族（thurible 等 6 注册）]] | HANDS 槽；暗影香炉引诱影随从、6 格光环影响复活的骨架选敌、复活的骨架／远古织影者的缠绕（非驱散）、罗盘 HUD 指针弹簧与扰动、探测杖四档测距 teleportato、木手杖与 cane 辨析（1.15 速/1920s 磨损/露西雕刻配方）、女巫扫帚骑乘动画非飞行。骑士、血色香炉的持握与炉身换肤 | thurible、compass、diviningrod、walking_stick、witchbroom、暗影香炉、指南针、探测杖、木手杖、女巫扫帚 / active |
+| [[reference/prefabs/tools-misc|探具与仪式工具族（thurible 等 6 注册）]] | HANDS 槽；暗影香炉引诱影随从、6 格光环影响复活的骨架选敌、复活的骨架／远古织影者的缠绕（非驱散）、罗盘 HUD 指针弹簧与扰动、探测杖四档测距 teleportato、木手杖与 cane 辨析（1.15 速/1920s 磨损/露西雕刻配方）、附魔女巫扫帚有独立奔跑分支，切换防滑与地速设置。骑士、血色香炉的持握与炉身换肤 | thurible、compass、diviningrod、walking_stick、witchbroom、暗影香炉、指南针、探测杖、木手杖、女巫扫帚 / active |
 | [[reference/prefabs/living-tools|生活工具族（bugnet 等 8 注册）]] | HANDS 槽；捕虫网对（NET_tool 标签）、刷子 brushable、浇水壶 wateryprotection 与 FILL 拒海水、干草叉 TERRAFORM 地块置换、小风扇新实例首次装备即吸冷（卸装后再装备要等前进）、移动才耗油 90 秒。捕虫网、刷子、干草叉和浇水壶共十四款皮肤，另查动作音及卸下回调 | bugnet、thulecitebugnet、brush、wateringcan、premiumwateringcan、pitchfork、goldenpitchfork、minifan、捕虫网、刷子、浇水壶、空鸟嘴壶、干草叉、旋转的风扇、节庆刷子、brush_advent、薄荷金干草叉、goldenpitchfork_advent / active |
 
 ## 钓鱼与水上工具

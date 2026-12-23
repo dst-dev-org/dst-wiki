@@ -1,12 +1,12 @@
 ---
 title: "moonstormwatcher"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "玩家侧月暴响应组件：监听世界月暴开关与 stormwatcher 等级，按护目镜/幽灵视觉、骑乘状态控制 locomotor 的月暴减速修正。"
 aliases: ["月暴减速", "月暴步行速度", "moonstormwatcher"]
 tags: [component, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/moonstormwatcher.lua", "prefabs/player_common.lua", "components/stormwatcher.lua", "components/moonstorms.lua", "prefabs/woodie.lua"]
 reliability: verified
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：所有玩家挂载（prefabs/player_common.lua:2741）；世界 `moonstorms` 开/关月暴时同步 enabled（components/moonstorms.lua:126、:132 推 `ms_stormchanged`），并按月暴等级决定是否给 locomotor 挂 `moonstorm` 外部减速。
+- 职责与适用：所有玩家挂载（prefabs/player_common.lua:2742）；世界 `moonstorms` 开/关月暴时同步 enabled（components/moonstorms.lua:126、:132 推 `ms_stormchanged`），并按月暴等级决定是否给 locomotor 挂 `moonstorm` 外部减速。
 - 优先使用：调整月暴中减速强度→`SetMoonstormSpeedMultiplier(mult)`（clamp 0..1，默认 `TUNING.MOONSTORM_SPEED_MOD`）；查询等级→`GetMoonStormLevel()`。
 - 重要副作用：PushEvent `"moonstormlevel"`（components/moonstormwatcher.lua:81）；enabled 且减速生效时动态挂/卸 gogglevision、ghostvision、mounted、dismounted 监听（:21-34）。
 - 修改边界：服务器组件（玩家 master postinit 挂载）；依赖 stormwatcher、playervision、rider、locomotor；OnRemoveFromEntity 只在减速生效时清理（:36-40）。
@@ -62,6 +62,7 @@ end)
 - 源码审阅：2026-10-28，steam-buildid:26230496，通读组件全部 108 行，核验挂载点（player_common.lua:2741）、世界事件源（moonstorms.lua:126/132）、等级联动（stormwatcher.lua:116）与 Woodie 重置调用（woodie.lua:1221 等 4 处）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

@@ -1,7 +1,7 @@
 ---
 title: "弹药、航海补给与投放（暂行索引）"
 created: "2026-11-11"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: index
 tags: [overview]
 ---
@@ -17,7 +17,7 @@ tags: [overview]
 | [[reference/prefabs/explosives|火药与红鞭炮（gunpowder、firecrackers）]] | 火药＝explosive 200/件×堆数、鼹鼠入栏即爆；红鞭炮＝无 explosive 组件零伤害，点燃禁拾取→引信删组件不存档→动画完打 NOCLICK 第一响，DoPop 公式连响惊吓（唯一 startle 消费端 SGhound，仍排除已惊吓/雕像/死亡/冰冻；mimic 箱有标签无处理）；神龛 prototyper 配方门禁 | 火药、红鞭炮、鞭炮、爆炸物 / active |
 | [[reference/prefabs/slurtleslime|蛞蝓龟黏液（slurtleslime）]] | 洞穴燃料兼低破坏爆炸物：fuel(CAVE 45)／explosive 50 不点燃；蛞蝓龟吃 ELEMENTAL 每 6 饥饿值产 1＋周期自产；黏糊糊的药膏（酸膏）配方的安抚食材（两脑按 acidbuff 排除玩家） | 蛞蝓龟黏液、蜗牛黏液（旧称）、黏浆（旧称）、洞穴燃料 / active |
 | [[reference/prefabs/blackflag|黑旗（blackflag）]] | 锤拆月亮码头海盗旗可得。可作燃料，也是海盗旗与波莉·罗杰的帽子两条专属蓝图配方的材料 | 黑旗、blackflag / active |
-| [[reference/prefabs/dock-kits|码头套装、码头桩与损伤贴片（dock_damage）]] | 三关门禁铺设 MONKEY_DOCK，失连后预警 70–80 帧再拆；注册器为新图首次载入及旧档成功补岛的码头补登记，常规读档由世界组件恢复。含猴后蓝图、码头与绳桥的损伤贴片及木质修复。码头桩世界态与物品态共 30 个皮肤 | 码头套装、码头桩、dock_kit、dock_tile_registrator、猴后蓝图、dock_damage、码头损伤贴片 / active |
+| [[reference/prefabs/dock-kits|码头套装、码头桩与损伤贴片（dock_damage）]] | 三关门禁铺设 MONKEY_DOCK，失连后预警 70–80 帧再拆；注册器为新图首次载入及旧档成功补岛的码头补登记，常规读档由世界组件恢复。含月亮码头女王的蓝图奖励、码头与绳桥的损伤贴片及木质修复。码头桩世界态与物品态共 30 个皮肤 | 码头套装、码头桩、dock_kit、dock_tile_registrator、猴后蓝图、dock_damage、码头损伤贴片 / active |
 | [[reference/prefabs/oceanfishing-accessories|海钓浮标与假饵（oceanfishingbobber_* 31、oceanfishinglure_* 16）]] | 浮标给抛投数值与投射物、落水浮漂承载鱼引力（首次直接赋值 charm）；假饵按风格/时段/天气调制 charm（带 weather 字段非目标天气 0）；六类获取含隐士重鱼委托广告图 | 海钓浮标、浮漂、假饵、鱼饵、旋转亮片、匙型假饵、雨天鱼饵 / active |
 | [[reference/prefabs/rope-bridge|洞穴探险者的桥梁套件（rope_bridge_kit）]] | 仅洞穴可用（requiredworldcomponent）：一次部署沿瓦片铺最多 6 格、按格扣料 keep_in_inventory、地震禁部署；桥面表现归 rope_bridge_fx 页 | 绳桥套件、绳桥、桥梁套件 / active |
 | [[reference/prefabs/fumarole-trap|煤炭（trap_fumarole）]] | 可合成可部署的热石陷阱：温度档 {0,30,60} 严格大于判定、档≥2 激活灼烧/烤制、浇水降温回收；与喷气口环境实体无代码依赖 | 煤炭、喷气孔陷阱（旧称）、热石陷阱 / active |

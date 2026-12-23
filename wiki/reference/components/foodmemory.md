@@ -1,12 +1,12 @@
 ---
 title: "foodmemory"
 created: "2026-10-22"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "记录同类料理的重复食用次数与遗忘任务，配置沃利重复进食的三维倍率和记忆时长。"
 aliases: ["食物记忆", "重复吃同一种料理", "沃利厌食", "沃利遗忘时间", "foodmemory"]
 tags: [component, food, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/foodmemory.lua", "components/eater.lua", "prefabs/warly.lua", "spicedfoods.lua", "tuning.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -31,13 +31,13 @@ status: active
 | `RememberFood(prefab)` | 食物 prefab 字符串，无返回约定 | 合并基础料理键后次数加一，取消旧任务，再从此刻等待完整 duration；到期删除整条记录，不逐次减一。[foodmemory.lua:24-46](../../../raw/current/scripts/components/foodmemory.lua#L24-L46) |
 | `GetBaseFood(prefab)` | 返回基础 prefab 或原字符串 | 只查 `spicedfoods[prefab].basename`；原版调味食品生成时登记 basename，不按名称后缀猜测。[foodmemory.lua:28-30](../../../raw/current/scripts/components/foodmemory.lua#L28-L30)、[spicedfoods.lua:25-45](../../../raw/current/scripts/spicedfoods.lua#L25-L45) |
 | `GetMemoryCount(prefab)` | 无记录为 0 | 与 RememberFood 使用相同归一化键；原味与已登记调味版共享次数和遗忘时间。[foodmemory.lua:48-51](../../../raw/current/scripts/components/foodmemory.lua#L48-L51) |
-| `GetFoodMultiplier(prefab)` | 无记录为 1，否则查倍率数组 | 读取不刷新计时。沃利数组为 `{.9, .8, .65, .5, .3}`；首次吃无记忆，第二次才取 .9，六次及以后取 .3，前提是期间未遗忘。[foodmemory.lua:53-55](../../../raw/current/scripts/components/foodmemory.lua#L53-L55)、[tuning.lua:4612-4613](../../../raw/current/scripts/tuning.lua#L4612-L4613) |
+| `GetFoodMultiplier(prefab)` | 无记录为 1，否则查倍率数组 | 读取不刷新计时。沃利数组为 `{.9, .8, .65, .5, .3}`；首次吃无记忆，第二次才取 .9，六次及以后取 .3，前提是期间未遗忘。[foodmemory.lua:53-55](../../../raw/current/scripts/components/foodmemory.lua#L53-L55)、[tuning.lua:4630-4631](../../../raw/current/scripts/tuning.lua#L4630-L4631) |
 
 ### 结算、保存与清理
 
 eater 先读取已有记忆，把 `base_mult` 乘到 edible 的三维 getter 结果与各项 absorption；之后还可能被自定义三维函数、整堆倍率和各组件上限改变。`oneat`、人物回调、食物 OnEaten 和消耗之后才调用 RememberFood；整堆食用只调用一次，带 `potion` 标签的食物跳过这次记忆写入，但前面的倍率读取没有该标签门禁。[eater.lua:203-255](../../../raw/current/scripts/components/eater.lua#L203-L255)、[:270-284](../../../raw/current/scripts/components/eater.lua#L270-L284)
 
-`OnSave` 只保存各键的 count 和任务剩余秒数 t；`OnLoad` 按 t 重建任务，缺 count／t 时分别回退 1／当前 duration。duration 和 mults 需由宿主构造重设；载入不会清空数据中未出现的现有键。移除组件时取消全部记忆任务。宿主对组件的存读与移除分发分别见 EntityScript。[foodmemory.lua:58-85](../../../raw/current/scripts/components/foodmemory.lua#L58-L85)、[:10-14](../../../raw/current/scripts/components/foodmemory.lua#L10-L14)、[entityscript.lua:1928-1935](../../../raw/current/scripts/entityscript.lua#L1928-L1935)、[:2005-2007](../../../raw/current/scripts/entityscript.lua#L2005-L2007)、[:670-680](../../../raw/current/scripts/entityscript.lua#L670-L680)
+`OnSave` 只保存各键的 count 和任务剩余秒数 t；`OnLoad` 按 t 重建任务，缺 count／t 时分别回退 1／当前 duration。duration 和 mults 需由宿主构造重设；载入不会清空数据中未出现的现有键。移除组件时取消全部记忆任务。宿主对组件的存读与移除分发分别见 EntityScript。[foodmemory.lua:58-85](../../../raw/current/scripts/components/foodmemory.lua#L58-L85)、[:10-14](../../../raw/current/scripts/components/foodmemory.lua#L10-L14)、[entityscript.lua:1936-1943](../../../raw/current/scripts/entityscript.lua#L1936-L1943)、[:2013-2015](../../../raw/current/scripts/entityscript.lua#L2013-L2015)、[:670-680](../../../raw/current/scripts/entityscript.lua#L670-L680)
 
 （26148036 核验：eater Eat 的倍率读取、三维乘算、oneat 事件与 RememberFood 顺序、potion 跳过，及 entityscript 存读／移除分发均无语义变化，仅锚点平移；eater 新增 ResetEdibleTagsCache 不触及本页）
 
@@ -45,7 +45,7 @@ eater 先读取已有记忆，把 `base_mult` 乘到 edible 的三维 getter 结
 
 ### 将沃利的重复料理记忆窗口缩短到一个游戏日
 
-完整模组 `modmain.lua` 入口，普通生存模式；复用原版沃利、料理与资源。原版窗口为两个游戏日，本例仅改 duration，保留原倍率数组、饮食门禁、进食回调与记忆保存。注册／服务端门禁复用 [[reference/components/eater#典型接入]]。[warly.lua:35-45](../../../raw/current/scripts/prefabs/warly.lua#L35-L45)、[tuning.lua:4612-4613](../../../raw/current/scripts/tuning.lua#L4612-L4613)
+完整模组 `modmain.lua` 入口，普通生存模式；复用原版沃利、料理与资源。原版窗口为两个游戏日，本例仅改 duration，保留原倍率数组、饮食门禁、进食回调与记忆保存。注册／服务端门禁复用 [[reference/components/eater#典型接入]]。[warly.lua:35-45](../../../raw/current/scripts/prefabs/warly.lua#L35-L45)、[tuning.lua:4630-4631](../../../raw/current/scripts/tuning.lua#L4630-L4631)
 
 ```lua
 AddPrefabPostInit("warly", function(inst)
@@ -79,3 +79,4 @@ end)
 相关：[[reference/components/eater]]；[[reference/components/foodaffinity]]；[[reference/components/edible]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

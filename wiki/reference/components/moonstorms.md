@@ -1,7 +1,7 @@
 ---
 title: "moonstorms"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "月暴节点登记与查询：维护地图拓扑节点级月暴范围，经 net 数组同步到各端，供地图、生成与玩家减速等系统共用。"
 aliases: ["月暴节点", "月暴范围查询", "moonstorms"]
@@ -56,7 +56,7 @@ end
 
 - `CalcMoonstormLevel` 依赖 `areaaware` 的 `lastpt`/`current_area`，实体无该组件直接得 0（:74-80）。
 - `AddMoonstormNodes` 传单个数字而非表时，内部 `node_indice` 拼写错误会产生全局变量并随后的 ipairs 报错（:110-114）；原版调用始终传表（moonstormmanager.lua:381）。
-- 读侧消费者：birdspawner 抑制月暴内鸟生成（components/birdspawner.lua:470）、moonstormwatcher 玩家减速入口（components/moonstormwatcher.lua:9-11）、moonstormlightningmanager 直读 net 变量（components/moonstormlightningmanager.lua:10）。
+- 读侧消费者：birdspawner 抑制月暴内鸟生成（components/birdspawner.lua:470）、moonstormwatcher 玩家减速入口（components/moonstormwatcher.lua:9-11）、moonstormlightningmanager 直读 net 变量（components/moonstormlightningmanager.lua:15）。
 
 ## 验证记录
 

@@ -1,12 +1,12 @@
 ---
 title: 入口房间与随机布景分配
 created: "2026-12-12"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: mechanism
 summary: 分清入口房间集合与陷阱、保护资源候选池，追查 Rare 重抽、任务背景过滤、节点分配和重试范围。
 aliases: [入口房间, 随机布景分配, 保护资源, 陷阱候选池, blockersets, protected_resources, traps, AddSetPeices, level_set_piece_blocker, ChooseSetPieces]
 tags: [mechanism, worldgen, data]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - map/blockersets.lua
   - map/traps.lua
@@ -57,7 +57,7 @@ status: active
 
 任务已选入且指定 `entrance_room` 时，概率字段为空或严格大于本次随机值才继续。若入口是表，`GetRandomItem` 取一个值并回写该任务的 `entrance_room`。房间被标记为入口，建节点时类型改为 `NODE_TYPE.Blocker`，图保留入口引用。[入口门槛](../../../../raw/current/scripts/map/storygen.lua#L1238-L1256) [取值](../../../../raw/current/scripts/util.lua#L259-L277) [节点类型](../../../../raw/current/scripts/map/storygen.lua#L1318-L1331) [入口登记](../../../../raw/current/scripts/map/network.lua#L430-L434)
 
-主区域 `mainland` 建图后，`AddBGNodes` 为它处理的入口另接两个辅助节点，缺省模板取 `Blank` 和不可通行地皮。稍后的 `AddRegionsToMainland` 跳过 `mainland`、`ruins_island` 和 `vault_island`，为其余区域建图，对新任务图调用 `AddCoveNodes` 和 `InsertAdditionalSetPieces` 后连接两端，未再调用 `AddBGNodes`。例如默认地表的 `MoonIsland_Beach` 属于 `island1`，虽指定 `MoonIsland_Blank` 为入口，也不会由这一步补两个辅助节点。[主区域](../../../../raw/current/scripts/map/storygen.lua#L849-L851) [背景阶段](../../../../raw/current/scripts/map/storygen.lua#L86-L95) [缺省模板](../../../../raw/current/scripts/map/storygen.lua#L981-L996) [入口分支](../../../../raw/current/scripts/map/storygen.lua#L1007-L1009) [辅助节点](../../../../raw/current/scripts/map/storygen.lua#L1057-L1082) [追加时点](../../../../raw/current/scripts/map/forest_map.lua#L493-L506) [后加区域](../../../../raw/current/scripts/map/storygen.lua#L799-L816) [任务集](../../../../raw/current/scripts/map/tasksets/forest.lua#L18-L22) [岛屿入口](../../../../raw/current/scripts/map/tasks/dst_tasks_forestworld.lua#L324-L333)
+主区域 `mainland` 建图后，`AddBGNodes` 为它处理的入口另接两个辅助节点，缺省模板取 `Blank` 和不可通行地皮。稍后的 `AddRegionsToMainland` 跳过 `mainland`、`ruins_island` 和 `vault_island`，为其余区域建图，对新任务图调用 `AddCoveNodes` 和 `InsertAdditionalSetPieces` 后连接两端，未再调用 `AddBGNodes`。例如默认地表的 `MoonIsland_Beach` 属于 `island1`，虽指定 `MoonIsland_Blank` 为入口，也不会由这一步补两个辅助节点。[主区域](../../../../raw/current/scripts/map/storygen.lua#L849-L851) [背景阶段](../../../../raw/current/scripts/map/storygen.lua#L86-L95) [缺省模板](../../../../raw/current/scripts/map/storygen.lua#L981-L996) [入口分支](../../../../raw/current/scripts/map/storygen.lua#L1007-L1009) [辅助节点](../../../../raw/current/scripts/map/storygen.lua#L1057-L1082) [追加时点](../../../../raw/current/scripts/map/forest_map.lua#L503-L516) [后加区域](../../../../raw/current/scripts/map/storygen.lua#L799-L816) [任务集](../../../../raw/current/scripts/map/tasksets/forest.lua#L18-L22) [岛屿入口](../../../../raw/current/scripts/map/tasks/dst_tasks_forestworld.lua#L324-L333)
 
 ### 布景的两份查找表
 
@@ -74,12 +74,12 @@ status: active
 2. 先在全部分区键中随机取一个。首抽为 `Rare` 且另一随机值小于 0.98，或首抽组为空时，删去该候选键，再抽一次。第二次只检查是否为空，**不会再次过滤 Rare**。因此空组重抽可以直接进入 `Rare`，不能把 2% 解读为开发者墓地的生成概率。非空时再从组内取随机键。[重抽](../../../../raw/current/scripts/worldgen_main.lua#L263-L282) [取键](../../../../raw/current/scripts/util.lua#L532-L544)
 3. `GetTasksForLevelSetPieces` 剔除带 `level_set_piece_blocker` 的已选任务。`Any` 和 `Rare` 跨背景，其余用任务 ID 回查注册定义，比较 `room_bg`。若只在任务副本改了 `room_bg`，这里仍读注册表。无匹配任务便不追加。匹配成功时写入 `level.set_pieces[name]`，若已有同名项则取原 `count + 1`，用新任务列表重建该项，旧 `restrict_to` 不会被复制。[任务副本](../../../../raw/current/scripts/map/level.lua#L219-L225) [剔除](../../../../raw/current/scripts/map/level.lua#L152-L159) [按名回查](../../../../raw/current/scripts/map/tasks.lua#L28-L42) [匹配与写入](../../../../raw/current/scripts/worldgen_main.lua#L285-L315)
 4. 每个布局键单独将候选任务名与全部已选任务名取交集。交集为空会触发断言。每次抽中后写入任务的 `set_pieces`，从该键的可选列表移除所选项，数量满足或列表耗尽即停。不同布局键可选到同一任务。显式配置的 `set_pieces` 也走此分支，这一步不会再按 `level_set_piece_blocker` 排除任务。[交集](../../../../raw/current/scripts/util.lua#L372-L385) [任务分配](../../../../raw/current/scripts/map/level.lua#L187-L214) [任务图接收](../../../../raw/current/scripts/map/storygen.lua#L1285) [图字段](../../../../raw/current/scripts/map/network.lua#L45-L47)
-5. `InsertAdditionalSetPieces` 打乱节点键，跳过入口、类型字符串为 `"blank"` 或地皮不可通行的节点，另检查背景限制。命中时将 `countstaticlayouts[name]` **赋为 1**。找不到时 `break`，该任务当前 `set_pieces` 列表余下条目也跳过。后续 `ConvertGround` 才尝试转换布局。[执行阶段](../../../../raw/current/scripts/map/storygen.lua#L86-L95) [插入与中止](../../../../raw/current/scripts/map/storygen.lua#L222-L260) [地图调用](../../../../raw/current/scripts/map/forest_map.lua#L842-L844) [按键转换](../../../../raw/current/scripts/map/graphnode.lua#L247-L268)
+5. `InsertAdditionalSetPieces` 打乱节点键，跳过入口、类型字符串为 `"blank"` 或地皮不可通行的节点，另检查背景限制。命中时将 `countstaticlayouts[name]` **赋为 1**。找不到时 `break`，该任务当前 `set_pieces` 列表余下条目也跳过。后续 `ConvertGround` 才尝试转换布局。[执行阶段](../../../../raw/current/scripts/map/storygen.lua#L86-L95) [插入与中止](../../../../raw/current/scripts/map/storygen.lua#L222-L260) [地图调用](../../../../raw/current/scripts/map/forest_map.lua#L852-L854) [按键转换](../../../../raw/current/scripts/map/graphnode.lua#L247-L268)
 
 ## 常见陷阱与限制
 
 - **背景限制的类型差异**　当 `restrict_to == "background"` 时，这里要求 `room.data.type == "background"`。普通背景节点的 `name` 才是该字符串，`type` 通常是数值 `NODE_TYPE.Background` 或 `BackgroundRoom`，不能据名字判断匹配成功。另一路 `random_set_pieces` 检查的是数值 `NODE_TYPE.Blank` 与入口标记。[限制条件](../../../../raw/current/scripts/map/storygen.lua#L228-L243) [背景构造](../../../../raw/current/scripts/map/storygen.lua#L1025-L1037) [枚举](../../../../raw/current/scripts/constants.lua#L1346-L1355) [另一分支](../../../../raw/current/scripts/map/storygen.lua#L263-L277)
-- **重试范围**　新图中 `forest_map.Generate` 返回 `nil` 时，外层循环最多尝试 5 次，重试前重置 `WorldSim`。选任务、从分区抽取和向任务分配布景在循环外。重建任务图时仍会重新选择布景所用的节点。`Story` 按 ID 保存任务引用，入口列表一旦改写成字符串，后续使用同一任务对象时，即使再做概率判断也不会从原列表重新抽房间。断言抛错不属于这条 `nil` 重试路径。[重建任务图](../../../../raw/current/scripts/map/storygen.lua#L1395-L1400) [重试循环](../../../../raw/current/scripts/worldgen_main.lua#L402-L435) [返回任务表](../../../../raw/current/scripts/map/level.lua#L85-L86) [传递任务](../../../../raw/current/scripts/map/forest_map.lua#L493-L495) [保存引用](../../../../raw/current/scripts/map/storygen.lua#L56-L68) [改写](../../../../raw/current/scripts/map/storygen.lua#L1238-L1245)
+- **重试范围**　新图中 `forest_map.Generate` 返回 `nil` 时，外层循环最多尝试 5 次，重试前重置 `WorldSim`。选任务、从分区抽取和向任务分配布景在循环外。重建任务图时仍会重新选择布景所用的节点。`Story` 按 ID 保存任务引用，入口列表一旦改写成字符串，后续使用同一任务对象时，即使再做概率判断也不会从原列表重新抽房间。断言抛错不属于这条 `nil` 重试路径。[重建任务图](../../../../raw/current/scripts/map/storygen.lua#L1395-L1400) [重试循环](../../../../raw/current/scripts/worldgen_main.lua#L402-L435) [返回任务表](../../../../raw/current/scripts/map/level.lua#L85-L86) [传递任务](../../../../raw/current/scripts/map/forest_map.lua#L503-L505) [保存引用](../../../../raw/current/scripts/map/storygen.lua#L56-L68) [改写](../../../../raw/current/scripts/map/storygen.lua#L1238-L1245)
 
 ## 验证记录
 
@@ -88,5 +88,7 @@ status: active
 - 未运行游戏。
 
 相关机制见 [[reference/mechanisms/worldgen/generation-graph-placement|任务图连边与布局坐标]]、[[reference/mechanisms/worldgen/generation-terrain|房间地皮回调与海面生成]]。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/mechanisms/worldgen/index|世界生成与场景脚本]]。

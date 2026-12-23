@@ -1,12 +1,12 @@
 ---
 title: "岩浆虫卵族四注册（lavae_egg、lavae_egg_cracked、lavae_cocoon、lavae_tooth）"
 created: "2026-11-17"
-updated: "2026-11-17"
+updated: "2026-12-20"
 type: prefab
 summary: "三份 prefab 文件的四个岩浆虫相关注册（两枚卵同文件，冷冻虫卵与尖牙各一文件）：完整卵与同名裂开态的孵化链（加热 10 秒裂开、裂开后舒适 960 秒、玩家靠近才出宠）、冷冻虫卵其实是宠物岩浆虫冻死后的掉物与孤儿院配方材料、岩浆虫尖牙是孵化产物兼宠物绑定物；含两枚卵共用「岩浆虫卵」译名的区分方式与龙蝇／克劳斯包裹两条获取路径。"
 aliases: ["lavae_egg", "lavae_egg_cracked", "lavae_cocoon", "lavae_tooth", "岩浆虫卵", "裂开的岩浆虫卵", "冷冻虫卵", "岩浆虫尖牙"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lavae_egg.lua", "prefabs/lavae_cocoon.lua", "prefabs/lavae_tooth.lua", "prefabs/lavae_pet.lua", "prefabs/lavae.lua", "prefabs/dragonfly.lua", "prefabs/tallbirdegg.lua", "components/klaussackloot.lua", "mods.lua", "components/hatchable.lua", "components/petleash.lua", "components/inventoryitem.lua", "components/inventoryitem_replica.lua", "components/lootdropper.lua", "components/heater.lua", "components/bait.lua", "components/trap.lua", "brains/molebrain.lua", "stategraphs/SGlavae.lua", "recipes.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -33,9 +33,9 @@ status: active
 
 ### 名称核验
 
-`STRINGS.NAMES.LAVAE_EGG` 与 `STRINGS.NAMES.LAVAE_EGG_CRACKED` 的 `msgid` 都是 "Lavae Egg"、简中都是**岩浆虫卵**，两个键各命中一次；因此界面与鼠标悬停**无法靠名字区分**这两枚蛋。两枚卵也共用一个 `lavae_egg` build，且都没有设置 `imagename`／`INV_IMAGE`；物品栏图标按 `inst.prefab` 回退成 `<prefab>.tex`（与 build 无关），所以「同 build ⇒ 图标相同」并不成立；两个图标名随 prefab 不同（`lavae_egg.tex`／`lavae_egg_cracked.tex`），两枚贴图在美术上是否可辨需要 `images/` 资产——本快照 `raw/current` 只有 `BUILD.txt` 与 `scripts/`，本页未核。程序侧可靠区分是注册名与 `hatchable.state`；表现侧另有世界动画（完整卵 `idle`／裂开态 `happy`）与裂痕。[LAVAE_EGG](../../../raw/current/scripts/languages/chinese_s.po#L344715-L344717)、[LAVAE_EGG_CRACKED](../../../raw/current/scripts/languages/chinese_s.po#L344720-L344722)、[同 build](../../../raw/current/scripts/prefabs/lavae_egg.lua#L131-L133)、[两形态动画](../../../raw/current/scripts/prefabs/lavae_egg.lua#L165-L189)、[图标回退](../../../raw/current/scripts/components/inventoryitem_replica.lua#L151-L157)
+`STRINGS.NAMES.LAVAE_EGG` 与 `STRINGS.NAMES.LAVAE_EGG_CRACKED` 的 `msgid` 都是 "Lavae Egg"、简中都是**岩浆虫卵**，两个键各命中一次；因此界面与鼠标悬停**无法靠名字区分**这两枚蛋。两枚卵也共用一个 `lavae_egg` build，且都没有设置 `imagename`／`INV_IMAGE`；物品栏图标按 `inst.prefab` 回退成 `<prefab>.tex`（与 build 无关），所以「同 build ⇒ 图标相同」并不成立；两个图标名随 prefab 不同（`lavae_egg.tex`／`lavae_egg_cracked.tex`），两枚贴图在美术上是否可辨需要 `images/` 资产——本快照 `raw/current` 只有 `BUILD.txt` 与 `scripts/`，本页未核。程序侧可靠区分是注册名与 `hatchable.state`；表现侧另有世界动画（完整卵 `idle`／裂开态 `happy`）与裂痕。[LAVAE_EGG](../../../raw/current/scripts/languages/chinese_s.po#L347400-L347402)、[LAVAE_EGG_CRACKED](../../../raw/current/scripts/languages/chinese_s.po#L347405-L347407)、[同 build](../../../raw/current/scripts/prefabs/lavae_egg.lua#L131-L133)、[两形态动画](../../../raw/current/scripts/prefabs/lavae_egg.lua#L165-L189)、[图标回退](../../../raw/current/scripts/components/inventoryitem_replica.lua#L151-L157)
 
-`STRINGS.NAMES.LAVAE_COCOON`＝冷冻虫卵（msgid "Chilled Lavae"，注意原文不是 egg）、`STRINGS.NAMES.LAVAE_TOOTH`＝岩浆虫尖牙；`STRINGS.NAMES.LAVAE_PET`＝超级可爱岩浆虫是本页产物的名字，供对照。[LAVAE_COCOON](../../../raw/current/scripts/languages/chinese_s.po#L344710-L344712)、[LAVAE_TOOTH](../../../raw/current/scripts/languages/chinese_s.po#L344730-L344732)、[LAVAE_PET](../../../raw/current/scripts/languages/chinese_s.po#L344725-L344727)
+`STRINGS.NAMES.LAVAE_COCOON`＝冷冻虫卵（msgid "Chilled Lavae"，注意原文不是 egg）、`STRINGS.NAMES.LAVAE_TOOTH`＝岩浆虫尖牙；`STRINGS.NAMES.LAVAE_PET`＝超级可爱岩浆虫是本页产物的名字，供对照。[LAVAE_COCOON](../../../raw/current/scripts/languages/chinese_s.po#L347395-L347397)、[LAVAE_TOOTH](../../../raw/current/scripts/languages/chinese_s.po#L347415-L347417)、[LAVAE_PET](../../../raw/current/scripts/languages/chinese_s.po#L347410-L347412)
 
 ## 关联机制导航
 
@@ -43,13 +43,13 @@ status: active
 |---|---|---|---|
 | 组件：`hatchable` | 两枚卵共用同一配置；`SetOnState(OnHatchState)` 接管 `crack`／`uncomfy`／`comfy`／`hatch`／`dead` 五个状态的表现与副作用 | 仅主模拟；`StartUpdating` 在工厂里就调用，`dead`／`hatch` 后不再更新 | [[reference/components/hatchable]]；[配置](../../../raw/current/scripts/prefabs/lavae_egg.lua#L148-L155)、[状态回调](../../../raw/current/scripts/prefabs/lavae_egg.lua#L83-L112) |
 | 组件：`playerprox` | 只有裂开态挂（`SetDist(4, 6)`）：进入 4 格触发 `CheckHatch`，离开 6 格复位 | 这正是「卵到点也必须有人靠近才出宠」的原因 | [[reference/components/playerprox]]；[挂载](../../../raw/current/scripts/prefabs/lavae_egg.lua#L184-L186) |
-| 组件：`heater`（**不是**卵自己挂） | `hatchable` 每 3 秒以半径 4（`HATCH_CAMPFIRE_RADIUS`）搜索带 `HASHEATER` 的实体，累加 `heater:GetHeat(inst)`，正值为加热、负值为制冷 | 温区判定完全看别的实体的热源，不看卵自身温度 | [搜索与累加](../../../raw/current/scripts/components/hatchable.lua#L106-L136)、[常量](../../../raw/current/scripts/tuning.lua#L1247-L1248) |
+| 组件：`heater`（**不是**卵自己挂） | `hatchable` 每 3 秒以半径 4（`HATCH_CAMPFIRE_RADIUS`）搜索带 `HASHEATER` 的实体，累加 `heater:GetHeat(inst)`，正值为加热、负值为制冷 | 温区判定完全看别的实体的热源，不看卵自身温度 | [搜索与累加](../../../raw/current/scripts/components/hatchable.lua#L106-L136)、[常量](../../../raw/current/scripts/tuning.lua#L1257-L1258) |
 | 组件：`lootdropper` | 两枚卵都**没有在工厂里挂**该组件，只在需要掉东西时现挂：`SpawnLavae` 生成尖牙、`DropLoot` 在冻死分支掉 `rocks` | 运行时挂载，所以「卵一定有 lootdropper」不成立 | [[reference/components/lootdropper]]；[现挂](../../../raw/current/scripts/prefabs/lavae_egg.lua#L27-L38)、[冻死掉落](../../../raw/current/scripts/prefabs/lavae_egg.lua#L50-L56) |
 | 组件：`inventoryitem` | 卵：可下沉、放下即恢复孵化更新、放入背包即停止更新；尖牙：可漂浮、`donotautopick`；冷冻虫卵：可下沉 | 背包暂停由 prefab 自己接线，组件不管 | [[reference/components/inventoryitem]]；[卵的接线](../../../raw/current/scripts/prefabs/lavae_egg.lua#L143-L160) |
 | 组件：`petleash`＋`leader` | 尖牙持有 1 只 `lavae_pet`；`LinkPet` 让宠物成为尖牙的跟随者并把宠物存进尖牙的存档（宠物自身 `persists=false`） | 仅主模拟；`IsFull()` 只按 1 只上限判 | [[reference/prefabs/beef-bell]]（同型绑定语义）；[上限与存档](../../../raw/current/scripts/components/petleash.lua#L160-L206) |
 | 组件：`bait`（＋`molebait` 标签） | 冷冻虫卵挂 `bait` 组件与 `molebait` 标签：鼹鼠会把它当诱饵搬走，陷阱的诱饵标签表也认 `molebait` | 只在主模拟挂 `bait` | [[reference/prefabs/mole]]；[诱饵判定](../../../raw/current/scripts/brains/molebrain.lua#L56-L65)、[标签表](../../../raw/current/scripts/components/trap.lua#L264-L264) |
 | SG／Brain：`SGlavae`／`lavaepetbrain`（产物侧） | 产出的 `lavae_pet` 与成年 `lavae` 共用 `SGlavae`；冻死时 `thaw_break` 把掉落表换成宿主自己的 `FrozenLootTable` | 与本页四注册只是产物关系 | [[reference/prefabs/lavae_move_fx]]（同宿主的移动拖尾）；[冻碎换表](../../../raw/current/scripts/stategraphs/SGlavae.lua#L339-L352) |
-| API／数据：`TUNING.LAVAE_HATCH_*`／`HATCH_*` | `CRACK_TIME` 10 秒、`HATCH_TIME`＝`total_day_time×2`＝960 秒、`HATCH_FAIL_TIME`＝`night_time`＝60 秒；`HATCH_UPDATE_PERIOD` 3 秒、`HATCH_CAMPFIRE_RADIUS` 4 格 | 编译期常量；时间基准见 [tuning](../../../raw/current/scripts/tuning.lua#L19-L29) | [孵化常量](../../../raw/current/scripts/tuning.lua#L2645-L2647)、[组件常量](../../../raw/current/scripts/tuning.lua#L1247-L1248) |
+| API／数据：`TUNING.LAVAE_HATCH_*`／`HATCH_*` | `CRACK_TIME` 10 秒、`HATCH_TIME`＝`total_day_time×2`＝960 秒、`HATCH_FAIL_TIME`＝`night_time`＝60 秒；`HATCH_UPDATE_PERIOD` 3 秒、`HATCH_CAMPFIRE_RADIUS` 4 格 | 编译期常量；时间基准见 [tuning](../../../raw/current/scripts/tuning.lua#L19-L29) | [孵化常量](../../../raw/current/scripts/tuning.lua#L2655-L2657)、[组件常量](../../../raw/current/scripts/tuning.lua#L1257-L1258) |
 | 关联 Prefab：`lavae_pet` | 孵化产物：`SpawnLavae` 先生成尖牙，再让尖牙的 `petleash` 在卵的位置生成宠物 | 喂养、发热与冻碎见[[reference/prefabs/lavae#宠物孵出喂养与热量|超级可爱岩浆虫]] | 源码入口：[宠物](../../../raw/current/scripts/prefabs/lavae_pet.lua#L79-L182) |
 | 关联 Prefab：`lavae`（成年岩浆虫） | **不是**本页卵的产物：它是龙蝇的 `rampingspawner` 小兵，冻死掉 `houndfire`／`rocks` | 与卵无生成关系，只有同 bank／同 SG | 源码入口：[成年虫](../../../raw/current/scripts/prefabs/lavae.lua#L1-L30) |
 | 资源：`anim/lavae_egg.zip`、`anim/lavae_cocoon.zip`、`anim/lavae_egg_tooth.zip`、`sound/together.fsb` | 四件物品的 bank／build 与音效；卵与尖牙都缩放 0.75 | 原版资源，不随页分发 | [卵资产](../../../raw/current/scripts/prefabs/lavae_egg.lua#L1-L4)、[虫卵与尖牙资产](../../../raw/current/scripts/prefabs/lavae_tooth.lua#L1-L4) |
@@ -81,7 +81,7 @@ status: active
 
 | 注册 | 获取路径 | 证据 |
 |---|---|---|
-| `lavae_egg` | 龙蝇共用掉落表里 1 项 0.33 概率；克劳斯包裹的第四组固定抽 2 件 `giant_loot3`（9 项，`lavae_egg` 是第 4 项） | [龙蝇表](../../../raw/current/scripts/prefabs/dragonfly.lua#L38-L43)、[挂表](../../../raw/current/scripts/prefabs/dragonfly.lua#L562-L562)、[包裹抽取](../../../raw/current/scripts/components/klaussackloot.lua#L108-L123) |
+| `lavae_egg` | 龙蝇共用掉落表里 1 项 0.33 概率；克劳斯袋常规第四包从 `giant_loot3` 的 8 项中取 2 个不同项，岩浆虫卵新抽命中率 2/8＝25%。旧档可沿用预抽结果 | [龙蝇表](../../../raw/current/scripts/prefabs/dragonfly.lua#L38-L43)、[挂表](../../../raw/current/scripts/prefabs/dragonfly.lua#L562-L562)、[第三池](../../../raw/current/scripts/components/klaussackloot.lua#L24-L34)、[包裹抽取与存读](../../../raw/current/scripts/components/klaussackloot.lua#L127-L169) |
 | `lavae_egg_cracked` | 无独立获取路径：`SpawnPrefab("lavae_egg_cracked")` 在 `raw/current/scripts` 全量检索只有 `lavae_egg.lua` 一处（另一处是同文件的注册行） | [唯一生成点](../../../raw/current/scripts/prefabs/lavae_egg.lua#L85-L85) |
 | `lavae_cocoon` | 宠物岩浆虫**冻死**时：`lavae_pet` 的 `FrozenLootTable = "lavae_pet_frozen"`，`SGlavae` 的 `thaw_break` 换表后掉落（该表只有 `lavae_cocoon` 1.0） | [宿主设置](../../../raw/current/scripts/prefabs/lavae_pet.lua#L171-L172)、[掉落表](../../../raw/current/scripts/prefabs/lavae_pet.lua#L18-L21)、[换表](../../../raw/current/scripts/stategraphs/SGlavae.lua#L339-L352) |
 | `lavae_tooth` | 只由卵孵化时生成；本快照配方表没有它（`recipes.lua` 全文件检索 `lavae_tooth` 零命中） | [生成点](../../../raw/current/scripts/prefabs/lavae_egg.lua#L31-L36) |
@@ -103,7 +103,7 @@ status: active
 
 - 前提与选择：`modmain.lua` 直接改常量表（`TUNING` 由 mod 环境直接导出，不必经 `GLOBAL`）；`hatchable:OnUpdate` 每次结算现读 `TUNING.HATCH_CAMPFIRE_RADIUS`，所以改表对下一帧生效。
 - 生效与撤销：这是**全局**改动，而且改的是**正负热量的共同搜索半径**——`OnUpdate` 用同一个半径找带 `HASHEATER` 的实体、再按 `heater:GetHeat` 的符号累加，半径放大后远处的冷源（负热量）也会进来与火源互相抵消。对其它 `hatchable` 宿主是否「变松」要看它自己的偏好：高脚鸟蛋是 `SetHeaterPrefs(false, nil, true)`，白天排斥加热，多出来的热源反而会让它 `toohot`。撤销＝去掉该行并重载。
-- 原版依据：读取点 [hatchable](../../../raw/current/scripts/components/hatchable.lua#L106-L136)、常量 [tuning](../../../raw/current/scripts/tuning.lua#L1247-L1248)、[高脚鸟蛋偏好](../../../raw/current/scripts/prefabs/tallbirdegg.lua#L210-L216)、[TUNING 导出](../../../raw/current/scripts/mods.lua#L278-L278)。
+- 原版依据：读取点 [hatchable](../../../raw/current/scripts/components/hatchable.lua#L106-L136)、常量 [tuning](../../../raw/current/scripts/tuning.lua#L1257-L1258)、[高脚鸟蛋偏好](../../../raw/current/scripts/prefabs/tallbirdegg.lua#L210-L216)、[TUNING 导出](../../../raw/current/scripts/mods.lua#L278-L278)。
 
 ```lua
 -- modmain.lua：加热判定半径 4 → 6 格（影响所有 hatchable 宿主）
@@ -114,7 +114,7 @@ TUNING.HATCH_CAMPFIRE_RADIUS = 6
 
 ## 常见陷阱与限制
 
-- **误区：可以按名字或掉落区分两枚「岩浆虫卵」。** 两者的 `msgid` 与简中都完全相同，`lavae_egg_cracked` 也没有独立获取路径，只能由完整卵裂开产生；按名字区分会在代码与界面上同时失效，请按注册名（`lavae_egg`／`lavae_egg_cracked`）或 `hatchable.state` 区分。[名称](../../../raw/current/scripts/languages/chinese_s.po#L344715-L344722)、[唯一生成点](../../../raw/current/scripts/prefabs/lavae_egg.lua#L85-L85)
+- **误区：可以按名字或掉落区分两枚「岩浆虫卵」。** 两者的 `msgid` 与简中都完全相同，`lavae_egg_cracked` 也没有独立获取路径，只能由完整卵裂开产生；按名字区分会在代码与界面上同时失效，请按注册名（`lavae_egg`／`lavae_egg_cracked`）或 `hatchable.state` 区分。[名称](../../../raw/current/scripts/languages/chinese_s.po#L347400-L347407)、[唯一生成点](../../../raw/current/scripts/prefabs/lavae_egg.lua#L85-L85)
 - **误区：冷冻虫卵能保鲜或延缓孵化。** 它没有 `hatchable`，也不参与任何温区判定；它的来源是宠物冻死，去向是孤儿院配方与诱饵。[组件清单](../../../raw/current/scripts/prefabs/lavae_cocoon.lua#L28-L34)
 - **边界：卵的产物是宠物，不是成年岩浆虫。** `SpawnLavae` 生成 `lavae_tooth` 并让它的 `petleash` 生成 `lavae_pet`；成年 `lavae` 是龙蝇的小兵，两条链没有生成关系。[出宠](../../../raw/current/scripts/prefabs/lavae_egg.lua#L27-L38)、[成年虫](../../../raw/current/scripts/prefabs/lavae.lua#L1-L30)
 - **边界：`hatch` 状态不等于马上出宠。** 到点后 `hatchable` 已 `StopUpdating` 并停在该状态，必须等 `playerprox` 观察到玩家进入 4 格、且卵不在背包里，才播孵化动画。[检查](../../../raw/current/scripts/prefabs/lavae_egg.lua#L58-L65)
@@ -124,6 +124,7 @@ TUNING.HATCH_CAMPFIRE_RADIUS = 6
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。岩浆虫卵在第三池新抽命中率为 1/4，区别于龙蝇掉落表中的 0.33。仅静态核对，未实机测试。
 - 源码审阅：2026-11-17，steam-buildid:26474873。通读 `prefabs/lavae_egg.lua`（192 行）、`prefabs/lavae_cocoon.lua`（39 行）、`prefabs/lavae_tooth.lua`（89 行）；按需读取 `components/hatchable.lua` 全文、`components/petleash.lua` 的绑定与存档段、`prefabs/lavae_pet.lua` 的掉落表设置、`prefabs/lavae.lua` 的掉落表、`prefabs/dragonfly.lua` 的共享表与挂表、`components/klaussackloot.lua` 的抽签段、`stategraphs/SGlavae.lua` 的冻碎换表、`brains/molebrain.lua` 的诱饵判定、`components/trap.lua` 的诱饵标签表、`recipes.lua` 的孤儿院配方、`tuning.lua` 的孵化常量与时间基准、`languages/chinese_s.po` 名称键。
 - 未覆盖：`lavae_pet` 的饥饿／烹饪／发光行为与 `lavaepetbrain`、`hatchable` 各组件的热源输出算法（分属各自页面）、孤儿院小动物从配方到孵化的完整链。
 - 游戏运行：未运行；以上均为该快照的源码静态审阅，孵化计时、背包暂停与冻死掉落未在游戏内复现。

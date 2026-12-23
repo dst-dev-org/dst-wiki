@@ -1,12 +1,12 @@
 ---
 title: "hullhealth"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "服务端船体损伤结算：把碰撞换算成漏水与 HP 损失，按秒结算漏水，并支持自降解。"
 aliases: ["船体损伤与漏水", "撞船掉血", "船体破洞", "hullhealth"]
 tags: [component, lifecycle, callback]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/hullhealth.lua", "components/boatphysics.lua", "components/health.lua", "components/walkableplatform.lua", "components/boatleak.lua", "components/boatring.lua", "prefabs/boat.lua", "prefabs/boat_leak.lua", "prefabs/yotd_boats.lua", "tuning.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：服务端船体损伤结算：把 boatphysics 的碰撞换算成 HP 损失与固定漏点，按秒扣漏水，并支持自降解。对象是有 `health`、`boatphysics`、`walkableplatform` 的船 prefab；不负责碰撞检测、帆桨与沉没。[构造](../../../raw/current/scripts/components/hullhealth.lua#L17-L43)
-- 优先使用：碰撞上限用 `max_health_damage`（HP），漏水灵敏度用 `small_leak_dmg`／`med_leak_dmg`（0..1 累计量），持续掉血用 `SetSelfDegrading`（秒/点），禁漏水用 `leakproof`；炮弹等外来源走宿主 prefab 的 `spawnnewboatleak` 事件。[tuning](../../../raw/current/scripts/tuning.lua#L4140-L4167)、[宿主监听](../../../raw/current/scripts/prefabs/boat.lua#L188-L213)
+- 优先使用：碰撞上限用 `max_health_damage`（HP），漏水灵敏度用 `small_leak_dmg`／`med_leak_dmg`（0..1 累计量），持续掉血用 `SetSelfDegrading`（秒/点），禁漏水用 `leakproof`；炮弹等外来源走宿主 prefab 的 `spawnnewboatleak` 事件。[tuning](../../../raw/current/scripts/tuning.lua#L4158-L4185)、[宿主监听](../../../raw/current/scripts/prefabs/boat.lua#L188-L213)
 - 重要副作用：每 1 秒一次 `health:DoDelta`；维护 `is_leaking` tag；在 6 个固定漏点生成或升级 `boat_leak`；新漏点给甲板上的玩家推 `on_standing_on_new_leak`。[UpdateHealth](../../../raw/current/scripts/components/hullhealth.lua#L68-L95)、[OnCollide](../../../raw/current/scripts/components/hullhealth.lua#L187-L201)
 - 修改边界：只在服务端（所有宿主都在 `ismastersim` 之后添加）；不设最大生命、不触发沉没；运行期移除会留下常驻任务与监听（见陷阱）。
 
@@ -28,11 +28,11 @@ status: active
 |---|---|---|
 | `leak_point_count` | 整数，默认 6 | 固定漏点数量；决定角度与 `leak_damage` 表长，但 `OnCollide` 选点循环硬编码 1..6，改小会越界。[构造](../../../raw/current/scripts/components/hullhealth.lua#L20-L38)、[选点](../../../raw/current/scripts/components/hullhealth.lua#L143-L156) |
 | `leak_radius`／`leak_radius_variance`／`leak_angle_variance` | 世界单位；弧度 | 漏点相对船心的半径（默认 2.5±1）与角度抖动（PI/8），决定 `boat_leak` 落点。[GetLeakPosition](../../../raw/current/scripts/components/hullhealth.lua#L97-L104) |
-| `leak_damage`／`leak_indicators`／`leak_indicators_dynamic` | `[1..6]=0..1`；实体表 | 每个固定漏点的累计破损，上限 1；达到 `small_leak_dmg`／`med_leak_dmg`（默认 0.1／0.75，远古船 0.2／0.85）才生成或升级漏点，也是修复后重开的依据。实体分固定／动态两表，只统计有效且状态为 small/med 的。[生成](../../../raw/current/scripts/components/hullhealth.lua#L110-L134)、[tuning](../../../raw/current/scripts/tuning.lua#L4166-L4183)、[UpdateHealth](../../../raw/current/scripts/components/hullhealth.lua#L71-L90) |
-| `max_health_damage` | HP，默认 70（远古船 40） | 单次碰撞／单个 bumper 的伤害基数，乘速度比后取 `floor`；不是总血量。[tuning](../../../raw/current/scripts/tuning.lua#L4143)、[结算](../../../raw/current/scripts/components/hullhealth.lua#L203-L210) |
+| `leak_damage`／`leak_indicators`／`leak_indicators_dynamic` | `[1..6]=0..1`；实体表 | 每个固定漏点的累计破损，上限 1；达到 `small_leak_dmg`／`med_leak_dmg`（默认 0.1／0.75，远古船 0.2／0.85）才生成或升级漏点，也是修复后重开的依据。实体分固定／动态两表，只统计有效且状态为 small/med 的。[生成](../../../raw/current/scripts/components/hullhealth.lua#L110-L134)、[tuning](../../../raw/current/scripts/tuning.lua#L4184-L4201)、[UpdateHealth](../../../raw/current/scripts/components/hullhealth.lua#L71-L90) |
+| `max_health_damage` | HP，默认 70（远古船 40） | 单次碰撞／单个 bumper 的伤害基数，乘速度比后取 `floor`；不是总血量。[tuning](../../../raw/current/scripts/tuning.lua#L4161)、[结算](../../../raw/current/scripts/components/hullhealth.lua#L203-L210) |
 | `leakproof` | 布尔 | 为真时 `RefreshLeakIndicator` 直接返回 false；`boat_leak` 自己也会在落到 leakproof 船时移除，动态漏点同样留不住。[hullhealth](../../../raw/current/scripts/components/hullhealth.lua#L110-L117)、[boat_leak](../../../raw/current/scripts/prefabs/boat_leak.lua#L47-L54) |
 | `SetSelfDegrading(stat)` | 秒／1 HP；0 停止 | 启动 `OnUpdate`，每累计 `stat × GetDamageMult("degradedamage")` 秒扣 1 HP；停止时只移除 tag，不清进度。[SetSelfDegrading](../../../raw/current/scripts/components/hullhealth.lua#L214-L222)、[OnUpdate](../../../raw/current/scripts/components/hullhealth.lua#L237-L254) |
-| `GetDamageMult(cat)` | 倍率，默认 1 | 在船心 4 格内找带 `boat_health_buffer` 且站在本船上的实体，命中返回 `TUNING.BOAT_HEALTH_BUFFER_MULT[cat]`（collide 0.5／degradedamage 2）。[实现](../../../raw/current/scripts/components/hullhealth.lua#L48-L66)、[tuning](../../../raw/current/scripts/tuning.lua#L6760-L6764) |
+| `GetDamageMult(cat)` | 倍率，默认 1 | 在船心 4 格内找带 `boat_health_buffer` 且站在本船上的实体，命中返回 `TUNING.BOAT_HEALTH_BUFFER_MULT[cat]`（collide 0.5／degradedamage 2）。[实现](../../../raw/current/scripts/components/hullhealth.lua#L48-L66)、[tuning](../../../raw/current/scripts/tuning.lua#L6778-L6782) |
 
 ### 碰撞到伤害的顺序
 
@@ -65,7 +65,7 @@ status: active
 ### 存读
 
 - 固定漏点写进自己的存档：`leak_point`、`leak_damage`、`leak_state`、`repaired_timeout`；无有效漏点时返回 nil。动态漏点 `isdynamic` 时 `persists = true`，由实体自身存档，读档后挂回动态表。[OnSave](../../../raw/current/scripts/components/hullhealth.lua#L256-L270)、[动态漏点存读](../../../raw/current/scripts/components/boatleak.lua#L285-L321)
-- `EntityScript:LoadPostPass` 会遍历组件调用 `LoadPostPass`，读档时自动执行，无需 prefab 转调。[entityscript](../../../raw/current/scripts/entityscript.lua#L1964-L1975)
+- `EntityScript:LoadPostPass` 会遍历组件调用 `LoadPostPass`，读档时自动执行，无需 prefab 转调。[entityscript](../../../raw/current/scripts/entityscript.lua#L1972-L1983)
 - `selfdegradingtime` 不在 hullhealth 存档里：水獭巢船自己在 prefab 的 OnSave 记 `erosion_rate`，木板船／草船／冰船只靠构造时设定。[水獭巢船](../../../raw/current/scripts/prefabs/boat.lua#L1121-L1138)
 
 ## 典型接入
@@ -73,8 +73,8 @@ status: active
 ### 原版宿主与变体（不开新组件）
 
 - 木船 `boat`：`create_master_pst` 依次加 `boatring`、`hullhealth`、`boatphysics`，后加 `health`；1 秒任务构造时挂上，首次结算时 health 已存在。[boat.lua](../../../raw/current/scripts/prefabs/boat.lua#L576-L584)
-- 同工厂还有 `boat_pirate`、`boat_ancient`、`boat_otterden`、`boat_grass`、`boat_ice`、`boat_ice_crabking`；龙舟走 `dragonboat_server`，对应 `dragonboat_body`／`dragonboat_shadowboat`。[注册](../../../raw/current/scripts/prefabs/boat.lua#L1639-L1665)、[龙舟](../../../raw/current/scripts/prefabs/yotd_boats.lua#L915-L920)
-- 变体：草船自降解 5 秒/点 + `leakproof`，`spawnnewboatleak` 改为瞬间 15／30 HP；水獭巢船自降解 + `leakproof` + 回血；冰船自降解 1 秒/点 + `leakproof`；远古船改 40 伤害与 0.2／0.85 阈值；龙舟漏点半径按 0.6×DRAGON_BOAT_RADIUS 收窄。[草船](../../../raw/current/scripts/prefabs/boat.lua#L842-L845)、[水獭巢船](../../../raw/current/scripts/prefabs/boat.lua#L1218-L1221)、[冰船](../../../raw/current/scripts/prefabs/boat.lua#L1355-L1356)、[龙舟](../../../raw/current/scripts/prefabs/yotd_boats.lua#L455-L457)
+- 同工厂还有 `boat_pirate`、`boat_ancient`、`boat_otterden`、`boat_grass`、`boat_ice`、`boat_ice_crabking`；龙舟走 `dragonboat_server`，对应 `dragonboat_body`／`dragonboat_shadowboat`。[注册](../../../raw/current/scripts/prefabs/boat.lua#L1648-L1674)、[龙舟](../../../raw/current/scripts/prefabs/yotd_boats.lua#L915-L920)
+- 变体：草船自降解 5 秒/点 + `leakproof`，`spawnnewboatleak` 改为瞬间 15／30 HP；水獭巢船自降解 + `leakproof` + 回血；冰船自降解 1 秒/点 + `leakproof`；远古船改 40 伤害与 0.2／0.85 阈值；龙舟漏点半径按 0.6×DRAGON_BOAT_RADIUS 收窄。[草船](../../../raw/current/scripts/prefabs/boat.lua#L842-L845)、[水獭巢船](../../../raw/current/scripts/prefabs/boat.lua#L1218-L1221)、[冰船](../../../raw/current/scripts/prefabs/boat.lua#L1356-L1357)、[龙舟](../../../raw/current/scripts/prefabs/yotd_boats.lua#L455-L457)
 - 这些是原版行为，不存在“注册组件”的模组接入点；要改参数用下一节。
 
 ### 模组调参（服务端 postinit）
@@ -105,10 +105,10 @@ end)
 ## 常见陷阱与限制
 
 - `leak_point_count` 不能改：选点循环固定 1..6，改成 4 会在 `leak_damage[5]` 做 nil 比较，改成 8 则 7、8 号点不会被碰撞命中。[构造](../../../raw/current/scripts/components/hullhealth.lua#L36-L38)、[循环](../../../raw/current/scripts/components/hullhealth.lua#L145)
-- `leakproof` 与动态漏点互斥：冰船既 `leakproof` 又监听 `spawnnewboatleak`，漏点实体下一帧会被 `checkforleakimmune` 移除并打印警告，只有自降解生效。[boat_leak](../../../raw/current/scripts/prefabs/boat_leak.lua#L47-L54)、[冰船](../../../raw/current/scripts/prefabs/boat.lua#L1352-L1356)
+- `leakproof` 与动态漏点互斥：冰船既 `leakproof` 又监听 `spawnnewboatleak`，漏点实体下一帧会被 `checkforleakimmune` 移除并打印警告，只有自降解生效。[boat_leak](../../../raw/current/scripts/prefabs/boat_leak.lua#L47-L54)、[冰船](../../../raw/current/scripts/prefabs/boat.lua#L1353-L1357)
 - 移除组件不会清场：`RemoveComponent("hullhealth")` 后 1 秒任务与 `on_collide` 监听仍在（回调有 nil 检查，不报错）；再次添加会得到两份，结算翻倍。无 `OnRemoveFromEntity`。[构造](../../../raw/current/scripts/components/hullhealth.lua#L41-L42)
 - `damage_alignment` 的除数 `speed_damage_factor` 在本 build 没有任何写入点，实际恒为 1；只有外部碰撞源自己塞这个字段才会变。[L158-L160](../../../raw/current/scripts/components/hullhealth.lua#L158-L160)
-- 没有攻击者：所有扣血都是 `DoDelta(-x)`，死亡不记击杀，也不触发依赖 afflicter 的减伤；要加护盾挂 `health.deltamodifierfn` 或监听 `healthdelta`。[DoDelta](../../../raw/current/scripts/components/health.lua#L613-L649)
+- 没有攻击者：所有扣血都是 `DoDelta(-x)`，死亡不记击杀，也不触发依赖 afflicter 的减伤；要加护盾挂 `health.deltamodifierfn` 或监听 `healthdelta`。[DoDelta](../../../raw/current/scripts/components/health.lua#L614-L650)
 
 ## 验证记录
 
@@ -120,3 +120,4 @@ end)
 相关：[[reference/components/boatphysics]]、[[reference/components/boatring]]、[[reference/components/health]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-08）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

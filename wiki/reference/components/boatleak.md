@@ -1,12 +1,12 @@
 ---
 title: "boatleak"
 created: "2026-10-21"
-updated: "2026-11-26"
+updated: "2026-12-20"
 type: component
 summary: "服务端单个船体漏点实体的状态机：小/中漏、被压住、补丁修复与水草补丁到期，供 hullhealth 与补漏动作复用。"
 aliases: ["船体漏点", "船的破洞", "补漏", "boatleak"]
 tags: [component, lifecycle, state-machine]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/boatleak.lua", "prefabs/boat_leak.lua", "components/hullhealth.lua", "components/boatpatch.lua", "components/repairable.lua", "prefabs/boat.lua", "prefabs/boatpatch.lua", "prefabs/sewing_tape.lua", "prefabs/treegrowthsolution.lua", "actions.lua", "componentactions.lua", "tuning.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -51,14 +51,14 @@ status: active
 - 唯一宿主：prefab `boat_leak` 在 master sim 段 `AddComponent("boatleak")`，随即把 `onsprungleak`／`onrepairedleak` 换成 prefab 内实现（可检查、潮湿、NOCLICK）。[宿主](../../../raw/current/scripts/prefabs/boat_leak.lua#L212-L246)
 - 固定漏点：hullhealth 的 6 个点达到阈值时 `SpawnPrefab("boat_leak")` → 定位 → `SetBoat` → `SetState(small/med)`，存进 `leak_indicators`，由 hullhealth 存档。[生成](../../../raw/current/scripts/components/hullhealth.lua#L110-L134)
 - 动态漏点：支持标准 `spawnnewboatleak` 监听的船收到带落点的数据时生成，置 `isdynamic = true` 后进 `leak_indicators_dynamic`。[宿主监听](../../../raw/current/scripts/prefabs/boat.lua#L188-L213)
-- 补漏入口。`boatpatch` 的 `REPAIR_LEAK` 候选读取物品的 `boat_patch` 和目标的 `boat_leak` 标签，执行时再确认目标组件及漏水标签。海妖船长手按 `boat_repaired_patch` 标签和 `boatleak` 组件选拆除目标，`UNPATCH` 按剩余计时决定掉落与扣血。到期动画期间标签仍保留，状态字段已记为中漏。[[reference/prefabs/boat-patches#修补动作与消费链|补丁动作]] [[reference/prefabs/boat-leak#海带补丁到期与读档|到期时序]] [执行](../../../raw/current/scripts/actions.lua#L4916-L4920) [候选](../../../raw/current/scripts/componentactions.lua#L1070-L1074) [拆除](../../../raw/current/scripts/actions.lua#L5376-L5411)
+- 补漏入口。`boatpatch` 的 `REPAIR_LEAK` 候选读取物品的 `boat_patch` 和目标的 `boat_leak` 标签，执行时再确认目标组件及漏水标签。海妖船长手按 `boat_repaired_patch` 标签和 `boatleak` 组件选拆除目标，`UNPATCH` 按剩余计时决定掉落与扣血。到期动画期间标签仍保留，状态字段已记为中漏。[[reference/prefabs/boat-patches#修补动作与消费链|补丁动作]] [[reference/prefabs/boat-leak#海带补丁到期与读档|到期时序]] [执行](../../../raw/current/scripts/actions.lua#L4924-L4928) [候选](../../../raw/current/scripts/componentactions.lua#L1079-L1083) [拆除](../../../raw/current/scripts/actions.lua#L5384-L5419)
 
 ### 模组：在漏点出现／修好时接手
 
 - 前提与选择：改的是漏点实体而不是船；用 `AddPrefabPostInit("boat_leak")` 包住 prefab 已挂的回调，覆盖会丢掉检查与潮湿逻辑。
 - 端与资源：服务端；先判 `TheWorld.ismastersim`；不需要新资源。
 - 生效与撤销：只影响之后生成的漏点；删掉 postinit 并重载即恢复。在场漏点保留已包的回调直到销毁。
-- 单位。`SetRepairedTime` 用秒；海带补丁切入修复态时为 `med_leak` 则计 0.5 天，小漏与两种压住态计 0.75 天。[状态判断](../../../raw/current/scripts/components/boatleak.lua#L251-L260) [时长](../../../raw/current/scripts/tuning.lua#L8256-L8257)
+- 单位。`SetRepairedTime` 用秒；海带补丁切入修复态时为 `med_leak` 则计 0.5 天，小漏与两种压住态计 0.75 天。[状态判断](../../../raw/current/scripts/components/boatleak.lua#L251-L260) [时长](../../../raw/current/scripts/tuning.lua#L8287-L8288)
 
 ```lua
 -- modmain.lua：漏点出现/修好时通知，保留原版回调
@@ -110,3 +110,4 @@ end)
 相关：[[reference/components/hullhealth]]、[[reference/components/boatpatch]]、[[reference/components/boatphysics]]、[[reference/prefabs/boat_grass_erode|草／海带船侵蚀与垫料特效]]（水草补丁到期断裂 fx 与垫料屑表现族）。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-08）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "苍蝇群环境特效（flies）"
 created: "2026-11-29"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "肥料与头杆生成的联网蝇群装饰。主模拟按玩家远近切换蝇群动画，并结合实体睡醒控制嗡鸣，宿主管理子实体。"
 aliases: ["flies", "苍蝇群", "肥料苍蝇", "头杆苍蝇", "蝇群嗡鸣", "苍蝇特效"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/flies.lua", "components/playerprox.lua", "simutil.lua", "entityscript.lua", "prefabs/poop.lua", "prefabs/guano.lua", "prefabs/compostwrap.lua", "prefabs/mosquitofertalizer.lua", "prefabs/stickheads.lua", "prefabs/diseaseflies.lua", "prefabs/compost.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ size_class: simple
 ## 快速判断
 
 - `flies` 是有蝇群动画和嗡鸣的联网装饰。主模拟用 `playerprox` 判断附近任何符合条件的玩家：进入 2 单位内即收起蝇群并停声，近态中 3 单位内已无这类玩家才恢复。飞虫外观来自动画，工厂没有生物行为、伤害、传病、引擎光照或热源组件。[工厂和声画回调](../../../raw/current/scripts/prefabs/flies.lua#L6-L69) · [近远分界](../../../raw/current/scripts/components/playerprox.lua#L44-L60) · [距离检查](../../../raw/current/scripts/simutil.lua#L159-L171)
-- 粪肥、鸟粪、肥料包、嗡嗡肥料、猪头、鱼人头通过 `SpawnChild` 生成它。宿主入包、点燃或移除的清理边界见[宿主生命周期](#宿主生命周期)。[头杆生成](../../../raw/current/scripts/prefabs/stickheads.lua#L120-L139) · [肥包入包](../../../raw/current/scripts/prefabs/compostwrap.lua#L38-L60) · [宿主译名示例](../../../raw/current/scripts/languages/chinese_s.po#L346015-L346017)
+- 粪肥、鸟粪、肥料包、嗡嗡肥料、猪头、鱼人头通过 `SpawnChild` 生成它。宿主入包、点燃或移除的清理边界见[宿主生命周期](#宿主生命周期)。[头杆生成](../../../raw/current/scripts/prefabs/stickheads.lua#L120-L139) · [肥包入包](../../../raw/current/scripts/prefabs/compostwrap.lua#L38-L60) · [宿主译名示例](../../../raw/current/scripts/languages/chinese_s.po#L348720-L348722)
 
 ## 注册与构造
 
@@ -41,7 +41,7 @@ size_class: simple
 | `mosquitofertilizer` | 文件名为 `mosquitofertalizer.lua`。在落地回调中缺群才生成，构造仅安装该回调。 | 入包或点燃删群并清引用。[点燃](../../../raw/current/scripts/prefabs/mosquitofertalizer.lua#L20-L26) · [落地与入包](../../../raw/current/scripts/prefabs/mosquitofertalizer.lua#L45-L55) · [接线与实际注册](../../../raw/current/scripts/prefabs/mosquitofertalizer.lua#L118-L138) |
 | `pighead`、`mermhead` | 两个注册共用的工厂在主模拟阶段直接生成。 | 锤拆移除宿主时由 Lua 子实体清理处理。满月、作祟与玩法在头杆自身。[共用工厂](../../../raw/current/scripts/prefabs/stickheads.lua#L120-L150) · [两个注册](../../../raw/current/scripts/prefabs/stickheads.lua#L155-L180) · [锤拆](../../../raw/current/scripts/prefabs/stickheads.lua#L27-L39) |
 
-各宿主的 `SpawnChild` 会经 `AddChild` 写入 Lua `parent`／`children` 并设置引擎父关系，没调用 `Follower:FollowSymbol`。手动移除子实体会从宿主的 Lua 表摘除，移除宿主则迭代 Lua 子实体调用 `Remove()`。普通 `compost` 的工厂走自身施肥和燃烧装配。`diseaseflies` 另有同名素材与音效、不同的生成和播放链。[SpawnChild 与 AddChild](../../../raw/current/scripts/entityscript.lua#L896-L935) · [移除子实体](../../../raw/current/scripts/entityscript.lua#L1730-L1746) · [宿主回收](../../../raw/current/scripts/entityscript.lua#L1779-L1784) · [普通堆肥工厂](../../../raw/current/scripts/prefabs/compost.lua#L34-L90) · [病害蝇群表现](../../../raw/current/scripts/prefabs/diseaseflies.lua#L20-L38)
+各宿主的 `SpawnChild` 会经 `AddChild` 写入 Lua `parent`／`children` 并设置引擎父关系，没调用 `Follower:FollowSymbol`。手动移除子实体会从宿主的 Lua 表摘除，移除宿主则迭代 Lua 子实体调用 `Remove()`。普通 `compost` 的工厂走自身施肥和燃烧装配。`diseaseflies` 另有同名素材与音效、不同的生成和播放链。[SpawnChild 与 AddChild](../../../raw/current/scripts/entityscript.lua#L896-L935) · [移除子实体](../../../raw/current/scripts/entityscript.lua#L1738-L1754) · [宿主回收](../../../raw/current/scripts/entityscript.lua#L1787-L1792) · [普通堆肥工厂](../../../raw/current/scripts/prefabs/compost.lua#L34-L90) · [病害蝇群表现](../../../raw/current/scripts/prefabs/diseaseflies.lua#L20-L38)
 
 ## 关联机制导航
 
@@ -57,5 +57,6 @@ size_class: simple
 - 源码审阅覆盖注册、近远及睡醒、六个原版宿主注册的创建和回收，正向用 scripts 内精确 `flies` 字面核对并查同版注册索引。
 - 未覆盖独立刷出的 `flies` 存读档、远程客户端实际看到的循环与近远切换、引擎声音复制及视觉距离实测。
 - 游戏未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/effects-and-markers-index|增益、标记与表现]]。

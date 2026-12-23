@@ -1,12 +1,12 @@
 ---
 title: "halloweenmoonmutable"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "万圣月突变组件：为生物／植物／物品登记突变目标，用 Mutate 在原地生成新实体、迁移血量与容器归属并移除旧实体。"
 aliases: ["月突变", "万圣月突变", "lunar mutation", "halloweenmoonmutable", "Mutate"]
 tags: [component, creature, item]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/halloweenmoonmutable.lua", "components/halloweenpotionmoon.lua", "components/crop.lua", "prefabs/spider.lua", "prefabs/plant_normal.lua"]
 reliability: verified
 validation: source-reviewed
@@ -36,9 +36,9 @@ size_class: simple
 
 ### 月光药水突变（原版参照）
 
-- 前提与选择：目标在 master 端挂组件并设突变目标，如蜘蛛 `SetPrefabMutated("spider_moon")`（([spider.lua:776-778](../../../raw/current/scripts/prefabs/spider.lua#L776-L778)）。
+- 前提与选择：目标在 master 端挂组件并设突变目标，如蜘蛛 `SetPrefabMutated("spider_moon")`（([spider.lua:778-780](../../../raw/current/scripts/prefabs/spider.lua#L778-L780)）。
 - 生效与撤销：药水 `Use` 调目标 `Mutate()` 后自毁；成功返回新实体、失败（死亡／无目标 prefab）返回 nil（([halloweenpotionmoon.lua:15-19](../../../raw/current/scripts/components/halloweenpotionmoon.lua#L15-L19)）。
-- 原版依据：蜘蛛用 `SetOnMutateFn` 转移跟随领导者（[HalloweenMoonMutate](../../../raw/current/scripts/prefabs/spider.lua#L399-L408)）；作物生长阶段会移除该组件（([crop.lua:274-275](../../../raw/current/scripts/components/crop.lua#L274-L275)）。
+- 原版依据：蜘蛛用 `SetOnMutateFn` 转移跟随领导者（[HalloweenMoonMutate](../../../raw/current/scripts/prefabs/spider.lua#L401-L410)）；作物生长阶段会移除该组件（([crop.lua:274-275](../../../raw/current/scripts/components/crop.lua#L274-L275)）。
 
 ```lua
 -- 服务端：给自定义生物接月突变（挂在 master postinit）
@@ -65,3 +65,4 @@ end)
 - 结构检查：本批 validate_page、validate_source_links 及示例 lua 语法探测（见批级记录）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

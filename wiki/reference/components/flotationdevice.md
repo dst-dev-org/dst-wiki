@@ -1,12 +1,12 @@
 ---
 title: "flotationdevice"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "物品侧的浮具标记与回调：只向溺水伤害筛选提供启用状态，不负责检测、下沉或传送。"
 aliases: ["浮具", "防溺水装备", "浮力装备", "flotationdevice"]
 tags: [component, equipment, item, callback]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/flotationdevice.lua", "components/drownable.lua", "components/inventory.lua", "components/equippable.lua", "prefabs/balloonvest.lua", "stategraphs/SGwilson.lua"]
 reliability: verified
 validation: source-reviewed
@@ -36,7 +36,7 @@ status: active
 
 ## 关键流程
 
-1. 玩家/生物沉没结束，`washed_ashore` 状态调用 `drownable:TakeDrowningDamage()`。[SGwilson](../../../raw/current/scripts/stategraphs/SGwilson.lua#L13685-L13693)
+1. 玩家/生物沉没结束，`washed_ashore` 状态调用 `drownable:TakeDrowningDamage()`。[SGwilson](../../../raw/current/scripts/stategraphs/SGwilson.lua#L13749-L13757)
 2. 先按浅水/普通倍率加湿度；浮具不参与这一步。
 3. `inventory:FindItems(is_enabled_flotation_item)` 找第一个“存在组件、`IsEnabled()`、可装备时已装备”的物品。[筛选](../../../raw/current/scripts/components/drownable.lua#L328-L359)
 4. 命中就调用该物品的 `OnPreventDrowningDamage` 并提前返回：跳过饥饿、生命惩罚、生命和理智；未命中才继续扣。[分支](../../../raw/current/scripts/components/drownable.lua#L352-L381)
@@ -83,3 +83,4 @@ end
 相关：[[reference/components/drownable]]、[[reference/components/inventoryitem]]、[[reference/components/equippable]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "deerherdspawner"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "世界级羊鹿群调度器：按秋季召群、冬季迁徙排程，维护活跃鹿表并经事件驱动鹿长角与迁移动画，附带调试召群接口。"
 aliases: ["deerherdspawner", "鹿群生成器", "羊鹿群迁徙", "DebugSummonHerd"]
 tags: [component, creature, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/deerherdspawner.lua", "components/deerherding.lua", "prefabs/deerspawningground.lua", "prefabs/deer.lua", "prefabs/forest.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：森林世界主模拟的鹿群生命周期组件：秋季到点召 5±1 只鹿，冬季排迁徙并触发长角；与 [[reference/components/deerherding]] 分工——本组件管“何时生、何时走”，deerherding 管“群怎么移动”。[断言](../../../raw/current/scripts/components/deerherdspawner.lua#L11) [安装](../../../raw/current/scripts/prefabs/forest.lua#L652)
+- 职责与适用：森林世界主模拟的鹿群生命周期组件：秋季到点召 5±1 只鹿，冬季排迁徙并触发长角；与 [[reference/components/deerherding]] 分工——本组件管“何时生、何时走”，deerherding 管“群怎么移动”。[断言](../../../raw/current/scripts/components/deerherdspawner.lua#L11) [安装](../../../raw/current/scripts/prefabs/forest.lua#L655)
 - 优先使用：调试/脚本召群用源码注释声明的 `DebugSummonHerd(time)`；查询成员用 `GetDeer()`；想监听同一批“鹿生成地面”的世界事件用 `ms_registerdeerspawningground`。[调试接口](../../../raw/current/scripts/components/deerherdspawner.lua#L317-L322) [成员表](../../../raw/current/scripts/components/deerherdspawner.lua#L210-L212)
 - 重要副作用：向每只活跃鹿推送 `queuegrowantler`（排迁徙时）与 `deerherdmigration`（迁徙时）事件，deer prefab 自行监听；召群成功会重设世界 deerherding 的群位置。[长角](../../../raw/current/scripts/components/deerherdspawner.lua#L189-L194) [迁徙](../../../raw/current/scripts/components/deerherdspawner.lua#L198-L204) [deer 监听](../../../raw/current/scripts/prefabs/deer.lua#L591-L593)
 - 修改边界：更新组件按需启停（无定时任务常驻）；有 OnSave/OnLoad/LoadPostPass（计时器、上次召群日、活跃鹿 GUID 重绑）。[更新停止](../../../raw/current/scripts/components/deerherdspawner.lua#L224-L244) [存读](../../../raw/current/scripts/components/deerherdspawner.lua#L252-L297)
@@ -70,3 +70,4 @@ end
 
 相关：[[reference/components/deerherding]]、[[reference/components/klaussackspawner]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

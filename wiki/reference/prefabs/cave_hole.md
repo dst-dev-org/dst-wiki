@@ -1,12 +1,12 @@
 ---
 title: "遗迹地洞（cave_hole）"
 created: "2026-11-28"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: prefab
 summary: "遗迹地洞用环形碰撞隔开洞内物品。玩家持续停留才会经过延时预警和击退尝试，离开最后一个计数地洞可取消尚未执行的阶段。新建与遗迹重置按条件补出物品，读档恢复已登记物品的洞内状态。"
 aliases: ["cave_hole", "遗迹地洞", "遗迹地洞掉落", "地洞击退"]
 tags: [prefab, worldgen, loot]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/cave_hole.lua", "prefabs/atrium_gate.lua", "components/objectspawner.lua", "components/map.lua", "components/inventoryitem.lua", "brains/wobycommon.lua", "stategraphs/SGwilson.lua", "actions.lua", "util.lua", "map/rooms/cave/ruins.lua", "map/layouts.lua", "map/tasks/ruins.lua", "map/maze_layouts.lua", "map/static_layouts/military_entrance.lua", "map/static_layouts/spiral.lua", "map/static_layouts/rooms/atrium_start/atrium_start.lua", "map/static_layouts/rooms/atrium_hallway/long.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -36,7 +36,7 @@ status: active
 
 ## 闯入判定与弹出
 
-主模拟的逐玩家检测以外圈半径 2.75 为近／远阈值。进入后给玩家建每秒一次、零起延的检查。检查通过才开始约 2 秒的预警倒计时，预警出现后再等 2 秒尝试击退。多个地洞共享玩家身上的任务和近洞计数。接近组件判定玩家离开最后一个计数地洞时，清除周期检查与尚未执行的单次任务，预警前可以取消预警，预警后也可以在第二段到期前取消击退。死亡或幽灵会清任务，`wereplayer` 在检查、警示和击退时跳过。第二段到期且洞实体仍有效时，发出伤害字段为 0 的 `attacked` 与带 `disablecollision` 的 `knockback`，实际击退仍由玩家状态图按当前状态处理。[阈值](../../../raw/current/scripts/prefabs/cave_hole.lua#L95-L98) · [取消与跳过](../../../raw/current/scripts/prefabs/cave_hole.lua#L190-L211) · [事件](../../../raw/current/scripts/prefabs/cave_hole.lua#L213-L231) · [两段计时与离开回调](../../../raw/current/scripts/prefabs/cave_hole.lua#L233-L278) · [组件接线](../../../raw/current/scripts/prefabs/cave_hole.lua#L337-L341) · [玩家受击](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1877) · [击退消费](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1994) · [[reference/prefabs/cavehole_flick#注册与构造|预警及弹出 FX]]
+主模拟的逐玩家检测以外圈半径 2.75 为近／远阈值。进入后给玩家建每秒一次、零起延的检查。检查通过才开始约 2 秒的预警倒计时，预警出现后再等 2 秒尝试击退。多个地洞共享玩家身上的任务和近洞计数。接近组件判定玩家离开最后一个计数地洞时，清除周期检查与尚未执行的单次任务，预警前可以取消预警，预警后也可以在第二段到期前取消击退。死亡或幽灵会清任务，`wereplayer` 在检查、警示和击退时跳过。第二段到期且洞实体仍有效时，发出伤害字段为 0 的 `attacked` 与带 `disablecollision` 的 `knockback`，实际击退仍由玩家状态图按当前状态处理。[阈值](../../../raw/current/scripts/prefabs/cave_hole.lua#L95-L98) · [取消与跳过](../../../raw/current/scripts/prefabs/cave_hole.lua#L190-L211) · [事件](../../../raw/current/scripts/prefabs/cave_hole.lua#L213-L231) · [两段计时与离开回调](../../../raw/current/scripts/prefabs/cave_hole.lua#L233-L278) · [组件接线](../../../raw/current/scripts/prefabs/cave_hole.lua#L337-L341) · [玩家受击](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1883) · [击退消费](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2000) · [[reference/prefabs/cavehole_flick#注册与构造|预警及弹出 FX]]
 
 ## 关联机制导航
 
@@ -50,5 +50,6 @@ status: active
 
 - 源码审阅 2026-11-28，Steam build 26797476。核对布局入口、出物和重置、物品后置恢复、物理、接近检测与玩家状态图。精确名反查覆盖可读 Lua 的场景、布局、房间和生成链。未抽样地图库存、旧档实际时序与多洞边缘表现。
 - 游戏运行未执行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/landmark-natural-resources-index|野生采集物与地貌]]。

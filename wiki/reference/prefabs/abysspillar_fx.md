@@ -1,12 +1,12 @@
 ---
 title: "深渊石柱坍塌与重建特效（abysspillar_fx）"
 created: "2026-11-02"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: prefab
 summary: "深渊石柱坍塌动画与试炼重建动画共享的联网实体；区分纯坍塌和可恢复实体石柱的形成状态。"
 aliases: ["abysspillar_fx", "深渊石柱特效", "深渊柱坍塌", "深渊柱重建"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/abysspillar.lua", "prefabs/abysspillar_trial.lua", "prefabs/lightsout_trial.lua", "components/abysspillargroup.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -46,5 +46,6 @@ status: active
 
 - 源码审阅：2026-11-02，Steam buildid 26335394；核验注册、工厂、状态／端／声音／存档及两个试炼的生成回调；对整个 `raw/current/scripts` 检索完整名 `abysspillar_fx` 和 `StartForming(`，区分依赖声明与实际生成，并追到组组件的生成与追踪。未核验动画包内部、模组动态调用和游戏运行。
 - 2026-11-28，Steam build 26797476。复核注册与端分界、坍塌、两种试炼的生成回调、形成状态与声音、柱群追踪移交及存读档。四份 Lua 源文件与 build 26335394 逐文件哈希一致。重查当前 Lua 的 `abysspillar_fx` 及 `StartForming` 调用，并在当前简中词表中重查精确译名键。动画包内的表现、模组调用和游戏运行仍未验证。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：lightsout_trial.lua 的 AllPlayers 选点修正与本页的 abysspillar 表现无关；引用行同行同文。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]。

@@ -1,12 +1,12 @@
 ---
 title: "centipedebody"
 created: "2026-10-28"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: component
 summary: "多节蜈蚣型 Boss 的体节编排组件：控制器实体统一生成/约束/驱动头与躯干链，支持双头换控、睡眠停摆与吃瘴气增节。"
 aliases: ["centipedebody", "蜈蚣体节", "影子蜈蚣控制器", "多节 Boss 编排"]
 tags: [component, creature, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/centipedebody.lua", "prefabs/shadowthrall_centipede.lua", "brains/shadowthrall_centipede_controller_brain.lua", "brains/shadowthrall_centipede_brain.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -56,7 +56,7 @@ if not POPULATING then
 end
 ```
 
-- 调整与验证：`turnspeed` 是每秒朝向插值比例（1.5 为原版值，[调参](../../../raw/current/scripts/tuning.lua#L8886)）；验证顺序——成链后拖动控制头，各节应延迟跟随且转向平滑。
+- 调整与验证：`turnspeed` 是每秒朝向插值比例（1.5 为原版值，[调参](../../../raw/current/scripts/tuning.lua#L8920)）；验证顺序——成链后拖动控制头，各节应延迟跟随且转向平滑。
 
 ## 常见陷阱与限制
 
@@ -73,3 +73,4 @@ end
 相关：[[reference/components/aoespell]]、[[reference/components/shadowdominance]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 3 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-08）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

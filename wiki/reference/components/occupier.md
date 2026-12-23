@@ -1,12 +1,12 @@
 ---
 title: "occupier"
 created: "2026-10-22"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "为笼中鸟等占用者保存宿主引用并接收入驻回调，实际收纳、释放与存档交给 occupiable。"
 aliases: ["笼中鸟宿主", "占用者引用", "金丝雀入笼回调", "occupier"]
 tags: [component, creature, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/occupier.lua", "components/occupiable.lua", "prefabs/birds.lua", "prefabs/birdcage.lua", "componentactions.lua", "actions.lua", "entityscript.lua", "mainfunctions.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -32,7 +32,7 @@ status: active
 
 ### 动作、保存与离开
 
-库存物品的 occupier 动作消费者遍历 OCCUPANTTYPE，匹配物品类型标签与目标 `<类型>_occupiable` 标签后提供 STORE，骑乘还有限制；服务端 STORE 再检查双方组件／CanOccupy，移出库存后 Occupy。仅加组件不会自动变成可拾取鸟或提供任意住户动作。[动作候选](../../../raw/current/scripts/componentactions.lua#L1516-L1533) [执行](../../../raw/current/scripts/actions.lua#L2593-L2597)
+库存物品的 occupier 动作消费者遍历 OCCUPANTTYPE，匹配物品类型标签与目标 `<类型>_occupiable` 标签后提供 STORE，骑乘还有限制；服务端 STORE 再检查双方组件／CanOccupy，移出库存后 Occupy。仅加组件不会自动变成可拾取鸟或提供任意住户动作。[动作候选](../../../raw/current/scripts/componentactions.lua#L1525-L1542) [执行](../../../raw/current/scripts/actions.lua#L2594-L2598)
 
 occupier 自身没有 OnSave／OnLoad／删除清理。宿主 occupiable 保存占用者完整记录，SpawnSaveRecord 先还原其持久化数据，再由宿主 Occupy 重建 owner 并再次调用 onoccupied；不要额外保存旧实体引用。[组件全文](../../../raw/current/scripts/components/occupier.lua#L1-L15) [嵌套记录](../../../raw/current/scripts/components/occupiable.lua#L120-L134) [实体恢复](../../../raw/current/scripts/mainfunctions.lua#L464-L503)
 
@@ -69,7 +69,7 @@ end)
 
 - **SetOwner 就完成入住**：它不检查目标是否已被占用，也不写目标 occupant；必须由 occupiable 完成双边关系，详见 [[reference/components/occupiable#关键接口]]。
 - **把 onoccupied 当入／离双向事件**：原版金丝雀函数虽能处理非 cage 参数，Harvest 并不会这样调用；若新增长期任务，需要实际离开路径的清理，不能只写一个永远收不到的 nil 分支。[原函数](../../../raw/current/scripts/prefabs/birds.lua#L167-L173) [释放](../../../raw/current/scripts/components/occupiable.lua#L104-L118)
-- **直接移组件或删除鸟笼即可放鸟**：移组件不解除双边关系；直接删除宿主会删除子体。遵循宿主 Harvest／落地路径，不能把仅 owner 引用当作完整生命周期。[移组件](../../../raw/current/scripts/entityscript.lua#L670-L684) [删除子体](../../../raw/current/scripts/entityscript.lua#L1779-L1783) [原版锤毁](../../../raw/current/scripts/prefabs/birdcage.lua#L372-L387)
+- **直接移组件或删除鸟笼即可放鸟**：移组件不解除双边关系；直接删除宿主会删除子体。遵循宿主 Harvest／落地路径，不能把仅 owner 引用当作完整生命周期。[移组件](../../../raw/current/scripts/entityscript.lua#L670-L684) [删除子体](../../../raw/current/scripts/entityscript.lua#L1787-L1791) [原版锤毁](../../../raw/current/scripts/prefabs/birdcage.lua#L372-L387)
 
 ## 验证记录
 
@@ -81,3 +81,4 @@ end)
 
 相关：[[reference/components/occupiable]]；[[reference/components/perishable]]；[[reference/components/inventoryitem]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

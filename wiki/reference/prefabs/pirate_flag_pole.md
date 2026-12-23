@@ -1,12 +1,12 @@
 ---
 title: "月亮码头海盗旗（pirate_flag_pole）"
 created: "2026-11-21"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "月亮码头与海盗船上的装饰旗杆，袭击和宝藏投递共用生成入口。锤拆未烧焦的旗杆返 1 黑旗、1 木头，烧焦后仍返这两件。宝藏中的专属蓝图可教授建造。"
 aliases: ["pirate_flag_pole", "pirate_flag_pole_placer", "月亮码头海盗旗", "海盗旗杆", "锤海盗旗", "怎么获得黑旗", "海盗旗蓝图"]
 tags: [prefab, building, recipe, loot]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/pirate_flag_pole.lua", "prefabutil.lua", "prefabs/blueprint.lua", "prefabs/pirate_stash.lua", "map/layouts.lua", "map/static_layouts/monkeyisland_01.lua", "map/monkeyisland_worldgen.lua", "components/piratespawner.lua", "components/lootdropper.lua", "components/workable.lua", "components/map.lua", "components/builder.lua", "recipe.lua", "recipes.lua", "standardcomponents.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -27,7 +27,7 @@ size_class: simple
 
 | 注册名 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
-| `pirate_flag_pole` | `fn` 设半径 0.2 的障碍物碰撞、智能间距半径 0.75、地图图标与初始 `idle1` 动画；`SetPristine` 后主模拟挂检查、锤拆、燃烧和传播。 | 简中 NAMES 是“月亮码头海盗旗”。[注册](../../../raw/current/scripts/prefabs/pirate_flag_pole.lua#L162)、[构造](../../../raw/current/scripts/prefabs/pirate_flag_pole.lua#L102-L157)、[简中名称](../../../raw/current/scripts/languages/chinese_s.po#L347055-L347057) |
+| `pirate_flag_pole` | `fn` 设半径 0.2 的障碍物碰撞、智能间距半径 0.75、地图图标与初始 `idle1` 动画；`SetPristine` 后主模拟挂检查、锤拆、燃烧和传播。 | 简中 NAMES 是“月亮码头海盗旗”。[注册](../../../raw/current/scripts/prefabs/pirate_flag_pole.lua#L162)、[构造](../../../raw/current/scripts/prefabs/pirate_flag_pole.lua#L102-L157)、[简中名称](../../../raw/current/scripts/languages/chinese_s.po#L349760-L349762) |
 | `pirate_flag_pole_placer` | `MakePlacer` 创建不联网、不存档的放置预览，挂 `placer` 组件。 | 旗杆配方引用此注册，动画为 `placer`。[注册](../../../raw/current/scripts/prefabs/pirate_flag_pole.lua#L163)、[预览工厂](../../../raw/current/scripts/prefabutil.lua#L1-L32)、[配方](../../../raw/current/scripts/recipes.lua#L639) |
 
 ## 世界生成与学习建造
@@ -47,7 +47,7 @@ size_class: simple
 
 ## 常见陷阱与限制
 
-- **锤拆按配方返料。** 普通工作完成逐项向上取整应用 50%，烧焦用 25%，对黑旗 1＋木头 2 均为各 1 件。烧焦另判木炭。燃烧中的结构走通用烧损检查，该结构的返回材料也没有对应的烧毁替换表条目。[配方](../../../raw/current/scripts/recipes.lua#L639)、[比例](../../../raw/current/scripts/tuning.lua#L155-L156)、[按项取整](../../../raw/current/scripts/components/lootdropper.lua#L134-L160)、[烧损处理](../../../raw/current/scripts/components/lootdropper.lua#L415-L445)、[替换表](../../../raw/current/scripts/tuning.lua#L4511-L4530)
+- **锤拆按配方返料。** 普通工作完成逐项向上取整应用 50%，烧焦用 25%，对黑旗 1＋木头 2 均为各 1 件。烧焦另判木炭。燃烧中的结构走通用烧损检查，该结构的返回材料也没有对应的烧毁替换表条目。[配方](../../../raw/current/scripts/recipes.lua#L639)、[比例](../../../raw/current/scripts/tuning.lua#L155-L156)、[按项取整](../../../raw/current/scripts/components/lootdropper.lua#L134-L160)、[烧损处理](../../../raw/current/scripts/components/lootdropper.lua#L415-L445)、[替换表](../../../raw/current/scripts/tuning.lua#L4529-L4548)
 - **旗杆只接本身的装饰与拆除行为。** 主模拟工厂没有船锚、船帆或船员接线。若要改袭击或泊船逻辑，分别查世界的[[reference/components/piratespawner|海盗生成器]]和[[reference/prefabs/boat|船体]]，地图图标仅表明旗杆位置。[旗杆组件](../../../raw/current/scripts/prefabs/pirate_flag_pole.lua#L111-L157)、[刷船](../../../raw/current/scripts/components/piratespawner.lua#L283-L299)
 
 ## 验证记录
@@ -57,5 +57,6 @@ size_class: simple
 - 源码审阅。2026-11-21，Steam build 26474873。核本体与预览、固定布局、码头随机点、海盗船生成、专属蓝图、放置判定、存读、锤拆和烧焦返料。
 - 未覆盖。逐布局实际可达点、平台运行与离线回收的边界、动画素材内容。
 - 游戏运行。未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/facility-settlements-index|聚落与巢穴设施]]。

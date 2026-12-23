@@ -1,13 +1,13 @@
 ---
 title: "lordfruitflytrigger"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "果蝇王的范围触发器（未接线）：扫描 15 距离内带 _activatefn 的实体并触发一次，死亡暂停、复活恢复；当前版本无任何挂载者。"
 aliases: ["lordfruitflytrigger", "果蝇王触发器"]
 tags: [component, callback]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/lordfruitflytrigger.lua", "prefabs/farm_plants.lua", "components/singingshelltrigger.lua"]
 reliability: verified
 validation: source-reviewed
@@ -37,7 +37,7 @@ status: active
 
 ### 设计意图还原（未接线，勿当现成能力）
 
-- 前提与选择：目标实体需暴露 `inst._activatefn`；原版对应点是农场作物——`farm_plants.lua:839` 设 `inst._activatefn = PushFruitFlySpawnerEvent`，其实现推 `ms_fruitflyspawneractive` 事件（`farm_plants.lua:680-683`）。[作物侧钩子](../../../raw/current/scripts/prefabs/farm_plants.lua#L839)
+- 前提与选择：目标实体需暴露 `inst._activatefn`；原版对应点是农场作物——`farm_plants.lua:841` 设 `inst._activatefn = PushFruitFlySpawnerEvent`，其实现推 `ms_fruitflyspawneractive` 事件（`farm_plants.lua:680-683`）。[作物侧钩子](../../../raw/current/scripts/prefabs/farm_plants.lua#L841)
 - 生效与撤销：若要启用，需在 lordfruitfly（或自定义实体）master postinit 手动挂组件并保证目标带 `fruitflyspawner` 标签；无存读钩子，纯运行期状态。
 
 ```lua
@@ -52,7 +52,7 @@ inst.components.lordfruitflytrigger.trigger_range = 15
 
 - **以为挂了就会生效：** 该组件在 steam-buildid:26230496 内是孤儿组件，无 AddComponent 调用、无读者；农场催果蝇的实际链路是 farming_manager 直接按 `ms_fruitflyspawneractive` 事件与计时器运作（`components/farming_manager.lua:220-228`）。[实际链路](../../../raw/current/scripts/components/farming_manager.lua#L220-L228)
 - **目标缺 `_activatefn`：** 扫描到无钩子的 `fruitflyspawner` 实体会在调用处报错；沿用前确认目标已设钩子。[调用点](../../../raw/current/scripts/components/lordfruitflytrigger.lua#L74)
-- **与 singingshelltrigger 的差异：** 后者已接线（玩家挂载，`player_common.lua:2845`，触发唱石 `PlaySound`），本组件触发半径与目标集不同，二者不可混用。
+- **与 singingshelltrigger 的差异：** 后者已接线（玩家挂载，`player_common.lua:2846`，触发唱石 `PlaySound`），本组件触发半径与目标集不同，二者不可混用。
 
 ## 验证记录
 
@@ -60,3 +60,4 @@ inst.components.lordfruitflytrigger.trigger_range = 15
 - 结构检查：2026-10-28 validate_page.py 通过；validate_source_links.py --strict 锚点通过（见批级记录）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

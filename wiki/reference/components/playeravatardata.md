@@ -1,12 +1,12 @@
 ---
 title: "playeravatardata"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "把玩家头像信息（名字/皮肤/年龄/装备）存为实体上的 net 变量，让尸体、骨架、稻草人等非玩家实体也能像客户端表一样提供 GetData。"
 aliases: ["玩家头像数据", "playeravatardata", "尸体外观数据", "稻草人装扮数据"]
 tags: [component]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/playeravatardata.lua", "prefabs/player_common.lua", "prefabs/corpses_defs.lua", "prefabs/scarecrow.lua", "prefabs/skeleton.lua", "prefabs/shallow_grave.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：需要"某个实体对外呈现一名玩家的客户端数据"（头像名、prefab、皮肤、年龄、装备）时挂载；核心是替代 `TheNet:GetClientTableForUser` 供 UI 复用同一数据形状（[GetData](../../../raw/current/scripts/components/playeravatardata.lua#L100-L105)）。
-- 优先使用：先按需调 `AddXxxData(save)` 声明字段组，再 `SetData(client_obj)` 写入、`GetData()` 读取；玩家原版直接 `AddPlayerData(true)`（[挂载](../../../raw/current/scripts/prefabs/player_common.lua#L2511)）。
+- 优先使用：先按需调 `AddXxxData(save)` 声明字段组，再 `SetData(client_obj)` 写入、`GetData()` 读取；玩家原版直接 `AddPlayerData(true)`（[挂载](../../../raw/current/scripts/prefabs/player_common.lua#L2512)）。
 - 重要副作用：每组字段创建 net 变量（`net_string` 等），写入即跨端同步；`GetData()` 总是返回新表，调用方可随意改写（[注释](../../../raw/current/scripts/components/playeravatardata.lua#L100-L102)）。
 - 修改边界：未调用任何 `AddXxxData` 时 `hasdata` 为 nil，`GetData` 退化为按 `inst.userid` 查真实客户端表，`SetData`/`OnSave`/`OnLoad` 直接返回（[守卫](../../../raw/current/scripts/components/playeravatardata.lua#L143-L145)）。
 
@@ -52,7 +52,7 @@ inst.components.playeravatardata:SetData({ name = doer:GetDisplayName(), prefab 
 local data = inst.components.playeravatardata:GetData()
 ```
 
-- 调整与验证：客户端动作预览也走该组件——`playercontroller` 对目标 `GetData()` 拿 client_obj（[读取](../../../raw/current/scripts/components/playercontroller.lua#L2385-L2386)）；装扮弹窗同样按此读（[弹窗](../../../raw/current/scripts/widgets/dressupavatarpopup.lua#L124)）。
+- 调整与验证：客户端动作预览也走该组件——`playercontroller` 对目标 `GetData()` 拿 client_obj（[读取](../../../raw/current/scripts/components/playercontroller.lua#L2397-L2398)）；装扮弹窗同样按此读（[弹窗](../../../raw/current/scripts/widgets/dressupavatarpopup.lua#L124)）。
 
 ## 常见陷阱与限制
 
@@ -64,3 +64,4 @@ local data = inst.components.playeravatardata:GetData()
 - 源码审阅：2026-10-28，steam-buildid:26230496，覆盖组件全文与 player_common、corpses_defs、skeleton、shallow_grave、scarecrow、playercontroller、dressupavatarpopup 消费点；未运行游戏。
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

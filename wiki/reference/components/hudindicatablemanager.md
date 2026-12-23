@@ -1,7 +1,7 @@
 ---
 title: "hudindicatablemanager"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "非专用端世界上的 HUD 可指示物登记表：hudindicatable 组件在世界上注册/注销自身，管理器按 GUID 维护 items 集合。"
 aliases: ["hudindicatablemanager", "HUD指示物登记表", "屏幕指示管理器"]
@@ -36,7 +36,7 @@ status: active
 
 ### 让实体获得 HUD 追踪（原版参照）
 
-- 前提与选择：实际接入入口是 [[reference/components/hudindicatable]]：月潜者（`moonstorm_static.lua:508-509`）、玩家（`player_common.lua:2587-2588`）、Wagstaff（`wagstaff_npc.lua:469-470`）挂组件并用 `SetShouldTrackFunction` 控制可追踪条件；管理器无需手动触碰。[示例](../../../raw/current/scripts/prefabs/moonstorm_static.lua#L508-L509)
+- 前提与选择：实际接入入口是 [[reference/components/hudindicatable]]：月潜者（`moonstorm_static.lua:508-509`）、玩家（`player_common.lua:2588-2589`）、Wagstaff（`wagstaff_npc.lua:469-470`）挂组件并用 `SetShouldTrackFunction` 控制可追踪条件；管理器无需手动触碰。[示例](../../../raw/current/scripts/prefabs/moonstorm_static.lua#L508-L509)
 - 生效与撤销：挂组件 0 秒后注册、组件移除（含实体删除）时注销并推事件；世界没有该管理器时（专用端）宿主组件的注册路径静默跳过。
 
 ```lua

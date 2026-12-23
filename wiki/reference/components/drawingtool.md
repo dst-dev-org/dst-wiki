@@ -1,12 +1,12 @@
 ---
 title: "drawingtool：把附近物品图标绘到目标上"
 created: "2026-10-23"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "用羽毛笔一类工具选取绘制目标附近的物品图标，并调用 drawable 和工具消费回调。"
 aliases: ["drawingtool", "羽毛笔", "绘制物品图标", "画小木牌", "无限羽毛笔"]
 tags: [component, item, actions, callback, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/drawingtool.lua", "components/drawable.lua", "prefabs/featherpencil.lua", "prefabs/minisign.lua", "actions.lua", "componentactions.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在绘图工具上，选取目标旁的物品图标，交给 [[reference/components/drawable]] 保存和显示；不绘制自由线条，也不寻找工具持有者背包里的素材。[选源](../../../raw/current/scripts/components/drawingtool.lua#L2-L13)
-- 优先使用：正常交互沿用 `DRAW` 动作；自定义工具配置 `SetOnDrawFn`，自定义图样优先配置素材的 `drawimageoverride`／`drawatlasoverride`。[动作门禁](../../../raw/current/scripts/actions.lua#L4282-L4295)、[图像优先序](../../../raw/current/scripts/components/drawingtool.lua#L25-L41)
+- 优先使用：正常交互沿用 `DRAW` 动作；自定义工具配置 `SetOnDrawFn`，自定义图样优先配置素材的 `drawimageoverride`／`drawatlasoverride`。[动作门禁](../../../raw/current/scripts/actions.lua#L4283-L4296)、[图像优先序](../../../raw/current/scripts/components/drawingtool.lua#L25-L41)
 - 重要副作用：先调用目标 `OnDrawn`，再调用工具回调；原版羽毛笔在后者消耗堆叠中的一个物品。[调用顺序](../../../raw/current/scripts/components/drawingtool.lua#L43-L50)、[消费](../../../raw/current/scripts/prefabs/featherpencil.lua#L6-L8)
 - 修改边界：原版工具仅服务端添加组件，目标须自行实现绘制显示及网络字段；本组件没有存读、更新任务或专用移除钩子。[工具工厂](../../../raw/current/scripts/prefabs/featherpencil.lua#L27-L51)、[目标接入](../../../raw/current/scripts/prefabs/minisign.lua#L159-L185)
 
@@ -32,9 +32,9 @@ status: active
 | `SetOnDrawFn` | `(fn)`；回调 `(tool, target, image, src, atlas, bgimage, bgatlas)` | 替换单个工具回调；组件不自动消费耐久或堆叠。[设置](../../../raw/current/scripts/components/drawingtool.lua#L21-L23)、[调用](../../../raw/current/scripts/components/drawingtool.lua#L43-L50) |
 | `Draw` | `(target, image, src, atlas, bgimage, bgatlas)`；无成功返回值 | 仅检查目标及其 drawable 存在；不复查 `CanDraw`、图名或最终图像是否发生变化。[实现](../../../raw/current/scripts/components/drawingtool.lua#L43-L50) |
 
-交互发现只看目标 `drawable` 标签；执行时 `DRAW.fn` 再查 `CanDraw`、获取素材，图名为 nil 返回 `false, "NOIMAGE"`，调用 `Draw` 后返回 true。[动作收集](../../../raw/current/scripts/componentactions.lua#L1134-L1138)、[动作执行](../../../raw/current/scripts/actions.lua#L4282-L4295)
+交互发现只看目标 `drawable` 标签；执行时 `DRAW.fn` 再查 `CanDraw`、获取素材，图名为 nil 返回 `false, "NOIMAGE"`，调用 `Draw` 后返回 true。[动作收集](../../../raw/current/scripts/componentactions.lua#L1143-L1147)、[动作执行](../../../raw/current/scripts/actions.lua#L4283-L4296)
 
-玩家两端都将 `DRAW` 映射到 `dolongaction`；服务端长动作超时调用 `PerformBufferedAction`，不要把提示出现当作已经绘制／消费。[服务端映射](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1459)、[客户端映射](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L729)、[执行点](../../../raw/current/scripts/stategraphs/SGwilson.lua#L8396-L8405)
+玩家两端都将 `DRAW` 映射到 `dolongaction`；服务端长动作超时调用 `PerformBufferedAction`，不要把提示出现当作已经绘制／消费。[服务端映射](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1465)、[客户端映射](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L734)、[执行点](../../../raw/current/scripts/stategraphs/SGwilson.lua#L8400-L8409)
 
 ## 典型接入
 
@@ -62,11 +62,11 @@ end)
 
 ## 常见陷阱与限制
 
-- **绘制按钮存在却报 NOIMAGE：** 发现阶段只认目标标签；真正选源在执行阶段。确认素材位于目标半径 1.5 内、可见且没有排除标签。[发现](../../../raw/current/scripts/componentactions.lua#L1134-L1138)、[失败分支](../../../raw/current/scripts/actions.lua#L4282-L4293)
-- **直接 Draw 绕过禁止重画：** `CanDraw` 是动作层门禁，组件调用者须自行检查；不要直接调用后把无返回值当作失败。[组件](../../../raw/current/scripts/components/drawingtool.lua#L43-L50)、[动作](../../../raw/current/scripts/actions.lua#L4282-L4295)
+- **绘制按钮存在却报 NOIMAGE：** 发现阶段只认目标标签；真正选源在执行阶段。确认素材位于目标半径 1.5 内、可见且没有排除标签。[发现](../../../raw/current/scripts/componentactions.lua#L1143-L1147)、[失败分支](../../../raw/current/scripts/actions.lua#L4283-L4294)
+- **直接 Draw 绕过禁止重画：** `CanDraw` 是动作层门禁，组件调用者须自行检查；不要直接调用后把无返回值当作失败。[组件](../../../raw/current/scripts/components/drawingtool.lua#L43-L50)、[动作](../../../raw/current/scripts/actions.lua#L4283-L4296)
 - **重复绘同图仍消耗工具：** drawable 四个图像字段无变化时不触发目标回调，但工具回调照常调用；如要按实际变化收费，须在调用目标前比较四字段，不能只看工具回调触发。[目标去重](../../../raw/current/scripts/components/drawable.lua#L43-L65)、[工具回调](../../../raw/current/scripts/components/drawingtool.lua#L43-L50)
 - **图名带错后缀或 atlas 缺失：** 主图传给目标的是不带 `.tex` 的名字，小木牌宿主再拼后缀并使用 atlas；背景值则由本组件剥除 `.tex`。自定义资源需另行提供，不由工具注册。[取图](../../../raw/current/scripts/components/drawingtool.lua#L31-L40)、[目标消费](../../../raw/current/scripts/prefabs/minisign.lua#L67-L74)
-- **覆盖函数返回空串仍会消费：** Lua 的空串为真，图像覆盖不会回退；DRAW 仅拒 nil，目标再把空串归 nil，可能变成清图并执行工具回调。覆盖返回 nil 则继续回退库存图名／prefab；要取消绘图应在动作／工具入口明确拒绝，不能依靠空串或 nil 覆盖值取消。[覆盖值](../../../raw/current/scripts/components/drawingtool.lua#L32-L40)、[动作检查](../../../raw/current/scripts/actions.lua#L4288-L4293)、[归一](../../../raw/current/scripts/components/drawable.lua#L43-L65)
+- **覆盖函数返回空串仍会消费：** Lua 的空串为真，图像覆盖不会回退；DRAW 仅拒 nil，目标再把空串归 nil，可能变成清图并执行工具回调。覆盖返回 nil 则继续回退库存图名／prefab；要取消绘图应在动作／工具入口明确拒绝，不能依靠空串或 nil 覆盖值取消。[覆盖值](../../../raw/current/scripts/components/drawingtool.lua#L32-L40)、[动作检查](../../../raw/current/scripts/actions.lua#L4289-L4294)、[归一](../../../raw/current/scripts/components/drawable.lua#L43-L65)
 
 ## 验证记录
 
@@ -79,3 +79,4 @@ end)
 相关：[[reference/components/drawable]]、[[reference/components/inventoryitem]]、[[reference/components/stackable]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

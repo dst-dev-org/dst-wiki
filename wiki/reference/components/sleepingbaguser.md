@@ -1,12 +1,12 @@
 ---
 title: "sleepingbaguser"
 created: "2026-10-17"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "人物侧床具使用任务、三维恢复倍率与可睡回调；由床具建立关系并统一唤醒，不能单独替代睡眠状态图。"
 aliases: ["人物睡眠收益","睡眠回血倍率","睡眠饥饿消耗","睡袋使用者","睡眠门禁","sleepingbaguser"]
 tags: [component, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/sleepingbaguser.lua","components/sleepingbag.lua","prefabs/player_common.lua","stategraphs/SGwilson.lua","entityscript.lua","scheduler.lua","modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -27,7 +27,7 @@ status: active
 | 接口／字段 | 参数或返回 | 条件、作用与证据 |
 |---|---|---|
 | `SetHungerBonusMult(mult)`／`SetHealthBonusMult(mult)`／`SetSanityBonusMult(mult)` | 数值倍率，初始均为 1 | 各自替换单值，不是可叠加来源表。hunger_tick 通常为负，倍率 0.5 即一半睡眠扣量，不是恢复 50% 饥饿。[sleepingbaguser.lua:9](../../../raw/current/scripts/components/sleepingbaguser.lua#L9)、[:16](../../../raw/current/scripts/components/sleepingbaguser.lua#L16)、[:83](../../../raw/current/scripts/components/sleepingbaguser.lua#L83) |
-| `SetCanSleepFn(fn)`／`ShouldSleep()` | `(inst) -> success, reason`／原样返回二值 | 无回调返回 true；函数内部不验证时段、饥饿或危险，也不自行发台词。SGwilson bedroll 入口只取第二个返回值作为 failreason，故 false, nil 在该入口不拒绝。[sleepingbaguser.lua:28](../../../raw/current/scripts/components/sleepingbaguser.lua#L28)、[:70](../../../raw/current/scripts/components/sleepingbaguser.lua#L70)、[SGwilson.lua:12419](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12419 |
+| `SetCanSleepFn(fn)`／`ShouldSleep()` | `(inst) -> success, reason`／原样返回二值 | 无回调返回 true；函数内部不验证时段、饥饿或危险，也不自行发台词。SGwilson bedroll 入口只取第二个返回值作为 failreason，故 false, nil 在该入口不拒绝。[sleepingbaguser.lua:28](../../../raw/current/scripts/components/sleepingbaguser.lua#L28)、[:70](../../../raw/current/scripts/components/sleepingbaguser.lua#L70)、[SGwilson.lua:12482-12484](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12482-L12484 |
 | `DoSleep(bed)` | 有 sleepingbag 的床具实体 | 存 bed、监听世界 phase，取消旧 tick 后按 bed.tick_period 建周期任务；不先 ShouldSleep、不建立双方占用、不进入睡眠 SG。[sleepingbaguser.lua:40](../../../raw/current/scripts/components/sleepingbaguser.lua#L40)、[sleepingbag.lua:61](../../../raw/current/scripts/components/sleepingbag.lua#L61 |
 | `DoWakeUp(nostatechange?)` | boolean? | 取消任务与 phase 监听；非 true 时访问人物 inventory／SG 并切 wakeup，不清 bed 或床具 sleeper。常规从床具 DoWakeUp 调它。[sleepingbaguser.lua:53](../../../raw/current/scripts/components/sleepingbaguser.lua#L53)、[sleepingbag.lua:74](../../../raw/current/scripts/components/sleepingbag.lua#L74 |
 | `SleepTick()` | 无参数 | 读取当前床具增量与人物倍率；好睡眠头饰标签 good_sleep_aid 还乘精神收益。不是任意实体可安全调用的通用治疗入口。[sleepingbaguser.lua:79](../../../raw/current/scripts/components/sleepingbaguser.lua#L79 |
@@ -38,15 +38,15 @@ status: active
 2. 精神未达带惩罚上限时回精神；挨饿仍可走这一步。未挨饿且床具 healthsleep 为真时才调用 health:DoDelta。
 3. 调床具 temperaturetickfn（如存在）；最后若挨饿，通过床具 DoWakeUp 退出。干燥／ambient_temp 由其他组件更新，见 [[reference/components/sleepingbag#关键接口]]。[sleepingbaguser.lua:79](../../../raw/current/scripts/components/sleepingbaguser.lua#L79
 
-世界 phase 变化后，若不等于床具 GetSleepPhase 才请求床具醒来；WatchWorldState 注册并不在 DoSleep 内主动验证当前时段。首次 tick 默认为一个 tick_period 后，而非立即恢复。[sleepingbaguser.lua:32](../../../raw/current/scripts/components/sleepingbaguser.lua#L32)、[:40](../../../raw/current/scripts/components/sleepingbaguser.lua#L40)、[entityscript.lua:1537](../../../raw/current/scripts/entityscript.lua#L1537)、[scheduler.lua:295](../../../raw/current/scripts/scheduler.lua#L295
+世界 phase 变化后，若不等于床具 GetSleepPhase 才请求床具醒来；WatchWorldState 注册并不在 DoSleep 内主动验证当前时段。首次 tick 默认为一个 tick_period 后，而非立即恢复。[sleepingbaguser.lua:32](../../../raw/current/scripts/components/sleepingbaguser.lua#L32)、[:40](../../../raw/current/scripts/components/sleepingbaguser.lua#L40)、[entityscript.lua:1545](../../../raw/current/scripts/entityscript.lua#L1545)、[scheduler.lua:295](../../../raw/current/scripts/scheduler.lua#L295
 
-退出应由床具清双向关联并调使用者取消任务；原 SG 的 bedroll／tent onexit、人物 OnDespawn 有额外清理。使用者组件没有 OnRemoveFromEntity／OnSave／OnLoad：**在使用中直接移组件可能留下回调引用缺失组件**，先经床具唤醒，不手写 bed 字段代替退出；配置在初始化重施。[sleepingbaguser.lua:32](../../../raw/current/scripts/components/sleepingbaguser.lua#L32)、[:53](../../../raw/current/scripts/components/sleepingbaguser.lua#L53)、[SGwilson.lua:12492](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12504)、[:12586](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12598)、[player_common.lua:1417](../../../raw/current/scripts/prefabs/player_common.lua#L1417
+退出应由床具清双向关联并调使用者取消任务；原 SG 的 bedroll／tent onexit、人物 OnDespawn 有额外清理。使用者组件没有 OnRemoveFromEntity／OnSave／OnLoad：**在使用中直接移组件可能留下回调引用缺失组件**，先经床具唤醒，不手写 bed 字段代替退出；配置在初始化重施。[sleepingbaguser.lua:32](../../../raw/current/scripts/components/sleepingbaguser.lua#L32)、[:53](../../../raw/current/scripts/components/sleepingbaguser.lua#L53)、[SGwilson.lua:12555](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12555)、[:12649](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12649)、[player_common.lua:1417](../../../raw/current/scripts/prefabs/player_common.lua#L1417
 
 ## 典型接入
 
 ### 人物睡床回血翻倍且睡眠饥饿扣量减半
 
-目标模组 `modmain.lua`；普通人物已有 sleepingbaguser，复用原床具和人物动画，不新建资源。改人物侧两个倍率，让所有使用该组件结算的床具受影响；不修改床具 tick 或通用 hunger 消耗速率。[player_common.lua:2829](../../../raw/current/scripts/prefabs/player_common.lua#L2829)、[modutil.lua:586](../../../raw/current/scripts/modutil.lua#L586
+目标模组 `modmain.lua`；普通人物已有 sleepingbaguser，复用原床具和人物动画，不新建资源。改人物侧两个倍率，让所有使用该组件结算的床具受影响；不修改床具 tick 或通用 hunger 消耗速率。[player_common.lua:2830](../../../raw/current/scripts/prefabs/player_common.lua#L2830)、[modutil.lua:586](../../../raw/current/scripts/modutil.lua#L586
 
 ```lua
 AddPlayerPostInit(function(inst)
@@ -63,7 +63,7 @@ end)
 
 ### 只限制睡袋入口时如何接可睡回调
 
-已有服务端角色初始化中可接 SetCanSleepFn；需要拒绝时返回 `false, "ANNOUNCE_..."`，reason 须是目标人物已有或模组已配置的有效字符串键，并保留之前回调的拒绝结果。**本页不提供“禁止一切睡眠”的代码**：当前 bedroll 只消费 reason，tent 入口没有同样调用，DoSleep 也不自动调用。若要全床具／催眠门禁，必须逐入口核验，不滥用此单回调。[sleepingbaguser.lua:70](../../../raw/current/scripts/components/sleepingbaguser.lua#L70)、[SGwilson.lua:12419](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12431)、[:12516](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12528)
+已有服务端角色初始化中可接 SetCanSleepFn；需要拒绝时返回 `false, "ANNOUNCE_..."`，reason 须是目标人物已有或模组已配置的有效字符串键，并保留之前回调的拒绝结果。**本页不提供“禁止一切睡眠”的代码**：当前 bedroll 只消费 reason，tent 入口没有同样调用，DoSleep 也不自动调用。若要全床具／催眠门禁，必须逐入口核验，不滥用此单回调。[sleepingbaguser.lua:70](../../../raw/current/scripts/components/sleepingbaguser.lua#L70)、[SGwilson.lua:12482](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12482)、[:12579](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12579)
 
 ## 常见陷阱与限制
 
@@ -86,3 +86,4 @@ end)
 相关：[[reference/components/sleepingbag]]；[[reference/components/health]]；[[reference/components/hunger]]；[[reference/components/sanity]]；[[reference/components/grogginess]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

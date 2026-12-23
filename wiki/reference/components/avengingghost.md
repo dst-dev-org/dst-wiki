@@ -1,12 +1,12 @@
 ---
 title: "avengingghost"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "玩家复仇幽灵计时组件：Wendy 技能解锁后玩家变鬼时进入限时强化复仇状态，服务端计时并经网络字段同步给 HUD 徽章。"
 aliases: ["复仇幽灵", "avengingghost", "Wendy 变鬼强化", "复仇倒计时"]
 tags: [component, server-client, lifecycle, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/avengingghost.lua", "prefabs/player_common.lua", "prefabs/skilltree_wendy.lua", "widgets/statusdisplays.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：玩家通用组件（所有机器安装，服务端跑逻辑）；当玩家变鬼且附近有激活了 Wendy 技能 `wendy_avenging_ghost` 的玩家时，给鬼魂 15 秒强化复仇期（伤害随时段变化、附加特效与光环）。[安装](../../../raw/current/scripts/prefabs/player_common.lua#L2525) [技能判定](../../../raw/current/scripts/components/avengingghost.lua#L72-L88)
+- 职责与适用：玩家通用组件（所有机器安装，服务端跑逻辑）；当玩家变鬼且附近有激活了 Wendy 技能 `wendy_avenging_ghost` 的玩家时，给鬼魂 15 秒强化复仇期（伤害随时段变化、附加特效与光环）。[安装](../../../raw/current/scripts/prefabs/player_common.lua#L2526) [技能判定](../../../raw/current/scripts/components/avengingghost.lua#L72-L88)
 - 优先使用：读剩余时间／上限用 `GetTime()`／`GetMaxTime()`（双端）；自然触发走 `ms_becameghost` → `ShouldAvenge` → `StartAvenging`。[触发](../../../raw/current/scripts/components/avengingghost.lua#L43-L52)
 - 重要副作用：开始复仇会暂存并随时段改写 `combat.defaultdamage`、生成 `abigail_attack_fx` 子实体、开光环、播循环音效并改玩家染色；结束或复活（`ms_respawnedfromghost`）全部还原。[开启](../../../raw/current/scripts/components/avengingghost.lua#L110-L133) [还原](../../../raw/current/scripts/components/avengingghost.lua#L135-L159)（[[reference/prefabs/abigail_attack_fx|阿比盖尔攻击环特效]]）
 - 修改边界：全部状态变更仅主模拟；客户端只有三个只读网络字段与 HUD 徽章消费。被区域攻击命中会刷新 1.1 秒减速计时器，使倒计时按 0.5 倍速流失。[减速](../../../raw/current/scripts/components/avengingghost.lua#L161-L169)
@@ -38,7 +38,7 @@ status: active
 
 ### 客户端读取复仇倒计时
 
-- 前提与选择：组件在玩家实体上双端存在（player_common 在 pristine 前安装），客户端直接读网络字段即可，无需 replica；原版 HUD 徽章即此用法。[公共段安装](../../../raw/current/scripts/prefabs/player_common.lua#L2525)
+- 前提与选择：组件在玩家实体上双端存在（player_common 在 pristine 前安装），客户端直接读网络字段即可，无需 replica；原版 HUD 徽章即此用法。[公共段安装](../../../raw/current/scripts/prefabs/player_common.lua#L2526)
 
 ```lua
 local function GetAvengeTimeLeft(player)
@@ -66,3 +66,4 @@ end
 
 相关：[[reference/components/combat]]、[[reference/components/aura]]
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

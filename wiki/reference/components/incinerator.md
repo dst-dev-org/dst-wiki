@@ -1,12 +1,12 @@
 ---
 title: "incinerator"
 created: "2026-10-24"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "按过滤器销毁容器槽内整堆物品，发送焚烧与杀生事件，并由炉具宿主管理动作、动画和开关。"
 aliases: ["incinerator", "容器焚烧", "批量销毁物品", "龙鳞火炉焚烧", "onincinerated"]
 tags: [component, item, callback, actions, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/incinerator.lua", "components/container.lua", "prefabs/dragonfurnace.lua", "containers.lua", "componentactions.lua", "actions.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：处理宿主 container 的全部槽位，将符合过滤条件的**整堆实体**移出并删除；不处理 inventory，也不直接点燃物品、产生灰烬或燃料。原版 dragonflyfurnace 在服务端把容器和本组件接在一起。[执行](../../../raw/current/scripts/components/incinerator.lua#L40-L54) [逐槽删除](../../../raw/current/scripts/components/container.lua#L330-L364) [端界与安装](../../../raw/current/scripts/prefabs/dragonfurnace.lua#L177-L199)
 - 优先使用：先配置 container，再设置物品过滤与完成回调，执行用 `Incinerate(doer)`；容器布局／网络和普通移除语义复用 [[reference/components/container]]，不靠焚烧组件生成 UI。[原版安装](../../../raw/current/scripts/prefabs/dragonfurnace.lua#L193-L199)
 - 重要副作用：每个被移出的物品先播放可选声音、收到 onincinerated，操作者可能收到 murdered／killed，再由容器删除；所有槽处理后才回调炉具。不是普通攻击或逐点 Health 扣减。[预销毁回调](../../../raw/current/scripts/components/incinerator.lua#L16-L37) [删除顺序](../../../raw/current/scripts/components/container.lua#L351-L360)
-- 修改边界：直接执行只检查 container 存在，不复查开箱者、距离、骑乘或烧毁状态；这些动作候选条件不能代替自定义服务端入口的权限核验。空容器或过滤全拒仍可回调并返回 true。[执行门禁](../../../raw/current/scripts/components/incinerator.lua#L40-L54) [候选](../../../raw/current/scripts/componentactions.lua#L442-L449)
+- 修改边界：直接执行只检查 container 存在，不复查开箱者、距离、骑乘或烧毁状态；这些动作候选条件不能代替自定义服务端入口的权限核验。空容器或过滤全拒仍可回调并返回 true。[执行门禁](../../../raw/current/scripts/components/incinerator.lua#L40-L54) [候选](../../../raw/current/scripts/componentactions.lua#L451-L458)
 
 ## 关键接口
 
@@ -47,7 +47,7 @@ status: active
 1. dragonfurnace 工厂先 `container:WidgetSetup("dragonflyfurnace")`，再加 incinerator 和两个回调。布局资源、2×2 槽位与按钮在 containers.lua，组件本身没有网络变量或布局代码。[安装](../../../raw/current/scripts/prefabs/dragonfurnace.lua#L193-L199) [布局](../../../raw/current/scripts/containers.lua#L2052-L2080)
 2. 原炉具过滤器拒绝 winter_food4、irreplaceable、以及仍有内容的子容器；这些是**宿主策略**，不是通用组件默认。布局入槽检查另外拒绝 irreplaceable，仍应保留执行过滤，防止绕过入槽路径的数据被毁。[执行过滤](../../../raw/current/scripts/prefabs/dragonfurnace.lua#L126-L138) [入槽检查](../../../raw/current/scripts/containers.lua#L2083-L2084)
 3. 完成回调播放 incinerate→hi、关容器、设 canbeopened=false，等当前动画剩余时间加1帧再开放。动画由删除完成后的宿主回调启动，不能把动画开场当作稍后才删除内容。[宿主回调](../../../raw/current/scripts/prefabs/dragonfurnace.lua#L108-L123) [先删后回调](../../../raw/current/scripts/components/incinerator.lua#L44-L47)
-4. 右键候选要求未 burnt、未骑乘、容器非空且 doer 已打开；INCINERATE 动作则直接转调组件，人物两端映射 doshortaction。容器按钮还有自己的可用判断与 BufferedAction／RPC 分派，不把“按钮可点”当通用安全入口。[右键收集](../../../raw/current/scripts/componentactions.lua#L442-L449) [动作](../../../raw/current/scripts/actions.lua#L6046-L6051) [人物SG](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1710) [客户端SG](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L943) [按钮](../../../raw/current/scripts/containers.lua#L2087-L2096)
+4. 右键候选要求未 burnt、未骑乘、容器非空且 doer 已打开；INCINERATE 动作则直接转调组件，人物两端映射 doshortaction。容器按钮还有自己的可用判断与 BufferedAction／RPC 分派，不把“按钮可点”当通用安全入口。[右键收集](../../../raw/current/scripts/componentactions.lua#L451-L458) [动作](../../../raw/current/scripts/actions.lua#L6054-L6059) [人物SG](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1716) [客户端SG](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L948) [按钮](../../../raw/current/scripts/containers.lua#L2087-L2096)
 
 ### 识别杀生反馈与实际资源依赖
 
@@ -69,3 +69,4 @@ status: active
 - 游戏运行：未运行；多人并发、过滤器动态变化、整堆杀生统计、自定义声音与嵌套容器销毁未实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,14 +1,14 @@
 ---
 title: "晶洞果与夜莓：开壳计时、生熟两态与夜视 buff（ancientfruit_gem、ancientfruit_nightvision、ancientfruit_nightvision_cooked、nightvision_buff）"
 created: "2026-11-09"
-updated: "2026-11-10"
+updated: "2026-12-20"
 type: prefab
 summary: "ancienttree_fruits.lua 的四个注册：晶洞果靠 HASHEATER 火源累计温度，只有温度到 35 才 Resume 的 30 秒开壳计时结束后掉一颗加权宝石；生夜莓才挂 cookable 与食用回调，且回调要求进食者有 playervision 才挂 240 秒 nightvision_buff（强制夜视＋每秒理智惩罚，重吃只重置时长），熟莓无回调、不再给夜视。"
 aliases: ["ancientfruit_gem", "ancientfruit_nightvision", "ancientfruit_nightvision_cooked", "nightvision_buff", "晶洞果", "夜莓", "熟夜莓", "Geode Fruit", "Nightberry", "宝石果（俗称）", "夜视果"]
 tags: [prefab, item, food]
 size_class: complex
-dst_build: "steam-buildid:26474873"
-sources: ["prefabs/ancienttree_fruits.lua", "prefabs/ancienttree_defs.lua", "prefabs/ancienttrees.lua", "components/edible.lua", "components/eater.lua", "componentactions.lua", "components/perishable.lua", "components/stackable.lua", "components/timer.lua", "components/debuff.lua", "components/debuffable.lua", "components/playervision.lua", "components/sanity.lua", "components/grogginess.lua", "components/heater.lua", "prefabs/campfirefire.lua", "prefabs/coldfirefire.lua", "prefabs/rocky.lua", "entityscript.lua", "util.lua", "tuning.lua", "constants.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:27519578"
+sources: ["prefabs/ancienttree_fruits.lua", "prefabs/ancienttree_defs.lua", "prefabs/ancienttrees.lua", "components/edible.lua", "components/eater.lua", "componentactions.lua", "components/perishable.lua", "components/stackable.lua", "components/timer.lua", "components/debuff.lua", "components/debuffable.lua", "components/playervision.lua", "components/sanity.lua", "components/grogginess.lua", "components/heater.lua", "prefabs/campfirefire.lua", "prefabs/coldfirefire.lua", "prefabs/rocky.lua", "entityscript.lua", "util.lua", "tuning.lua", "constants.lua", "languages/chinese_s.po", "prefabs/amulet.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -19,13 +19,13 @@ status: active
 ## 快速判断
 
 - 职责与适用：`prefabs/ancienttree_fruits.lua` 一个文件返回四个注册——晶洞果 `ancientfruit_gem`、生夜莓 `ancientfruit_nightvision`、熟夜莓 `ancientfruit_nightvision_cooked`、内部 buff 实体 `nightvision_buff`。前三项分两组资产表（果实各一套，两个夜莓共一套），buff 不带资产，依赖表只声明不生成。[注册表](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L660-L664)、[资产与依赖](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L3-L18)
-- 优先使用：要调宝石产出与分布改 `inst.GEMS_WEIGHTS`（只改已有键，见[典型接入](#改晶洞果宝石权重只动已有键)）；要调升温／开壳节奏改 `TUNING.ANCIENTFRUIT_GEM_*`；要调夜视时长改 `TUNING.ANCIENTTREE_NIGHTVISION_FRUIT_BUFF_DURATION`；两件果实的构造在[注册与构造](#注册与构造)。[权重字段](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L273-L274)、[开壳参数](../../../raw/current/scripts/tuning.lua#L8259-L8270)
+- 优先使用：要调宝石产出与分布改 `inst.GEMS_WEIGHTS`（只改已有键，见[典型接入](#改晶洞果宝石权重只动已有键)）；要调升温／开壳节奏改 `TUNING.ANCIENTFRUIT_GEM_*`；要调夜视时长改 `TUNING.ANCIENTTREE_NIGHTVISION_FRUIT_BUFF_DURATION`；两件果实的构造在[注册与构造](#注册与构造)。[权重字段](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L273-L274)、[开壳参数](../../../raw/current/scripts/tuning.lua#L8290-L8301)
 - 重要副作用：开壳计时**只有温度 ≥ 35 时才继续走**，其余时间一律 Pause；计时结束时本体 `canbepickedup=false`、`persists=false`，按叠数逐件掉宝石后自删。`nightvision_buff` 是挂在进食者身上的隐藏实体，同时改 `playervision` 与 `sanity.externalmodifiers`。[计时切换](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L68-L99)、[结算](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L213-L238)、[buff 挂载](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L525-L541)
 - 修改边界：本页只写果实与 buff。远古树本体、树种、树的可采阶段见 [[reference/prefabs/ancient-trees]]、[[reference/prefabs/ancient-tree-seed]]，本页只给 `fruit_prefab` 来源（`TREE_DEFS[type].fruit_prefab`）；宝石物品本身见 [[reference/prefabs/gems]]，腐烂产物见 [[reference/prefabs/spoiled-food]]。
 
 ## 注册与构造
 
-中文名取自 `languages/chinese_s.po` 的 `STRINGS.NAMES`：晶洞果／夜莓／熟夜莓；`nightvision_buff` 无 NAMES，是内部实体（S2）。[三名](../../../raw/current/scripts/languages/chinese_s.po#L338690-L338702)
+中文名取自 `languages/chinese_s.po` 的 `STRINGS.NAMES`：晶洞果／夜莓／熟夜莓；`nightvision_buff` 无 NAMES，是内部实体（S2）。[三名](../../../raw/current/scripts/languages/chinese_s.po#L341335-L341347)
 
 四个注册都不设 StateGraph／Brain，全是物品与 buff 实体；工厂返回值顺序即上表顺序，依赖表里的 `nightvision_buff`／`ancientfruit_nightvision_cooked` 只是声明，不等于构造时生成（S3：各注册的显式 `AddTag` 见各行，helper 间接添加的标签未逐一列出）。[返回](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L660-L664)
 
@@ -45,10 +45,10 @@ status: active
 | 名称 | 定义处 | 值 | 结算处与条件 |
 |---|---|---:|---|
 | `GEMFRUIT_UPDATE_TIME` | [文件常量](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L20) | 2 秒 | `DoPeriodicTask(2, _OnUpdate, 0, 2)`，首次立即执行；等于“每秒 +1 温度”的步长。[挂任务](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L304) |
-| `HATCH_CAMPFIRE_RADIUS` | [tuning](../../../raw/current/scripts/tuning.lua#L1248) | 4 | 以果实为心找 `HASHEATER` 且不含 `INLIMBO` 的实体；与鸟蛋共用同一常量。[搜索](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L45) |
-| `ANCIENTFRUIT_GEM_MIN_HEAT` | [tuning](../../../raw/current/scripts/tuning.lua#L8259) | 40 | 逐个热源累加 `heater:GetHeat`，**累加值首次 ≥ 40 就立刻升温（`+dt`，上限 60）并 `break`**：后面的热源不再读，所以排在后面的冷火不被计入、排在前面的会先拉低累加值；全部读完仍 < 40 才降温（`−dt`，下限 0）。[累加与提前跳出](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L48-L62) |
-| `ANCIENTFRUIT_GEM_TEMPERATURE_THRESHOLD` | [tuning](../../../raw/current/scripts/tuning.lua#L8262-L8268) | MIN 15／WARMED 25／HEATED 35／MAX 60 | ≥MIN 起播 `heating_1`；≥WARMED 播 `heating_2`；≥HEATED 播 `heatin_loop` 并 **Resume** 计时；否则 Pause。[阈值分支](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L68-L99) |
-| `ANCIENTFRUIT_GEM_HATCH_TIME` | [tuning](../../../raw/current/scripts/tuning.lua#L8260) | 30 秒 | 构造即 `StartTimer("hatch_timer", 30)`，但只有温度 ≥35 的帧才会被 Resume。[启动](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L301-L302) |
+| `HATCH_CAMPFIRE_RADIUS` | [tuning](../../../raw/current/scripts/tuning.lua#L1258) | 4 | 以果实为心找 `HASHEATER` 且不含 `INLIMBO` 的实体；与鸟蛋共用同一常量。[搜索](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L45) |
+| `ANCIENTFRUIT_GEM_MIN_HEAT` | [tuning](../../../raw/current/scripts/tuning.lua#L8290) | 40 | 逐个热源累加 `heater:GetHeat`，**累加值首次 ≥ 40 就立刻升温（`+dt`，上限 60）并 `break`**：后面的热源不再读，所以排在后面的冷火不被计入、排在前面的会先拉低累加值；全部读完仍 < 40 才降温（`−dt`，下限 0）。[累加与提前跳出](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L48-L62) |
+| `ANCIENTFRUIT_GEM_TEMPERATURE_THRESHOLD` | [tuning](../../../raw/current/scripts/tuning.lua#L8293-L8299) | MIN 15／WARMED 25／HEATED 35／MAX 60 | ≥MIN 起播 `heating_1`；≥WARMED 播 `heating_2`；≥HEATED 播 `heatin_loop` 并 **Resume** 计时；否则 Pause。[阈值分支](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L68-L99) |
+| `ANCIENTFRUIT_GEM_HATCH_TIME` | [tuning](../../../raw/current/scripts/tuning.lua#L8291) | 30 秒 | 构造即 `StartTimer("hatch_timer", 30)`，但只有温度 ≥35 的帧才会被 Resume。[启动](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L301-L302) |
 | 营火热度 | [等级表](../../../raw/current/scripts/prefabs/campfirefire.lua#L15) | 70／85／100／115 | `GetHeatFn` 按 `firefx.level` 取，缺档回 20；营火任意等级都超过 40。[取值](../../../raw/current/scripts/prefabs/campfirefire.lua#L37-L40) |
 | 冷火 | [热性](../../../raw/current/scripts/prefabs/coldfirefire.lua#L51-L53) | 负 | `SetThermics(false,true)` 且 `GetHeat` 返回负值，会拉低 `heatindex`——但只在其被遍历到、且累加尚未达 40 时才有影响。[累加顺序](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L48-L59) |
 
@@ -75,30 +75,30 @@ status: active
 
 ### 夜莓生熟两态：三维、腐坏与堆叠
 
-生莓三维 12.5／−8／−20，熟莓 18.75／−3／−5；两者都因为负生命或负理智在赋值瞬间被打上 `badfood`。定义处是 `edible` 的赋值行，结算处是 `eater:Eat` 里乘 `foodmemory` 乘 `*absorption` 后的三行 `DoDelta`。三层门要分清：①**吃不吃**由 `PrefersToEat`（食性组）决定，`Eat` 只在它为真时进主分支；②**负值是否结算**由 `DoFoodEffects` 决定——它对“强健胃×怪物肉”“生肉耐受×生肉”“命中食物亲和”返回 false，此时该条负生命／负理智**不计入**（delta 保持 0、不做 `DoDelta`），并不是“才吞得下”；③**生莓才给夜视**：只有生莓挂 `SetOnEatenFn`，且回调里还要求进食者有 `playervision`。[生莓数值](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L446-L451)、[熟莓数值](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L502-L505)、[三维换算](../../../raw/current/scripts/tuning.lua#L2022-L2060)、[结算](../../../raw/current/scripts/components/eater.lua#L198-L256)、[吃不吃](../../../raw/current/scripts/components/eater.lua#L203)、[负值门](../../../raw/current/scripts/components/eater.lua#L211-L213)、[负效果判断](../../../raw/current/scripts/components/eater.lua#L166-L170)、[生莓回调](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L339-L348)、[badfood](../../../raw/current/scripts/components/edible.lua#L1-L7)
+生莓三维 12.5／−8／−20，熟莓 18.75／−3／−5；两者都因为负生命或负理智在赋值瞬间被打上 `badfood`。定义处是 `edible` 的赋值行，结算处是 `eater:Eat` 里乘 `foodmemory` 乘 `*absorption` 后的三行 `DoDelta`。三层门要分清：①**吃不吃**由 `PrefersToEat`（食性组）决定，`Eat` 只在它为真时进主分支；②**负值是否结算**由 `DoFoodEffects` 决定——它对“强健胃×怪物肉”“生肉耐受×生肉”“命中食物亲和”返回 false，此时该条负生命／负理智**不计入**（delta 保持 0、不做 `DoDelta`），并不是“才吞得下”；③**生莓才给夜视**：只有生莓挂 `SetOnEatenFn`，且回调里还要求进食者有 `playervision`。[生莓数值](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L446-L451)、[熟莓数值](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L502-L505)、[三维换算](../../../raw/current/scripts/tuning.lua#L2032-L2070)、[结算](../../../raw/current/scripts/components/eater.lua#L198-L256)、[吃不吃](../../../raw/current/scripts/components/eater.lua#L203)、[负值门](../../../raw/current/scripts/components/eater.lua#L211-L213)、[负效果判断](../../../raw/current/scripts/components/eater.lua#L166-L170)、[生莓回调](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L339-L348)、[badfood](../../../raw/current/scripts/components/edible.lua#L1-L7)
 
 | 项目 | `ancientfruit_nightvision` | `ancientfruit_nightvision_cooked` | 定义／结算 |
 |---|---|---|---|
 | foodtype | `VEGGIE` | 未设，落回 `GENERIC` | `Edible` 构造默认值即 `GENERIC`。[默认](../../../raw/current/scripts/components/edible.lua#L19-L24) |
-| 饥饿／生命／理智 | `CALORIES_SMALL` 12.5／`−HEALING_MEDSMALL` −8／`−SANITY_MEDLARGE` −20 | `CALORIES_MEDSMALL` 18.75／`−HEALING_SMALL` −3／`−SANITY_TINY` −5 | 常量见 tuning；负生命／负理智只在 `DoFoodEffects` 为真时计入（免疫命中则跳过，见上文三层门）；吃熟莓**不会**触发夜视，因为没挂 `SetOnEatenFn`。[常量](../../../raw/current/scripts/tuning.lua#L2022-L2060) |
-| 腐坏（定义值／地面实际） | 定义 `PERISH_FAST`＝2880 秒（6 天）；掉在地上时 ÷`PERISH_GROUND_MULT`(1.5)→1920 秒（4 天） | 定义 `PERISH_SUPERFAST`＝1440 秒（3 天）；地面 960 秒（2 天） | `SetPerishTime` 同时写 `perishtime` 与 `perishremainingtime`，`StartPerishing` 才起 10 秒级轮询；地面且无 owner 时 `modifier` 直接取 1.5，在背包／容器里不乘这一项。[生莓腐坏](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L453-L456)、[熟莓腐坏](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L507-L510)、[SetPerishTime](../../../raw/current/scripts/components/perishable.lua#L188-L196)、[起轮询](../../../raw/current/scripts/components/perishable.lua#L262-L271)、[地面倍率](../../../raw/current/scripts/components/perishable.lua#L97)、[速率结算](../../../raw/current/scripts/components/perishable.lua#L127-L133)、[常量](../../../raw/current/scripts/tuning.lua#L2083) |
-| 腐烂产物 | `spoiled_food` | `spoiled_food` | `Perish` 时按 `onperishreplacement` 生成，堆数超过目标上限会 `SetIgnoreMaxSize`。[替换](../../../raw/current/scripts/components/perishable.lua#L293-L315) |
+| 饥饿／生命／理智 | `CALORIES_SMALL` 12.5／`−HEALING_MEDSMALL` −8／`−SANITY_MEDLARGE` −20 | `CALORIES_MEDSMALL` 18.75／`−HEALING_SMALL` −3／`−SANITY_TINY` −5 | 常量见 tuning；负生命／负理智只在 `DoFoodEffects` 为真时计入（免疫命中则跳过，见上文三层门）；吃熟莓**不会**触发夜视，因为没挂 `SetOnEatenFn`。[常量](../../../raw/current/scripts/tuning.lua#L2032-L2070) |
+| 腐坏（定义值／地面实际） | 定义 `PERISH_FAST`＝2880 秒（6 天）；掉在地上时 ÷`PERISH_GROUND_MULT`(1.5)→1920 秒（4 天） | 定义 `PERISH_SUPERFAST`＝1440 秒（3 天）；地面 960 秒（2 天） | `SetPerishTime` 同时写 `perishtime` 与 `perishremainingtime`，`StartPerishing` 才起 10 秒级轮询；地面且无 owner 时 `modifier` 直接取 1.5，普通容器不走无主分支，带 `spoiler` 的持有者另乘同一倍率。[生莓腐坏](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L453-L456)、[熟莓腐坏](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L507-L510)、[SetPerishTime](../../../raw/current/scripts/components/perishable.lua#L247-L255)、[起轮询](../../../raw/current/scripts/components/perishable.lua#L321-L330)、[spoiler 倍率](../../../raw/current/scripts/components/perishable.lua#L127-L129)、[无主地面倍率](../../../raw/current/scripts/components/perishable.lua#L131-L132)、[速率结算](../../../raw/current/scripts/components/perishable.lua#L154-L155)、[扣时](../../../raw/current/scripts/components/perishable.lua#L190-L196)、[常量](../../../raw/current/scripts/tuning.lua#L2093) |
+| 腐烂产物 | `spoiled_food` | `spoiled_food` | `Perish` 时按 `onperishreplacement` 生成，堆数超过目标上限会 `SetIgnoreMaxSize`。[替换](../../../raw/current/scripts/components/perishable.lua#L352-L374) |
 | 堆叠 | `STACK_SIZE_SMALLITEM`＝40 | 40 | 晶洞果是 `STACK_SIZE_MEDITEM`＝20。[堆叠表](../../../raw/current/scripts/tuning.lua#L82-L83) |
-| 可燃 | `MakeSmallBurnable(SMALL_BURNTIME)`＋`MakeSmallPropagator` | 同左 | `SMALL_BURNTIME`＝30×0.25＝7.5 秒。[常量](../../../raw/current/scripts/tuning.lua#L1681)、[挂载](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L469-L470) |
+| 可燃 | `MakeSmallBurnable(SMALL_BURNTIME)`＋`MakeSmallPropagator` | 同左 | `SMALL_BURNTIME`＝30×0.25＝7.5 秒。[常量](../../../raw/current/scripts/tuning.lua#L1691)、[挂载](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L469-L470) |
 
-上表“地面实际”只对夜莓两态成立：晶洞果没有 `perishable`，不参与任何腐坏计时；夜莓拿在手里或放进容器时按定义值走，只有丢在地上（无 owner）才吃 1.5 倍速率（S5）。
+上表“地面实际”只对夜莓两态成立：晶洞果没有 `perishable`，不参与任何腐坏计时；夜莓以定义值为基准，表中折算假设无其他修正（S5）。直接持有时，穿戴寒冰护符可触发冷藏；装进容器则看容器自身的保鲜与冷藏条件。[寒冰护符](../../../raw/current/scripts/prefabs/amulet.lua#L481-L484)、[装备与冷藏](../../../raw/current/scripts/components/perishable.lua#L91-L116)、[直接持有者与结算](../../../raw/current/scripts/components/perishable.lua#L154-L177)
 
-晶洞果的 `edible` 是 `ELEMENTAL`＋hunger 3，但**默认玩家吃不到**：`EAT` 动作要求施动者的食性组里含该 `edible_<type>` 标签，而玩家食性默认是 `OMNI`，其 `types` 不含 `ELEMENTAL`；真正消费它的是显式声明 `ELEMENTAL` 食性的生物（如岩石龙虾 `SetDiet(EATER_FOODTYPES, EATER_FOODTYPES)`）。未设 `healthvalue`／`sanityvalue` 时取组件默认的 10／0，不要当成“只回 3 点饥饿、无生命”。[EAT 门禁](../../../raw/current/scripts/componentactions.lua#L2683-L2690)、[OMNI 组](../../../raw/current/scripts/constants.lua#L2049-L2063)、[默认食性](../../../raw/current/scripts/components/eater.lua#L18-L24)、[岩石龙虾](../../../raw/current/scripts/prefabs/rocky.lua#L436-L498)
+晶洞果的 `edible` 是 `ELEMENTAL`＋hunger 3，但**默认玩家吃不到**：`EAT` 动作要求施动者的食性组里含该 `edible_<type>` 标签，而玩家食性默认是 `OMNI`，其 `types` 不含 `ELEMENTAL`；真正消费它的是显式声明 `ELEMENTAL` 食性的生物（如岩石龙虾 `SetDiet(EATER_FOODTYPES, EATER_FOODTYPES)`）。未设 `healthvalue`／`sanityvalue` 时取组件默认的 10／0，不要当成“只回 3 点饥饿、无生命”。[EAT 门禁](../../../raw/current/scripts/componentactions.lua#L2692-L2699)、[OMNI 组](../../../raw/current/scripts/constants.lua#L2048-L2062)、[默认食性](../../../raw/current/scripts/components/eater.lua#L18-L24)、[岩石龙虾](../../../raw/current/scripts/prefabs/rocky.lua#L436-L498)
 
 ### 夜视 buff：挂载、时长、叠加与保存
 
-食用回调只有两步：进食者有 `playervision` 就 `AddDebuff("nightvision_buff", "nightvision_buff")`，并把 `grogginess` 抬到至少 1.5（不是加 1.5）。`AddDebuff` 会按需补挂 `debuffable`，实体已死或成鬼时直接拒绝。[回调](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L339-L348)、[AddDebuff 包装](../../../raw/current/scripts/entityscript.lua#L2140-L2156)、[grogginess](../../../raw/current/scripts/components/grogginess.lua#L202-L208)
+食用回调只有两步：进食者有 `playervision` 就 `AddDebuff("nightvision_buff", "nightvision_buff")`，并把 `grogginess` 抬到至少 1.5（不是加 1.5）。`AddDebuff` 会按需补挂 `debuffable`，实体已死或成鬼时直接拒绝。[回调](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L339-L348)、[AddDebuff 包装](../../../raw/current/scripts/entityscript.lua#L2148-L2164)、[grogginess](../../../raw/current/scripts/components/grogginess.lua#L210-L216)
 
 | 环节 | 行为 | 证据 |
 |---|---|---|
-| 时长来源 | `ANCIENTTREE_NIGHTVISION_FRUIT_BUFF_DURATION`＝`total_day_time/2`＝240 秒；buff 一生成就起算，不等 Attach | [tuning](../../../raw/current/scripts/tuning.lua#L8254)、[起算](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L649) |
+| 时长来源 | `ANCIENTTREE_NIGHTVISION_FRUIT_BUFF_DURATION`＝`total_day_time/2`＝240 秒；buff 一生成就起算，不等 Attach | [tuning](../../../raw/current/scripts/tuning.lua#L8285)、[起算](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L649) |
 | 挂载 | 父级设为目标、位置归零；监听目标 `death` → `debuff:Stop()`；`PushForcedNightVision(inst, 1, 四时段同图, true, 粉色环境)`；理智外挂修正器 `−DAPPERNESS_MED_LARGE` | [Attached](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L525-L541)、[色立方](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L321-L335) |
-| 理智结算 | `externalmodifiers` 是 additive 源列表，被加进每秒 `rate`，再 `DoDelta(rate*dt)`；`DAPPERNESS_MED_LARGE`＝100/(300×4.5)≈0.0741/秒（约 35.5/天） | [列表](../../../raw/current/scripts/components/sanity.lua#L87)、[rate](../../../raw/current/scripts/components/sanity.lua#L590)、[结算](../../../raw/current/scripts/components/sanity.lua#L609)、[常量](../../../raw/current/scripts/tuning.lua#L2216) |
+| 理智结算 | `externalmodifiers` 是 additive 源列表，被加进每秒 `rate`，再 `DoDelta(rate*dt)`；`DAPPERNESS_MED_LARGE`＝100/(300×4.5)≈0.0741/秒（约 35.5/天） | [列表](../../../raw/current/scripts/components/sanity.lua#L87)、[rate](../../../raw/current/scripts/components/sanity.lua#L590)、[结算](../../../raw/current/scripts/components/sanity.lua#L609)、[常量](../../../raw/current/scripts/tuning.lua#L2226) |
 | 重复食用 | `debuffable:AddDebuff` 发现同名已在 → `debuff:Extend` → `buff_OnExtended` 取消旧任务、重设**整段** 240 秒；不累加、不叠层 | [Extend 分支](../../../raw/current/scripts/components/debuffable.lua#L95-L108)、[延长实现](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L565-L572) |
 | 到期与移除 | 到期 `Stop()` → `debuffable:RemoveDebuff` → `OnDetach` → Pop 夜视、移除理智修正、10 帧后 `Remove`（留给客户端跑 dirty 事件） | [Stop](../../../raw/current/scripts/components/debuff.lua#L28-L32)、[移除](../../../raw/current/scripts/components/debuffable.lua#L110-L124)、[Detached](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L543-L557) |
 | 保存 | 存 `GetTaskRemaining(task)` 到 `data.remaining`，读档据此重建任务；`OnLongUpdate` 按 dt 重算剩余，≤0 立即到期 | [存读](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L574-L593)、[长更新](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L595-L609) |
@@ -161,7 +161,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **把晶洞果当玩家食物**：它的 `edible` 是 `ELEMENTAL`，玩家默认 `OMNI` 食性拿不到 EAT 动作；`hungervalue=3` 只对声明 `ELEMENTAL` 的生物有意义。误判会写出“喂玩家回 3 饥饿”的错误结论。[食性](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L290-L292)、[EAT 门禁](../../../raw/current/scripts/componentactions.lua#L2683-L2690)
+- **把晶洞果当玩家食物**：它的 `edible` 是 `ELEMENTAL`，玩家默认 `OMNI` 食性拿不到 EAT 动作；`hungervalue=3` 只对声明 `ELEMENTAL` 的生物有意义。误判会写出“喂玩家回 3 饥饿”的错误结论。[食性](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L290-L292)、[EAT 门禁](../../../raw/current/scripts/componentactions.lua#L2692-L2699)
 - **以为“有火就开始孵化”**：计时器只在温度 ≥ `HEATED`(35) 的帧 Resume；温度 15–34 只播不同动画、计时仍停。把果实放在 `HATCH_CAMPFIRE_RADIUS`(4) 之外（或热源熄灭）时，温度按 −1/秒回落到 0——这段代码**不按距离衰减**，只看 4 格内有没有 `HASHEATER` 且其 `GetHeat` 够不够。冷火只拉低**当前** `heatindex`：若本次遍历累加仍能到 40，这一轮照样升温；只有整个判定始终没到 40，才按 `−dt` 降温（到 40 即 `break`，后面热源不再读）。[阈值分支](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L68-L99)
 - **以为开壳是“整堆算一次”**：叠 20 件等于抽 20 次，并按类型合并成几堆抛出；单堆掉落后 `persists=false`，存档里不会留下“正在开壳”的果实本体。[逐件](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L182-L186)、[自删](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L236-L237)
 - **在 limbo 里等温度自己降**：进入 limbo 时轮询任务被取消、计时暂停，离开时只用合并 dt 结算一次；因此背包里的果实不会“逐帧冷却”，也不会在包里孵化。[limbo](../../../raw/current/scripts/prefabs/ancienttree_fruits.lua#L102-L131)
@@ -172,6 +172,7 @@ end)
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。生熟夜莓直接持有时可因装备进入冷藏，装入容器另查容器。晶洞果不参与腐坏计算。仅静态核对，未实机测试。
 - 源码审阅：2026-11-09，steam-buildid:26474873（与 `raw/current/BUILD.txt` 一致）。逐行读过 `prefabs/ancienttree_fruits.lua`（663 行）、`prefabs/ancienttree_defs.lua`（349 行）、`prefabs/ancienttrees.lua` 的果实相关段，以及 edible／eater／perishable／stackable／timer／debuff／debuffable／playervision／sanity／grogginess／heater、campfirefire／coldfirefire／rocky、componentactions、util、tuning、constants 与 chinese_s.po 的对应行。
 - 游戏运行：未运行；以下为源码推导或未核验（S7）——最短开壳时间约 64 秒（推导，见[加热判定](#晶洞果加热判定与三段阈值定义处--结算处)）、冷火负热量的实际手感、limbo 合并结算的手感、`grogginess` 抬到 1.5 的实际表现、多人下 buff 的 `_enabled` 同步时序。
 - 档位：`complex`。整体保留的范围是四个注册的构造与端分界、晶洞果“温度 → 计时 → 开壳 → 结算”整链（含 limbo 与存读）、夜莓两态数值与腐坏、buff 的挂载／延长／保存三段；这些环节互相引用（例如拆壳要读温度、开壳要读计时器状态），拆开会让任一段失去上下文，故不降为 `standard`。

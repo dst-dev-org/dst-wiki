@@ -1,12 +1,12 @@
 ---
 title: 建造建筑与部署套件
 created: "2026-12-12"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: cookbook
 summary: 同一座木牌可由配方选址建造或随身套件部署，分别处理位置检查、扣料和物品消费，并实现锤拆、返料、燃毁与重建。
 aliases: [新增可建造建筑, 新增可部署物, 放置虚影, 建筑套件, 建筑拆除返料, 烧毁重建, structures-and-deployables]
 tags: [cookbook, prefab, modding, building, item, recipe, loot, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - mods.lua
   - modutil.lua
@@ -61,7 +61,7 @@ status: active
 | 现在选址，取消后自己再放 | `my_mod_post` 建筑，配方含 `placer` | 人物 `builder` 先缓冲制作，再按选点完成建造 |
 | 先做出来，带走或交给其他人 | `my_mod_post_kit` 单件物品，配方不填 `placer` | 套件的 `deployable.ondeploy` 生成同一种建筑，成功后移除套件 |
 
-两条路径的材料成本均为 2 个木头，按无折扣、非自由制作估算。原版参照为 [木牌](../../raw/current/scripts/languages/chinese_s.po#L344020-L344022)、[木头](../../raw/current/scripts/languages/chinese_s.po#L344870-L344872) 和 [木板](../../raw/current/scripts/languages/chinese_s.po#L339670-L339672)。先看 [[reference/components/placer#本地判断与执行分工|预览与执行分工]] 可区分两种虚影。
+两条路径的材料成本均为 2 个木头，按无折扣、非自由制作估算。原版参照为 [木牌](../../raw/current/scripts/languages/chinese_s.po#L346690-L346692)、[木头](../../raw/current/scripts/languages/chinese_s.po#L347555-L347557) 和 [木板](../../raw/current/scripts/languages/chinese_s.po#L342320-L342322)。先看 [[reference/components/placer#本地判断与执行分工|预览与执行分工]] 可区分两种虚影。
 
 ## 最小 demo
 
@@ -206,29 +206,29 @@ return Prefab("my_mod_post", make_post, post_assets, { "log" }),
 
 ### 两条放置路径
 
-**直接建造**。控制器按 `recipe.placer` 生成本地虚影。客户端可能先预测缓冲，服务端 `BufferBuild` 成功时已经扣料并写入缓冲。取消预览只清掉对应的虚影与选址状态，不能据此给玩家退料。再次点同一配方可使用已有缓冲。[点击分流](../../raw/current/scripts/widgets/widgetutil.lua#L82-L104) [客户端预测](../../raw/current/scripts/prefabs/player_classified.lua#L611-L622) [服务端接收](../../raw/current/scripts/networkclientrpc.lua#L995-L1006) [扣料](../../raw/current/scripts/components/builder.lua#L1180-L1181) [取消与重建虚影](../../raw/current/scripts/components/playercontroller.lua#L1522-L1564)
+**直接建造**。控制器按 `recipe.placer` 生成本地虚影。客户端可能先预测缓冲，服务端 `BufferBuild` 成功时已经扣料并写入缓冲。取消预览只清掉对应的虚影与选址状态，不能据此给玩家退料。再次点同一配方可使用已有缓冲。[点击分流](../../raw/current/scripts/widgets/widgetutil.lua#L82-L104) [客户端预测](../../raw/current/scripts/prefabs/player_classified.lua#L611-L622) [服务端接收](../../raw/current/scripts/networkclientrpc.lua#L1018-L1029) [扣料](../../raw/current/scripts/components/builder.lua#L1180-L1181) [取消与重建虚影](../../raw/current/scripts/components/playercontroller.lua#L1526-L1568)
 
-选点请求要过 `MakeRecipeAtPoint` 的物品栏、配方、缓冲和地图检查。`BUILD` 执行时，`DoBuild` 在调用 `SpawnPrefab` 前清掉已有缓冲。若生成失败，不能指望自动恢复。成功的建筑分支不再重复扣该笔材料，设位置和旋转后向建造者发 `buildstructure`，向建筑发 `onbuilt`，随后调用建筑的 `OnBuilt`。[选点检查](../../raw/current/scripts/components/builder.lua#L1113-L1123) [动作](../../raw/current/scripts/actions.lua#L2622-L2626) [清缓冲](../../raw/current/scripts/components/builder.lua#L683-L693) [生成](../../raw/current/scripts/components/builder.lua#L723-L727) [扣料分支](../../raw/current/scripts/components/builder.lua#L799-L803) [落地通知](../../raw/current/scripts/components/builder.lua#L817-L835)
+选点请求要过 `MakeRecipeAtPoint` 的物品栏、配方、缓冲和地图检查。`BUILD` 执行时，`DoBuild` 在调用 `SpawnPrefab` 前清掉已有缓冲。若生成失败，不能指望自动恢复。成功的建筑分支不再重复扣该笔材料，设位置和旋转后向建造者发 `buildstructure`，向建筑发 `onbuilt`，随后调用建筑的 `OnBuilt`。[选点检查](../../raw/current/scripts/components/builder.lua#L1113-L1123) [动作](../../raw/current/scripts/actions.lua#L2623-L2627) [清缓冲](../../raw/current/scripts/components/builder.lua#L683-L693) [生成](../../raw/current/scripts/components/builder.lua#L723-L727) [扣料分支](../../raw/current/scripts/components/builder.lua#L799-L803) [落地通知](../../raw/current/scripts/components/builder.lua#L817-L835)
 
-**套件部署**。先制作单件物品。默认虚影名来自物品名加 `_placer`。用套件在地面右键时，候选动作和预览会用物品 replica，实际 `DEPLOY` 与 `Deploy` 仍会检查位置。通过后 `ondeploy(inst, pt, deployer, rot)` 自己生成、定位并通知路标。示例复用 `onbuilt` 事件，不重放直接建造的 `buildstructure` 或 `OnBuilt`。要让两条路径共用建成效果，可在建筑上监听 `onbuilt`，不要假定事件数据总含 `deployable`。[虚影名](../../raw/current/scripts/components/inventoryitem_replica.lua#L360-L368) [预览](../../raw/current/scripts/components/playercontroller.lua#L2893-L2911) [候选](../../raw/current/scripts/componentactions.lua#L2079-L2095) [默认回调参照](../../raw/current/scripts/prefabutil.lua#L67-L74) [实体建成钩子](../../raw/current/scripts/entityscript.lua#L1718-L1728)
+**套件部署**。先制作单件物品。默认虚影名来自物品名加 `_placer`。用套件在地面右键时，候选动作和预览会用物品 replica，实际 `DEPLOY` 与 `Deploy` 仍会检查位置。通过后 `ondeploy(inst, pt, deployer, rot)` 自己生成、定位并通知路标。示例复用 `onbuilt` 事件，不重放直接建造的 `buildstructure` 或 `OnBuilt`。要让两条路径共用建成效果，可在建筑上监听 `onbuilt`，不要假定事件数据总含 `deployable`。[虚影名](../../raw/current/scripts/components/inventoryitem_replica.lua#L360-L368) [预览](../../raw/current/scripts/components/playercontroller.lua#L2906-L2924) [候选](../../raw/current/scripts/componentactions.lua#L2088-L2104) [默认回调参照](../../raw/current/scripts/prefabutil.lua#L67-L74) [实体建成钩子](../../raw/current/scripts/entityscript.lua#L1726-L1736)
 
-本例用 `keep_in_inventory_on_deploy = true` 跳过普通动作的预先取件，生成返回 `nil` 时保留套件。`Deploy` 不采用 `ondeploy` 的返回值，通过位置检查且回调正常返回后仍会向部署者发 `deployitem` 并返回成功。验收要检查场景中的路标和实际物品数量。移除套件时 `inventoryitem` 从持有者移除整件，若改成可堆叠，必须另做单件消费。[动作分支](../../raw/current/scripts/actions.lua#L1607-L1638) [回调与结果](../../raw/current/scripts/components/deployable.lua#L132-L146) [移除钩子](../../raw/current/scripts/entityscript.lua#L1739-L1750) [整件移除](../../raw/current/scripts/components/inventoryitem.lua#L485-L497) [手中物品](../../raw/current/scripts/components/inventory.lua#L1416-L1421)
+本例用 `keep_in_inventory_on_deploy = true` 跳过普通动作的预先取件，生成返回 `nil` 时保留套件。`Deploy` 不采用 `ondeploy` 的返回值，通过位置检查且回调正常返回后仍会向部署者发 `deployitem` 并返回成功。验收要检查场景中的路标和实际物品数量。移除套件时 `inventoryitem` 从持有者移除整件，若改成可堆叠，必须另做单件消费。[动作分支](../../raw/current/scripts/actions.lua#L1608-L1639) [回调与结果](../../raw/current/scripts/components/deployable.lua#L132-L146) [移除钩子](../../raw/current/scripts/entityscript.lua#L1747-L1758) [整件移除](../../raw/current/scripts/components/inventoryitem.lua#L485-L497) [手中物品](../../raw/current/scripts/components/inventory.lua#L1416-L1421)
 
 ## 按需求扩展
 
 - **限制地形或间距**。配方用 `testfn(pt, rot, builder)` 追加条件。套件如改为 `DEPLOYMODE.CUSTOM`，通过工厂的 `custom_candeploy_fn` 在共同端设置测试函数，显式保留需要的地图与间距检查。详见 [[reference/components/deployable#关键接口|部署模式]]、[共同端接线](../../raw/current/scripts/prefabutil.lua#L103-L105) 和 [自定义分支](../../raw/current/scripts/components/deployable.lua#L123-L128)。
-- **分批交料施工**。先让建筑或套件生成工地。按工地名登记非空 `CONSTRUCTION_PLANS`，为 `constructionsite` 配施工容器与 `SetOnConstructedFn`。每次提交都可能调用回调，先查 `IsComplete()` 再替换为成品，计划缺失时空循环也返回真。拆工地要停工、按设计退未完工材料，原版默认建筑燃毁会调用 `DropAllMaterials` 并移除站点组件。见 [[reference/components/constructionsite#状态与回调顺序|工地进度]]、[[reference/components/constructionbuilder#状态与中断顺序|施工者中断]]、[计划](../../raw/current/scripts/recipes.lua#L1520-L1523) [回调](../../raw/current/scripts/components/constructionsite.lua#L113-L120) [判定](../../raw/current/scripts/components/constructionsite.lua#L203-L210) [替换](../../raw/current/scripts/prefabs/mermthrone.lua#L17-L30) [拆除](../../raw/current/scripts/prefabs/mermthrone.lua#L51-L56) [燃毁](../../raw/current/scripts/standardcomponents.lua#L116-L119)。
-- **接入已有皮肤**。本例只用默认外观。普通物品菜单与地点建造发送皮肤序号时分别按 `recipe.product` 和 `recipe.name` 查表。套件预览读取当前 skin build，原版默认部署回调向 `SpawnPrefab` 传 `linked_skinname` 和 `skin_id`。这里自定义的 `deploy_kit` 省略了皮肤传递。加皮肤时需配套核对套件与成品映射、预览、所有权和重载后的外观。[两种请求](../../raw/current/scripts/components/playercontroller.lua#L5712-L5735) [预览皮肤](../../raw/current/scripts/components/playercontroller.lua#L2893-L2903) [默认传递](../../raw/current/scripts/prefabutil.lua#L67-L72) [生成接口](../../raw/current/scripts/mainfunctions.lua#L429-L436)
+- **分批交料施工**。先让建筑或套件生成工地。按工地名登记非空 `CONSTRUCTION_PLANS`，为 `constructionsite` 配施工容器与 `SetOnConstructedFn`。每次提交都可能调用回调，先查 `IsComplete()` 再替换为成品，计划缺失时空循环也返回真。拆工地要停工、按设计退未完工材料，原版默认建筑燃毁会调用 `DropAllMaterials` 并移除站点组件。见 [[reference/components/constructionsite#状态与回调顺序|工地进度]]、[[reference/components/constructionbuilder#状态与中断顺序|施工者中断]]、[计划](../../raw/current/scripts/recipes.lua#L1532-L1535) [回调](../../raw/current/scripts/components/constructionsite.lua#L113-L120) [判定](../../raw/current/scripts/components/constructionsite.lua#L203-L210) [替换](../../raw/current/scripts/prefabs/mermthrone.lua#L17-L30) [拆除](../../raw/current/scripts/prefabs/mermthrone.lua#L51-L56) [燃毁](../../raw/current/scripts/standardcomponents.lua#L116-L119)。
+- **接入已有皮肤**。本例只用默认外观。普通物品菜单与地点建造发送皮肤序号时分别按 `recipe.product` 和 `recipe.name` 查表。套件预览读取当前 skin build，原版默认部署回调向 `SpawnPrefab` 传 `linked_skinname` 和 `skin_id`。这里自定义的 `deploy_kit` 省略了皮肤传递。加皮肤时需配套核对套件与成品映射、预览、所有权和重载后的外观。[两种请求](../../raw/current/scripts/components/playercontroller.lua#L5778-L5801) [预览皮肤](../../raw/current/scripts/components/playercontroller.lua#L2906-L2916) [默认传递](../../raw/current/scripts/prefabutil.lua#L67-L72) [生成接口](../../raw/current/scripts/mainfunctions.lua#L429-L437)
 - **改变材料和掉落**。配方接入见 [[reference/api/recipes/add-recipe-2#关键接口|配方参数]]。拆除回调按 [[reference/components/workable#工作顺序与原版完成位置|工作完成顺序]] 设置，若要组合随机掉落与配方返料，先查 [[reference/components/lootdropper#关键接口|掉落来源]]。
 
 ## 边界与验证
 
 ### 位置、拆除与重建
 
-- `MakeObstaclePhysics(inst, 0.2)` 的静态碰撞半径与建造间距独立。这里 `min_spacing` 与套件默认间距都为 2 个世界单位。同类路标作为邻居时，智能半径 1 加上新对象间距的一半得到 2。其他邻居有不同规则，鼠标指向物、地形和平台边界也会影响预览。`MakePlacer` 返回的虚影不联网、不保存，控制器取消时移除。[碰撞](../../raw/current/scripts/standardcomponents.lua#L650-L661) [默认间距](../../raw/current/scripts/constants.lua#L2254-L2258) [邻居计算](../../raw/current/scripts/components/map.lua#L244-L260) [物品部署](../../raw/current/scripts/components/map.lua#L316-L321) [配方建造](../../raw/current/scripts/components/map.lua#L624-L642) [取消](../../raw/current/scripts/components/playercontroller.lua#L1531-L1545)
-- 锤拆初始工作量为 4，实际进度受工具效率等影响。完成回调先灭火，未带 `burnt` 标签时仅调用一次 `SpawnLootPrefab("log")`，随后移除实体。正在燃烧但未烧尽也走返料分支。这样避免了无参 `DropLoot()` 默认按建筑同名配方追加返料，即使建筑来自套件。[锤击](../../raw/current/scripts/actions.lua#L1780-L1787) [效率](../../raw/current/scripts/actions.lua#L1693-L1707) [工作完成](../../raw/current/scripts/components/workable.lua#L151-L166) [单件掉落](../../raw/current/scripts/components/lootdropper.lua#L382-L402) [默认开关](../../raw/current/scripts/components/lootdropper.lua#L13-L14) [配方追加](../../raw/current/scripts/components/lootdropper.lua#L242-L254) [生成名单](../../raw/current/scripts/components/lootdropper.lua#L415-L416)
-- `MakeSmallBurnable` 第四参传 `true` 选建筑燃尽回调，`MakeSmallPropagator` 负责热传播。烧尽后留下带 `burnt` 标签的残骸，工作量设为 1，移除 `burnable`。锤掉残骸不返料，腾出位置后重新建造或部署。燃烧过程见 [[reference/components/burnable#生命周期|燃烧与熄灭]]。[辅助函数](../../raw/current/scripts/standardcomponents.lua#L164-L173) [传播](../../raw/current/scripts/standardcomponents.lua#L200-L212) [烧毁转换](../../raw/current/scripts/standardcomponents.lua#L52-L70) [移组件](../../raw/current/scripts/standardcomponents.lua#L127-L129) [熄灭与清理](../../raw/current/scripts/components/burnable.lua#L593-L604)
-- `workable.savestate` 保存拆除进度。另沿用原版木牌策略，将存档时已燃尽和正在燃烧的对象都按残骸恢复。读档先恢复组件数据，后调宿主 `OnLoad`，此时烧毁转换会重设剩余工作量。这里直接调用包装后的 `onburnt`，不重放自然燃尽前的 `onburnt` 事件，也不续烧剩余秒数。[进度](../../raw/current/scripts/components/workable.lua#L106-L120) [木牌存读](../../raw/current/scripts/prefabs/homesign.lua#L33-L42) [加载顺序](../../raw/current/scripts/entityscript.lua#L2005-L2013) [回调包装](../../raw/current/scripts/components/burnable.lua#L90-L102) [自然燃尽](../../raw/current/scripts/components/burnable.lua#L291-L299)
+- `MakeObstaclePhysics(inst, 0.2)` 的静态碰撞半径与建造间距独立。这里 `min_spacing` 与套件默认间距都为 2 个世界单位。同类路标作为邻居时，智能半径 1 加上新对象间距的一半得到 2。其他邻居有不同规则，鼠标指向物、地形和平台边界也会影响预览。`MakePlacer` 返回的虚影不联网、不保存，控制器取消时移除。[碰撞](../../raw/current/scripts/standardcomponents.lua#L658-L669) [默认间距](../../raw/current/scripts/constants.lua#L2253-L2257) [邻居计算](../../raw/current/scripts/components/map.lua#L244-L260) [物品部署](../../raw/current/scripts/components/map.lua#L316-L321) [配方建造](../../raw/current/scripts/components/map.lua#L624-L642) [取消](../../raw/current/scripts/components/playercontroller.lua#L1535-L1549)
+- 锤拆初始工作量为 4，实际进度受工具效率等影响。完成回调先灭火，未带 `burnt` 标签时仅调用一次 `SpawnLootPrefab("log")`，随后移除实体。正在燃烧但未烧尽也走返料分支。这样避免了无参 `DropLoot()` 默认按建筑同名配方追加返料，即使建筑来自套件。[锤击](../../raw/current/scripts/actions.lua#L1781-L1788) [效率](../../raw/current/scripts/actions.lua#L1694-L1708) [工作完成](../../raw/current/scripts/components/workable.lua#L151-L166) [单件掉落](../../raw/current/scripts/components/lootdropper.lua#L382-L402) [默认开关](../../raw/current/scripts/components/lootdropper.lua#L13-L14) [配方追加](../../raw/current/scripts/components/lootdropper.lua#L242-L254) [生成名单](../../raw/current/scripts/components/lootdropper.lua#L415-L416)
+- `MakeSmallBurnable` 第四参传 `true` 选建筑燃尽回调，`MakeSmallPropagator` 负责热传播。烧尽后留下带 `burnt` 标签的残骸，工作量设为 1，移除 `burnable`。锤掉残骸不返料，腾出位置后重新建造或部署。燃烧过程见 [[reference/components/burnable#生命周期|燃烧与熄灭]]。[辅助函数](../../raw/current/scripts/standardcomponents.lua#L166-L175) [传播](../../raw/current/scripts/standardcomponents.lua#L202-L214) [烧毁转换](../../raw/current/scripts/standardcomponents.lua#L52-L70) [移组件](../../raw/current/scripts/standardcomponents.lua#L127-L129) [熄灭与清理](../../raw/current/scripts/components/burnable.lua#L593-L604)
+- `workable.savestate` 保存拆除进度。另沿用原版木牌策略，将存档时已燃尽和正在燃烧的对象都按残骸恢复。读档先恢复组件数据，后调宿主 `OnLoad`，此时烧毁转换会重设剩余工作量。这里直接调用包装后的 `onburnt`，不重放自然燃尽前的 `onburnt` 事件，也不续烧剩余秒数。[进度](../../raw/current/scripts/components/workable.lua#L106-L120) [木牌存读](../../raw/current/scripts/prefabs/homesign.lua#L33-L42) [加载顺序](../../raw/current/scripts/entityscript.lua#L2013-L2021) [回调包装](../../raw/current/scripts/components/burnable.lua#L90-L102) [自然燃尽](../../raw/current/scripts/components/burnable.lua#L291-L299)
 
 ### 待执行验收
 
@@ -237,5 +237,7 @@ return Prefab("my_mod_post", make_post, post_assets, { "log" }),
 3. 分别测部分锤拆后重载、燃烧中锤拆、燃烧中存档重载和自然烧尽，核对工作量、返料、残骸清除和原地重建。停用前先在测试世界处理剩余缓冲、套件和路标，备份后重启两端。本例没有存档迁移逻辑。
 
 核验范围为 Steam buildid 26797476 的加载、虚影、两种放置与消费、锤拆返料、燃尽及读档，施工和皮肤只核对上述接入差异。未覆盖船上放置、皮肤注册、外部兼容与安装资源实物，未运行游戏。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/cookbook/index|cookbook 场景导航]]。

@@ -1,12 +1,12 @@
 ---
 title: "dryingrack"
 created: "2026-10-17"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "用容器格子管理晾晒计时、雨天暂停、保鲜与完成替换，并恢复各格剩余时间。"
 aliases: ["晾晒架", "雨天继续晾晒", "晾晒暂停", "dryingrack"]
 tags: [component, building, food, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/dryingrack.lua", "components/dryable.lua", "components/rainimmunity.lua", "prefabs/meatrack2.lua", "containers.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -72,3 +72,4 @@ itemget 读取原料配置并记录任务；itemlose 取消任务、临时携带
 
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：containers.lua 仅把 winter_tree.itemtestfn 的标签表加入 winter_stocking（winter_twiggytree 等同用）；页内引用的 meatrack 容器 213-235／224 未动，dryingrack 自身暂停/保鲜表述未受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "活树根种植与树精召唤（livingtree_root、leif_idol；附 lunar_seed）"
 created: "2026-11-10"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: prefab
 summary: "三件常被当成「特殊树种子」的物品的真实入口：livingtree_root 走 DEPLOYMODE.PLANT 生成 livingtree_sapling 并在约两段 900±45 秒后长成显示名仍为「完全正常的树」的 livingtree_halloween，挖苗时机决定回根还是回活木；leif_idol 不可种，只有点燃烧毁（每件 2 的上限、按当时堆叠数倍乘）与当燃料（每件 2 个）两条唤醒树精并按额度预约转换的路；lunar_seed 是天体珠宝，无 deployable，靠戴满它的天体守卫帽用地面充能月玻璃种出进化守卫。"
 aliases: ["livingtree_root", "livingtree_sapling", "livingtree_halloween", "leif_idol", "lunar_seed", "livingtree_root_placer", "完全正常的树根", "完全正常的树苗", "完全正常的树", "树精守卫雕像", "天体珠宝", "月树种子", "树精雕像", "活树根"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/livingtree_root.lua", "prefabs/livingtree_root_planted.lua", "prefabs/livingtree_halloween.lua", "prefabs/lunar_seed.lua", "prefabs/alterguardian_phase4_lunarrift.lua", "prefabs/leif_idol.lua", "prefabs/leif.lua", "prefabs/evergreens.lua", "prefabs/pigking.lua", "prefabs/skilltree_woodie.lua", "prefabs/witchbroom.lua", "prefabs/madscience_lab.lua", "prefabs/hats.lua", "containers.lua", "brains/leifbrain.lua", "components/deployable.lua", "components/map.lua", "components/stackable.lua", "components/tradable.lua", "components/burnable.lua", "components/growable.lua", "prefabutil.lua", "recipe.lua", "recipes.lua", "components/builder_replica.lua", "standardcomponents.lua", "componentutil.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -36,7 +36,7 @@ status: active
 
 ### 名称核验
 
-`NAMES.LIVINGTREE_ROOT`＝完全正常的树根、`LIVINGTREE_SAPLING`＝完全正常的树苗、`LIVINGTREE`＝完全正常的树、`LEIF_IDOL`＝树精守卫雕像、`LUNAR_SEED`＝天体珠宝。也就是说「月树种子」不是这件的简中名；月树苗的实显名是「月树苗」，归 `moonbutterfly_sapling`。[树根](../../../raw/current/scripts/languages/chinese_s.po#L344850-L344852)、[树苗](../../../raw/current/scripts/languages/chinese_s.po#L344855-L344857)、[树](../../../raw/current/scripts/languages/chinese_s.po#L344845-L344847)、[雕像](../../../raw/current/scripts/languages/chinese_s.po#L344775-L344777)、[珠宝](../../../raw/current/scripts/languages/chinese_s.po#L345015-L345017)
+`NAMES.LIVINGTREE_ROOT`＝完全正常的树根、`LIVINGTREE_SAPLING`＝完全正常的树苗、`LIVINGTREE`＝完全正常的树、`LEIF_IDOL`＝树精守卫雕像、`LUNAR_SEED`＝天体珠宝。也就是说「月树种子」不是这件的简中名；月树苗的实显名是「月树苗」，归 `moonbutterfly_sapling`。[树根](../../../raw/current/scripts/languages/chinese_s.po#L347535-L347537)、[树苗](../../../raw/current/scripts/languages/chinese_s.po#L347540-L347542)、[树](../../../raw/current/scripts/languages/chinese_s.po#L347530-L347532)、[雕像](../../../raw/current/scripts/languages/chinese_s.po#L347460-L347462)、[珠宝](../../../raw/current/scripts/languages/chinese_s.po#L347700-L347702)
 
 ## 活树根的种植与本树苗
 
@@ -44,7 +44,7 @@ status: active
 
 - 走 `DEPLOYMODE.PLANT`：`Map:CanDeployPlantAtPoint` 要求陆地且不在 `GROUND_HARD`，再按 `DEPLOYSPACING_RADIUS[DEPLOYSPACING.DEFAULT]`＝2 查空位（`DEPLOYSPACING.DEFAULT` 的值是 0，2 出自半径表）——与 [[reference/prefabs/tree-seeds#种植门禁与落点]] 同一套规则。[PLANT 分支](../../../raw/current/scripts/components/deployable.lua#L112-L113)、[地块判定](../../../raw/current/scripts/components/map.lua#L167-L175)
 - `ondeploy`：`stackable:Get()` → `Physics:Teleport(pt)` → `SpawnPrefab("livingtree_sapling")` → 播 `plant_tree` → 删原件；随后遍历半径 `LEIF_PINECONE_CHILL_RADIUS`＝16 内的 `leif`。[ondeploy](../../../raw/current/scripts/prefabs/livingtree_root.lua#L41-L70)
-- 安抚抽签与松果逐行相同：近档是 `dist² < 5²`（**严格小于 5**）取基础概率 0.33，其余半径 16 内取 0.15；两者都只是 `TryLuckRoll(deployer, chance, LuckFormulas.LeifChill)` 的基础输入，实际概率还受操作者运气修正；抽中后还要目标有 `sleeper` 才 `GoToSleep(1000)`（1000 是睡眠接口的时长参数）并记 `pacify_forest` 成就；失败只播一次 `taunt_VO`。[常量](../../../raw/current/scripts/tuning.lua#L1060-L1064)、[幸运式](../../../raw/current/scripts/componentutil.lua#L2237-L2251)
+- 安抚抽签与松果逐行相同：近档是 `dist² < 5²`（**严格小于 5**）取基础概率 0.33，其余半径 16 内取 0.15；两者都只是 `TryLuckRoll(deployer, chance, LuckFormulas.LeifChill)` 的基础输入，实际概率还受操作者运气修正；抽中后还要目标有 `sleeper` 才 `GoToSleep(1000)`（1000 是睡眠接口的时长参数）并记 `pacify_forest` 成就；失败只播一次 `taunt_VO`。[常量](../../../raw/current/scripts/tuning.lua#L1066-L1070)、[幸运式](../../../raw/current/scripts/componentutil.lua#L2237-L2251)
 
 ### 树苗的三段生长
 
@@ -52,16 +52,16 @@ status: active
 
 | 阶段 | 时长（`GetRandomWithVariance`） | 进入时做什么 | 证据 |
 |---|---|---|---|
-| 1 | `LIVINGTREE_YOUNG_GROW_TIME`＝900 秒 ±5%＝±45 秒 | 播 `idle_planted_flask`；掉落表仍是 `{"livingtree_root"}` | [阶段表](../../../raw/current/scripts/prefabs/livingtree_root_planted.lua#L33-L38)、[常量](../../../raw/current/scripts/tuning.lua#L2889-L2893) |
+| 1 | `LIVINGTREE_YOUNG_GROW_TIME`＝900 秒 ±5%＝±45 秒 | 播 `idle_planted_flask`；掉落表仍是 `{"livingtree_root"}` | [阶段表](../../../raw/current/scripts/prefabs/livingtree_root_planted.lua#L33-L38)、[常量](../../../raw/current/scripts/tuning.lua#L2899-L2903) |
 | 2 | 同上（900±45 秒） | 播 `idle_planted`、`growfn` 播 `burst`；掉落表改 `{"livinglog"}` | [阶段表](../../../raw/current/scripts/prefabs/livingtree_root_planted.lua#L40-L42) |
 | 3 | 无 `time` | `StopGrowing` → `DoTaskInTime(0, growtree)` → 生成 `livingtree_halloween` 并 `growfromseed()` | [阶段表](../../../raw/current/scripts/prefabs/livingtree_root_planted.lua#L45-L45)、[growtree](../../../raw/current/scripts/prefabs/livingtree_root_planted.lua#L14-L21) |
 
 - 挖掘：树苗挂 `workable(ACTIONS.DIG)` 1 次，完成回调 `DropLoot` 后删除自己——所以**挖早回根、挖晚回活木**：阶段 1 给 `livingtree_root`，阶段 2 起只给 1 个 `livinglog`。[挖苗](../../../raw/current/scripts/prefabs/livingtree_root_planted.lua#L50-L53)、[掉落表](../../../raw/current/scripts/prefabs/livingtree_root_planted.lua#L91-L97)
-- 可燃：`MakeSmallBurnable(TUNING.SMALL_BURNTIME)`＋`MakeSmallPropagator`，作祟是 `MakeHauntableIgnite`（点燃分支已被注释，见[常见陷阱](#常见陷阱与限制)）。[接线](../../../raw/current/scripts/prefabs/livingtree_root_planted.lua#L99-L102)
+- 可燃：`MakeSmallBurnable(TUNING.SMALL_BURNTIME)`＋`MakeSmallPropagator`，作祟是 `MakeHauntableIgnite`（回调不点火，见[常见陷阱](#常见陷阱与限制)）。[接线](../../../raw/current/scripts/prefabs/livingtree_root_planted.lua#L99-L102)
 
 ### 长成的树
 
-种出来的是 `livingtree_halloween`，不是世界生成的 `livingtree`。它挂着 2 个阶段、但**只有一段生长**：种下即阶段 1（`young`），`growfromseed` 只负责 `StartGrowing` 并播 `grow_seed_to_young`；young→old 用一段 `LIVINGTREE_YOUNG_GROW_TIME`＝900±45 秒，进入阶段 2（`old`）时该段没有 `time`、`SetGrowth` 直接 `StopGrowing`，此后不再生长。工作量为 `LIVINGTREE_YOUNG_WORK`＝15／`LIVINGTREE_WORK`＝20，砍倒掉落 young 1 个、old 2 个 `livinglog`。[阶段表](../../../raw/current/scripts/prefabs/livingtree_halloween.lua#L55-L65)、[收尾](../../../raw/current/scripts/prefabs/livingtree_halloween.lua#L37-L47)、[种下](../../../raw/current/scripts/prefabs/livingtree_halloween.lua#L242-L247)、[常量](../../../raw/current/scripts/tuning.lua#L2889-L2893)
+种出来的是 `livingtree_halloween`，不是世界生成的 `livingtree`。它挂着 2 个阶段、但**只有一段生长**：种下即阶段 1（`young`），`growfromseed` 只负责 `StartGrowing` 并播 `grow_seed_to_young`；young→old 用一段 `LIVINGTREE_YOUNG_GROW_TIME`＝900±45 秒，进入阶段 2（`old`）时该段没有 `time`、`SetGrowth` 直接 `StopGrowing`，此后不再生长。工作量为 `LIVINGTREE_YOUNG_WORK`＝15／`LIVINGTREE_WORK`＝20，砍倒掉落 young 1 个、old 2 个 `livinglog`。[阶段表](../../../raw/current/scripts/prefabs/livingtree_halloween.lua#L55-L65)、[收尾](../../../raw/current/scripts/prefabs/livingtree_halloween.lua#L37-L47)、[种下](../../../raw/current/scripts/prefabs/livingtree_halloween.lua#L242-L247)、[常量](../../../raw/current/scripts/tuning.lua#L2899-L2903)
 
 - 构造时先按 `workable:SetWorkLeft(20)` 写死，进入阶段后由 `SetGrowth` 改成该段的值。[工作量](../../../raw/current/scripts/prefabs/livingtree_halloween.lua#L337-L341)
 - 容器：`WidgetSetup("livingtree_halloween")`、tag `fridge`，但 `canbeopened` 只在万圣夜为真；非活动期打开会失败。[容器](../../../raw/current/scripts/prefabs/livingtree_halloween.lua#L343-L350)
@@ -80,7 +80,7 @@ status: active
 
 - 配方 `leif_idol`：3 个 `cutgrass`＋2 个 `livinglog`＋5 个 `nightmarefuel`，`TECH.NONE`，但带 `builder_skill="woodie_human_treeguard_max"`；该技能在伍迪技能树的「treeguard」第三格，注释写明「可制作 leif_idol」。[配方](../../../raw/current/scripts/recipes.lua#L172-L172)、[技能节点](../../../raw/current/scripts/prefabs/skilltree_woodie.lua#L449-L454)
 - 门禁落在 `skilltreeupdater:IsActivated(recipe.builder_skill)`：只有激活了该技能的人物能解锁，其它角色即使 `TECH.NONE` 也做不出来。[校验](../../../raw/current/scripts/components/builder_replica.lua#L305-L316)、[登记](../../../raw/current/scripts/recipe.lua#L136-L140)
-- 本体：堆叠 `STACK_SIZE_LARGEITEM`＝10；`fuel`＝`LARGE_FUEL`＝180 秒且 `SetOnTakenFn(OnFuelTaken)`；`MakeSmallBurnable(TUNING.TINY_BURNTIME)`＝3 秒并把 `OnBurnt`／`OnIgnite` 换成自定义函数；`MakeHauntableLaunchAndIgnite`；对模组开放 `WakeUpNearbyLeifs`／`SpawnNewLeifs`／`CanTransformIntoLeifTest`。[组件](../../../raw/current/scripts/prefabs/leif_idol.lua#L148-L171)、[常量](../../../raw/current/scripts/tuning.lua#L7825-L7826)
+- 本体：堆叠 `STACK_SIZE_LARGEITEM`＝10；`fuel`＝`LARGE_FUEL`＝180 秒且 `SetOnTakenFn(OnFuelTaken)`；`MakeSmallBurnable(TUNING.TINY_BURNTIME)`＝3 秒并把 `OnBurnt`／`OnIgnite` 换成自定义函数；`MakeHauntableLaunchAndIgnite`；对模组开放 `WakeUpNearbyLeifs`／`SpawnNewLeifs`／`CanTransformIntoLeifTest`。[组件](../../../raw/current/scripts/prefabs/leif_idol.lua#L148-L171)、[常量](../../../raw/current/scripts/tuning.lua#L7856-L7857)
 
 ### 入口 A：点燃烧毁
 
@@ -96,8 +96,8 @@ status: active
 
 | 步骤 | 实际条件 | 证据 |
 |---|---|---|
-| 唤醒 | `FindEntities(x,y,z,TUNING.LEIF_REAWAKEN_RADIUS)` 半径 20 内所有 `leif` 标签实体；只在 `sleeper:IsAsleep()` 时排一个 `math.random()` 秒的 `WakeUp`；有 `doer` 时对每只 `combat:SuggestTarget(doer)`（只是建议目标） | [唤醒](../../../raw/current/scripts/prefabs/leif_idol.lua#L44-L58)、[常量](../../../raw/current/scripts/tuning.lua#L1060-L1064) |
-| 生成数 | `TUNING.LEIF_IDOL_NUM_SPAWNS`＝**每件 2**，乘倍数后作为本次预约上限；只有真命中一棵带 `TransformIntoLeif` 或 `StartMonster` 的候选才减 1，减到 0 立刻 `break`；候选遍历完但额度未归零时不 `break`，直接把剩余额度返回——所以是上限，不是保证产出 | [入口](../../../raw/current/scripts/prefabs/leif_idol.lua#L60-L83)、[常量](../../../raw/current/scripts/tuning.lua#L7825-L7826) |
+| 唤醒 | `FindEntities(x,y,z,TUNING.LEIF_REAWAKEN_RADIUS)` 半径 20 内所有 `leif` 标签实体；只在 `sleeper:IsAsleep()` 时排一个 `math.random()` 秒的 `WakeUp`；有 `doer` 时对每只 `combat:SuggestTarget(doer)`（只是建议目标） | [唤醒](../../../raw/current/scripts/prefabs/leif_idol.lua#L44-L58)、[常量](../../../raw/current/scripts/tuning.lua#L1066-L1070) |
+| 生成数 | `TUNING.LEIF_IDOL_NUM_SPAWNS`＝**每件 2**，乘倍数后作为本次预约上限；只有真命中一棵带 `TransformIntoLeif` 或 `StartMonster` 的候选才减 1，减到 0 立刻 `break`；候选遍历完但额度未归零时不 `break`，直接把剩余额度返回——所以是上限，不是保证产出 | [入口](../../../raw/current/scripts/prefabs/leif_idol.lua#L60-L83)、[常量](../../../raw/current/scripts/tuning.lua#L7856-L7857) |
 | 候选筛选 | 半径 `LEIF_IDOL_SPAWN_RADIUS`＝10；必须 `tree`；至少带 `evergreens` 或 `birchnut` 之一；排除 `leif`／`fire`／`stump`／`burnt`／`monster`／`FX`／`NOCLICK`／`DECOR`／`INLIMBO` | [标签表](../../../raw/current/scripts/prefabs/leif_idol.lua#L10-L14) |
 | 合格判定 | 常青树：`not target.noleif` 且有 `growable` 且 `stage <= 3`；桦栗树：`leaf_state ~= "barren"` 且没有 `monster`／`monster_start_task`／`monster_stop_task`／`domonsterstop_task` | [判定](../../../raw/current/scripts/prefabs/leif_idol.lua#L16-L33) |
 | 执行 | 常青树走 `ent:TransformIntoLeif(doer)`：先置 `noleif`、记下砍伐者，`DoTaskInTime(1 + math.random()*3)` 后 `SpawnPrefab` 并删树（同样 1–4 秒，只是结果换成 `leif`／`leif_sparse`）；桦栗树走 `ent:StartMonster()`，`DoTaskInTime(math.random(1,4))` 后变怪物桦栗树 | [分派](../../../raw/current/scripts/prefabs/leif_idol.lua#L65-L80)、[延迟与 noleif](../../../raw/current/scripts/prefabs/evergreens.lua#L489-L494)、[spawn_leif](../../../raw/current/scripts/prefabs/evergreens.lua#L442-L457) |
@@ -109,8 +109,8 @@ status: active
 - 因为 `goldvalue` 是 0，猪王不收（判据 `goldvalue > 0` 或万圣夜糖果）。[默认值](../../../raw/current/scripts/components/tradable.lua#L1-L7)、[猪王](../../../raw/current/scripts/prefabs/pigking.lua#L572-L580)
 - 来源：天体守卫（`alterguardian_phase4_lunarrift`）的共享战利品表给 5 个 `lunar_seed`，权重都是 1.0。[战利品表](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L46-L52)
 - 实际用途在天体守卫帽：容器 5 格，`itemtestfn` 只收带 `spore` 或 `lunarseed` 标签的物品。[容器](../../../raw/current/scripts/containers.lua#L1821-L1824)
-- 装满 5 个珠宝（`lunarseedscount == GetNumSlots()`）只是**达到启动条件**：`lunarseedplanting_start` 还要求 `equippable:IsEquipped()`，没戴在头上不会开周期任务（tick 里还会再查 `petleash` 是否存在、该宠物槽是否已满）。数量同时决定额外物理伤害与位面转化（3 个起满档 0.25）。[计数与加成](../../../raw/current/scripts/prefabs/hats.lua#L3375-L3387)、[常量](../../../raw/current/scripts/tuning.lua#L6213-L6216)
-- 「种植」不是种树，材料是**充能**月玻璃：tick 先要求持有者有 `petleash` 且 `IsFullForPrefab("gestalt_guard_evolved")` 为假，在帽主 8 半径内找 `moonglass_charged`；再以该片为中心、4 半径内累计**未被预约**的 `moonglass_charged` 堆叠数，凑够 `GESTALT_EVOLVED_PLANTING_MOONGLASS_REQUIREMENT`＝3 才预约宠物、给这些片打 `_pending_lunarseedplant`，并投出 `gestalt_evolved_planting_visual_projectile`。投射物到达时重新找料，移除时若未被标记失败再找一次料，确认后才按 3 件扣除并 `SpawnPetAt` 生成 `gestalt_guard_evolved`。普通 `moonglass` 不够资格——筛选按 `moonglass_piece` 标签取实体后还要求 `prefab == "moonglass_charged"`。这段代码只移除月玻璃，未见移除珠宝的调用（检索范围：`hats.lua` 的 `lunarseedplanting_*` 与 `OnRemove` 分支）。[查找](../../../raw/current/scripts/prefabs/hats.lua#L3205-L3222)、[消耗与生成](../../../raw/current/scripts/prefabs/hats.lua#L3236-L3260)、[周期](../../../raw/current/scripts/prefabs/hats.lua#L3345-L3347)、[常量](../../../raw/current/scripts/tuning.lua#L8796-L8800)
+- 装满 5 个珠宝（`lunarseedscount == GetNumSlots()`）只是**达到启动条件**：`lunarseedplanting_start` 还要求 `equippable:IsEquipped()`，没戴在头上不会开周期任务（tick 里还会再查 `petleash` 是否存在、该宠物槽是否已满）。数量同时决定额外物理伤害与位面转化（3 个起满档 0.25）。[计数与加成](../../../raw/current/scripts/prefabs/hats.lua#L3375-L3387)、[常量](../../../raw/current/scripts/tuning.lua#L6231-L6234)
+- 「种植」不是种树，材料是**充能**月玻璃：tick 先要求持有者有 `petleash` 且 `IsFullForPrefab("gestalt_guard_evolved")` 为假，在帽主 8 半径内找 `moonglass_charged`；再以该片为中心、4 半径内累计**未被预约**的 `moonglass_charged` 堆叠数，凑够 `GESTALT_EVOLVED_PLANTING_MOONGLASS_REQUIREMENT`＝3 才预约宠物、给这些片打 `_pending_lunarseedplant`，并投出 `gestalt_evolved_planting_visual_projectile`。投射物到达时重新找料，移除时若未被标记失败再找一次料，确认后才按 3 件扣除并 `SpawnPetAt` 生成 `gestalt_guard_evolved`。普通 `moonglass` 不够资格——筛选按 `moonglass_piece` 标签取实体后还要求 `prefab == "moonglass_charged"`。这段代码只移除月玻璃，未见移除珠宝的调用（检索范围：`hats.lua` 的 `lunarseedplanting_*` 与 `OnRemove` 分支）。[查找](../../../raw/current/scripts/prefabs/hats.lua#L3205-L3222)、[消耗与生成](../../../raw/current/scripts/prefabs/hats.lua#L3236-L3260)、[周期](../../../raw/current/scripts/prefabs/hats.lua#L3345-L3347)、[常量](../../../raw/current/scripts/tuning.lua#L8830-L8834)
 
 ## 关联机制导航
 
@@ -135,7 +135,7 @@ status: active
 
 - 前提与选择：服务端 `modmain.lua` 直接改 `TUNING.LEIF_IDOL_NUM_SPAWNS`。`SpawnNewLeifs` 每次调用都现读该常量，所以不用 prefab postinit，也不用改组件。
 - 生效与撤销：影响所有 `leif_idol`。燃烧路径把当时堆叠数当倍数、燃料路径倍数恒为 1，所以最多预约「2 × 堆叠」与「2」棵；示例改成 4 后即「4 × 堆叠」与「4」棵。两件一叠烧毁：原版上限 4、改后 8；燃料入口：原版 2、改后 4。撤掉模组后回默认 2。
-- 原版依据：`SpawnNewLeifs` 第一行就是 `TUNING.LEIF_IDOL_NUM_SPAWNS * (multiplier or 1)`；数量再受半径 10 内合格树数限制，不够就少生成。[入口](../../../raw/current/scripts/prefabs/leif_idol.lua#L60-L83)、[常量](../../../raw/current/scripts/tuning.lua#L7825-L7826)
+- 原版依据：`SpawnNewLeifs` 第一行就是 `TUNING.LEIF_IDOL_NUM_SPAWNS * (multiplier or 1)`；数量再受半径 10 内合格树数限制，不够就少生成。[入口](../../../raw/current/scripts/prefabs/leif_idol.lua#L60-L83)、[常量](../../../raw/current/scripts/tuning.lua#L7856-L7857)
 
 ```lua
 -- modmain.lua：树精雕像每次最多召唤 4 个（默认 2）
@@ -154,11 +154,12 @@ GLOBAL.TUNING.LEIF_IDOL_NUM_SPAWNS = 4
 - **边界：烧毁先出灰再召唤。** `DefaultBurntFn` 在召唤之前执行并删除实体；海上不生成 `ash`，但召唤照常进行，所以「海上烧雕像」不会掉灰。灰烬堆叠取 `min(ash 上限, 原堆叠)`。[烧尽](../../../raw/current/scripts/standardcomponents.lua#L18-L44)
 - **边界：活树苗挖早有赚、挖晚亏。** 阶段 1 挖回 1 个 `livingtree_root`，阶段 2 起只回 1 个 `livinglog`。[掉落](../../../raw/current/scripts/prefabs/livingtree_root_planted.lua#L40-L42)
 - **边界：长出的是 `livingtree_halloween`。** 它靠 `SetPrefabNameOverride("livingtree")` 才显示「完全正常的树」；容器与眼睛火焰只在万圣夜可用，非活动期打开会失败。[改名](../../../raw/current/scripts/prefabs/livingtree_halloween.lua#L316-L325)
-- **边界：作祟不点燃。** `MakeHauntableLaunchAndIgnite`（活树根、雕像）的点燃分支、`MakeHauntableIgnite`（树苗）的整个点火分支都带 `#HAUNTFIX` 注释，当前只弹飞（`MakeHauntableLaunchAndIgnite` 恒 `return false`）或什么都不做。[弹飞](../../../raw/current/scripts/standardcomponents.lua#L1204-L1215)、[点燃](../../../raw/current/scripts/standardcomponents.lua#L1173-L1189)
+- **边界：作祟不点燃。** `MakeHauntableLaunchAndIgnite` 让完全正常的树根、树精守卫雕像弹飞，回调返回 true；树苗用 `MakeHauntableIgnite`，空回调返回 false。[弹飞](../../../raw/current/scripts/standardcomponents.lua#L1127-L1131)、[OnHauntLaunch](../../../raw/current/scripts/standardcomponents.lua#L1064-L1072)、[空回调](../../../raw/current/scripts/standardcomponents.lua#L1060-L1062)、[MakeHauntableIgnite](../../../raw/current/scripts/standardcomponents.lua#L1121-L1125)
 - **未核验**：游戏内运行；树精战斗、`leifbrain` 的实际决策；活树成长时的容器交互；月玻璃与宠物链的完整流程；活动皮肤（`livingtree_root_hallowed_nights` 只核到换图与换动画名）。
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。完全正常的树根和树精守卫雕像作祟时抛飞，回调返回真。树苗的空回调返回假，三者均不点火。仅静态核对，未实机测试。
 - 源码审阅：2026-11-10，Steam buildid 26474873。通读 `livingtree_root.lua`、`livingtree_root_planted.lua`、`leif_idol.lua`、`lunar_seed.lua` 全文；核对 `livingtree_halloween.lua` 的阶段／容器／改名，`leif.lua` 的组件与掉落，`leifbrain.lua` 的节点顺序，`skilltree_woodie.lua` 与 `recipes.lua` 的技能配方门禁，`builder_replica.lua`／`recipe.lua` 的 `builder_skill` 校验，`madscience_lab.lua` 的实验产物表，`hats.lua` 与 `containers.lua` 的天体珠宝容器与种植流程，`alterguardian_phase4_lunarrift.lua` 的战利品表，`evergreens.lua` 的 `TransformIntoLeif`／`spawn_leif` 与 `pigking.lua` 的猪王门禁，以及 `deployable`／`map`／`burnable`／`growable`／`workable`／`stackable`／`tradable`／`standardcomponents` 的相关分支与 `tuning` 常量。
   名称核验：`NAMES.LIVINGTREE_ROOT`＝完全正常的树根、`LIVINGTREE_SAPLING`＝完全正常的树苗、`LIVINGTREE`＝完全正常的树、`LEIF_IDOL`＝树精守卫雕像、`LUNAR_SEED`＝天体珠宝；`livingtree_root_placer` 无 `NAMES` 键。
   未覆盖：树精战斗与 Brain 实测、容器交互、月玻璃消耗细节、活动皮肤。

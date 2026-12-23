@@ -1,12 +1,12 @@
 ---
 title: 静态布局采样、开局与谜题
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 从 Tiled 地皮和对象属性追到生成记录，区分 plus 开局、测试谜题与仅登记的起点。
 aliases: ["Tiled","BG_TILES","FG_OBJECTS","DefaultPlusStart","MaxPuzzle2","开局宝箱","BargainStart","PreSummerStart","NightmareStart","nightmare_start_easy","PermaWinterNight","BlueMushyStart","RuinsStart2","MaxPuzzle3","ResurrectionStoneWinter","ResurrectionStoneLit"]
 tags: [mechanism, worldgen, data]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources:
   - map/static_layouts/default_plus_start.lua
   - map/layouts.lua
@@ -76,7 +76,7 @@ status: active
 
 ### 追查开局物资
 
-`SURVIVAL_DEFAULT_PLUS` 的世界生成预设选 `plus`，由 `start_setpeice` 取 `DefaultPlusStart`。普通 `default` 则取 `DefaultStart`。要调整物资先定位正确对象上的脚本名，修改房间散布表不会改掉这四处绑定。[预设](../../../../raw/current/scripts/map/levels/forest.lua#L671-L677) [登记](../../../../raw/current/scripts/map/levels/forest.lua#L716-L720) [起点对照](../../../../raw/current/scripts/map/startlocations.lua#L94-L105) [读取](../../../../raw/current/scripts/map/forest_map.lua#L402-L408)
+`SURVIVAL_DEFAULT_PLUS` 的世界生成预设选 `plus`，由 `start_setpeice` 取 `DefaultPlusStart`。普通 `default` 则取 `DefaultStart`。要调整物资先定位正确对象上的脚本名，修改房间散布表不会改掉这四处绑定。[预设](../../../../raw/current/scripts/map/levels/forest.lua#L671-L677) [登记](../../../../raw/current/scripts/map/levels/forest.lua#L716-L720) [起点对照](../../../../raw/current/scripts/map/startlocations.lua#L94-L105) [读取](../../../../raw/current/scripts/map/forest_map.lua#L412-L418)
 
 下列两表只有明确写出的对象带 `scenario`。
 
@@ -111,5 +111,7 @@ status: active
 - 游戏运行　未运行。
 
 相关布景见 [[reference/mechanisms/worldgen/layouts-chess|棋盘]]、[[reference/mechanisms/worldgen/layouts-caves|洞穴]]、[[reference/mechanisms/worldgen/layouts-ocean|海岛]] 和 [[reference/mechanisms/worldgen/layouts-encounters|资源奇遇]]。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/worldgen/index|世界生成与场景脚本]]。

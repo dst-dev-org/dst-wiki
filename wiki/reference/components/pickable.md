@@ -1,12 +1,12 @@
 ---
 title: "pickable"
 created: "2026-10-12"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "配置采收产物与数量、采后再生和枯萎边界，保留原版采收回调及状态。"
 aliases: ["采收产量", "草再生时间", "植物采摘", "采收回调", "pickable"]
 tags: [component, mechanism, callback, loot, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/pickable.lua", "prefabs/grass.lua", "standardcomponents.lua", "simutil.lua", "actions.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -40,7 +40,7 @@ status: active
 
 ### 草每次采收两份与六十秒基础再生
 
-目标模组 `modmain.lua`；沿用已注册 grass 的 cutgrass、资源、动画／草蜥蜴回调、移植耗肥与冬季暂停，不新增 Prefab。初始化与注册见 [grass.lua:245](../../../raw/current/scripts/prefabs/grass.lua#L245)、[grass.lua:321](../../../raw/current/scripts/prefabs/grass.lua#L321)，接入见 [modutil.lua:593](../../../raw/current/scripts/modutil.lua#L593)。
+目标模组 `modmain.lua`；沿用已注册 grass 的 cutgrass、资源、动画／草蜥蜴回调、移植耗肥与冬季暂停，不新增 Prefab。初始化与注册见 [grass.lua:247](../../../raw/current/scripts/prefabs/grass.lua#L247)、[grass.lua:323](../../../raw/current/scripts/prefabs/grass.lua#L323)，接入见 [modutil.lua:593](../../../raw/current/scripts/modutil.lua#L593)。
 
 ```lua
 AddPrefabPostInit("grass", function(inst)
@@ -53,7 +53,7 @@ AddPrefabPostInit("grass", function(inst)
 end)
 ```
 
-数量用于普通堆叠产物；秒数在以后排再生时使用，不清空现有草或缩短已排／读档剩余。冬季仍 Pause／Resume，春季仍用原版倍率；贫瘠或枯萎仍可阻止正常采后再生。[pickable.lua:500](../../../raw/current/scripts/components/pickable.lua#L500 [pickable.lua:559](../../../raw/current/scripts/components/pickable.lua#L559 [standardcomponents.lua:822](../../../raw/current/scripts/standardcomponents.lua#L822 [simutil.lua:563](../../../raw/current/scripts/simutil.lua#L563
+数量用于普通堆叠产物；秒数在以后排再生时使用，不清空现有草或缩短已排／读档剩余。冬季仍 Pause／Resume，春季仍用原版倍率；贫瘠或枯萎仍可阻止正常采后再生。[pickable.lua:500](../../../raw/current/scripts/components/pickable.lua#L500 [pickable.lua:559](../../../raw/current/scripts/components/pickable.lua#L559 [standardcomponents.lua:830](../../../raw/current/scripts/standardcomponents.lua#L830 [simutil.lua:563](../../../raw/current/scripts/simutil.lua#L563
 
 调参不替换 onpickedfn；草仍可能沿原版回调变草蜥蜴。product／数量／基础时长不由组件存档，初始化每次应用；已采状态、剩余时间与移植循环另行恢复，停用后恢复原版初始化，现有剩余时间不回滚。[grass.lua:118](../../../raw/current/scripts/prefabs/grass.lua#L118 [pickable.lua:295](../../../raw/current/scripts/components/pickable.lua#L295 [pickable.lua:327](../../../raw/current/scripts/components/pickable.lua#L327
 
@@ -62,7 +62,7 @@ end)
 - **直接改 regentime 就缩短下次再生**：Pick 会从 getregentimefn 或 baseregentime 重算；改正确来源，已有任务另外处理，不能为调速重调用 SetUp。[pickable.lua:560](../../../raw/current/scripts/components/pickable.lua#L560
 - **非堆叠产品也按 numtoharvest 生成多件**：普通路径只 SpawnPrefab 一次，数量只写 stackable；确需多实体须设计掉落路径，不能重复调用 Pick。[pickable.lua:460](../../../raw/current/scripts/components/pickable.lua#L460 [pickable.lua:493](../../../raw/current/scripts/components/pickable.lua#L493
 - **onpicked 中再 Pick，或再次发产品**：回调在变不可采之前；会重入或重复产物。包装保留原函数，额外效果不要再调用采收链。[pickable.lua:551](../../../raw/current/scripts/components/pickable.lua#L551
-- **动作成功就代表拿到产品**：ACTIONS.PICK 调组件后直接返回 true；组件有更多门禁，且产物可能掉地／生成失败。检查实际目标状态和发放路径。[actions.lua:1933](../../../raw/current/scripts/actions.lua#L1933
+- **动作成功就代表拿到产品**：ACTIONS.PICK 调组件后直接返回 true；组件有更多门禁，且产物可能掉地／生成失败。检查实际目标状态和发放路径。[actions.lua:1934](../../../raw/current/scripts/actions.lua#L1934
 - **移组件自动清外部再生计时**：OnRemoveFromEntity 只取消内部 task 与标签，useexternaltimer 的外部任务需所属机制清理。[pickable.lua:83](../../../raw/current/scripts/components/pickable.lua#L83
 
 ## 验证记录
@@ -74,3 +74,4 @@ end)
 
 相关：[[reference/components/growable#关键接口]]；[[reference/components/lootdropper#关键接口]]；[[reference/components/stackable#关键接口]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

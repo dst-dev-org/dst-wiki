@@ -1,12 +1,12 @@
 ---
 title: "healthsyncer"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "把实体生命百分比和持续上升／下降趋势同步给客户端，供没有 replica.health 的 HUD 读取；不修改生命数据。"
 aliases: ["生命百分比同步", "生命趋势同步", "船血条同步", "healthsyncer"]
 tags: [component, network-sync, ui, server-client, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/healthsyncer.lua", "components/health.lua", "components/health_replica.lua", "components/sleepingbag.lua", "prefabs/boat.lua", "prefabs/yotd_boats.lua", "prefabs/player_common.lua", "prefabs/player_classified.lua", "widgets/boatmeter.lua", "widgets/teammatehealthbadge.lua", "widgets/teamstatusbars.lua", "widgets/statusdisplays.lua", "widgets/healthbadge.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -39,7 +39,7 @@ status: active
 
 - 前提与选择：目标实体服务端已有 `health`；用 `AddPrefabPostInit` 双端安装，组件自行按端分派；`max_health` 用双端同源常量。原版船先在共同初始化加组件，再由 `boatmeter` 轮询百分比。[postinit](../../../raw/current/scripts/mainfunctions.lua#L373-L403)
 - 生效与撤销：服务端 `healthdelta` 与每帧 `OnUpdate` 驱动网络值；读取方轮询 `GetPercent`／`GetOverTime`，或监听上表的两个 client 事件（`boatmeter` 是轮询，`teammatehealthbadge` 是事件）。读取方的监听要自行解绑；不要动态 `RemoveComponent`（见陷阱）。
-- 原版依据：船 `prefabs/boat.lua` 共同初始化加组件与 `max_health`；lavaarena 队友条由 `player_common` 仅在该模式给玩家加组件、`teammatehealthbadge` 监听事件。[船安装](../../../raw/current/scripts/prefabs/boat.lua#L416-L417) [玩家安装](../../../raw/current/scripts/prefabs/player_common.lua#L2529-L2531) [队友条](../../../raw/current/scripts/widgets/teammatehealthbadge.lua#L70-L82)
+- 原版依据：船 `prefabs/boat.lua` 共同初始化加组件与 `max_health`；lavaarena 队友条由 `player_common` 仅在该模式给玩家加组件、`teammatehealthbadge` 监听事件。[船安装](../../../raw/current/scripts/prefabs/boat.lua#L416-L417) [玩家安装](../../../raw/current/scripts/prefabs/player_common.lua#L2530-L2532) [队友条](../../../raw/current/scripts/widgets/teammatehealthbadge.lua#L70-L82)
 
 ```lua
 -- modmain.lua：双端安装；max_health 不联网，双端必须用同一来源保证一致
@@ -58,10 +58,10 @@ end)
 
 - **趋势当净值或回血速率**：down 只看有限状态（冻结／过热／饥饿／火伤／腐蚀），up 还要求 `health:IsHurt()`；不累计 `DoDelta` 数值，满血时不会显示上升箭头。[更新](../../../raw/current/scripts/components/healthsyncer.lua#L97-L123)
 - **所有下降都映射为大下降**：`OnUpdate` 只产生状态 3（→ -2），状态 4（→ -1"小下降"）在本组件没有写入点，别按 -1 设计分支。[写入](../../../raw/current/scripts/components/healthsyncer.lua#L113-L117)
-- **普通玩家身上没有这个组件**：`player_common` 只在 `lavaarena` 模式添加；不要把 `components.healthsyncer ~= nil` 当"能否读生命"的判断，普通玩家用 `replica.health`。[玩家安装](../../../raw/current/scripts/prefabs/player_common.lua#L2529-L2531) [复制组件](../../../raw/current/scripts/components/health_replica.lua#L1-L9)
+- **普通玩家身上没有这个组件**：`player_common` 只在 `lavaarena` 模式添加；不要把 `components.healthsyncer ~= nil` 当"能否读生命"的判断，普通玩家用 `replica.health`。[玩家安装](../../../raw/current/scripts/prefabs/player_common.lua#L2530-L2532) [复制组件](../../../raw/current/scripts/components/health_replica.lua#L1-L9)
 - **`max_health` 不是同步字段**：客户端与其他玩家看不到服务端赋的值；只在服务端设置会让 HUD 的绝对值错乱。船的做法是在共同初始化用同一 `data` 赋值。[船](../../../raw/current/scripts/prefabs/boat.lua#L416-L417)
 - **首次显示可能是满血**：`_healthpct` 构造即 `set(1)`，客户端在零延迟就转发一次 dirty；`boatmeter` 的 `Enable` 又立即刷新，所以进入时先看到 100%，等同步值到达才回落。[默认值](../../../raw/current/scripts/components/healthsyncer.lua#L24-L26) [立即刷新](../../../raw/current/scripts/widgets/boatmeter.lua#L74-L77)
-- **动态移除组件不安全**：没有 `OnRemoveFromEntity`；`RemoveComponent` 只把更新回调拆下，不注销 `healthdelta`／dirty 监听。残留的 `OnHealthDelta` 随后读 `inst.components.healthsyncer`（已为 nil）并报错，客户端 `OnHealthPctDirty` 同样报错；只有不读组件的 `OnStatusDirty` 仍会推 `clienthealthstatusdirty`。撤销请删除宿主实体（`EntityScript:Remove` 清监听），停用请另设开关。[回调取值](../../../raw/current/scripts/components/healthsyncer.lua#L1-L15) [移除](../../../raw/current/scripts/entityscript.lua#L670-L684) [宿主删除](../../../raw/current/scripts/entityscript.lua#L1739-L1743)
+- **动态移除组件不安全**：没有 `OnRemoveFromEntity`；`RemoveComponent` 只把更新回调拆下，不注销 `healthdelta`／dirty 监听。残留的 `OnHealthDelta` 随后读 `inst.components.healthsyncer`（已为 nil）并报错，客户端 `OnHealthPctDirty` 同样报错；只有不读组件的 `OnStatusDirty` 仍会推 `clienthealthstatusdirty`。撤销请删除宿主实体（`EntityScript:Remove` 清监听），停用请另设开关。[回调取值](../../../raw/current/scripts/components/healthsyncer.lua#L1-L15) [移除](../../../raw/current/scripts/entityscript.lua#L670-L684) [宿主删除](../../../raw/current/scripts/entityscript.lua#L1747-L1751)
 
 ## 验证记录
 
@@ -72,3 +72,4 @@ end)
 
 相关：[[reference/components/health]]；[[reference/components/healthbar]]；[[reference/components/pethealthbar]]；[[reference/components/healthtrigger]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

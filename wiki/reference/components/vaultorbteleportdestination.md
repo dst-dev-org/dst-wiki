@@ -1,13 +1,13 @@
 ---
 title: "vaultorbteleportdestination"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "给传送底座挂地图目的地标记：生成隐藏全图图标与关闭点图标，供宝库球传送动作与地图选点识别；随宝石插拔挂卸。"
 aliases: ["vaultorbteleportdestination", "宝库球传送目的地", "传送底座地图标记"]
 tags: [component, ui, server-client]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/vaultorbteleportdestination.lua", "prefabs/telebase.lua", "components/vaultorbteleporter.lua", "actions.lua", "screens/mapscreen.lua"]
 reliability: verified
 validation: source-reviewed
@@ -36,7 +36,7 @@ status: active
 ### 随宝石插拔启停目的地标记（原版参照）
 
 - 前提与选择：telebase 在 OnGemChange 里检查 `requiredgem == "vault_orb_refined"` 才挂组件，宝石不满足或拔除时移除；模组做同类结构应复用同一时机而不是常驻挂载。[挂载时机](../../../raw/current/scripts/prefabs/telebase.lua#L57-L61) [卸载时机](../../../raw/current/scripts/prefabs/telebase.lua#L28-L31)
-- 生效与撤销：挂上即出地图图标；`RemoveComponent` 触发 OnRemoveFromEntity 清图标。地图端按 `vaultorbteleportdestinationtrackericon` 标签收集（actions.lua 的 MAP_VAULTORB_MUST 与 mapscreen 选点均查该标签）。[地图过滤](../../../raw/current/scripts/actions.lua#L7008)
+- 生效与撤销：挂上即出地图图标；`RemoveComponent` 触发 OnRemoveFromEntity 清图标。地图端按 `vaultorbteleportdestinationtrackericon` 标签收集（actions.lua 的 MAP_VAULTORB_MUST 与 mapscreen 选点均查该标签）。[地图过滤](../../../raw/current/scripts/actions.lua#L7016)
 
 ```lua
 -- 服务端：参照 telebase 的宝石插拔时机挂载／卸载
@@ -67,3 +67,4 @@ end
 - 游戏运行：未运行；地图选点未实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-10）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

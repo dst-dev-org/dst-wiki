@@ -1,12 +1,12 @@
 ---
 title: "fueled"
 created: "2026-10-11"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: "component"
 summary: "配置随启用时间消耗的燃料或使用耐久，控制启动、补充与耗尽行为。"
 aliases: ["燃料消耗", "装备时间耐久", "随时间消耗", "补燃料", "fueled"]
 tags: ["component", "item", "equipment", "energy", "lifecycle"]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["actions.lua", "components/fueled.lua", "components/inventoryitem_replica.lua", "prefabs/torch.lua", "prefabs/umbrella.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -61,7 +61,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **直接给整堆 TakeFuelItem 只扣一件**：组件删除整个传入实体；原版 ADDFUEL 先 RemoveItem 拆一件。自定义接口需自己拆分并处理失败返还。[components/fueled.lua:216](../../../raw/current/scripts/components/fueled.lua#L216) [actions.lua:2188](../../../raw/current/scripts/actions.lua#L2188)
+- **直接给整堆 TakeFuelItem 只扣一件**：组件删除整个传入实体；原版 ADDFUEL 先 RemoveItem 拆一件。自定义接口需自己拆分并处理失败返还。[components/fueled.lua:216](../../../raw/current/scripts/components/fueled.lua#L216) [actions.lua:2189](../../../raw/current/scripts/actions.lua#L2189)
 - **InitializeFuelLevel(0) 自动触发耗尽**：该初始化不走 DoDelta 的 depleted 分支；初始化和状态变化不要混用。[components/fueled.lua:289](../../../raw/current/scripts/components/fueled.lua#L289)
 - **只配置量就持续消耗**：还要 StartConsuming，撤销效果时 StopConsuming；复制原版穿脱／假人边界。[prefabs/umbrella.lua:22](../../../raw/current/scripts/prefabs/umbrella.lua#L22) [prefabs/umbrella.lua:38](../../../raw/current/scripts/prefabs/umbrella.lua#L38)
 
@@ -75,3 +75,4 @@ end)
 
 相关：[[reference/components/fuel]]；[[reference/components/equippable]]；[[reference/components/finiteuses]]；[[reference/components/rechargeable]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

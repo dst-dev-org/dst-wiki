@@ -1,12 +1,12 @@
 ---
 title: "distancefade"
 created: 2026-10-26
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "按实体相对摄像机的DownVec投影覆盖AnimState透明度，可叠加宿主强度回调，由唤醒接线驱动墙钟更新。"
 aliases: ["distancefade", "摄像机投影淡出", "树冠遮挡透明度", "光束透明度", "非玩家距离淡出"]
 tags: [component, lifecycle, callback, ui, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/distancefade.lua", "cameras/followcamera.lua", "entityscript.lua", "mainfunctions.lua", "update.lua", "prefabs/light_rays.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ size_class: simple
 ## 快速判断
 
 - 职责与适用：本地视觉组件，用实体位置减摄像机currentpos，再点乘GetDownVec，结果决定AnimState的覆盖乘色alpha；不计算玩家到实体的欧氏距离。默认range=25、fadedist=15。[distancefade.lua:1-6](../../../raw/current/scripts/components/distancefade.lua#L1-L6) [distancefade.lua:25-47](../../../raw/current/scripts/components/distancefade.lua#L25-L47)
-- 优先使用：已有AnimState的树冠／光束等视觉宿主需要随摄像机投影淡出时，参照原版非专用服务器安装与墙钟更新接线；不是游戏范围、交互距离或碰撞控制。[light_rays.lua:132-142](../../../raw/current/scripts/prefabs/light_rays.lua#L132-L142)
+- 优先使用：已有AnimState的树冠／光束等视觉宿主需要随摄像机投影淡出时，参照原版非专用服务器安装与墙钟更新接线；不是游戏范围、交互距离或碰撞控制。[light_rays.lua:100-116](../../../raw/current/scripts/prefabs/light_rays.lua#L100-L116)
 - 重要副作用：每次更新写OverrideMultColour(1,1,1,alpha)，公式带1.7因子且不clamp结果，可能传入负alpha；不能把它概括成0～1之间的标准线性淡出。[distancefade.lua:38-47](../../../raw/current/scripts/components/distancefade.lua#L38-L47)
 - 修改边界：构造只赋参数，不启动更新；OnEntityWake启动墙钟更新，OnEntitySleep停止。无ThePlayer时强制白色alpha=1并提前返回，既不读摄像机也不调额外函数。[distancefade.lua:1-6](../../../raw/current/scripts/components/distancefade.lua#L1-L6) [distancefade.lua:17-29](../../../raw/current/scripts/components/distancefade.lua#L17-L29)
 
@@ -43,7 +43,9 @@ FollowCamera.GetDownVec使用headingtarget生成水平向量 `(cos(heading),0,si
 
 ## 典型接入
 
-原版`lightrays_canopy`在非专用服务器端添加本组件、Setup(15,25)，并将getintensity注册为额外倍率；getintensity返回宿主当前intensity或1。时间段事件与宿主自己的updateintensity另行改变强度，distancefade只把它乘进本帧投影alpha。[light_rays.lua:40-58](../../../raw/current/scripts/prefabs/light_rays.lua#L40-L58) [light_rays.lua:74-76](../../../raw/current/scripts/prefabs/light_rays.lua#L74-L76) [light_rays.lua:106-142](../../../raw/current/scripts/prefabs/light_rays.lua#L106-L142)
+原版 [[reference/prefabs/canopy-light-rays|林冠光束]] 在非专服端调用 `Setup(15, 25)`，并把 `getintensity` 注册为额外倍率，返回当前 `intensity` 或 1。自 `27519578` 起，远端客户端在构造时订阅 `phase`，非专服主模拟在唤醒时订阅，两者都主动读取当时的相位。专服不挂本组件。[构造与倍率](../../../raw/current/scripts/prefabs/light_rays.lua#L74-L76) [客户端安装](../../../raw/current/scripts/prefabs/light_rays.lua#L97-L116) [主模拟唤醒与休眠](../../../raw/current/scripts/prefabs/light_rays.lua#L58-L72)
+
+相位回调设定目标，`UpdateIntensity` 经宿主的 `updatelooper` 逐次逼近目标。这里的墙钟更新只将当前强度乘入投影透明度。若目标已变而亮度不动，除本组件是否被唤醒，还要检查宿主是否已有 `updatelooper` 阻止安装渐变回调。[目标与更新](../../../raw/current/scripts/prefabs/light_rays.lua#L19-L49) [投影计算](../../../raw/current/scripts/components/distancefade.lua#L25-L47)
 
 这是本地视觉宿主的接线参照，不是独立可运行demo。自定义宿主需有对应AnimState、有效摄像机环境，并核对实际唤醒／墙钟更新启动时机；修改Setup只改变以后计算参数，不能替代更新注册。[distancefade.lua:8-23](../../../raw/current/scripts/components/distancefade.lua#L8-L23)
 
@@ -54,6 +56,7 @@ FollowCamera.GetDownVec使用headingtarget生成水平向量 `(cos(heading),0,si
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。林冠光束改由各非专服端按相位调整强度。墙钟更新仍只计算投影与附加倍率。仅静态核对，未实机测试。
 - 2026-10-26，`steam-buildid:26148036`：审阅组件全文、FollowCamera.GetDownVec、组件墙钟注册／框架唤醒分发／墙钟更新、AddComponent与删除流程、光束宿主安装和强度函数，覆盖公式、负值、额外倍率与更新生命周期。
 - 游戏运行：未运行；未测负alpha的渲染器结果、相机切换、组件添加后的首次唤醒或其他覆盖乘色效果叠加。
 - 结构检查：`validate_page.py`通过；两页合并执行`validate_source_links.py --strict`，47个行号引用、0错误／0警告。本页无新增Lua示例；机械检查不代替游戏测试。

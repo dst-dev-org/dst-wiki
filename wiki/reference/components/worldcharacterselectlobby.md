@@ -1,7 +1,7 @@
 ---
 title: "worldcharacterselectlobby"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "竞技场／活动场 gamemode 的角色选择网络大厅：同步出生倒计时、锁定服务器并汇集玩家就绪状态，全员就绪后倒计时放行出生。"
 aliases: ["worldcharacterselectlobby", "角色选择大厅", "大厅倒计时", "playerreadytostart", "出生倒计时"]
@@ -44,7 +44,7 @@ status: active
 
 ### 在熔炉／活动场世界读取或拦截大厅状态
 
-- 前置与选择：组件只在 lavaarena／quagmire 的 net 实体上存在；客户端侧 UI（等待玩家面板、大厅屏）监听世界 net 实体的 `player_ready_to_start_dirty` 与世界的 `lobbyplayerspawndelay` 事件刷新，不直接轮询组件方法。[客户端监听](../../../raw/current/scripts/widgets/waitingforplayers.lua#L75-L103) [大厅屏](../../../raw/current/scripts/screens/redux/lobbyscreen.lua#L595
+- 前置与选择：组件只在 lavaarena／quagmire 的 net 实体上存在；客户端侧 UI（等待玩家面板、大厅屏）监听世界 net 实体的 `player_ready_to_start_dirty` 与世界的 `lobbyplayerspawndelay` 事件刷新，不直接轮询组件方法。[客户端监听](../../../raw/current/scripts/widgets/waitingforplayers.lua#L75-L103) [大厅屏](../../../raw/current/scripts/screens/redux/lobbyscreen.lua#L515
 - 生效与撤销：服务器想强制开始可借助既有 master 侧流程（全员就绪即自动触发）；没有公开的"立即开始"接口，控制倒计时的入口都在组件内部函数。锁定关服路径由系统 OnPostInit 设置，模组可直接 set `_lockedforshutdown` 网络变量但不推荐。
 - 原版依据：networking 在玩家出生前检查 `CanPlayersSpawn()`，配合 `SetIsMatchStarting` 维持连接门禁直到有人出生。[gate](../../../raw/current/scripts/networking.lua#L186
 

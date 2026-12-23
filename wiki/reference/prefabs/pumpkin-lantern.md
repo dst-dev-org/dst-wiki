@@ -1,12 +1,12 @@
 ---
 title: "南瓜灯（pumpkin_lantern）"
 created: "2026-11-09"
-updated: "2026-11-14"
+updated: "2026-12-20"
 type: prefab
 summary: "南瓜＋萤火虫合成的可拾取灯具 pumpkin_lantern：非白天（黄昏与夜晚）触发淡入、入昼延迟约 2 秒淡出、进背包立刻灭并暂停腐坏、落地恢复腐坏，平时 10 天／万圣节 40 天，腐坏或被打死后掉一只萤火虫。"
 aliases: ["pumpkin_lantern", "南瓜灯", "南瓜灯笼"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/pumpkin_lantern.lua", "recipes.lua", "map/boons.lua", "map/layouts.lua", "map/rooms/forest/pigs.lua", "components/perishable.lua", "components/inventoryitem.lua", "components/health.lua", "components/lootdropper.lua", "standardcomponents.lua", "tuning.lua", "constants.lua", "actions.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 
 - 职责与适用：`pumpkin_lantern` 是可拾取物品（`item`）而不是建筑；它靠自己的 `Light` 在夜间照明，白天或被拿起来就熄灭。玩法上是一条“落地计时→腐坏或被打死→掉一只萤火虫”的消耗链。[工厂](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L192-L262)
 - 优先使用：配方与获得查[名称与获得](#名称与获得)；天数与鲜度查[数值与结算](#数值与结算)；昼夜与发光条件查[昼夜淡入淡出](#昼夜淡入淡出)；进包／落地行为查[落地亮灯与进包暂停](#落地亮灯与进包暂停)。
-- 重要副作用：`health` 上限只有 1，死亡时 `lootdropper` 生成一只 `fireflies` 并把动画换成 `broken`（腐坏路径先播 `rotten`，并在死亡回调里跳过 `broken`）；进背包会 `StopPerishing`，**只有落在地面才继续腐坏**；作祟只会把它弹飞，不加速腐坏。[死亡与腐坏回调](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L113-L130)、[入包](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L169-L176)、[作祟](../../../raw/current/scripts/standardcomponents.lua#L1311-L1337)
+- 重要副作用：`health` 上限只有 1，死亡时 `lootdropper` 生成一只 `fireflies` 并把动画换成 `broken`（腐坏路径先播 `rotten`，并在死亡回调里跳过 `broken`）；进背包会 `StopPerishing`，**只有落在地面才继续腐坏**；作祟只会把它弹飞，不加速腐坏。[死亡与腐坏回调](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L113-L130)、[入包](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L169-L176)、[作祟](../../../raw/current/scripts/standardcomponents.lua#L1232-L1235)
 - 修改边界：萤火虫本体、燃料与光照见 [[reference/prefabs/bee-fireflies]]；提灯的开关与容量归 [[reference/prefabs/lantern]]；本页只写南瓜灯的配方、昼夜、鲜度与死亡掉落。
 
 ## 注册与构造
@@ -32,7 +32,7 @@ status: active
 
 ### 名称与获得
 
-简中名 `STRINGS.NAMES.PUMPKIN_LANTERN`＝“南瓜灯”（S2）。[NAMES.PUMPKIN_LANTERN](../../../raw/current/scripts/languages/chinese_s.po#L347435-L347437)
+简中名 `STRINGS.NAMES.PUMPKIN_LANTERN`＝“南瓜灯”（S2）。[NAMES.PUMPKIN_LANTERN](../../../raw/current/scripts/languages/chinese_s.po#L350140-L350142)
 
 主配方（S4）：`pumpkin` 1＋`fireflies` 1，科技档 `TECH.SCIENCE_ONE`。[配方行](../../../raw/current/scripts/recipes.lua#L430)
 
@@ -44,9 +44,9 @@ status: active
 
 | 项 | 定义处 | 结算处与实际值 |
 |---|---|---|
-| 鲜度 | `SetPerishTime(万圣节 ? PERISH_SUPERSLOW : PERISH_MED)`＋`SetOnPerishFn(onperish)`＋`StartPerishing()` [perishable 定义](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L244-L247) | 定义值：平时 10 天＝4800 秒，`IsSpecialEventActive(SPECIAL_EVENTS.HALLOWED_NIGHTS)` 为真时换 40 天＝19200 秒。腐坏只在世界地面流逝，而地面分支另乘 `PERISH_GROUND_MULT`＝1.5，所以地面实际约 6.67 天＝3200 秒（万圣节约 26.67 天＝12800 秒）；进背包时计时已被暂停，不涉及该倍率 [两个常量](../../../raw/current/scripts/tuning.lua#L2048-L2051)、[事件分支](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L244-L247)、[地面倍率](../../../raw/current/scripts/tuning.lua#L2083-L2083) |
-| 生命 | `health:SetMaxHealth(1)`、`canmurder=false`，并挂 `combat` [生命与战斗](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L237-L242) | 上限 1 点；不能被“杀死”动作处理，但会吃伤害；归零触发 `death` [health 组件](../../../raw/current/scripts/components/health.lua#L503-L546) |
-| 腐坏结果 | `onperish` 只做两件事：播 `rotten`、`health:Kill()` [onperish](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L127-L130) | 没有 `onperishreplacement`，所以不会变成腐烂物，而是走死亡链 [无替换则只回调](../../../raw/current/scripts/components/perishable.lua#L277-L320) |
+| 鲜度 | `SetPerishTime(万圣节 ? PERISH_SUPERSLOW : PERISH_MED)`＋`SetOnPerishFn(onperish)`＋`StartPerishing()` [perishable 定义](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L244-L247) | 定义值：平时 10 天＝4800 秒，`IsSpecialEventActive(SPECIAL_EVENTS.HALLOWED_NIGHTS)` 为真时换 40 天＝19200 秒。腐坏只在世界地面流逝，而地面分支另乘 `PERISH_GROUND_MULT`＝1.5，所以地面实际约 6.67 天＝3200 秒（万圣节约 26.67 天＝12800 秒）；进背包时计时已被暂停，不涉及该倍率 [两个常量](../../../raw/current/scripts/tuning.lua#L2058-L2061)、[事件分支](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L244-L247)、[地面倍率](../../../raw/current/scripts/tuning.lua#L2093) |
+| 生命 | `health:SetMaxHealth(1)`、`canmurder=false`，并挂 `combat` [生命与战斗](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L237-L242) | 上限 1 点；不能被“杀死”动作处理，但会吃伤害；归零触发 `death` [health 组件](../../../raw/current/scripts/components/health.lua#L504-L547) |
+| 腐坏结果 | `onperish` 只做两件事：播 `rotten`、`health:Kill()` [onperish](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L127-L130) | 没有 `onperishreplacement`，所以不会变成腐烂物，而是走死亡链 [无替换则只回调](../../../raw/current/scripts/components/perishable.lua#L336-L379) |
 | 死亡掉落 | `lootdropper:SpawnLootPrefab("fireflies")` [ondeath](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L113-L125) | 固定 1 只萤火虫，动画换 `broken` 并播 `vegi_smash`；腐坏路径因为当前动画已是 `rotten` 而跳过换动画 [动画条件](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L121-L124) |
 | 落地淡入 | `FADE_INTENSITY`／`FADE_RADIUS`／`FADE_FALLOFF`／`FADE_FRAMES` | 0.8／1.5／0.5／5 帧；闪烁把半径在 1.5–1.6 间抖动 [常量与闪烁](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L11-L21) |
 
@@ -82,16 +82,16 @@ status: active
 | 网络：`_fade`（net_smallbyte） | 客户端按 `fadedirty` 重算光与动画 | 客户端只监听该量 | [注册](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L217-L218)、[客户端分支](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L227-L231) |
 | 关联 Prefab：`fireflies` | 配方材料与死亡掉落 | 掉落一次 | [[reference/prefabs/bee-fireflies]]；[依赖声明](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L6-L9) |
 | 标签：`veggie`／`light` | 参与蔬菜与光照类判定 | 两端都加 | [标签](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L201-L202) |
-| 动作：DROP 的 `PLACELANTERN` | 放下时动作名显示为“放置”，但没有 `deployable`，实际仍是普通掉落 | 仅字符串分支 | [字符串分支](../../../raw/current/scripts/actions.lua#L1192-L1198) |
+| 动作：DROP 的 `PLACELANTERN` | 放下时动作名显示为“放置”，但没有 `deployable`，实际仍是普通掉落 | 仅字符串分支 | [字符串分支](../../../raw/current/scripts/actions.lua#L1193-L1199) |
 | 资源：`anim/pumpkin_lantern.zip` | 昼夜两套动画，bank 复用的是 `pumpkin` | 原版资源，不随页分发 | [资产](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L1-L4) |
 
 ## 典型接入
 
 ### 把南瓜灯的保质期统一改成 20 天
 
-- 前提与选择：服务端 `modmain.lua` 的 postinit。构造时已经按活动选过 10／40 天并启动计时，因此用 `SetNewMaxPerishTime` 改上限可以保留当前新鲜度比例；直接写 `SetPerishTime` 会把剩余时间一起补满。[原值](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L244-L247)、[两个接口的差别](../../../raw/current/scripts/components/perishable.lua#L188-L215)
+- 前提与选择：服务端 `modmain.lua` 的 postinit。构造时已经按活动选过 10／40 天并启动计时，因此用 `SetNewMaxPerishTime` 改上限可以保留当前新鲜度比例；直接写 `SetPerishTime` 会把剩余时间一起补满。[原值](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L244-L247)、[两个接口的差别](../../../raw/current/scripts/components/perishable.lua#L247-L274)
 - 生效与撤销：只影响新生成的南瓜灯；已在存档里的实例在重新加载并构造时同样会跑到本 postinit，因此也会被改写。单位是秒，`TUNING.TOTAL_DAY_TIME`＝480。[TOTAL_DAY_TIME](../../../raw/current/scripts/tuning.lua#L63)
-- 原版依据：`perishable` 在“已经启动计时”的情况下也能改上限，`SetNewMaxPerishTime` 会按旧百分比换算剩余时间。[保留比例](../../../raw/current/scripts/components/perishable.lua#L204-L215)
+- 原版依据：`perishable` 在“已经启动计时”的情况下也能改上限，`SetNewMaxPerishTime` 会按旧百分比换算剩余时间。[保留比例](../../../raw/current/scripts/components/perishable.lua#L263-L274)
 
 ```lua
 -- modmain.lua：南瓜灯统一 20 天保质（不再区分万圣节 40 天）
@@ -110,16 +110,17 @@ end)
 
 ## 常见陷阱与限制
 
-- **误区：南瓜灯是建筑或可燃灯。** 它挂的是 `inspectable`／`inventoryitem`／`combat`／`health`／`lootdropper`／`perishable`／`hauntable` 与引擎侧 `Light`，但没有 `burnable`、没有 `deployable`、也不是 placer；放下的“放置”只是 DROP 动作的显示字符串。[无燃烧与部署件](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L192-L262)、[显示字符串](../../../raw/current/scripts/actions.lua#L1192-L1198)
+- **误区：南瓜灯是建筑或可燃灯。** 它挂的是 `inspectable`／`inventoryitem`／`combat`／`health`／`lootdropper`／`perishable`／`hauntable` 与引擎侧 `Light`，但没有 `burnable`、没有 `deployable`、也不是 placer；放下的“放置”只是 DROP 动作的显示字符串。[无燃烧与部署件](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L192-L262)、[显示字符串](../../../raw/current/scripts/actions.lua#L1193-L1199)
 - **边界：只有地面上的南瓜灯会腐坏。** `OnPutInInventory` 明确 `StopPerishing`，所以背包、箱子里的南瓜灯不会烂；这条与多数食物相反。[停表](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L169-L176)
 - **边界：非白天触发淡入，入昼延迟淡出；手持不亮。** `CanFade` 把“被持有”和“已死”排除；昼夜切换走 `2 + math.random()` 秒的延迟任务，所以天亮后还会亮一小段才淡出。进包时不等延迟，立即 `FadeOut(inst, true)`。[条件](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L132-L176)
 - **边界：腐坏不会变成腐烂物。** `onperish` 只播 `rotten` 再 `health:Kill()`；因为没有 `onperishreplacement`，最终留下的是“死掉的南瓜灯”而不是替换物，萤火虫在同一 `ondeath` 里掉出。[两条回调](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L113-L130)
-- **边界：作祟只会弹飞。** `MakeHauntableLaunchAndPerish` 的“作祟加速腐坏”分支在本版整段被注释，只剩 `Launch`。[注释分支](../../../raw/current/scripts/standardcomponents.lua#L1311-L1337)、[挂载](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L259)
+- **边界：作祟只会弹飞。** `MakeHauntableLaunchAndPerish` 直接注册抛飞回调，不扣鲜度，也不改已有冷却。[作祟接线](../../../raw/current/scripts/standardcomponents.lua#L1232-L1235)、[抛飞回调](../../../raw/current/scripts/standardcomponents.lua#L1064-L1072)、[挂载](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L259)
 - **边界：读档分支有拼写错误。** `OnLoad` 里写的是 `inst._daytask:cancel()`（其余位置都是 `:Cancel()`）；正常存档不写 `_daytask`，所以该分支通常不执行，一旦外部置入该字段会直接报错（未运行验证）。[小写 cancel](../../../raw/current/scripts/prefabs/pumpkin_lantern.lua#L178-L186)
 - **未核验**：昼夜切换的 2 秒级延迟观感、万圣节活动判定与游戏内掉落（S7）。
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。MakeHauntableLaunchAndPerish 抛飞时不扣鲜度，保留已有冷却。未设值时成功冷却默认 5 秒。仅静态核对，未实机测试。
 - 源码审阅：2026-11-09，steam-buildid:26474873（`raw/current/BUILD.txt` 实读）。`pumpkin_lantern.lua` 全文核对光源参数、`_fade` 包络、昼夜任务、两个 `inventoryitem` 回调、死亡与腐坏两条回调、组件与存读；并核 `perishable` 的 `SetNewMaxPerishTime` 与无替换物分支、`lootdropper:SpawnLootPrefab`、`recipes.lua` 配方行、`map/` 三处世界生成布点、`actions.lua` 的 `PLACELANTERN` 字符串与 `standardcomponents` 的作祟 helper。
 - 游戏运行：未运行；昼夜与腐坏均为源码审阅（S7）。未覆盖：多人下光包络的同步、萤火虫掉落的拾取时序。
 - 检视修订（2026-11-09，同一 build）：①三条非合成获得路径统一加“仅万圣节活动期间”，`welcomitem` 按源码拼写（`map/layouts.lua` L387、`map/boons.lua` L26-L30、`map/rooms/forest/pigs.lua` L12）；②`_fade` 口径改为“5＝满亮、11＝熄灭端点，开灯区间为 0<`_fade`≤10”；③“与多数可食装备相反”改为“与多数可腐坏物品相反”（南瓜灯本身不可食、非装备）；④“它只有…”的组件清单改为实际挂载集合（补 `combat`／`lootdropper`／`perishable`／`hauntable`），并写明没有 `burnable`／`deployable`／placer；⑤“腐烂食物”“实战”改为规范措辞；⑥`快速判断`与陷阱补“作祟只弹飞”（`MakeHauntableLaunchAndPerish` 的 perish 分支已注释）；⑦`sources` 去掉无对应断言的 `prefabs/fireflies.lua` 与 `components/stackable.lua`。

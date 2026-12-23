@@ -1,12 +1,12 @@
 ---
 title: "moistureimmunity"
 created: "2026-10-16"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "按来源授予目标免湿，配合强制干燥、湿润查询与原版限时食物 Buff，并成对撤销。"
 aliases: ["免湿", "免疫潮湿", "防水Buff", "食物免湿", "保持干燥", "moistureimmunity"]
 tags: [component, food, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/moistureimmunity.lua", "components/moisture.lua", "entityscript.lua", "prefabs/foodbuffs.lua", "preparedfoods_warly.lua", "prefablist.lua", "prefabs/veggies.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -42,7 +42,7 @@ status: active
 
 ### 吃原胡萝卜获得原版限时免湿效果
 
-追加到目标模组 `modmain.lua`，各端使用同一模组版本；不新增美术、效果工厂或 PrefabFiles。原版 `foodbuffs` 已在 prefablist 中加载，注册 `buff_moistureimmunity`；原蛙鱼料理也通过实体 AddDebuff 施加它。[prefablist.lua:459](../../../raw/current/scripts/prefablist.lua#L459) [foodbuffs.lua:213](../../../raw/current/scripts/prefabs/foodbuffs.lua#L213) [preparedfoods_warly.lua:103](../../../raw/current/scripts/preparedfoods_warly.lua#L103)
+追加到目标模组 `modmain.lua`，各端使用同一模组版本；不新增美术、效果工厂或 PrefabFiles。原版 `foodbuffs` 已在 prefablist 中加载，注册 `buff_moistureimmunity`；原蛙鱼料理也通过实体 AddDebuff 施加它。[prefablist.lua:460](../../../raw/current/scripts/prefablist.lua#L460) [foodbuffs.lua:213](../../../raw/current/scripts/prefabs/foodbuffs.lua#L213) [preparedfoods_warly.lua:103](../../../raw/current/scripts/preparedfoods_warly.lua#L103)
 
 ```lua
 local BUFF_KEY = "my_mod_carrot_dry"
@@ -89,3 +89,4 @@ end)
 
 相关：[[reference/components/moisture]]；[[reference/components/waterproofer]]；[[reference/components/debuffable]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

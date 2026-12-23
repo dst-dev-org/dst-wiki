@@ -1,13 +1,13 @@
 ---
 title: "oceanfishingtackle"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "海钓渔具数据载体：给鱼漂／鱼饵挂投掷参数与诱饵数据，海钓杆读取后合成抛竿距离、弹道与诱饵效果；一次性渔具用后删除。"
 aliases: ["oceanfishingtackle", "海钓渔具", "鱼漂鱼饵数据"]
 tags: [component, item]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/oceanfishingtackle.lua", "components/oceanfishingrod.lua", "prefabs/oceanfishingrod.lua", "prefabs/trinkets.lua", "prefabs/seeds.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 职责与适用：挂在可装入海钓杆的渔具物品（鱼漂 bobber／鱼饵 lure）上的数据组件；字段由宿主 prefab 写入，海钓杆读取后叠加投掷距离与装配弹道预制件。[数据消费](../../../raw/current/scripts/components/oceanfishingrod.lua#L139-L150)
 - 优先使用：自定义鱼漂走 `SetCastingData(casting_data, projectile_prefab)`，自定义鱼饵走 `SetupLure(data)`；一次性鱼饵在 data 里带 `single_use = true`。[接口](../../../raw/current/scripts/components/oceanfishingtackle.lua#L19-L31)
 - 重要副作用：组件无行为逻辑；`IsSingleUse()` 由海钓杆在收线时消费——命中即把该物品从杆容器删除。[消耗](../../../raw/current/scripts/prefabs/oceanfishingrod.lua#L128-L133)
-- 修改边界：全部在服务端读取；候选动作要求杆已打开容器且带 `accepts_oceanfishingtackle` 标签，客户端右键菜单依赖 replica 容器状态。[候选](../../../raw/current/scripts/componentactions.lua#L2824-L2827)
+- 修改边界：全部在服务端读取；候选动作要求杆已打开容器且带 `accepts_oceanfishingtackle` 标签，客户端右键菜单依赖 replica 容器状态。[候选](../../../raw/current/scripts/componentactions.lua#L2833-L2836)
 
 ## 关键接口
 
@@ -35,7 +35,7 @@ status: active
 
 ### 给自制物品接海钓杆（原版装配参照）
 
-- 前提与选择：一次性鱼饵仿 seeds——`SetupLure` 带 `single_use = true` 与 tuning 里的 lure_data；可复用鱼漂仿 trinkets——`SetCastingData` 用 OCEANFISHING 数据表。[seeds](../../../raw/current/scripts/prefabs/seeds.lua#L162-L163) [trinkets](../../../raw/current/scripts/prefabs/trinkets.lua#L165-L171)
+- 前提与选择：一次性鱼饵仿 seeds——`SetupLure` 带 `single_use = true` 与 tuning 里的 lure_data；可复用鱼漂仿 trinkets——`SetCastingData` 用 OCEANFISHING 数据表。[seeds](../../../raw/current/scripts/prefabs/seeds.lua#L162-L163) [trinkets](../../../raw/current/scripts/prefabs/trinkets.lua#L168-L174)
 - 生效与撤销：装进杆容器后 rod 的 `_CacheTackleData` 即时合成参数；单次鱼饵在收线环节被删除，复用渔具持续保留。[缓存](../../../raw/current/scripts/components/oceanfishingrod.lua#L139-L150)
 
 ```lua
@@ -62,3 +62,4 @@ inst.components.oceanfishingtackle:SetupLure({
 - 结构检查：2026-10-28 validate_page.py 通过；validate_source_links.py --strict 锚点通过（见批级记录）。
 - 游戏运行：未运行；抛竿参数未实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

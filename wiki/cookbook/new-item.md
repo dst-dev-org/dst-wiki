@@ -1,12 +1,12 @@
 ---
 title: 新增可拾取物品
 created: 2026-10-11
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: cookbook
 summary: 在已有世界模组中注册一个可生成、检查与拾取的新物品，复用原版动画和图标，再按需组合能力
 aliases: [新道具, 新物品, 可拾取物品骨架, 物品 Prefab, new-item, PrefabFiles, dstwiki_token]
 tags: [cookbook, item, prefab, modding, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: [mods.lua, mainfunctions.lua, prefabs.lua, prefabs/flint.lua, prefabs/global.lua, standardcomponents.lua, entityscript.lua, entityreplica.lua, stringutil.lua, components/inventoryitem.lua, components/inventoryitem_replica.lua, simutil.lua, util.lua, consolecommands.lua]
 reliability: verified
 validation: source-reviewed
@@ -104,12 +104,12 @@ end
 return Prefab("dstwiki_token", fn, assets)
 ```
 
-共同的实体、物理与动画初始化放 `SetPristine()` 前；保持原版 `SetPristine → 客户端返回 → 服务端组件` 顺序。`inspectable` 提供检查，`inventoryitem` 接入拾取／收纳，客户端由游戏复制体系建立相应 replica。[flint.lua:15](../../raw/current/scripts/prefabs/flint.lua#L15)、[standardcomponents.lua:371](../../raw/current/scripts/standardcomponents.lua#L371)、[entityscript.lua:653](../../raw/current/scripts/entityscript.lua#L653)、[entityreplica.lua:34](../../raw/current/scripts/entityreplica.lua#L34
+共同的实体、物理与动画初始化放 `SetPristine()` 前；保持原版 `SetPristine → 客户端返回 → 服务端组件` 顺序。`inspectable` 提供检查，`inventoryitem` 接入拾取／收纳，客户端由游戏复制体系建立相应 replica。[flint.lua:15](../../raw/current/scripts/prefabs/flint.lua#L15)、[standardcomponents.lua:379](../../raw/current/scripts/standardcomponents.lua#L379)、[entityscript.lua:653](../../raw/current/scripts/entityscript.lua#L653)、[entityreplica.lua:34](../../raw/current/scripts/entityreplica.lua#L34
 
 **资源与替换点**：
 
 - `anim/flint.zip` 由当前 DST 安装提供；bank、build 为 `flint`，动画为 `idle`，沿用原版配置。Prefab 的 `assets` 声明该动画，解析资源路径时可回退游戏目录。[flint.lua:1](../../raw/current/scripts/prefabs/flint.lua#L1)、[util.lua:587](../../raw/current/scripts/util.lua#L587
-- `ChangeImageName("flint")` 不带 `.tex`；本例保留默认 `atlasname = nil`，replica 根据 `flint.tex` 查原版图集。图集／纹理由游戏全局资源加载，不需在模组里增加 XML／TEX。[inventoryitem.lua:470](../../raw/current/scripts/components/inventoryitem.lua#L470)、[inventoryitem_replica.lua:131](../../raw/current/scripts/components/inventoryitem_replica.lua#L131)、[simutil.lua:675](../../raw/current/scripts/simutil.lua#L675)、[global.lua:476](../../raw/current/scripts/prefabs/global.lua#L476
+- `ChangeImageName("flint")` 不带 `.tex`；本例保留默认 `atlasname = nil`，replica 根据 `flint.tex` 查原版图集。图集／纹理由游戏全局资源加载，不需在模组里增加 XML／TEX。[inventoryitem.lua:470](../../raw/current/scripts/components/inventoryitem.lua#L470)、[inventoryitem_replica.lua:131](../../raw/current/scripts/components/inventoryitem_replica.lua#L131)、[simutil.lua:675](../../raw/current/scripts/simutil.lua#L675)、[global.lua:479](../../raw/current/scripts/prefabs/global.lua#L479
 - 更换 Prefab 标识时，统一替换文件名、`PrefabFiles` 条目、`Prefab("dstwiki_token", ...)` 与字符串大写键；仅改展示名称则只改 `STRINGS.NAMES` 的文字。文件名与注册名是两种概念，本例刻意同名。`Prefab` 第三个参数是资源表，第四个才是依赖的 Prefab 名列表。[prefabs.lua:6](../../raw/current/scripts/prefabs.lua#L6
 - 换原创外观时需实际取得动画 ZIP 及正确 bank／build／动画；换原创图标需匹配 XML、TEX 与图元名，并按 [[reference/components/inventoryitem#关键接口|图标字段]] 配置。美术制作和格式转换不在本骨架中展开。
 
@@ -150,3 +150,4 @@ c_spawn("dstwiki_token")
 
 四个 Lua 代码块经 Full Moon 3.0.0／Lua 5.1 语法与原字节往返检查；页面、来源路径、链接／锚点、大小、所属导航登记及实际检索／章节读取检查通过。**未启动 DST**：生成、拾取／容器交互、远端显示、存档重载及模组兼容未实测；资源解析与 `SetPristine` 的引擎内部仅按原版调用模式使用。本骨架限定普通地面物品，海上漂浮／沉没和新增效果的清理另需核验。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

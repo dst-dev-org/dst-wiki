@@ -1,12 +1,12 @@
 ---
 title: "极光（staffcoldlight）"
 created: "2026-10-29"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "冷星／极光这一召唤实体的制冷、精神光环和存续时间，并区分月台附属 staffcoldlightfx 与唤月法杖物品。"
 aliases: ["staffcoldlight", "极光", "冷星", "Polar Light", "极光持续时间", "冷星降温", "staffcoldlightfx", "月台冷星特效"]
 tags: [prefab, aura, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/stafflight.lua", "prefabs/staff_common.lua", "prefabs/moonbase.lua", "tuning.lua", "entityscript.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：这是 [[reference/prefabs/opalstaff|唤月者魔杖]] 通常召出的冷星实体，有照明、制冷、精神光环和自动退出计时；“冷星、极光”也可能指法杖，需按上下文区分。[生成选择](../../../raw/current/scripts/prefabs/staff_common.lua#L788-L790)、[能力](../../../raw/current/scripts/prefabs/stafflight.lua#L163-L186)
+- 职责与适用：这是 [[reference/prefabs/opalstaff|唤月者魔杖]] 通常召出的冷星实体，有照明、制冷、精神光环和自动退出计时；“冷星、极光”也可能指法杖，需按上下文区分。[生成选择](../../../raw/current/scripts/prefabs/staff_common.lua#L804-L806)、[能力](../../../raw/current/scripts/prefabs/stafflight.lua#L163-L186)
 - 优先使用：本页查制冷、时长及月台 FX 差异；通用 Light 脉动和 kill_light 流程复用 [[reference/prefabs/stafflight#光照脉动与消失]]，法杖次数查 opalstaff。
 - 重要副作用：heater.heat=-100 并 SetThermics(false,true)，sanityaura 独立存在；普通冷星不走 is_hot 的 cooker／propagator 分支。[组件分流](../../../raw/current/scripts/prefabs/stafflight.lua#L152-L186)
 - 修改边界：同页维护普通 staffcoldlight 和同族附属 staffcoldlightfx；后者没有普通计时／ForceExtinguish，却仍有 heater／sanityaura。其余同源 [[reference/prefabs/emberlight|emberlight]] 不在本页覆盖。[工厂分支](../../../raw/current/scripts/prefabs/stafflight.lua#L163-L188)、[注册参数](../../../raw/current/scripts/prefabs/stafflight.lua#L202-L205)
@@ -29,13 +29,13 @@ status: active
 | `staffcoldlight` | makestafflight(name, is_hot=false, star_cold, …, is_fx=false) → 公共网络灯／脉动 → 主模拟组件 | 正常冷星，有 inspectable／hauntable／timer 和 ForceExtinguish；随机切换三种 idle 动画。[构造](../../../raw/current/scripts/prefabs/stafflight.lua#L66-L147)、[主模拟](../../../raw/current/scripts/prefabs/stafflight.lua#L163-L194)、[注册](../../../raw/current/scripts/prefabs/stafflight.lua#L203) |
 | `staffcoldlightfx` | 同冷星函数，但 is_fx=true | 缩放 0.92、隐藏 shadow，persists=false；跳过普通星体的检视／作祟／自动计时分支，玩法组件仍保留。[公共差异](../../../raw/current/scripts/prefabs/stafflight.lua#L114-L126)、[分支](../../../raw/current/scripts/prefabs/stafflight.lua#L163-L188)、[注册](../../../raw/current/scripts/prefabs/stafflight.lua#L204) |
 
-普通名称键 `STRINGS.NAMES.STAFFCOLDLIGHT` 为“极光”／Polar Light；“冷星”按用户提供收录。附属 FX 不据此假定具有同一检视名称。[译名](../../../raw/current/scripts/languages/chinese_s.po#L350045-L350047)、[默认取名](../../../raw/current/scripts/entityscript.lua#L840-L844)
+普通名称键 `STRINGS.NAMES.STAFFCOLDLIGHT` 为“极光”／Polar Light；“冷星”按用户提供收录。附属 FX 不据此假定具有同一检视名称。[译名](../../../raw/current/scripts/languages/chinese_s.po#L352760-L352762)、[默认取名](../../../raw/current/scripts/entityscript.lua#L840-L844)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 来源：opalstaff | createlight 实际生成 staffcoldlight 并设置位置 | 普通冷星；不生成 staffcoldlightfx | [[reference/prefabs/opalstaff#查询冷星时先区分施法物品与产物]]；[选择](../../../raw/current/scripts/prefabs/staff_common.lua#L788-L790) |
+| 来源：opalstaff | createlight 实际生成 staffcoldlight 并设置位置 | 普通冷星；不生成 staffcoldlightfx | [[reference/prefabs/opalstaff#查询冷星时先区分施法物品与产物]]；[选择](../../../raw/current/scripts/prefabs/staff_common.lua#L804-L806) |
 | heater／sanityaura | 制冷输出 -100、关闭供热；精神光环取 SANITYAURA_SMALL | 主模拟；两种冷星工厂均挂载 | [[reference/components/heater#携带范围与地面热源的分工]]；[[reference/components/sanityaura#关键接口]]；[配置](../../../raw/current/scripts/prefabs/stafflight.lua#L163-L172) |
 | inspectable／hauntable／timer | 普通星体检视、作祟主动熄灭、extinguish 定时退出 | 仅 staffcoldlight，is_fx=false | [[reference/components/inspectable#关键接口]]；[[reference/components/hauntable#关键接口]]；[[reference/components/timer#生命周期]]；[普通分支](../../../raw/current/scripts/prefabs/stafflight.lua#L174-L188) |
 | moonbase：附属体宿主 | ShowColdStar 生成 staffcoldlightfx 并挂为子实体，HideColdStar 直接移除 | 见 [[reference/prefabs/moonbase|月亮石]]；本页只核验附属体拥有与释放接口 | [生成与父实体](../../../raw/current/scripts/prefabs/moonbase.lua#L161-L169)、[清理](../../../raw/current/scripts/prefabs/moonbase.lua#L171-L179) |
@@ -73,3 +73,4 @@ ShowColdStar 创建且仅保留一个 _staffstar，并设为 moonbase 子实体�
 返回 [[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

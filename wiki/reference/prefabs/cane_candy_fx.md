@@ -1,13 +1,13 @@
 ---
 title: "拐杖糖雪花特效（cane_candy_fx）"
 created: "2026-10-29"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "拐杖糖手杖的雪花跟随特效：雪花纹理、粒子寿命、移动增量发射及装备端创建／卸装清理。"
 aliases: ["cane_candy_fx", "拐杖糖雪花特效", "手杖雪花特效", "雪花粒子", "cane_candycane"]
 tags: [prefab, fx, lifecycle, server-client]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/cane_candy_fx.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "emitters.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,13 +29,13 @@ status: active
 |---|---|---|
 | `cane_candy_fx` | fn → Transform／Network／FX → SetPristine → persists=false → 非专服初始化包络与 VFX | 单一注册，无独立雪花子 Prefab。[工厂](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L68-L88)、[返回](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L133-L136) |
 
-`STRINGS.SKIN_NAMES.cane_candycane` 为“拐杖糖”；本次未发现对应 FX 注册名的直接 NAMES 翻译条目；标题中文部分是已核验的效果描述，非官方译名。[皮肤译名](../../../raw/current/scripts/languages/chinese_s.po#L394390-L394392)
+`STRINGS.SKIN_NAMES.cane_candycane` 为“拐杖糖”；本次未发现对应 FX 注册名的直接 NAMES 翻译条目；标题中文部分是已核验的效果描述，非官方译名。[皮肤译名](../../../raw/current/scripts/languages/chinese_s.po#L397615-L397617)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 来源：cane_candycane | fx_prefab 第 1 项由主模拟装备回调生成，添加 Follower 并跟随 owner 的 swap_object | 跟随载体；卸装由主体 Remove | [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止]]；[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2966-L2978)、[创建／撤销](../../../raw/current/scripts/prefabskin.lua#L3215-L3238) |
+| 来源：cane_candycane | fx_prefab 第 1 项由主模拟装备回调生成，添加 Follower 并跟随 owner 的 swap_object | 跟随载体；卸装由主体 Remove | [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止]]；[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L3021-L3033)、[创建／撤销](../../../raw/current/scripts/prefabskin.lua#L3215-L3238) |
 | VFXEffect／EnvelopeManager | 一个发射器，白色雪花渐入／淡出、缩小，8 帧 UV 随机选择 | 非专服；不挂 SG、Brain 或玩法组件 | 独立机制 Wiki 待建；[包络](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L20-L44)、[发射](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L49-L65)、[渲染](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L87-L102) |
 | EmitterManager | nil lifetime 注册持续更新；实体 onremove 自动注销调度 | 非专服；管理器不替本实体设置退出时间 | [注册与注销](../../../raw/current/scripts/emitters.lua#L16-L40)、[本体注册](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L117-L131) |
 | 资源 | wintersnow_cane.tex、vfx_particle.ksh；GroundPhysics、Premultiplied | 仅核验声明／使用，未解包纹理 | [资源](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L1-L12)、[渲染配置](../../../raw/current/scripts/prefabs/cane_candy_fx.lua#L90-L102) |
@@ -65,3 +65,4 @@ status: active
 返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

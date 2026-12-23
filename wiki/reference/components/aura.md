@@ -1,12 +1,12 @@
 ---
 title: "aura"
 created: "2026-10-23"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "让实体按周期使用 combat 进行周围伤害，配置筛选并区分开启状态与实际命中表现。"
 aliases: ["周期范围伤害", "阿比盖尔攻击光环", "幽灵范围攻击", "孢子云伤害", "aura"]
 tags: [component, aura, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/aura.lua", "components/combat.lua", "entityscript.lua", "scheduler.lua", "prefabs/ghost.lua", "prefabs/abigail.lua", "prefabs/sporecloud.lua", "stategraphs/SGghost.lua"]
 reliability: verified
 validation: source-reviewed
@@ -51,15 +51,15 @@ status: active
 
 ### 防止伤到友军与宿主控制人
 
-阿比盖尔的 auratestfn 明确排除关联玩家、小游戏参与者、禁 PVP 时的玩家、ghost／noauradamage 和 combat:IsAlly；防御范围与目标战斗关系也在该函数中判断。模组应根据自己的队友定义核验筛选，不照搬一条 tag 代替整个规则。[完整规则](../../../raw/current/scripts/prefabs/abigail.lua#L238-L278)
+阿比盖尔的 auratestfn 明确排除关联玩家、小游戏参与者、禁 PVP 时的玩家、ghost／noauradamage 和 combat:IsAlly；防御范围与目标战斗关系也在该函数中判断。模组应根据自己的队友定义核验筛选，不照搬一条 tag 代替整个规则。[完整规则](../../../raw/current/scripts/prefabs/abigail.lua#L240-L280)
 
-虽然阿比盖尔工厂写了 `aura.ignoreallies = true`，当前 Aura 实现**不读取这个字段**；真正防友伤的是上面的 auratestfn 与战斗门禁。给新实体只赋 ignoreallies 不能实现阵营过滤。[工厂赋值](../../../raw/current/scripts/prefabs/abigail.lua#L864-L873) [组件定义](../../../raw/current/scripts/components/aura.lua#L1-L67)
+虽然阿比盖尔工厂写了 `aura.ignoreallies = true`，当前 Aura 实现**不读取这个字段**；真正防友伤的是上面的 auratestfn 与战斗门禁。给新实体只赋 ignoreallies 不能实现阵营过滤。[工厂赋值](../../../raw/current/scripts/prefabs/abigail.lua#L866-L875) [组件定义](../../../raw/current/scripts/components/aura.lua#L1-L67)
 
 ## 常见陷阱与限制
 
 - **改 tickperiod 以为任务立刻变速**：当前任务保存旧周期，Enable(true) 在已经 active 时也不重建；需要 Enable(false) 后按新值启用。切换可能发 stopaura，下轮再发 startaura，要考虑音效／FX 重启。[开关](../../../raw/current/scripts/components/aura.lua#L25-L39)
 - **startaura 等于启用／实际扣血**：它代表上一轮计数从 0 变为非 0，不是开关、逐目标事件或伤害结算确认；按需求分别读取 active、消费战斗事件或核对目标实际行为。[轮次事件](../../../raw/current/scripts/components/aura.lua#L50-L63) [底层计数](../../../raw/current/scripts/components/combat.lua#L1331-L1339)
-- **只 RemoveComponent 就停止伤害**：Aura 没有 OnRemoveFromEntity，任务闭包仍持有 self；RemoveComponent 仅自动停止组件更新，不替它取消自行注册的周期任务。动态卸载前 Enable(false)；实体整体 Remove 则会取消其 pendingtasks。[任务闭包](../../../raw/current/scripts/components/aura.lua#L21-L30) [移组件](../../../raw/current/scripts/entityscript.lua#L670-L683) [移实体](../../../raw/current/scripts/entityscript.lua#L1739-L1746)
+- **只 RemoveComponent 就停止伤害**：Aura 没有 OnRemoveFromEntity，任务闭包仍持有 self；RemoveComponent 仅自动停止组件更新，不替它取消自行注册的周期任务。动态卸载前 Enable(false)；实体整体 Remove 则会取消其 pendingtasks。[任务闭包](../../../raw/current/scripts/components/aura.lua#L21-L30) [移组件](../../../raw/current/scripts/entityscript.lua#L670-L683) [移实体](../../../raw/current/scripts/entityscript.lua#L1747-L1754)
 - **依赖组件自动存读／停尸体伤害**：没有 OnSave／OnLoad／死亡监听；是否继续伤害、恢复开关由宿主工厂、SG 和事件回调控制。ghost 明确在 death 停用。[组件](../../../raw/current/scripts/components/aura.lua#L1-L67) [宿主停用](../../../raw/current/scripts/prefabs/ghost.lua#L14-L15)
 
 ## 验证记录
@@ -70,3 +70,4 @@ status: active
 - 结构检查：2026-10-24，本页格式、来源、本地链接及源码锚点严格检查通过，本批导航与全库登记检查通过；没有新增完整 Lua 示例。
 - 游戏运行：未运行；友伤、状态重入、伤害免疫时的 applying 表现、动态卸载与周期切换待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

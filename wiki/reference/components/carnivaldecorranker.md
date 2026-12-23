@@ -1,12 +1,12 @@
 ---
 title: "carnivaldecorranker"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "统计范围内狂欢节装饰价值并换算广场等级 rank，等级变化时回调 onrankchanged，供外观与乌鸦小孩行为读取。"
 aliases: ["carnivaldecorranker", "装饰评分", "广场等级", "狂欢节装饰统计"]
 tags: [component, data]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/carnivaldecorranker.lua", "components/carnivaldecor.lua", "prefabs/carnival_plaza.lua", "brains/carnival_crowkidbrain.lua", "tuning.lua"]
 reliability: verified
@@ -21,7 +21,7 @@ status: active
 - 职责与适用：装在广场类建筑上；维护"装饰实体 → 价值"表，求和换算成 `rank`（1 起，封顶 3），用 `onrankchanged` 回调通知宿主。([carnivaldecorranker.lua:32-46](../../../raw/current/scripts/components/carnivaldecorranker.lua#L32-L46)
 - 优先使用：AddComponent 后设置 `onrankchanged` 再等装饰自动登记；装饰侧由 carnivaldecor 组件按 `carnivaldecor_ranker` 标签找到 ranker 调 AddDecor／RemoveDecor。([carnival_plaza.lua:399-400](../../../raw/current/scripts/prefabs/carnival_plaza.lua#L399-L400) ([carnivaldecor.lua:4-20](../../../raw/current/scripts/components/carnivaldecor.lua#L4-L20)
 - 重要副作用：构造后首帧 `DoTaskInTime(0)` 全量重扫周围装饰；统计排除落在船／平台上的装饰。[carnivaldecorranker.lua:29](../../../raw/current/scripts/components/carnivaldecorranker.lua#L29 ([carnivaldecorranker.lua:8-13](../../../raw/current/scripts/components/carnivaldecorranker.lua#L8-L13)
-- 修改边界：扫描半径与档位来自 tuning（RANGE=8、每 100 点一级、MAX=3）；组件不提供重新全扫的公开接口。([tuning.lua:5943-5945](../../../raw/current/scripts/tuning.lua#L5943-L5945)
+- 修改边界：扫描半径与档位来自 tuning（RANGE=8、每 100 点一级、MAX=3）；组件不提供重新全扫的公开接口。([tuning.lua:5961-5963](../../../raw/current/scripts/tuning.lua#L5961-L5963)
 
 ## 关键接口
 
@@ -62,3 +62,4 @@ end
 相关：[[reference/components/carnivaldecor]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

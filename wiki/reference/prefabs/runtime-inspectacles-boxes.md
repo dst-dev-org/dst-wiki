@@ -1,12 +1,12 @@
 ---
 title: "检查专用镜的藏物箱与高级藏物箱"
 created: "2026-11-29"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "查检查专用镜怎样创建藏物箱，谁能看见投影，激活后由谁判定解题，以及两种箱子如何生成和抛出奖励。"
 aliases: ["inspectaclesbox", "inspectaclesbox2", "藏物箱", "高级藏物箱", "检查专用镜藏物箱", "勘探器具补给箱", "藏物箱投影", "薇诺娜解谜掉落"]
 tags: [prefab, loot, network-sync, server-client]
-dst_build: "Steam buildid 26797476"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/inspectaclesbox.lua", "prefablist.lua", "prefabs/winona.lua", "prefabs/hats.lua", "components/inspectaclesparticipant.lua", "components/playervision.lua", "components/activatable.lua", "components/useableitem.lua", "components/projectedeffects.lua", "components/lootdropper.lua", "prefabs/winona_holoitems.lua", "componentactions.lua", "actions.lua", "componentutil.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -24,7 +24,7 @@ status: active
 
 ## 注册与构造
 
-加载文件为 `prefabs/inspectaclesbox.lua`。`INSPECTACLESBOX`、`INSPECTACLESBOX2` 和 `INSPECTACLESHAT` 的实际简中译文分别为“藏物箱”“高级藏物箱”和“检查专用镜”。[加载清单](../../../raw/current/scripts/prefablist.lua#L596) · [名称键](../../../raw/current/scripts/languages/chinese_s.po#L344205-L344217)
+加载文件为 `prefabs/inspectaclesbox.lua`。`INSPECTACLESBOX`、`INSPECTACLESBOX2` 和 `INSPECTACLESHAT` 的实际简中译文分别为“藏物箱”“高级藏物箱”和“检查专用镜”。[加载清单](../../../raw/current/scripts/prefablist.lua#L598) · [名称键](../../../raw/current/scripts/languages/chinese_s.po#L346890-L346902)
 
 | 注册名 | 工厂与变体 | 差异与证据 |
 |---|---|---|
@@ -37,7 +37,7 @@ status: active
 
 ### 生成与归属
 
-1. 薇诺娜公共初始化挂 `inspectaclesparticipant`；检查专用镜装备时排任务调用 `CreateNewAndOrShowCurrentGame`。创建入口限制主模拟、无冷却和非洞穴；没有题目时选题、搜索落点并保存整数坐标。初创局时只有 `winona_wagstaff_2` 激活才做箱子升级幸运判定，基础概率 `0.25`；生成箱子读取已记的 `upgraded`，存读档也保留这项。[宿主](../../../raw/current/scripts/prefabs/winona.lua#L170-L186) · [装备和任务](../../../raw/current/scripts/prefabs/hats.lua#L4908-L4963) · [创建门禁与升级](../../../raw/current/scripts/components/inspectaclesparticipant.lua#L318-L344) · [基础值](../../../raw/current/scripts/tuning.lua#L7234) · [幸运判定](../../../raw/current/scripts/componentutil.lua#L2237-L2247) · [升级存读](../../../raw/current/scripts/components/inspectaclesparticipant.lua#L456-L491)
+1. 薇诺娜公共初始化挂 `inspectaclesparticipant`；检查专用镜装备时排任务调用 `CreateNewAndOrShowCurrentGame`。创建入口限制主模拟、无冷却和非洞穴；没有题目时选题、搜索落点并保存整数坐标。初创局时只有 `winona_wagstaff_2` 激活才做箱子升级幸运判定，基础概率 `0.25`；生成箱子读取已记的 `upgraded`，存读档也保留这项。[宿主](../../../raw/current/scripts/prefabs/winona.lua#L170-L186) · [装备和任务](../../../raw/current/scripts/prefabs/hats.lua#L4908-L4963) · [创建门禁与升级](../../../raw/current/scripts/components/inspectaclesparticipant.lua#L318-L344) · [基础值](../../../raw/current/scripts/tuning.lua#L7252) · [幸运判定](../../../raw/current/scripts/componentutil.lua#L2237-L2247) · [升级存读](../../../raw/current/scripts/components/inspectaclesparticipant.lua#L456-L491)
 2. `UpdateBox` 仅在主模拟缺箱时调用 `CreateBox`，例如开始／显示本轮题、信号脉冲和发奖。箱子以记下的点位为基准，周围有指定阻挡物时最多尝试 10 次小范围随机移动，再使用最后位置；免解谜局调用 `SetRepaired()` 置已修复待机。参与组件存 `self.box`，调用 `SetViewingOwner(self.inst)` 并接双向移除监听，箱子移除清组件引用，玩家移除则由箱子排零延时移除。[信号回调](../../../raw/current/scripts/components/inspectaclesparticipant.lua#L151-L162) · [选址与接线](../../../raw/current/scripts/components/inspectaclesparticipant.lua#L280-L315) · [复建与发奖](../../../raw/current/scripts/components/inspectaclesparticipant.lua#L341-L374) · [已修复状态](../../../raw/current/scripts/prefabs/inspectaclesbox.lua#L393-L396)
 
 ### 观测者与本地投影
@@ -48,7 +48,7 @@ status: active
 
 ### 激活和结算
 
-1. **箱体转发到眼镜。** `activatable` 设 `quickaction`；交互候选检查 `inactive` 等标签，主模拟 `ACTIVATE` 到组件。箱体回调重新设 `inactive=true`，遍历操作者库存，命中**已装备**、有 `inspectaclesvision` 标签并挂 `useableitem` 的物品后尝试 `StartUsingItem()`。有任一成功时返回成功；箱体回调本身没有比对操作者与 `_inspectaclesowner`。原版眼镜的 `onuse` 再查所有者、其参与组件、对眼镜的可见性和距离。默认水平距离须严格小于 4 世界单位。已有箱体时以它当前的世界坐标为准，箱体生成时可能因避障偏离题点。缺箱时才读记录的题点坐标或客户端题点坐标。[交互候选](../../../raw/current/scripts/componentactions.lua#L142-L156) · [主模拟动作](../../../raw/current/scripts/actions.lua#L3095-L3107) · [箱体回调](../../../raw/current/scripts/prefabs/inspectaclesbox.lua#L309-L322) · [激活器](../../../raw/current/scripts/components/activatable.lua#L48-L69) · [物品使用转发](../../../raw/current/scripts/components/useableitem.lua#L37-L47) · [眼镜门禁](../../../raw/current/scripts/prefabs/hats.lua#L5004-L5028) · [接线](../../../raw/current/scripts/prefabs/hats.lua#L5070-L5076) · [距离](../../../raw/current/scripts/components/inspectaclesparticipant.lua#L164-L181) · [箱体位置偏移](../../../raw/current/scripts/components/inspectaclesparticipant.lua#L289-L305)
+1. **箱体转发到眼镜。** `activatable` 设 `quickaction`；交互候选检查 `inactive` 等标签，主模拟 `ACTIVATE` 到组件。箱体回调重新设 `inactive=true`，遍历操作者库存，命中**已装备**、有 `inspectaclesvision` 标签并挂 `useableitem` 的物品后尝试 `StartUsingItem()`。有任一成功时返回成功；箱体回调本身没有比对操作者与 `_inspectaclesowner`。原版眼镜的 `onuse` 再查所有者、其参与组件、对眼镜的可见性和距离。默认水平距离须严格小于 4 世界单位。已有箱体时以它当前的世界坐标为准，箱体生成时可能因避障偏离题点。缺箱时才读记录的题点坐标或客户端题点坐标。[交互候选](../../../raw/current/scripts/componentactions.lua#L142-L156) · [主模拟动作](../../../raw/current/scripts/actions.lua#L3096-L3108) · [箱体回调](../../../raw/current/scripts/prefabs/inspectaclesbox.lua#L309-L322) · [激活器](../../../raw/current/scripts/components/activatable.lua#L48-L69) · [物品使用转发](../../../raw/current/scripts/components/useableitem.lua#L37-L47) · [眼镜门禁](../../../raw/current/scripts/prefabs/hats.lua#L5004-L5028) · [接线](../../../raw/current/scripts/prefabs/hats.lua#L5070-L5076) · [距离](../../../raw/current/scripts/components/inspectaclesparticipant.lua#L164-L181) · [箱体位置偏移](../../../raw/current/scripts/components/inspectaclesparticipant.lua#L289-L305)
 2. **完成本轮才发奖。** 免解谜局直接由眼镜通知 `FinishCurrentGame()`；其余进入 `inspectacles_open` 并打开 `POPUPS.INSPECTACLES`。参与组件处理该弹窗关闭消息时以 `solution == 0` 为当前服务端判定；结算函数仍要检查题目存在、未隐藏、同分片且为主模拟，之后才让箱子 `DoLootPinata`，清本轮题目并开始冷却。[眼镜分流](../../../raw/current/scripts/prefabs/hats.lua#L5004-L5028) · [关闭消息](../../../raw/current/scripts/components/inspectaclesparticipant.lua#L57-L64) · [判定](../../../raw/current/scripts/components/inspectaclesparticipant.lua#L122-L131) · [结算门禁](../../../raw/current/scripts/components/inspectaclesparticipant.lua#L221-L223) · [结算顺序](../../../raw/current/scripts/components/inspectaclesparticipant.lua#L346-L374)
 3. **先生成、后抛出。** 箱体在原坐标生成所有掉落并 `RemoveFromScene()`；有 `SetItemClassifiedOwner` 的产物才被传入玩家观察者。移除 `activatable` 后，已修复箱直接进 `open_pre`，其余先播 37 帧 `repair`；`open_pre` 24 帧后进 `open_loop`，每 0.25 秒让一件有效物品回场，从 `y=1.5` 世界单位的发射点抛出并推音效。列表走完撤任务、清状态再关箱。[预生成](../../../raw/current/scripts/prefabs/inspectaclesbox.lua#L364-L390) · [发放序列](../../../raw/current/scripts/prefabs/inspectaclesbox.lua#L324-L362) · [高度常量](../../../raw/current/scripts/prefabs/inspectaclesbox.lua#L94) · [全息产物的目标写入](../../../raw/current/scripts/prefabs/winona_holoitems.lua#L80-L92)
 
@@ -60,7 +60,7 @@ status: active
 | 专属基础奖励 | `winona_machineparts_1`（小玩意，1、0.5）和 `winona_recipescanner`（校准观察机，1）。 | `winona_machineparts_2`（小机械，1、0.5）。 |
 | 按配方偏向的奖励 | 普通箱偏向表为空。 | 观测者有 `builder` 时，从未学会的 `winona_teleport_pad_item`、`winona_telebrella` 对应产物中抽一件。两配方全会时尝试 `PickRandomLoot()`，此箱工厂没有配置随机表，原版这一路可返回空。 |
 
-固定表项由 `GenerateLoot()` 逐项加入或以 `GetChance()` 抽取；`1` 直接加入，低于 `1` 的表项只有在掉落器找到有效击杀者／最后工作者时才经掉落幸运修正。箱体默认工厂无 `health`、`workable`，升级箱的 `TryLuckRoll` 则单独使用参加者。[两张奖励表](../../../raw/current/scripts/prefabs/inspectaclesbox.lua#L12-L28) · [偏向逻辑](../../../raw/current/scripts/prefabs/inspectaclesbox.lua#L51-L92) · [随机表默认和读取](../../../raw/current/scripts/components/lootdropper.lua#L1-L19) · [随机抽取](../../../raw/current/scripts/components/lootdropper.lua#L87-L112) · [基础表及幸运对象](../../../raw/current/scripts/components/lootdropper.lua#L163-L238) · [奖品译名](../../../raw/current/scripts/languages/chinese_s.po#L352165-L352177) · [[reference/prefabs/monkey-holo#使用与状态门禁|全息奖励的使用与可见性]]
+固定表项由 `GenerateLoot()` 逐项加入或以 `GetChance()` 抽取；`1` 直接加入，低于 `1` 的表项只有在掉落器找到有效击杀者／最后工作者时才经掉落幸运修正。箱体默认工厂无 `health`、`workable`，升级箱的 `TryLuckRoll` 则单独使用参加者。[两张奖励表](../../../raw/current/scripts/prefabs/inspectaclesbox.lua#L12-L28) · [偏向逻辑](../../../raw/current/scripts/prefabs/inspectaclesbox.lua#L51-L92) · [随机表默认和读取](../../../raw/current/scripts/components/lootdropper.lua#L1-L19) · [随机抽取](../../../raw/current/scripts/components/lootdropper.lua#L87-L112) · [基础表及幸运对象](../../../raw/current/scripts/components/lootdropper.lua#L163-L238) · [奖品译名](../../../raw/current/scripts/languages/chinese_s.po#L354880-L354892) · [[reference/prefabs/monkey-holo#使用与状态门禁|全息奖励的使用与可见性]]
 
 ## 关联机制导航
 
@@ -80,5 +80,6 @@ status: active
 
 - 源码审阅。2026-11-29，Steam buildid 26797476。核对两种箱子的注册、名称、工厂、参与组件生成和清理、本地投影、眼镜局部激活门禁、结果回调及掉落。角色公共控制、玩家预测、技能树完整前置、解谜界面内部与跨端异常退场待核。
 - 游戏运行。未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/runtime-character-index|角色附属与装置代理]]。

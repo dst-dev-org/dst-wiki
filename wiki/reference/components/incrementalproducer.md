@@ -1,12 +1,12 @@
 ---
 title: "incrementalproducer"
 created: "2026-10-24"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "按当前数量和时间条件建立待生产预算，再由宿主行为逐次消费；参考蜘蛛女王的产仔调用链。"
 aliases: ["incrementalproducer", "分批产仔预算", "蜘蛛女王产仔", "CanProduce有副作用", "toproduce"]
 tags: [component, creature, callback, ai, state-machine, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/incrementalproducer.lua", "prefabs/spiderqueen.lua", "brains/spiderqueenbrain.lua", "stategraphs/SGspiderqueen.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -44,8 +44,8 @@ CanProduce 每次先重算动态配置和当前数量。若时间已过且数量
 
 这是原版接入指引，不是完整新生物 demo；自定义宿主仍需自己的实体、资源、Brain／SG 与产物回调。
 
-1. **服务端配置：** 蜘蛛女王挂组件并连接 BabyCount、MakeBaby、MaxBabies、AdditionalBabies，间隔为 `TUNING.SPIDERQUEEN_GIVEBIRTHPERIOD`，当前 10 秒；另配置 leader、SG 与 Brain。[端界](../../../raw/current/scripts/prefabs/spiderqueen.lua#L147-L151) [组件接线](../../../raw/current/scripts/prefabs/spiderqueen.lua#L201-L206) [配套](../../../raw/current/scripts/prefabs/spiderqueen.lua#L216-L224) [常量](../../../raw/current/scripts/tuning.lua#L2007)
-2. **数量／批次：** 当前数量读 leader.numfollowers，不是组件自己的计数；动态上限与增量按附近带 player、无 playerghost 标签的数量计算，分别为 `RoundBiasedDown((人数*20)^(1/1.4))` 和 `RoundBiasedUp(人数*.5)`。范围当前为 20，关系登记复用 [[reference/components/leader]]。[计数](../../../raw/current/scripts/prefabs/spiderqueen.lua#L73-L74) [动态计算](../../../raw/current/scripts/prefabs/spiderqueen.lua#L99-L111) [范围](../../../raw/current/scripts/tuning.lua#L2010)
+1. **服务端配置：** 蜘蛛女王挂组件并连接 BabyCount、MakeBaby、MaxBabies、AdditionalBabies，间隔为 `TUNING.SPIDERQUEEN_GIVEBIRTHPERIOD`，当前 10 秒；另配置 leader、SG 与 Brain。[端界](../../../raw/current/scripts/prefabs/spiderqueen.lua#L147-L151) [组件接线](../../../raw/current/scripts/prefabs/spiderqueen.lua#L201-L206) [配套](../../../raw/current/scripts/prefabs/spiderqueen.lua#L216-L224) [常量](../../../raw/current/scripts/tuning.lua#L2017)
+2. **数量／批次：** 当前数量读 leader.numfollowers，不是组件自己的计数；动态上限与增量按附近带 player、无 playerghost 标签的数量计算，分别为 `RoundBiasedDown((人数*20)^(1/1.4))` 和 `RoundBiasedUp(人数*.5)`。范围当前为 20，关系登记复用 [[reference/components/leader]]。[计数](../../../raw/current/scripts/prefabs/spiderqueen.lua#L73-L74) [动态计算](../../../raw/current/scripts/prefabs/spiderqueen.lua#L99-L111) [范围](../../../raw/current/scripts/tuning.lua#L2020)
 3. **触发／执行：** Brain 额外要求宿主存活时间大于 5 秒且 SG 非 busy，然后检查 CanProduce、进入 poop_pre；poop_loop 第 10 帧 TryProduce，动画结束再 CanProduce 决定继续循环还是收尾。动作节奏由 SG 提供，不是组件自己排定时器。[Brain门禁](../../../raw/current/scripts/brains/spiderqueenbrain.lua#L12-L15) [入场](../../../raw/current/scripts/brains/spiderqueenbrain.lua#L60-L61) [循环执行与判断](../../../raw/current/scripts/stategraphs/SGspiderqueen.lua#L196-L215)
 4. **实际产物：** MakeBaby 根据战斗目标和幸运抽取选蜘蛛类型，经 lootdropper 生成、放到母体后方并设为随从；生成失败也正常返回，组件仍扣预算、更新时间。不将“消费一次预算”记作“成功生成一只”。[产物回调](../../../raw/current/scripts/prefabs/spiderqueen.lua#L77-L96) [预算消费](../../../raw/current/scripts/components/incrementalproducer.lua#L45-L49)
 
@@ -71,3 +71,4 @@ CanProduce 每次先重算动态配置和当前数量。若时间已过且数量
 - 游戏运行：未运行；多人批次数量、跨存读、生成失败、动画中断与动态换组件未实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

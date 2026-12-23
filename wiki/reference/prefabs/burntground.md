@@ -1,13 +1,13 @@
 ---
 title: "焦地渐隐与蜂蜜拖尾减速地面 FX（burntground、honey_trail）"
 created: "2026-11-05"
-updated: "2026-11-23"
+updated: "2026-12-20"
 type: prefab
 summary: "两个共享工厂的 4 个联网地面/贴底 FX：burntground.lua 的焦地两档（net_smallbyte 64 tick×5 天渐隐、可存读，月亮虹吸器破碎／流星雨落地／岩地房间世界生成三处生成）与 honey_trail.lua 的蜂蜜拖尾两档（每帧 PushTempGroundSpeedMultiplier 0.4 减速的混合载体，蜂王／蜂蜜弹弓弹／暗影憎恶三处生成，含 registered tags 检索变体）。"
 aliases: ["burntground", "burntground_faded", "honey_trail", "honey_trail_shrouden_fx", "焦地", "焦痕渐隐", "蜂蜜拖尾", "蜂蜜减速", "蜂王蜂蜜", "蜂蜜弹弓", "暗影憎恶凝胶拖尾"]
 tags: [prefab, fx, server-client]
 size_class: standard
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/burntground.lua", "prefabs/honey_trail.lua", "prefabs/beequeen.lua", "prefabs/slingshotammo.lua", "prefabs/shrouden.lua", "prefabs/moon_device.lua", "prefabs/shadowmeteor.lua", "components/meteorshower.lua", "map/rooms/forest/terrain_rocky.lua", "components/locomotor.lua", "worldtiledefs.lua", "prefabs/ghostly_elixirs.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -41,7 +41,7 @@ status: active
 | 注册名 | build | 排除标签 | 差异与证据 |
 |---|---|---|---|
 | `honey_trail` | `honey_trail` | 服务端＋客户端：`honey_ammo_afflicted`、`vigorbuff` | 蜂王黏蜜与蜂蜜弹弓弹拖尾；7 种 `trail1..7` 形变，Recent-4 去重由生成方维护。[注册](../../../raw/current/scripts/prefabs/honey_trail.lua#L132-L136) |
-| `honey_trail_shrouden_fx` | `honey_trail_shrouden`（额外 anim 包） | 服务端＋客户端：`gelblobbed` | 暗影憎恶变体：`light_override 1`（[L141](../../../raw/current/scripts/prefabs/honey_trail.lua#L141)）、`OverrideSearchParams(REGISTERED_GEL_TAGS, filterfn)` 走引擎注册检索（[调用](../../../raw/current/scripts/prefabs/shrouden.lua#L164-L167)）、拖尾持续 24–32 秒（普通档 1.2–4.5 秒） |
+| `honey_trail_shrouden_fx` | `honey_trail_shrouden`（额外 anim 包） | 服务端＋客户端：`gelblobbed` | 暗影憎恶变体：`light_override 1`（[L141](../../../raw/current/scripts/prefabs/honey_trail.lua#L141)）、`OverrideSearchParams(REGISTERED_GEL_TAGS, filterfn)` 走引擎注册检索（[调用](../../../raw/current/scripts/prefabs/shrouden.lua#L165-L168)）、拖尾持续 24–32 秒（普通档 1.2–4.5 秒） |
 
 工厂共性（`MakeFx(name, data)`，[工厂](../../../raw/current/scripts/prefabs/honey_trail.lua#L68-L130)）：Transform／AnimState／SoundEmitter／Network＋标签 `FX` → bank `honey_trail`／build 按档 → `LAYER_BACKGROUND`＋SortOrder 3 → `_isfading` net_bool（事件 `isfadingdirty`，[L109](../../../raw/current/scripts/prefabs/honey_trail.lua#L109)）→ SetPristine → 客户端：监听 `isfadingdirty`（淡出即停本机减速）＋`DoPeriodicTask(0, OnInit, nil, 客户端排除表)`（[L113-L117](../../../raw/current/scripts/prefabs/honey_trail.lua#L113-L117)）→ 主模拟：`persists=false`＋默认 `DoTaskInTime(0, Remove)` 保底，暴露 `SetVariation`／`OverrideSearchParams`（[L120-L126](../../../raw/current/scripts/prefabs/honey_trail.lua#L120-L126)）。
 
@@ -56,11 +56,11 @@ status: active
 | `burntground` | [moon_device.lua#L284](../../../raw/current/scripts/prefabs/moon_device.lua#L284)（spawnscorchmark）；[shadowmeteor.lua#L68](../../../raw/current/scripts/prefabs/shadowmeteor.lua#L68) | ①月亮虹吸器破碎召唤天体守卫者：本体破碎时**中央 1 枚（scale 1.6）＋环形 3 枚（scale 1.1–1.5）**（[stage1_break](../../../raw/current/scripts/prefabs/moon_device.lua#L289-L304)）；②流星雨（meteorspawner 经 [meteorshower.lua#L166](../../../raw/current/scripts/components/meteorshower.lua#L166) 生成 `shadowmeteor`）落地有效地面 1 枚，scale=size×1.3（0.91／1.3／1.69） |
 | `burntground_faded` | [terrain_rocky.lua#L49](../../../raw/current/scripts/map/rooms/forest/terrain_rocky.lua#L49) | **世界生成**：Rocky 岩地房间 `countprefabs` 随机 3–5 枚；运行时无生成点 |
 | `honey_trail` | [beequeen.lua#L87](../../../raw/current/scripts/prefabs/beequeen.lua#L87)；[slingshotammo.lua#L207](../../../raw/current/scripts/prefabs/slingshotammo.lua#L207) | ①蜂王 `DoHoneyTrail` 每 0.2 秒按移动档落蜜：非移动（threshold 8）scale 0.5–0.8、duration 基数 1.2 秒；moving 且 `walkspeed ≤ BEEQUEEN_SPEED`（threshold 2）0.5–1.1、2 秒；更快（threshold 1）1–1.3、4 秒；生成时三档都再加 `[0,0.5)` 随机，落海改水花（[HONEY_LEVELS](../../../raw/current/scripts/prefabs/beequeen.lua#L54-L68)、[TrySpawnHoney](../../../raw/current/scripts/prefabs/beequeen.lua#L85-L89)、[StartHoney](../../../raw/current/scripts/prefabs/beequeen.lua#L119-L125)）；②蜂蜜弹弓弹（`slingshotammo_honey`）命中：目标挂 `honey_ammo_afflicted`＋直接 `SetExternalSpeedMultiplier(0.4)`，此后 8 秒每秒在目标处落蜜——`k=(1−elapsed/8)^2*0.6+0.3`，`min_scale=k`、`max_scale=k+0.2`，`duration=2+[0,0.5)` 随机（[OnUpdate_Honey](../../../raw/current/scripts/prefabs/slingshotammo.lua#L215-L220)、[TrySpawnHoney](../../../raw/current/scripts/prefabs/slingshotammo.lua#L204-L209)） |
-| `honey_trail_shrouden_fx` | [[reference/prefabs/shrouden#附带实体与清理|暗影憎恶凝胶系统]]的拖尾分支 | `StartGel` 新建任务时将阈值设为 6、计数预置为 3。`OnUpdateGel` 每 0.1 秒执行，首次延时 0。马达速度小于 1 时清计数，1 至不足 4 的目标阈值为 6，至少 4 的目标阈值为 3，单位均为任务次数。切快档立即下调阈值。切慢档后，计数达到当前阈值时先清计数，将阈值与目标值取平均并向上取整（从 3 到 5 再到 6），之后才尝试落点。可通行地块生成比例 1.05–1.35、持续 24 至不足 32 秒的拖尾，使用 registered tags 检索并另过滤 `flying`、`gelblobbed`。不可通行时有海才生成水波，也可能无实体，前面的计数和阈值更新已完成。[落点与时长](../../../raw/current/scripts/prefabs/shrouden.lua#L162-L171)、[速度与阈值](../../../raw/current/scripts/prefabs/shrouden.lua#L207-L229)、[调度与注册](../../../raw/current/scripts/prefabs/shrouden.lua#L232-L249)、[目标阈值](../../../raw/current/scripts/prefabs/shrouden.lua#L128-L142)、[额外过滤](../../../raw/current/scripts/prefabs/shrouden.lua#L148-L151) |
+| `honey_trail_shrouden_fx` | [[reference/prefabs/shrouden#附带实体与清理|暗影憎恶凝胶系统]]的拖尾分支 | `StartGel` 新建任务时将阈值设为 6、计数预置为 3。`OnUpdateGel` 每 0.1 秒执行，首次延时 0。马达速度小于 1 时清计数，1 至不足 4 的目标阈值为 6，至少 4 的目标阈值为 3，单位均为任务次数。切快档立即下调阈值。切慢档后，计数达到当前阈值时先清计数，将阈值与目标值取平均并向上取整（从 3 到 5 再到 6），之后才尝试落点。可通行地块生成比例 1.05–1.35、持续 24 至不足 32 秒的拖尾，使用 registered tags 检索并另过滤 `flying`、`gelblobbed`。不可通行时有海才生成水波，也可能无实体，前面的计数和阈值更新已完成。[落点与时长](../../../raw/current/scripts/prefabs/shrouden.lua#L163-L172)、[速度与阈值](../../../raw/current/scripts/prefabs/shrouden.lua#L208-L230)、[调度与注册](../../../raw/current/scripts/prefabs/shrouden.lua#L233-L250)、[目标阈值](../../../raw/current/scripts/prefabs/shrouden.lua#L129-L143)、[额外过滤](../../../raw/current/scripts/prefabs/shrouden.lua#L149-L152) |
 
 ### 减速结算归属（honey_trail 两档）
 
-- **结算位置在 FX 实体的周期任务上**：`OnUpdateServer` 每帧对半径内带 `locomotor` 的实体调 `locomotor:PushTempGroundSpeedMultiplier(TUNING.BEEQUEEN_HONEYTRAIL_SPEED_PENALTY = 0.4, WORLD_TILES.MUD)`——0.4 乘数**替换**地面速度乘数，0.034 秒窗口靠每帧重推维持（[locomotor.lua](../../../raw/current/scripts/components/locomotor.lua#L638-L653)、[消费](../../../raw/current/scripts/components/locomotor.lua#L204)）；判定用的 `x/y/z/rad` 是 `OnInit` 时取一次的固定参数，不是每 tick 重读 FX 位置——模组后续移动／缩放 FX 不会自动更新该闭包。`WORLD_TILES.MUD` 第二参被脚步声系统读取——被减速实体脚步按泥地播放（[worldtiledefs.lua](../../../raw/current/scripts/worldtiledefs.lua#L102-L103)）。
+- **结算位置在 FX 实体的周期任务上**：`OnUpdateServer` 每帧对半径内带 `locomotor` 的实体调 `locomotor:PushTempGroundSpeedMultiplier(TUNING.BEEQUEEN_HONEYTRAIL_SPEED_PENALTY = 0.4, WORLD_TILES.MUD)`——0.4 乘数**替换**地面速度乘数，0.034 秒窗口靠每帧重推维持（[locomotor.lua](../../../raw/current/scripts/components/locomotor.lua#L654-L669)、[消费](../../../raw/current/scripts/components/locomotor.lua#L205)）；判定用的 `x/y/z/rad` 是 `OnInit` 时取一次的固定参数，不是每 tick 重读 FX 位置——模组后续移动／缩放 FX 不会自动更新该闭包。`WORLD_TILES.MUD` 第二参被脚步声系统读取——被减速实体脚步按泥地播放（[worldtiledefs.lua](../../../raw/current/scripts/worldtiledefs.lua#L102-L103)）。
 - **双端分工**：服务端结算全部实体（权威），客户端 `OnUpdateClient` 只对本机玩家做预测同步（排除表各档不同，[L18-L29](../../../raw/current/scripts/prefabs/honey_trail.lua#L18-L29)）。半径＝SetVariation 的 scale 参数。
 - **豁免语义**：普通档排除 `honey_ammo_afflicted`（已被蜂蜜弹直接减速的目标，避免叠加）与 `vigorbuff`（阿比盖尔"活力"精油的免疫标记，[ghostly_elixirs.lua](../../../raw/current/scripts/prefabs/ghostly_elixirs.lua#L212)）；shrouden 档排除 `gelblobbed`（已凝胶目标）——它的检索集合是 `TheSim:RegisterFindTags({"locomotor"}, {...暗影系排除...})`，把暗影生物/Boss 一次性排除。
 - 弹弓弹对命中的第一目标**另有**直接减速（`SetExternalSpeedMultiplier`，走 [[reference/components/locomotor|locomotor 组件]]的外部乘数表），与拖尾的区域减速是两套机制（[OnHit_Honey](../../../raw/current/scripts/prefabs/slingshotammo.lua#L232-L254)）。
@@ -106,19 +106,20 @@ end
 - **边界：`burntground` 两档都可存档，别当成纯 FX。** `persists` 未关闭且带 OnSave/OnLoad——模组批量生成焦地会写进存档；临时演出贴片建议用后自删（原版靠 5 天计时自然消失）。[存读](../../../raw/current/scripts/prefabs/burntground.lua#L24-L43)
 - **边界：`burntground_faded` 只在世界生成出现。** 运行时无生成点；想要"半褪"观感须自己 set fade 或换基础档。[反查记录](#验证记录)
 - **边界：焦地与 scorchedground 不互通。** `burntground` 的 fade 是 netvar 同步＋定时器推进，读档恢复进度；`scorchedground` 的 anim/rotation 是构造随机＋OnSave 覆盖，无渐隐。混用两者语义会得到错误的存读预期。[[reference/prefabs/scorchedground|对照页]]
-- **边界：`honey_trail_shrouden_fx` 的检索走 registered tags。** `OverrideSearchParams` 换成 `FindEntities_Registered` 后排除表由 `RegisterFindTags` 一次性注册（含 shadow 系），直接照抄普通档的 cant 标签会漏掉这些豁免；`filterfn` 另排 flying/gelblobbed。[注册](../../../raw/current/scripts/prefabs/shrouden.lua#L234-L235)
+- **边界：`honey_trail_shrouden_fx` 的检索走 registered tags。** `OverrideSearchParams` 换成 `FindEntities_Registered` 后排除表由 `RegisterFindTags` 一次性注册（含 shadow 系），直接照抄普通档的 cant 标签会漏掉这些豁免；`filterfn` 另排 flying/gelblobbed。[注册](../../../raw/current/scripts/prefabs/shrouden.lua#L235-L236)
 
 ## 验证记录
 
 - 源码审阅：2026-11-05，Steam buildid 26335394（原始审阅时的源码快照）。完整读取 `prefabs/burntground.lua`、`prefabs/honey_trail.lua`；按需读取 `beequeen.lua` HONEY_LEVELS/TrySpawnHoney/StartHoney 段、`slingshotammo.lua` 蜂蜜弹 OnHit_Honey/OnUpdate_Honey/TrySpawnHoney 段、`shrouden.lua` StartGel/DoHoneyTrail/TrySpawnHoney 段、`moon_device.lua` spawnscorchmark/breaksequence 段、`shadowmeteor.lua` onexplode 与 sizes 表、`components/meteorshower.lua` 生成段、`map/rooms/forest/terrain_rocky.lua` Rocky 房间、`components/locomotor.lua` 速度乘数三函数、`worldtiledefs.lua` 脚步瓦片段、`ghostly_elixirs.lua` vigorbuff 标记、`tuning.lua` 调值（TOTAL_DAY_TIME=480、BEEQUEEN_HONEYTRAIL_SPEED_PENALTY=0.4、SLINGSHOT_AMMO_HONEY_DURATION=8）。全 `raw/current/scripts` 反查：`burntground` 命中注册（burntground.lua:93）、生成（moon_device.lua:284、shadowmeteor.lua:68）、prefablist.lua:189；`burntground_faded` 命中注册（L94）与 terrain_rocky.lua:49——两档共 **3 处生成语句，台账批 10 结论核实属实**；另命中 deerclops_laser/alterguardian_laser/fused_shadeling_bomb 三处 bank/build 复用（非本页注册，已列辨析表）与 customize.lua 图标引用。`honey_trail` 命中注册（honey_trail.lua:132）、prefablist.lua:565、beequeen.lua 依赖（L11）与生成（L87）、slingshotammo.lua 生成（L207）；`honey_trail_shrouden_fx` 命中注册（L137）、shrouden.lua 依赖（L19）与生成（L164）——生成点如上表、无其它。未运行游戏。
 - 局部源码审阅于 2026-11-22 使用 Steam buildid 26474873，11 月 23 日回查暗影憎恶拖尾的 0.1 秒任务、启动预置及到阈时先调阈再尝试落点的流程。既有条目的升版依据见页尾 2026-11-08 的沿用记录。
-- 名称核验：`languages/chinese_s.po` 定向检索——`BURNTGROUND`／`HONEY_TRAIL`／`PLANT_DUG` 等覆盖注册名全 0 命中；链上宿主 `MOON_DEVICE`＝"月亮虹吸器"（[L345914-L345917](../../../raw/current/scripts/languages/chinese_s.po#L345914-L345917)）、`SHROUDEN`＝"暗影憎恶"（[L349449-L349452](../../../raw/current/scripts/languages/chinese_s.po#L349449-L349452)）、`BEEQUEEN`＝"蜂王"（[L339424-L339427](../../../raw/current/scripts/languages/chinese_s.po#L339424-L339427)）。标题中文使用已核验效果描述。
+- 名称核验：`languages/chinese_s.po` 定向检索——`BURNTGROUND`／`HONEY_TRAIL`／`PLANT_DUG` 等覆盖注册名全 0 命中；链上宿主 `MOON_DEVICE`＝"月亮虹吸器"（[L348619-L348622](../../../raw/current/scripts/languages/chinese_s.po#L348619-L348622)）、`SHROUDEN`＝"暗影憎恶"（[L352154-L352157](../../../raw/current/scripts/languages/chinese_s.po#L352154-L352157)）、`BEEQUEEN`＝"蜂王"（[L342074-L342077](../../../raw/current/scripts/languages/chinese_s.po#L342074-L342077)）。标题中文使用已核验效果描述。
 - 分档说明：`size_class: standard`——4 注册分 2 文件、各一条主链（渐隐 netvar 链／减速 locomotor 链），生成点表＋归属小节可完整承载；未选 complex，因两族均无多状态机，蜂蜜档的生命周期是单程 pre→loop→pst。
 - 未覆盖：蜂王战斗与 HONEY_LEVELS 的阈值微调语义、暗影憎恶凝胶接触系统全貌（OnUpdateGel）、蜂蜜弹的仇恨与聚怪玩法、月亮虹吸器装配流程、流星雨刷怪规则、`burntground` OnLoad scale 缺省 1/2/3 的历史成因（按代码如实记录）、动画包帧长与观感；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
 
 - 第 15 轮补正（2026-11-07）：蜂蜜减速用初始化坐标与半径、焦地两端 `set_local`、蜂王三档尺寸与弹弓 0.3～1.1；同步维护日期。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

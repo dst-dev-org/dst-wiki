@@ -1,12 +1,12 @@
 ---
 title: "wobyrack"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "给 Woby 挂载继承 dryingrack 的随身晾晒架，用独立容器实体承载食材，随 Walter 技能开关并在存档中按组件名恢复。"
 aliases: ["wobyrack", "沃比晾晒架", "Woby 挂架", "随身晾肉架"]
 tags: [component, item, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/wobyrack.lua", "components/dryingrack.lua", "prefabs/wobybig.lua", "prefabs/wobysmall.lua", "prefabs/woby_rack.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -28,7 +28,7 @@ status: active
 |---|---|---|
 | 构造 | `Class(DryingRack, function(self, inst))` | SpawnPrefab(`woby_rack_container`)，把容器实体 SetParent 到 inst，再以容器调 `DryingRack._ctor`；容器 `isexposed` 被置 false。[实现](../../../raw/current/scripts/components/wobyrack.lua#L3-L8) |
 | 基类晾晒方法 | 继承 dryingrack | `GetContainer`／`SetShowItemFn`／`SetHideItemFn`／`GetItemInSlot`／`EnableDrying`／`GetDryingInfoSnapshot` 等按 dryingrack 语义工作，容器参数来自构造传入。[基类](../../../raw/current/scripts/components/dryingrack.lua#L50-L96) |
-| `DryingRack:OnSave/OnLoad` | 存档数据键为 `wobyrack` | EntityScript 按组件名收集 OnSave 数据；容器不在本体（`container.inst ~= self.inst`）时把容器持久数据写进 `data.contents`，载入时 SetPersistData 还原。[收集](../../../raw/current/scripts/entityscript.lua#L1928-L1935) [内容](../../../raw/current/scripts/components/dryingrack.lua#L422-L442) [分发](../../../raw/current/scripts/entityscript.lua#L1992-L2006) |
+| `DryingRack:OnSave/OnLoad` | 存档数据键为 `wobyrack` | EntityScript 按组件名收集 OnSave 数据；容器不在本体（`container.inst ~= self.inst`）时把容器持久数据写进 `data.contents`，载入时 SetPersistData 还原。[收集](../../../raw/current/scripts/entityscript.lua#L1936-L1943) [内容](../../../raw/current/scripts/components/dryingrack.lua#L422-L442) [分发](../../../raw/current/scripts/entityscript.lua#L2000-L2014) |
 | `_dbg_print(...)` | 空实现 | print 已注释的调试桩，无行为。[实现](../../../raw/current/scripts/components/wobyrack.lua#L10-L12) |
 
 ## 典型接入
@@ -51,3 +51,4 @@ status: active
 - 结构检查：2026-10-28 validate_page.py 通过（wobyrack.md）；validate_source_links.py --strict 本页全部源码锚点通过；本页无完整 Lua 示例。
 - 游戏运行：未运行；技能开关往返与跨存档恢复未实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

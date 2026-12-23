@@ -1,12 +1,12 @@
 ---
 title: "colouradder"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "按来源堆叠加法色（AddColour）：多来源 RGBA 求和后应用到 AnimState，支持子实体联动，是命中闪白、月色染色等特效的着色基座。"
 aliases: ["附加色堆叠", "colouradder", "染色组件"]
 tags: [component, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/colouradder.lua", "components/colouraddersync.lua", "prefabs/electrocute_fx.lua", "prefabs/player_common.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：给实体维护"来源 → RGBA"加法色堆栈，求和（逐通道 clamp 0..1）后应用到 AnimState；支持挂子实体联动传播。主机端组件（原版在 master postinit 挂，如[玩家](../../../raw/current/scripts/prefabs/player_common.lua#L2669)）。
+- 职责与适用：给实体维护"来源 → RGBA"加法色堆栈，求和（逐通道 clamp 0..1）后应用到 AnimState；支持挂子实体联动传播。主机端组件（原版在 master postinit 挂，如[玩家](../../../raw/current/scripts/prefabs/player_common.lua#L2670)）。
 - 优先使用：特效需要给目标临时叠加颜色时 `PushColour(source, r, g, b, a)` / `PopColour(source)`；原版电击特效对目标动态加组件后驱动（[electrocute_fx](../../../raw/current/scripts/prefabs/electrocute_fx.lua#L160)）。（[[reference/prefabs/electrocute_fx|电击特效]]）
 - 重要副作用：来源是实体时监听其 `onremove` 自动弹出；推入全零颜色等价 `PopColour`（[L86-L89](../../../raw/current/scripts/components/colouradder.lua#L86-L89)）。
 - 修改边界：无存读钩子，颜色不随存档恢复；跨端显示依赖 colouraddersync（见 [[reference/components/colouraddersync]]），无同步组件时 `SetAddColour` 只在主机可见。
@@ -65,3 +65,4 @@ end)
 - 源码审阅：2026-10-28，Steam buildid 26230496；组件全文、colouraddersync 驱动链、electrocute_fx 与 player_common 挂载点。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

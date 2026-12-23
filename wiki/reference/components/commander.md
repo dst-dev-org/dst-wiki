@@ -1,12 +1,12 @@
 ---
 title: "commander：士兵登记、通知与距离脱队"
 created: 2026-10-26
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "在指挥者上维护士兵集合，分发战斗建议与事件，并按实体休眠或距离剔除成员。"
 aliases: [commander, 士兵指挥, 蜂后蜂卫登记, 范围内指挥士兵, gotcommander]
 tags: [component, lifecycle, event, ai, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: [components/commander.lua, prefabs/beequeen.lua, prefabs/beeguard.lua, stategraphs/SGbeequeen.lua, components/combat.lua, entityscript.lua]
 reliability: verified
 validation: source-reviewed
@@ -29,7 +29,7 @@ status: active
 | `AddSoldier(ent)`／`RemoveSoldier(ent)` | 成员实体；无显式返回 | add 拒绝已登记者及有 health 且已死者；监听成员 `death`／`onremove`。remove 撤监听、扣数、发失去事件，最后一名离开会停距离任务。[commander.lua:101-125](../../../raw/current/scripts/components/commander.lua#L101-L125) |
 | `IsSoldier(ent)`／`GetNumSoldiers(prefab?)` | 布尔／数量 | 前者查表；不传 prefab 返回维护计数，传则按成员 `prefab` 精确匹配重数，不是 tag 过滤。[commander.lua:22-33](../../../raw/current/scripts/components/commander.lua#L22-L33)、[commander.lua:49-51](../../../raw/current/scripts/components/commander.lua#L49-L51) |
 | `GetAllSoldiers(prefab?)`／`CollectSoldiers(tbl, prefab?)` | 新实体数组／向给定表追加 | 可按 prefab 过滤；GetAll 返回新数组，改该数组不更改登记表；Collect 不清空输入表。[commander.lua:35-47](../../../raw/current/scripts/components/commander.lua#L35-L47) |
-| `ShareTargetToAllSoldiers(target)`／`DropAllSoldierTargets()` | 目标实体／无参数 | 仅处理有 combat 的成员，分别调 `SuggestTarget(target)`／`SetTarget(nil)`；建议不会替换成员现有目标，也不保证目标最终被接纳。[commander.lua:59-73](../../../raw/current/scripts/components/commander.lua#L59-L73)、[combat.lua:234-240](../../../raw/current/scripts/components/combat.lua#L234-L240) |
+| `ShareTargetToAllSoldiers(target)`／`DropAllSoldierTargets()` | 目标实体／无参数 | 仅处理有 combat 的成员，分别调 `SuggestTarget(target)`／`SetTarget(nil)`；建议不会替换成员现有目标，也不保证目标最终被接纳。[commander.lua:59-73](../../../raw/current/scripts/components/commander.lua#L59-L73)、[combat.lua:232-238](../../../raw/current/scripts/components/combat.lua#L232-L238) |
 | `IsAnySoldierNotAlert()`／`AlertAllSoldiers()` | 前者命中返回 true，未命中无显式返回 | 检查 sleeper 睡眠或 freezable 冻结；Alert 解冻并唤醒这些成员，不会自动分配攻击对象。[commander.lua:75-93](../../../raw/current/scripts/components/commander.lua#L75-L93) |
 | `PushEventToAllSoldiers(ev, data)` | 事件名与数据 | 向当前每个士兵发同一事件／数据；具体行为由成员消费者实现。[commander.lua:95-99](../../../raw/current/scripts/components/commander.lua#L95-L99) |
 | `ForEachSoldier(fn, ...)` | 实际为 `fn(指挥者inst, ...)` | 每个士兵执行一次，但传入的是 `self.inst`，没有传当前士兵；不能当作常规逐成员回调，见限制。[commander.lua:53-57](../../../raw/current/scripts/components/commander.lua#L53-L57) |
@@ -47,7 +47,7 @@ status: active
 
 组件没有 `OnSave`／`OnLoad`，不保存士兵 GUID 或配置。原版蜂卫的 `OnLoadPostPass` 取回自己的 queen 后再次 `AddToArmy`；后者按玩家／非玩家分支处理 follower，最后才在 commander 中登记。这是宿主重连，不是本组件内建持久化。[commander.lua:1-176](../../../raw/current/scripts/components/commander.lua#L1-L176)、[beeguard.lua:271-287](../../../raw/current/scripts/prefabs/beeguard.lua#L271-L287)、[beeguard.lua:330-337](../../../raw/current/scripts/prefabs/beeguard.lua#L330-L337)
 
-`OnRemoveFromEntity` 逐个 RemoveSoldier，因此沿移除组件路径会撤监听、通知失去指挥者，正常扣至零时停止距离任务。不要把它等同于所有宿主销毁路径：整实体 `Remove()` 检查的是 `OnRemoveEntity`，本组件没有实现该钩子；成员侧对指挥者消失的处理仍依赖各自宿主机制。[commander.lua:14-20](../../../raw/current/scripts/components/commander.lua#L14-L20)、[commander.lua:113-125](../../../raw/current/scripts/components/commander.lua#L113-L125)、[entityscript.lua:1730-1751](../../../raw/current/scripts/entityscript.lua#L1730-L1751)
+`OnRemoveFromEntity` 逐个 RemoveSoldier，因此沿移除组件路径会撤监听、通知失去指挥者，正常扣至零时停止距离任务。不要把它等同于所有宿主销毁路径：整实体 `Remove()` 检查的是 `OnRemoveEntity`，本组件没有实现该钩子；成员侧对指挥者消失的处理仍依赖各自宿主机制。[commander.lua:14-20](../../../raw/current/scripts/components/commander.lua#L14-L20)、[commander.lua:113-125](../../../raw/current/scripts/components/commander.lua#L113-L125)、[entityscript.lua:1738-1759](../../../raw/current/scripts/entityscript.lua#L1738-L1759)
 
 ## 典型接入
 
@@ -71,3 +71,4 @@ status: active
 
 相关：[[reference/components/combat]]、[[reference/components/leader]]、[[reference/components/follower]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

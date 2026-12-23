@@ -1,12 +1,12 @@
 ---
 title: "天体后裔行为树（alterguardian_phase4_lunarriftbrain）"
 created: "2026-11-22"
-updated: "2026-11-23"
+updated: "2026-12-20"
 type: mechanism
 summary: "非腾空、非死亡时并行试远程攻击与追击，失败后游荡。试攻临时放开战斗距离检查，实际出招和命中继续由状态图处理。"
 aliases: ["alterguardian_phase4_lunarriftbrain", "天体后裔 AI", "天体后裔远程试攻", "天体后裔追击", "天体后裔怎么拉仇恨"]
 tags: [mechanism, ai]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["brains/alterguardian_phase4_lunarriftbrain.lua", "prefabs/alterguardian_phase4_lunarrift.lua", "stategraphs/SGalterguardian_phase4_lunarrift.lua", "components/combat.lua", "behaviours/chaseandattack.lua", "behaviourtree.lua"]
 reliability: verified
 validation: source-reviewed
@@ -30,5 +30,6 @@ status: active
 ## 验证记录
 
 - Steam build 26474873 静态核对宿主安装和并行试攻、追击、游荡门禁。后裔实际冲刺范围、帧与命中细节见状态图，未运行游戏。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：ChaseAndAttack(self.inst) 不传 walk；chaseandattack.lua L88 的 FunctionOrValue(nil) 与旧 not self.walk 等价，引文 36-118 仍成立；combat.lua 的改动（构造/ShareTarget/BattleCry/移除）不在引用的 780-843。 共享依据见 [沿用记录](../../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/giants-and-bosses-index|巨兽与 Boss 行为树]]。

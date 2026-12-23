@@ -1,7 +1,7 @@
 ---
 title: 制作科技与建造组件索引
 created: 2026-10-27
-updated: 2026-10-28
+updated: 2026-12-20
 type: index
 tags: [overview]
 ---
@@ -20,7 +20,7 @@ tags: [overview]
 | [[reference/components/teacher]] | 图纸指定配方、学习资格与成功消费，区分宿主存档 | 蓝图学习、Teach、learnrecipe / active |
 | [[reference/components/recipescanner]] | 从目标映射配方、学习门禁与扫描事件，消费由宿主负责 | 配方扫描器、SCANNABLE_RECIPENAME / active |
 | [[reference/components/craftingstation]] | 站点条目与配方对应、nounlock 消费、限额与保存恢复 | 工作站配方、雕塑台图纸 / active |
-| [[reference/components/recipestockpile]] | 制作配额记账、定时逐份补货与存读，制作门禁及清空缺口需另行核对 | 配方库存、配额补货 / active；未见原版宿主 |
+| [[reference/components/recipestockpile]] | 制作配额记账、逐份补货与存读，制作门禁另接，单项清空有补货风险 | 配方库存、配额补货 / active；未见原版宿主 |
 
 ## 放置与结构拆装
 

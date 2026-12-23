@@ -1,12 +1,12 @@
 ---
 title: 资源守卫、墓地与地表聚落
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 按 Sandbox 背景筛选和任务入口追查守卫资源、开发者墓地、猪人聚落及未见选用的奇遇。
 aliases: ["pigguard_berries","hound_rocks","lures_and_worms","Dev Graveyard","PigTown","InsaneWormhole","资源奇遇","pigguard_berries_easy","pigguard_grass","pigguard_grass_easy","leif_forest","grass_spots","eyebone_grave","PigGuardsEasy","PigGuardsB","MacTuskCity","MacTuskTown","MaxMermShrine","InsaneEyebone","InsaneFlint","InsaneEnclosedWormhole","insane_rabbit_king"]
 tags: [mechanism, worldgen, data]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources:
   - map/static_layouts/pigguard_berries.lua
   - map/protected_resources.lua
@@ -98,7 +98,7 @@ status: active
 | [dev_graveyard](../../../../raw/current/scripts/map/static_layouts/dev_graveyard.lua#L5-L8) | 32×32 · [0、7、10](../../../../raw/current/scripts/map/static_layouts/dev_graveyard.lua#L37-L69) | [Dev Graveyard](../../../../raw/current/scripts/map/traps.lua#L5) | `traps` 池的 `Rare`。墓碑有 `data.setepitaph`，其中 Kevin 这块 `gravestone` 绑定 `graveyard_ghosts`。另有 `statuemaxwell`、`marblepillar`、`shovel` 等。 [对象](../../../../raw/current/scripts/map/static_layouts/dev_graveyard.lua#L81-L89) [另见](../../../../raw/current/scripts/map/static_layouts/dev_graveyard.lua#L185-L194) [后段](../../../../raw/current/scripts/map/static_layouts/dev_graveyard.lua#L303-L325) [补充](../../../../raw/current/scripts/map/static_layouts/dev_graveyard.lua#L424-L446) |
 | [eyebone_grave](../../../../raw/current/scripts/map/static_layouts/eyebone_grave.lua#L5-L8) | 8×8 · [0](../../../../raw/current/scripts/map/static_layouts/eyebone_grave.lua#L37-L45) | 未见挂载 | `gravestone` 写墓志铭，`chester_eyebone` 绑定 `eyebone_ghost`。 [对象](../../../../raw/current/scripts/map/static_layouts/eyebone_grave.lua#L57-L78) |
 
-开发者墓地通过 `Rare` 进入陷阱导出表。另一张图虽有可加载的脚本，仍需单独找到布局入口。验证时先看记录的宿主和顶层 `scenario` 字段，再检查对应的 `OnLoad`。[陷阱表](../../../../raw/current/scripts/map/traps.lua#L40-L48) [按键导出](../../../../raw/current/scripts/map/traps.lua#L51-L60) [墓地脚本](../../../../raw/current/scripts/scenarios/graveyard_ghosts.lua#L67-L68) [眼骨脚本](../../../../raw/current/scripts/scenarios/eyebone_ghost.lua#L46) [记录](../../../../raw/current/scripts/map/graphnode.lua#L218-L228)
+开发者墓地通过 `Rare` 进入陷阱导出表。另一张图虽有可加载的脚本，仍需单独找到布局入口。验证时先看记录的宿主和顶层 `scenario` 字段，再检查对应的 `OnLoad`。[陷阱表](../../../../raw/current/scripts/map/traps.lua#L40-L48) [按键导出](../../../../raw/current/scripts/map/traps.lua#L51-L60) [墓地脚本](../../../../raw/current/scripts/scenarios/graveyard_ghosts.lua#L69-L70) [眼骨脚本](../../../../raw/current/scripts/scenarios/eyebone_ghost.lua#L48) [记录](../../../../raw/current/scripts/map/graphnode.lua#L218-L228)
 
 ### 从猪人任务追到聚落和入口
 
@@ -137,5 +137,6 @@ status: active
 - 源码审阅　2026-12-12，Steam build 26797476。核对分区抽取、背景匹配、资源代理、对象属性、墓地脚本及聚落入口。
 - 未覆盖　具体种子的落位、实际触发与战利品、模组新增的任务和布局引用。
 - 游戏运行　未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/worldgen/index|世界生成与场景脚本]]。

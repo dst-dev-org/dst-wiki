@@ -1,12 +1,12 @@
 ---
 title: "beard"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "按世界天数触发毛发阶段回调、分级剃毛与恢复，保温和胡须库存依赖实际人物宿主。"
 aliases: ["威尔逊胡须保温翻倍", "胡须分阶段生长", "牛毛长出", "beard"]
 tags: [component, creature, lifecycle, callback, event]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/beard.lua", "prefabs/wilson.lua", "components/temperature.lua", "prefabs/beefalo.lua", "stategraphs/SGBeefalo.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -69,3 +69,4 @@ end)
 - 结构检查：本批格式、来源、链接／行号、大小及登记通过；完整保温倍率例通过已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；冬夏贡献、技能叠加、各阶段剃毛、存读／换肤回放、复活与胡须库存迁移待实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 actions.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：页内 0 条指向变更文件的 Markdown 源码链接，正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

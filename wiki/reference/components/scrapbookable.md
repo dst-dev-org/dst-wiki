@@ -1,12 +1,12 @@
 ---
 title: "scrapbookable"
 created: "2026-10-27"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "把库存 TEACH 动作转交宿主的图鉴教学回调；具体学习、客户端往返和物品消耗由宿主完成。"
 aliases: ["图鉴纸页教学", "笔记阅读回调", "scrapbookable"]
 tags: [component, callback, actions, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/scrapbookable.lua", "componentactions.lua", "actions.lua", "prefabs/scrapbook_page.lua", "prefabs/scrapbook_notes.lua", "scrapbookpartitions.lua", "networkclientrpc.lua"]
 reliability: verified
 validation: source-reviewed
@@ -29,8 +29,8 @@ size_class: simple
 |---|---|
 | `SetOnTeachFn(fn)` | 将 fn 存为 `onteach`；回调签名 `fn(inst, doer)`。无参数校验、无自动连锁旧回调。[设置与调用](../../../raw/current/scripts/components/scrapbookable.lua#L5-L15) |
 | `Teach(doer)` | 有回调就调用，随后返回 true；没有 CanTeach、失败原因或自动扣除接口。回调返回 false 也不会传给动作。[执行](../../../raw/current/scripts/components/scrapbookable.lua#L9-L15) |
-| 库存候选 | `COMPONENT_ACTIONS.INVENTORY.scrapbookable` 直接插入 ACTIONS.TEACH，不判断已学会／预约中；执行阶段由宿主处理。[库存入口](../../../raw/current/scripts/componentactions.lua#L2571) [候选](../../../raw/current/scripts/componentactions.lua#L2880-L2882) |
-| `ACTIONS.TEACH` | 有 invobject 时优先分发 scrapbookable，传入 `act.doer`；这里不把 `act.target` 作为学习者。动作显示变体由 `scrapbook_note`→NOTES、`scrapbook_data`→SCRAPBOOK 决定，标签不负责选择实际学习算法。[显示与分发](../../../raw/current/scripts/actions.lua#L3249-L3266) |
+| 库存候选 | `COMPONENT_ACTIONS.INVENTORY.scrapbookable` 直接插入 ACTIONS.TEACH，不判断已学会／预约中；执行阶段由宿主处理。[库存入口](../../../raw/current/scripts/componentactions.lua#L2580) [候选](../../../raw/current/scripts/componentactions.lua#L2889-L2891) |
+| `ACTIONS.TEACH` | 有 invobject 时优先分发 scrapbookable，传入 `act.doer`；这里不把 `act.target` 作为学习者。动作显示变体由 `scrapbook_note`→NOTES、`scrapbook_data`→SCRAPBOOK 决定，标签不负责选择实际学习算法。[显示与分发](../../../raw/current/scripts/actions.lua#L3250-L3267) |
 
 ## 典型接入
 
@@ -42,7 +42,7 @@ OnTeach 有预约时提示 INUSE 并返回；有 doer.userid 才继续。远端�
 
 分区先检查 `_id > 0`，特殊页遍历该页 entries，把等级 `< 1` 的条目标为已见；否则普通页随机选择 3～4 个未知、属于有效分类的条目标为已见。它们不是直接全部提升到“已检查”的等级 2。[选择分支](../../../raw/current/scripts/scrapbookpartitions.lua#L388-L404) [随机与特殊教学](../../../raw/current/scripts/scrapbookpartitions.lua#L325-L372) [等级含义](../../../raw/current/scripts/scrapbookpartitions.lua#L304-L323)
 
-客户端调用分区后将 learned_something 通过服务器 RPC 回传；服务端入口调用物品 `OnScrapbookDataTaught(player,response)`。纸页回调仅接受与 reserved_userid 匹配的玩家，清预约及超时任务；diduse 为真时从堆叠取 1 个删除，或直接删除非堆叠物品；为假时提示图鉴已满。超时只取消预约，不消费物品。[双向 RPC](../../../raw/current/scripts/networkclientrpc.lua#L1205-L1214) [客户端入口](../../../raw/current/scripts/networkclientrpc.lua#L1516-L1518) [回传](../../../raw/current/scripts/scrapbookpartitions.lua#L400-L404) [结果与取消](../../../raw/current/scripts/prefabs/scrapbook_page.lua#L6-L32)
+客户端调用分区后将 learned_something 通过服务器 RPC 回传；服务端入口调用物品 `OnScrapbookDataTaught(player,response)`。纸页回调仅接受与 reserved_userid 匹配的玩家，清预约及超时任务；diduse 为真时从堆叠取 1 个删除，或直接删除非堆叠物品；为假时提示图鉴已满。超时只取消预约，不消费物品。[双向 RPC](../../../raw/current/scripts/networkclientrpc.lua#L1228-L1237) [客户端入口](../../../raw/current/scripts/networkclientrpc.lua#L1547-L1549) [回传](../../../raw/current/scripts/scrapbookpartitions.lua#L400-L404) [结果与取消](../../../raw/current/scripts/prefabs/scrapbook_page.lua#L6-L32)
 
 ### 六种 Wagstaff 笔记：检查本条目并打开图鉴，不消费
 
@@ -53,7 +53,7 @@ OnTeach 有预约时提示 INUSE 并返回；有 doer.userid 才继续。远端�
 ## 常见陷阱与限制
 
 - **用 onteach 返回 false 表示动作失败**：组件丢弃该返回，仍返回 true；原版通过提示和 diduse 处理“没学到”，不能依赖 Teach 的布尔值判断消费。[组件](../../../raw/current/scripts/components/scrapbookable.lua#L9-L15) [纸页反馈](../../../raw/current/scripts/prefabs/scrapbook_page.lua#L11-L32)
-- **只加 scrapbook_data 标签就能教随机条目**：该标签仅选择动作文字；真正教学路径需要组件回调、userid 预约、分区调用与结果处理。直接调用 Teach 也不会自动搭建这些协议。[动作](../../../raw/current/scripts/actions.lua#L3249-L3266) [宿主](../../../raw/current/scripts/prefabs/scrapbook_page.lua#L34-L56)
+- **只加 scrapbook_data 标签就能教随机条目**：该标签仅选择动作文字；真正教学路径需要组件回调、userid 预约、分区调用与结果处理。直接调用 Teach 也不会自动搭建这些协议。[动作](../../../raw/current/scripts/actions.lua#L3250-L3267) [宿主](../../../raw/current/scripts/prefabs/scrapbook_page.lua#L34-L56)
 - **统一删除可教物品**：纸页按实际学到内容消耗 1 个，笔记不删除；是否消耗由具体宿主的结果回调决定。[纸页](../../../raw/current/scripts/prefabs/scrapbook_page.lua#L11-L32) [笔记](../../../raw/current/scripts/prefabs/scrapbook_notes.lua#L57-L65)
 
 ## 验证记录
@@ -62,3 +62,4 @@ OnTeach 有预约时提示 INUSE 并返回；有 doer.userid 才继续。远端�
 - 游戏运行：未运行；未实测图鉴 UI、RPC 延迟／超时、多人争用与物品删除。无 Lua 示例，未执行语法探针。
 - 结构检查：页面校验通过；严格源码链接校验通过，0 错误、0 警告。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

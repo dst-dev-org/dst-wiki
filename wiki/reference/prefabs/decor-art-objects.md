@@ -1,12 +1,12 @@
 ---
 title: "空画框与展示摆件（decor_pictureframe／decor_centerpiece／decor_portraitframe）"
 created: "2026-11-16"
-updated: "2026-11-16"
+updated: "2026-12-20"
 type: prefab
 summary: "空画框是小木牌族之外另一族 drawable 宿主（小木牌族的 minisign／minisign_drawn 与相框共 3 个 prefab 挂该组件）：被羽毛笔写上附近物品的库存图样后锁定、名字随图样变；中央摆件（艺术？）与画像（愉快画像）是同厂工厂出的纯展示摆件，只换 build 与皮肤。绘制链主章节归标志牌页，皮肤机制归本批餐桌页。"
 aliases: ["decor_pictureframe", "decor_pictureframe_cawnival", "decor_pictureframe_fantasy", "decor_pictureframe_hallowed", "decor_pictureframe_handmade", "decor_pictureframe_rose", "decor_pictureframe_western", "decor_pictureframe_blueprint", "decor_centerpiece", "decor_centerpiece_cawnival", "decor_centerpiece_fantasy", "decor_centerpiece_hallowed", "decor_centerpiece_handmade", "decor_centerpiece_rose", "decor_centerpiece_western", "decor_centerpiece_blueprint", "decor_portraitframe", "decor_portraitframe_cawnival", "decor_portraitframe_fantasy", "decor_portraitframe_hallowed", "decor_portraitframe_handmade", "decor_portraitframe_rose", "decor_portraitframe_western", "decor_portraitframe_blueprint", "空画框", "装裱的画", "艺术？", "愉快画像", "画像摆件", "中央摆件"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/decor_pictureframe.lua", "prefabs/furniture_decor_items.lua", "prefabs/minisign.lua", "components/drawable.lua", "components/furnituredecor.lua", "components/furnituredecortaker.lua", "prefabs/furniture_tables.lua", "prefabskins.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "prefabs.lua", "skin_assets.lua", "skin_strings.lua", "prefabs/blueprint.lua", "recipes.lua", "actions.lua", "componentactions.lua", "standardcomponents.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,11 +29,11 @@ status: active
 | `decor_pictureframe` | `Prefab("decor_pictureframe", fn, assets)`（[L178](../../../raw/current/scripts/prefabs/decor_pictureframe.lua#L178-L178)）；pristine 前加 `drawable`／`furnituredecor` 双标签（[L127-L128](../../../raw/current/scripts/prefabs/decor_pictureframe.lua#L127-L128)），并先建 `net_string _imagename`（[L131](../../../raw/current/scripts/prefabs/decor_pictureframe.lua#L131-L131)） | 组件：`drawable`（带 `SetOnDrawnFn`；小木牌两处也各有）、`furnituredecor`、`inspectable`（`getstatus` 未画态）、`inventoryitem`、`MakeSmallBurnable`（自定 ignite／extinguish）、`MakeSmallPropagator`、`MakeHauntable`（[L146-L167](../../../raw/current/scripts/prefabs/decor_pictureframe.lua#L146-L167)）；两端都有 `displaynamefn`，客户端另听 `imagenamedirty` |
 | `decor_centerpiece` | 动态工厂 `MakeDecorItem(name, bank, build, data)`（[L2-L81](../../../raw/current/scripts/prefabs/furniture_decor_items.lua#L2-L81)）；数据表只有 `float = {"med", 0.05, 0.68}`（[L85-L89](../../../raw/current/scripts/prefabs/furniture_decor_items.lua#L85-L89)） | 工厂固定给 `furnituredecor`、`inspectable`、`inventoryitem`、`MakeHauntable`、`MakeSmallBurnable`、`MakeSmallPropagator`；`put_on_furniture`／`onburnt`／`onsave`／`onload` 等钩子本族均为 nil |
 | `decor_portraitframe` | 同工厂；数据表只有 `float = {"med", 0.05, 0.64}`（[L91-L95](../../../raw/current/scripts/prefabs/furniture_decor_items.lua#L91-L95)） | 与 `decor_centerpiece` 的差异只有 build 名与浮水参数；文件末尾 `return unpack(decor_items)` 一次返回两件（[L98](../../../raw/current/scripts/prefabs/furniture_decor_items.lua#L98-L98)），该文件因此登记在 `prefablist` 里，不在单个 prefab 文件名下 |
-| 三族各 6 个皮肤＋各自 `*_blueprint` | 皮肤在 `PREFAB_SKINS` 登记（[prefabskins.lua L606-L650](../../../raw/current/scripts/prefabskins.lua#L606-L650)）；蓝图纸由配方动态生成（[blueprint.lua L239-L244](../../../raw/current/scripts/prefabs/blueprint.lua#L239-L244)） | 变体清单见下表；蓝图纸生成条件见 [[reference/prefabs/decor-tableware]] 的注册表注 |
+| 三族各 6 个皮肤＋各自 `*_blueprint` | 皮肤在 `PREFAB_SKINS` 登记（[prefabskins.lua L611-L655](../../../raw/current/scripts/prefabskins.lua#L611-L655)）；蓝图纸由配方动态生成（[blueprint.lua L239-L244](../../../raw/current/scripts/prefabs/blueprint.lua#L239-L244)） | 变体清单见下表；蓝图纸生成条件见 [[reference/prefabs/decor-tableware]] 的注册表注 |
 
-名称核验：`STRINGS.NAMES.DECOR_PICTUREFRAME`＝空画框、`…_DRAWING`＝装裱的画、`…_DRAWN`＝`{item}画`、`DECOR_CENTERPIECE`＝艺术？、`DECOR_PORTRAITFRAME`＝愉快画像（[po:342104-342137](../../../raw/current/scripts/languages/chinese_s.po#L342104-L342137)）。后两个名字不是笔误：注册名与简中名都对不上字面语义，检索时按注册名走。
+名称核验：`STRINGS.NAMES.DECOR_PICTUREFRAME`＝空画框、`…_DRAWING`＝装裱的画、`…_DRAWN`＝`{item}画`、`DECOR_CENTERPIECE`＝艺术？、`DECOR_PORTRAITFRAME`＝愉快画像（[po:344769-344802](../../../raw/current/scripts/languages/chinese_s.po#L344769-L344802)）。后两个名字不是笔误：注册名与简中名都对不上字面语义，检索时按注册名走。
 
-配方与科技：艺术？＝树枝 1＋石头 1＋燧石 1＋金块 1；空画框＝木头 2＋树枝 2；愉快画像＝木头 2＋树枝 2＋金块 1＋羽毛笔 1；三条都 `TECH.CARPENTRY_TWO`＋`station_tag="carpentry_station"`（[recipes.lua L1034-L1038](../../../raw/current/scripts/recipes.lua#L1034-L1038)）。三条都无 `placer`，成品进背包；因为科技等级有正项且非 `nounlock`，三族各有一张蓝图纸。
+配方与科技：艺术？＝树枝 1＋石头 1＋燧石 1＋金块 1；空画框＝木头 2＋树枝 2；愉快画像＝木头 2＋树枝 2＋金块 1＋羽毛笔 1；三条都 `TECH.CARPENTRY_TWO`＋`station_tag="carpentry_station"`（[recipes.lua L1038-L1042](../../../raw/current/scripts/recipes.lua#L1038-L1042)）。三条都无 `placer`，成品进背包；因为科技等级有正项且非 `nounlock`，三族各有一张蓝图纸。
 
 ## 关联机制导航
 
@@ -42,7 +42,7 @@ status: active
 | 组件：`drawable` | 只挂在相框：存图样四字段、锁 `candraw`、回调 `SetOnDrawnFn` | 仅 `decor_pictureframe`；服务端存读，客户端无该组件 | [[reference/components/drawable]]；[挂载](../../../raw/current/scripts/prefabs/decor_pictureframe.lua#L146-L147) |
 | 同步：`net_string _imagename` ＋ `imagenamedirty` | 图样"来源名"的同步字段；脏事件里把 `drawnameoverride` 设成"装裱的画" | 两端；客户端只读 | [建字段](../../../raw/current/scripts/prefabs/decor_pictureframe.lua#L131-L133)、[脏回调](../../../raw/current/scripts/prefabs/decor_pictureframe.lua#L18-L20) |
 | 组件：`furnituredecor`／`inspectable` | 相框与两件摆件都能摆上餐桌；`getstatus` 只在"无图样"时返回 `UNDRAWN` | 两端（标签）／服务端（状态） | [[reference/components/furnituredecor]]；[状态](../../../raw/current/scripts/prefabs/decor_pictureframe.lua#L83-L87) |
-| 动作：`DRAW` | 手持 `drawingtool` 对 `drawable` 目标；相框的 `CanDraw()` 决定动作成不成立 | 目标须 `candraw` 为真 | [候选](../../../raw/current/scripts/componentactions.lua#L1134-L1138)、[执行](../../../raw/current/scripts/actions.lua#L4282-L4295) |
+| 动作：`DRAW` | 手持 `drawingtool` 对 `drawable` 目标；相框的 `CanDraw()` 决定动作成不成立 | 目标须 `candraw` 为真 | [候选](../../../raw/current/scripts/componentactions.lua#L1143-L1147)、[执行](../../../raw/current/scripts/actions.lua#L4283-L4296) |
 | 关联 Prefab：`ash` | 燃烧器的默认烧毁回调 `DefaultBurntFn` 做的是「非海洋落点落 1 个灰烬后移除」，图样随之丢失 | 相框只自定 ignite／extinguish，不自定 burnt | [DefaultBurntFn](../../../raw/current/scripts/standardcomponents.lua#L31-L44)、[自定 ignite／extinguish](../../../raw/current/scripts/prefabs/decor_pictureframe.lua#L70-L81) |
 | 资源：`decor_pictureframe.zip`＋4 张库存图集 | 相框预载 `inventoryimages1..4` 的 `ATLAS_BUILD`，供画图时按图样查图集 | 相框独有；摆件只声明自己的 anim | [assets](../../../raw/current/scripts/prefabs/decor_pictureframe.lua#L1-L10) |
 | 关联 Prefab：三族 6＋6＋6 个皮肤 | 只换 build 与库存图标，不改组件 | 见"变体清单" | [[reference/prefabs/decor-tableware]]；[相框 init](../../../raw/current/scripts/prefabskin.lua#L318-L331) |
@@ -51,7 +51,7 @@ status: active
 
 ### 相框的绘制差异（DRAW 链只写相框侧）
 
-1. **能不能画**：`DRAW` 的执行前置是目标的 `drawable:CanDraw()`（[L4282-L4295](../../../raw/current/scripts/actions.lua#L4282-L4295)）；相框刚造出来时 `candraw` 默认 `true`，画上图样后由自己的回调关掉。
+1. **能不能画**：`DRAW` 的执行前置是目标的 `drawable:CanDraw()`（[L4283-L4296](../../../raw/current/scripts/actions.lua#L4283-L4296)）；相框刚造出来时 `candraw` 默认 `true`，画上图样后由自己的回调关掉。
 2. **写图**：`drawable:OnDrawn(image, src, atlas, bgimage, bgatlas)` → 相框的 `item_frame_ondrawn` 覆盖 `SWAP_SIGN`（有背景图时再覆盖 `SWAP_SIGN_BG`），然后 `SetCanDraw(false)`，并把名字置成 `src.drawnameoverride` 或 `src:GetBasicDisplayName()`（[L41-L57](../../../raw/current/scripts/prefabs/decor_pictureframe.lua#L41-L57)）。
 3. **换图标与名字**：`SetImageNameAndIcon` 先写 `net_string`，再按皮肤拼 `<皮肤或本体>_drawn` 换库存图（[L22-L39](../../../raw/current/scripts/prefabs/decor_pictureframe.lua#L22-L39)）；显示名用 `DECOR_PICTUREFRAME_DRAWN` 模板（"`{item}画`"），空名回落"空画框"（[L12-L16](../../../raw/current/scripts/prefabs/decor_pictureframe.lua#L12-L16)）。
 4. **怎么清图**：只有 `image == nil` 分支会清两个符号；此时**且当前没在燃烧**才恢复 `SetCanDraw(true)`（[L59-L67](../../../raw/current/scripts/prefabs/decor_pictureframe.lua#L59-L67)）。注意 `src == nil` 不是清图，只是名字为空。
@@ -68,11 +68,11 @@ status: active
 
 | 族 | 6 个皮肤注册名（简中实显名） | init_fn 与额外资产 |
 |---|---|---|
-| `decor_pictureframe` | cawnival（鸦年华画框）、fantasy（怒放边境）、hallowed（迷魂边框）、handmade（舒适画框）、rose（玫瑰画框）、western（客厅相框）（[po:395399-395427](../../../raw/current/scripts/languages/chinese_s.po#L395399-L395427)） | `decor_pictureframe_init_fn`＝`basic_init_fn`＋服务端 `RefreshImage`（[L318-L331](../../../raw/current/scripts/prefabskin.lua#L318-L331)）；每皮肤多一张 `<皮肤>_drawn` 库存图（[skin_assets L121-L126](../../../raw/current/scripts/skin_assets.lua#L121-L126)） |
-| `decor_centerpiece` | cawnival（鸦年华之鸣）、fantasy（茂盛之角）、hallowed（安息桌搭）、handmade（树之陪伴）、rose（三重绽放）、western（一对半牛轭）（[po:395274-395302](../../../raw/current/scripts/languages/chinese_s.po#L395274-L395302)） | 只有 `decor_centerpiece_init_fn`／`clear_fn`（[L298-L299](../../../raw/current/scripts/prefabskin.lua#L298-L299)） |
-| `decor_portraitframe` | cawnival（蓝羽少鸦）、fantasy（鱼纳斯的诞生）、hallowed（尖叫）、handmade（戴珍珠耳环的少鱼）、rose（韦恩）、western（坠入）（[po:395429-395457](../../../raw/current/scripts/languages/chinese_s.po#L395429-L395457)） | 只有 `decor_portraitframe_init_fn`／`clear_fn`（[L332-L333](../../../raw/current/scripts/prefabskin.lua#L332-L333)） |
+| `decor_pictureframe` | cawnival（鸦年华画框）、fantasy（怒放边境）、hallowed（迷魂边框）、handmade（舒适画框）、rose（玫瑰画框）、western（客厅相框）（[po:398629-398657](../../../raw/current/scripts/languages/chinese_s.po#L398629-L398657)） | `decor_pictureframe_init_fn`＝`basic_init_fn`＋服务端 `RefreshImage`（[L318-L331](../../../raw/current/scripts/prefabskin.lua#L318-L331)）；每皮肤多一张 `<皮肤>_drawn` 库存图（[skin_assets L124-L129](../../../raw/current/scripts/skin_assets.lua#L124-L129)） |
+| `decor_centerpiece` | cawnival（鸦年华之鸣）、fantasy（茂盛之角）、hallowed（安息桌搭）、handmade（树之陪伴）、rose（三重绽放）、western（一对半牛轭）（[po:398504-398532](../../../raw/current/scripts/languages/chinese_s.po#L398504-L398532)） | 只有 `decor_centerpiece_init_fn`／`clear_fn`（[L298-L299](../../../raw/current/scripts/prefabskin.lua#L298-L299)） |
+| `decor_portraitframe` | cawnival（蓝羽少鸦）、fantasy（鱼纳斯的诞生）、hallowed（尖叫）、handmade（戴珍珠耳环的少鱼）、rose（韦恩）、western（坠入）（[po:398659-398687](../../../raw/current/scripts/languages/chinese_s.po#L398659-L398687)） | 只有 `decor_portraitframe_init_fn`／`clear_fn`（[L332-L333](../../../raw/current/scripts/prefabskin.lua#L332-L333)） |
 
-皮肤名统一为 `<本体>_<事件>`，全部 `type = "item"`、`rarity = "Distinguished"`、`rarity_modifier = "Woven"`（[skinprefabs.lua L3793-L3804](../../../raw/current/scripts/prefabs/skinprefabs.lua#L3793-L3804)）；英文名与描述在 [skin_strings.lua L1324-L1335](../../../raw/current/scripts/skin_strings.lua#L1324-L1335)。相框的皮肤还有一处特殊性：换皮肤后必须重算图标，否则「已画」状态会退回未画图标（[L22-L33](../../../raw/current/scripts/prefabs/decor_pictureframe.lua#L22-L33)）。
+皮肤名统一为 `<本体>_<事件>`，全部 `type = "item"`、`rarity = "Distinguished"`、`rarity_modifier = "Woven"`（[skinprefabs.lua L3848-L3859](../../../raw/current/scripts/prefabs/skinprefabs.lua#L3848-L3859)）；英文名与描述在 [skin_strings.lua L1339-L1350](../../../raw/current/scripts/skin_strings.lua#L1339-L1350)。相框的皮肤还有一处特殊性：换皮肤后必须重算图标，否则「已画」状态会退回未画图标（[L22-L33](../../../raw/current/scripts/prefabs/decor_pictureframe.lua#L22-L33)）。
 
 ## 典型接入
 
@@ -139,6 +139,7 @@ return MakeDecorItem("mymod_centerpiece", "decor_centerpiece", nil, { float = { 
 - 源码审阅：2026-11-16，Steam buildid 26474873。相框全文（标签、net_string、drawable 回调、燃烧、存读、图标）、工厂全文（组件表与 6 个钩子）、三族皮肤注册与 init_fn、三张蓝图纸的生成条件、三条配方、po 名称 5 键＋18 个皮肤名；`AddComponent("drawable")` 全 scripts 反查共 3 处／2 个文件／3 个 prefab（相框、`minisign`、`minisign_drawn`）。
 - 未覆盖：图样的客户端可见性（见"常见陷阱"待核验项）；皮肤实际外观；「艺术？」「愉快画像」的模型与动画资源本体。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

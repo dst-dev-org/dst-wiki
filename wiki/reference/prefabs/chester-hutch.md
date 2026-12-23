@@ -1,12 +1,12 @@
 ---
 title: "眼骨与星空：切斯特与哈奇（chester_eyebone、hutch_fishbowl）"
 created: "2026-11-17"
-updated: "2026-12-05"
+updated: "2026-12-20"
 type: prefab
 summary: "眼骨与星空召唤切斯特与哈奇，涉及 30 格内生成、创建或入包时排定的 1 秒标签检查、死亡后 1 天重生和存档。普通切斯特与地面眼骨一同从世界档恢复时，旧 ID 命中可在后置加载阶段重新登记随从。切斯特满月变身为暗影 12 格共享容器或雪 9 格冷藏，哈奇有普通、音乐与河豚三形态。切斯特／眼骨四套皮肤、哈奇／星空两套皮肤各有独立注册，新生成伙伴时传入召唤物关联的皮肤。"
 aliases: ["chester_eyebone", "hutch_fishbowl", "chester", "hutch", "眼骨", "星空", "切斯特", "哈奇", "暗影切斯特", "雪切斯特", "音乐哈奇", "河豚哈奇", "chester_horn", "chester_lamb", "chester_mystical", "chester_walrus", "chester_eyebone_horn", "chester_eyebone_lamb", "chester_eyebone_mystical", "chester_eyebone_walrus", "hutch_fantasy", "hutch_swamp", "hutch_fishbowl_fantasy", "hutch_fishbowl_swamp", "扭曲切斯特", "羊毛切斯特", "水晶切斯特", "一角海象切斯特", "扭曲眼骨", "羊毛眼骨", "水晶眼骨", "一角海象眼骨", "青蛙王子哈奇", "空洞凝视哈奇", "蝌蚪王子星空", "斗鱼蛮力星空"]
 tags: [prefab, item, creature]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/chester_eyebone.lua", "prefabs/hutch_fishbowl.lua", "prefabs/chester.lua", "prefabs/hutch.lua", "stategraphs/SGchester.lua", "components/container.lua", "components/follower.lua", "components/leader.lua", "components/amorphous.lua", "components/perishable.lua", "components/health.lua", "containers.lua", "prefabs/pocketdimensioncontainers.lua", "prefabs/pocketdimensioncontainer_defs.lua", "prefabs/corpses_defs.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "skins_defs_data.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -34,7 +34,7 @@ size_class: complex
 | `chester` | `create_chester()`：pristine tag `companion`／`character`／`scarytoprey`／`chester`／`notraptrigger`／`noauradamage`／`devourable`／`NOBLOCK`／`nolifedrainable`；`container_proxy` 在 `SetPristine` 前挂好；主模拟依次挂 `maprevealable`、`combat`、`health`（3×Wilson 血量＋再生）、`inspectable`、`locomotor`（走 3／跑 7）、`embarker`／`drownable`、`follower`、`knownlocations`、小可燃体、`container`（`WidgetSetup("chester")`）、`sleeper`、`SGchester`、`chesterbrain`。[L604-L730](../../../raw/current/scripts/prefabs/chester.lua#L604-L730) | 生物；监听 `isfullmoon` 与 `onclose` 检查变身；`OnSave` 存 `ChesterState`。 |
 | `hutch` | `create_hutch()`：同一 SG／Brain，多一个 `Light`、`acidinfusible`，`container` 用 `WidgetSetup("hutch")`，主模拟末尾加 `amorphous` 并注册三形态。[L346-L470](../../../raw/current/scripts/prefabs/hutch.lua#L346-L469) | 生物；只有哈奇有 `amorphous` 形态组件；`SGchester` 的 death 状态两者共用。 |
 
-**名称核验**：`chester_eyebone`＝**眼骨**、`hutch_fishbowl`＝**星空**、`chester`＝**切斯特**、`hutch`＝**哈奇**，四个 `NAMES` 键各命中一次。[眼骨](../../../raw/current/scripts/languages/chinese_s.po#L341630-L341632)、[切斯特](../../../raw/current/scripts/languages/chinese_s.po#L341625-L341627)、[星空](../../../raw/current/scripts/languages/chinese_s.po#L344135-L344137)、[哈奇](../../../raw/current/scripts/languages/chinese_s.po#L344130-L344132)
+**名称核验**：`chester_eyebone`＝**眼骨**、`hutch_fishbowl`＝**星空**、`chester`＝**切斯特**、`hutch`＝**哈奇**，四个 `NAMES` 键各命中一次。[眼骨](../../../raw/current/scripts/languages/chinese_s.po#L344295-L344297)、[切斯特](../../../raw/current/scripts/languages/chinese_s.po#L344290-L344292)、[星空](../../../raw/current/scripts/languages/chinese_s.po#L346805-L346807)、[哈奇](../../../raw/current/scripts/languages/chinese_s.po#L346800-L346802)
 
 ## 关键流程
 
@@ -44,7 +44,7 @@ size_class: complex
 
 - **首次生成**：`SpawnChester`／`SpawnHutch` 在物品位置 30 格内找可行走落点（12 次尝试；哈奇额外排除洞口），生成本体并把 `linked_skinname`／`skin_id` 传给伙伴，使其套用召唤物的皮肤。[切斯特生成](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L107-L127)、[哈奇生成](../../../raw/current/scripts/prefabs/hutch_fishbowl.lua#L51-L75)
 - **按标签找伙伴**：召唤物创建时（含读档重建）安排 `FixChester`／`FixHutch` 在 1 秒后检查，入包时若没有待执行的 `fixtask` 也会安排一次。找到带 `chester`／`hutch` 标签的伙伴时，刷新活体图标、登记死亡监听，并在需要时更新 follower 的 leader。[眼骨补绑](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L140-L151)、[拾起](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L180-L184)、[眼骨创建](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L270-L273)、[星空补绑](../../../raw/current/scripts/prefabs/hutch_fishbowl.lua#L91-L102)、[星空拾起](../../../raw/current/scripts/prefabs/hutch_fishbowl.lua#L142-L146)、[星空创建](../../../raw/current/scripts/prefabs/hutch_fishbowl.lua#L220-L225)
-- **死亡与冷却**：物品在绑定时给伙伴登记 `death` 监听，死亡即 `StartRespawn(inst, TUNING.CHESTER_RESPAWN_TIME／HUTCH_RESPAWN_TIME)`；两者都是 1 个总日（480 秒）。冷却期间眼骨闭眼、星空显示死鱼，`inspectable.getstatus` 返回 `WAITING`。[切斯特冷却](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L158-L165)、[哈奇冷却](../../../raw/current/scripts/prefabs/hutch_fishbowl.lua#L109-L118)、[常量](../../../raw/current/scripts/tuning.lua#L1250-L1258)
+- **死亡与冷却**：物品在绑定时给伙伴登记 `death` 监听，死亡即 `StartRespawn(inst, TUNING.CHESTER_RESPAWN_TIME／HUTCH_RESPAWN_TIME)`；两者都是 1 个总日（480 秒）。冷却期间眼骨闭眼、星空显示死鱼，`inspectable.getstatus` 返回 `WAITING`。[切斯特冷却](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L158-L165)、[哈奇冷却](../../../raw/current/scripts/prefabs/hutch_fishbowl.lua#L109-L118)、[常量](../../../raw/current/scripts/tuning.lua#L1260-L1268)
 - **标签检查未找到伙伴时**：眼骨闭眼，任务运行时有 `inventoryitem.owner` 才按剩余冷却安排重生。星空有 owner 时也按剩余冷却安排重生。星空无 owner 且剩余冷却大于 0 时切成死鱼图，并安排 `fishalivetask` 恢复图标。[眼骨检查](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L167-L178)、[星空检查](../../../raw/current/scripts/prefabs/hutch_fishbowl.lua#L120-L140)
 - **存读档**：物品自己的 `OnSave` 只存 `respawntimeremaining`（切斯特另存 `EyeboneState`）；`OnLoad` 恢复到 `GetTime()+remaining`；有剩余计时时读档不立即开眼。伙伴本体的 `chester`／`hutch` 实体由容器组件与自身存档负责；召唤物不保存伙伴的完整记录，但 `leader` 组件会按通用行为另存 follower 的 GUID。[眼骨存读](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L186-L212)、[星空存读](../../../raw/current/scripts/prefabs/hutch_fishbowl.lua#L148-L168)
 - **到点生成**：已排定的 `respawntask` 触发 `RespawnChester`／`RespawnHutch`，先复用世界里同 tag 的伙伴，找不到才在物品当前位置 30 格内生成——所以把眼骨／星空带走会改变下次出现的位置，物品丢在地上也会在它附近生成。[RespawnChester](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L153-L156)、[RespawnHutch](../../../raw/current/scripts/prefabs/hutch_fishbowl.lua#L104-L107)
@@ -56,14 +56,14 @@ size_class: complex
 | 形态 | 槽数 | 保鲜／腐坏 | 过滤与实现 | 证据 |
 |---|---:|---|---|---|
 | 普通切斯特 | 9（3×3） | 无额外倍率 | `container` 组件 + `WidgetSetup("chester")`；默认 `itemtestfn` 为空；仍受 `inventoryitem` 的 `cangoincontainer`／`canonlygoinpocket` 等基础标记限制 | [参数](../../../raw/current/scripts/containers.lua#L72-L89)、[挂载](../../../raw/current/scripts/prefabs/chester.lua#L386-L394) |
-| 雪切斯特 | 9（3×3） | `fridge`：`PERISH_FRIDGE_MULT=0.5` | 仍是普通 `container`，由宿主 tag 影响内部 `perishable` 的 owner 判定 | [形态](../../../raw/current/scripts/prefabs/chester.lua#L458-L476)、[倍率](../../../raw/current/scripts/components/perishable.lua#L78-L86) |
+| 雪切斯特 | 9（3×3） | `fridge`：`PERISH_FRIDGE_MULT=0.5` | 仍是普通 `container`，由宿主 tag 影响内部 `perishable` 的 owner 判定 | [形态](../../../raw/current/scripts/prefabs/chester.lua#L458-L476)、[倍率](../../../raw/current/scripts/components/perishable.lua#L109-L116) |
 | 暗影切斯特 | 12（3×4） | 物品 owner 变成 `shadow_container`，其定义带 `spoiler`：再乘 `PERISH_GROUND_MULT=1.5` | 不用本地 `container`，改 `container_proxy` 指向本世界共享的 `shadow_container`；该容器 `itemtestfn` 拒绝 `irreplaceable` | [形态](../../../raw/current/scripts/prefabs/chester.lua#L433-L456)、[口袋容器](../../../raw/current/scripts/prefabs/chester.lua#L382-L431)、[容器定义](../../../raw/current/scripts/containers.lua#L97-L123)、[口袋定义](../../../raw/current/scripts/prefabs/pocketdimensioncontainer_defs.lua#L3-L7) |
 | 哈奇（普通／河豚／音乐） | 9（3×3） | 无额外倍率 | 三种形态共用同一个 `container`，`WidgetSetup("hutch")` 直接复用 `params.chester` | [参数](../../../raw/current/scripts/containers.lua#L134-L137)、[挂载](../../../raw/current/scripts/prefabs/hutch.lua#L428-L433) |
 
 - **开关与死亡**：`onopenfn`／`onclosefn` 把容器开合转成 `SGchester` 的 `open`／`close`；变身、受击与死亡期间 `canbeopened=false`。死亡状态先禁用开箱，并对本地 `container` 执行 `DropEverything`；暗影切斯特没有本地 `container`，其物品留在共享口袋容器，不随死亡掉出。[开合接线](../../../raw/current/scripts/stategraphs/SGchester.lua#L52-L66)、[死亡掉落](../../../raw/current/scripts/stategraphs/SGchester.lua#L138-L151)、[口袋容器工厂](../../../raw/current/scripts/prefabs/pocketdimensioncontainers.lua#L25-L69)
 - **共享口袋容器与代理两端**：切斯特的 `container_proxy` 在 `SetPristine` 前创建，两端都有。主模拟在 `MorphShadowChester`／`OnLoadPostPass` 里绑定 `shadow_container`，客户端通过 `AttachOpener` 取得 opener。换一只暗影切斯特仍能看到同一分片的物品。主实体的注册、储物和同步见 [[reference/prefabs/magician_chest#暗影共享储藏|暗影共享储藏]]。[绑定](../../../raw/current/scripts/prefabs/chester.lua#L382-L384)
 - **搬家顺序**：`MorphChester` 先逐格 `RemoveItem(GetItemInSlot(i)):Remove()`（未传 `wholestack`，每格只消耗一件），再 `MorphShadowChester` 切代理；代理逐格 `RemoveItemBySlot` 再 `GiveItem` 到口袋容器，搬不进的（例如 `irreplaceable`）掉在脚下，最后移除本地 `container`。单件满格变身后无剩余；叠放满格只剩的栈由代理搬入；雪形态不换代理，剩余栈留在本地 9 格容器。反向没有搬运代码：形态判定只从 `NORMAL` 出发，暗影／雪不会再变回或互换。[搬移](../../../raw/current/scripts/prefabs/chester.lua#L401-L431)
-- **保鲜口径**：`perishable` 读取物品的 owner（容器宿主）tag：雪切斯特的物品 owner 是切斯特本体（`fridge`，0.5）；暗影切斯特的物品 owner 是 `shadow_container`，其定义带 `spoiler`（再乘 1.5）；普通切斯特与哈奇的容器 owner 两者都不带，保持 1.0。不要写成「切斯特会保鲜」或「暗影切斯特同样冷藏」。[保鲜判定](../../../raw/current/scripts/components/perishable.lua#L78-L96)、[常量](../../../raw/current/scripts/tuning.lua#L2077-L2083)
+- **保鲜口径**：`perishable` 读取物品的 owner（容器宿主）tag：雪切斯特的物品 owner 是切斯特本体（`fridge`，0.5）；暗影切斯特的物品 owner 是 `shadow_container`，其定义带 `spoiler`（再乘 1.5）；普通切斯特与哈奇的容器 owner 两者都不带，保持 1.0。不要写成「切斯特会保鲜」或「暗影切斯特同样冷藏」。[保鲜判定](../../../raw/current/scripts/components/perishable.lua#L63-L89)、[常量](../../../raw/current/scripts/tuning.lua#L2087-L2093)
 
 ### 切斯特的三形态
 
@@ -85,7 +85,7 @@ size_class: complex
 哈奇用 `amorphous` 按容器内容选形态，优先级是 `FUGU`（河豚）→ `MUSIC`（音乐盒）→ `NORMAL`；每个形态声明的 `itemtags` 都要能在容器里找到至少一件带该 tag 的物品，全部命中才选它。`FUGU` 要求 `lightbattery`＋`pointy`，`MUSIC` 要求 `lightbattery`＋`band`，`NORMAL` 无标签、作为兜底。[形态表](../../../raw/current/scripts/prefabs/hutch.lua#L286-L323)、[选择逻辑](../../../raw/current/scripts/components/amorphous.lua#L84-L109)
 
 - **触发时机**：`itemget`／`itemlose` 只在容器关闭时检查，`onclose` 再检查一次；容器开着或哈奇已死时不切。切换走 `morph` 状态（36 帧烟）。[检查](../../../raw/current/scripts/components/amorphous.lua#L11-L15)、[SG morph](../../../raw/current/scripts/stategraphs/SGchester.lua#L332-L384)
-- **河豚形态**：build `hutch_pufferfish_build`，暗光（半径 2.1）；若 `pointy` 物品带 `finiteuses`，受到攻击时反弹 `HUTCH_PRICKLY_DAMAGE=30`，并按该物品的 `weapon.attackwear`（缺省 1）消耗耐久。[伤害反弹](../../../raw/current/scripts/prefabs/hutch.lua#L138-L168)、[常量](../../../raw/current/scripts/tuning.lua#L3237-L3239)
+- **河豚形态**：build `hutch_pufferfish_build`，暗光（半径 2.1）；若 `pointy` 物品带 `finiteuses`，受到攻击时反弹 `HUTCH_PRICKLY_DAMAGE=30`，并按该物品的 `weapon.attackwear`（缺省 1）消耗耐久。[伤害反弹](../../../raw/current/scripts/prefabs/hutch.lua#L138-L168)、[常量](../../../raw/current/scripts/tuning.lua#L3247-L3249)
 - **音乐形态**：build `hutch_musicbox_build`，蓝光；需要 `lightbattery` 与 `band`（`one_man_band`）同时存在才启用音乐电池：加 `sanityaura`（`SANITYAURA_MED`）、循环 `one_man_band` 音效并生成 3 个 `hutch_music_light_fx` 地面辉光；`band` 的 `fueled` 在容器内持续消耗，失效即移除光环与辉光。[电池分支](../../../raw/current/scripts/prefabs/hutch.lua#L191-L259)、[辉光生成](../../../raw/current/scripts/prefabs/hutch.lua#L173-L189)
 - **普通形态**：`hutch_build`；有 `lightbattery` 时开 Light（半径 2.5、强度 .8），没有则关灯。形态与容器槽数无关，三种都还是 9 格。[灯光](../../../raw/current/scripts/prefabs/hutch.lua#L95-L130)
 - **形态存档**：`amorphous:OnSave` 只保存非兜底形态；读档 `OnLoad` 找回同名 form，`OnLoadPostPass` 再补一次 `CheckBattery`，所以读档后的灯光／音乐按当时的容器内容恢复。[存读](../../../raw/current/scripts/components/amorphous.lua#L30-L47)、[重查电池](../../../raw/current/scripts/prefabs/hutch.lua#L338-L344)
@@ -94,7 +94,7 @@ size_class: complex
 
 - **死亡**：切斯特与哈奇共用 `SGchester`；`death` 状态禁用开箱，且只对本地 `container` 执行 `DropEverything`（暗影切斯特无本地 container，不清共享口袋容器），再播死亡动画；默认不入尸，尸体在 `health` 的淡出计时（2 秒）后侵蚀，只有通用成尸门（如变种秃鹫留存）才可能转成 `chestercorpse`。[death](../../../raw/current/scripts/stategraphs/SGchester.lua#L137-L155)、[尸体定义](../../../raw/current/scripts/prefabs/corpses_defs.lua#L1327-L1336)
 - **冷却与物品**：伙伴死亡时，召唤物的 death 监听把剩余时间写进 `respawntime`；眼骨立刻闭眼、星空立刻切死鱼图，物品本身不会被消耗或转交。[冷却](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L140-L165)、[星空](../../../raw/current/scripts/prefabs/hutch_fishbowl.lua#L91-L118)
-- **存读档**：容器内容由 `container:OnSave` 存在伙伴实体上。眼骨／星空存剩余冷却时间，眼骨还存形态，哈奇的 `amorphous` 另存形态名。召唤物的 `leader` 组件另存已登记普通随从的 GUID。地面眼骨与普通切斯特的后置登记条件见[切斯特的三形态](#切斯特的三形态)中的存档说明。`FixChester`／`FixHutch` 各自按标签独立检查。[容器存档](../../../raw/current/scripts/components/container.lua#L1270-L1300)、[眼骨存读](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L186-L212)、[随从列表](../../../raw/current/scripts/components/leader.lua#L276-L289)
+- **存读档**：容器内容由 `container:OnSave` 存在伙伴实体上。眼骨／星空存剩余冷却时间，眼骨还存形态，哈奇的 `amorphous` 另存形态名。召唤物的 `leader` 组件另存已登记普通随从的 GUID。地面眼骨与普通切斯特的后置登记条件见[切斯特的三形态](#切斯特的三形态)中的存档说明。`FixChester`／`FixHutch` 各自按标签独立检查。[容器存档](../../../raw/current/scripts/components/container.lua#L1278-L1308)、[眼骨存读](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L186-L212)、[随从列表](../../../raw/current/scripts/components/leader.lua#L276-L289)
 
 #### 皮肤配对与形态外观
 
@@ -107,7 +107,7 @@ size_class: complex
 | 青蛙王子哈奇 `hutch_fantasy` | 蝌蚪王子星空 `hutch_fishbowl_fantasy` |
 | 空洞凝视哈奇 `hutch_swamp` | 斗鱼蛮力星空 `hutch_fishbowl_swamp` |
 
-每行的伙伴皮肤用 `granted_items` 登记配发对应的召唤物皮肤，后者以伙伴皮肤名为 `build_name_override`。库存关联也按表登记。[切斯特注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L3250-L3344)、[哈奇注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7071-L7117)、[眼骨库存关联](../../../raw/current/scripts/skins_defs_data.lua#L4741-L4744)、[星空库存关联](../../../raw/current/scripts/skins_defs_data.lua#L4832-L4833)、[简中皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L395160-L395197)、[哈奇与星空皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L399060-L399077)
+每行的伙伴皮肤用 `granted_items` 登记配发对应的召唤物皮肤，后者以伙伴皮肤名为 `build_name_override`。库存关联也按表登记。[切斯特注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L3305-L3399)、[哈奇注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7169-L7215)、[眼骨库存关联](../../../raw/current/scripts/skins_defs_data.lua#L4791-L4794)、[星空库存关联](../../../raw/current/scripts/skins_defs_data.lua#L4883-L4884)、[简中皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L398390-L398427)、[哈奇与星空皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L402335-L402352)
 
 - 应用召唤物皮肤时刷新物品外观，并将共享 build 名写入 `linked_skinname`。清除时恢复外观并清空该字段。眼骨沿用当前开眼／闭眼及暗影／雪形态图标后缀，星空沿用活鱼／死鱼图标后缀。[应用与清除](../../../raw/current/scripts/prefabskin.lua#L2159-L2212)、[眼骨图标](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L17-L43)、[眼骨形态图标](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L72-L98)、[星空图标](../../../raw/current/scripts/prefabs/hutch_fishbowl.lua#L10-L42)
 - 重生时先尝试绑定现成伙伴，走新生成分支时才把 `linked_skinname` 和召唤物的 `skin_id` 交给 `SpawnPrefab`。本体的 `SetBuild` 依当前形态覆盖动画符号（切斯特 `_shadow`／`_snow`，哈奇 `_puffer`／`_music`，普通型用无后缀符号）。清除皮肤后恢复当前形态的默认 build。[切斯特生成](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L113-L128)、[切斯特重生与补绑](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L140-L156)、[哈奇生成](../../../raw/current/scripts/prefabs/hutch_fishbowl.lua#L60-L75)、[哈奇重生与补绑](../../../raw/current/scripts/prefabs/hutch_fishbowl.lua#L91-L107)、[切斯特外观](../../../raw/current/scripts/prefabs/chester.lua#L104-L124)、[哈奇外观](../../../raw/current/scripts/prefabs/hutch.lua#L261-L291)
@@ -192,7 +192,7 @@ end)
 - **误区：眼骨／星空是「把伙伴装进去」的物品。** 伙伴是独立实体，物品只保存冷却时间与 leader 关系；普通／雪切斯特与三种哈奇死亡后本地容器掉光，暗影切斯特的物品留在共享口袋容器，不会随死亡掉出、也不会跟着复活回来。[死亡](../../../raw/current/scripts/stategraphs/SGchester.lua#L138-L151)
 - **边界：切斯特变身单向且消耗内容物。** 雪／暗影不会再被满月改变，也不会互相转换；变身会每格消耗一件：单件满格清空，叠放只减少每格 1 件、余栈留在槽里，不是「全部清空并扩容」。[单向](../../../raw/current/scripts/prefabs/chester.lua#L535-L553)
 - **边界：暗影切斯特不是「12 格随身箱」。** 物品进入本世界共享的 `shadow_container`，离开暗影形态也不会自动搬回；该容器拒收 `irreplaceable`，搬不进的掉在脚下。[共享容器](../../../raw/current/scripts/prefabs/pocketdimensioncontainers.lua#L25-L69)
-- **边界：腐坏方向相反。** 雪切斯特 0.5 倍（冷藏），暗影切斯特 1.5 倍（`spoiler`），普通切斯特与哈奇 1.0；不要把「暗影」当成高级冷藏。[倍率](../../../raw/current/scripts/components/perishable.lua#L78-L96)
+- **边界：腐坏方向相反。** 雪切斯特 0.5 倍（冷藏），暗影切斯特 1.5 倍（`spoiler`），普通切斯特与哈奇 1.0；不要把「暗影」当成高级冷藏。[倍率](../../../raw/current/scripts/components/perishable.lua#L63-L89)
 - **边界：哈奇形态看的是标签，不是具体物品名。** `lightbattery`／`pointy`／`band` 三类 tag 缺一不成立；同一 tag 可由多种物品提供，源码没有白名单。[形态表](../../../raw/current/scripts/prefabs/hutch.lua#L318-L323)
 - **边界：地面眼骨的标签检查与重生排程。** 读档后，若地面眼骨的 `FixChester` 找不到现成切斯特，`owner == nil` 时只闭眼。`getstatus` 仅在 `respawntask` 存在时返回 `WAITING`。有 owner 时可按剩余冷却排入重生任务。已经排定的重生任务到点会先找现成伙伴，再尝试生成，召唤物在地上也会执行。星空在地上且冷却未结束时可安排图标恢复。[眼骨标签检查](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L167-L178)、[等待条件](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L214-L216)、[眼骨到点处理](../../../raw/current/scripts/prefabs/chester_eyebone.lua#L153-L165)、[星空到点处理](../../../raw/current/scripts/prefabs/hutch_fishbowl.lua#L104-L118)、[星空标签检查](../../../raw/current/scripts/prefabs/hutch_fishbowl.lua#L125-L140)
 
@@ -201,6 +201,7 @@ end)
 - 整页源码核验基线为 Steam build `26474873`（2026-11-17），覆盖两件召唤物、两位伙伴各自的行为与三种形态、绑定与重生、容器及腐坏倍率、存档和皮肤接线。2026-11-29 在 Steam build `26797476` 定向核验[皮肤配对与形态外观](#皮肤配对与形态外观)的注册、译名、应用／清除及召唤入口，2026-12-01 回查同版注册与调用。2026-12-05 定向核验同版地面眼骨与普通切斯特的世界读档重绑、召唤物的标签检查与重生排程。
 - 未覆盖多人同时开箱与变身的时序、死亡时本地容器物品掉落的逐件顺序、口袋容器在其他世界的可见性、哈奇音乐电池在燃料耗尽边界上的表现、皮肤在专服下的同步。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

@@ -1,12 +1,12 @@
 ---
 title: "boatdrag（船用阻力源）"
 created: 2026-10-21
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "船用阻力/限速数据源：提供 drag、max_velocity_mod、forcedampening、sailforcemodifier 四个因子，由 boatphysics:AddBoatDrag 接入结算"
 aliases: ["船用阻力", "锚阻力", "限速", "boatdrag"]
 tags: [component, tuning]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/boatdrag.lua", "components/boatphysics.lua", "components/anchor.lua", "prefabs/anchor.lua", "prefabs/winch.lua", "prefabs/crabking_claw.lua", "stategraphs/SGanchor.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -43,7 +43,7 @@ status: active
 - 前提与选择：目标文件 `scripts/prefabs/anchor.lua`。服务端在 `AddComponent("anchor")` 后 `AddComponent("boatdrag")`，把 `drag` 设为 `ANCHOR_DRAG`（2）、`max_velocity_mod` 设为 0.15、`sailforcemodifier` 设为 0.8；YOTD 锚复用同一 `common_fn`。[锚配置](../../../raw/current/scripts/prefabs/anchor.lua#L110-L115) [注册名](../../../raw/current/scripts/prefabs/anchor.lua#L152-L156)
 - 加载与端：prefab 的物理/动画先建，`TheWorld.ismastersim` 为假时提前返回；`boatdrag` 与 `anchor` 都只在服务端加。[端判断](../../../raw/current/scripts/prefabs/anchor.lua#L100-L112)
 - 生效与撤销：锚下落状态图调用 `SetIsAnchorLowered(true)`，`Anchor:SetIsAnchorLowered` 在状态变化时执行 `AddBoatDrag(self.inst)`；起锚时 `false` 走 `RemoveBoatDrag`。只加组件不调用这两个方法，锚对船速没有任何影响。[状态图](../../../raw/current/scripts/stategraphs/SGanchor.lua#L2-L12) [锚组件](../../../raw/current/scripts/components/anchor.lua#L145-L157)
-- 另一个原版模式：`winch` 在 `AddComponent("boatdrag")` 后使用同一组锚参数，但只在打捞成功时 `turn_on_boat_drag(inst, boat, TUNING.BOAT_WINCH.BOAT_DRAG_DURATION)`（默认 1 秒），到时自动 `RemoveBoatDrag`；适合“短时减速”而不是常驻锚。[绞盘配置](../../../raw/current/scripts/prefabs/winch.lua#L504-L507) [限时注册](../../../raw/current/scripts/prefabs/winch.lua#L98-L124) [触发](../../../raw/current/scripts/prefabs/winch.lua#L142 [时长](../../../raw/current/scripts/tuning.lua#L5502)
+- 另一个原版模式：`winch` 在 `AddComponent("boatdrag")` 后使用同一组锚参数，但只在打捞成功时 `turn_on_boat_drag(inst, boat, TUNING.BOAT_WINCH.BOAT_DRAG_DURATION)`（默认 1 秒），到时自动 `RemoveBoatDrag`；适合“短时减速”而不是常驻锚。[绞盘配置](../../../raw/current/scripts/prefabs/winch.lua#L504-L507) [限时注册](../../../raw/current/scripts/prefabs/winch.lua#L98-L124) [触发](../../../raw/current/scripts/prefabs/winch.lua#L142 [时长](../../../raw/current/scripts/tuning.lua#L5520)
 - 注册名与资源：`anchor`、`yotd_anchor`、`winch`；视觉资源为 `anim/boat_anchor.zip`、`anim/yotd_anchor.zip`、`anim/boat_winch.zip` 等，阻力组件本身无资源、无动画。[绞盘注册](../../../raw/current/scripts/prefabs/winch.lua#L546-L547)
 
 服务端最小挂接骨架（放在阻力提供者的 prefab `fn_pst` 与状态切换处；不是完整 prefab）：
@@ -55,7 +55,7 @@ boatdrag.max_velocity_mod = TUNING.BOAT.ANCHOR.BASIC.MAX_VELOCITY_MOD
 boatdrag.sailforcemodifier = TUNING.BOAT.ANCHOR.BASIC.SAILFORCEDRAG
 ```
 
-- 调整与验证：字段是“实时读取”的，可在注册后改；但 `max_velocity_mod` 是倍率、`drag` 是每秒速度单位、`forcedampening` 是 0..1 的比例，三者单位不同，不能互换。原版锚参数见 `TUNING.BOAT.ANCHOR.BASIC`。[数值](../../../raw/current/scripts/tuning.lua#L4235-L4242) 本页源码审阅范围见“验证记录”，未做游戏内运行。
+- 调整与验证：字段是“实时读取”的，可在注册后改；但 `max_velocity_mod` 是倍率、`drag` 是每秒速度单位、`forcedampening` 是 0..1 的比例，三者单位不同，不能互换。原版锚参数见 `TUNING.BOAT.ANCHOR.BASIC`。[数值](../../../raw/current/scripts/tuning.lua#L4253-L4260) 本页源码审阅范围见“验证记录”，未做游戏内运行。
 
 ## 常见陷阱与限制
 
@@ -76,3 +76,4 @@ boatdrag.sailforcemodifier = TUNING.BOAT.ANCHOR.BASIC.SAILFORCEDRAG
 相关页面：[[reference/components/boatphysics]]、[[reference/components/mast]]、[[reference/components/steeringwheel]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

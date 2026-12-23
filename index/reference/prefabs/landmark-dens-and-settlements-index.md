@@ -1,7 +1,7 @@
 ---
 title: "踪迹、巢穴与聚落"
 created: "2026-11-21"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: index
 tags: [overview]
 ---
@@ -25,6 +25,6 @@ tags: [overview]
 | [[reference/prefabs/pigking|猪王（pigking）]] | 睡眠和小游戏激活期间停交易。普通受礼按金价值或万圣物品分支抛奖励，金腰带另走入夜时间、场地和危险门禁 | 猪王、猪王受礼、猪王换金、猪王不收礼、猪王睡觉、猪王金腰带、pigking / active |
 | [[reference/prefabs/salt-licks|舔盐块与美味舔盐块]] | 两款各用配方预览，实际设施完工后通知附近动物。五类动物到期才按自身扣点，上限 240／480 点，耗尽留置，美味款用盐晶修复 | 舔盐块、美味舔盐块、盐舔块、舔盐块驯化、舔盐块用多久、美味舔盐块修复、saltlick、saltlick_improved、saltlick_placer、saltlick_improved_placer / active |
 | [[reference/prefabs/hermitcrab|寄居蟹隐士与珍珠（hermitcrab）]] | 任务好感共用，8级起显示珍珠。好感奖励开放商店，10级且第三次修屋完成后，才可在好感奖励结算时单独赠送珍珠。移居须在收图阶段交能显示目标岛地皮的指定地图。五级房屋更换珍珠的 5 项底皮 | 寄居蟹隐士、珍珠、隐士好感、隐士贸易、隐士重鱼、珍珠怎么移居、hermitcrab / active |
-| [[reference/prefabs/monkeyqueen|月亮码头女王（monkeyqueen）]] | 收生熟香蕉，有猴咒或芜猴标记时优先进除咒，普通玩家按附近蓝图和已学配方结算蓝图。除咒分支可开启女王的通行宽限 | 月亮码头女王、猴女王、女王香蕉换蓝图、月亮码头女王去诅咒、女王通行宽限、monkeyqueen / active |
+| [[reference/prefabs/monkeyqueen|月亮码头女王（monkeyqueen）]] | 收带 monkeyqueenbribe 标签的礼物，优先除咒并可开启通行宽限。其余玩家交三种指定料理得漩涡地图，其他礼物换蓝图 | 月亮码头女王、猴女王、女王香蕉换蓝图、月亮码头女王去诅咒、女王通行宽限、monkeyqueen / active |
 
 返回 [[index/reference/prefabs/landmark-index|地标与世界物件]]。

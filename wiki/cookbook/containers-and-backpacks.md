@@ -1,12 +1,12 @@
 ---
 title: 新增自定义容器与保鲜背包
 created: "2026-12-12"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: cookbook
 summary: 用同名容器配置让两端识别八格布局与蔬果过滤，接入开闭回调、直接持有物保鲜和 BODY 背包穿脱
 aliases: [自定义容器, 新增背包, 蔬果包, 容器格子, 背包过滤, 背包开关, 多装备栏背包兼容, containers.params, itemtestfn, containers-and-backpacks]
 tags: [cookbook, prefab, item, equipment, ui, callback, network-sync, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - mods.lua
   - mainfunctions.lua
@@ -102,7 +102,7 @@ containers.params.my_mod_pack = {
 }
 ```
 
-- **格号与画面**。新表沿用原版两列四行的位置，按从上到下、每行从左到右插入，未另设 `numslots` 时由 `#slotpos` 得到 8。独立面板按顺序创建格子。手柄或开启整合背包时，侧栏请求会转向物品栏重建，检查可用格数即可。[背包坐标](../../raw/current/scripts/containers.lua#L23-L40) · [格子创建](../../raw/current/scripts/widgets/containerwidget.lua#L134-L141) · [HUD 分流](../../raw/current/scripts/screens/playerhud.lua#L432-L438) · [整合栏](../../raw/current/scripts/widgets/inventorybar.lua#L320-L332)
+- **格号与画面**。新表沿用原版两列四行的位置，按从上到下、每行从左到右插入，未另设 `numslots` 时由 `#slotpos` 得到 8。独立面板按顺序创建格子。手柄或开启整合背包时，侧栏请求会转向物品栏重建，检查可用格数即可。[背包坐标](../../raw/current/scripts/containers.lua#L23-L40) · [格子创建](../../raw/current/scripts/widgets/containerwidget.lua#L134-L141) · [HUD 分流](../../raw/current/scripts/screens/playerhud.lua#L432-L438) · [整合栏](../../raw/current/scripts/widgets/inventorybar.lua#L329-L341)
 - **收纳判断**。两端都以 `(container, item, slot)` 调用过滤函数，自动入包时 `slot` 可为空。这里各格同规则，只查标签。主、副食物类型都可能产生该标签。服务端 `GiveItem` 还要经过 `CanTakeItemInSlot` 的物品资格、只读状态和指定槽位等检查，过滤通过也可能放不下。[标签来源](../../raw/current/scripts/components/edible.lua#L9-L15) · [客户端判断](../../raw/current/scripts/components/container_replica.lua#L340-L373) · [服务端判断](../../raw/current/scripts/components/container.lua#L269-L295) · [入包入口](../../raw/current/scripts/components/container.lua#L447-L451)
 
 ### 新建背包工厂
@@ -194,7 +194,7 @@ return Prefab("my_mod_pack", fn, assets)
 |---|---|
 | 改成大容量容器 | 读 [[reference/components/container#新容器的客户端布局|双端布局]]。原版载入时已统计 `MAXITEMSLOTS`，本例未超过既有上限。若新布局超出上限，两端都要在创建 `container_classified` 前提高它，并匹配面板资源。[上限计算](../../raw/current/scripts/containers.lua#L2494-L2495) · [网络槽池](../../raw/current/scripts/prefabs/container_classified.lua#L1057-L1058) |
 | 手提容器或普通箱子 | 读 [[reference/components/container#可拾取且未装备的容器|未装备时的打开条件]] 和 [[reference/components/container#关键接口|布局与开关]]。重新选定面板、`type` 和触发方式，去掉背包专用的穿脱逻辑与侧栏设置。 |
-| 根据物品调整保鲜倍率 | 读 [[reference/components/preserver#关键接口|倍率接口]]。倍率挂在直接持有者上，食物离包后按新持有者结算。潮湿和温度还会影响结果，低温冻结分支甚至能覆盖基础倍率。[持有者取值](../../raw/current/scripts/components/perishable.lua#L68-L80) · [后续修正](../../raw/current/scripts/components/perishable.lua#L107-L133) |
+| 根据物品调整保鲜倍率 | 读 [[reference/components/preserver#关键接口|倍率接口]]。倍率挂在直接持有者上，食物离包后按新持有者结算。潮湿和温度还会影响结果，低温冻结分支甚至能覆盖基础倍率。[持有者取值](../../raw/current/scripts/components/perishable.lua#L157-L164) · [后续修正](../../raw/current/scripts/components/perishable.lua#L134-L154) · [扣时](../../raw/current/scripts/components/perishable.lua#L190-L196) |
 | 区分人物主栏与背包 | 读 [[reference/components/inventory#携带范围的选择|携带范围]]。`cangoincontainer = false` 限制包本身进入普通容器，内部物品另走本包的过滤。[入箱检查](../../raw/current/scripts/components/container.lua#L269-L275) |
 
 ## 边界与验证
@@ -205,5 +205,7 @@ return Prefab("my_mod_pack", fn, assets)
 **待执行检查**。在隔离测试世界由管理员在服务端逐条执行 `c_spawn("my_mod_pack")`、`c_spawn("carrot")`、`c_spawn("flint")`。用空身体槽的普通角色拾取背包，确认八格、穿戴图和首开日志。向空格放胡萝卜应允许，燧石应被拒。用同批、同环境的胡萝卜对照包内外新鲜度，再测卸装末关、换装、重载及第二位客户端接手。[生成](../../raw/current/scripts/consolecommands.lua#L208-L215) · [拾取装备](../../raw/current/scripts/actions.lua#L936-L951) · [蔬果类型](../../raw/current/scripts/prefabs/veggies.lua#L599-L604) · [燧石类型](../../raw/current/scripts/prefabs/flint.lua#L42-L43)
 
 验证记录（Steam buildid 26797476）核对了双端注册与布局、物品过滤、开闭回调、穿脱、直接持有者保鲜、溢出栏和读档入口。未覆盖旧档迁移实现、皮肤、海上漂浮及第三方槽位实现。未启动游戏，资源按原版声明与调用核验，未检安装包内容、引擎内部及联机表现。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/cookbook/index|cookbook 场景导航]]。

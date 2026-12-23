@@ -1,12 +1,12 @@
 ---
 title: "dataanalyzer"
 created: "2026-10-23"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "维护 WX-78 对各扫描类型的可再生数据余额，区分目标扫描、数据结算、产物与表现层的职责。"
 aliases: ["WX78扫描数据", "扫描生物重复收益", "生物数据恢复", "扫描数据余额", "dataanalyzer"]
 tags: [component, data, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/dataanalyzer.lua", "wx78_moduledefs.lua", "prefabs/wx78.lua", "prefabs/wx78_scanner.lua", "stategraphs/SGwx78_scanner.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -36,7 +36,7 @@ status: active
 
 `GetCreatureScanDataDefinition(entity_or_id)` 返回 `(definition, scan_id)`：字符串直接当 ID；实体先按已登记特殊检查的顺序匹配，未命中才取 `entity.prefab`。特殊扫描有独立 ID，所以只传实体 prefab 可能绕过其特殊形态；应在选定目标后解析并保留返回 ID。[定义查询](../../../raw/current/scripts/wx78_moduledefs.lua#L38-L50)、[特殊登记](../../../raw/current/scripts/wx78_moduledefs.lua#L25-L34)
 
-普通定义登记为 `{maxdata = maxdata or 1, module = module_name, recipename = recipename or nil}`，同 prefab 重登会覆盖；模块导出登记和查询函数。组件仅消费 `maxdata`，不自行实现 module／recipename 的用途。[普通定义](../../../raw/current/scripts/wx78_moduledefs.lua#L12-L17)、[导出](../../../raw/current/scripts/wx78_moduledefs.lua#L1686-L1693)
+普通定义登记为 `{maxdata = maxdata or 1, module = module_name, recipename = recipename or nil}`，同 prefab 重登会覆盖；模块导出登记和查询函数。组件仅消费 `maxdata`，不自行实现 module／recipename 的用途。[普通定义](../../../raw/current/scripts/wx78_moduledefs.lua#L12-L17)、[导出](../../../raw/current/scripts/wx78_moduledefs.lua#L1684-L1691)
 
 ## 典型接入
 
@@ -62,7 +62,7 @@ status: active
 
 - **把查询当无副作用预览：** GetData 会填满新扫描类型；别用它统计“历史上是否已扫描”。首次有效定义即有 maxdata，不需要先增加次数。[读取初始化](../../../raw/current/scripts/components/dataanalyzer.lua#L32-L43)
 - **向 SpendData 传实体或普通 prefab 代替特殊 ID：** 它的表索引用原入参，不像 GetData 使用返回 scan_id；原版先存扫描定义返回 ID，再拿该字符串消费。模组也应保持同一键，避免异常记录或错扣普通类型。[两方法差异](../../../raw/current/scripts/components/dataanalyzer.lua#L32-L59)、[宿主保存 ID](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L581-L585)
-- **动态删组件等于停任务：** dataanalyzer 无 OnRemoveFromEntity，框架 RemoveComponent 不自动取消该组件创建的实体任务；先 StopDataRegen 再移组件。删除整个实体时框架才取消其 pending tasks。[组件全部定义](../../../raw/current/scripts/components/dataanalyzer.lua#L12-L79)、[组件移除](../../../raw/current/scripts/entityscript.lua#L670-L683)、[实体删除](../../../raw/current/scripts/entityscript.lua#L1741-L1750)
+- **动态删组件等于停任务：** dataanalyzer 无 OnRemoveFromEntity，框架 RemoveComponent 不自动取消该组件创建的实体任务；先 StopDataRegen 再移组件。删除整个实体时框架才取消其 pending tasks。[组件全部定义](../../../raw/current/scripts/components/dataanalyzer.lua#L12-L79)、[组件移除](../../../raw/current/scripts/entityscript.lua#L670-L683)、[实体删除](../../../raw/current/scripts/entityscript.lua#L1749-L1758)
 - **载入自动修复旧定义：** OnLoad 原样替换 datahistory；恢复只处理仍有定义且小于 maxdata 的记录，不清未知键，也不将高于新上限的旧余额主动压回。调整定义上限或重命名 ID 需另设显式迁移，不能假定读档自愈。[原样加载](../../../raw/current/scripts/components/dataanalyzer.lua#L71-L76)、[恢复判断](../../../raw/current/scripts/components/dataanalyzer.lua#L3-L9)
 
 ## 验证记录
@@ -75,3 +75,4 @@ status: active
 相关：[[reference/components/recipescanner]]；[[reference/components/follower]]；[[reference/components/entitytracker]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 12 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-08）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

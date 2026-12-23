@@ -1,12 +1,12 @@
 ---
 title: "worldsettingstimer"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "实体级命名计时器，按 maxtime 比例存档并支持世界设置缩放（暂停/恢复/变速），供刷怪间隔、再生时间等随世界难度调整。"
 aliases: ["世界设置计时器", "worldsettingstimer", "设置缩放计时"]
 tags: [component, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/worldsettingstimer.lua", "worldsettingsutil.lua", "prefabs/world.lua"]
 reliability: verified
 validation: source-reviewed
@@ -41,7 +41,7 @@ status: active
 
 - 前提与选择：把间隔定义成 maxtime，`worldsettingsutil` 依据 `WORLDSETTINGS` 前缀自动挂组件并启停，无需模组自己处理难度缩放。
 - 生效与撤销：计时结束触发 callback 或 `timerdone` 事件；`OnLoad` 时若组件定义尚未 `AddTimer`，数据暂存 `saved_timers` 等登记后恢复（[恢复](../../../raw/current/scripts/components/worldsettingstimer.lua#L22-L26)）。
-- 原版依据：世界实体自身挂载（[world](../../../raw/current/scripts/prefabs/world.lua#L580)）；草丛/盐堆再生（[grass](../../../raw/current/scripts/prefabs/grass.lua#L165)、[saltstack](../../../raw/current/scripts/prefabs/saltstack.lua#L296)）、蟹王/龙蝇/蚁狮刷怪（[crabking_spawner](../../../raw/current/scripts/prefabs/crabking_spawner.lua#L64)）等 10 处；`childspawner`/`pickable` 经 worldsettingsutil 接入 spawn/regen 期（[childspawner 集成](../../../raw/current/scripts/worldsettingsutil.lua#L39-L65)）。
+- 原版依据：世界实体自身挂载（[world](../../../raw/current/scripts/prefabs/world.lua#L580)）；草丛/盐堆再生（[grass](../../../raw/current/scripts/prefabs/grass.lua#L165)、[saltstack](../../../raw/current/scripts/prefabs/saltstack.lua#L291)）、蟹王/龙蝇/蚁狮刷怪（[crabking_spawner](../../../raw/current/scripts/prefabs/crabking_spawner.lua#L64)）等 10 处；`childspawner`/`pickable` 经 worldsettingsutil 接入 spawn/regen 期（[childspawner 集成](../../../raw/current/scripts/worldsettingsutil.lua#L39-L65)）。
 
 ```lua
 -- 服务端实体上：定义 1 天再生计时并启动（enabled=true）
@@ -64,3 +64,4 @@ inst.components.worldsettingstimer:ActiveTimerExists("myregen") -- true
 - 源码审阅：2026-10-28，steam-buildid:26230496，覆盖组件全文、worldsettingsutil 接入函数与 world/grass/saltstack/crabking_spawner 等挂载点；未运行游戏。
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

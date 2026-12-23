@@ -1,12 +1,12 @@
 ---
 title: "sanityaura"
 created: "2026-10-12"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "为附近人物提供精神光环，配置速率、距离衰减与同名去重，区分携带者专属效果。"
 aliases: ["精神光环", "附近回精神", "光环衰减", "光环不叠加", "sanityaura"]
 tags: [component, aura, mechanism, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/sanityaura.lua", "components/sanity.lua", "prefabs/glommer.lua", "prefabs/vault_sanity_adjuster.lua", "modutil.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -29,7 +29,7 @@ status: active
 | `aura`／`aurafn` | 默认 0；fn(inst, observer)->number | fn 非 nil 时替代 aura；返回必须是数值，nil 不自动回退。[sanityaura.lua:16](../../../raw/current/scripts/components/sanityaura.lua#L16)、[:30](../../../raw/current/scripts/components/sanityaura.lua#L30) |
 | `GetBaseAura(observer)` | 无距离衰减的速率 | 直接读 aura／调用 aurafn，不检查范围；不是普通人物最终收到的速率。[sanityaura.lua:16](../../../raw/current/scripts/components/sanityaura.lua#L16 |
 | `GetAura(observer)` | 距离处理后速率 | 范围内以 aura／aurafn 除以 fallofffn 返回值，或默认 max(1,distsq)；范围外 0。[sanityaura.lua:26](../../../raw/current/scripts/components/sanityaura.lua#L26 |
-| `max_distsq` | 距离平方；省略用 10² | 须写 radius*radius；接收者还只搜 20 单位，单独调大此字段不能扩大搜索。[sanityaura.lua:25](../../../raw/current/scripts/components/sanityaura.lua#L25)、[sanity.lua:548](../../../raw/current/scripts/components/sanity.lua#L548)、[tuning.lua:2233](../../../raw/current/scripts/tuning.lua#L2233)、[:2234](../../../raw/current/scripts/tuning.lua#L2234) |
+| `max_distsq` | 距离平方；省略用 10² | 须写 radius*radius；接收者还只搜 20 单位，单独调大此字段不能扩大搜索。[sanityaura.lua:25](../../../raw/current/scripts/components/sanityaura.lua#L25)、[sanity.lua:548](../../../raw/current/scripts/components/sanity.lua#L548)、[tuning.lua:2243](../../../raw/current/scripts/tuning.lua#L2243)、[:2244](../../../raw/current/scripts/tuning.lua#L2244) |
 | `fallofffn` | fn(inst, observer, distsq)->非零数值 | 返回除数；返回 1 表示范围内无衰减，不是乘数或范围开关。[sanityaura.lua:30](../../../raw/current/scripts/components/sanityaura.lua#L30)、[vault_sanity_adjuster.lua:1](../../../raw/current/scripts/prefabs/vault_sanity_adjuster.lua#L1 |
 | `SetBaseAuraName(name)` | 同类来源名称 | 同名只汇总首个通过检查的实体，假定幅值相同；没有择强／最近保证，nil 取消命名去重。[sanityaura.lua:20](../../../raw/current/scripts/components/sanityaura.lua#L20)、[sanity.lua:493](../../../raw/current/scripts/components/sanity.lua#L493 |
 
@@ -80,3 +80,4 @@ end)
 相关：[[reference/components/sanity]]；[[reference/components/inventoryitem#生命周期]]；[[reference/components/equippable]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

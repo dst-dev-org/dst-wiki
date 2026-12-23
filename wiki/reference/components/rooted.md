@@ -1,12 +1,12 @@
 ---
 title: "rooted"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "按来源集合管理目标的零移动倍率与临时零物理质量，在最后来源撤销时恢复。"
 aliases: ["rooted", "多来源定身", "根须束缚", "临时零质量", "禁止行走", "AddSource", "RemoveSource"]
 tags: [component, lifecycle, event, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/rooted.lua", "components/locomotor.lua", "prefabs/wormwood_vined_debuff.lua", "prefabs/shadow_pillar.lua", "prefabs/armor_lunarplant.lua", "components/debuff.lua", "components/debuffable.lua", "components/timer.lua", "entityscript.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -32,7 +32,7 @@ status: active
 | `sources` | 以实体为键的集合 | 不是引用计数；同一实体两次添加、一次撤销即移除。目标自身作为来源时不监听自身删除，存活期间需显式撤销。[rooted.lua:19](../../../raw/current/scripts/components/rooted.lua#L19 [rooted.lua:51](../../../raw/current/scripts/components/rooted.lua#L51 |
 | `OnRemoveFromEntity()` | 移除组件自动调用 | 去标签、`SetTempMass0(false)`、移除目标自身／`"rooted"` 倍率、注销来源监听、发 `unrooted`；不会恢复旧物理速度。[rooted.lua:29](../../../raw/current/scripts/components/rooted.lua#L29 |
 
-所有来源共用**一个**速度键；增减来源不会重设数值。locomotor 按独立来源／键管理并消费外部倍率，撤销 rooted 的键不直接清除其他键。[locomotor.lua:178](../../../raw/current/scripts/components/locomotor.lua#L178 [locomotor.lua:490](../../../raw/current/scripts/components/locomotor.lua#L490 [locomotor.lua:515](../../../raw/current/scripts/components/locomotor.lua#L515
+所有来源共用**一个**速度键；增减来源不会重设数值。locomotor 按独立来源／键管理并消费外部倍率，撤销 rooted 的键不直接清除其他键。[locomotor.lua:179](../../../raw/current/scripts/components/locomotor.lua#L179 [locomotor.lua:506](../../../raw/current/scripts/components/locomotor.lua#L506 [locomotor.lua:531](../../../raw/current/scripts/components/locomotor.lua#L531
 
 原版藤蔓顺序是 `OnAttached` → 添加 rooted → `AddSource(effect)` → 监听目标死亡／入 limbo／传送／删除，以及新状态带 `flight` → `debuff:Stop()`；到期 timer 也 Stop。`OnDetached` 显式 `RemoveSource(effect)`，然后播放退出动画再删除 FX，因此移动恢复不必等动画结束。[wormwood_vined_debuff.lua:12](../../../raw/current/scripts/prefabs/wormwood_vined_debuff.lua#L12 [wormwood_vined_debuff.lua:45](../../../raw/current/scripts/prefabs/wormwood_vined_debuff.lua#L45 [wormwood_vined_debuff.lua:55](../../../raw/current/scripts/prefabs/wormwood_vined_debuff.lua#L55
 
@@ -57,7 +57,7 @@ AddPrefabPostInit("wormwood_vined_debuff", function(inst)
 end)
 ```
 
-替换点为非负游戏秒值 `3`；Prefab 名和 timer 键与原工厂对应，不是任意替换参数。示例只改**新建藤蔓效果**的初始计时，不自行选择／束缚目标。原版触发之一是已激活相应沃姆伍德技能的亮茄盔甲穿戴者受击后，给有 locomotor 且未死亡的攻击者 `AddDebuff`；随后目标仍须通过 `AddDebuff` 的启用／存活资格。[armor_lunarplant.lua:26](../../../raw/current/scripts/prefabs/armor_lunarplant.lua#L26 [entityscript.lua:2140](../../../raw/current/scripts/entityscript.lua#L2140
+替换点为非负游戏秒值 `3`；Prefab 名和 timer 键与原工厂对应，不是任意替换参数。示例只改**新建藤蔓效果**的初始计时，不自行选择／束缚目标。原版触发之一是已激活相应沃姆伍德技能的亮茄盔甲穿戴者受击后，给有 locomotor 且未死亡的攻击者 `AddDebuff`；随后目标仍须通过 `AddDebuff` 的启用／存活资格。[armor_lunarplant.lua:26](../../../raw/current/scripts/prefabs/armor_lunarplant.lua#L26 [entityscript.lua:2148](../../../raw/current/scripts/entityscript.lua#L2148
 
 自然到期、主动 `RemoveDebuff` 和上述目标状态变化均走原脱离链；其他 rooted 来源仍在时不会整体解禁。新效果保存由目标 debuffable 保存其记录，恢复时 timer 的保存剩余覆盖工厂初值，重新 Attach 再登记来源；本示例不强制把读档剩余改成 3 秒。[debuffable.lua:110](../../../raw/current/scripts/components/debuffable.lua#L110 [debuffable.lua:126](../../../raw/current/scripts/components/debuffable.lua#L126 [timer.lua:135](../../../raw/current/scripts/components/timer.lua#L135
 
@@ -83,3 +83,4 @@ end)
 - 示例范围：只改原效果的初始 timer，保留原 Attach／Detach；完整 `modmain.lua` 经 Lua 5.1 语法检查。页面元数据／大小／本地链接与源码行锚点检查通过。
 - 游戏运行：未运行。多来源交叠、到期／死亡／传送／flight 撤销、船体物理、保存恢复和客户端表现仍需实测；未穷举所有移动机制与各生物 SG。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

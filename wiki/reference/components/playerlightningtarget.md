@@ -1,12 +1,12 @@
 ---
 title: "playerlightningtarget"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "让玩家成为天雷目标：登记基础命中率与受击回调，天气系统按命中率掷骰选中后调 DoStrike。"
 aliases: ["玩家雷击目标", "闪电命中率", "playerlightningtarget"]
 tags: [component, callback]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/playerlightningtarget.lua", "components/weather.lua", "prefabs/player_common.lua", "prefabs/wes.lua", "prefabs/wx78.lua", "tuning.lua", "prefabs/skinprefabs.lua"]
 reliability: verified
@@ -18,9 +18,9 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：玩家侧的雷击目标组件：`hitchance` 参与天气系统选雷击目标时的幸运掷骰，被选中后 `DoStrike()` 执行回调。默认回调造成 `LightningStrikeAttack`，装备绝缘物品可免疫（[默认回调](../../../raw/current/scripts/components/playerlightningtarget.lua#L3-L11)）。所有玩家在 player_common 的 master 分支添加（[player_common.lua#L2784](../../../raw/current/scripts/prefabs/player_common.lua#L2784)）。
+- 职责与适用：玩家侧的雷击目标组件：`hitchance` 参与天气系统选雷击目标时的幸运掷骰，被选中后 `DoStrike()` 执行回调。默认回调造成 `LightningStrikeAttack`，装备绝缘物品可免疫（[默认回调](../../../raw/current/scripts/components/playerlightningtarget.lua#L3-L11)）。所有玩家在 player_common 的 master 分支添加（[player_common.lua#L2785](../../../raw/current/scripts/prefabs/player_common.lua#L2785)）。
 - 优先使用：改命中率用 `SetHitChance` 或往 `hitchancemodifiers`（SourceModifierList）加修正；换受击表现用 `SetOnStrikeFn`。
-- 重要副作用：`DoStrike()` 总会推 `playerlightningtargeted` 事件（无论回调内容），皮肤表现监听它（[推送](../../../raw/current/scripts/components/playerlightningtarget.lua#L37)、[皮肤监听](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1526-L1532)）。
+- 重要副作用：`DoStrike()` 总会推 `playerlightningtargeted` 事件（无论回调内容），皮肤表现监听它（[推送](../../../raw/current/scripts/components/playerlightningtarget.lua#L37)、[皮肤监听](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1550-L1556)）。
 - 修改边界：只对"无避雷针／阻挡物兜底后的玩家候选"生效（选中链见 [weather.lua#L657](../../../raw/current/scripts/components/weather.lua#L657)）；绝缘免疫在默认回调里实现，换掉回调就没了。
 
 ## 关键接口
@@ -50,3 +50,4 @@ status: active
 - 结构检查：validate_page.py 通过（0 issue；50 行、4560 字节，simple 档内）；validate_source_links.py --strict 通过（16 处源码引用，0 error／0 warning）；本页无完整 Lua 代码块。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

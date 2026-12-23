@@ -1,13 +1,13 @@
 ---
 title: "惊吓蜘蛛虫群特效（spooked_spider_rock_fx）"
 created: "2026-10-29"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "万圣夜工作惊吓的表现层 FX：挖矿碎裂蹦蜘蛛动画、挖坟蠕虫动画，由 spooked 组件 TryCustomSpook/TryForcingCustomSpook 在工作物位置生成，联网可见、动画播完自删。"
 aliases: ["spooked_spider_rock_fx", "spooked_worms_fx", "spooked_fx", "惊吓特效", "万圣夜惊吓", "挖矿惊吓"]
 tags: [prefab, fx, server-client]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/spooked_fx.lua", "components/spooked.lua", "prefabs/spiderhole.lua", "prefabs/mound.lua", "prefabs/leafpile.lua", "prefablist.lua"]
 reliability: verified
 validation: source-reviewed
@@ -30,7 +30,7 @@ status: active
 | `spooked_spider_rock_fx` | MakeFx 共同工厂：CreateEntity → Transform＋AnimState＋SoundEmitter＋Network → bank/build＝build 参数、播 anim（单参）→ FX/NOCLICK 标签 → SetPristine → 主模拟侧 OnEntityWake/OnEntitySleep＋animover Remove＋persists=false | build/bank `spider_rock_fx`、anim `spiders_spawn`、音效 `hallowednights2025/spooks/spiders`；挖矿破坏点用。[注册](../../../raw/current/scripts/prefabs/spooked_fx.lua#L53) |
 | `spooked_worms_fx` | 同工厂 | build/bank `worms_fx`、anim `worms_spawn`、音效 `hallowednights2025/spooks/worms`；挖坟/翻叶堆用。[注册](../../../raw/current/scripts/prefabs/spooked_fx.lua#L54) |
 
-两注册名均无 NAMES 条目，标题中文为已核验效果描述，非官方译名。注意文件名 spooked_fx.lua 与 prefablist 登记的 "spooked_fx"（[prefablist.lua:1213](../../../raw/current/scripts/prefablist.lua#L1213)）都不是实际注册名。
+两注册名均无 NAMES 条目，标题中文为已核验效果描述，非官方译名。注意文件名 spooked_fx.lua 与 prefablist 登记的 "spooked_fx"（[prefablist.lua:1219](../../../raw/current/scripts/prefablist.lua#L1219)）都不是实际注册名。
 
 ## 关联机制导航
 
@@ -75,3 +75,4 @@ end
 
 返回 [[index/reference/prefabs/fx-shadow-index|暗影生物、裂隙生物与附着]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

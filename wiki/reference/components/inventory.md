@@ -1,12 +1,12 @@
 ---
 title: "inventory"
 created: "2026-10-11"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: "component"
 summary: "从持有者侧管理入栏、装备、鼠标手持与背包，明确查找和消耗的覆盖范围。"
 aliases: ["人物物品栏", "主栏检测", "携带范围", "发放物品", "消耗材料", "inventory"]
 tags: ["component", "item", "lifecycle", "callback"]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/inventory.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -83,3 +83,4 @@ end
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 相关：[[reference/components/equippable]]；[[reference/components/stackable]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：inventory.lua 本版新增 isvisible 门槛（TakeActiveItemFrom… 三入口）与动作阻断入口（Equip…、ControllerUse…、Inspect/Drop/CastBook 等）；原页只讲 GiveItem/Equip/查询接口，未断言被阻断时也能执行；22 条链接同行同文。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

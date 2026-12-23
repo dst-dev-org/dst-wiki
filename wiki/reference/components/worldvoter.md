@@ -1,12 +1,12 @@
 ---
 title: "worldvoter"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "世界投票器：承载用户指令发起的投票会话，倒计时经 net 变量全网同步，主 shard 收票计票并驱动 votedialog UI 与禁言冷却。"
 aliases: ["世界投票", "投票踢人", "worldvoter 组件"]
 tags: [component, network-sync]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 size_class: standard
 sources: ["components/worldvoter.lua", "prefabs/world_network.lua", "widgets/votedialog.lua", "tuning.lua"]
 reliability: verified
@@ -20,7 +20,7 @@ status: active
 
 - 职责与适用：挂在 world_network 实体（prefabs/world_network.lua:61），三端一体：主 shard 组织投票、副 shard 接收 `secondary_worldvoterupdate`、所有端驱动 UI（:457-485）。
 - 优先使用：发起投票走 usercommands（推 `ms_startvote`，:472）；监听 UI 状态 → 世界事件 `showvotedialog`/`hidevotedialog`/`worldvotertick`/`votecountschanged`（widgets/votedialog.lua:110-113）。
-- 重要副作用：投票结束调 `UserCommands.FinishVote` 并按结果禁言发起者（`VOTE_PASSED_SQUELCH_TIME`=0/`VOTE_FAILED_SQUELCH_TIME`=30/取消 30，tuning.lua:3578-3581）。
+- 重要副作用：投票结束调 `UserCommands.FinishVote` 并按结果禁言发起者（`VOTE_PASSED_SQUELCH_TIME`=0/`VOTE_FAILED_SQUELCH_TIME`=30/取消 30，tuning.lua:3588-3591）。
 - 修改边界：选项 ≤ `MAX_VOTE_OPTIONS`=6 且 `VOTE_PENDING` ≤7（net_tinybyte 限制，:24-28 断言）；同时仅一票（:323-324）。
 
 ## 关键接口
@@ -75,6 +75,7 @@ end)
 - 源码审阅：2026-10-28，steam-buildid:26230496，通读组件全部 569 行；挂载 world_network.lua:61、UI 消费 widgets/votedialog.lua:110-113、常量 constants.lua:2596 与 tuning.lua:3578-3581、交互组件 playervoter（SetSelection/SetSquelched，:169-179）逐行核对。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

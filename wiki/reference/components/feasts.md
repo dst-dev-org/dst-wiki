@@ -1,12 +1,12 @@
 ---
 title: "feasts"
 created: "2026-10-24"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "在服务端世界中管理冬季盛宴餐桌连通组与进餐者，周期扣桌上食物并追加盛宴Buff，实际动作与效果由宿主分工。"
 aliases: ["feasts", "冬季盛宴聚餐", "盛宴餐桌分组", "多人聚餐Buff", "feasterstarted"]
 tags: [component, building, food, event, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/feasts.lua", "components/wintersfeasttable.lua", "prefabs/forest.lua", "prefabs/cave.lua", "prefabs/table_winters_feast.lua", "prefabs/wintersfeastbuff.lua", "stategraphs/SGwilson.lua", "actions.lua", "componentactions.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,10 +17,10 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：服务端世界的餐桌分组与参与者管理器；forest／cave 已安装。餐桌本体用 wintersfeasttable，人物用 SG，不能把世界组件直接挂给食物或人物。[主模拟断言](../../../raw/current/scripts/components/feasts.lua#L5-L7) [地面世界](../../../raw/current/scripts/prefabs/forest.lua#L691) [洞穴世界](../../../raw/current/scripts/prefabs/cave.lua#L541)
+- 职责与适用：服务端世界的餐桌分组与参与者管理器；forest／cave 已安装。餐桌本体用 wintersfeasttable，人物用 SG，不能把世界组件直接挂给食物或人物。[主模拟断言](../../../raw/current/scripts/components/feasts.lua#L5-L7) [地面世界](../../../raw/current/scripts/prefabs/forest.lua#L694) [洞穴世界](../../../raw/current/scripts/prefabs/cave.lua#L541)
 - 优先使用：沿原版餐桌的 RegisterTable／UnregisterTable 生命周期与人物进餐事件接入；只查询时用 GetTableGroup、GetFeasters／GetTableGroups，不直接改返回的内部表。[查询接口](../../../raw/current/scripts/components/feasts.lua#L190-L200) [餐桌注册](../../../raw/current/scripts/prefabs/table_winters_feast.lua#L536-L540)
 - 重要副作用：有参与者时每 1/3 秒先调用同组各桌的 DepleteFood，再为每人追加 wintersfeastbuff，并按节奏播放台词；不是每次右键立即分发普通 edible 收益。[周期](../../../raw/current/scripts/components/feasts.lua#L80-L100) [Buff委派](../../../raw/current/scripts/components/feasts.lua#L57-L77)
-- 修改边界：事件没有完整目标／重复登记验证；正常入口要求桌子已分组、库存和桌组件可用，人物走成对 SG 进出。没有网络变量或组件存档，不能当完整新餐桌／多人交互骨架。[事件接线](../../../raw/current/scripts/components/feasts.lua#L134-L184) [人物退出](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22655-L22665)
+- 修改边界：事件没有完整目标／重复登记验证；正常入口要求桌子已分组、库存和桌组件可用，人物走成对 SG 进出。没有网络变量或组件存档，不能当完整新餐桌／多人交互骨架。[事件接线](../../../raw/current/scripts/components/feasts.lua#L134-L184) [人物退出](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22743-L22753)
 
 ## 关键接口
 
@@ -47,13 +47,13 @@ status: active
 这是现有冬季盛宴系统的协作指引，不是可独立加载的新餐桌 demo；自制物品／建筑仍需资源、库存、交互和 SG 方案。
 
 1. **桌子先就绪：** 原版工厂安装 wintersfeasttable、inventory 和 shelf，绑定耗用／结束回调；零延时任务仅在未 burnt 时向世界注册。库存放食物、readyforfeast 标签及显示由桌子宿主控制，注册本身不使空桌可吃。[桌组件与库存](../../../raw/current/scripts/prefabs/table_winters_feast.lua#L490-L499) [延迟注册](../../../raw/current/scripts/prefabs/table_winters_feast.lua#L536-L540)
-2. **动作与开始：** 右键候选要求 readyforfeast 且未 fire／burnt；动作函数自身只 return true，真正进入由服务端 ActionHandler 向世界推 feasterstarted，再进 winters_feast_eat。人物状态另在目标的 current_feasters 表登记自己。[候选](../../../raw/current/scripts/componentactions.lua#L977-L980) [空动作函数](../../../raw/current/scripts/actions.lua#L5217-L5219) [开始事件](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1571-L1577) [桌上登记](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22596-L22614)
-3. **续吃与退出：** SG 动画结束还可继续入同状态，用 keep_eating 避免每轮重新加入世界名单；真正退出才删桌上记录、停声音、发 feasterfinished。看不见桌子也会退出并标记黑暗原因。不要只播放动画或单发开始事件模拟完整聚餐。[续轮与退出](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22635-L22665)
-4. **关停与移除：** canfeast=false 会撤 readyforfeast 并对当前进餐者发 feastinterrupted。原桌起火／烧毁／删除沿这些路径处理；删除先 CancelFeasting，再 UnregisterTable，避免世界名单指向已移除桌子。[桌组件中断](../../../raw/current/scripts/components/wintersfeasttable.lua#L10-L18) [玩家中断接收](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2435-L2440) [宿主清理](../../../raw/current/scripts/prefabs/table_winters_feast.lua#L268-L304)
+2. **动作与开始：** 右键候选要求 readyforfeast 且未 fire／burnt；动作函数自身只 return true，真正进入由服务端 ActionHandler 向世界推 feasterstarted，再进 winters_feast_eat。人物状态另在目标的 current_feasters 表登记自己。[候选](../../../raw/current/scripts/componentactions.lua#L986-L989) [空动作函数](../../../raw/current/scripts/actions.lua#L5225-L5227) [开始事件](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1577-L1583) [桌上登记](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22684-L22702)
+3. **续吃与退出：** SG 动画结束还可继续入同状态，用 keep_eating 避免每轮重新加入世界名单；真正退出才删桌上记录、停声音、发 feasterfinished。看不见桌子也会退出并标记黑暗原因。不要只播放动画或单发开始事件模拟完整聚餐。[续轮与退出](../../../raw/current/scripts/stategraphs/SGwilson.lua#L22723-L22753)
+4. **关停与移除：** canfeast=false 会撤 readyforfeast 并对当前进餐者发 feastinterrupted。原桌起火／烧毁／删除沿这些路径处理；删除先 CancelFeasting，再 UnregisterTable，避免世界名单指向已移除桌子。[桌组件中断](../../../raw/current/scripts/components/wintersfeasttable.lua#L10-L18) [玩家中断接收](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2441-L2446) [宿主清理](../../../raw/current/scripts/prefabs/table_winters_feast.lua#L268-L304)
 
 ### 分组、保存与效果到期的边界
 
-桌距使用 TABLE_RANGE，当前为 3.5；连通链可把不直接相邻的桌放进同组。RegisterTable 在新桌有平台时才要求已登记邻桌同平台，新桌不在平台时不施加此条件；UnregisterTable 重连只按距离，不复查平台。不要把“同船／同岸隔离”作为所有路径保证。[注册筛选](../../../raw/current/scripts/components/feasts.lua#L221-L237) [重连](../../../raw/current/scripts/components/feasts.lua#L286-L300) [范围](../../../raw/current/scripts/tuning.lua#L5169-L5174)
+桌距使用 TABLE_RANGE，当前为 3.5；连通链可把不直接相邻的桌放进同组。RegisterTable 在新桌有平台时才要求已登记邻桌同平台，新桌不在平台时不施加此条件；UnregisterTable 重连只按距离，不复查平台。不要把“同船／同岸隔离”作为所有路径保证。[注册筛选](../../../raw/current/scripts/components/feasts.lua#L221-L237) [重连](../../../raw/current/scripts/components/feasts.lua#L286-L300) [范围](../../../raw/current/scripts/tuning.lua#L5187-L5192)
 
 世界组件没有 OnSave／OnLoad；餐桌重建后重新注册，人物当前进餐状态也不由此组件保存。离场只停止参与追加和安排台词，**不会立即撤销已获得的 Buff**；效果自己的计时器到期才 Stop，基本持续效果和存读责任不能由餐桌组索引替代。[退出函数](../../../raw/current/scripts/components/feasts.lua#L148-L175) [效果到期](../../../raw/current/scripts/prefabs/wintersfeastbuff.lua#L72-L76) [效果装配](../../../raw/current/scripts/prefabs/wintersfeastbuff.lua#L123-L132)
 
@@ -74,3 +74,4 @@ status: active
 - 游戏运行：未运行；多人登记、连通桌链、动态移桌／跨平台、食物最后一份时序、台词和Buff实际表现未实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

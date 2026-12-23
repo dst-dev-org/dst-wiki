@@ -1,13 +1,13 @@
 ---
 title: "yotc_racestats"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "卡拉特鼠四维赛跑属性：速度／方向／反应／耐力的加点、退化与基线快照，驱动鼠跑速、耐力上限与健忘行为。"
 aliases: ["卡拉特属性", "赛跑鼠属性", "yotc_racestats"]
 tags: [component]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/yotc_racestats.lua", "prefabs/carrat.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 职责与适用：挂在卡拉特鼠 `carrat` 与 `carrat_ghostracer`（[幽灵鼠装配](../../../raw/current/scripts/prefabs/carrat_ghostracer.lua#L136)），存四维 0–5 的整数值；纯数据组件，无网络变量、无 mastersim 断言、无事件监听。
 - 优先使用：加点用 `ModifySpeed` 等四个 Modify；批量随机用 `AddRandomPointSpread`；回退用 `DegradePoints`（[L31-L69](../../../raw/current/scripts/components/yotc_racestats.lua#L31-L69)、[L146-L210](../../../raw/current/scripts/components/yotc_racestats.lua#L146-L210)）。
 - 重要副作用：无直接副作用；数值经由 carrat 装配段换算成跑速、耐力上限与 `isforgetful` 标记（[消费](../../../raw/current/scripts/prefabs/carrat.lua#L329-L355)）。
-- 修改边界：上限 `TUNING.RACE_STATS.MAX_STAT_VALUE = 5`，下限 0；有基线时 Modify 的下限抬到基线（[常量](../../../raw/current/scripts/tuning.lua#L5191-L5197)）。
+- 修改边界：上限 `TUNING.RACE_STATS.MAX_STAT_VALUE = 5`，下限 0；有基线时 Modify 的下限抬到基线（[常量](../../../raw/current/scripts/tuning.lua#L5209-L5215)）。
 
 ## 关键接口
 
@@ -71,3 +71,4 @@ end)
 相关：[[reference/components/yotc_racestart]]（赛跑起点）、[[reference/components/yotc_raceprizemanager]]（赛程与奖品）。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

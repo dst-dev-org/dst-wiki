@@ -1,12 +1,12 @@
 ---
 title: WX-78 影子无人机编队与游荡节点
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 查两种影子无人机何时让扫描或拾取优先、如何分配队形位置，以及到位后为何不转入游荡。
 aliases: [wx78_shadowdrone_braincommon, FollowFormationNode, WanderNode, 影子无人机编队, 破绽放大机跟随, 自动抓取机跟随]
 tags: [mechanism, ai, event]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources: [brains/wx78_shadowdrone_braincommon.lua, brains/wx78_shadowdrone_debufferbrain.lua, brains/wx78_shadowdrone_harvesterbrain.lua, brains/braincommon.lua, prefabs/wx78_common.lua, prefabs/wx78_backupbody.lua, prefabs/wx78_shadowdrone_debuffer.lua, prefabs/wx78_shadowdrone_harvester.lua, stategraphs/SGwx78_shadowdrone_debuffer.lua, stategraphs/SGwx78_shadowdrone_harvester.lua, components/knownlocations.lua, components/petleash.lua, behaviours/leash.lua, behaviours/wander.lua, behaviourtree.lua, entityscript.lua, brain.lua]
 reliability: verified
 validation: source-reviewed
@@ -27,7 +27,7 @@ status: active
 机主公共逻辑为玩家或带 `wx78_backupbody` 标签的宿主接入重排函数。判断是否重排要区分三条路径。[接线](../../../../raw/current/scripts/prefabs/wx78_common.lua#L1214-L1225)
 
 - **仍在跟踪时移除**。宿主监听宠物的 `onremove`。事件到达时若 `petleash` 仍有这只宠物的记录，先删记录、减计数，再通知 `OnRemovedPet`。该回调遇到自动抓取机或破绽放大机就请求重排。[监听](../../../../raw/current/scripts/components/petleash.lua#L160-L168) · [检查与通知](../../../../raw/current/scripts/components/petleash.lua#L15-L26) · [两型判断](../../../../raw/current/scripts/prefabs/wx78_common.lua#L1133-L1135)
-- **切换底盘**。双方都有 `petleash` 时会先对两型机体调用 `DetachPet`。该调用删记录、减计数并撤掉移除监听，本身不通知 `OnRemovedPet`。双方传送后再尝试交换挂接，挂接失败的机体收到 `despawn`。[解绑](../../../../raw/current/scripts/prefabs/wx78_backupbody.lua#L319-L354) · [撤监听](../../../../raw/current/scripts/components/petleash.lua#L228-L238) · [重新挂接](../../../../raw/current/scripts/prefabs/wx78_backupbody.lua#L520-L549)
+- **切换底盘**。双方都有 `petleash` 时会先对两型机体调用 `DetachPet`。该调用删记录、减计数并撤掉移除监听，本身不通知 `OnRemovedPet`。双方传送后再尝试交换挂接，挂接失败的机体收到 `despawn`。[解绑](../../../../raw/current/scripts/prefabs/wx78_backupbody.lua#L323-L358) · [撤监听](../../../../raw/current/scripts/components/petleash.lua#L228-L238) · [重新挂接](../../../../raw/current/scripts/prefabs/wx78_backupbody.lua#L524-L553)
 - **进入退场状态**。两种 SG 的 `despawn` 都会取领队。有领队时，若其有 `petleash` 就解绑，随后只要领队提供 `RecalculateShadowDronePattern` 就直接调用，独立于移除监听。[放大机](../../../../raw/current/scripts/stategraphs/SGwx78_shadowdrone_debuffer.lua#L255-L269) · [抓取机](../../../../raw/current/scripts/stategraphs/SGwx78_shadowdrone_harvester.lua#L214-L230)
 
 1. 重排时从 `petleash` 取两组，均有时交错合并。从随机起始角等分圆周，对每个位置依次挑最近的剩余机体，把**偏移向量**写到它的 `formationoffset`，允许覆盖旧值。[列表](../../../../raw/current/scripts/prefabs/wx78_common.lua#L1098-L1122) · [分配](../../../../raw/current/scripts/prefabs/wx78_common.lua#L1047-L1066) · [覆盖](../../../../raw/current/scripts/components/knownlocations.lua#L61-L68)
@@ -49,5 +49,6 @@ status: active
 - 已核对工厂导出、移除与解绑的重排条件、偏移写入、装饰器返回值及两棵消费树的工作分支。
 - 未覆盖扫描增伤数值、物品分配算法或宿主休眠时的模拟搬运。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/mechanical-creatures-index|机械生物行为树]]。

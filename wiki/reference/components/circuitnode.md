@@ -1,12 +1,12 @@
 ---
 title: "circuitnode"
 created: "2026-10-20"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "薇诺娜工程节点的启用、按标签发现和双向集合；供电、功率、重新连接由宿主协作。"
 aliases: ["服务端断开聚光灯电路", "薇诺娜电路节点", "双向节点连接", "circuitnode"]
 tags: [component, callback, lifecycle, energy, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/circuitnode.lua", "prefabs/winona_battery_low.lua", "prefabs/winona_spotlight.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -28,7 +28,7 @@ status: active
 |---|---|
 | `IsEnabled()`／`IsConnected()`／`NumConnectedNodes()` | nodes 非 nil 表示启用，numnodes>0 表示有连接；刚 ConnectTo(nil) 可以已启用但零连接。[查询](../../../raw/current/scripts/components/circuitnode.lua#L20-L34) |
 | `ConnectTo(tag?)` | 创建本端集合；有 tag 时按本端 range 找可见、带 tag 且已启用的其他 circuitnode。不会顺带启用未启用对端，也不会周期追踪新实体。[发现](../../../raw/current/scripts/components/circuitnode.lua#L32-L56) |
-| `range`／`SetRange(number)` | 默认 5，直接改搜索半径，不删旧边；原薇诺娜宿主用 TUNING.WINONA_BATTERY_RANGE=6.6 并另设 footprint 规则。[默认](../../../raw/current/scripts/components/circuitnode.lua#L1-L10) [安装](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L935-L941) [配置](../../../raw/current/scripts/tuning.lua#L3739) |
+| `range`／`SetRange(number)` | 默认 5，直接改搜索半径，不删旧边；原薇诺娜宿主用 TUNING.WINONA_BATTERY_RANGE=6.6 并另设 footprint 规则。[默认](../../../raw/current/scripts/components/circuitnode.lua#L1-L10) [安装](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L935-L941) [配置](../../../raw/current/scripts/tuning.lua#L3757) |
 | `SetFootprint(number)`／`rangeincludesfootprint` | footprint 默认 0、开关默认 false；启用时以“本端 range 减目标 footprint”作额外距离测试，不是加双方半径，也不检查对端 range。[计算](../../../raw/current/scripts/components/circuitnode.lua#L44-L52) |
 | `connectsacrossplatforms` | 默认 true；false 时要求与本端同 GetCurrentPlatform，岸上 nil／nil 相等。原电源和聚光灯显式设 false。[过滤](../../../raw/current/scripts/components/circuitnode.lua#L39-L52) [宿主](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L1136-L1142) |
 | `SetOnConnectFn(fn)`／`SetOnDisconnectFn(fn)` | fn(inst,node)；先更新本端数量、后通知对端，宿主用它刷新电路／显示／供电任务。[设置](../../../raw/current/scripts/components/circuitnode.lua#L74-L100) [原消费者](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L161-L172) |
@@ -74,3 +74,4 @@ end)
 - 游戏运行：未运行；零／多连接、满载供电、断开后重连、初始化顺序、烧毁／锤拆／读档和平台场景待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

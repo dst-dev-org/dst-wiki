@@ -1,12 +1,12 @@
 ---
 title: "mermkingmanager"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "世界级鱼人王管理器：登记王座、挑选并护送鱼人候选者，候选到位后变身鱼人王，并维护跨分片的王与任务装备查询。"
 aliases: ["mermkingmanager", "鱼人王", "merm king", "王座候选", "鱼人王管理器"]
 tags: [component, creature, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/mermkingmanager.lua", "prefabs/cave.lua", "prefabs/forest.lua", "prefabs/mermthrone.lua", "prefabs/merm.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：世界组件（cave 与 forest 都安装），维护王座表、候选者表与当前鱼人王；监听王座建造/摧毁与候选者到达事件，驱动变身与王位更替。[安装](../../../raw/current/scripts/prefabs/cave.lua#L539-L541) [森林安装](../../../raw/current/scripts/prefabs/forest.lua#L676
+- 职责与适用：世界组件（cave 与 forest 都安装），维护王座表、候选者表与当前鱼人王；监听王座建造/摧毁与候选者到达事件，驱动变身与王位更替。[安装](../../../raw/current/scripts/prefabs/cave.lua#L539-L541) [森林安装](../../../raw/current/scripts/prefabs/forest.lua#L679
 - 优先使用：查王用 `GetKing()`／`HasKingLocal()`；跨分片（洞穴王座建在地面等）用 `HasKingAnywhere()`；查王座归属用 `GetThrone(merm)`／`GetMainThrone()`。[查询](../../../raw/current/scripts/components/mermkingmanager.lua#L231-L265)
 - 重要副作用：候选者被登记即改名 MERM_PRINCE 并加 `mermprince` 标签；变身 `ReplacePrefab(candidate, "mermking")` 原地替换实体并丢弃其物品；王死亡只标记 `king_dying` 且 persists=false，移除后推世界事件 `onmermkingdestroyed`。[变身](../../../raw/current/scripts/components/mermkingmanager.lua#L123-L153) [王死亡](../../../raw/current/scripts/components/mermkingmanager.lua#L41-L45)
 - 修改边界：王座有效性要求未燃烧、未烧毁且无 mermkingcorpse 尸体占用；组件无 OnRemoveFromEntity；主王座被拆（如解构杖）会杀死当前王。[王座校验](../../../raw/current/scripts/components/mermkingmanager.lua#L223-L229) [主王座摧毁](../../../raw/current/scripts/components/mermkingmanager.lua#L112-L120)
@@ -39,13 +39,13 @@ status: active
 ### 王座与候选的实体协议
 
 - 王座（mermthrone 系 prefab）建造后推世界事件 `onthronebuilt {throne}`，被烧/砸/拆推 `onthronedestroyed`；管理器据此登记与清候选。[王座事件](../../../raw/current/scripts/prefabs/mermthrone.lua#L27-L38)
-- 候选者（merm）吃食物累计 mermcandidate 卡路里；达到阈值后由其状态机执行"走向王座→入座→推送 oncandidatekingarrived"。[候选组件安装](../../../raw/current/scripts/prefabs/merm.lua#L1099
+- 候选者（merm）吃食物累计 mermcandidate 卡路里；达到阈值后由其状态机执行"走向王座→入座→推送 oncandidatekingarrived"。[候选组件安装](../../../raw/current/scripts/prefabs/merm.lua#L1129
 
 ## 典型接入
 
 ### 自定义王座或鱼人加入王位流程
 
-- 前提与选择：世界需装有 mermkingmanager（森林/洞穴默认都有）；自定义"鱼人"宿主要有 mermcandidate 组件参与卡路里流程；王座只需在建造/摧毁时推 `onthronebuilt`／`onthronedestroyed` 即可被登记。[候选安装](../../../raw/current/scripts/prefabs/merm.lua#L1132-L1136) [王座事件](../../../raw/current/scripts/prefabs/mermthrone.lua#L27-L29)
+- 前提与选择：世界需装有 mermkingmanager（森林/洞穴默认都有）；自定义"鱼人"宿主要有 mermcandidate 组件参与卡路里流程；王座只需在建造/摧毁时推 `onthronebuilt`／`onthronedestroyed` 即可被登记。[候选安装](../../../raw/current/scripts/prefabs/merm.lua#L1125-L1129) [王座事件](../../../raw/current/scripts/prefabs/mermthrone.lua#L27-L29)
 - 生效与撤销：候选登记后立即改观感（MERM_PRINCE）；取消候选走 `onremove`/`death` 自动清理，或王座被毁时统一重置。变身不可逆（ReplacePrefab 换实体）。
 - 原版依据：mermwatchtower 等消费方都用 `HasKingAnywhere()` 决定守卫生成与台词，跨分片语义由 shard_mermkingwatcher 提供。[哨塔消费](../../../raw/current/scripts/prefabs/mermwatchtower.lua#L16-L17)
 
@@ -78,6 +78,7 @@ end
 
 相关：[[reference/components/mermcandidate]]、[[reference/components/shard_mermkingwatcher]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

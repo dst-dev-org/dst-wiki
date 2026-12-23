@@ -1,12 +1,12 @@
 ---
 title: "foodaffinity"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "按食物 prefab、类型或实体标签配置饥饿倍率，辨别 prefab 偏好对负生命与精神基础值的豁免。"
 aliases: ["喜爱食物", "食物偏好", "最爱食物", "偏好饥饿倍率", "foodaffinity"]
 tags: [component, food, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/foodaffinity.lua", "components/edible.lua", "components/eater.lua", "components/wisecracker.lua", "prefabs/player_common.lua", "prefabs/wilson.lua", "prefabs/mermking.lua", "spicedfoods.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在**食用者**身上，按食物实体选出一个饥饿收益倍率；不改食物自身基础值。普通人物公共构造添加组件，威尔逊再登记培根煎蛋偏好。[player_common.lua:2797](../../../raw/current/scripts/prefabs/player_common.lua#L2797)、[wilson.lua:150](../../../raw/current/scripts/prefabs/wilson.lua#L150
+- 职责与适用：挂在**食用者**身上，按食物实体选出一个饥饿收益倍率；不改食物自身基础值。普通人物公共构造添加组件，威尔逊再登记培根煎蛋偏好。[player_common.lua:2798](../../../raw/current/scripts/prefabs/player_common.lua#L2798)、[wilson.lua:150](../../../raw/current/scripts/prefabs/wilson.lua#L150
 - 优先使用：指定料理用 `AddPrefabAffinity`，主食物类型用 `AddFoodtypeAffinity`，食物实体标签用 `AddTagAffinity`；多项命中取最大数字，不累加或连乘。[foodaffinity.lua:69](../../../raw/current/scripts/components/foodaffinity.lua#L69
 - 重要副作用：**prefab 偏好**还令 eater 跳过基础 `healthvalue`／`sanityvalue` 为负的计算分支；类型和标签偏好没有这项效果。倍率为 1 的 prefab 条目仍可提供该豁免。[eater.lua:169](../../../raw/current/scripts/components/eater.lua#L169)、[:212](../../../raw/current/scripts/components/eater.lua#L212)、[:234](../../../raw/current/scripts/components/eater.lua#L234)、[mermking.lua:572](../../../raw/current/scripts/prefabs/mermking.lua#L572
 - 修改边界：服务端食用结算；组件不改变饮食资格、动作或客户端显示。`CanEat`／`PrefersToEat` 仍走 eater 饮食门禁，添加偏好不能让角色吃原本拒绝的食物。[eater.lua:304](../../../raw/current/scripts/components/eater.lua#L304)、[:320](../../../raw/current/scripts/components/eater.lua#L320)
@@ -36,7 +36,7 @@ status: active
 
 ### 结算与生命周期
 
-`edible:GetHunger` 先处理腐败／可处理腐败物条件，再将倍率乘上 `GetAffinity`；结果进入 eater 后还受 foodmemory、hungerabsorption、自定义三维函数、整堆倍率和 hunger 上限影响。偏好并不保证固定增加 15 点饥饿；原版威尔逊的调参值是 `1.2`。[edible.lua:96](../../../raw/current/scripts/components/edible.lua#L96)、[eater.lua:203](../../../raw/current/scripts/components/eater.lua#L203)、[tuning.lua:2072](../../../raw/current/scripts/tuning.lua#L2072
+`edible:GetHunger` 先处理腐败／可处理腐败物条件，再将倍率乘上 `GetAffinity`；结果进入 eater 后还受 foodmemory、hungerabsorption、自定义三维函数、整堆倍率和 hunger 上限影响。偏好并不保证固定增加 15 点饥饿；原版威尔逊的调参值是 `1.2`。[edible.lua:96](../../../raw/current/scripts/components/edible.lua#L96)、[eater.lua:203](../../../raw/current/scripts/components/eater.lua#L203)、[tuning.lua:2082](../../../raw/current/scripts/tuning.lua#L2082
 
 三个映射默认空表；`prefab_affinites` 是保留给模组的拼写兼容别名，与 `prefab_affinities` 初始指向同一表。优先用方法，不重新赋表使别名分离。组件全文没有更新任务、事件注册、`OnSave`／`OnLoad`／移除钩子；配置由宿主构造重新登记，不自动存档运行时改动。临时偏好要自行管理触发与撤销，覆盖已有键时先保存旧值。[foodaffinity.lua:4](../../../raw/current/scripts/components/foodaffinity.lua#L4)、[wilson.lua:150](../../../raw/current/scripts/prefabs/wilson.lua#L150
 
@@ -82,3 +82,4 @@ end)
 相关：[[reference/components/edible]]；[[reference/components/eater]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

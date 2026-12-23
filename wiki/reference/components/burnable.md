@@ -1,12 +1,12 @@
 ---
 title: "burnable"
 created: "2026-10-12"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "配置冒烟、点燃、燃尽与熄灭，保留物品或建筑的燃烧清理并区分蔓延和供热。"
 aliases: ["燃烧时间", "点燃物品", "建筑烧毁", "熄灭", "阴燃", "burnable"]
 tags: [component, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/burnable.lua", "standardcomponents.lua", "prefabs/log.lua", "prefabs/treasurechest.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：实体自身冒烟／点燃、火焰 FX、计时、燃尽及熄灭；火伤和热量传播归 [[reference/components/propagator]]，燃料补充归 [[reference/components/fuel]]／[[reference/components/fueled]]。[burnable.lua:352](../../../raw/current/scripts/components/burnable.lua#L352
-- 优先使用：改燃尽时长用 `SetBurnTime(seconds)`；新物品可参考 MakeSmallBurnable 的 FX 与默认清理；建筑必须选结构燃尽路径，不能直接照搬物品 Remove。[standardcomponents.lua:164](../../../raw/current/scripts/standardcomponents.lua#L164
+- 优先使用：改燃尽时长用 `SetBurnTime(seconds)`；新物品可参考 MakeSmallBurnable 的 FX 与默认清理；建筑必须选结构燃尽路径，不能直接照搬物品 Remove。[standardcomponents.lua:166-176](../../../raw/current/scripts/standardcomponents.lua#L166-L176
 - 重要副作用：点燃会通知、启用 fueled 消耗与 propagator；熄灭清 FX／计时／相关消耗。默认物品燃尽成灰并删除，默认建筑变烧毁状态并移除多项功能。[burnable.lua:352](../../../raw/current/scripts/components/burnable.lua#L352 [standardcomponents.lua:18](../../../raw/current/scripts/standardcomponents.lua#L18 [standardcomponents.lua:52](../../../raw/current/scripts/standardcomponents.lua#L52
 - 修改边界：服务端；`canlight=false` 不能挡全部直接 Ignite／StartWildfire。组件没有通用燃烧存档恢复，核对目标自己的保存逻辑。[burnable.lua:251](../../../raw/current/scripts/components/burnable.lua#L251 [burnable.lua:354](../../../raw/current/scripts/components/burnable.lua#L354 [treasurechest.lua:85](../../../raw/current/scripts/prefabs/treasurechest.lua#L85
 
@@ -39,7 +39,7 @@ status: active
 
 ### 将木头的燃尽基础时长设为二十秒
 
-目标模组 `modmain.lua`；沿用 log 资源、火焰和灰烬／熄灭清理，只改本次初始化后的 burntime。原版 log 经 MakeSmallBurnable 配默认回调，传播另由 MakeSmallPropagator 配置。[log.lua:41](../../../raw/current/scripts/prefabs/log.lua#L41 [standardcomponents.lua:164](../../../raw/current/scripts/standardcomponents.lua#L164 [modutil.lua:593](../../../raw/current/scripts/modutil.lua#L593
+目标模组 `modmain.lua`；沿用 log 资源、火焰和灰烬／熄灭清理，只改本次初始化后的 burntime。原版 log 经 MakeSmallBurnable 配默认回调，传播另由 MakeSmallPropagator 配置。[log.lua:41](../../../raw/current/scripts/prefabs/log.lua#L41 [standardcomponents.lua:166-176](../../../raw/current/scripts/standardcomponents.lua#L166-L176 [modutil.lua:593](../../../raw/current/scripts/modutil.lua#L593
 
 ```lua
 AddPrefabPostInit("log", function(inst)
@@ -81,3 +81,4 @@ end)
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 相关：[[reference/components/propagator#典型接入]]；[[reference/components/fuel#典型接入]]；[[reference/components/workable#工作顺序与原版完成位置]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

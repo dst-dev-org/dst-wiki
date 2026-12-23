@@ -1,12 +1,12 @@
 ---
 title: "boatcrew：海盗船员编队与战术状态"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "挂在海盗船上的编队管理：成员登记与阵亡退队、掠夺目标与战利品胜负判定、hunt/assault/retreat/delivery 状态与划船朝向。"
 aliases: [海盗船员编队, 船员编队, boatcrew, 海盗船编队]
 tags: [component, state-machine, ai]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/boatcrew.lua", "components/piratespawner.lua", "components/crewmember.lua", "brains/powdermonkeybrain.lua", "stategraphs/SGpowdermonkey.lua", "prefabs/primemate.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -52,14 +52,14 @@ if boat and boat.components.boatcrew then
 end
 ```
 
-- 调整与验证：每成员战利品配额 [tuning.lua:6714](../../../raw/current/scripts/tuning.lua#L6715)；`primemate` 也读取本组件（[primemate.lua:181](../../../raw/current/scripts/prefabs/primemate.lua#L181）。
+- 调整与验证：每成员战利品配额 [tuning.lua:6733](../../../raw/current/scripts/tuning.lua#L6733)；`primemate` 也读取本组件（[primemate.lua:181](../../../raw/current/scripts/prefabs/primemate.lua#L181）。
 
 ## 常见陷阱与限制
 
 - **成员必须带 crewmember 组件**：`AddMember`/`RemoveMember` 调 `crewmember:SetBoat`/`OnLeftCrew`；没有该组件的"成员"不参与划船且退队逻辑不完整（[成员协作](../../../raw/current/scripts/components/boatcrew.lua#L215-L217)）。
 - **组件会自毁**：最后一个成员退队时组件直接 `RemoveComponent("boatcrew")`，外部持有引用会失效（[自毁](../../../raw/current/scripts/components/boatcrew.lua#L247-L251)）。
 - **captain 移除联动未生效**：`removecaptain` 注释标明 DOESN'T WORK——船长死后引用即断，实际依赖"成员清空自毁"路径清理（[源注](../../../raw/current/scripts/components/boatcrew.lua#L189-L196)）。
-- **stategraph 读组件判空**：SGpowdermonkey 欢呼前检查船与组件存在（[SG 检查](../../../raw/current/scripts/stategraphs/SGpowdermonkey.lua#L248-L249)），模组自建成员也建议同样判空。
+- **stategraph 读组件判空**：SGpowdermonkey 欢呼前检查船与组件存在（[SG 检查](../../../raw/current/scripts/stategraphs/SGpowdermonkey.lua#L246-L247)），模组自建成员也建议同样判空。
 
 ## 验证记录
 
@@ -68,3 +68,4 @@ end
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-08）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

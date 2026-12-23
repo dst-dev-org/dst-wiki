@@ -1,12 +1,12 @@
 ---
 title: "aoeweapon_leap"
 created: "2026-10-23"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "落点圆形跳砸的命中、物品抛散与技能回调；人物起跳和落地位移由状态机执行。"
 aliases: ["aoeweapon_leap", "跳砸武器", "落点范围攻击", "雷神锤跳跃", "超级跳跃武器"]
 tags: [component, actions, callback, state-machine, equipment]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [components/aoeweapon_leap.lua, components/aoeweapon_base.lua, stategraphs/SGwilson.lua, stategraphs/SGwilson_client.lua, prefabs/hammer_mjolnir.lua, prefabs/spear_lance.lua]
 reliability: verified
 validation: source-reviewed
@@ -18,9 +18,9 @@ status: active
 ## 快速判断
 
 - 职责与适用：继承 [[reference/components/aoeweapon-base]]，围绕 targetpos 结算跳砸；需要圆形落点攻击选它，沿线突刺选 [[reference/components/aoeweapon-lunge]]。[继承与配置](../../../raw/current/scripts/components/aoeweapon_leap.lua#L1-L13)、[范围结算](../../../raw/current/scripts/components/aoeweapon_leap.lua#L55-L63)
-- 优先使用：沿原版 CASTAOE → combat_leap_start → SG 落地时间线 → DoLeap 的结构接入；`superjump` 标签选择另一套 SG，但仍调用 DoLeap。[动作路由](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1316-L1325)、[普通落地调用](../../../raw/current/scripts/stategraphs/SGwilson.lua#L17681-L17690)、[超级跳落地](../../../raw/current/scripts/stategraphs/SGwilson.lua#L17947-L17959)
+- 优先使用：沿原版 CASTAOE → combat_leap_start → SG 落地时间线 → DoLeap 的结构接入；`superjump` 标签选择另一套 SG，但仍调用 DoLeap。[动作路由](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1322-L1331)、[普通落地调用](../../../raw/current/scripts/stategraphs/SGwilson.lua#L17757-L17766)、[超级跳落地](../../../raw/current/scripts/stategraphs/SGwilson.lua#L18023-L18035)
 - 重要副作用：每个候选交给基类命中分流，再独立抛散落点地面物品；结算期间临时改战斗范围标志和物品 weapon 的伤害／磨损。[命中前后](../../../raw/current/scripts/components/aoeweapon_leap.lua#L39-L73)、[抛散](../../../raw/current/scripts/components/aoeweapon_leap.lua#L78-L87)
-- 修改边界：组件不移动 doer、不检查冷却、施法距离或落点通行；原版 SG 才负责运动与落地。服务端结算，并在共同工厂显式预加 `aoeweapon_leap` 标签供两端路由。[DoLeap](../../../raw/current/scripts/components/aoeweapon_leap.lua#L30-L93)、[共同标签](../../../raw/current/scripts/prefabs/hammer_mjolnir.lua#L65-L84)、[客户端路由](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L606-L607)
+- 修改边界：组件不移动 doer、不检查冷却、施法距离或落点通行；原版 SG 才负责运动与落地。服务端结算，并在共同工厂显式预加 `aoeweapon_leap` 标签供两端路由。[DoLeap](../../../raw/current/scripts/components/aoeweapon_leap.lua#L30-L93)、[共同标签](../../../raw/current/scripts/prefabs/hammer_mjolnir.lua#L65-L84)、[客户端路由](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L611-L612)
 
 ## 关键接口
 
@@ -45,7 +45,7 @@ status: active
 
 这两个工厂的服务端初始化都转交 `event_server_data("lavaarena",...)`；本页不把公共工厂当完整可复制技能 demo，不推定外置回调的伤害、冷却或事件参数。[hammer 转交](../../../raw/current/scripts/prefabs/hammer_mjolnir.lua#L87)、[lance 转交](../../../raw/current/scripts/prefabs/spear_lance.lua#L76)
 
-已核验的 SG 实现负责普通跳砸的朝向与12帧飞行、12帧落地、13帧 DoLeap；超级跳则在落地后4帧调用。新造物需要自行把 [[reference/components/aoetargeting]]、[[reference/components/aoespell]]、weapon、两端动作路由、资源与服务端事件接全，仅挂本组件或直接 DoLeap 不会跳跃。[普通运动](../../../raw/current/scripts/stategraphs/SGwilson.lua#L17618-L17636)、[普通落地](../../../raw/current/scripts/stategraphs/SGwilson.lua#L17672-L17690)、[超级跳](../../../raw/current/scripts/stategraphs/SGwilson.lua#L17947-L17959)
+已核验的 SG 实现负责普通跳砸的朝向与12帧飞行、12帧落地、13帧 DoLeap；超级跳则在落地后4帧调用。新造物需要自行把 [[reference/components/aoetargeting]]、[[reference/components/aoespell]]、weapon、两端动作路由、资源与服务端事件接全，仅挂本组件或直接 DoLeap 不会跳跃。[普通运动](../../../raw/current/scripts/stategraphs/SGwilson.lua#L17694-L17712)、[普通落地](../../../raw/current/scripts/stategraphs/SGwilson.lua#L17748-L17766)、[超级跳](../../../raw/current/scripts/stategraphs/SGwilson.lua#L18023-L18035)
 
 ## 常见陷阱与限制
 
@@ -62,3 +62,4 @@ status: active
 - 游戏运行：未运行；联机预测、异常中断、地图边缘、特殊物理目标与技能消耗待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

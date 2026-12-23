@@ -1,12 +1,12 @@
 ---
 title: "eater"
 created: "2026-10-12"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "配置食用者饮食、三维吸收与进食回调，区分可尝试食用、实际接受和食物消耗顺序。"
 aliases: ["食用者", "角色饮食", "挑食", "只能吃肉", "食物吸收倍率", "进食回调", "eater"]
 tags: [component, food, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/eater.lua", "components/edible.lua", "prefabs/wathgrithr.lua", "prefabs/wormwood.lua", "prefabs/player_common.lua", "constants.lua", "modutil.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -26,7 +26,7 @@ status: active
 
 | 接口／字段 | 签名或约定 | 条件、作用与证据 |
 |---|---|---|
-| `SetDiet(caneat, preferseating?)` | FOODGROUP 表／FOODTYPE 值的列表；省略第二参复用第一表 | caneat 变更更新 *_eater 标签；偏好用于实际进食，默认两者 OMNI。SetCanEatHorrible/Gears/Nitre/Raw 已标 Deprecated（仍可调用、重复调用幂等化，单次调用行为与旧版等价），迁移方向即本接口（26148036 核验：四接口移至文件尾，原版脚本已无调用方）。[eater.lua:7](../../../raw/current/scripts/components/eater.lua#L7)、[:52](../../../raw/current/scripts/components/eater.lua#L52)、[:339](../../../raw/current/scripts/components/eater.lua#L339)、[constants.lua:2049](../../../raw/current/scripts/constants.lua#L2049 |
+| `SetDiet(caneat, preferseating?)` | FOODGROUP 表／FOODTYPE 值的列表；省略第二参复用第一表 | caneat 变更更新 *_eater 标签；偏好用于实际进食，默认两者 OMNI。SetCanEatHorrible/Gears/Nitre/Raw 已标 Deprecated（仍可调用、重复调用幂等化，单次调用行为与旧版等价），迁移方向即本接口（26148036 核验：四接口移至文件尾，原版脚本已无调用方）。[eater.lua:7](../../../raw/current/scripts/components/eater.lua#L7)、[:52](../../../raw/current/scripts/components/eater.lua#L52)、[:339](../../../raw/current/scripts/components/eater.lua#L339)、[constants.lua:2048](../../../raw/current/scripts/constants.lua#L2048 |
 | `CanEat(food)`／`PrefersToEat(food)` | 命中为 true；否则可能 nil 或 false | 前者匹配 edible 标签，后者再检查特殊食物、腐败禁食、偏好标签与 preferseating。[eater.lua:288](../../../raw/current/scripts/components/eater.lua#L288 |
 | `Eat(food, feeder?)` | feeder 默认 self.inst；成功 true，拒绝 nil | 需要实际 edible 食物；触发三维／食物效果与消耗，别再手动删食物。[eater.lua:198](../../../raw/current/scripts/components/eater.lua#L198 |
 | `SetAbsorptionModifiers(health, hunger, sanity)` | 三个数值倍率；默认全 1 | 普通收益计算直接相乘，无可省略／函数回调分支；0 关闭该项基础收益，负收益也按该倍率算。[eater.lua:57](../../../raw/current/scripts/components/eater.lua#L57)、[:211](../../../raw/current/scripts/components/eater.lua#L211) |
@@ -65,7 +65,7 @@ end)
 
 1. PrefersToEat 门禁；edible getters → foodmemory 倍率 → 各项 absorption → custom_stats_mod_fn → stack_mult → 各三维 DoDelta。[eater.lua:203](../../../raw/current/scripts/components/eater.lua#L203
 2. 人物 oneat → oneatfn → 食物 OnEaten（含 oneaten 回调／事件等）→ HandleEatRemove → 更新最后进食时间／食物记忆；事件触发不代表所有后续回调已完成。[eater.lua:270](../../../raw/current/scripts/components/eater.lua#L270
-3. OnSave 仅保存距上次进食的时间，OnLoad 据当前时间恢复；饮食／吸收配置不由组件存档。移除组件清 caneat 标签；宿主按钩子分发。[eater.lua:48](../../../raw/current/scripts/components/eater.lua#L48)、[:71](../../../raw/current/scripts/components/eater.lua#L71)、[entityscript.lua:670](../../../raw/current/scripts/entityscript.lua#L670)、[:1928](../../../raw/current/scripts/entityscript.lua#L1928)
+3. OnSave 仅保存距上次进食的时间，OnLoad 据当前时间恢复；饮食／吸收配置不由组件存档。移除组件清 caneat 标签；宿主按钩子分发。[eater.lua:48](../../../raw/current/scripts/components/eater.lua#L48)、[:71](../../../raw/current/scripts/components/eater.lua#L71)、[entityscript.lua:670](../../../raw/current/scripts/entityscript.lua#L670)、[:1936](../../../raw/current/scripts/entityscript.lua#L1936)
 
 ## 常见陷阱与限制
 
@@ -84,3 +84,4 @@ end)
 
 相关：[[reference/components/edible]]；[[reference/components/health]]；[[reference/components/hunger]]；[[reference/components/perishable]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "薇诺娜宝石发电机设备特效族（winona_battery_high_shatterfx 等 5 注册）"
 created: "2026-11-05"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "薇诺娜工程设备外围的 5 个 FX 注册：宝石发电机的碎宝石动画与纯粹辉煌宝石槽跟随层（由电池结构／便携物品的同一组宝石函数生成）、电线火花（4 台带电路设备的连线/拆除共用、不走通用代理工厂）、聚光灯灯头（本体隐藏发光层由独立联网实体承载）与传送伞持握层（装备时按帧区间分工的两层换装覆盖）。"
 aliases: ["winona_battery_high_shatterfx", "winona_battery_sparks", "winona_spotlight_head", "winona_telebrella_swap_fx", "purebrilliance_symbol_fx", "宝石发电机碎裂特效", "薇诺娜电线火花", "聚光灯灯头", "传送伞持握层", "纯粹辉煌符号特效", "薇诺娜的宝石发电机", "薇诺娜的聚光灯", "传送伞"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/winona_battery_high.lua", "prefabs/winona_battery_sparks.lua", "prefabs/winona_spotlight.lua", "prefabs/winona_telebrella.lua", "prefabs/purebrilliance.lua", "prefabs/winona_teleport_pad.lua", "prefabs/winona_catapult.lua", "prefabs/winona_remote.lua", "prefabs/winona_storage_robot.lua", "prefabs/alterguardianhatshard.lua", "mainfunctions.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 优先使用：查"发电机掉宝石／宝石碎裂"用 shatterfx 条目；查"电线冒火花"用 sparks 8 处生成表；查"灯头／光柱跟随"用 spotlight_head；查"伞面 LED 持握层"用 swap_fx；查"电池上的纯粹辉煌光点"用 symbol_fx。
 - 重要副作用：除 spotlight_head 外全部 `persists=false`；`winona_battery_sparks` 工厂**明确不走通用代理工厂**（[注释](../../../raw/current/scripts/prefabs/winona_battery_sparks.lua#L6-L7)"needs to be synced to other entities' anims"——要跟宿主 `wire` 符号的动画帧）；shatterfx 与 symbol_fx 无统一回收方法，清理责任分散在宿主宝石函数。
 - 修改边界：只覆盖 5 注册的工厂、生成点、父子／跟随与清理；发电机本体充放电玩法、聚光灯照明／加热逻辑、传送伞传送玩法、投石机与传送板本体不展开（充放电仅记到能解释 shatter 触发的深度）。
-- 名称：官方名 `WINONA_BATTERY_HIGH`＝"薇诺娜的宝石发电机"（[po](../../../raw/current/scripts/languages/chinese_s.po#L352139-L352142)）、`WINONA_SPOTLIGHT`＝"薇诺娜的聚光灯"（[po](../../../raw/current/scripts/languages/chinese_s.po#L352184-L352187)）、`WINONA_TELEBRELLA`＝"传送伞"（[po](../../../raw/current/scripts/languages/chinese_s.po#L352194-L352197)）、`PUREBRILLIANCE`＝"纯粹辉煌"（[po](../../../raw/current/scripts/languages/chinese_s.po#L347469-L347472)）；5 个 FX 注册名均无 `STRINGS.NAMES.*` 键，标题中文为已核验效果描述，**非官方译名**。
+- 名称：官方名 `WINONA_BATTERY_HIGH`＝"薇诺娜的宝石发电机"（[po](../../../raw/current/scripts/languages/chinese_s.po#L354854-L354857)）、`WINONA_SPOTLIGHT`＝"薇诺娜的聚光灯"（[po](../../../raw/current/scripts/languages/chinese_s.po#L354899-L354902)）、`WINONA_TELEBRELLA`＝"传送伞"（[po](../../../raw/current/scripts/languages/chinese_s.po#L354909-L354912)）、`PUREBRILLIANCE`＝"纯粹辉煌"（[po](../../../raw/current/scripts/languages/chinese_s.po#L350174-L350177)）；5 个 FX 注册名均无 `STRINGS.NAMES.*` 键，标题中文为已核验效果描述，**非官方译名**。
 
 ## 注册与构造
 
@@ -37,7 +37,7 @@ status: active
 
 ### 发电机充放电与 shatter 触发（winona_battery_high_shatterfx、purebrilliance_symbol_fx 的宿主）
 
-- 燃料放电：`fueled` 6 段（NUM_LEVELS）、`maxfuel`＝6 天、MAGIC 燃料类型（[fuel 装配](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1331-L1336)、[tuning](../../../raw/current/scripts/tuning.lua#L3728-L3740)）；放电速率 `UpdateCircuitPower` 按连接节点的 `powerload` 均摊（[L350-L382](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L350-L382)）。供电：`circuitnode` 连入 `engineeringbatterypowered` 组后每 0.5 秒给每个节点 `AddBatteryPower`（[L327-L341](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L327-L341)）。外部抽电走 `battery` 组件（`CanBeUsedAsBattery`／`UseAsBattery`，单次成本 [WINONA_WXBATTERY_COST](../../../raw/current/scripts/tuning.lua#L3722-L3722) fuel＝1/3 天）。
+- 燃料放电：`fueled` 6 段（NUM_LEVELS）、`maxfuel`＝6 天、MAGIC 燃料类型（[fuel 装配](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1331-L1336)、[tuning](../../../raw/current/scripts/tuning.lua#L3746-L3758)）；放电速率 `UpdateCircuitPower` 按连接节点的 `powerload` 均摊（[L350-L382](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L350-L382)）。供电：`circuitnode` 连入 `engineeringbatterypowered` 组后每 0.5 秒给每个节点 `AddBatteryPower`（[L327-L341](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L327-L341)）。外部抽电走 `battery` 组件（`CanBeUsedAsBattery`／`UseAsBattery`，单次成本 [WINONA_WXBATTERY_COST](../../../raw/current/scripts/tuning.lua#L3740) fuel＝1/3 天）。
 - 宝石：3 槽（GEMSLOTS）、每颗宝石＝2 段（LEVELS_PER_GEM）；普通宝石符文换图，`purebrilliance`／`alterguardianhatshard` 走符号跟随 FX 并累计 `_brilliance_level`／`_shard_level`（[SetGem](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L263-L292)、[槽位符号](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L170-L172)）；纯粹辉煌需要技能 `winona_lunar_2`（[交易门禁](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1152-L1171)）。
 
 | shatter 触发 | 链路（file:line） | 定位模式 |
@@ -79,7 +79,7 @@ status: active
 |---|---|---|
 | `winona_battery_high_shatterfx` | 主模拟 `animover` 自删 | `persists=false`；双定位模式都不影响自删。[工厂尾](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L1459-L1460) |
 | `purebrilliance_symbol_fx` | `UnsetGem`／再次 `SetGem` 先 `Remove` 旧层（`_gemsymfollowers` 槽位引用）；或电池实体移除时是否随引擎父级回收未核验 | 无自删；物品形态恢复时经 `SetGem` 重建。[移除](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L296-L300) |
-| `winona_spotlight_head` | **无任何显式 Remove**：实际是否随引擎父级回收未核验；砸毁／烧毁路径只 `Hide` 灯头（本体随后 `ErodeAway` 退场） | 灯头 `persists` 未置 false——存档循环节跳过带引擎父级的实体（[mainfunctions.lua:1114](../../../raw/current/scripts/mainfunctions.lua#L1114)），随本体存档语义成立；烧毁后灯头保留但隐藏。[摧毁藏层](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L824-L827)、[烧毁藏层](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L854-L858) |
+| `winona_spotlight_head` | **无任何显式 Remove**：实际是否随引擎父级回收未核验；砸毁／烧毁路径只 `Hide` 灯头（本体随后 `ErodeAway` 退场） | 灯头 `persists` 未置 false——存档循环节跳过带引擎父级的实体（[mainfunctions.lua:1118](../../../raw/current/scripts/mainfunctions.lua#L1118)），随本体存档语义成立；烧毁后灯头保留但隐藏。[摧毁藏层](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L824-L827)、[烧毁藏层](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L854-L858) |
 | `winona_telebrella_swap_fx` | `OnUnequip` → `SetFxOwner(inst, nil)`：两层一律 `Remove`（[L21-L26](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L21-L26)） | `persists=false`；跟随持有者引擎父挂，换手／下线由 unequip 链兜底。[调用点](../../../raw/current/scripts/prefabs/winona_telebrella.lua#L81) |
 | `winona_battery_sparks` | 主模拟 `animover` 自删 | `persists=false`；宿主只负责生成与音效。[工厂尾](../../../raw/current/scripts/prefabs/winona_battery_sparks.lua#L34-L35) |
 
@@ -120,6 +120,7 @@ end
 - 未覆盖：发电机超载（overload）与帽片蓄电的完整数值流程、`engineeringbatterypowered` 组内其他设备细节、聚光灯照明／加热与索敌逻辑、传送伞遥控传送玩法、`purebrilliance` 物品的沃特施法用法、`gems` 动画库内各 `*_shatter` 资源、皮肤对持握层 build 的影响。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录（0 error 0 warning 后入库）。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

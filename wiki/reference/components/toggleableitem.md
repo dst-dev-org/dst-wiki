@@ -1,12 +1,12 @@
 ---
 title: "toggleableitem"
 created: "2026-10-20"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "物品双态布尔翻转与回调；没有存读／结束清理，原方法无成功返回，需明确动作适配和实际效果。"
 aliases: ["剃刀模组标记开关", "物品双态翻转", "toggleableitem"]
 tags: [component, item, actions, callback, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/toggleableitem.lua", "actions.lua", "componentactions.lua", "prefabs/razor.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,8 +19,8 @@ status: active
 
 - 职责与适用：只有 on=false、回调字段和一次 ToggleItem 翻转；适合自定义双态开关基础，不等同 [[reference/components/useableitem]] 的使用中／停止协议。[完整定义](../../../raw/current/scripts/components/toggleableitem.lua#L1-L28)
 - 优先使用：SetOnToggleFn(fn) 配实际效果；ToggleItem 翻转后调用 fn(item,on)，不传执行者，也不提供直接 SetOn(bool)。[方法](../../../raw/current/scripts/components/toggleableitem.lua#L9-L25)
-- 重要副作用：先改 on 再回调，忽略回调返回值，没有失败回滚；原 ToggleItem 没有返回值，而 USEITEM 分支直接返回它，不能按动作返回真值判断已翻转。[执行](../../../raw/current/scripts/components/toggleableitem.lua#L17-L26) [动作](../../../raw/current/scripts/actions.lua#L3306-L3311)
-- 修改边界：CanInteract(doer) 恒为 true，没有持有／权限／冷却判断；候选只检查物品 GrandOwner，实际效果、同步和保存由模组另行设计。[检查](../../../raw/current/scripts/components/toggleableitem.lua#L13-L15) [候选](../../../raw/current/scripts/componentactions.lua#L3065-L3070)
+- 重要副作用：先改 on 再回调，忽略回调返回值，没有失败回滚；原 ToggleItem 没有返回值，而 USEITEM 分支直接返回它，不能按动作返回真值判断已翻转。[执行](../../../raw/current/scripts/components/toggleableitem.lua#L17-L26) [动作](../../../raw/current/scripts/actions.lua#L3307-L3312)
+- 修改边界：CanInteract(doer) 恒为 true，没有持有／权限／冷却判断；候选只检查物品 GrandOwner，实际效果、同步和保存由模组另行设计。[检查](../../../raw/current/scripts/components/toggleableitem.lua#L13-L15) [候选](../../../raw/current/scripts/componentactions.lua#L3074-L3079)
 
 ## 关键接口
 
@@ -61,7 +61,7 @@ end)
 
 - **回调返回 false 就取消翻转**：返回被忽略，on 已变；需要拒绝先处理资格，或显式实现完整回滚，不借布尔返回推断。[顺序](../../../raw/current/scripts/components/toggleableitem.lua#L17-L25)
 - **onstopusefn 会在关闭／卸装时运行**：当前文件未消费它，关闭也调用同一个 onusefn(item,false)，没有自动卸装清理。[完整实现](../../../raw/current/scripts/components/toggleableitem.lua#L1-L28)
-- **与 useableitem 同挂就提供两个独立按钮**：USEITEM 先走 toggleableitem 分支，可能遮蔽后面的 useableitem；同一物品先确定交互协议。[优先级](../../../raw/current/scripts/actions.lua#L3306-L3324)
+- **与 useableitem 同挂就提供两个独立按钮**：USEITEM 先走 toggleableitem 分支，可能遮蔽后面的 useableitem；同一物品先确定交互协议。[优先级](../../../raw/current/scripts/actions.lua#L3307-L3325)
 
 ## 验证记录
 
@@ -71,3 +71,4 @@ end)
 - 结构检查：本批格式、来源、链接／行号、大小与登记通过；完整标记开关例通过已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；动作提示／返回、标记两态、重载初值、原剃毛候选与其他模组同挂待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

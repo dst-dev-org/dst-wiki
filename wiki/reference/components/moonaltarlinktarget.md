@@ -1,7 +1,7 @@
 ---
 title: "moonaltarlinktarget"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "月坛可连线端点：搜索半径内的另两座月坛组成三角，交给 moonstormmanager 校验后生成月坛连线实体。"
 aliases: ["月坛连线端点", "月坛链接目标", "moonaltarlinktarget"]
@@ -27,10 +27,10 @@ size_class: simple
 
 | 接口／字段 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
-| `TryEstablishLink()` | 无参数 | 半径 `link_radius` 搜带 `moonaltarlinktarget` tag 的实体，匹配另两种月坛 prefab、彼此距离 ≥ `MOON_ALTAR_LINK_ALTAR_MIN_RADIUS_SQ`（2.5²，tuning.lua:6246）；集满三座经 `moonstormmanager:TestAltarTriangleValid` 后生成 `moon_altar_link` 并 EstablishLink。[实现](../../../raw/current/scripts/components/moonaltarlinktarget.lua#L32-L65) |
+| `TryEstablishLink()` | 无参数 | 半径 `link_radius` 搜带 `moonaltarlinktarget` tag 的实体，匹配另两种月坛 prefab、彼此距离 ≥ `MOON_ALTAR_LINK_ALTAR_MIN_RADIUS_SQ`（2.5²，tuning.lua:6264）；集满三座经 `moonstormmanager:TestAltarTriangleValid` 后生成 `moon_altar_link` 并 EstablishLink。[实现](../../../raw/current/scripts/components/moonaltarlinktarget.lua#L32-L65) |
 | `CanBeLinked()` | → `boolean` | 有 `canbelinkedfn` 时返回其结果，否则恒 true。[实现](../../../raw/current/scripts/components/moonaltarlinktarget.lua#L67-L69) |
 | `link` | `entity 或 nil` | 连线实体引用，由 moonaltarlink 建立时写入、断开时清空（[回填](../../../raw/current/scripts/components/moonaltarlink.lua#L15-L18)）。 |
-| `link_radius` | `number`，默认 20；月坛设为 `TUNING.MOON_ALTAR_ESTABLISH_LINK_RADIUS`（20，tuning.lua:4067） | 搜索另两座坛的范围。[字段](../../../raw/current/scripts/components/moonaltarlinktarget.lua#L12) [宿主覆盖](../../../raw/current/scripts/prefabs/moon_altar.lua#L623) |
+| `link_radius` | `number`，默认 20；月坛设为 `TUNING.MOON_ALTAR_ESTABLISH_LINK_RADIUS`（20，tuning.lua:4085） | 搜索另两座坛的范围。[字段](../../../raw/current/scripts/components/moonaltarlinktarget.lua#L12) [宿主覆盖](../../../raw/current/scripts/prefabs/moon_altar.lua#L623) |
 | `onlinkfn`／`onlinkbrokenfn`／`onfoundotheraltarfn` | `fn(inst, other) 或 fn(inst, link)` | 三个可选回调，均由宿主赋值；找到他坛时逐个触发 onfoundotheraltarfn。[声明](../../../raw/current/scripts/components/moonaltarlinktarget.lua#L14-L19) [宿主赋值](../../../raw/current/scripts/prefabs/moon_altar.lua#L620-L622) |
 
 ## 典型接入

@@ -1,12 +1,12 @@
 ---
 title: "鱿鱼状态图（SGsquid）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: "stategraph"
 summary: "查鱿鱼三段近战、喷墨帧、吞鱼的掷骰与转竿，以及出场、打飞和灭灯。"
 aliases: ["SGsquid", "鱿鱼状态图", "鱿鱼喷墨帧", "鱿鱼吞鱼帧"]
 tags: [mechanism, state-machine, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [prefabs/squid.lua, stategraphs/SGsquid.lua, components/combat.lua, components/oceanfishable.lua, components/oceanfishingrod.lua, actions.lua, stategraph.lua, entityscript.lua]
 reliability: "verified"
 validation: "source-reviewed"
@@ -24,7 +24,7 @@ status: "active"
 | 入口 | 时点与门禁 |
 |---|---|
 | `doattack` | 活体非忙或带 `hit` 且非电击时进近战，缓存事件目标并开始战斗计时。第 10、18、26 帧各尝试攻击缓存目标，只有缓存为空才由战斗组件改读当前目标。第 10 帧加前向速度，第 26 帧停车，离态还原地面倍率与电机覆盖。动画结尾以 20% 概率清敌并转挑衅。 [事件](../../../raw/current/scripts/stategraphs/SGsquid.lua#L33-L37) [近战](../../../raw/current/scripts/stategraphs/SGsquid.lua#L264-L316) [目标读取](../../../raw/current/scripts/components/combat.lua#L1120-L1154) |
-| `TOSS`／`doink` | 非忙时 `TOSS` 处理函数直接切 `shoot`，但不返回目的态名。通用分派因此返回 `nil`，实体调用缓冲的 `Fail()` 后清字段。`shoot` 的目标在入态已缓存，清缓冲不取消该演出或第 15 帧的发墨尝试。另有活体非忙或受击非电击的 `doink` 事件入口。入态保存传入目标，空时取当时战斗目标，第 15 帧只查保存目标仍有效，再读取它届时的位置发墨并重开 10 至不足 13 秒 `ink_cooldown`。没发射便不会在这帧写计时。 [动作和事件](../../../raw/current/scripts/stategraphs/SGsquid.lua#L13-L41) [动作类型](../../../raw/current/scripts/actions.lua#L501) [通用分派](../../../raw/current/scripts/stategraph.lua#L430-L460) [失败与清缓冲](../../../raw/current/scripts/entityscript.lua#L1668-L1675) [发射](../../../raw/current/scripts/stategraphs/SGsquid.lua#L318-L354) |
+| `TOSS`／`doink` | 非忙时 `TOSS` 处理函数直接切 `shoot`，但不返回目的态名。通用分派因此返回 `nil`，实体调用缓冲的 `Fail()` 后清字段。`shoot` 的目标在入态已缓存，清缓冲不取消该演出或第 15 帧的发墨尝试。另有活体非忙或受击非电击的 `doink` 事件入口。入态保存传入目标，空时取当时战斗目标，第 15 帧只查保存目标仍有效，再读取它届时的位置发墨并重开 10 至不足 13 秒 `ink_cooldown`。没发射便不会在这帧写计时。 [动作和事件](../../../raw/current/scripts/stategraphs/SGsquid.lua#L13-L41) [动作类型](../../../raw/current/scripts/actions.lua#L501) [通用分派](../../../raw/current/scripts/stategraph.lua#L430-L460) [失败与清缓冲](../../../raw/current/scripts/entityscript.lua#L1676-L1683) [发射](../../../raw/current/scripts/stategraphs/SGsquid.lua#L318-L354) |
 | `fling` | 同类范围判定可直接令鱿鱼进此态。第一段暂停 Brain，以前向速度 10 移动并暂只保留地面碰撞，途中可切换水陆，0.35 秒后进入 `fling_pst`。后段第 8 帧重设常规碰撞，离态才恢复 Brain。第一段提前退出会清运动覆盖和临时碰撞，但其离态自身没有恢复 Brain。 [同类入口](../../../raw/current/scripts/prefabs/squid.lua#L230-L242) [两段](../../../raw/current/scripts/stategraphs/SGsquid.lua#L583-L700) |
 
 ## 进食、抢鱼与鱼竿
@@ -35,5 +35,6 @@ status: "active"
 ## 验证记录
 
 - Steam build 26474873 静态核对攻击时点、墨汁生成、吞鱼和切钩门禁、出场和退场。未运行游戏，未回放抛物弹道或钓竿并发。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/marine-index|海洋生物状态图]]。

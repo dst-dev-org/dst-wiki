@@ -1,13 +1,13 @@
 ---
 title: "socket_shadow_heart"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "WX-78 影子心脏插座的视觉配套组件：在备用机身上挂载心静脉特效实体，供影插座品质刷新时加卸。"
 aliases: ["影子心脏插座", "socket_shadow_heart", "WX78 心静脉特效"]
 tags: [component, lifecycle]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/socket_shadow_heart.lua", "prefabs/wx78_common.lua", "prefabs/wx78_backupbody.lua"]
 reliability: verified
 validation: source-reviewed
@@ -60,3 +60,4 @@ end
 
 相关：[[reference/components/socketholder]]、[[reference/components/upgrademoduleowner]]
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 prefabs/wx78_backupbody.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 1 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

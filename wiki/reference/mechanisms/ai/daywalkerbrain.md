@@ -1,12 +1,12 @@
 ---
 title: "梦魇疯猪与拾荒疯猪行为树（daywalkerbrain、daywalker2brain）"
 created: "2026-11-22"
-updated: "2026-11-23"
+updated: "2026-12-20"
 type: mechanism
 summary: "对照两种疯猪如何提议攻击、调整冷却与移动。梦魇疯猪在迂回、盯梢和追击间选择，拾荒疯猪按警告、翻堆、冲撞与持械追击分流。"
 aliases: ["daywalkerbrain", "daywalker2brain", "梦魇疯猪 AI", "拾荒疯猪 AI", "梦魇疯猪追击", "拾荒疯猪翻堆条件", "拾荒疯猪冲撞条件"]
 tags: [mechanism, ai, creature]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["brains/daywalkerbrain.lua", "brains/daywalker2brain.lua", "prefabs/daywalker.lua", "prefabs/daywalker2.lua", "stategraphs/SGdaywalker.lua", "stategraphs/SGdaywalker2.lua", "brain.lua", "entityscript.lua", "behaviourtree.lua", "behaviours/runaway.lua", "behaviours/leash.lua", "behaviours/leashandavoid.lua", "behaviours/chaseandattack.lua", "behaviours/chaseandattackandavoid.lua", "components/combat.lua"]
 reliability: verified
 validation: source-reviewed
@@ -55,5 +55,6 @@ status: active
 - 源码核验（2026-11-22，Steam buildid 26474873）：两个宿主的 Brain 安装、阶段撤换、优先级、候选和主要动作请求消费。
 - 未覆盖任意地形下的绕堆路径与完整战斗复现。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：第 6 参确实显式传 true（布尔），FunctionOrValue(true) 原样返回，与旧 not true 同义。RunAway 只把形参 fn 改名 shouldrunfn；其他引用行同行同文。 共享依据见 [沿用记录](../../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/giants-and-bosses-index|巨兽与 Boss 行为树]]。

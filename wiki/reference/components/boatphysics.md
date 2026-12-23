@@ -1,12 +1,12 @@
 ---
 title: "boatphysics"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "服务端船体运动：把帆、桨、锚、磁力与碰撞合成为速度、舵向和每帧物理位移。"
 aliases: ["船的推进与转向", "船速与舵向", "锚与桅杆增删", "boatphysics"]
 tags: [component, lifecycle, state-machine, server-client, network-sync]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/boatphysics.lua", "components/boatdrag.lua", "components/anchor.lua", "components/mast.lua", "components/boatmagnet.lua", "components/hullhealth.lua", "components/walkableplatform.lua", "components/steeringwheeluser.lua", "components/oar.lua", "prefabs/boat.lua", "prefabs/yotd_boats.lua", "prefabs/boatrace_seastack.lua", "prefabs/anchor.lua", "prefabs/mast.lua", "prefabs/seastack.lua", "stategraphs/SGboat.lua", "tuning.lua", "modutil.lua", "mainfunctions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -95,7 +95,7 @@ end)
 ## 常见陷阱与限制
 
 - 调 `rudder_turn_speed` 无效：构造时赋 `TUNING.BOAT.RUDDER_TURN_SPEED`，但 `GetRudderTurnSpeed` 用按速度分档的硬编码值，全脚本没有其它读取点。[字段](../../../raw/current/scripts/components/boatphysics.lua#L155)、[分档](../../../raw/current/scripts/components/boatphysics.lua#L416-L441)
-- `max_velocity` 不是「最高速度」：它只是 `GetMaxVelocity` 的倍率，而 seastack／oceantree／waterplant／wobster_den 等把它当伤害分母，改它会连带改碰撞伤害。[boatphysics](../../../raw/current/scripts/components/boatphysics.lua#L377)、[seastack](../../../raw/current/scripts/prefabs/seastack.lua#L82-L90)
+- `max_velocity` 不是「最高速度」：它只是 `GetMaxVelocity` 的倍率，而 seastack／oceantree／waterplant／wobster_den 等把它当伤害分母，改它会连带改碰撞伤害。[boatphysics](../../../raw/current/scripts/components/boatphysics.lua#L377)、[seastack](../../../raw/current/scripts/prefabs/seastack.lua#L83-L91)
 - 运行期移除组件会留下悬空回调：没有 `OnRemoveFromEntity`，构造时的 `Physics:SetCollisionCallback(OnCollide)` 与 `ListenForEvent("death", on_death)` 都不撤销；此后任何一次碰撞会访问 `nil._recent_collisions`，死亡会调用 `nil:OnDeath()`。[构造](../../../raw/current/scripts/components/boatphysics.lua#L181-L186)、[:26-31](../../../raw/current/scripts/components/boatphysics.lua#L26-L31)、[:144-146](../../../raw/current/scripts/components/boatphysics.lua#L144-L146)
 - `stopturning` 不是边沿事件：两轴差都小于 0.1 时每帧都发，监听方要自己幂等。[boatphysics](../../../raw/current/scripts/components/boatphysics.lua#L540-L543)
 - 垂直碰撞会直接毁船：法线 x/z 均为 0 被当作无效碰撞，Kill 或 Remove 并打印一行日志；这是防 NaN 存档的保底，不是可配置行为。[boatphysics](../../../raw/current/scripts/components/boatphysics.lua#L14-L24)
@@ -108,6 +108,7 @@ end)
 - 源码审阅：2026-10-21，steam-buildid:25643519。覆盖构造、OnUpdate、OnCollide、OnSave／OnLoad、增删与推力接口，三个真实宿主的 AddComponent 位置与注册名（`boat`、`dragonboat_body`／`dragonboat_shadowboat`、`boatrace_seastack`／`boatrace_seastack_monkey`），以及与 hullhealth、walkableplatform、anchor、mast、oar、boatdrag、boatmagnet 的调用边界；未逐方法翻译，未覆盖渲染／音效资源层。
 - 游戏运行：未运行（本页结论均来自源码静态核验，不含手感实测）。
 - 结构检查：`validate_page.py` 通过（0 issue，行数与字节均在 200 行／16 KiB 上限内）；`validate_source_links.py --strict` 通过（57 处源码引用、51 个目标、0 error／0 warning）；正文 modmain 示例另存 296 字节，`parser_probe --syntax-only` 通过；本批依据见[[updates/build-26335394/index#wiki-沿用记录]]（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

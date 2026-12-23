@@ -1,12 +1,12 @@
 ---
 title: "地面贴片与投影阴影 FX 族（crabking_claw_shadow）"
 created: "2026-11-04"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "4 文件 6 注册的地面贴片／投影阴影：巨钳水下阴影与挥击弧、冰眼结晶器冰圈（真实冻结／降温／grog）、绝望螨焦痕淡出、柱基座与裂口；宿主玩法不在本页。"
 aliases: ["crabking_claw_shadow", "crabking_claw_swipe_fx", "deerclopseyeball_sentryward_fx", "fused_shadeling_bomb_scorch", "daywalker_pillar_base_fx", "daywalker_pillar_hole", "巨钳阴影", "巨钳挥击弧", "爆炸焦痕", "冰圈贴片", "柱子基座", "地面裂口", "地面贴片", "投影阴影"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/crabking_claw.lua", "stategraphs/SGcrabkingclaw.lua", "prefabs/deerclopseyeball_sentryward.lua", "prefabs/fused_shadeling_bomb.lua", "prefabs/shadowthrall_projectile_fx.lua", "prefabs/daywalker_pillar.lua", "tuning.lua", "entityscript.lua", "simutil.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -33,7 +33,7 @@ status: active
 | `daywalker_pillar_base_fx` | fn_base：Transform＋AnimState＋Network → FX／NOCLICK → bank/build `daywalker_pillar`／`idle` 循环 → FinalOffset 1 → `pillar_full` 换 `pillar_full_base`、隐藏 `fx_vibration`、LightOverride 1 → SetPristine → 客户端早退 → 主模拟 `persists=false` | 柱体基座，未设 OnGround（默认朝向）；用 `pillar_full_base` 符号替代柱身。[工厂](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L775-L802)、[符号与层](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L787-L791) |
 | `daywalker_pillar_hole` | fn_hole：Transform＋AnimState＋Network → decor／NOCLICK（FX 标签被注释）→ bank/build `daywalker_hole`／`ground_1` → OnGround＋`LAYER_BACKGROUND`＋sort 3 → `pillar_crack_red` LightOverride 1 → SetPristine → 客户端早退 → 主模拟 `persists=false` | 贴地裂口；`decor` 而非 FX；宿主淡出时改播 `fadeout`。[工厂](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L806-L834)、[标签](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L813-L815) |
 
-按 6 个注册名（含大小写变体）检索 `languages/chinese_s.po` 无 `STRINGS.NAMES.*` 命中；命中仅为宿主名：巨钳 `CRABKING_CLAW`（[L341877](../../../raw/current/scripts/languages/chinese_s.po#L341877)）、开裂的柱子 `DAYWALKER_PILLAR`（[L342077](../../../raw/current/scripts/languages/chinese_s.po#L342077)）、冰眼结晶器 `DEERCLOPSEYEBALL_SENTRYWARD`（[L342167](../../../raw/current/scripts/languages/chinese_s.po#L342167)）、绝望螨 `FUSED_SHADELING_BOMB`（[L343182](../../../raw/current/scripts/languages/chinese_s.po#L343182)）。标题中文为已核验效果描述，非官方译名；文件名注册名只作族入口。
+按 6 个注册名（含大小写变体）检索 `languages/chinese_s.po` 无 `STRINGS.NAMES.*` 命中；命中仅为宿主名：巨钳 `CRABKING_CLAW`（[L344542](../../../raw/current/scripts/languages/chinese_s.po#L344542)）、开裂的柱子 `DAYWALKER_PILLAR`（[L344742](../../../raw/current/scripts/languages/chinese_s.po#L344742)）、冰眼结晶器 `DEERCLOPSEYEBALL_SENTRYWARD`（[L344832](../../../raw/current/scripts/languages/chinese_s.po#L344832)）、绝望螨 `FUSED_SHADELING_BOMB`（[L345847](../../../raw/current/scripts/languages/chinese_s.po#L345847)）。标题中文为已核验效果描述，非官方译名；文件名注册名只作族入口。
 
 ## 关联机制导航
 
@@ -55,11 +55,11 @@ netvar 仅焦痕 `_fade`（`net_byte`，脏事件 `fadedirty`）；其余 5 个�
 | 项 | 规则 | 证据 |
 |---|---|---|
 | 作用域 | `FindEntities(x, 0, z, _radius)`，oneof `{heatrock, freezable, fire, smolder, inventoryitemtemperature}`；排除 `playerghost`／`INLIMBO`／`flight`／`invisible` 与全部 `*_fueled`；跳过已死实体 | [标签表](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L544-L553) |
-| 半径 | 每帧 `_radius × 0.98 + 3.5 × 0.02`；新生成 0.25，加载时 3.5 | [扩张](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L550-L551)、[初值](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L617)、[数值](../../../raw/current/scripts/tuning.lua#L7971) |
+| 半径 | 每帧 `_radius × 0.98 + 3.5 × 0.02`；新生成 0.25，加载时 3.5 | [扩张](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L550-L551)、[初值](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L617)、[数值](../../../raw/current/scripts/tuning.lua#L8002) |
 | 灭火 | `burnable` 且无 `fueled` → `Extinguish()` | [灭火](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L555-L557) |
 | 冻结 | `freezable` 未冻结且 `coldness < ResolveResistance() × 0.7` → `AddColdness(0.1, 1, true)` | [冻结](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L558-L563) |
-| 降温 | 实体温度高于 -2 → 设为 -2 | [降温](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L564-L567)、[数值](../../../raw/current/scripts/tuning.lua#L698) |
-| grog／催眠 | 有 `grogginess`、未昏倒且 `grog_amount < 0.1` → `AddGrogginess(0.1)` | [grog](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L568-L573)、[数值](../../../raw/current/scripts/tuning.lua#L699) |
+| 降温 | 实体温度高于 -2 → 设为 -2 | [降温](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L564-L567)、[数值](../../../raw/current/scripts/tuning.lua#L699) |
+| grog／催眠 | 有 `grogginess`、未昏倒且 `grog_amount < 0.1` → `AddGrogginess(0.1)` | [grog](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L568-L573)、[数值](../../../raw/current/scripts/tuning.lua#L700) |
 | 收场 | `KillFX` 置 `_radius=0`、播 `pst`、取消任务、动画长＋0.25 秒后 Remove；`OnAnimOver` 停循环音 | [KillFX](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L528-L542)、[停音](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L584-L586) |
 
 ## 典型接入
@@ -102,3 +102,4 @@ end
 
 返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-10）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

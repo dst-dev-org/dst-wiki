@@ -1,12 +1,12 @@
 ---
 title: 角色台词表结构与加载边界
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 按角色键定位 15 份台词，区分普通发言、检查描述和动作失败各自何时回退到通用表。
 aliases: [STRINGS.CHARACTERS, speech_wilson, GetString, GetDescription, GetActionFailString, 角色台词回退]
 tags: [mechanism, data, actions]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - main.lua
   - strings.lua
@@ -44,7 +44,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：查某个角色为什么说了通用台词，先定位调用的是哪种取词函数。`main.lua` 加载 `strings`、翻译表、再加载 `stringutil`。[main.lua:195-204](../../../../raw/current/scripts/main.lua#L195-L204)
-- 优先使用：`STRINGS.CHARACTERS` 以大写角色键挂入各模块的返回表。`speech_wilson` 挂在 `GENERIC`，`speech_wx78` 挂在 `WX78`。这一处没有 `WILSON` 键。[strings.lua:16336-16354](../../../../raw/current/scripts/strings.lua#L16336-L16354) [speech_wilson.lua:12-17](../../../../raw/current/scripts/speech_wilson.lua#L12-L17) [speech_wx78.lua:2-7](../../../../raw/current/scripts/speech_wx78.lua#L2-L7)
+- 优先使用：`STRINGS.CHARACTERS` 以大写角色键挂入各模块的返回表。`speech_wilson` 挂在 `GENERIC`，`speech_wx78` 挂在 `WX78`。这一处没有 `WILSON` 键。[strings.lua:16423-16441](../../../../raw/current/scripts/strings.lua#L16423-L16441) [speech_wilson.lua:12-17](../../../../raw/current/scripts/speech_wilson.lua#L12-L17) [speech_wx78.lua:2-7](../../../../raw/current/scripts/speech_wx78.lua#L2-L7)
 - 重要副作用：改 `GENERIC` 会影响查到这一层的其他角色。直接索引角色表不执行取词函数的跨表回退。[stringutil.lua:293-297](../../../../raw/current/scripts/stringutil.lua#L293-L297)
 - 修改边界：特殊身份可能在读表前直接返回。检查和普通发言可受 `talker.speechproxy` 影响，动作失败走自己的选角逻辑。[stringutil.lua:265-295](../../../../raw/current/scripts/stringutil.lua#L265-L295) [stringutil.lua:364-397](../../../../raw/current/scripts/stringutil.lua#L364-L397) [stringutil.lua:434-459](../../../../raw/current/scripts/stringutil.lua#L434-L459)
 
@@ -52,27 +52,27 @@ status: active
 
 ### 从角色键找检查语
 
-15 个模块都直接返回表。以 `WALTER` 为例，动作失败分组在 `ACTIONFAIL`，通用失败句在顶层 `ACTIONFAIL_GENERIC`，普通提示既有 `ANNOUNCE_COLD` 这样的单句，也有 `ANNOUNCE_EAT.YUCKY` 这样的子键。[speech_walter.lua:2-7](../../../../raw/current/scripts/speech_walter.lua#L2-L7) [speech_walter.lua:537](../../../../raw/current/scripts/speech_walter.lua#L537) [speech_walter.lua:574](../../../../raw/current/scripts/speech_walter.lua#L574) [speech_walter.lua:614-621](../../../../raw/current/scripts/speech_walter.lua#L614-L621)
+15 个模块都直接返回表。以 `WALTER` 为例，动作失败分组在 `ACTIONFAIL`，通用失败句在顶层 `ACTIONFAIL_GENERIC`，普通提示既有 `ANNOUNCE_COLD` 这样的单句，也有 `ANNOUNCE_EAT.YUCKY` 这样的子键。[speech_walter.lua:2-7](../../../../raw/current/scripts/speech_walter.lua#L2-L7) [speech_walter.lua:540](../../../../raw/current/scripts/speech_walter.lua#L540) [speech_walter.lua:577](../../../../raw/current/scripts/speech_walter.lua#L577) [speech_walter.lua:617-624](../../../../raw/current/scripts/speech_walter.lua#L617-L624)
 
-下表逐一对照加载键和同一检查对象。`DESCRIBE.FLINT` 是字符串，命中后直接返回。若换成状态表，须再走修饰键选择。通用表的同名对照见 [speech_wilson.lua:1297](../../../../raw/current/scripts/speech_wilson.lua#L1297) 和 [speech_wilson.lua:2484](../../../../raw/current/scripts/speech_wilson.lua#L2484)。
+下表逐一对照加载键和同一检查对象。`DESCRIBE.FLINT` 是字符串，命中后直接返回。若换成状态表，须再走修饰键选择。通用表的同名对照见 [speech_wilson.lua:1313](../../../../raw/current/scripts/speech_wilson.lua#L1313) 和 [speech_wilson.lua:2501](../../../../raw/current/scripts/speech_wilson.lua#L2501)。
 
 | 角色键 | 加载行 | `DESCRIBE` 表头 | `FLINT` 叶子 |
 |---|---|---|---|
-| `WAXWELL` | [strings.lua:16339](../../../../raw/current/scripts/strings.lua#L16339) | [speech_waxwell.lua:1287](../../../../raw/current/scripts/speech_waxwell.lua#L1287) | [speech_waxwell.lua:2474](../../../../raw/current/scripts/speech_waxwell.lua#L2474) |
-| `WOLFGANG` | [strings.lua:16340](../../../../raw/current/scripts/strings.lua#L16340) | [speech_wolfgang.lua:1288](../../../../raw/current/scripts/speech_wolfgang.lua#L1288) | [speech_wolfgang.lua:2475](../../../../raw/current/scripts/speech_wolfgang.lua#L2475) |
-| `WILLOW` | [strings.lua:16342](../../../../raw/current/scripts/strings.lua#L16342) | [speech_willow.lua:1294](../../../../raw/current/scripts/speech_willow.lua#L1294) | [speech_willow.lua:2481](../../../../raw/current/scripts/speech_willow.lua#L2481) |
-| `WENDY` | [strings.lua:16343](../../../../raw/current/scripts/strings.lua#L16343) | [speech_wendy.lua:1291](../../../../raw/current/scripts/speech_wendy.lua#L1291) | [speech_wendy.lua:2478](../../../../raw/current/scripts/speech_wendy.lua#L2478) |
-| `WOODIE` | [strings.lua:16344](../../../../raw/current/scripts/strings.lua#L16344) | [speech_woodie.lua:1288](../../../../raw/current/scripts/speech_woodie.lua#L1288) | [speech_woodie.lua:2475](../../../../raw/current/scripts/speech_woodie.lua#L2475) |
-| `WICKERBOTTOM` | [strings.lua:16345](../../../../raw/current/scripts/strings.lua#L16345) | [speech_wickerbottom.lua:1287](../../../../raw/current/scripts/speech_wickerbottom.lua#L1287) | [speech_wickerbottom.lua:2474](../../../../raw/current/scripts/speech_wickerbottom.lua#L2474) |
-| `WATHGRITHR` | [strings.lua:16346](../../../../raw/current/scripts/strings.lua#L16346) | [speech_wathgrithr.lua:1287](../../../../raw/current/scripts/speech_wathgrithr.lua#L1287) | [speech_wathgrithr.lua:2474](../../../../raw/current/scripts/speech_wathgrithr.lua#L2474) |
-| `WEBBER` | [strings.lua:16347](../../../../raw/current/scripts/strings.lua#L16347) | [speech_webber.lua:1287](../../../../raw/current/scripts/speech_webber.lua#L1287) | [speech_webber.lua:2474](../../../../raw/current/scripts/speech_webber.lua#L2474) |
-| `WINONA` | [strings.lua:16348](../../../../raw/current/scripts/strings.lua#L16348) | [speech_winona.lua:1293](../../../../raw/current/scripts/speech_winona.lua#L1293) | [speech_winona.lua:2480](../../../../raw/current/scripts/speech_winona.lua#L2480) |
-| `WORTOX` | [strings.lua:16349](../../../../raw/current/scripts/strings.lua#L16349) | [speech_wortox.lua:1306](../../../../raw/current/scripts/speech_wortox.lua#L1306) | [speech_wortox.lua:2494](../../../../raw/current/scripts/speech_wortox.lua#L2494) |
-| `WORMWOOD` | [strings.lua:16350](../../../../raw/current/scripts/strings.lua#L16350) | [speech_wormwood.lua:1291](../../../../raw/current/scripts/speech_wormwood.lua#L1291) | [speech_wormwood.lua:2478](../../../../raw/current/scripts/speech_wormwood.lua#L2478) |
-| `WARLY` | [strings.lua:16351](../../../../raw/current/scripts/strings.lua#L16351) | [speech_warly.lua:1287](../../../../raw/current/scripts/speech_warly.lua#L1287) | [speech_warly.lua:2474](../../../../raw/current/scripts/speech_warly.lua#L2474) |
-| `WURT` | [strings.lua:16352](../../../../raw/current/scripts/strings.lua#L16352) | [speech_wurt.lua:1287](../../../../raw/current/scripts/speech_wurt.lua#L1287) | [speech_wurt.lua:2474](../../../../raw/current/scripts/speech_wurt.lua#L2474) |
-| `WALTER` | [strings.lua:16353](../../../../raw/current/scripts/strings.lua#L16353) | [speech_walter.lua:1329](../../../../raw/current/scripts/speech_walter.lua#L1329) | [speech_walter.lua:2516](../../../../raw/current/scripts/speech_walter.lua#L2516) |
-| `WANDA` | [strings.lua:16354](../../../../raw/current/scripts/strings.lua#L16354) | [speech_wanda.lua:1287](../../../../raw/current/scripts/speech_wanda.lua#L1287) | [speech_wanda.lua:2474](../../../../raw/current/scripts/speech_wanda.lua#L2474) |
+| `WAXWELL` | [strings.lua:16426](../../../../raw/current/scripts/strings.lua#L16426) | [speech_waxwell.lua:1303](../../../../raw/current/scripts/speech_waxwell.lua#L1303) | [speech_waxwell.lua:2491](../../../../raw/current/scripts/speech_waxwell.lua#L2491) |
+| `WOLFGANG` | [strings.lua:16427](../../../../raw/current/scripts/strings.lua#L16427) | [speech_wolfgang.lua:1304](../../../../raw/current/scripts/speech_wolfgang.lua#L1304) | [speech_wolfgang.lua:2492](../../../../raw/current/scripts/speech_wolfgang.lua#L2492) |
+| `WILLOW` | [strings.lua:16429](../../../../raw/current/scripts/strings.lua#L16429) | [speech_willow.lua:1310](../../../../raw/current/scripts/speech_willow.lua#L1310) | [speech_willow.lua:2498](../../../../raw/current/scripts/speech_willow.lua#L2498) |
+| `WENDY` | [strings.lua:16430](../../../../raw/current/scripts/strings.lua#L16430) | [speech_wendy.lua:1307](../../../../raw/current/scripts/speech_wendy.lua#L1307) | [speech_wendy.lua:2495](../../../../raw/current/scripts/speech_wendy.lua#L2495) |
+| `WOODIE` | [strings.lua:16431](../../../../raw/current/scripts/strings.lua#L16431) | [speech_woodie.lua:1304](../../../../raw/current/scripts/speech_woodie.lua#L1304) | [speech_woodie.lua:2492](../../../../raw/current/scripts/speech_woodie.lua#L2492) |
+| `WICKERBOTTOM` | [strings.lua:16432](../../../../raw/current/scripts/strings.lua#L16432) | [speech_wickerbottom.lua:1303](../../../../raw/current/scripts/speech_wickerbottom.lua#L1303) | [speech_wickerbottom.lua:2491](../../../../raw/current/scripts/speech_wickerbottom.lua#L2491) |
+| `WATHGRITHR` | [strings.lua:16433](../../../../raw/current/scripts/strings.lua#L16433) | [speech_wathgrithr.lua:1303](../../../../raw/current/scripts/speech_wathgrithr.lua#L1303) | [speech_wathgrithr.lua:2491](../../../../raw/current/scripts/speech_wathgrithr.lua#L2491) |
+| `WEBBER` | [strings.lua:16434](../../../../raw/current/scripts/strings.lua#L16434) | [speech_webber.lua:1303](../../../../raw/current/scripts/speech_webber.lua#L1303) | [speech_webber.lua:2491](../../../../raw/current/scripts/speech_webber.lua#L2491) |
+| `WINONA` | [strings.lua:16435](../../../../raw/current/scripts/strings.lua#L16435) | [speech_winona.lua:1309](../../../../raw/current/scripts/speech_winona.lua#L1309) | [speech_winona.lua:2497](../../../../raw/current/scripts/speech_winona.lua#L2497) |
+| `WORTOX` | [strings.lua:16436](../../../../raw/current/scripts/strings.lua#L16436) | [speech_wortox.lua:1322](../../../../raw/current/scripts/speech_wortox.lua#L1322) | [speech_wortox.lua:2511](../../../../raw/current/scripts/speech_wortox.lua#L2511) |
+| `WORMWOOD` | [strings.lua:16437](../../../../raw/current/scripts/strings.lua#L16437) | [speech_wormwood.lua:1307](../../../../raw/current/scripts/speech_wormwood.lua#L1307) | [speech_wormwood.lua:2495](../../../../raw/current/scripts/speech_wormwood.lua#L2495) |
+| `WARLY` | [strings.lua:16438](../../../../raw/current/scripts/strings.lua#L16438) | [speech_warly.lua:1303](../../../../raw/current/scripts/speech_warly.lua#L1303) | [speech_warly.lua:2491](../../../../raw/current/scripts/speech_warly.lua#L2491) |
+| `WURT` | [strings.lua:16439](../../../../raw/current/scripts/strings.lua#L16439) | [speech_wurt.lua:1303](../../../../raw/current/scripts/speech_wurt.lua#L1303) | [speech_wurt.lua:2491](../../../../raw/current/scripts/speech_wurt.lua#L2491) |
+| `WALTER` | [strings.lua:16440](../../../../raw/current/scripts/strings.lua#L16440) | [speech_walter.lua:1345](../../../../raw/current/scripts/speech_walter.lua#L1345) | [speech_walter.lua:2533](../../../../raw/current/scripts/speech_walter.lua#L2533) |
+| `WANDA` | [strings.lua:16441](../../../../raw/current/scripts/strings.lua#L16441) | [speech_wanda.lua:1303](../../../../raw/current/scripts/speech_wanda.lua#L1303) | [speech_wanda.lua:2491](../../../../raw/current/scripts/speech_wanda.lua#L2491) |
 
 ### 一个表内如何选句
 
@@ -91,25 +91,25 @@ status: active
 
 ### 检查描述
 
-1. `LOOKAT` 进入目标的 [[reference/components/inspectable|inspectable]] 分支，取得描述后有 `talker` 才交给 `Say`。检查自身、不可见且不符合已打开口袋容器例外等情况会提前退出或另取提示。[actions.lua:1268-1277](../../../../raw/current/scripts/actions.lua#L1268-L1277) [components/inspectable.lua:53-64](../../../../raw/current/scripts/components/inspectable.lua#L53-L64)
+1. `LOOKAT` 进入目标的 [[reference/components/inspectable|inspectable]] 分支，取得描述后有 `talker` 才交给 `Say`。检查自身、不可见且不符合已打开口袋容器例外等情况会提前退出或另取提示。[actions.lua:1269-1278](../../../../raw/current/scripts/actions.lua#L1269-L1278) [components/inspectable.lua:53-64](../../../../raw/current/scripts/components/inspectable.lua#L53-L64)
 2. 特殊描述回调、动态描述回调、固定描述三选一。结果为 `nil` 或查看者有幽灵／默剧标签才走全局 `GetDescription`，传入 `GetStatus` 的结果。已有自定义描述且不走全局分支时，闷烧还可改用另一条提示。[components/inspectable.lua:36-50](../../../../raw/current/scripts/components/inspectable.lua#L36-L50) [components/inspectable.lua:67-84](../../../../raw/current/scripts/components/inspectable.lua#L67-L84)
 3. 全局入口按目标的 `nameoverride`、`components.inspectable.nameoverride`、`prefab` 取首个有效值并转大写。特殊发言先返回，否则试角色的 `DESCRIBE`，再试通用 `DESCRIBE`。每次查表后还尝试追加暗影等级、食物记忆或可修理提示，追加文字可使本来缺失的描述成为非空结果，阻止继续回退。[stringutil.lua:338-360](../../../../raw/current/scripts/stringutil.lua#L338-L360) [stringutil.lua:374-409](../../../../raw/current/scripts/stringutil.lua#L374-L409)
-4. 最后才取 `GENERIC.DESCRIBE_GENERIC`。例如 `WALTER` 自有顶层 `DESCRIBE_GENERIC`，这个函数的最终分支并不读它。[stringutil.lua:413](../../../../raw/current/scripts/stringutil.lua#L413) [speech_walter.lua:6432](../../../../raw/current/scripts/speech_walter.lua#L6432) [speech_wilson.lua:6400](../../../../raw/current/scripts/speech_wilson.lua#L6400)
+4. 最后才取 `GENERIC.DESCRIBE_GENERIC`。例如 `WALTER` 自有顶层 `DESCRIBE_GENERIC`，这个函数的最终分支并不读它。[stringutil.lua:413](../../../../raw/current/scripts/stringutil.lua#L413) [speech_walter.lua:6489](../../../../raw/current/scripts/speech_walter.lua#L6489) [speech_wilson.lua:6457](../../../../raw/current/scripts/speech_wilson.lua#L6457)
 
 ### 动作失败
 
-玩家公共构造在非主模拟提前返回。主模拟安装 `SGwilson`，通过 `RegisterMasterEventListeners` 监听 `actionfailed` 和 `wonteatfood`。例如缓冲动作的 `TestForStart` 未通过时，实体会带动作和原因发出 `actionfailed`。[prefabs/player_common.lua:2613-2614](../../../../raw/current/scripts/prefabs/player_common.lua#L2613-L2614) [prefabs/player_common.lua:2882-2885](../../../../raw/current/scripts/prefabs/player_common.lua#L2882-L2885) [prefabs/player_common.lua:665-676](../../../../raw/current/scripts/prefabs/player_common.lua#L665-L676) [entityscript.lua:1649-1652](../../../../raw/current/scripts/entityscript.lua#L1649-L1652)
+玩家公共构造在非主模拟提前返回。主模拟安装 `SGwilson`，通过 `RegisterMasterEventListeners` 监听 `actionfailed` 和 `wonteatfood`。例如缓冲动作的 `TestForStart` 未通过时，实体会带动作和原因发出 `actionfailed`。[prefabs/player_common.lua:2614-2615](../../../../raw/current/scripts/prefabs/player_common.lua#L2614-L2615) [prefabs/player_common.lua:2883-2886](../../../../raw/current/scripts/prefabs/player_common.lua#L2883-L2886) [prefabs/player_common.lua:665-676](../../../../raw/current/scripts/prefabs/player_common.lua#L665-L676) [entityscript.lua:1657-1660](../../../../raw/current/scripts/entityscript.lua#L1657-L1660)
 
 失败监听要求有发言组件且动作未设 `silent_fail`。有原因时可继续。没有原因时还要求未设 `silent_generic_fail`，并且没有自动装备或活动物品槽为空。通过后才把动作 ID 和原因传给 `GetActionFailString` 并尝试发言。[prefabs/player_common.lua:518-530](../../../../raw/current/scripts/prefabs/player_common.lua#L518-L530) [prefabs/player_common.lua:675](../../../../raw/current/scripts/prefabs/player_common.lua#L675)
 
 - 原因为 `ITEMMIMIC` 时先将动作归到 `GENERIC`。特殊身份先判幽灵后判默剧，普通角色用 prefab 或传入名转大写，不在此读代理。[stringutil.lua:434-457](../../../../raw/current/scripts/stringutil.lua#L434-L457)
-- 先在该角色内按 `ACTIONFAIL[动作]`、`ACTIONFAIL.GENERIC` 两个话题查原因，再取顶层 `ACTIONFAIL_GENERIC`。这三步都无结果才去通用角色表重试相同顺序。以 `WALTER` 为例，即便通用表有更具体的原因句，角色自己的顶层失败句也可先截住。[stringutil.lua:458-465](../../../../raw/current/scripts/stringutil.lua#L458-L465) [speech_walter.lua:537](../../../../raw/current/scripts/speech_walter.lua#L537) [speech_wilson.lua:547](../../../../raw/current/scripts/speech_wilson.lua#L547)
+- 先在该角色内按 `ACTIONFAIL[动作]`、`ACTIONFAIL.GENERIC` 两个话题查原因，再取顶层 `ACTIONFAIL_GENERIC`。这三步都无结果才去通用角色表重试相同顺序。以 `WALTER` 为例，即便通用表有更具体的原因句，角色自己的顶层失败句也可先截住。[stringutil.lua:458-465](../../../../raw/current/scripts/stringutil.lua#L458-L465) [speech_walter.lua:540](../../../../raw/current/scripts/speech_walter.lua#L540) [speech_wilson.lua:550](../../../../raw/current/scripts/speech_wilson.lua#L550)
 
 ## 典型接入
 
-以 `SGwilson` 的 `EAT` 分支为例，角色不忙，目标或操作物有 `edible` 组件且 `PrefersToEat` 不通过时，状态图发出 `wonteatfood` 并返回。[stategraphs/SGwilson.lua:1228-1239](../../../../raw/current/scripts/stategraphs/SGwilson.lua#L1228-L1239)
+以 `SGwilson` 的 `EAT` 分支为例，角色不忙，目标或操作物有 `edible` 组件且 `PrefersToEat` 不通过时，状态图发出 `wonteatfood` 并返回。[stategraphs/SGwilson.lua:1233-1244](../../../../raw/current/scripts/stategraphs/SGwilson.lua#L1233-L1244)
 
-玩家的 `wonteatfood` 回调有 `talker` 时请求 `GetString` 的 `ANNOUNCE_EAT` 和 `YUCKY`，因此在普通 `WALTER` 身份下应核对这两个层级。改 `ACTIONFAIL.EAT` 不改变这条回调的取词。[prefabs/player_common.lua:534-536](../../../../raw/current/scripts/prefabs/player_common.lua#L534-L536) [prefabs/player_common.lua:676](../../../../raw/current/scripts/prefabs/player_common.lua#L676) [speech_walter.lua:614-621](../../../../raw/current/scripts/speech_walter.lua#L614-L621)
+玩家的 `wonteatfood` 回调有 `talker` 时请求 `GetString` 的 `ANNOUNCE_EAT` 和 `YUCKY`，因此在普通 `WALTER` 身份下应核对这两个层级。改 `ACTIONFAIL.EAT` 不改变这条回调的取词。[prefabs/player_common.lua:534-536](../../../../raw/current/scripts/prefabs/player_common.lua#L534-L536) [prefabs/player_common.lua:676](../../../../raw/current/scripts/prefabs/player_common.lua#L676) [speech_walter.lua:617-624](../../../../raw/current/scripts/speech_walter.lua#L617-L624)
 
 ## 验证记录
 
@@ -118,5 +118,7 @@ status: active
 - 未运行游戏。
 
 查译文路径见 [[reference/mechanisms/core/localization-fonts|翻译与字体加载]]。发言与显示见 [[reference/components/talker|talker]]，玩家输入另见 [[reference/mechanisms/core/chat-text|聊天文本过滤与补全]]。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/mechanisms/core/index|核心系统与工具]]。

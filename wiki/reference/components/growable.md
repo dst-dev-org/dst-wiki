@@ -1,12 +1,12 @@
 ---
 title: "growable"
 created: "2026-10-12"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "配置多阶段成长、阶段回调与暂停恢复，修改树成长速度时隔离共享阶段表。"
 aliases: ["阶段成长", "树成长速度", "成长暂停", "成长阶段", "growable"]
 tags: [component, mechanism, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/growable.lua", "prefabs/evergreens.lua", "mainfunctions.lua", "entityscript.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：多个阶段的时长、进入阶段及自然成长；采收产物／采后再生用 [[reference/components/pickable]]，两者不是同一计时。[growable.lua:10](../../../raw/current/scripts/components/growable.lua#L10 [growable.lua:121](../../../raw/current/scripts/components/growable.lua#L121
 - 优先使用：先配置 stages，再 SetStage 和 StartGrowing；单纯换阶段不会开始计时。修改原树阶段时先复制共享表。[growable.lua:42](../../../raw/current/scripts/components/growable.lua#L42 [growable.lua:207](../../../raw/current/scripts/components/growable.lua#L207 [evergreens.lua:382](../../../raw/current/scripts/prefabs/evergreens.lua#L382
 - 重要副作用：DoGrowth 的目标阶段 pregrowfn → SetStage／fn → growfn → 继续计时；加载和离屏追赶不是每步完整自然回调。[growable.lua:121](../../../raw/current/scripts/components/growable.lua#L121 [growable.lua:254](../../../raw/current/scripts/components/growable.lua#L254 [growable.lua:273](../../../raw/current/scripts/components/growable.lua#L273
-- 修改边界：本页植物服务端配置；不要把离屏当暂停，或把阶段 time 写成数字。新植物的资源／工厂、播种／采收还需对应接入。[evergreens.lua:866](../../../raw/current/scripts/prefabs/evergreens.lua#L866 [evergreens.lua:893](../../../raw/current/scripts/prefabs/evergreens.lua#L893
+- 修改边界：本页植物服务端配置；不要把离屏当暂停，或把阶段 time 写成数字。新植物的资源／工厂、播种／采收还需对应接入。[evergreens.lua:864](../../../raw/current/scripts/prefabs/evergreens.lua#L864 [evergreens.lua:896](../../../raw/current/scripts/prefabs/evergreens.lua#L896
 
 ## 关键接口
 
@@ -45,7 +45,7 @@ OnSave 保存 stage／剩余／睡眠时间，不保存 pause 原因；OnLoad �
 
 ### 常绿树未来阶段时长减半并保留原版效果
 
-目标模组 `modmain.lua`；原版普通常绿树各高度工厂将实例名设 evergreen，PostInit 按实例名及原注册名分发，因此此入口也覆盖普通高／中／矮变体，不包含 sparse／twiggy。阶段数组及每项表共享，先分别浅复制，保留 time 以外字段和回调。[evergreens.lua:62](../../../raw/current/scripts/prefabs/evergreens.lua#L62 [evergreens.lua:348](../../../raw/current/scripts/prefabs/evergreens.lua#L348 [evergreens.lua:855](../../../raw/current/scripts/prefabs/evergreens.lua#L855 [evergreens.lua:989](../../../raw/current/scripts/prefabs/evergreens.lua#L989 [mainfunctions.lua:392](../../../raw/current/scripts/mainfunctions.lua#L392
+目标模组 `modmain.lua`；原版普通常绿树各高度工厂将实例名设 evergreen，PostInit 按实例名及原注册名分发，因此此入口也覆盖普通高／中／矮变体，不包含 sparse／twiggy。阶段数组及每项表共享，先分别浅复制，保留 time 以外字段和回调。[evergreens.lua:62](../../../raw/current/scripts/prefabs/evergreens.lua#L62 [evergreens.lua:348](../../../raw/current/scripts/prefabs/evergreens.lua#L348 [evergreens.lua:855](../../../raw/current/scripts/prefabs/evergreens.lua#L855 [evergreens.lua:992](../../../raw/current/scripts/prefabs/evergreens.lua#L992 [mainfunctions.lua:392](../../../raw/current/scripts/mainfunctions.lua#L392
 
 ```lua
 AddPrefabPostInit("evergreen", function(inst)
@@ -71,7 +71,7 @@ AddPrefabPostInit("evergreen", function(inst)
 end)
 ```
 
-原工厂已 StartGrowing，本例不重排当前阶段，**从以后读取阶段 time 时生效**；已存剩余也不直接减半。保留随机时长、春季调整、循环、工作量／外观 fn 及 growfn；树桩／烧毁无 growable 时跳过。停用后新初始化恢复原表，已有剩余不回滚。[evergreens.lua:893](../../../raw/current/scripts/prefabs/evergreens.lua#L893 [evergreens.lua:964](../../../raw/current/scripts/prefabs/evergreens.lua#L964 [growable.lua:267](../../../raw/current/scripts/components/growable.lua#L267
+原工厂已 StartGrowing，本例不重排当前阶段，**从以后读取阶段 time 时生效**；已存剩余也不直接减半。保留随机时长、春季调整、循环、工作量／外观 fn 及 growfn；树桩／烧毁无 growable 时跳过。停用后新初始化恢复原表，已有剩余不回滚。[evergreens.lua:896](../../../raw/current/scripts/prefabs/evergreens.lua#L896 [evergreens.lua:967](../../../raw/current/scripts/prefabs/evergreens.lua#L967 [growable.lua:267](../../../raw/current/scripts/components/growable.lua#L267
 
 新增成长对象可按原版“fn 改阶段状态、growfn 改成长效果”分工；不复制树专用回调或强制在每次读档发奖励。新增完整植物工厂尚不在本例覆盖。[evergreens.lua:246](../../../raw/current/scripts/prefabs/evergreens.lua#L246 [evergreens.lua:348](../../../raw/current/scripts/prefabs/evergreens.lua#L348
 
@@ -79,7 +79,7 @@ end)
 
 - **直接 stages[i].time=数字或改共享项**：StartGrowing 会调用 time；共享表会影响其他实例。按案例复制数组及每项，time 必须是函数。[growable.lua:62](../../../raw/current/scripts/components/growable.lua#L62 [evergreens.lua:382](../../../raw/current/scripts/prefabs/evergreens.lua#L382
 - **暂停自动跨存档，或 SetStage 就立即成熟**：Pause 原因没保存；SetStage 只调阶段 fn。重施玩法暂停；推进自然路径前确认已运行或暂停的计时状态。[growable.lua:207](../../../raw/current/scripts/components/growable.lua#L207 [growable.lua:227](../../../raw/current/scripts/components/growable.lua#L227
-- **magicgrowable=true 就能魔法催熟**：DoMagicGrowth 只委托 domagicgrowthfn；树另有 simplemagicgrower，不能仅靠标志补造实现。[growable.lua:117](../../../raw/current/scripts/components/growable.lua#L117 [evergreens.lua:901](../../../raw/current/scripts/prefabs/evergreens.lua#L901
+- **magicgrowable=true 就能魔法催熟**：DoMagicGrowth 只委托 domagicgrowthfn；树另有 simplemagicgrower，不能仅靠标志补造实现。[growable.lua:117](../../../raw/current/scripts/components/growable.lua#L117 [evergreens.lua:904](../../../raw/current/scripts/prefabs/evergreens.lua#L904
 
 ## 验证记录
 
@@ -90,3 +90,4 @@ end)
 
 相关：[[reference/components/pickable#关键接口]]；[[reference/components/workable#工作顺序与原版完成位置]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

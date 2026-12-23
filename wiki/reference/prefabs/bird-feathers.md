@@ -1,12 +1,12 @@
 ---
 title: "四色鸟羽（feather_crow、feather_robin、feather_robin_winter、feather_canary）"
 created: "2026-11-10"
-updated: "2026-11-16"
+updated: "2026-12-20"
 type: prefab
 summary: "一个工厂注册的四色鸟羽：鸦黑／红／蓝／金丝雀黄在属性上完全一致（40 叠、7.5 秒燃料、可装饰雪人），差异只落在掉落鸟种与配方消费上——16 条制作配方＋1 条拆解，表按颜色展开为 18 行；另有一个金值为 0 因而不能卖给猪王的 tradable 组件。"
 aliases: ["feather_crow", "feather_robin", "feather_robin_winter", "feather_canary", "黑色羽毛", "红色羽毛", "蓝色羽毛", "黄色羽毛", "鸟羽", "鸟羽毛", "乌鸦羽毛", "金丝雀羽毛"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/feathers.lua", "prefabs/birds.lua", "prefabs/buzzard.lua", "prefabs/penguin.lua", "prefabs/tumbleweed.lua", "prefabs/leafpile.lua", "prefabs/catcoon.lua", "prefabs/yot_catcoonshrine.lua", "stategraphs/SGcanarypoisoned.lua", "components/lootdropper.lua", "components/fueled.lua", "components/tradable.lua", "components/snowmandecoratable.lua", "components/hauntable.lua", "components/floater.lua", "prefabs/pigking.lua", "standardcomponents.lua", "actions.lua", "brains/catcoonbrain.lua", "tuning.lua", "recipes.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -41,11 +41,11 @@ size_class: standard
 | 属性 | 取值 | 定义处 | 结算处与条件 |
 |---|---|---|---|
 | 堆叠 | 40 | `maxsize = TUNING.STACK_SIZE_SMALLITEM`＝40。[定义](../../../raw/current/scripts/prefabs/feathers.lua#L34-L35)、[常量](../../../raw/current/scripts/tuning.lua#L83-L83) | `stackable.maxsize`，与同族 20 叠的麋鹿鹅／邪天翁羽毛不同 |
-| 燃料 | 7.5 秒 | `TINY_FUEL = seg_time*.25`，`seg_time`＝30 秒。[定义](../../../raw/current/scripts/prefabs/feathers.lua#L42-L43)、[常量与基准](../../../raw/current/scripts/tuning.lua#L19-L19)、[常量](../../../raw/current/scripts/tuning.lua#L1673-L1673) | `fuelvalue = fuel.fuelvalue * bonusmult * mult * wetmult * masterymult`；湿的羽毛再乘 `WET_FUEL_PENALTY`＝0.75。[结算](../../../raw/current/scripts/components/fueled.lua#L197-L212)、[湿惩罚](../../../raw/current/scripts/tuning.lua#L1671-L1671) |
-| 燃烧 | 7.5 秒 | `SMALL_BURNTIME = seg_time*.25`。[接线](../../../raw/current/scripts/prefabs/feathers.lua#L39-L40)、[常量](../../../raw/current/scripts/tuning.lua#L1681-L1681) | `MakeSmallBurnable` 把它写进 `burnable:SetBurnTime`。[helper](../../../raw/current/scripts/standardcomponents.lua#L164-L171) |
-| 漂浮 | `small`／偏移 0.05／缩放 0.95 | [接线](../../../raw/current/scripts/prefabs/feathers.lua#L26-L26) | `floater:SetSize`／`SetVerticalOffset`／`SetScale`。[helper](../../../raw/current/scripts/standardcomponents.lua#L1772-L1782) |
+| 燃料 | 7.5 秒 | `TINY_FUEL = seg_time*.25`，`seg_time`＝30 秒。[定义](../../../raw/current/scripts/prefabs/feathers.lua#L42-L43)、[常量与基准](../../../raw/current/scripts/tuning.lua#L19-L19)、[常量](../../../raw/current/scripts/tuning.lua#L1683) | `fuelvalue = fuel.fuelvalue * bonusmult * mult * wetmult * masterymult`；湿的羽毛再乘 `WET_FUEL_PENALTY`＝0.75。[结算](../../../raw/current/scripts/components/fueled.lua#L197-L212)、[湿惩罚](../../../raw/current/scripts/tuning.lua#L1681) |
+| 燃烧 | 7.5 秒 | `SMALL_BURNTIME = seg_time*.25`。[接线](../../../raw/current/scripts/prefabs/feathers.lua#L39-L40)、[常量](../../../raw/current/scripts/tuning.lua#L1691) | `MakeSmallBurnable` 把它写进 `burnable:SetBurnTime`。[helper](../../../raw/current/scripts/standardcomponents.lua#L166-L173) |
+| 漂浮 | `small`／偏移 0.05／缩放 0.95 | [接线](../../../raw/current/scripts/prefabs/feathers.lua#L26-L26) | `floater:SetSize`／`SetVerticalOffset`／`SetScale`。[helper](../../../raw/current/scripts/standardcomponents.lua#L1565-L1575) |
 
-名称核验（S1）：`NAMES.FEATHER_CROW`＝黑色羽毛、`FEATHER_ROBIN`＝红色羽毛、`FEATHER_ROBIN_WINTER`＝蓝色羽毛、`FEATHER_CANARY`＝黄色羽毛；四个 prefab 都没有 `SetPrefabName`／`nameoverride`，注册名与显示名一一对应。[CROW](../../../raw/current/scripts/languages/chinese_s.po#L342759-L342762)、[ROBIN](../../../raw/current/scripts/languages/chinese_s.po#L342764-L342767)、[ROBIN_WINTER](../../../raw/current/scripts/languages/chinese_s.po#L342769-L342772)、[CANARY](../../../raw/current/scripts/languages/chinese_s.po#L342754-L342757)
+名称核验（S1）：`NAMES.FEATHER_CROW`＝黑色羽毛、`FEATHER_ROBIN`＝红色羽毛、`FEATHER_ROBIN_WINTER`＝蓝色羽毛、`FEATHER_CANARY`＝黄色羽毛；四个 prefab 都没有 `SetPrefabName`／`nameoverride`，注册名与显示名一一对应。[CROW](../../../raw/current/scripts/languages/chinese_s.po#L345424-L345427)、[ROBIN](../../../raw/current/scripts/languages/chinese_s.po#L345429-L345432)、[ROBIN_WINTER](../../../raw/current/scripts/languages/chinese_s.po#L345434-L345437)、[CANARY](../../../raw/current/scripts/languages/chinese_s.po#L345419-L345422)
 
 ## 来源：谁掉什么
 
@@ -78,7 +78,7 @@ size_class: standard
 | `feather_robin` | `featherhat` | 2 | [L544](../../../raw/current/scripts/recipes.lua#L544-L544) |
 | `feather_robin` | `reflectivevest` | **3**（＋绳索 1、猪皮 2），`TECH.SCIENCE_ONE` | [L550](../../../raw/current/scripts/recipes.lua#L550-L550) |
 | `feather_robin` | `oceanfishingbobber_robin` | 1 | [L648](../../../raw/current/scripts/recipes.lua#L648-L648) |
-| `feather_robin` | `yoth_knighthat` 拆解 | 拆解返还 1 根（不是制作材料） | [L1741](../../../raw/current/scripts/recipes.lua#L1741-L1741) |
+| `feather_robin` | `yoth_knighthat` 拆解 | 拆解返还 1 根（不是制作材料） | [L1755](../../../raw/current/scripts/recipes.lua#L1755) |
 | `feather_robin_winter` | `blowdart_pipe` | 1（＋芦苇 2、犬牙 1），`TECH.SCIENCE_TWO` | [L485](../../../raw/current/scripts/recipes.lua#L485-L485) |
 | `feather_robin_winter` | `saddle_wathgrithr` | **6**（＋金块 4、大理石 3），需技能 `wathgrithr_beefalo_saddle` | [L194](../../../raw/current/scripts/recipes.lua#L194-L194) |
 | `feather_robin_winter` | `battlesong_container` | 2（＋木板 2、金块 3、蜂蜡 2），需技能 | [L195](../../../raw/current/scripts/recipes.lua#L195-L195)；[[reference/prefabs/character-containers|战斗号子罐与野餐盒]] |
@@ -95,17 +95,17 @@ size_class: standard
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 组件：`stackable` | `maxsize = 40` | 主模拟；四色一致 | [接线](../../../raw/current/scripts/prefabs/feathers.lua#L34-L35) |
-| 组件：`fuel` | `fuelvalue = TINY_FUEL`（7.5 秒） | 主模拟；`ADDFUEL` 交给 `fueled:TakeFuelItem` 结算，湿件 ×0.75 | [接线](../../../raw/current/scripts/prefabs/feathers.lua#L42-L43)、[动作](../../../raw/current/scripts/actions.lua#L2188-L2194) |
-| 组件：`burnable` | `MakeSmallBurnable(inst, SMALL_BURNTIME)`，烧完变灰 | 主模拟 | [接线](../../../raw/current/scripts/prefabs/feathers.lua#L39-L40)、[helper](../../../raw/current/scripts/standardcomponents.lua#L164-L171) |
-| 组件：`propagator` | `MakeSmallPropagator`：`flashpoint` 5–10、`propagaterange` 3–5、`heatoutput` 3–5 | 主模拟；靠近火源会被点燃 | [接线](../../../raw/current/scripts/prefabs/feathers.lua#L40-L40)、[helper](../../../raw/current/scripts/standardcomponents.lua#L200-L212) |
-| 组件：`hauntable` | `MakeHauntableLaunchAndIgnite`，但点火分支整段被 `#HAUNTFIX` 注释掉 | 主模拟；实际只有"抛飞"一条 | [接线](../../../raw/current/scripts/prefabs/feathers.lua#L45-L45)、[实现](../../../raw/current/scripts/standardcomponents.lua#L1191-L1216) |
+| 组件：`fuel` | `fuelvalue = TINY_FUEL`（7.5 秒） | 主模拟；`ADDFUEL` 交给 `fueled:TakeFuelItem` 结算，湿件 ×0.75 | [接线](../../../raw/current/scripts/prefabs/feathers.lua#L42-L43)、[动作](../../../raw/current/scripts/actions.lua#L2189-L2195) |
+| 组件：`burnable` | `MakeSmallBurnable(inst, SMALL_BURNTIME)`，烧完变灰 | 主模拟 | [接线](../../../raw/current/scripts/prefabs/feathers.lua#L39-L40)、[helper](../../../raw/current/scripts/standardcomponents.lua#L166-L173) |
+| 组件：`propagator` | `MakeSmallPropagator`：`flashpoint` 5–10、`propagaterange` 3–5、`heatoutput` 3–5 | 主模拟；靠近火源会被点燃 | [接线](../../../raw/current/scripts/prefabs/feathers.lua#L40-L40)、[helper](../../../raw/current/scripts/standardcomponents.lua#L202-L214) |
+| 组件：`hauntable` | `MakeHauntableLaunchAndIgnite` 只抛飞，不点火 | 主模拟；回调返回 true | [接线](../../../raw/current/scripts/prefabs/feathers.lua#L45-L45)、[实现](../../../raw/current/scripts/standardcomponents.lua#L1127-L1131)、[OnHauntLaunch](../../../raw/current/scripts/standardcomponents.lua#L1064-L1072) |
 | 组件：`inventoryitem` | `nobounce = true` | 主模拟 | [接线](../../../raw/current/scripts/prefabs/feathers.lua#L47-L48) |
 | 组件：`tradable` | 只 `AddComponent`，未设 `goldvalue` → 0 | 主模拟；猪王判定要求 > 0，故不可交易 | [接线](../../../raw/current/scripts/prefabs/feathers.lua#L50-L50)、[门槛](../../../raw/current/scripts/prefabs/pigking.lua#L605-L605) |
 | 组件：`snowmandecor` | 仅标记组件；真正的动画数据在 `ITEM_DATA` | 主模拟；装饰时按 `hash(prefab)` 查表并从背包扣件 | [接线](../../../raw/current/scripts/prefabs/feathers.lua#L52-L52)、[数据](../../../raw/current/scripts/components/snowmandecoratable.lua#L18-L22)、[建表](../../../raw/current/scripts/components/snowmandecoratable.lua#L44-L49)、[扣件](../../../raw/current/scripts/components/snowmandecoratable.lua#L258-L264) |
-| 组件：`floater` | `small`／0.05／0.95 | 主模拟；落水时加成湿度与降温由 `OnLandedServer` 处理 | [接线](../../../raw/current/scripts/prefabs/feathers.lua#L26-L26)、[落地](../../../raw/current/scripts/components/floater.lua#L146-L158) |
+| 组件：`floater` | `small`／0.05／0.95 | 主模拟；落水时加成湿度与降温由 `OnLandedServer` 处理 | [接线](../../../raw/current/scripts/prefabs/feathers.lua#L26-L26)、[落地](../../../raw/current/scripts/components/floater.lua#L167-L179) |
 | 标签：`cattoy` | 浣猫接受带此标签的物品作玩具 | 两端均有；喂食换礼物 | [接受判定](../../../raw/current/scripts/prefabs/catcoon.lua#L273-L279)、[行为树](../../../raw/current/scripts/brains/catcoonbrain.lua#L44-L44) |
 | 标签：`birdfeather` | 猫年神龛只收带此标签的供奉品 | 两端均有；全库仅此一处消费 | [供奉判定](../../../raw/current/scripts/prefabs/yot_catcoonshrine.lua#L85-L87) |
-| 关联 Prefab：`featherpencil`／`blowdart_*`／`featherhat`／`oceanfishingbobber_*` | **16 条制作配方**消费这四色羽毛，另 **1 条拆解**（`yoth_knighthat`）**返还**红羽；表因羽毛帽一行吃两色而展开为 18 行 | 配方见上表 | [[reference/prefabs/ranged-weapons]]、[[reference/prefabs/hats-event]]、[拆解](../../../raw/current/scripts/recipes.lua#L1741-L1741) |
+| 关联 Prefab：`featherpencil`／`blowdart_*`／`featherhat`／`oceanfishingbobber_*` | **16 条制作配方**消费这四色羽毛，另 **1 条拆解**（`yoth_knighthat`）**返还**红羽；表因羽毛帽一行吃两色而展开为 18 行 | 配方见上表 | [[reference/prefabs/ranged-weapons]]、[[reference/prefabs/hats-event]]、[拆解](../../../raw/current/scripts/recipes.lua#L1755) |
 | 资源：`anim/feather_<name>.zip` | 每条注册只带自己那份动画包 | 原版资源，不随页分发 | [assets](../../../raw/current/scripts/prefabs/feathers.lua#L3-L6) |
 
 ## 典型接入
@@ -133,7 +133,7 @@ end
 
 - **误区：四色羽毛属性不同。** 四个注册走同一个 `makefeather`，没有任何按 `name` 的分支；堆叠、燃料、燃烧时间、漂浮参数全部相同，差异只在资源名与配方。[工厂](../../../raw/current/scripts/prefabs/feathers.lua#L1-L57)
 - **误区：挂了 `tradable` 就能卖给猪王。** `goldvalue` 默认 0，猪王要求 > 0；本页四个 prefab 都没有赋值。[默认](../../../raw/current/scripts/components/tradable.lua#L3-L3)、[判定](../../../raw/current/scripts/prefabs/pigking.lua#L605-L605)
-- **误区：`MakeHauntableLaunchAndIgnite` 会让作祟点燃羽毛。** 这个 build 里点火段被 `#HAUNTFIX` 注释掉，只剩抛飞；抛飞结果与 `MakeHauntableLaunch` 相同，但那段注释把 `return true` 一起注掉了，回调恒返回 false，于是 `DoHaunt` 走失败分支——`haunted` 标志（连带 `haunted` 标签）与 shader／FX 仍由 else 分支置真，但不派发 `haunted` 事件、也不清 `hauntvalue`（`MakeHauntableLaunch` 成功时返回 true 并派发）。[被注掉的 return](../../../raw/current/scripts/standardcomponents.lua#L1213-L1215)、[成功分支](../../../raw/current/scripts/components/hauntable.lua#L88-L98)、[else 分支](../../../raw/current/scripts/components/hauntable.lua#L106-L112)、[对照](../../../raw/current/scripts/standardcomponents.lua#L1053-L1069)
+- **误区：`MakeHauntableLaunchAndIgnite` 会让作祟点燃羽毛。** 与 `MakeHauntableLaunch` 共用 `OnHauntLaunch`，只抛飞，不点火。回调返回 true，未被拟态拦截时 `DoHaunt` 向羽毛派发 `haunted` 事件。有作祟者且未设置 `no_wipe_value` 时，随后清空 `hauntvalue`。[抛飞回调](../../../raw/current/scripts/standardcomponents.lua#L1064-L1072)、[成功分支](../../../raw/current/scripts/components/hauntable.lua#L82-L104)、[对照](../../../raw/current/scripts/standardcomponents.lua#L1092-L1096)
 - **边界：金丝雀羽毛不是 10%。** 随机表是"羽毛 0.1＋小块肉 1，抽 1 次"，权重归一后 1/11≈9.09%；`.1` 只是权重而不是概率。[权重](../../../raw/current/scripts/prefabs/birds.lua#L324-L324)、[抽表](../../../raw/current/scripts/components/lootdropper.lua#L99-L112)
 - **边界：乌鸦羽毛不只来自乌鸦。** 秃鹫 0.33、企鹅 0.2、海鹦 50%（它自己的表却掉 `feather_crow`）、风滚草与落叶堆也在表内。[秃鹫](../../../raw/current/scripts/prefabs/buzzard.lua#L19-L24)、[企鹅](../../../raw/current/scripts/prefabs/penguin.lua#L36-L41)、[海鹦](../../../raw/current/scripts/prefabs/birds.lua#L430-L434)
 - **边界：月光变体的鸟不掉羽毛。** 秃鹫的 `buzzard_lunar` 表把 `feather_crow` 一行注释掉了。[表](../../../raw/current/scripts/prefabs/buzzard.lua#L218-L223)
@@ -142,6 +142,7 @@ end
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。羽毛的抛飞回调返回真。未被拟态拦截时派发 haunted，有作祟者且未设 no_wipe_value 时清空作祟值。仅静态核对，未实机测试。
 - 源码审阅：2026-11-10，Steam buildid 26474873。通读 `prefabs/feathers.lua` 全文（四注册、共用工厂、组件顺序）；`prefabs/birds.lua` 的 `makebird` 掉落段与海鹦定制表；`buzzard.lua`／`penguin.lua` 的两张 `SetChanceLootTable`；`tumbleweed.lua` 的权重表与 3 次抽取；`leafpile.lua` 的 DEBRIS 表与分支选择；`catcoon.lua` 的 `cattoy` 接受判定与礼物表；`yot_catcoonshrine.lua` 的 `birdfeather` 判定；`SGcanarypoisoned.lua` 的爆毒／复原掉落；`lootdropper.lua` 的 `PickRandomLoot`／`GenerateLoot`；`fueled.lua` 的 `TakeFuelItem`；`tradable.lua` 默认值与 `pigking.lua` 门槛；`snowmandecoratable.lua` 的 `ITEM_DATA` 与扣件；`standardcomponents.lua` 的四个 helper；`tuning.lua` 的 `STACK_SIZE_SMALLITEM`／`TINY_FUEL`／`SMALL_BURNTIME`／`WET_FUEL_PENALTY`；`recipes.lua` 的 16 条制作＋1 条拆解（按颜色展开 18 行）；`chinese_s.po` 四色名称。
   检索范围：`feather_` 与四个注册名的定向检索，覆盖 `recipes.lua`、`birds.lua`、`buzzard.lua`、`penguin.lua`、`tumbleweed.lua`、`leafpile.lua`、`catcoon.lua`、`yot_catcoonshrine.lua`、`SGcanarypoisoned.lua`、`snowmandecoratable.lua`；未覆盖：其它模组注入路径、装饰界面的客户端实现、浣猫礼物的层级概率。
 - 游戏运行：未运行。所有百分比为源码权重推导（`math.random()` 端点与权重和），天数换算基准 `total_day_time`＝480 秒、`seg_time`＝30 秒。

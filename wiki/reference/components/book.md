@@ -1,12 +1,12 @@
 ---
 title: "book"
 created: "2026-10-20"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "技能书的阅读／翻阅效果、成功后按次消费与精神结算；保留读者分支、回调返回和原书效果。"
 aliases: ["睡前故事阅读精神消耗减半", "技能书阅读效果", "book"]
 tags: [component, item, callback, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/book.lua", "components/reader.lua", "prefabs/books.lua", "actions.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：物品侧提供 OnRead／OnPeruse，由人物 [[reference/components/reader]] 选择正式阅读或翻阅；不自动赋予任何角色读书能力。[分派](../../../raw/current/scripts/components/reader.lua#L46-L60) [动作](../../../raw/current/scripts/actions.lua#L1328-L1339)
+- 职责与适用：物品侧提供 OnRead／OnPeruse，由人物 [[reference/components/reader]] 选择正式阅读或翻阅；不自动赋予任何角色读书能力。[分派](../../../raw/current/scripts/components/reader.lua#L46-L60) [动作](../../../raw/current/scripts/actions.lua#L1329-L1340)
 - 优先使用：SetOnRead／SetOnPeruse 配效果，SetReadSanity／SetPeruseSanity 配有符号精神增量；原书局部数值修改优先保留既有回调。[设置](../../../raw/current/scripts/components/book.lua#L5-L24)
 - 重要副作用：Interact 只在存在回调且返回真值时 ConsumeUse；回调遗漏 return 得到 nil，不扣次数也不走默认成功结算。没有回调则默认成功但不扣次数。[执行](../../../raw/current/scripts/components/book.lua#L26-L43)
 - 修改边界：正式阅读成功且人物有 sanity 才生成组件配置的 FX 并结算 read_sanity×读者倍率；翻阅用 peruse_sanity，不乘该倍率。业务回调仍可能自己处理失败罚值，不把默认分支等同全部书。[结算](../../../raw/current/scripts/components/book.lua#L45-L80)
@@ -31,7 +31,7 @@ status: active
 | `ConsumeUse()` | 有 finiteuses 时 Use(1)，不是所有 READ 动作自动扣次数；原书把耗尽回调设为移除实体。[消费](../../../raw/current/scripts/components/book.lua#L26-L30) [原挂载](../../../raw/current/scripts/prefabs/books.lua#L1024-L1037) |
 | `SetFx(fx,fxmount)` | 骑乘 FX 未提供时回落普通 FX；正式阅读按骑乘选择、定位／旋转，骑乘时转 SixFaced。无 sanity 的读者不走这段默认 FX。[配置](../../../raw/current/scripts/components/book.lua#L21-L24) [消费](../../../raw/current/scripts/components/book.lua#L61-L80) |
 
-原书在 pristine 前加 book 标签，服务端按 def 配组件、回调、数值及有限次数；组件构造本身不补客户端标签。地面候选检查 reader 标签和 fire／smolder，库存候选只检查 reader；直接调用不继承这些候选门禁。[工厂](../../../raw/current/scripts/prefabs/books.lua#L1009-L1037) [地面](../../../raw/current/scripts/componentactions.lua#L228-L232) [库存](../../../raw/current/scripts/componentactions.lua#L2583-L2587)
+原书在 pristine 前加 book 标签，服务端按 def 配组件、回调、数值及有限次数；组件构造本身不补客户端标签。地面候选检查 reader 标签和 fire／smolder，库存候选只检查 reader；直接调用不继承这些候选门禁。[工厂](../../../raw/current/scripts/prefabs/books.lua#L1009-L1037) [地面](../../../raw/current/scripts/componentactions.lua#L228-L232) [库存](../../../raw/current/scripts/componentactions.lua#L2592-L2596)
 
 ## 典型接入
 
@@ -55,7 +55,7 @@ end)
 
 - **回调完成效果但没 return true**：Interact 得 nil，默认成功消费／精神／FX 不发生，而回调副作用未回滚；明确约定成功和失败。[顺序](../../../raw/current/scripts/components/book.lua#L32-L43)
 - **SetReadSanity(10) 表示消耗十点**：这里是传给 DoDelta 的有符号增量，默认正值增加；负消耗与读者倍率分别设计。[结算](../../../raw/current/scripts/components/book.lua#L55-L59)
-- **只加 book 就复现完整阅读**：客户端候选、reader、实际 SG、资源与物品宿主仍需接入；本例只修改现成原书，不交付新技能书工程。[动作](../../../raw/current/scripts/actions.lua#L1328-L1339) [工厂](../../../raw/current/scripts/prefabs/books.lua#L1009-L1037)
+- **只加 book 就复现完整阅读**：客户端候选、reader、实际 SG、资源与物品宿主仍需接入；本例只修改现成原书，不交付新技能书工程。[动作](../../../raw/current/scripts/actions.lua#L1329-L1340) [工厂](../../../raw/current/scripts/prefabs/books.lua#L1009-L1037)
 
 ## 验证记录
 
@@ -68,3 +68,4 @@ end)
 相关：[[reference/components/finiteuses]]；[[reference/components/sanity]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 3 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-08）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "possessedaxe"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "露西斧（Lucy）的归属与复原组件：只认 woodcutter（伍迪）主人，与玩家 userid 建立持久链接，等待期超时或主人不合格即还原为普通斧（可带剩余耐久与特效），支持存档续等。"
 aliases: ["possessedaxe", "露西斧组件", "Lucy 复原", "possessed axe"]
 tags: [component, item, callback, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/possessedaxe.lua", "prefabs/lucy.lua", "prefabs/woodie.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -70,3 +70,4 @@ inst.components.possessedaxe.transform_fx = "lucy_transform_fx"
 相关链接：[[reference/components/sentientaxe]]、[[reference/components/inventoryitem]]、[[reference/components/equippable]]、[[reference/components/finiteuses]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：tuning.lua 本版新增/调整键不含 LUCY_REVERT_TIME 等本页数值（全文无 LUCY 改动）；页内只把 revert_fx／transform_fx 列作名字，不依赖特效自删；其余 sources 未变，未指向 tuning.lua 的源码链接。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

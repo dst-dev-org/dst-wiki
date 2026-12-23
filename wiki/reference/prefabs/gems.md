@@ -1,12 +1,12 @@
 ---
 title: "宝石族（紫宝石、蓝宝石、红宝石、橙宝石、黄宝石、绿宝石、彩虹宝石）"
 created: "2026-11-08"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "prefabs/gem.lua 单工厂 buildgem 注册的七种可拾取宝石：同一实体模板（可堆叠 40、ELEMENTAL 可食、GEM 材料修复者、鼹鼠饵料），颜色差异只有动画、浮力参数与注册名；主要消费是配方材料、蟹王嵌彩与档案馆开关（opal）。"
 aliases: ["purplegem", "bluegem", "redgem", "orangegem", "yellowgem", "greengem", "opalpreciousgem", "紫宝石", "蓝宝石", "红宝石", "橙宝石", "黄宝石", "绿宝石", "彩虹宝石", "宝石族", "Iridescent Gem"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/gem.lua", "recipes.lua", "componentactions.lua", "prefabs/crabking.lua", "prefabs/archive_props.lua", "prefabs/tumbleweed.lua", "prefabs/bishop.lua", "prefabs/dragonfly.lua", "prefabs/pigking.lua", "components/quaker.lua", "components/repairable.lua", "components/repairer.lua", "constants.lua", "tuning.lua", "prefabs/mole.lua", "brains/molebrain.lua", "prefabs/rocky.lua", "prefabs/rocky_boss.lua", "prefabs/dustmoth.lua", "prefabs/compostingbin.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,8 +18,8 @@ status: active
 ## 快速判断
 
 - 职责与适用：`prefabs/gem.lua` 用单一工厂 `buildgem(colour, precious)` 注册 7 个矿物类材料物品：六色常规宝石 `purplegem`／`bluegem`／`redgem`／`orangegem`／`yellowgem`／`greengem` 与 `opalpreciousgem`（彩虹宝石）。七注册共用同一 fn：可堆叠 40、ELEMENTAL 食物类型（喂矿物食性生物）、GEM 材料修复者、鼹鼠饵料与交易接受门槛。[工厂与注册](../../../raw/current/scripts/prefabs/gem.lua#L17-L101)
-- 优先使用：查宝石组件、获取与消费路径读本页；配方用量直达 [recipes.lua](../../../raw/current/scripts/recipes.lua)；给新物品借鉴"单工厂多色变体"组装时看注册表；蟹王嵌彩行为见 [crabking.lua](../../../raw/current/scripts/prefabs/crabking.lua#L1360-L1378)。
-- 重要副作用：地上宝石带 `quakedebris` 标签，洞穴地震落石落点 2 距离内会将其砸碎移除（[quaker.lua L25](../../../raw/current/scripts/components/quaker.lua#L25)、[L228-L235](../../../raw/current/scripts/components/quaker.lua#L228-L235)）；`sparkletask` 闪光任务只在 master sim 建立。
+- 优先使用：查宝石组件、获取与消费路径读本页；配方用量直达 [recipes.lua](../../../raw/current/scripts/recipes.lua)；给新物品借鉴"单工厂多色变体"组装时看注册表；蟹王嵌彩行为见 [crabking.lua](../../../raw/current/scripts/prefabs/crabking.lua#L1362-L1380)。
+- 重要副作用：地上宝石带 `quakedebris` 标签，洞穴地震落石落点 2 距离内会将其砸碎移除（[quaker.lua L25](../../../raw/current/scripts/components/quaker.lua#L25)、[L235-L242](../../../raw/current/scripts/components/quaker.lua#L235-L242)）；`sparkletask` 闪光任务只在 master sim 建立。
 - 修改边界：同类矿物材料（燧石、石头、大理石、金块）见 [[reference/prefabs/basic-mineral-materials]]；颜色差异全部来自工厂闭包参数，原版 fn 内无按颜色的组件分支；给个别宝石加组件用 `AddPrefabPostInit`。`repairer` 的 GEM 材料在原版没有 `repairable` 消费者（见陷阱），模组接入需自行配对。
 
 ## 注册与构造
@@ -35,27 +35,27 @@ status: active
 
 ### 配方与转化
 
-- **合成获得**：`purplegem` = redgem＋bluegem（[recipes.lua L468](../../../raw/current/scripts/recipes.lua#L468)，`TECH.MAGIC_TWO`）；Wilson 炼金技能转化链 7 条：蓝↔红互转各 1 条、紫、橙（紫×3）、黄（橙×3）、绿（黄×3）、彩虹宝石（五色＋蓝共 6 宝石）[L1465-L1473](../../../raw/current/scripts/recipes.lua#L1465-L1473)。
-- **作为材料**（配方数按快照 `recipes.lua` 计）：红／蓝／紫用量最大——法杖 [firestaff L492](../../../raw/current/scripts/recipes.lua#L492)、[icestaff L493](../../../raw/current/scripts/recipes.lua#L493)、护符 [L674-L676](../../../raw/current/scripts/recipes.lua#L674-L676)、远古四色护符／法杖 [L799-L804](../../../raw/current/scripts/recipes.lua#L799-L804)、夜灯 [L434](../../../raw/current/scripts/recipes.lua#L434)、盐盒 [L564](../../../raw/current/scripts/recipes.lua#L564)、弹弓弹药与框架 [L219-L244](../../../raw/current/scripts/recipes.lua#L219-L244)、哑铃 [L258-L262](../../../raw/current/scripts/recipes.lua#L258-L262)、WX-78 模块 [L766-L784](../../../raw/current/scripts/recipes.lua#L766-L784) 等。`opalpreciousgem` 仅 2 条配方：[book_moon L286](../../../raw/current/scripts/recipes.lua#L286) 与彩虹转化；`opalstaff` 无合成配方，拆解返还 1 颗彩虹宝石（[DeconstructRecipe L1637](../../../raw/current/scripts/recipes.lua#L1637)）。
-- **掉落获得**：风滚草 6 色低概率（[tumbleweed.lua L157-L162](../../../raw/current/scripts/prefabs/tumbleweed.lua#L157-L162)，chance 0.01–0.04）；发条主教紫宝石必掉（[bishop.lua L41-L53](../../../raw/current/scripts/prefabs/bishop.lua#L41-L53)）；龙蝇 6 色大量掉落（[dragonfly.lua L62-L74](../../../raw/current/scripts/prefabs/dragonfly.lua#L62-L74)）；洞穴地震稀有碎屑红／蓝宝石（[quaker.lua L773-L774](../../../raw/current/scripts/components/quaker.lua#L773-L774)）。未检：遗迹箱子与场景脚本散布（`scenarios/`、`map/` 有命中，未逐条核验概率）。
+- **合成获得**：`purplegem` = redgem＋bluegem（[recipes.lua L468](../../../raw/current/scripts/recipes.lua#L468)，`TECH.MAGIC_TWO`）；Wilson 炼金技能转化链 7 条：蓝↔红互转各 1 条、紫、橙（紫×3）、黄（橙×3）、绿（黄×3）、彩虹宝石（五色＋蓝共 6 宝石）[L1475-L1483](../../../raw/current/scripts/recipes.lua#L1475-L1483)。
+- **作为材料**（配方数按快照 `recipes.lua` 计）：红／蓝／紫用量最大——法杖 [firestaff L492](../../../raw/current/scripts/recipes.lua#L492)、[icestaff L493](../../../raw/current/scripts/recipes.lua#L493)、护符 [L674-L676](../../../raw/current/scripts/recipes.lua#L674-L676)、远古四色护符／法杖 [L799-L804](../../../raw/current/scripts/recipes.lua#L799-L804)、夜灯 [L434](../../../raw/current/scripts/recipes.lua#L434)、盐盒 [L564](../../../raw/current/scripts/recipes.lua#L564)、弹弓弹药与框架 [L219-L244](../../../raw/current/scripts/recipes.lua#L219-L244)、哑铃 [L258-L262](../../../raw/current/scripts/recipes.lua#L258-L262)、WX-78 模块 [L766-L784](../../../raw/current/scripts/recipes.lua#L766-L784) 等。`opalpreciousgem` 仅 2 条配方：[book_moon L286](../../../raw/current/scripts/recipes.lua#L286) 与彩虹转化；`opalstaff` 无合成配方，拆解返还 1 颗彩虹宝石（[DeconstructRecipe L1649](../../../raw/current/scripts/recipes.lua#L1649)）。
+- **掉落获得**：风滚草 6 色低概率（[tumbleweed.lua L157-L162](../../../raw/current/scripts/prefabs/tumbleweed.lua#L157-L162)，chance 0.01–0.04）；发条主教紫宝石必掉（[bishop.lua L41-L53](../../../raw/current/scripts/prefabs/bishop.lua#L41-L53)）；龙蝇 6 色大量掉落（[dragonfly.lua L62-L74](../../../raw/current/scripts/prefabs/dragonfly.lua#L62-L74)）；洞穴地震稀有碎屑红／蓝宝石（[quaker.lua L780-L781](../../../raw/current/scripts/components/quaker.lua#L780-L781)）。未检：遗迹箱子与场景脚本散布（`scenarios/`、`map/` 有命中，未逐条核验概率）。
 
 ### 特色消费：蟹王嵌彩与档案馆开关
 
-- **蟹王嵌彩**：玩家对蟹王空巢槽递交宝石积攒 `gemcount`（[crabking.lua L1360-L1378](../../../raw/current/scripts/prefabs/crabking.lua#L1360-L1378)）；蓝宝石扩冰冻距离／加冰墙血量（[L212](../../../raw/current/scripts/prefabs/crabking.lua#L212)、[L910](../../../raw/current/scripts/prefabs/crabking.lua#L910)），紫宝石加冻抗与回血（[L756-L768](../../../raw/current/scripts/prefabs/crabking.lua#L756-L768)）；`opalpreciousgem` 计数时按 6 色＋opal 各加 1，且发光判定视作任意颜色（[L293](../../../raw/current/scripts/prefabs/crabking.lua#L293)）；战利品选择：已嵌珍珠（`gemcount.pearl > 0`）直接出珍珠款饰品；未嵌珍珠时需 opal≥3 且寄居蟹已交出珍珠（`hermit.pearlgiven`）才改珍珠款，其余出普通款（[GetWintersFeastOrnaments L1497-L1505](../../../raw/current/scripts/prefabs/crabking.lua#L1497-L1505)）。
+- **蟹王嵌彩**：玩家对蟹王空巢槽递交宝石积攒 `gemcount`（[crabking.lua L1362-L1380](../../../raw/current/scripts/prefabs/crabking.lua#L1362-L1380)）；蓝宝石扩冰冻距离／加冰墙血量（[L214](../../../raw/current/scripts/prefabs/crabking.lua#L214)、[L912](../../../raw/current/scripts/prefabs/crabking.lua#L912)），紫宝石加冻抗与回血（[L758-L770](../../../raw/current/scripts/prefabs/crabking.lua#L758-L770)）；`opalpreciousgem` 计数时按 6 色＋opal 各加 1，且发光判定视作任意颜色（[L295](../../../raw/current/scripts/prefabs/crabking.lua#L295)）；战利品选择：已嵌珍珠（`gemcount.pearl > 0`）直接出珍珠款饰品；未嵌珍珠时需 opal≥3 且寄居蟹已交出珍珠（`hermit.pearlgiven`）才改珍珠款，其余出普通款（[GetWintersFeastOrnaments L1499-L1507](../../../raw/current/scripts/prefabs/crabking.lua#L1499-L1507)）。
 - **档案馆开关 `archive_switch`**：trader 只接受 `opalpreciousgem`，其他宝石报 `WRONGGEM`（[archive_props.lua L683-L690](../../../raw/current/scripts/prefabs/archive_props.lua#L683-L690)）；提交后进入 pickable 供玩家取回（[L821-L842](../../../raw/current/scripts/prefabs/archive_props.lua#L821-L842)），存档恢复时 `spawnopal` 生成一颗并经 `trader:AcceptGift(nil, opal, 1)` 交给开关，恢复嵌宝状态（[OnLoadPostPassSwitch L886-L891](../../../raw/current/scripts/prefabs/archive_props.lua#L886-L891)）。
-- **进食与饵料**：ELEMENTAL 食性消费者——鼹鼠 [mole.lua L229](../../../raw/current/scripts/prefabs/mole.lua#L229)、尘蛾 [dustmoth.lua L257](../../../raw/current/scripts/prefabs/dustmoth.lua#L257)、石虾及其头目 [rocky.lua L214-L215](../../../raw/current/scripts/prefabs/rocky.lua#L214-L215)、[rocky_boss.lua L496](../../../raw/current/scripts/prefabs/rocky_boss.lua#L496)；堆肥桶**拒收** ELEMENTAL（`DONT_ACCEPT_FOODTYPES` 清单 [compostingbin.lua L16-L21](../../../raw/current/scripts/prefabs/compostingbin.lua#L16-L21)，[L202](../../../raw/current/scripts/prefabs/compostingbin.lua#L202) 以 `not DONT_ACCEPT_FOODTYPES[foodtype]` 判定，宝石进不了堆肥桶）。`molebait` 标签使鼹鼠 AI 主动捡走地面宝石（[molebrain.lua L64](../../../raw/current/scripts/brains/molebrain.lua#L64)）。
+- **进食与饵料**：ELEMENTAL 食性消费者——鼹鼠 [mole.lua L229](../../../raw/current/scripts/prefabs/mole.lua#L229)、尘蛾 [dustmoth.lua L257](../../../raw/current/scripts/prefabs/dustmoth.lua#L257)、石虾及其头目 [rocky.lua L214-L215](../../../raw/current/scripts/prefabs/rocky.lua#L214-L215)、[rocky_boss.lua L497](../../../raw/current/scripts/prefabs/rocky_boss.lua#L497)；堆肥桶**拒收** ELEMENTAL（`DONT_ACCEPT_FOODTYPES` 清单 [compostingbin.lua L16-L21](../../../raw/current/scripts/prefabs/compostingbin.lua#L16-L21)，[L202](../../../raw/current/scripts/prefabs/compostingbin.lua#L202) 以 `not DONT_ACCEPT_FOODTYPES[foodtype]` 判定，宝石进不了堆肥桶）。`molebait` 标签使鼹鼠 AI 主动捡走地面宝石（[molebrain.lua L64](../../../raw/current/scripts/brains/molebrain.lua#L64)）。
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 组件：edible | `foodtype = FOODTYPE.ELEMENTAL`，`hungervalue = 5` | 七注册同值；只喂矿物食性生物，玩家无法经进食获得收益未核验 | [gem.lua L67-L70](../../../raw/current/scripts/prefabs/gem.lua#L67-L70)；消费者见上文进食小节 |
-| 组件：tradable | 无参挂载（`goldvalue` 保持默认 0） | GIVE 动作的组件入口按 `tradable` 组件注册——没有该组件的物品对交易者不出现 GIVE 选项；猪王侧再按 `goldvalue > 0` 过滤，宝石不被猪王接受 | [gem.lua L69](../../../raw/current/scripts/prefabs/gem.lua#L69)、[componentactions.lua L1860-L1870](../../../raw/current/scripts/componentactions.lua#L1860-L1870)、[pigking.lua L604-L605](../../../raw/current/scripts/prefabs/pigking.lua#L604-L605) |
-| 组件：repairer | `repairmaterial = MATERIALS.GEM`（常量值 `"gem"`），`workrepairvalue = TUNING.REPAIR_GEMS_WORK = 1` | 七注册同值；原版无 `repairable` 结构配 GEM 材料（全域检索仅本文件命中），接入见典型接入 | [gem.lua L74-L76](../../../raw/current/scripts/prefabs/gem.lua#L74-L76)、[constants.lua L1940-L1958](../../../raw/current/scripts/constants.lua#L1940-L1958)、[tuning.lua L2106](../../../raw/current/scripts/tuning.lua#L2106)；[[reference/components/repairer]]、[[reference/components/repairable]] |
+| 组件：tradable | 无参挂载（`goldvalue` 保持默认 0） | GIVE 动作的组件入口按 `tradable` 组件注册——没有该组件的物品对交易者不出现 GIVE 选项；猪王侧再按 `goldvalue > 0` 过滤，宝石不被猪王接受 | [gem.lua L69](../../../raw/current/scripts/prefabs/gem.lua#L69)、[componentactions.lua L1869-L1879](../../../raw/current/scripts/componentactions.lua#L1869-L1879)、[pigking.lua L604-L605](../../../raw/current/scripts/prefabs/pigking.lua#L604-L605) |
+| 组件：repairer | `repairmaterial = MATERIALS.GEM`（常量值 `"gem"`），`workrepairvalue = TUNING.REPAIR_GEMS_WORK = 1` | 七注册同值；原版无 `repairable` 结构配 GEM 材料（全域检索仅本文件命中），接入见典型接入 | [gem.lua L74-L76](../../../raw/current/scripts/prefabs/gem.lua#L74-L76)、[constants.lua L1939-L1957](../../../raw/current/scripts/constants.lua#L1939-L1957)、[tuning.lua L2116](../../../raw/current/scripts/tuning.lua#L2116)；[[reference/components/repairer]]、[[reference/components/repairable]] |
 | 组件：stackable／inventoryitem／inspectable／bait | `maxsize = TUNING.STACK_SIZE_SMALLITEM`（40）；`bait` 无参 | 七注册同值；`inventoryitem` 默认配置 | [gem.lua L72-L83](../../../raw/current/scripts/prefabs/gem.lua#L72-L83)、[tuning.lua L83](../../../raw/current/scripts/tuning.lua#L83) |
-| API／数据：`quakedebris` 标签 | 地震落石落点扫描 `SMASHABLE_TAGS` 命中后直接 `Remove` | 洞穴地震期间地面宝石会被后续落石砸碎 | [quaker.lua L25](../../../raw/current/scripts/components/quaker.lua#L25)、[L228-L235](../../../raw/current/scripts/components/quaker.lua#L228-L235) |
+| API／数据：`quakedebris` 标签 | 地震落石落点扫描 `SMASHABLE_TAGS` 命中后直接 `Remove` | 洞穴地震期间地面宝石会被后续落石砸碎 | [quaker.lua L25](../../../raw/current/scripts/components/quaker.lua#L25)、[L235-L242](../../../raw/current/scripts/components/quaker.lua#L235-L242) |
 | API／数据：sparkle 任务 | `OnEntityWake` 起 4–5 秒随机延迟播 `colour.."gem_sparkle"` 再回 idle，唤醒才排程 | 仅 master sim（赋值在 mastersim 分支之后）；动画同步依赖实体 AnimState 复制 | [gem.lua L18-L33](../../../raw/current/scripts/prefabs/gem.lua#L18-L33)、[L87-L88](../../../raw/current/scripts/prefabs/gem.lua#L87-L88) |
-| 关联 Prefab：`crabking` | 嵌彩消费方，按注册名判色 | 见获取与主要消费 | [[reference/prefabs/crab_king_bubble1]]；主逻辑 [crabking.lua](../../../raw/current/scripts/prefabs/crabking.lua#L1360-L1378) |
+| 关联 Prefab：`crabking` | 嵌彩消费方，按注册名判色 | 见获取与主要消费 | [[reference/prefabs/crab_king_bubble1]]；主逻辑 [crabking.lua](../../../raw/current/scripts/prefabs/crabking.lua#L1362-L1380) |
 | 关联 Prefab：`archive_switch` | trader／pickable 消费 opal | 仅 opalpreciousgem | [archive_props.lua L1194](../../../raw/current/scripts/prefabs/archive_props.lua#L1194)；档案馆机制 [[reference/components/archivemanager]] |
 | 资源：`anim/gems.zip` | 七色共用一个 bank/build `gems` | 工厂 assets 单一声明 | [gem.lua L1-L4](../../../raw/current/scripts/prefabs/gem.lua#L1-L4) |
 
@@ -96,3 +96,4 @@ end)
 
 返回 [[index/reference/prefabs/base-and-mineral-materials-index|基础与矿物材料]]、[[index/reference/prefabs/index|原版 Prefab 索引]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

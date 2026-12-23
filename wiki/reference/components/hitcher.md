@@ -1,12 +1,12 @@
 ---
 title: "hitcher"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "管理拴柱侧占用、锁定标签与双方回调，区分动作候选锁、关系建立和宿主销毁清理。"
 aliases: ["装扮台锁定拴牛交互", "拴柱占用", "hitcher"]
 tags: [component, building, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/hitcher.lua", "components/hitchable.lua", "componentactions.lua", "actions.lua", "prefabs/beefalo_groomer.lua", "prefabs/yotb_post.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：拴柱侧保存 hitched 引用、可占用／锁定标志，配合生物侧 [[reference/components/hitchable]]；原装扮台与比赛柱各自安装并提供宿主回调。[定义](../../../raw/current/scripts/components/hitcher.lua#L17-L44) [装扮台](../../../raw/current/scripts/prefabs/beefalo_groomer.lua#L262-L270)
 - 优先使用：GetHitched 查询、SetHitched 建双方关系、Unhitch 解除；Lock 只联动 hitcher_locked 标签，不是所有调用路径的硬拒绝。[方法](../../../raw/current/scripts/components/hitcher.lua#L29-L62)
 - 重要副作用：SetHitched 会先改柱占用，再通知生物，最后 hitchedfn；Unhitch 先恢复可用，再通知生物、调 unhitchfn、清引用并向柱发 unhitched。顺序用于避免双方无限互调。[建立／释放](../../../raw/current/scripts/components/hitcher.lua#L33-L58)
-- 修改边界：组件不自行验证距离／归属／锁定／替换旧牛；正常 HITCHUP／Brain／HITCH 动作负责前置流程。不能对一个已占柱直接再 SetHitched 作为安全换牛操作。[请求](../../../raw/current/scripts/actions.lua#L2712-L2747) [建立动作](../../../raw/current/scripts/actions.lua#L2760-L2765)
+- 修改边界：组件不自行验证距离／归属／锁定／替换旧牛；正常 HITCHUP／Brain／HITCH 动作负责前置流程。不能对一个已占柱直接再 SetHitched 作为安全换牛操作。[请求](../../../raw/current/scripts/actions.lua#L2713-L2748) [建立动作](../../../raw/current/scripts/actions.lua#L2761-L2766)
 
 ## 关键接口
 
@@ -30,7 +30,7 @@ status: active
 | `SetHitched(target)`／`GetHitched()` | 建立不检查 enabled／距离／锁，只在 target 有 hitchable 时回调；Get 可能为 nil／失效引用，不验证完整性。[实现](../../../raw/current/scripts/components/hitcher.lua#L29-L44) |
 | `hitchedfn`／`unhitchfn` | 字段回调 fn(post,target/oldtarget)，没有 SetOnHitchedFn 之类方法；保留宿主原回调。装扮台用于更新 groomer 占用并向旧牛发 unhitch。[回调字段](../../../raw/current/scripts/components/hitcher.lua#L33-L58) [宿主](../../../raw/current/scripts/prefabs/beefalo_groomer.lua#L116-L128) |
 | `Unhitch()` | 互调后回调再清引用／发 unhitched；不是任意空占用下都安全，装扮台 unhitchfn 直接用 oldtarget，因此调用前查 GetHitched。[方法](../../../raw/current/scripts/components/hitcher.lua#L46-L58) [宿主要求](../../../raw/current/scripts/prefabs/beefalo_groomer.lua#L123-L128) |
-| `Lock(bool)` | 只赋 locked；候选筛选会据标签隐藏 HITCHUP／UNHITCH，SetHitched／Unhitch 不读它，低层动作执行也没有统一锁校验。不据它推断跨 RPC／脚本的硬限制。[锁](../../../raw/current/scripts/components/hitcher.lua#L60-L62) [候选](../../../raw/current/scripts/componentactions.lua#L431-L439) [动作](../../../raw/current/scripts/actions.lua#L2750-L2765) |
+| `Lock(bool)` | 只赋 locked；候选筛选会据标签隐藏 HITCHUP／UNHITCH，SetHitched／Unhitch 不读它，低层动作执行也没有统一锁校验。不据它推断跨 RPC／脚本的硬限制。[锁](../../../raw/current/scripts/components/hitcher.lua#L60-L62) [候选](../../../raw/current/scripts/componentactions.lua#L440-L448) [动作](../../../raw/current/scripts/actions.lua#L2751-L2766) |
 
 两个组件 OnSave 返回空数据、OnLoad 不重建关系或锁；装扮台自身保存也只处理 burnt。需要持久锁／关系时另设计完整宿主协议，不能仅存 GUID 后单边赋值。原装扮台点燃和删除会显式解拴，比赛柱删除也有对应处理；本组件没有自动销毁清理钩子。[空存读](../../../raw/current/scripts/components/hitcher.lua#L64-L71) [装扮台保存](../../../raw/current/scripts/prefabs/beefalo_groomer.lua#L102-L114) [点燃](../../../raw/current/scripts/prefabs/beefalo_groomer.lua#L70-L75) [移除](../../../raw/current/scripts/prefabs/beefalo_groomer.lua#L130-L133) [比赛柱](../../../raw/current/scripts/prefabs/yotb_post.lua#L145-L148)
 
@@ -72,3 +72,4 @@ end)
 - 结构检查：本批格式、来源、链接／行号、大小及登记通过；完整锁事件例通过已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；候选锁／既有占用、解拴重入、换装交互、火烧／锤毁／删除、重载默认与多模组显式调用待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

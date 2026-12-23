@@ -1,12 +1,12 @@
 ---
 title: "青蛙状态图（SGfrog）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: stategraph
 summary: "查青蛙和明眼青蛙的舌击结算帧、雨蛙落地、落网和归塘。"
 aliases: [SGfrog, 青蛙状态图, 舌击结算, 青蛙落地, 青蛙回池塘]
 tags: [mechanism, state-machine, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [prefabs/frog.lua, stategraphs/SGfrog.lua, stategraphs/commonstates.lua, components/combat.lua, components/frograin.lua, actions.lua, components/childspawner.lua, entityscript.lua]
 reliability: verified
 validation: source-reviewed
@@ -30,7 +30,11 @@ status: active
 
 ## 归塘与死亡
 
-- `GOHOME` 映射到 `action`，入态停物理、播空闲并立即提交缓冲动作。池塘端进 `childspawner:GoHome`，该池已登记在外的子代才能被收回。收回发 `goinghome`，蛙在移除前于自身位置造水花。[动作映射](../../../raw/current/scripts/stategraphs/SGfrog.lua#L4-L7)、[提交](../../../raw/current/scripts/stategraphs/SGfrog.lua#L97-L109)、[动作实现](../../../raw/current/scripts/actions.lua#L2956-L2971)、[归入登记](../../../raw/current/scripts/components/childspawner.lua#L701-L715)、[收回通知与移除](../../../raw/current/scripts/components/childspawner.lua#L668-L684)、[水花](../../../raw/current/scripts/prefabs/frog.lua#L93-L95)
-- 普通 `death` 入态停物理、卸碰撞并调用 `DropDeathLoot`。可留尸时掉落先储进尸体，死亡动画完成且生命组件仍标为正在留尸才转 `corpse`。读档重放死亡符合公共留尸条件时可以直接进 `corpse`。[入态与动画](../../../raw/current/scripts/stategraphs/SGfrog.lua#L240-L255)、[掉落或储存](../../../raw/current/scripts/entityscript.lua#L2181-L2191)、[留尸动画出口](../../../raw/current/scripts/stategraphs/commonstates.lua#L2867-L2882)、[读档死亡分流](../../../raw/current/scripts/stategraphs/commonstates.lua#L367-L384)
+- `GOHOME` 映射到 `action`，入态停物理、播空闲并立即提交缓冲动作。池塘端进 `childspawner:GoHome`，该池已登记在外的子代才能被收回。收回发 `goinghome`，蛙在移除前于自身位置造水花。[动作映射](../../../raw/current/scripts/stategraphs/SGfrog.lua#L4-L7)、[提交](../../../raw/current/scripts/stategraphs/SGfrog.lua#L97-L109)、[动作实现](../../../raw/current/scripts/actions.lua#L2957-L2972)、[归入登记](../../../raw/current/scripts/components/childspawner.lua#L701-L715)、[收回通知与移除](../../../raw/current/scripts/components/childspawner.lua#L668-L684)、[水花](../../../raw/current/scripts/prefabs/frog.lua#L93-L95)
+- 普通 `death` 入态停物理、卸碰撞并调用 `DropDeathLoot`。可留尸时掉落先储进尸体，死亡动画完成且生命组件仍标为正在留尸才转 `corpse`。读档重放死亡符合公共留尸条件时可以直接进 `corpse`。[入态与动画](../../../raw/current/scripts/stategraphs/SGfrog.lua#L240-L255)、[掉落或储存](../../../raw/current/scripts/entityscript.lua#L2189-L2199)、[留尸动画出口](../../../raw/current/scripts/stategraphs/commonstates.lua#L2883-L2898)、[读档死亡分流](../../../raw/current/scripts/stategraphs/commonstates.lua#L367-L384)
+
+## 验证记录
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/index|生物状态图]]。

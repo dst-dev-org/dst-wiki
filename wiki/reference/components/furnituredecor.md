@@ -1,12 +1,12 @@
 ---
 title: "furnituredecor"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "家具装饰物标记：把物品标记为可摆上家具承物架并维护摆放状态与摆放/取下回调。"
 aliases: ["家具装饰", "furnituredecor", "装饰物摆放"]
 tags: [component, item]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/furnituredecor.lua", "components/furnituredecortaker.lua", "componentactions.lua", "prefabs/furniture_decor_items.lua", "prefabs/decor_flowervase.lua", "prefabs/w_radio.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ size_class: simple
 ## 快速判断
 
 - 职责与适用：挂在可摆到承物家具上的装饰物品（花瓶、收音机、遗迹遗物等）；`enabled` 经 watcher 同步 `furnituredecor` 标签，`PutOnFurniture`/`TakeOffFurniture` 维护摆放状态并转发宿主回调（[组件全文](../../../raw/current/scripts/components/furnituredecor.lua#L5-L20)）。
-- 优先使用：摆放/取下由家具端的 `furnituredecortaker` 驱动，本组件只被动响应（[取下调用](../../../raw/current/scripts/components/furnituredecortaker.lua#L111-L112)）；候选为 GIVE 动作，要求目标带 `furnituredecortaker` 标签（[候选](../../../raw/current/scripts/componentactions.lua#L1322-L1325)）。
+- 优先使用：摆放/取下由家具端的 `furnituredecortaker` 驱动，本组件只被动响应（[取下调用](../../../raw/current/scripts/components/furnituredecortaker.lua#L111-L112)）；候选为 GIVE 动作，要求目标带 `furnituredecortaker` 标签（[候选](../../../raw/current/scripts/componentactions.lua#L1331-L1334)）。
 - 重要副作用：`on_furniture` 只在内存中记录，不参与存档；宿主回调 `onputonfurniture`/`ontakeofffurniture` 由宿主直接赋值（[收音机挂接](../../../raw/current/scripts/prefabs/w_radio.lua#L288-L289)）。
 - 修改边界：`OnRemoveFromEntity` 摘标签；组件源码注释建议标签加在 pristine 状态以优化网络（[注释](../../../raw/current/scripts/components/furnituredecor.lua#L14-L15)）。
 
@@ -66,3 +66,4 @@ end)
 - 结构检查：本批 validate_page、validate_source_links 及示例 lua 语法探测（见批级记录）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

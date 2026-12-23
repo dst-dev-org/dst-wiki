@@ -1,12 +1,12 @@
 ---
 title: "skinner_beefalo"
 created: "2026-10-19"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "保存牛五部位皮肤、发出服装变更并委托宿主刷新；授权、换装状态和恢复不是组件单独完成。"
 aliases: ["清除牛装扮", "牛皮肤部位", "skinner_beefalo"]
 tags: [component, creature, callback, event, network-sync, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/skinner_beefalo.lua", "prefabs/beefalo.lua", "prefabs/beefalo_groomer.lua", "prefabs/beef_bell.lua", "skinsutils.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：牛侧保存 beef_body／beef_horn／beef_head／beef_feet／beef_tail 五类皮肤名，初始空字符串；不是玩家 skinner、装备槽或任意贴图加载器。[构造](../../../raw/current/scripts/components/skinner_beefalo.lua#L1-L6)
 - 优先使用：GetClothing 取副本，SetClothing 设置有效已登记部位，ClearAllClothing 清除并刷新；需要原牛正常脱装流程时调用宿主 UnSkin，界面协作见 [[reference/components/groomer]]。[接口](../../../raw/current/scripts/components/skinner_beefalo.lua#L89-L105) [原牛入口](../../../raw/current/scripts/prefabs/beefalo.lua#L406-L428)
 - 重要副作用：SetClothing／ClearAllClothing 发 onclothingchanged 并刷新本牛 ApplyBuildOverrides；牛监听事件更新对应 net_string。直接改 clothing 表会绕过这些步骤。[设置](../../../raw/current/scripts/components/skinner_beefalo.lua#L89-L96) [清除](../../../raw/current/scripts/components/skinner_beefalo.lua#L134-L146) [监听](../../../raw/current/scripts/prefabs/beefalo.lua#L987-L991)
-- 修改边界：有效名称检查只判断皮肤表登记且非默认，不验证用户拥有权。ApplyTargetSkins 要玩家并调用引擎 AssignItemSkins，不能把 SetClothing 当皮肤授权或新美术资源注册。[有效性](../../../raw/current/scripts/skinsutils.lua#L1492-L1494) [应用](../../../raw/current/scripts/components/skinner_beefalo.lua#L148-L161)
+- 修改边界：有效名称检查只判断皮肤表登记且非默认，不验证用户拥有权。ApplyTargetSkins 要玩家并调用引擎 AssignItemSkins，不能把 SetClothing 当皮肤授权或新美术资源注册。[有效性](../../../raw/current/scripts/skinsutils.lua#L1546-L1548) [应用](../../../raw/current/scripts/components/skinner_beefalo.lua#L148-L161)
 
 ## 关键接口
 
@@ -76,3 +76,4 @@ end)
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

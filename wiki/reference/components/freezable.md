@@ -1,12 +1,12 @@
 ---
 title: "freezable"
 created: "2026-10-16"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "配置生物冻结抗性与寒冷积累、冻结和解冻阶段，核对受击解冻、状态机及保存边界。"
 aliases: ["冰冻", "冻结抗性", "冰杖冻结", "寒冷积累", "解冻", "freezable"]
 tags: [component, creature, state-machine, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/freezable.lua", "standardcomponents.lua", "prefabs/staff.lua", "prefabs/staff_common.lua", "prefabs/pigman.lua", "prefabs/player_common.lua", "stategraphs/SGpig.lua", "stategraphs/commonstates.lua", "entityscript.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -47,7 +47,7 @@ Freeze 要求实体可见且未死亡；成功设置 FROZEN、刷新 task、停 
 
 ### 状态机、受击与清理
 
-猪人注册 SGpig、OnFreeze 和 CommonStates.AddFrozenStates；SG 处理 `freeze／onthaw／unfreeze`，播放冻结资源、切状态与退出清理。通用 OnFreeze 要求 health 存在且活着；无 health 的对象需另查 OnFreezeEx 及宿主，不把角色 helper 当通用完整工厂。[pigman.lua:311](../../../raw/current/scripts/prefabs/pigman.lua#L311 [SGpig.lua:22](../../../raw/current/scripts/stategraphs/SGpig.lua#L22 [SGpig.lua:347](../../../raw/current/scripts/stategraphs/SGpig.lua#L347 [commonstates.lua:51](../../../raw/current/scripts/stategraphs/commonstates.lua#L51 [commonstates.lua:1344](../../../raw/current/scripts/stategraphs/commonstates.lua#L1344
+猪人注册 SGpig、OnFreeze 和 CommonStates.AddFrozenStates；SG 处理 `freeze／onthaw／unfreeze`，播放冻结资源、切状态与退出清理。通用 OnFreeze 要求 health 存在且活着；无 health 的对象需另查 OnFreezeEx 及宿主，不把角色 helper 当通用完整工厂。[pigman.lua:311](../../../raw/current/scripts/prefabs/pigman.lua#L311 [SGpig.lua:22](../../../raw/current/scripts/stategraphs/SGpig.lua#L22 [SGpig.lua:347](../../../raw/current/scripts/stategraphs/SGpig.lua#L347 [commonstates.lua:51-58](../../../raw/current/scripts/stategraphs/commonstates.lua#L51-L58 [commonstates.lua:1343-1356](../../../raw/current/scripts/stategraphs/commonstates.lua#L1343-L1356
 
 组件监听目标 `attacked`，冻结期间累加 `abs(data.damage)`，达到 damagetobreak 就 Unfreeze；默认该阈值为 0，因此不能认为只有正伤害才能打碎。并非所有改血入口都会发此事件，伤害路径见 [[reference/components/combat]]。[freezable.lua:24](../../../raw/current/scripts/components/freezable.lua#L24
 
@@ -87,15 +87,15 @@ end)
 
 ### 新宿主的原版参考
 
-- 猪人用 `MakeMediumFreezableCharacter(inst, "pig_torso")`：helper 加组件、设碎冰与基础抗性 2；SG／Brain 由工厂另外设置，不能省略。[standardcomponents.lua:344](../../../raw/current/scripts/standardcomponents.lua#L344
-- 原玩家用 MakeLarge，再覆盖抗性为 4 和玩家默认时长；不能按 helper 名称推定最终参数。[player_common.lua:2712](../../../raw/current/scripts/prefabs/player_common.lua#L2712
+- 猪人用 `MakeMediumFreezableCharacter(inst, "pig_torso")`：helper 加组件、设碎冰与基础抗性 2；SG／Brain 由工厂另外设置，不能省略。[standardcomponents.lua:352](../../../raw/current/scripts/standardcomponents.lua#L352
+- 原玩家用 MakeLarge，再覆盖抗性为 4 和玩家默认时长；不能按 helper 名称推定最终参数。[player_common.lua:2713](../../../raw/current/scripts/prefabs/player_common.lua#L2713
 - helper 不负责声明全部 Prefab／动画资源，新生物需核对实际工厂资源与 SG，当前不提供“任意生物只加组件即可冻结”的 demo。
 
 ## 常见陷阱与限制
 
 - **负数 AddColdness 就是解冻**：负数只降低积累，不切 state，也不立即取消现存 task；明确解除用 Unfreeze。即使减到 0，也不能只看 coldness 判断是否冻结。[freezable.lua:141](../../../raw/current/scripts/components/freezable.lua#L141
 - **把 Reset 或删组件当解冻**：它们不完成正常退出；SG 与 Brain 可能仍保留冻结状态。生命周期处理先核对上面的状态／清理顺序，不只删除标签。
-- **GetTimeToWearOff 就是总控制剩余**：只给当前 task，FROZEN 后还有 THAWING；同帧多个状态变化还需考虑 SG 排队，CommonStates 会在入状态时重新对照组件。[commonstates.lua:1290](../../../raw/current/scripts/stategraphs/commonstates.lua#L1290
+- **GetTimeToWearOff 就是总控制剩余**：只给当前 task，FROZEN 后还有 THAWING；同帧多个状态变化还需考虑 SG 排队，CommonStates 会在入状态时重新对照组件。[commonstates.lua:1289-1300](../../../raw/current/scripts/stategraphs/commonstates.lua#L1289-L1300
 - **冻结进度和时长都会完整存档**：OnSave 只保存正 extraresist、向下量化到 0.1；OnLoad 只重建额外抗性与其衰减 task。coldness、冻结 state、阶段剩余与自定义基础配置不在该组件保存中，持久配置应由工厂／自己的状态恢复流程提供。[freezable.lua:321](../../../raw/current/scripts/components/freezable.lua#L321
 - **加组件就自动显示完整冻结**：组件 tint 与 SG 动画是两层。tint 优先用 colouradder，否则直接改 AnimState.AddColour；其他染色、动画资源和自定义 SG 协作需单独核验。[freezable.lua:174](../../../raw/current/scripts/components/freezable.lua#L174
 
@@ -109,3 +109,4 @@ end)
 相关：[[reference/components/temperature]]；[[reference/components/insulator]]；[[reference/components/weapon]]；[[reference/components/combat]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

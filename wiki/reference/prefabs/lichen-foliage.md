@@ -1,13 +1,13 @@
 ---
 title: "洞穴苔藓、苔藓与蕨叶"
 created: "2026-11-08"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "洞穴苔藓是地面采集株，采得苔藓后原地再生，冬季暂停。苔藓与蕨叶的三维和鲜度、蕨叶的燃料与干制用途，以及 Gorge 熟蕨叶的注册边界。"
 aliases: ["lichen", "洞穴苔藓采摘", "洞穴苔藓再生", "cutlichen", "foliage", "quagmire_foliage_cooked", "苔藓", "蕨叶", "熟蕨叶", "洞穴苔藓", "蕨类"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26474873"
-sources: ["prefabs/cutlichen.lua", "prefabs/lichen.lua", "prefabs/foliage.lua", "prefabs/cave_fern.lua", "prefabs/quagmire_fern.lua", "prefabs/tumbleweed.lua", "prefabs/stalker_ferns.lua", "prefabs/driedplants.lua", "prefabs/driedplants_defs.lua", "prefabs/tree_rock_data.lua", "prefabs/tree_rocks.lua", "components/edible.lua", "components/perishable.lua", "components/stackable.lua", "components/tradable.lua", "components/pickable.lua", "components/dryable.lua", "components/dryingrack.lua", "components/quagmire_recipebook.lua", "standardcomponents.lua", "simutil.lua", "tuning.lua", "constants.lua", "cooking.lua", "preparedfoods.lua", "languages/chinese_s.po", "map/customize.lua", "map/forest_map.lua", "map/rooms/cave/ruins.lua", "map/rooms/cave/terrain_mazes.lua", "prefabs/cave.lua", "recipes.lua"]
+dst_build: "steam-buildid:27519578"
+sources: ["prefabs/cutlichen.lua", "prefabs/lichen.lua", "prefabs/foliage.lua", "prefabs/cave_fern.lua", "prefabs/cave_fern_withered.lua", "prefabs/quagmire_fern.lua", "prefabs/tumbleweed.lua", "prefabs/stalker_ferns.lua", "prefabs/driedplants.lua", "prefabs/driedplants_defs.lua", "prefabs/tree_rock_data.lua", "prefabs/tree_rocks.lua", "components/edible.lua", "components/perishable.lua", "components/stackable.lua", "components/tradable.lua", "components/pickable.lua", "components/dryable.lua", "components/dryingrack.lua", "components/quagmire_recipebook.lua", "standardcomponents.lua", "simutil.lua", "tuning.lua", "constants.lua", "cooking.lua", "preparedfoods.lua", "languages/chinese_s.po", "map/customize.lua", "map/forest_map.lua", "map/rooms/cave/ruins.lua", "map/rooms/cave/terrain_mazes.lua", "prefabs/cave.lua", "recipes.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -26,7 +26,7 @@ status: active
 
 | 注册名／变体 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
-| `lichen` | `lichen.lua` 的 `fn`，公共端带 `lichen` 标签，使用 `algae_bush` 的 bank／build 与地图图标。主模拟挂 `pickable`、燃烧和冬季暂停等 | 简中「洞穴苔藓」，地面株采出 `cutlichen`。[注册](../../../raw/current/scripts/prefabs/lichen.lua#L73)、[构造](../../../raw/current/scripts/prefabs/lichen.lua#L28-L68)、[译文](../../../raw/current/scripts/languages/chinese_s.po#L344785-L344787) |
+| `lichen` | `lichen.lua` 的 `fn`，公共端带 `lichen` 标签，使用 `algae_bush` 的 bank／build 与地图图标。主模拟挂 `pickable`、燃烧和冬季暂停等 | 简中「洞穴苔藓」，地面株采出 `cutlichen`。[注册](../../../raw/current/scripts/prefabs/lichen.lua#L73)、[构造](../../../raw/current/scripts/prefabs/lichen.lua#L28-L68)、[译文](../../../raw/current/scripts/languages/chinese_s.po#L347470-L347472) |
 | `cutlichen` | 直接 `fn`：bank／build＝`algae`、`PlayAnimation("idle")`、`pickupsound="vegetation_grassy"`、`MakeInventoryFloatable(inst)` → `SetPristine` → 主模拟挂组件 | 只挂 stackable／inspectable／inventoryitem／tradable／edible／perishable／hauntable；**没有** burnable／fuel／cookable／dryable／farmplantable。资源仅 `anim/algae.zip`。[全文](../../../raw/current/scripts/prefabs/cutlichen.lua#L1-L54) |
 | `foliage` | 直接 `fn`：bank／build＝`foliage`、`PlayAnimation("anim")`、`pickupsound="vegetation_grassy"`、公共端 tag `cattoy`／`dryable`、`MakeInventoryFloatable(inst)` → `SetPristine` → 主模拟挂组件 | stackable／tradable／inspectable／fuel／burnable／propagator／inventoryitem／edible／perishable／dryable／hauntable；Gorge 模式另调事件钩子。[全文](../../../raw/current/scripts/prefabs/foliage.lua#L1-L83) |
 | `quagmire_foliage_cooked` | 直接 `cooked_fn`：沿用 `foliage` bank／build、`PlayAnimation("cooked")`、`MakeInventoryFloatable(inst)` → 在 pristine **前**打 `quagmire_stewable` tag → `SetPristine` → 主模拟调 `event_server_data("quagmire", "prefabs/foliage").master_postinit_cooked(inst)` | 公共骨架**不挂**任何组件；可食、堆叠、鲜度等由事件数据补全（本快照无该文件）。依赖 `quagmire_burnt_ingredients`。[熟蕨叶工厂](../../../raw/current/scripts/prefabs/foliage.lua#L85-L110)、[依赖](../../../raw/current/scripts/prefabs/foliage.lua#L13-L16) |
@@ -41,22 +41,22 @@ status: active
 | `foliage` | 0／1（`HEALING_TINY`）／0 | 6 天（2880 秒，`PERISH_FAST`） | 40 | 可燃烧 3 秒；燃料 7.5（`TINY_FUEL`） | 可干制；无 `cookable` |
 | `quagmire_foliage_cooked` | 未核验 | 未核验 | 未核验 | 未核验 | 只核到 `quagmire_stewable` tag 与事件钩子 |
 
-时间基准 `seg_time`＝30、`total_day_time`＝480 秒；`PERISH_TWO_DAY`＝2×480、`PERISH_FAST`＝6×480；堆叠统一 `STACK_SIZE_SMALLITEM`＝40。[时间基准](../../../raw/current/scripts/tuning.lua#L19-L20)、[保质常量](../../../raw/current/scripts/tuning.lua#L2043-L2049)、[堆叠](../../../raw/current/scripts/tuning.lua#L83-L83)
+时间基准 `seg_time`＝30、`total_day_time`＝480 秒；`PERISH_TWO_DAY`＝2×480、`PERISH_FAST`＝6×480；堆叠统一 `STACK_SIZE_SMALLITEM`＝40。[时间基准](../../../raw/current/scripts/tuning.lua#L19-L20)、[保质常量](../../../raw/current/scripts/tuning.lua#L2053-L2059)、[堆叠](../../../raw/current/scripts/tuning.lua#L83-L83)
 
-- 两件都把食物类型设为 `FOODTYPE.VEGGIE`；苔藓的 `sanityvalue=-5` 会让 `edible` 的赋值监听立即加上 `badfood`，即便它的生命是 +3。[食性](../../../raw/current/scripts/constants.lua#L2026-L2030)、[苔藓三维](../../../raw/current/scripts/prefabs/cutlichen.lua#L38-L42)、[判定](../../../raw/current/scripts/components/edible.lua#L1-L7)
-- 鲜度都用 `SetPerishTime`＋`StartPerishing`，腐坏替换 `spoiled_food`；`SetPerishTime` 会把剩余时间同时拉回满值。[苔藓](../../../raw/current/scripts/prefabs/cutlichen.lua#L44-L47)、[蕨叶](../../../raw/current/scripts/prefabs/foliage.lua#L65-L68)、[实现](../../../raw/current/scripts/components/perishable.lua#L188-L194)
+- 两件都把食物类型设为 `FOODTYPE.VEGGIE`；苔藓的 `sanityvalue=-5` 会让 `edible` 的赋值监听立即加上 `badfood`，即便它的生命是 +3。[食性](../../../raw/current/scripts/constants.lua#L2025-L2029)、[苔藓三维](../../../raw/current/scripts/prefabs/cutlichen.lua#L38-L42)、[判定](../../../raw/current/scripts/components/edible.lua#L1-L7)
+- 鲜度都用 `SetPerishTime`＋`StartPerishing`，腐坏替换 `spoiled_food`；`SetPerishTime` 会把剩余时间同时拉回满值。[苔藓](../../../raw/current/scripts/prefabs/cutlichen.lua#L44-L47)、[蕨叶](../../../raw/current/scripts/prefabs/foliage.lua#L65-L68)、[实现](../../../raw/current/scripts/components/perishable.lua#L247-L253)
 - 堆叠上限都在构造后显式写 40，而非依赖组件默认 20。[苔藓](../../../raw/current/scripts/prefabs/cutlichen.lua#L29-L30)、[蕨叶](../../../raw/current/scripts/prefabs/foliage.lua#L45-L46)、[默认](../../../raw/current/scripts/components/stackable.lua#L23-L28)
 - 两件都只挂 `tradable`、不设 `goldvalue`，默认 0，猪王拒收。[挂载](../../../raw/current/scripts/prefabs/cutlichen.lua#L36-L36)、[默认](../../../raw/current/scripts/components/tradable.lua#L1-L7)
 - 两件构造里都没有 `farmplantable`／`plantable`，也没有任何种植调用；它们不是可种物。[苔藓组件段](../../../raw/current/scripts/prefabs/cutlichen.lua#L29-L49)、[蕨叶组件段](../../../raw/current/scripts/prefabs/foliage.lua#L45-L80)
-- 作祟 helper 的名字有误导：`MakeHauntableLaunchAndPerish` 的腐坏分支整段被注释，`MakeHauntableLaunchAndIgnite` 的点燃分支也被注释，所以苔藓与蕨叶实际只会被弹飞，不会因作祟腐坏或起火。[LaunchAndPerish](../../../raw/current/scripts/standardcomponents.lua#L1311-L1337)、[LaunchAndIgnite](../../../raw/current/scripts/standardcomponents.lua#L1191-L1217)
+- 苔藓的 `MakeHauntableLaunchAndPerish` 不写冷却，蕨叶的 `MakeHauntableLaunchAndIgnite` 设置小冷却。两者共用 `OnHauntLaunch`，弹飞后返回真，不扣鲜度也不点火。[LaunchAndPerish](../../../raw/current/scripts/standardcomponents.lua#L1232-L1235)、[LaunchAndIgnite](../../../raw/current/scripts/standardcomponents.lua#L1127-L1131)、[OnHauntLaunch](../../../raw/current/scripts/standardcomponents.lua#L1064-L1072)
 
 ### 干燥、燃料与烹饪用途
 
-- 蕨叶的 `dryable` 声明产物 `foliage_dried`、干燥时间 `DRY_FAST`＝1 天（480 秒），并指定晾肉架上的展示 build 为 `meat_rack_food_petals`。[接线](../../../raw/current/scripts/prefabs/foliage.lua#L70-L74)、[常量](../../../raw/current/scripts/tuning.lua#L2055-L2055)
+- 蕨叶的 `dryable` 声明产物 `foliage_dried`、干燥时间 `DRY_FAST`＝1 天（480 秒），并指定晾肉架上的展示 build 为 `meat_rack_food_petals`。[接线](../../../raw/current/scripts/prefabs/foliage.lua#L70-L74)、[常量](../../../raw/current/scripts/tuning.lua#L2065)
 - 晾肉架的 `GetProduct()`／`GetDryTime()` 正是从 `dryable` 读取产物与时长；干制完成由架子的计时任务结算。[消费](../../../raw/current/scripts/components/dryingrack.lua#L245-L262)、[接口](../../../raw/current/scripts/components/dryable.lua#L16-L46)
 - `foliage_dried` 由 `driedplants.lua` 的统一工厂生成：默认生命 1、饥饿 0、理智 0、堆叠 40、燃料 15、可燃烧约 7.5 秒；`foliage` 这一项没有覆盖值，全走默认。[产物](../../../raw/current/scripts/prefabs/driedplants.lua#L51-L68)、[定义](../../../raw/current/scripts/prefabs/driedplants_defs.lua#L17-L18)
 - 蕨叶本体可作燃料（7.5）并 3 秒烧完；苔藓本体没有 `fuel`／`burnable`，其宿主 `lichen` 才是可燃的。[蕨叶](../../../raw/current/scripts/prefabs/foliage.lua#L52-L56)、[苔藓](../../../raw/current/scripts/prefabs/cutlichen.lua#L29-L49)、[宿主](../../../raw/current/scripts/prefabs/lichen.lua#L63-L68)
-- crockpot 侧：`cutlichen` 被登记为 `veggie=1`，可与鳗鱼、熟鳗鱼或活鳗鱼一起满足 [[reference/prefabs/crockpot-eel-and-ceviche#配料门槛与基础收益|鳗鱼料理 `unagi` 的候选条件]]。蕨叶 `foliage` 缺少 `AddIngredientValues` 条目，无法直接下锅。干蕨叶 `foliage_dried` 登记为 `decoration=1, dried=1`，并用于珍珠奶茶配方。[食材表](../../../raw/current/scripts/cooking.lua#L100-L104)、[unagi](../../../raw/current/scripts/preparedfoods.lua#L339-L349)、[干叶](../../../raw/current/scripts/cooking.lua#L167-L170)、[茶配方](../../../raw/current/scripts/recipes.lua#L1511-L1511)
+- crockpot 侧：`cutlichen` 被登记为 `veggie=1`，可与鳗鱼、熟鳗鱼或活鳗鱼一起满足 [[reference/prefabs/crockpot-eel-and-ceviche#配料门槛与基础收益|鳗鱼料理 `unagi` 的候选条件]]。蕨叶 `foliage` 缺少 `AddIngredientValues` 条目，无法直接下锅。干蕨叶 `foliage_dried` 登记为 `decoration=1, dried=1`，并用于珍珠奶茶配方。[食材表](../../../raw/current/scripts/cooking.lua#L100-L104)、[unagi](../../../raw/current/scripts/preparedfoods.lua#L339-L349)、[干叶](../../../raw/current/scripts/cooking.lua#L167-L170)、[茶配方](../../../raw/current/scripts/recipes.lua#L1521)
 
 ## 获得路径
 
@@ -69,12 +69,12 @@ status: active
 | `foliage` | 风滚草 `tumbleweed` | 打开时的随机战利品表里 `foliage` 权重 1（与草／树枝 40 等同表） | [战利品表](../../../raw/current/scripts/prefabs/tumbleweed.lua#L147-L153) |
 | `quagmire_foliage_cooked` | Gorge 事件内容 | 只核到基础注册与 `quagmire_stewable` tag；未熟形态 `quagmire_foliage`、烹饪路径与事件组件均不在本快照的 Lua 内 | [注册](../../../raw/current/scripts/prefabs/foliage.lua#L112-L113)、[配方书引用](../../../raw/current/scripts/components/quagmire_recipebook.lua#L23-L23) |
 
-洞穴蕨分布在洞穴房间与静态布局（蝙蝠洞等）。[房间例](../../../raw/current/scripts/map/rooms/cave/ruins.lua#L22-L23)、[洞穴预载清单](../../../raw/current/scripts/prefabs/cave.lua#L33-L48)、[蕨类映射](../../../raw/current/scripts/map/forest_map.lua#L209)
+蕨类植物分布在洞穴房间与静态布局（蝙蝠洞等）。`fern` 生成选项还包括[枯萎的蕨类](../../../raw/current/scripts/languages/chinese_s.po#L343495-L343497)（`cave_fern_withered`），后者的采摘产物是[采下的草](../../../raw/current/scripts/prefabs/cave_fern_withered.lua#L50-L54)，不能作为蕨叶来源。[房间例](../../../raw/current/scripts/map/rooms/cave/ruins.lua#L22-L23)、[洞穴预载清单](../../../raw/current/scripts/prefabs/cave.lua#L33-L48)、[蕨类映射](../../../raw/current/scripts/map/forest_map.lua#L217)
 
 ### 洞穴苔藓的采摘与再生
 
-- 世界生成的选项 `lichen` 限洞穴，映射同名 Prefab；可在遗迹房间和迷宫的分布表找到。房间表给的是权重。[世界选项](../../../raw/current/scripts/map/customize.lua#L362)、[映射](../../../raw/current/scripts/map/forest_map.lua#L218)、[遗迹](../../../raw/current/scripts/map/rooms/cave/ruins.lua#L19-L24)、[迷宫](../../../raw/current/scripts/map/rooms/cave/terrain_mazes.lua#L33-L39)
-- 采摘产 1 个 `cutlichen`，株体转为空株动画并原地保留。再生计时基准 5 个完整游戏日（2400 秒），通过 `SpringGrowthMod`，春季时长乘 0.75。冬季 helper 暂停已有计时，离开冬季按剩余时长恢复并再经季节修正。冬季采掉已有的苔藓时要等离开冬季再开计时。[空株与恢复动画](../../../raw/current/scripts/prefabs/lichen.lua#L13-L26)、[采摘接线](../../../raw/current/scripts/prefabs/lichen.lua#L56-L67)、[基准](../../../raw/current/scripts/tuning.lua#L1772)、[采摘计时](../../../raw/current/scripts/components/pickable.lua#L535-L568)、[暂停与恢复](../../../raw/current/scripts/components/pickable.lua#L147-L194)、[冬季 helper](../../../raw/current/scripts/standardcomponents.lua#L822-L833)、[季节修正](../../../raw/current/scripts/simutil.lua#L563-L565)、[春季系数](../../../raw/current/scripts/tuning.lua#L2284)
+- 世界生成的选项 `lichen` 限洞穴，映射同名 Prefab；可在遗迹房间和迷宫的分布表找到。房间表给的是权重。[世界选项](../../../raw/current/scripts/map/customize.lua#L379)、[映射](../../../raw/current/scripts/map/forest_map.lua#L226)、[遗迹](../../../raw/current/scripts/map/rooms/cave/ruins.lua#L19-L24)、[迷宫](../../../raw/current/scripts/map/rooms/cave/terrain_mazes.lua#L33-L39)
+- 采摘产 1 个 `cutlichen`，株体转为空株动画并原地保留。再生计时基准 5 个完整游戏日（2400 秒），通过 `SpringGrowthMod`，春季时长乘 0.75。冬季 helper 暂停已有计时，离开冬季按剩余时长恢复并再经季节修正。冬季采掉已有的苔藓时要等离开冬季再开计时。[空株与恢复动画](../../../raw/current/scripts/prefabs/lichen.lua#L13-L26)、[采摘接线](../../../raw/current/scripts/prefabs/lichen.lua#L56-L67)、[基准](../../../raw/current/scripts/tuning.lua#L1782)、[采摘计时](../../../raw/current/scripts/components/pickable.lua#L535-L568)、[暂停与恢复](../../../raw/current/scripts/components/pickable.lua#L147-L194)、[冬季 helper](../../../raw/current/scripts/standardcomponents.lua#L830-L841)、[季节修正](../../../raw/current/scripts/simutil.lua#L563-L565)、[春季系数](../../../raw/current/scripts/tuning.lua#L2294)
 - 空株表示苔藓已采走，工厂未挂热枯萎用的 `witherable`。植株可燃并走通用烧尽逻辑。可入栏、食用与腐坏的是采得的 `cutlichen`。[株体组件](../../../raw/current/scripts/prefabs/lichen.lua#L51-L68)、[烧尽](../../../raw/current/scripts/standardcomponents.lua#L31-L44)、[物品构造](../../../raw/current/scripts/prefabs/cutlichen.lua#L29-L49)
 
 ## 关联机制导航
@@ -87,7 +87,7 @@ status: active
 | 组件：dryable | 只挂在蕨叶；声明产物、时长与晾架 build | 主模拟；`dryable` tag 同时在公共端 | [[reference/components/dryable#关键接口]]；[接线](../../../raw/current/scripts/prefabs/foliage.lua#L70-L74) |
 | 组件：fuel／burnable | 蕨叶燃料 7.5、燃烧 3 秒；苔藓无 | 主模拟 | [[reference/components/fuel#关键接口]]、[[reference/components/burnable#关键接口]]；[蕨叶](../../../raw/current/scripts/prefabs/foliage.lua#L52-L56) |
 | 组件：tradable | 只挂载，`goldvalue` 默认 0 | 两件都有；猪王拒收 | [[reference/components/tradable#关键接口]]；[苔藓](../../../raw/current/scripts/prefabs/cutlichen.lua#L36-L36)、[默认](../../../raw/current/scripts/components/tradable.lua#L1-L7) |
-| 组件：hauntable | 苔藓 `LaunchAndPerish`、蕨叶 `LaunchAndIgnite`；两条的腐坏／点燃分支均已注释 | 两件都只会被弹飞 | [[reference/components/hauntable#关键接口]]；[苔藓](../../../raw/current/scripts/prefabs/cutlichen.lua#L49-L49)、[蕨叶](../../../raw/current/scripts/prefabs/foliage.lua#L80-L80)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1191-L1217) |
+| 组件：hauntable | 苔藓 `LaunchAndPerish`、蕨叶 `LaunchAndIgnite`；两者共用抛飞回调 | 两件都只会被弹飞 | [[reference/components/hauntable#关键接口]]；[苔藓](../../../raw/current/scripts/prefabs/cutlichen.lua#L49-L49)、[蕨叶](../../../raw/current/scripts/prefabs/foliage.lua#L80-L80)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1127-L1131)、[OnHauntLaunch](../../../raw/current/scripts/standardcomponents.lua#L1064-L1072) |
 | 组件：floater／inventoryitem | `MakeInventoryFloatable(inst)` 用默认小号；`pickupsound` 均为 `vegetation_grassy` | 公共端设置 | [[reference/components/floater#关键接口]]；[苔藓](../../../raw/current/scripts/prefabs/cutlichen.lua#L19-L21)、[蕨叶](../../../raw/current/scripts/prefabs/foliage.lua#L31-L37) |
 | 组件：pickable（宿主） | 苔藓宿主设 5 天再生；蕨类宿主摘后移除 | 仅宿主，不是物品自身 | [[reference/components/pickable#关键接口]]；[苔藓宿主](../../../raw/current/scripts/prefabs/lichen.lua#L56-L61)、[蕨类宿主](../../../raw/current/scripts/prefabs/cave_fern.lua#L51-L55) |
 | 数据：crockpot 食材 | 苔藓 `veggie=1`；干蕨叶 `decoration+dried`；生蕨叶无条目 | 静态表 | [[reference/components/stewer#关键接口]]；[表](../../../raw/current/scripts/cooking.lua#L100-L104)、[干叶](../../../raw/current/scripts/cooking.lua#L167-L170) |
@@ -100,7 +100,7 @@ status: active
 ### 调整苔藓与蕨叶的堆叠和保质
 
 - 前提与选择：服务端 `modmain.lua`；两件独立注册，逐件 postinit。苔藓原保质只有 2 天，适合先按需求延长再改堆叠。
-- 生效与撤销：postinit 每次构造运行；停用模组恢复工厂原值。用 `SetNewMaxPerishTime` 保留已有剩余比例；直接调 `SetPerishTime` 会把剩余拉满。[接口](../../../raw/current/scripts/components/perishable.lua#L188-L208)
+- 生效与撤销：postinit 每次构造运行；停用模组恢复工厂原值。用 `SetNewMaxPerishTime` 保留已有剩余比例；直接调 `SetPerishTime` 会把剩余拉满。[接口](../../../raw/current/scripts/components/perishable.lua#L247-L267)
 - 原版依据：原始数值见[数值与接线](#数值与接线)；两件均在构造末尾 `StartPerishing`，postinit 时仍满鲜。[苔藓](../../../raw/current/scripts/prefabs/cutlichen.lua#L44-L47)、[蕨叶](../../../raw/current/scripts/prefabs/foliage.lua#L65-L68)
 
 ```lua
@@ -132,13 +132,14 @@ retune("foliage")
 - **边界：`quagmire_foliage_cooked` 不是普通世界物品**：构造时无条件调用 `event_server_data("quagmire", "prefabs/foliage")`，本快照没有该事件文件，无法核验其组件与数值；不要在非 Gorge 环境把它当可食物引用。[调用](../../../raw/current/scripts/prefabs/foliage.lua#L107-L107)
 - **蕨类宿主摘后移除**：`cave_fern` 的 `remove_when_picked=true` 让 `SetUp("foliage", 10)` 的再生任务无存续实体。洞穴苔藓保留空株，基准 5 游戏日，计时取决于季节。[洞穴蕨](../../../raw/current/scripts/prefabs/cave_fern.lua#L51-L55)、[洞穴苔藓](#洞穴苔藓的采摘与再生)
 - **边界：可燃的是宿主与蕨叶，不是苔藓**：`cutlichen` 没有 `burnable`／`fuel`，烧宿主掉落的是灰而不是苔藓。[苔藓](../../../raw/current/scripts/prefabs/cutlichen.lua#L29-L49)、[宿主](../../../raw/current/scripts/prefabs/lichen.lua#L63-L68)
-- **误区：作祟会点燃或加速腐坏**：两个 helper 的对应分支都被注释，实际只有弹飞；不要据此写「作祟烧掉」或「作祟回鲜」的结论。[LaunchAndPerish](../../../raw/current/scripts/standardcomponents.lua#L1311-L1337)、[LaunchAndIgnite](../../../raw/current/scripts/standardcomponents.lua#L1191-L1217)
+- **误区：作祟会点燃或加速腐坏**：两种工厂都只注册抛飞回调；不要据此写「作祟烧掉」或「作祟回鲜」的结论。[LaunchAndPerish](../../../raw/current/scripts/standardcomponents.lua#L1232-L1235)、[LaunchAndIgnite](../../../raw/current/scripts/standardcomponents.lua#L1127-L1131)、[OnHauntLaunch](../../../raw/current/scripts/standardcomponents.lua#L1064-L1072)
 - **未核验**：`tree_rock` 藤蔓的区域权重只核到表值，未验证实际生成概率与可重复性；`quagmire_foliage` 未熟形态、Gorge 烹饪与熟蕨叶的组件均缺事件数据；`stalker_fern` 的生成条件未追。
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。洞穴 fern 设置也影响枯萎的蕨类，后者产草。苔藓与蕨叶作祟均只抛飞，冷却设置不同。仅静态核对，未实机测试。
 - 源码审阅：2026-11-08，Steam buildid 26335394。核对 `cutlichen.lua`、`lichen.lua`、`foliage.lua`、`cave_fern.lua`、`quagmire_fern.lua`、`tumbleweed.lua` 战利品段、`stalker_ferns.lua` 全文、`driedplants.lua` 与 `driedplants_defs.lua`、`tree_rock_data.lua` 的藤蔓表与 `tree_rocks.lua` 的抽取／掉落，以及 `edible`／`perishable`／`stackable`／`tradable`／`pickable`／`dryable`／`dryingrack` 的相关分支；`standardcomponents` 的燃烧、作祟、浮水与冬季 helper；`tuning` 的时间／三维／保质／堆叠／干燥／苔藓再生常量；`constants` 的 `FOODTYPE`；`cooking.lua`／`preparedfoods.lua`／`recipes.lua` 的食材与配方引用；`map/customize.lua`／`map/forest_map.lua`／`map/rooms/cave/ruins.lua`／`prefabs/cave.lua` 的生成接线。
-  名称核验：`NAMES.CUTLICHEN`＝苔藓、`NAMES.FOLIAGE`＝蕨叶、`NAMES.QUAGMIRE_FOLIAGE_COOKED`＝熟蕨叶；宿主为 `LICHEN`＝洞穴苔藓、`CAVE_FERN`＝蕨类植物；干燥产物 `FOLIAGE_DRIED`＝干蕨叶。[CUTLICHEN](../../../raw/current/scripts/languages/chinese_s.po#L342040-L342042)、[FOLIAGE](../../../raw/current/scripts/languages/chinese_s.po#L343025-L343027)、[QUAGMIRE_FOLIAGE_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L347610-L347612)、[LICHEN](../../../raw/current/scripts/languages/chinese_s.po#L344785-L344787)、[CAVE_FERN](../../../raw/current/scripts/languages/chinese_s.po#L340840-L340842)、[FOLIAGE_DRIED](../../../raw/current/scripts/languages/chinese_s.po#L343030-L343032)
+  名称核验：`NAMES.CUTLICHEN`＝苔藓、`NAMES.FOLIAGE`＝蕨叶、`NAMES.QUAGMIRE_FOLIAGE_COOKED`＝熟蕨叶；宿主为 `LICHEN`＝洞穴苔藓、`CAVE_FERN`＝蕨类植物；干燥产物 `FOLIAGE_DRIED`＝干蕨叶。[CUTLICHEN](../../../raw/current/scripts/languages/chinese_s.po#L344705-L344707)、[FOLIAGE](../../../raw/current/scripts/languages/chinese_s.po#L345690-L345692)、[QUAGMIRE_FOLIAGE_COOKED](../../../raw/current/scripts/languages/chinese_s.po#L350315-L350317)、[LICHEN](../../../raw/current/scripts/languages/chinese_s.po#L347470-L347472)、[CAVE_FERN](../../../raw/current/scripts/languages/chinese_s.po#L343490-L343492)、[FOLIAGE_DRIED](../../../raw/current/scripts/languages/chinese_s.po#L345695-L345697)
   未覆盖：`quagmire_foliage` 无 Lua 注册与名称键，Gorge 事件目录不在本快照；`tree_rock` 藤蔓的生成频率与实际可重复性未验证；`stalker_fern` 的触发条件未追；未穷举模组注入与活动脚本。
 - 游戏运行：未运行。三维、天数与秒数均为 tuning 推导（`PERISH_TWO_DAY`＝960 秒、`PERISH_FAST`＝2880 秒、`DRY_FAST`＝480 秒），非运行测量。
 - Steam buildid 26474873 的地面株核验涵盖注册、简中名、洞穴分布、采摘、季节性再生及燃烧。交互未运行验证。

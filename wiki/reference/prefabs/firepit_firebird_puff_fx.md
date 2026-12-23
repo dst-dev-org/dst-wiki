@@ -1,13 +1,13 @@
 ---
 title: "带翅膀的火盆添柴烟焰（firepit_firebird_puff_fx）"
 created: "2026-10-29"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: prefab
 summary: "火盆皮肤 firepit_firebird（官方名带翅膀的火盆）添柴时的一次性火蓬：网络代理由主模拟写入 fuel 等级 netvar，各端本地生成非联网子实体按 puff1/2/3 播一次；皮肤符号覆写自 dynamic 资源。"
 aliases: ["firepit_firebird_puff_fx", "带翅膀的火盆", "火盆皮肤特效", "firepit firebird skin", "Winged Brazier"]
 tags: [prefab, fx, server-client]
 size_class: simple
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/firepit_firebird_puff_fx.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：火盆皮肤 `firepit_firebird`（官方名"带翅膀的火盆"，[SKIN_NAMES](../../../raw/current/scripts/languages/chinese_s.po#L397410-L397412)）应用于火坑后，添加正燃料（takefuel）时在火盆上方播一次火蓬动画；等级 1/2/3 对应 `puff1/2/3`（[添柴触发](../../../raw/current/scripts/prefabskin.lua#L2377-L2391)）。
+- 职责与适用：火盆皮肤 `firepit_firebird`（官方名"带翅膀的火盆"，[SKIN_NAMES](../../../raw/current/scripts/languages/chinese_s.po#L400655-L400657)）应用于火坑后，添加正燃料（takefuel）时在火盆上方播一次火蓬动画；等级 1/2/3 对应 `puff1/2/3`（[添柴触发](../../../raw/current/scripts/prefabskin.lua#L2377-L2391)）。
 - 优先使用：查皮肤如何给建筑附加特效 → prefabskin 的 `SKIN_FX_PREFAB` 机制；查 anim 覆写 → 本页注册与构造的 OverrideItemSkinSymbol。
 - 重要副作用：纯表现，无玩法组件；代理 1 秒自毁，视觉 animover 自删（[代理清理](../../../raw/current/scripts/prefabs/firepit_firebird_puff_fx.lua#L59-L60)、[视觉清理](../../../raw/current/scripts/prefabs/firepit_firebird_puff_fx.lua#L31)）。
 - 修改边界：只在 takefuel 时触发，火势等级自行变化（烧尽／下雨）不播；专服只建代理不建视觉。[触发条件](../../../raw/current/scripts/prefabskin.lua#L2379-L2391)
@@ -35,8 +35,8 @@ status: active
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 皮肤机制：SKIN_FX_PREFAB | 皮肤定义 `fx_prefab = { "firepit_firebird_puff_fx" }` 在注册期写入全局表；`firepit_init_fn` 取 `skin_fx[1]` 挂 takefuel 监听 | 主模拟落地火坑按当前 build 查独立 FX 配置。`firepit_baker` 的注册未提供该配置 | [皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L5591-L5602)、[init_fn](../../../raw/current/scripts/prefabskin.lua#L2365-L2397)、[家用炉灶注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L5547-L5555)、[[reference/prefabs/cane_victorian_fx#关联机制导航|同类机制参照]] |
-| 事件：takefuel | 监听火盆 `takefuel`：`fuelvalue ≥ LARGE_FUEL(6 段)` → level 3、`≥ MED_FUEL(1.5 段)` → 2、否则 1；父实体为火盆 | fuelvalue≤0 不生成（原版添柴均大于 0）；level 在生成后立即 set；晚加入时序未运行核验 | [等级映射](../../../raw/current/scripts/prefabskin.lua#L2379-L2391)、[燃料档](../../../raw/current/scripts/tuning.lua#L1674-L1677) |
+| 皮肤机制：SKIN_FX_PREFAB | 皮肤定义 `fx_prefab = { "firepit_firebird_puff_fx" }` 在注册期写入全局表；`firepit_init_fn` 取 `skin_fx[1]` 挂 takefuel 监听 | 主模拟落地火坑按当前 build 查独立 FX 配置。`firepit_baker` 的注册未提供该配置 | [皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L5646-L5657)、[init_fn](../../../raw/current/scripts/prefabskin.lua#L2365-L2397)、[家用炉灶注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L5602-L5610)、[[reference/prefabs/cane_victorian_fx#关联机制导航|同类机制参照]] |
+| 事件：takefuel | 监听火盆 `takefuel`：`fuelvalue ≥ LARGE_FUEL(6 段)` → level 3、`≥ MED_FUEL(1.5 段)` → 2、否则 1；父实体为火盆 | fuelvalue≤0 不生成（原版添柴均大于 0）；level 在生成后立即 set；晚加入时序未运行核验 | [等级映射](../../../raw/current/scripts/prefabskin.lua#L2379-L2391)、[燃料档](../../../raw/current/scripts/tuning.lua#L1684-L1687) |
 | 资源 | anim/campfire_fire.zip＋dynamic/firepit_firebird.zip（含 PKGREF .dyn）——puff 符号在皮肤 build 里，其余取自 campfire_fire | dynamic 资源按需加载 | [assets](../../../raw/current/scripts/prefabs/firepit_firebird_puff_fx.lua#L1-L6)、[覆写](../../../raw/current/scripts/prefabs/firepit_firebird_puff_fx.lua#L24-L27) |
 
 ## 典型接入
@@ -84,3 +84,4 @@ end
 返回 [[index/reference/prefabs/fx-light-index|灯光、火焰与音效代理]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。

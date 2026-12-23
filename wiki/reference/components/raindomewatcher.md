@@ -1,12 +1,12 @@
 ---
 title: "raindomewatcher"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "在本地激活玩家实体上每帧查询雨棚，维护 underdome 状态并发出 enterraindome／underraindomes／exitraindome，供天气音效、HUD 与滤镜读取。"
 aliases: ["雨棚监听", "玩家雨棚状态", "是否在雨棚下", "raindomewatcher"]
 tags: [component, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/raindomewatcher.lua", "components/raindome.lua", "prefabs/player_common.lua", "components/weather.lua", "components/caveweather.lua", "screens/playerhud.lua", "widgets/raindomeover.lua", "components/colourcube.lua", "componentutil.lua", "prefabs/wilson.lua"]
 reliability: verified
 validation: source-reviewed
@@ -86,3 +86,4 @@ status: active
 
 相关：[[reference/components/raindome]]；[[reference/components/rainimmunity]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 prefabs/player_common.lua、screens/playerhud.lua、componentutil.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 12 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

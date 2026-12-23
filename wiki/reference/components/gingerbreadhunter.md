@@ -1,13 +1,13 @@
 ---
 title: "gingerbreadhunter"
 created: "2026-10-28"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: component
 size_class: simple
 summary: "冬季盛宴姜饼猎捕世界组件，每 3 天尝试在玩家远处放姜饼猪，多轮成功铺设饼干屑路线后可生成姜饼猪屋或姜饼座狼。"
 aliases: ["姜饼猎捕", "gingerbreadhunter", "姜饼猪", "面包屑追踪", "饼干屑追踪"]
 tags: [component]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/gingerbreadhunter.lua", "components/playerprox.lua", "prefabs/forest.lua", "prefabs/gingerbreadpig.lua", "stategraphs/SGgingerbreadpig.lua", "componentutil.lua", "simutil.lua", "mainfunctions.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：地表世界组件（仅 `WINTERS_FEAST` 特殊事件激活时挂载，[挂载](../../../raw/current/scripts/prefabs/forest.lua#L684-L686)），按天数周期开启"猎捕"：在玩家 40+5 单位外、且距任意玩家 40 单位外生成 `gingerbreadpig`。
+- 职责与适用：地表世界组件（仅 `WINTERS_FEAST` 特殊事件激活时挂载，[挂载](../../../raw/current/scripts/prefabs/forest.lua#L687-L689)），按天数周期开启"猎捕"：在玩家 40+5 单位外、且距任意玩家 40 单位外生成 `gingerbreadpig`。
 - 优先使用。组件自驱。猪的 `playerprox` 用默认 `AnyPlayer`，近距 15、远距 45，只感应可见的存活玩家。近距已触发后，远距内仍有其他合格玩家时，原追赶者单独离开不会调用 `OnPlayerFar`。猪离开 `scared` 时设置 `chased_by_player`，远离回调见下文。[距离与活体设置](../../../raw/current/scripts/prefabs/gingerbreadpig.lua#L128-L132)、[默认模式](../../../raw/current/scripts/components/playerprox.lua#L127-L143)、[范围门禁](../../../raw/current/scripts/components/playerprox.lua#L44-L60)、[可见性和距离判断](../../../raw/current/scripts/simutil.lua#L159-L172)、[受惊退出](../../../raw/current/scripts/stategraphs/SGgingerbreadpig.lua#L117-L119)
 - 重要副作用：生成的猪带 `killtask`（限时 1.5 天自动杀）与 `leash_target` 指向被选玩家（[生成](../../../raw/current/scripts/components/gingerbreadhunter.lua#L118-L122)）。
 - 修改边界：每轮猎捕从 `availableplayers` 中移除成功者，轮空后重置候选池（[轮换](../../../raw/current/scripts/components/gingerbreadhunter.lua#L133-L143)）。
@@ -29,7 +29,7 @@ status: active
 |---|---|---|
 | `StartNewHunt()` | → `nil` | 随机选玩家、最多 20 次尝试找合法出生点，生成带自杀任务的姜饼猪（[实现](../../../raw/current/scripts/components/gingerbreadhunter.lua#L98-L144)）。 |
 | `GenerateCrumbPoints(origin_pt, amount)` | → `bool` | 从起点链式取 CRUMB_DISTANCE=15 间距的点存入 `crumb_pts`；失败返回 false；成功递增 `hunt_count`（[实现](../../../raw/current/scripts/components/gingerbreadhunter.lua#L146-L171)）。 |
-| `SpawnCrumbTrail(killtime, player)` | `killtime` 为秒，`player` 可为空 | 原版五点路线的前四点各放 `crumbs`。计数不超过 3 时，第五点再放一只被追的猪，继承剩余时限。超过 3 后姜饼座狼的运气骰基础值为 20%，`player` 为空时直接用该基础值。骰未中时抽出 2～5 个姜饼猪屋尝试位置，逐点查是否在地表。无任何屋实际出现就生成 [[reference/prefabs/warg#姜饼猪追踪生成姜饼座狼|姜饼座狼]]，随后清零。[基础值](../../../raw/current/scripts/components/gingerbreadhunter.lua#L1-L11)、[铺点与终点实现](../../../raw/current/scripts/components/gingerbreadhunter.lua#L173-L218)、[运气公式](../../../raw/current/scripts/componentutil.lua#L2146)、[实际运气判定](../../../raw/current/scripts/componentutil.lua#L2237-L2251)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L343364-L343367) |
+| `SpawnCrumbTrail(killtime, player)` | `killtime` 为秒，`player` 可为空 | 原版五点路线的前四点各放 `crumbs`。计数不超过 3 时，第五点再放一只被追的猪，继承剩余时限。超过 3 后姜饼座狼的运气骰基础值为 20%，`player` 为空时直接用该基础值。骰未中时抽出 2～5 个姜饼猪屋尝试位置，逐点查是否在地表。无任何屋实际出现就生成 [[reference/prefabs/warg#姜饼猪追踪生成姜饼座狼|姜饼座狼]]，随后清零。[基础值](../../../raw/current/scripts/components/gingerbreadhunter.lua#L1-L11)、[铺点与终点实现](../../../raw/current/scripts/components/gingerbreadhunter.lua#L173-L218)、[运气公式](../../../raw/current/scripts/componentutil.lua#L2146)、[实际运气判定](../../../raw/current/scripts/componentutil.lua#L2237-L2251)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L346029-L346032) |
 | `OnSave()` / `Load(data)` | 组件存档钩子 | 仅保存 `hunt_count` 与 `days`（[实现](../../../raw/current/scripts/components/gingerbreadhunter.lua#L220-L235)）。 |
 
 ## 典型接入
@@ -61,3 +61,4 @@ end
 - 源码审阅。Steam build `26474873`，覆盖世界挂载、每轮起点、猪的玩家远离回调及碎屑路线的末点结算。既有条目见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
 - 覆盖范围。示例用于说明调用顺序，本轮未复审组件的玩家候选轮换策略。
 - 游戏运行。未运行游戏验证追踪与末点结果。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

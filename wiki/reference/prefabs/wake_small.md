@@ -1,12 +1,12 @@
 ---
 title: "游水尾迹（wake_small）"
 created: "2026-11-28"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: prefab
 summary: "联网的一次性地面动画。岩石大白鲨、鱿鱼和大霜鲨的水上移动状态周期生成，各调用方设置位置、朝向和缩放，动画结束移除。"
 aliases: ["wake_small", "游水尾迹", "游泳水波", "鲨鱼水面尾迹"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/wake_small.lua", "stategraphs/SGshark.lua", "stategraphs/SGsquid.lua", "stategraphs/SGsharkboi_water.lua", "prefabs/squid.lua", "prefabs/sharkboi_water.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -41,3 +41,4 @@ size_class: simple
 
 - Steam build 26797476 核对工厂、资源声明、三处字面生成、位置参数及清理。简中名称表未命中 `WAKE_SMALL` 精确键，游水尾迹为用途描述。
 - 未运行游戏。动画实际时长和客户端画面未测。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 languages/chinese_s.po 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：页内 0 条指向变更文件的 Markdown 源码链接，正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

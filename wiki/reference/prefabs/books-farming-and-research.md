@@ -1,12 +1,12 @@
 ---
 title: "农业、造林与研究书（book_gardening、book_horticulture、book_horticulture_upgraded、book_silviculture、book_research_station）"
 created: "2026-11-16"
-updated: "2026-12-01"
+updated: "2026-12-20"
 type: prefab
 summary: "五本成长／研究类技能书的目标筛选、催长分支与数值，附园艺书的隐藏施法实体 book_horticulture_spell：目标集合按标签分三套，扩展园艺书 15 目标且带 tending，研究书给 16 格内玩家 +2 三系临时科技。"
 aliases: ["book_gardening", "应用园艺学", "园艺书", "book_horticulture", "园艺学简编版", "book_horticulture_upgraded", "园艺学扩展版", "升级园艺书", "book_silviculture", "应用造林学", "造林书", "book_research_station", "万物百科", "研究书", "book_horticulture_spell", "技能书", "读书", "book_research_station_howto", "天才的生存之道", "book_silviculture_livinglog", "被诅咒的造林学"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/books.lua", "components/book.lua", "components/reader.lua", "components/builder.lua", "components/pickable.lua", "components/growable.lua", "prefabs/farm_plants.lua", "prefabs/spiderden.lua", "stategraphs/SGwilson.lua", "actions.lua", "componentactions.lua", "simutil.lua", "tuning.lua", "languages/chinese_s.po", "prefabs/skinprefabs.lua", "prefabskins.lua", "recipes.lua"]
 reliability: verified
 validation: source-reviewed
@@ -35,18 +35,18 @@ status: active
 | `book_research_station` | 同上 | 3 次、−33／+33；`deps` 两版研究台 FX，由 `fn` 逐玩家生成；16 格内每个存活可见玩家各得 `{SCIENCE=2, MAGIC=2, SEAFARING=2}` 的临时科技加成，没有目标检查，恒返回成功。[定义](../../../raw/current/scripts/prefabs/books.lua#L934-L951) |
 | `book_horticulture_spell` | `Prefab("book_horticulture_spell", book_horticulture_spell_fn)` 单独注册，非物品 | 不联网、不渲染：客户端生成后立即自删（0 秒任务），服务端 `Hide()` 并加 `CLASSIFIED`；只带 Transform 与存读档回调。[工厂](../../../raw/current/scripts/prefabs/books.lua#L156-L177) [导出](../../../raw/current/scripts/prefabs/books.lua#L1095) |
 
-名称取自 `chinese_s.po`：应用园艺学、园艺学简编版、园艺学扩展版、应用造林学、万物百科；施法实体没有 NAMES 条目。[GARDENING](../../../raw/current/scripts/languages/chinese_s.po#L339970-L339971) [HORTICULTURE](../../../raw/current/scripts/languages/chinese_s.po#L339975-L339976) [HORTICULTURE_UPGRADED](../../../raw/current/scripts/languages/chinese_s.po#L339980-L339981) [SILVICULTURE](../../../raw/current/scripts/languages/chinese_s.po#L340010-L340011) [RESEARCH_STATION](../../../raw/current/scripts/languages/chinese_s.po#L340005-L340006)
+名称取自 `chinese_s.po`：应用园艺学、园艺学简编版、园艺学扩展版、应用造林学、万物百科；施法实体没有 NAMES 条目。[GARDENING](../../../raw/current/scripts/languages/chinese_s.po#L342620-L342621) [HORTICULTURE](../../../raw/current/scripts/languages/chinese_s.po#L342625-L342626) [HORTICULTURE_UPGRADED](../../../raw/current/scripts/languages/chinese_s.po#L342630-L342631) [SILVICULTURE](../../../raw/current/scripts/languages/chinese_s.po#L342660-L342661) [RESEARCH_STATION](../../../raw/current/scripts/languages/chinese_s.po#L342655-L342656)
 
 ### 书籍皮肤
 
-这两款皮肤各自对应造林书与研究书的物品宿主，阅读沿用宿主的催长或临时科技回调。换肤与持书外观见 [[reference/prefabs/books-creature-and-web#书籍皮肤|书籍皮肤共用链]]。 [皮肤目录](../../../raw/current/scripts/prefabskins.lua#L351-L358)
+这两款皮肤各自对应造林书与研究书的物品宿主，阅读沿用宿主的催长或临时科技回调。换肤与持书外观见 [[reference/prefabs/books-creature-and-web#书籍皮肤|书籍皮肤共用链]]。 [皮肤目录](../../../raw/current/scripts/prefabskins.lua#L356-L363)
 
 造林书与研究书的原版配方均设置 `builder_tag="bookbuilder"`。薇克巴顿自带这个标签，菜单制作与读者条件见 [[reference/prefabs/books-creature-and-web#书类工厂与阅读流程|书类工厂与阅读流程]]。 [配方](../../../raw/current/scripts/recipes.lua#L272-L273)
 
 | 物品宿主 | 皮肤注册／简中名 |
 |---|---|
-| `book_research_station` | `book_research_station_howto`（天才的生存之道）。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2554-L2563) [译名](../../../raw/current/scripts/languages/chinese_s.po#L394860-L394862) |
-| `book_silviculture` | `book_silviculture_livinglog`（被诅咒的造林学）。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2565-L2574) [译名](../../../raw/current/scripts/languages/chinese_s.po#L394865-L394867) |
+| `book_research_station` | `book_research_station_howto`（天才的生存之道）。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2609-L2618) [译名](../../../raw/current/scripts/languages/chinese_s.po#L398090-L398092) |
+| `book_silviculture` | `book_silviculture_livinglog`（被诅咒的造林学）。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2620-L2629) [译名](../../../raw/current/scripts/languages/chinese_s.po#L398095-L398097) |
 
 ### 成长书的目标集合
 
@@ -70,7 +70,7 @@ status: active
 | `maximize` | 否 | 是：`farmplanttendable:TendTo()`、置 `magic_tending`、按 `plant_def.nutrient_consumption×6` 补回养分；`domagicgrowthfn` 走 2 秒延迟 |
 | 读书层 FX | `plants_small` | `plants_big` |
 
-数值与分支证据：[两版 def](../../../raw/current/scripts/prefabs/books.lua#L493-L503) [maximize](../../../raw/current/scripts/prefabs/books.lua#L33-L46) [延迟消费](../../../raw/current/scripts/prefabs/farm_plants.lua#L576-L632) [上限](../../../raw/current/scripts/tuning.lua#L5844) [扩展上限](../../../raw/current/scripts/tuning.lua#L6833)
+数值与分支证据：[两版 def](../../../raw/current/scripts/prefabs/books.lua#L493-L503) [maximize](../../../raw/current/scripts/prefabs/books.lua#L33-L46) [延迟消费](../../../raw/current/scripts/prefabs/farm_plants.lua#L576-L632) [上限](../../../raw/current/scripts/tuning.lua#L5862) [扩展上限](../../../raw/current/scripts/tuning.lua#L6851)
 
 ### 园艺书的施法实体（`book_horticulture_spell`）
 
@@ -119,5 +119,6 @@ end)
 - 源码审阅：2026-11-16，Steam buildid 26474873。核对五个注册的 def 与 `fn`、`trygrowth`／`MaximizePlant`／`GrowNext` 分支、施法实体的存读档、三套标签筛选、`builder` 临时科技计数；未覆盖：`growable`／`crop` 内部成长时长、农田养分与品质结算。
 - 名称核对：`chinese_s.po` 的 `STRINGS.NAMES.BOOK_*` 五键逐字比对；`book_horticulture_spell` 无 NAMES 条目。
 - 游戏运行：未运行；目标数量与错峰、扩展园艺书的 tending／补肥、施法实体读档续跑与树精催眠待实测。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/reading-role-gear-index|读物、角色道具与便携设备（暂行索引）]]、[[index/reference/prefabs/index|Prefab 索引]]。

@@ -1,13 +1,13 @@
 ---
 title: "潜伏梦魇穿地犄角突袭（ruinsnightmare_horn_attack）"
 created: "2026-11-05"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "潜伏梦魇受击反击时可在有效施害者两侧生成双角，以宿主战斗组件结算伤害；角抵达固定交会点后转碎影并清另一角，延迟 1 秒请求宿主重现。"
 aliases: ["ruinsnightmare_horn_attack", "穿地犄角", "梦魇犄角突袭", "潜伏梦魇犄角", "双角夹击"]
 tags: [prefab, fx, server-client]
 size_class: standard
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/ruinsnightmare_horn_attack.lua", "stategraphs/SGruinsnightmare.lua", "prefabs/nightmarecreature.lua", "components/combat.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -22,7 +22,7 @@ status: active
 - 优先使用：给自定义 Boss 复刻"受击后隐去本体、从两侧穿刺"的表现时，照搬 `SetUp` 的双角协议；单角也能用，只是少了互删与夹击的收尾。[SG 双发](../../../raw/current/scripts/stategraphs/SGruinsnightmare.lua#L114-L121)
 - 重要副作用：伤害以**宿主**为攻击者，不是角实体；每只角对同一目标只命中一次（各自 `targets` 表）；角靠近固定交会点时转为带 `FX` 标签的碎影，并排 1 秒后的宿主重现请求；宿主处于裂隙（`planarentity`）时角更快、带击退且伤害含位面部分。[伤害循环](../../../raw/current/scripts/prefabs/ruinsnightmare_horn_attack.lua#L78-L122)、[重现](../../../raw/current/scripts/prefabs/ruinsnightmare_horn_attack.lua#L58-L68)
 - 修改边界：只覆盖这 1 个注册的工厂、双角布置、伤害循环与宿主 SG 的生成／重现链；潜伏梦魇本体 AI、`SGruinsnightmare` 的其它状态、裂隙刷怪与掉落不展开。
-- 名称：`STRINGS.NAMES.RUINSNIGHTMARE`＝"潜伏梦魇"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348909-L348912)）；`ruinsnightmare_horn_attack` 在简中 `.po` 无 `STRINGS.NAMES` 键，标题中的"穿地犄角突袭"是已核验效果描述，不是官方译名。
+- 名称：`STRINGS.NAMES.RUINSNIGHTMARE`＝"潜伏梦魇"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351614-L351617)）；`ruinsnightmare_horn_attack` 在简中 `.po` 无 `STRINGS.NAMES` 键，标题中的"穿地犄角突袭"是已核验效果描述，不是官方译名。
 
 ## 注册与构造
 
@@ -55,7 +55,7 @@ left:SetUp(inst, target)
 right:SetUp(inst, target, left)
 ```
 
-- **触发**：宿主收到 `attacked` 事件，且当前不在 `attack`／`hit`／`noattack` 状态、未死亡时，按 `TUNING.RUINSNIGHTMARE_HORNATTACK_CHANCE`（0.75）进入 `horn_attack`，否则走普通 `hit`。[事件](../../../raw/current/scripts/stategraphs/SGruinsnightmare.lua#L10-L16)、[调值](../../../raw/current/scripts/tuning.lua#L8383-L8383)
+- **触发**：宿主收到 `attacked` 事件，且当前不在 `attack`／`hit`／`noattack` 状态、未死亡时，按 `TUNING.RUINSNIGHTMARE_HORNATTACK_CHANCE`（0.75）进入 `horn_attack`，否则走普通 `hit`。[事件](../../../raw/current/scripts/stategraphs/SGruinsnightmare.lua#L10-L16)、[调值](../../../raw/current/scripts/tuning.lua#L8414)
 - **先找点再隐身**：[[reference/prefabs/nightmare-creatures|潜伏梦魇]]进 `horn_attack` 时播 `disappear`，保存施害者。`animover` 时先最多试 12 个位置，找到可通行点才传送。缓存施害者仍有效且宿主存活才生成双角，之后即使没生角也会 `Hide()` 并加 `invisible` 标签。[状态](../../../raw/current/scripts/stategraphs/SGruinsnightmare.lua#L301-L325) [传送试点](../../../raw/current/scripts/stategraphs/SGruinsnightmare.lua#L97-L112)
 - **重现**：角到固定交会点的水平距离平方严格 `<3` 时，给存在的宿主排 1 秒后发 `reappear`。这一步与是否造成伤害无关。事件到达时，宿主仍有 `invisible` 标签且存活才 `Show()` 并进入 `appear`。[交会门与事件](../../../raw/current/scripts/prefabs/ruinsnightmare_horn_attack.lua#L55-L72) [延迟](../../../raw/current/scripts/prefabs/ruinsnightmare_horn_attack.lua#L33) [重现门](../../../raw/current/scripts/stategraphs/SGruinsnightmare.lua#L24-L29)
 - **双角对称**：`SetUp` 以目标为圆心、在 10 距离处按 `45° × math.random(8)` 选一个方向落位并 `FacePoint` 目标；右角把左角的朝向再传回 `SetUp`，因此落在目标另一侧，形成夹击。[布置](../../../raw/current/scripts/prefabs/ruinsnightmare_horn_attack.lua#L127-L158)
@@ -87,7 +87,7 @@ right:SetUp(inst, target, left)
 | 普通态结算 | 只 `DoAttack(v)`，无击退 | [L111-L117](../../../raw/current/scripts/prefabs/ruinsnightmare_horn_attack.lua#L111-L117) |
 | 去重 | 命中后 `inst.targets[v] = true`，同角不再打同一目标 | [L117-L117](../../../raw/current/scripts/prefabs/ruinsnightmare_horn_attack.lua#L117-L117) |
 
-伤害归属是这段的核心：`DoAttack` 属于**宿主的 combat**，最终调用 `targ.components.combat:GetAttacked_Internal(self.inst, dmg, ...)`，`self.inst` 是潜伏梦魇而不是角。[结算](../../../raw/current/scripts/components/combat.lua#L1218-L1218) 因此角的伤害采用宿主的默认伤害（`TUNING.RUINSNIGHTMARE_DAMAGE`＝50，[调值](../../../raw/current/scripts/tuning.lua#L8379-L8380)）；裂隙态宿主另挂 `planardamage`（25），`DoAttack` 会把位面伤害一并送入结算。[宿主裂隙态](../../../raw/current/scripts/prefabs/nightmarecreature.lua#L141-L172)
+伤害归属是这段的核心：`DoAttack` 属于**宿主的 combat**，最终调用 `targ.components.combat:GetAttacked_Internal(self.inst, dmg, ...)`，`self.inst` 是潜伏梦魇而不是角。[结算](../../../raw/current/scripts/components/combat.lua#L1218-L1218) 因此角的伤害采用宿主的默认伤害（`TUNING.RUINSNIGHTMARE_DAMAGE`＝50，[调值](../../../raw/current/scripts/tuning.lua#L8410-L8411)）；裂隙态宿主另挂 `planardamage`（25），`DoAttack` 会把位面伤害一并送入结算。[宿主裂隙态](../../../raw/current/scripts/prefabs/nightmarecreature.lua#L141-L172)
 
 两个容易读错的点：
 
@@ -111,7 +111,7 @@ right:SetUp(inst, target, left)
 | `SG：SGruinsnightmare` | 受击反击状态机；生成双角、隐身、重现 | 仅 `ruinsnightmare` 数据项用该 SG；其它梦魇生物用 `SGshadowcreature` | [数据项](../../../raw/current/scripts/prefabs/nightmarecreature.lua#L301-L315)、[注册表](../../../raw/current/scripts/prefabs/nightmarecreature.lua#L301-L330) |
 | `组件：combat`（宿主） | `DoAttack` 的真实伤害、`CanTarget`、`ignorehitrange` 临时开关 | 角只在主模拟跑 `OnUpdate`；宿主无 combat 时角不结算 | [宿主挂载](../../../raw/current/scripts/prefabs/nightmarecreature.lua#L249-L251)、[角的调用](../../../raw/current/scripts/prefabs/ruinsnightmare_horn_attack.lua#L78-L122) |
 | `组件：planarentity`／`planardamage`（宿主） | 裂隙态的速度加成、红色符号、击退分支与 25 位面伤害 | 由 `RuinsNightmare_CheckRift` 在裂隙池变化时增删 | [裂隙检查](../../../raw/current/scripts/prefabs/nightmarecreature.lua#L141-L172) |
-| `常量：RUINSNIGHTMARE_HORNATTACK_CHANCE` | 受击时进入角击的概率 | 0.75；与 `RUINSNIGHTMARE_DAMAGE`／`_PLANAR_DAMAGE` 同段 | [tuning](../../../raw/current/scripts/tuning.lua#L8376-L8386) |
+| `常量：RUINSNIGHTMARE_HORNATTACK_CHANCE` | 受击时进入角击的概率 | 0.75；与 `RUINSNIGHTMARE_DAMAGE`／`_PLANAR_DAMAGE` 同段 | [tuning](../../../raw/current/scripts/tuning.lua#L8407-L8417) |
 | 关联 Prefab：`ruinsnightmare` | 宿主本体；角是它的攻击表现，不是独立生物 | 角由 SG 生成，不自然刷新 | [数据项](../../../raw/current/scripts/prefabs/nightmarecreature.lua#L301-L315) |
 | 关联页面：`stalker_shield1` | 同为"FX 实体借宿主／自身结算真实伤害"的外围表现，可对照伤害归属写法 | 骨盾是 FX 直接作 attacker；本页是宿主 combat 作 attacker | [[reference/prefabs/stalker_shield1|复活的骨架骨盾格挡]] |
 
@@ -148,11 +148,12 @@ end
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/ruinsnightmare_horn_attack.lua`（205 行）；按需读取 `stategraphs/SGruinsnightmare.lua`（事件区 L10-L30、传送 L97-L112、双发 L114-L121、`horn_attack` 状态 L302-L329、`appear` L345-L365）、`prefabs/nightmarecreature.lua`（依赖表 L6-L11、`MakeShadowCreature` 的 combat 挂载 L249-L251、裂隙态 planardamage 挂载 L141-L172、`ruinsnightmare` 数据项 L301-L315、`RuinsNightmare_CheckRift` L141-L172）、`components/combat.lua`（`CanAttack` 的 ignorehitrange L792-L793、`CanHitTarget` L1072-L1073、`DoAttack` 与 `GetAttacked_Internal` L1120-L1245）、`tuning.lua`（`RUINSNIGHTMARE_*` L8375-L8385）。全域反查（`grep -rn "ruinsnightmare_horn_attack" --include=*.lua`）：仅本文件注册 L206、`prefablist.lua:1074` 文件清单、`nightmarecreature.lua:8` 依赖声明、`SGruinsnightmare.lua:117-118` 双发；无其它生成点。台账分诊结论（1 注册、生成 SGruinsnightmare L117-118、伤害经 owner combat）复核属实；补充实核：角初始无 `FX` 标签、`targets` 每角独立、落点固定、`reappear` 只在命中分支排；`entitysleep` 自删只在碎影形态安装，不能当作飞行阶段的清理。
-- 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.RUINSNIGHTMARE`＝"潜伏梦魇"（msgid "Lurking Nightmare"，[L348909-L348912](../../../raw/current/scripts/languages/chinese_s.po#L348909-L348912)）；`ruinsnightmare_horn_attack` 无 `STRINGS.NAMES` 键。
+- 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.RUINSNIGHTMARE`＝"潜伏梦魇"（msgid "Lurking Nightmare"，[L351614-L351617](../../../raw/current/scripts/languages/chinese_s.po#L351614-L351617)）；`ruinsnightmare_horn_attack` 无 `STRINGS.NAMES` 键。
 - 分档说明：`size_class: standard`——单注册单工厂，但需承载双角布置、宿主 SG 触发／传送／重现、每角去重、裂隙态击退与两种伤害归属；无多状态生命周期，未升 complex。
 - 未覆盖：潜伏梦魇本体 AI／闪避与其它攻击状态、`SGruinsnightmare` 的 `appear` 动画细节、`knockback` 在玩家 SG 的最终表现、裂隙刷怪与掉落表；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

@@ -1,12 +1,12 @@
 ---
 title: "sinkholespawner：蚁狮地陷袭击调度"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "蚁狮震怒后在地面玩家附近选目标发起地陷：先警告震动与碎石，再按波次生成 antlion_sinkhole 陷坑，支持跨分片远程同步。"
 aliases: [地陷生成器, 蚁狮地陷, sinkholespawner, 蚁狮袭击]
 tags: [component, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/sinkholespawner.lua", "prefabs/antlion.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -32,7 +32,7 @@ status: active
 | `SpawnSinkhole(spawnpt)` | 世界坐标 | 原点±`RADIUS`(2.5) 随机点，验证失败按 1.8/2.9/3.9 倍半径扇形重试：禁临时地皮（农田除外）、避让 `antlion_sinkhole_blocker` 实体、3×3 倍半径须可通行；成功生成并 `PushEvent("startcollapse")`（[选点](../../../raw/current/scripts/components/sinkholespawner.lua#L143-L179)）。 |
 | `OnSave/OnLoad` | 存读钩子 | 只存已有位置目标的 `{x, z, attacks, next_attack, next_warning}`；读回即恢复更新循环（[存读](../../../raw/current/scripts/components/sinkholespawner.lua#L248-L292)）。 |
 
-调谐值（([tuning.lua:3288-3300](../../../raw/current/scripts/tuning.lua#L3288-L3300)）：`WAVE_MAX_ATTACKS=5`、`WAVE_MIN_ATTACKS=2`、`WAVE_ATTACK_DELAY=0.75±1`、`NUM_WARNINGS=12`、`WARNING_DELAY=1±0.3`、`RADIUS=2.5`。
+调谐值（([tuning.lua:3298-3310](../../../raw/current/scripts/tuning.lua#L3298-L3310)）：`WAVE_MAX_ATTACKS=5`、`WAVE_MIN_ATTACKS=2`、`WAVE_ATTACK_DELAY=0.75±1`、`NUM_WARNINGS=12`、`WARNING_DELAY=1±0.3`、`RADIUS=2.5`。
 
 ## 典型接入
 
@@ -66,3 +66,4 @@ end
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

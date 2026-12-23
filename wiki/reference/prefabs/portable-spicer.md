@@ -1,12 +1,12 @@
 ---
 title: "便携香料站（portablespicer）"
 created: "2026-11-16"
-updated: "2026-12-01"
+updated: "2026-12-20"
 type: prefab
 summary: "Warly 的便携调味设备：2 个固定用途格（未调味熟食＋调味料），点 COOK 后按 spicedfoods 表把料理换成 <料理>_<香料> 变体；keepspoilage=true 让可腐成品保留原料平均新鲜度（只统计带 perishable 的原料），未设烹饪倍率。拆解与收起沿用本组公共工厂：有内容或正在调味就拒绝右键拆解，锤击则先弹成品再倒料。"
 aliases: ["portablespicer", "portablespicer_item", "portablespicer_item_placer", "便携香料站", "便携香料台", "便携调味站", "便携调味设备", "portable_spicer_porcelain", "portable_spicer_porcelain_item", "portable_spicer_rustic", "portable_spicer_rustic_item", "portable_spicer_silver", "portable_spicer_silver_item", "portable_spicer_survivor", "portable_spicer_survivor_item"]
 tags: [prefab, building, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/portablespicer.lua", "containers.lua", "cooking.lua", "components/stewer.lua", "components/container.lua", "components/portablestructure.lua", "components/deployable.lua", "components/workable.lua", "components/burnable.lua", "actions.lua", "componentactions.lua", "recipes.lua", "tuning.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "prefabskins.lua", "standardcomponents.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -30,13 +30,13 @@ status: active
 | `portablespicer_item`（同名，背包／部署态） | `itemfn`：Transform／AnimState／SoundEmitter／Network → `MakeInventoryPhysics` → 同 bank／build、播 `idle_ground` → `portableitem` 标签 → `MakeInventoryFloatable("med", nil, nil, nil, nil, swap_data)` → `SetPristine` → 主模拟：inspectable、inventoryitem、deployable（`restrictedtag="masterchef"`＋`ondeploy`）、hauntable、`MakeMediumBurnable`＋`MakeSmallPropagator` | 注册在第三行；[物品工厂](../../../raw/current/scripts/prefabs/portablespicer.lua#L330-L373)、[部署回调](../../../raw/current/scripts/prefabs/portablespicer.lua#L316-L328) |
 | `portablespicer_item_placer` | `MakePlacer("portablespicer_item_placer", "portable_spicer", "portable_spicer", "idle_empty")` | 放置预览，不是物品；[注册行](../../../raw/current/scripts/prefabs/portablespicer.lua#L375-L377) |
 
-`STRINGS.NAMES.PORTABLESPICER` 与 `PORTABLESPICER_ITEM` 同为「便携香料站」。[简中名](../../../raw/current/scripts/languages/chinese_s.po#L347289-L347297)
+`STRINGS.NAMES.PORTABLESPICER` 与 `PORTABLESPICER_ITEM` 同为「便携香料站」。[简中名](../../../raw/current/scripts/languages/chinese_s.po#L349994-L350002)
 
 配方：`goldnugget` 2＋`cutstone` 3＋`twigs` 6，`TECH.NONE`，`builder_tag = "masterchef"`——只有 Warly 能造（[recipes.lua](../../../raw/current/scripts/recipes.lua#L99-L99)）。
 
 ### 便携香料站皮肤
 
-Steam buildid 26797476 的八个皮肤注册分属建筑态 `portablespicer` 与物品态 `portablespicer_item`。每对各有同名的简中键，物品态皮肤使用同款建筑皮肤的 build。八个注册的 `rarity` 均为 `Distinguished`，`rarity_modifier` 均为 `Woven`。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L9727-L9817)、[宿主清单](../../../raw/current/scripts/prefabskins.lua#L1508-L1521)、[简中键](../../../raw/current/scripts/languages/chinese_s.po#L405350-L405387)
+Steam buildid 26797476 的八个皮肤注册分属建筑态 `portablespicer` 与物品态 `portablespicer_item`。每对各有同名的简中键，物品态皮肤使用同款建筑皮肤的 build。八个注册的 `rarity` 均为 `Distinguished`，`rarity_modifier` 均为 `Woven`。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L9862-L9952)、[宿主清单](../../../raw/current/scripts/prefabskins.lua#L1520-L1533)、[简中键](../../../raw/current/scripts/languages/chinese_s.po#L408695-L408732)
 
 | 简中名 | 建筑态皮肤 | 物品态皮肤 |
 |---|---|---|
@@ -54,7 +54,7 @@ Steam buildid 26797476 的八个皮肤注册分属建筑态 `portablespicer` 与
 - **容器是 2 个专用格**，不是锅的 4 格通投：`slotpos` 只有两格、`usespecificslotsforitems = true`、界面 `ui_cookpot_1x2`、按钮文案取 `STRINGS.ACTIONS.SPICE`（[参数](../../../raw/current/scripts/containers.lua#L396-L423)）。`acceptsstacks = false` 与锅相同。
 - **产物查表走 `spicedfoods`**：`stewer` 用 `cooking.CalculateRecipe("portablespicer", 两格 prefab)` 选出变体，再 `GetRecipe` 按 prefab 名取该条目的 `perishtime`／`cooktime`／`basename`／`spice`；`cooking.lua` 把 `spicedfoods` 全表注册给 `portablespicer`（[注册](../../../raw/current/scripts/cooking.lua#L205-L208)、[取条目](../../../raw/current/scripts/cooking.lua#L233-L236)、[选方](../../../raw/current/scripts/cooking.lua#L268-L288)）。
 - **未设 `cooktimemult`（沿用默认 1）**：调味时长＝`BASE_COOK_TIME × 配方 cooktime × 1`，与锅的 0.8 不同；`keepspoilage` 改为 true，但只对可腐成品参与计算（[新鲜度分支](../../../raw/current/scripts/components/stewer.lua#L150-L165)、[公式](../../../raw/current/scripts/components/stewer.lua#L167-L167)、[字段默认](../../../raw/current/scripts/components/stewer.lua#L34-L34)）。
-- **拆解门禁与锅完全同构**：容器打开→`INUSE`、非空或已做好→`NOTEMPTY`、`canbeopened=false`（调味中）→`COOKING`；锤击绕开这些检查，转换时先 `Harvest` 成品再 `DropEverything`（[DISMANTLE](../../../raw/current/scripts/actions.lua#L4569-L4593)、[转换](../../../raw/current/scripts/prefabs/portablespicer.lua#L38-L49)）。
+- **拆解门禁与锅完全同构**：容器打开→`INUSE`、非空或已做好→`NOTEMPTY`、`canbeopened=false`（调味中）→`COOKING`；锤击绕开这些检查，转换时先 `Harvest` 成品再 `DropEverything`（[DISMANTLE](../../../raw/current/scripts/actions.lua#L4577-L4601)、[转换](../../../raw/current/scripts/prefabs/portablespicer.lua#L38-L49)）。
 - **燃烧与锤击掉落与锅一致**：自定义 `OnBurnt` 生成 1 个 `ash` 并移除 `workable`／`portablestructure`、安排 `ErodeAway`，`onhammered` 的 `burnt` 掉落分支在正常路径不可达。但 `OnBurnt` 先跑的 `DefaultBurntStructureFn` 会清空容器、把 `stewer` 未收的产物弹到原位，所以只有「无材料且无待掉出的产物」时才只留 1 个灰；备料未开煮时掉材料，制作中／做好未取时掉 `product`（开调味后槽位已空，但 `stewer` 仍有未收产物，原料已在 `StartCooking` 被 `DestroyContents`），四种状态见 [[reference/prefabs/portable-cookpot#烧毁时内容物怎么处理]]（[清空容器](../../../raw/current/scripts/components/stewer.lua#L174-L176)、[烧毁产物](../../../raw/current/scripts/components/stewer.lua#L184-L195)、[OnBurnt](../../../raw/current/scripts/prefabs/portablespicer.lua#L217-L232)、[基础回调](../../../raw/current/scripts/standardcomponents.lua#L80-L92)、[锤击分支](../../../raw/current/scripts/prefabs/portablespicer.lua#L51-L66)）。
 
 ## 关联机制导航
@@ -109,6 +109,7 @@ end)
 - 2026-11-29 与 2026-12-01，Steam buildid 26797476。核验八个皮肤注册、宿主列表、简中键、稀有度配置、共用回调及两态传参。
 - 未覆盖：`spicedfoods` 各条目的实际数值与 buff 结算（归 [[reference/prefabs/spices]]）、界面与动画资源内容、调味中途存读档的运行表现。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

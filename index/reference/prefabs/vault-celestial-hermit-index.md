@@ -1,7 +1,7 @@
 ---
 title: "宝库、天体、隐士与解锁道具（暂行索引）"
 created: "2026-11-17"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: index
 tags: [overview]
 ---
@@ -14,7 +14,7 @@ tags: [overview]
 |---|---|---|
 | [[reference/prefabs/vault-key|钥石（vault_key）]] | 圣殿钥匙试炼终局任务物：从圣匣采下、生成即点亮 VAULT_KEY_FOUND（标签为真时试炼重跑只开锻台分支，锻台显现且出口在册才开裂口）；终局仪式清位＋重跑试炼可按同一圣匣产品链重取（持有物丢失而标签仍真时不出钥匙）；小地图图标随持有状态切换（钥匙直接入袋才触发 onputininventory，容器转手靠本体对容器的额外监听）；经查理之手嵌进远古大门成基石防失稳 | 钥石、Keystone、宝库钥匙、圣殿钥匙、vault_key、VAULT_KEY_FOUND、irreplaceable、查理之手基石 / active |
 | [[reference/prefabs/vault-relics|圣殿遗物与戍卫塔零件（vaultrelic_*、vault_pillar_guard_piece_1-3）]] | 遗物族三件 TECH.LOST 配方经知识饮水机发蓝图学会，可插花供光（+5 回脑按新花判定，非光源花零新鲜度插入且给花者带 sanity 时才可能、常规流程拿不到）、可摆家具；柱上「圣殿遗物」由世界装配按 40% 触发、rnd² 加权轮转直接生成附着（玩家手上无附柱动作）；零件族由钥匙试炼 4 守卫按位掉落，造戍卫塔套装（只能部署在圣殿虚室外）或进贡蚁狮（每次按缺口补至 6 天封顶，剩时流逝下降且过收礼门禁可再补回，回礼未领前拒收） | 圣殿遗物、破损圣殿遗物、仿制圣殿、vaultrelic_bowl、vaultrelic_vase、vaultrelic_planter、戍卫塔零件、戍卫塔核心、火花插槽、曲柄关节器、vault_pillar_guard_piece_1/2/3、宝库遗物、守卫柱碎片 / active |
-| [[reference/prefabs/vault-teleporter|圣殿路标（vault_teleporter）]] | 圣殿虚室传送设施：换房门槛是登记票数≥房内登记玩家且所有已登记票同一路标（票在开始蓄力时登记、停止即撤，不逐人对号；作祟代理取 12 内可见的死亡或幽灵玩家），IN/OUT 单人蓄力直传（随从同行）；两路径共用玩家身上的 vault_teleport 事件（换房载荷带 onplayerpending、全部注销才 SetRoom；ready-only 载荷与精炼宝珠激活同形），断链路标收未精炼宝珠修复；repairedlinks 仅 session 内持续（读档后对侧供电与掉珠判定回落 defs 静态断链标记），IN 方向供电受房间序号与档案馆电源双重门禁 | 圣殿路标、宝库传送门、Sanctum Waymark、vault_teleporter、vault_teleport / active |
+| [[reference/prefabs/vault-teleporter|圣殿路标（vault_teleporter）]] | 圣殿虚室传送设施：换房门槛是登记票数≥房内登记玩家且所有已登记票同一路标（票在开始蓄力时登记、停止即撤，不逐人对号；作祟代理取 12 内可见的死亡或幽灵玩家），IN/OUT 单人蓄力直传（随从同行）；两路径共用玩家身上的 vault_teleport 事件（换房载荷带 onplayerpending、全部注销才 SetRoom；ready-only 载荷与精炼宝珠激活同形），断链路标收未精炼宝珠修复；repairedlinks 随 customdata 存读，缺字段旧档不自动补回，重置布局会清空，IN 方向供电受房间序号与档案馆电源双重门禁 | 圣殿路标、宝库传送门、Sanctum Waymark、vault_teleporter、vault_teleport / active |
 | [[reference/prefabs/alterguardianhatshard|启迪碎片（alterguardianhatshard）]] | 孢子光容器与发电机电芯：容器按 spore 标签收四种孢子，三种蘑菇孢子按色染色带库存后缀、spore_moon 白光无后缀，未被持有时才点亮（地面放入即亮、持有再丢出后蘑菇色复亮而月孢子不复亮），preserver 倍率 0、开盒倾倒；发电机器接入需薇诺娜技能、shard 档 fuel 关闭改充能条；三阶段必得、拆冠得 5 枚 | 启迪碎片、天体守卫帽碎片（旧称）、alterguardianhatshard、孢子容器、发电机电芯、宝箱升级材料 / active |
 | [[reference/prefabs/moonrockcrater|带孔月岩（moonrockcrater）]] | 月岩 3 合成的月亮石修复器与月眼转换台：修复月岩墙 +80／月亮石 +4，交任意彩色宝石整件换成对应色月眼（本体移除不可倒空、同格回填先过容器检查）；opalpreciousgem 拒收，gemsocket 被动作文案与自动取物过滤消费、另入档案馆 gemsocket+archive_switch 双标签供电查询（带孔月岩只有前者不满足） | 带孔月岩、月岩坑（旧称）、moonrockcrater、月眼兑换、嵌宝石、月石修复、gemsocket / active |
 | [[reference/prefabs/moonrockidol|月岩雕像（moonrockidol）]] | 紫宝石＋月岩在天体球旁合成的角色重塑钥匙：靠近天体传送门 8 距离感应换库存图，交给门触发角色重塑（主动栏和装备栏尝试丢弃，主格跳过诅咒物与锁槽物本体。入口处理当时随从的库存、容器和插槽，角色监听及旧玩家删除另处理随从与 petleash 宠物。快照由门保存、下次入场还原）；moontrader 收礼目标本 build 内唯一（洞穴门拒收 NOMOON） | 月岩雕像、月石像（旧称）、moonrockidol、moonportalkey、角色重塑、换角色、天体传送门钥匙 / active |

@@ -1,12 +1,12 @@
 ---
 title: "迷你冰川（rock_ice）"
 created: "2026-11-09"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: prefab
 summary: "迷你冰川的五阶段、采冰与融化。季节型 rock_ice 随季节进度升降，沉没按级掉冰。冰眼结晶器生成的温度型 rock_ice_temperature 按当地温度定期升降，干涸后移除。"
 aliases: ["rock_ice", "迷你冰川", "冰面巨石", "融化的迷你冰川", "rock_ice_temperature", "温度型冰川", "冰眼结晶器冰矿"]
 tags: [prefab]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/rock_ice.lua", "prefabs/ice_puddle.lua", "prefabs/ice_splash.lua", "prefabs/boat.lua", "componentutil.lua", "components/workable.lua", "components/lootdropper.lua", "components/timer.lua", "components/lunarhailbuildup.lua", "components/propagator.lua", "standardcomponents.lua", "tuning.lua", "components/seasons.lua", "components/penguinspawner.lua", "components/retrofitforestmap_anr.lua", "prefabs/rock_ice_temperature.lua", "languages/chinese_s.po", "prefabs/deerclopseyeball_sentryward.lua", "components/periodicspawner.lua", "components/temperatureoverrider.lua", "components/savedscale.lua", "entityscript.lua", "stringutil.lua", "scrapbookpartitions.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -41,9 +41,9 @@ status: active
 | `medium` | `med` | 是 | `ICE_MINE×0.67`＝2.01 | 2 | — |
 | `tall` | `full` | 是 | `ICE_MINE×0.67`＝2.01 | 3 | 网络量初值按此级索引写入 |
 
-`ICE_MINE`＝3（采矿工作量单位）。`medium`／`tall` 的 2.01 是浮点数：两次 1 点的工作后剩 0.01，不小于 `workable` 的 0.01 epsilon，所以第三次才归零——在默认每次 1 点工作量下，三档实际都是敲 3 下；单次工作量按工具效率或 worker 的 `workmultiplier` 计算（`actions.lua` 的 `numworks`）；目标侧的 `workable.workmultiplierfn` 是另一层，`rock_ice` 未设置它。[ICE_MINE](../../../raw/current/scripts/tuning.lua#L849)、[工作量结算](../../../raw/current/scripts/components/workable.lua#L130-L155)、[numworks 计算](../../../raw/current/scripts/actions.lua#L1703-L1717)
+`ICE_MINE`＝3（采矿工作量单位）。`medium`／`tall` 的 2.01 是浮点数：两次 1 点的工作后剩 0.01，不小于 `workable` 的 0.01 epsilon，所以第三次才归零——在默认每次 1 点工作量下，三档实际都是敲 3 下；单次工作量按工具效率或 worker 的 `workmultiplier` 计算（`actions.lua` 的 `numworks`）；目标侧的 `workable.workmultiplierfn` 是另一层，`rock_ice` 未设置它。[ICE_MINE](../../../raw/current/scripts/tuning.lua#L855)、[工作量结算](../../../raw/current/scripts/components/workable.lua#L130-L155)、[numworks 计算](../../../raw/current/scripts/actions.lua#L1704-L1718)
 
-`showrock` 为真时名字取 `STRINGS.NAMES.ROCK_ICE`＝“迷你冰川”，为假时取 `STRINGS.NAMES.ROCK_ICE_MELTED`＝“融化的迷你冰川”，并同时切换 `no_wet_prefix`（融化态不再加“湿的”前缀）（S2）。[名字与动画](../../../raw/current/scripts/prefabs/rock_ice.lua#L69-L93)、[两个 NAMES 键](../../../raw/current/scripts/languages/chinese_s.po#L348835-L348842)
+`showrock` 为真时名字取 `STRINGS.NAMES.ROCK_ICE`＝“迷你冰川”，为假时取 `STRINGS.NAMES.ROCK_ICE_MELTED`＝“融化的迷你冰川”，并同时切换 `no_wet_prefix`（融化态不再加“湿的”前缀）（S2）。[名字与动画](../../../raw/current/scripts/prefabs/rock_ice.lua#L69-L93)、[两个 NAMES 键](../../../raw/current/scripts/languages/chinese_s.po#L351540-L351547)
 
 初始网络值有一处错位：构造时 `_stage:set(STAGE_INDICES["tall"])` 写的是 5，而序列化约定是“索引 − 1”，`DeserializeStage` 会读成 6，`STAGES[6]` 为 `nil`，所以构造里在 `SetPristine` 之前直接调用的那次 `OnStageDirty`（L361，`SetPristine` 在 L363）既不改名也不换水洼动画；真正的首帧阶段由 `DoTaskInTime(0)` 里的 `SetStage` 写入。[反序列化](../../../raw/current/scripts/prefabs/rock_ice.lua#L65-L67)、[初始网络值](../../../raw/current/scripts/prefabs/rock_ice.lua#L348-L363)
 
@@ -95,7 +95,7 @@ status: active
 
 `abandon_ship` 到达时执行 `Sink`：遍历阶段表，若当前级有 `icecount` 就按**恰好**该数量在冰川位置生成冰（`tall` 3、`medium` 2、`short` 2，`empty`／`dryup` 不掉），随后 `Remove` 自身，没有融化动画。该事件由船体下沉、临时地块被移除等平台消失路径向平台上的实体推送。[Sink](../../../raw/current/scripts/prefabs/rock_ice.lua#L308-L320)、[推给平台实体](../../../raw/current/scripts/prefabs/boat.lua#L463-L471)、[临时地块](../../../raw/current/scripts/componentutil.lua#L222-L237)
 
-另一个移除开关是 `remove_on_dryup`：为真时进入 `isdriedup` 阶段会置 `persists=false`，休眠中立即移除、否则 2 秒后移除；构造本身把它写成 `nil`。原版有两处写入方，都与企鹅冰面有关：企鹅群生成时把新生成在冰面周围的冰川置真，旧存档改造（retrofit）也给企鹅冰 15.1 半径内的既有冰川置真，效果是这些“浮冰上的冰川”干涸后直接消失，而不是留一具空壳。[dryup 移除](../../../raw/current/scripts/prefabs/rock_ice.lua#L153-L166)、[企鹅生成](../../../raw/current/scripts/components/penguinspawner.lua#L306-L308)、[旧档改造](../../../raw/current/scripts/components/retrofitforestmap_anr.lua#L1445-L1455)
+另一个移除开关是 `remove_on_dryup`：为真时进入 `isdriedup` 阶段会置 `persists=false`，休眠中立即移除、否则 2 秒后移除；构造本身把它写成 `nil`。原版有两处写入方，都与企鹅冰面有关：企鹅群生成时把新生成在冰面周围的冰川置真，旧存档改造（retrofit）也给企鹅冰 15.1 半径内的既有冰川置真，效果是这些“浮冰上的冰川”干涸后直接消失，而不是留一具空壳。[dryup 移除](../../../raw/current/scripts/prefabs/rock_ice.lua#L153-L166)、[企鹅生成](../../../raw/current/scripts/components/penguinspawner.lua#L311-L313)、[旧档改造](../../../raw/current/scripts/components/retrofitforestmap_anr.lua#L1445-L1455)
 
 ## 存档恢复
 
@@ -105,12 +105,12 @@ status: active
 
 ## 温度型冰川
 
-`rock_ice_temperature` 使用独立的联网工厂，共用 `ice_boulder` 动画与冰川图标。原版 [[reference/prefabs/deerclops-sentryward|冰眼结晶器]] 插入眼球后启动 `periodicspawner`，取走眼球后停表。候选距结晶器 5～12，须通过半径 2 的陆地检查。同一半径的实体计数仅排除带 `INLIMBO`、`NOBLOCK` 或 `FX` 的实体，其余命中须为零，普通落地物品也可能使选址失败。组件再查结晶器半径 12 内同注册冰川，已有 6 个，或其中一座距候选点小于 5 时会拒绝。正常计时按 `7 天 + 随机 0～5 天` 设定，找不到候选点的分支会在 15 秒后重试。放入世界后，回调直接设 `short` 并将比例设为 0.85～1。[注册](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L345)、[开始计时](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L153-L183)及[停表](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L196-L221)、[选址及出品回调](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L362-L387)、[生成器绑定](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L490-L499)、[计时](../../../raw/current/scripts/components/periodicspawner.lua#L89-L96)、[密度与生成](../../../raw/current/scripts/components/periodicspawner.lua#L117-L203)、[常量](../../../raw/current/scripts/tuning.lua#L7970-L7980)
+`rock_ice_temperature` 使用独立的联网工厂，共用 `ice_boulder` 动画与冰川图标。原版 [[reference/prefabs/deerclops-sentryward|冰眼结晶器]] 插入眼球后启动 `periodicspawner`，取走眼球后停表。候选距结晶器 5～12，须通过半径 2 的陆地检查。同一半径的实体计数仅排除带 `INLIMBO`、`NOBLOCK` 或 `FX` 的实体，其余命中须为零，普通落地物品也可能使选址失败。组件再查结晶器半径 12 内同注册冰川，已有 6 个，或其中一座距候选点小于 5 时会拒绝。正常计时按 `7 天 + 随机 0～5 天` 设定，找不到候选点的分支会在 15 秒后重试。放入世界后，回调直接设 `short` 并将比例设为 0.85～1。[注册](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L345)、[开始计时](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L153-L183)及[停表](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L196-L221)、[选址及出品回调](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L362-L387)、[生成器绑定](../../../raw/current/scripts/prefabs/deerclopseyeball_sentryward.lua#L490-L499)、[计时](../../../raw/current/scripts/components/periodicspawner.lua#L91-L102)、[密度与生成](../../../raw/current/scripts/components/periodicspawner.lua#L128-L214)、[常量](../../../raw/current/scripts/tuning.lua#L8001-L8011)
 
 - **长大与融化。** 主模拟每 5 个游戏日读取冰川当前位置的温度。覆盖范围内最近的活动温度源优先，随后查喷气孔局部温度与世界温度。温度 ≤ 0 时尝试升一级，温度 > 0 时尝试降一级，目标阶段须仍在阶段表中。取走眼球会关闭该结晶器的温度覆盖，已生成冰川继续按自己的计时判定。在火源传播范围内，`frozen` 让它接收 `firemelt`，挂起 4 秒降一级的任务，`stopfiremelt` 可取消。进入 `dryup` 时设为不存档，休眠中立即移除，否则两秒后移除。[温度取值](../../../raw/current/scripts/components/temperatureoverrider.lua#L14-L37)、[定期检查](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L238-L257)、[火烤任务](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L204-L220)、[火源事件](../../../raw/current/scripts/components/propagator.lua#L213-L216)及[停烤](../../../raw/current/scripts/components/propagator.lua#L238-L242)、[干涸清理](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L146-L158)
-- **采冰。** 本体在 `short`／`medium`／`tall` 可采，工作量依次为 3／2.01／2.01，`empty` 和 `dryup` 禁用本体采掘。普通角色或影子仆从耗尽一级时逐级退，单次结算工作量至少 1000，或工作者两种标签都没有时直接退至 `empty`。采掘每退过一档按原档独立生成冰，三档数量依次为 1～2／1～2／1～3。定时和火烤融化走另一条分支，冰只从采掘退档循环生成。[阶段表](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L14-L51)、[工作量](../../../raw/current/scripts/tuning.lua#L849)、[逐档掉落和工作门禁](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L176-L201)、[本体动作门禁](../../../raw/current/scripts/actions.lua#L1693-L1698)
+- **采冰。** 本体在 `short`／`medium`／`tall` 可采，工作量依次为 3／2.01／2.01，`empty` 和 `dryup` 禁用本体采掘。普通角色或影子仆从耗尽一级时逐级退，单次结算工作量至少 1000，或工作者两种标签都没有时直接退至 `empty`。采掘每退过一档按原档独立生成冰，三档数量依次为 1～2／1～2／1～3。定时和火烤融化走另一条分支，冰只从采掘退档循环生成。[阶段表](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L14-L51)、[工作量](../../../raw/current/scripts/tuning.lua#L855)、[逐档掉落和工作门禁](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L176-L201)、[本体动作门禁](../../../raw/current/scripts/actions.lua#L1694-L1699)
 - **构造与存档。** 服务端工厂挂 `workable`、`lootdropper`、`inspectable`、`timer`、`savedscale`、雪／月雹积层和作祟组件，并监听融化及计时事件。直接生成时 `inst.stage` 尚未赋值，应先用无来源参数的 `SetStage` 指定阶段，结晶器生成回调即走这一入口。阶段、计时器余量和缩放各自存档，读回阶段时不走采掘分支，也不恢复上一次部分采掘的工作量。三个冰体档开启小地图图标和碰撞，分别设小／中／大档月雹。融化态和干涸态关闭图标、移除碰撞及积层。[初始与端分界](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L260-L308)、[主模拟接线](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L310-L342)、[阶段门禁与积层](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L95-L144)、[图标与碰撞](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L160-L174)、[阶段存读](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L222-L232)、[计时存读](../../../raw/current/scripts/components/timer.lua#L122-L142)、[缩放存读](../../../raw/current/scripts/components/savedscale.lua#L5-L19)、[工作量存档默认](../../../raw/current/scripts/components/workable.lua#L27-L35)及[写档](../../../raw/current/scripts/components/workable.lua#L106-L113)
-- **名称与水洼。** 阶段回调在 `inst.name` 写入「迷你冰川」或「融化的迷你冰川」，但基础悬停名会优先取 `SetPrefabNameOverride("rock_ice")`，因此基础名为「迷你冰川」。检视也用 `ROCK_ICE`，在 `empty` 状态加 `MELTED`。图鉴读取 `scrapbook_proxy`，复用 `rock_ice` 条目。非专用端生成父挂水洼，阶段同步换动画；若本次来自融化、冰体未休眠且新档未干涸，还会生成冰溅。[阶段命名与效果](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L58-L91)、[检视状态](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L234-L236)、[覆写与非专用端](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L283-L302)、[基础显示名](../../../raw/current/scripts/entityscript.lua#L687-L692)、[检视取键](../../../raw/current/scripts/stringutil.lua#L364-L376)、[图鉴代理](../../../raw/current/scripts/scrapbookpartitions.lua#L139-L142)、[简中名称](../../../raw/current/scripts/languages/chinese_s.po#L348835-L348842)
+- **名称与水洼。** 阶段回调在 `inst.name` 写入「迷你冰川」或「融化的迷你冰川」，但基础悬停名会优先取 `SetPrefabNameOverride("rock_ice")`，因此基础名为「迷你冰川」。检视也用 `ROCK_ICE`，在 `empty` 状态加 `MELTED`。图鉴读取 `scrapbook_proxy`，复用 `rock_ice` 条目。非专用端生成父挂水洼，阶段同步换动画；若本次来自融化、冰体未休眠且新档未干涸，还会生成冰溅。[阶段命名与效果](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L58-L91)、[检视状态](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L234-L236)、[覆写与非专用端](../../../raw/current/scripts/prefabs/rock_ice_temperature.lua#L283-L302)、[基础显示名](../../../raw/current/scripts/entityscript.lua#L687-L692)、[检视取键](../../../raw/current/scripts/stringutil.lua#L364-L376)、[图鉴代理](../../../raw/current/scripts/scrapbookpartitions.lua#L139-L142)、[简中名称](../../../raw/current/scripts/languages/chinese_s.po#L351540-L351547)
 
 ## 关联机制导航
 
@@ -121,7 +121,7 @@ status: active
 | 组件：timer | `rock_ice_change` 计时器驱动 `TryStageChange` | 仅主模拟；每 1–3 日一次 | [[reference/components/timer]]；[timerdone](../../../raw/current/scripts/prefabs/rock_ice.lua#L298-L302) |
 | 组件：inspectable | `getstatus` 在 `empty` 时返回 `MELTED` | 仅主模拟 | [[reference/components/inspectable]]；[状态](../../../raw/current/scripts/prefabs/rock_ice.lua#L304-L306) |
 | 组件：lunarhailbuildup | 非干涸阶段挂载并按 `short`／`medium`／`tall` 设堆积量，干涸与融化态移除 | helper 在 `SetStage` 内调用 | [[reference/components/lunarhailbuildup]]；[堆积分支](../../../raw/current/scripts/prefabs/rock_ice.lua#L138-L151) |
-| 外部写入：`penguinspawner`／旧档改造 | 在企鹅冰面附近生成或发现 `rock_ice` 时写 `remove_on_dryup=true`，使其干涸后自删 | 只影响被写的实例 | [企鹅生成](../../../raw/current/scripts/components/penguinspawner.lua#L306-L308)、[旧档改造](../../../raw/current/scripts/components/retrofitforestmap_anr.lua#L1445-L1455) |
+| 外部写入：`penguinspawner`／旧档改造 | 在企鹅冰面附近生成或发现 `rock_ice` 时写 `remove_on_dryup=true`，使其干涸后自删 | 只影响被写的实例 | [企鹅生成](../../../raw/current/scripts/components/penguinspawner.lua#L311-L313)、[旧档改造](../../../raw/current/scripts/components/retrofitforestmap_anr.lua#L1445-L1455) |
 | 网络：`_ismelt`／`_stage` | `stagedirty` 复制到客户端，客户端重播水洼动画、按 `ismelt` 生成冰溅 | 客户端只挂 `stagedirty` 监听 | [网络量](../../../raw/current/scripts/prefabs/rock_ice.lua#L348-L359)、[水洼与冰溅](../../../raw/current/scripts/prefabs/rock_ice.lua#L80-L91) |
 | 关联 Prefab：`ice_puddle` | 非专用端生成并 `SetParent` 到冰川，阶段变化时换动画 | 专用端不生成 | [[reference/prefabs/ice_puddle]]；[生成](../../../raw/current/scripts/prefabs/rock_ice.lua#L352-L358) |
 | 关联 Prefab：`ice_splash` | `ismelt` 且未休眠且非干涸时在冰川位置生成并覆写为阶段动画 | 一次性 FX | [[reference/prefabs/ice_puddle]]；[冰溅](../../../raw/current/scripts/prefabs/rock_ice.lua#L86-L90) |
@@ -158,12 +158,13 @@ end)
 - **边界：春季救不回干涸的冰川。** `dryup` 需要 `"grow"` 才能上升，春季只走 `"melt"`；要等秋季。[季节分支](../../../raw/current/scripts/prefabs/rock_ice.lua#L229-L257)
 - **边界：概率掉落表恒为 `rock_ice_tall`。** `SetLoot(inst, size)` 的 `size` 有三档分支，但全文件只有构造处一次调用且实参是 `"tall"`，阶段变化不会重设；该表数据也不在本快照内（未核验表内容）。[三档分支](../../../raw/current/scripts/prefabs/rock_ice.lua#L14-L21)、[调用点](../../../raw/current/scripts/prefabs/rock_ice.lua#L369-L370)
 - **边界：初始 `_stage` 与序列化错位。** 构造写 5、反序列化读 6，首帧 `OnStageDirty` 拿到 `nil` 因而不改名／不换水洼动画；读客户端的 `_stage` 不能当成阶段索引。[初始值](../../../raw/current/scripts/prefabs/rock_ice.lua#L348-L361)
-- **边界：作祟不推进采掘。** `MakeHauntableWork` 的工作分支整段被注释，只保留空回调，所以幽灵对冰川作祟不会掉冰。[空回调](../../../raw/current/scripts/standardcomponents.lua#L1107-L1122)、[挂载](../../../raw/current/scripts/prefabs/rock_ice.lua#L418)
+- **边界：作祟不推进采掘。** `MakeHauntableWork` 注册的空回调返回 false，不调用 `WorkedBy`，所以幽灵对冰川作祟不会掉冰。[空回调](../../../raw/current/scripts/standardcomponents.lua#L1060-L1062)、[MakeHauntableWork](../../../raw/current/scripts/standardcomponents.lua#L1104-L1108)、[挂载](../../../raw/current/scripts/prefabs/rock_ice.lua#L418)
 - **边界：阈值不入存档。** 每次读档都在构造时重新随机，只有 `stage` 与 `remove_on_dryup` 被保留。[存读字段](../../../raw/current/scripts/prefabs/rock_ice.lua#L283-L296)
 - **未核验**：单次工作量 ≥1000 的来源工具或效果；四季阶段的游戏内观感与切换节奏（S7）。
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。MakeHauntableWork 注册返回假的空回调，不消耗工作量。仅静态核对，未实机测试。
 - 源码审阅：2026-11-09，steam-buildid:26474873（`raw/current/BUILD.txt` 实读）。`rock_ice.lua` 全文核对阶段表、`SetStage` 的四条来源分支、四季映射与阈值、计时器节奏、掉冰循环与整级快照、4 秒火烤、`Sink`、存读与构造顺序；并核 `propagator` 的 `firemelt` 推送、`boat.lua`／`componentutil.lua` 的 `abandon_ship` 推送、`workable` 的工作量与完成规则、`lootdropper` 的概率表读取、`seasons`／`worldstate` 的 `seasonprogress`、`tuning` 的 `ICE_MINE`／`TOTAL_DAY_TIME`，以及两个 `NAMES` 键。
 - Steam build 26797476 核对温度型冰川的生成门禁、阶段与移除、名称覆盖、积层和存读档。季节型已有 Lua 证据文件与上一版字节一致，两个既有简中名称键和译文同位一致。未实测结晶器选址成功率或客户端动画。
 - 游戏运行：未运行；四季阶段、融化节奏与沉没均为源码审阅与推导（S7）。未覆盖：多人下阶段同步的实际表现、月雹堆积的视觉叠加。

@@ -1,12 +1,12 @@
 ---
 title: 主菜单「资料」的七个面板与刷新时机
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 查 CompendiumScreen 的实际菜单、旅行历史与遭遇记录的差异，以及人物、书页和技能树的挂载边界。
 aliases: [资料面板, 图鉴面板, 旅行历史, 遭遇记录, 讣告列表, CompendiumScreen, SkillTreePanel]
 tags: [mechanism, ui, lifecycle]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - languages/chinese_s.po
   - screens/redux/multiplayermainscreen.lua
@@ -40,7 +40,7 @@ status: active
 
 ## 快速判断
 
-- **优先使用**　从多人主菜单「资料」进入的屏幕是 `CompendiumScreen`。`OnCompendiumButton` 经淡出回调创建并压入新屏，隐藏原菜单。游戏内暂停菜单的 `SCRAPBOOK` 另开 `ScrapbookScreen`。[chinese_s.po:433265](../../../../raw/current/scripts/languages/chinese_s.po#L433265-L433267) [multiplayermainscreen.lua:958](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L958-L971) [multiplayermainscreen.lua:874](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L874-L876) [multiplayermainscreen.lua:718](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L718-L724) [frontend.lua:1064](../../../../raw/current/scripts/frontend.lua#L1064-L1077) [pausescreen.lua:119](../../../../raw/current/scripts/screens/redux/pausescreen.lua#L119-L126)
+- **优先使用**　从多人主菜单「资料」进入的屏幕是 `CompendiumScreen`。`OnCompendiumButton` 经淡出回调创建并压入新屏，隐藏原菜单。游戏内暂停菜单的 `SCRAPBOOK` 另开 `ScrapbookScreen`。[chinese_s.po:436755](../../../../raw/current/scripts/languages/chinese_s.po#L436755-L436757) [multiplayermainscreen.lua:961](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L961-L974) [multiplayermainscreen.lua:877](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L877-L879) [multiplayermainscreen.lua:721](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L721-L727) [frontend.lua:1065](../../../../raw/current/scripts/frontend.lua#L1065-L1078) [pausescreen.lua:119](../../../../raw/current/scripts/screens/redux/pausescreen.lua#L119-L126)
 - **重要副作用**　主程序创建并加载两份数据对象。[main.lua:419](../../../../raw/current/scripts/main.lua#L419-L423) 构造时就在 `panel_root` 下建齐七个 Widget，首选「旅行历史」。即使没点开两本书，烹饪指南和植物登记表的构造器也已调用清筛选。[compendiumscreen.lua:54](../../../../raw/current/scripts/screens/redux/compendiumscreen.lua#L54-L82) [cookbookpanel.lua:5](../../../../raw/current/scripts/screens/redux/panels/cookbookpanel.lua#L5-L17) [plantregistrypanel.lua:5](../../../../raw/current/scripts/screens/redux/panels/plantregistrypanel.lua#L5-L17)
 - **修改边界**　`panels/skilltreepanel` 定义了把焦点转给 `SkillTreeWidget` 的包装类，但本屏的加载表、子控件表、按钮表均不含它。按目录统计会多算一项。[skilltreepanel.lua:5](../../../../raw/current/scripts/screens/redux/panels/skilltreepanel.lua#L5-L19) [compendiumscreen.lua:19](../../../../raw/current/scripts/screens/redux/compendiumscreen.lua#L19-L25) [compendiumscreen.lua:59](../../../../raw/current/scripts/screens/redux/compendiumscreen.lua#L59-L67) [compendiumscreen.lua:84](../../../../raw/current/scripts/screens/redux/compendiumscreen.lua#L84-L98)
 
@@ -48,7 +48,7 @@ status: active
 
 ### 先按菜单键找数据源
 
-下表键名取自 `_BuildMenu`，简中名见 [chinese_s.po:424715](../../../../raw/current/scripts/languages/chinese_s.po#L424715-L424747)。
+下表键名取自 `_BuildMenu`，简中名见 [chinese_s.po:428145](../../../../raw/current/scripts/languages/chinese_s.po#L428145-L428177)。
 
 | 键与界面 | 读取、交互和更新边界 |
 |---|---|
@@ -64,7 +64,7 @@ status: active
 
 `Subscreener` 的选后回调写 `selected_tab`，默认焦点在菜单。切换只改变选中项与子页显隐、标题和方向连接，详见 [[reference/mechanisms/ui/dialogs-and-subscreens|弹窗与子面板切换]]。重新成为活动屏幕时则显式刷新冒险家面板并启用小猫控件，失活时禁用小猫。该激活方法没有遍历其余面板。[compendiumscreen.lua:69](../../../../raw/current/scripts/screens/redux/compendiumscreen.lua#L69-L82) [compendiumscreen.lua:116](../../../../raw/current/scripts/screens/redux/compendiumscreen.lua#L116-L132)
 
-手柄接入时隐藏返回按钮。若基类未消费取消松开，`Close` 调 `FadeBack`，淡出后弹屏并显示恢复的屏幕。沿默认销毁路径，前端调用 `OnDestroy`，`Screen` 转 `Kill`，停止控件更新并递归清理子控件。[compendiumscreen.lua:49](../../../../raw/current/scripts/screens/redux/compendiumscreen.lua#L49-L52) [compendiumscreen.lua:100](../../../../raw/current/scripts/screens/redux/compendiumscreen.lua#L100-L114) [frontend.lua:1080](../../../../raw/current/scripts/frontend.lua#L1080-L1094) [frontend.lua:1120](../../../../raw/current/scripts/frontend.lua#L1120-L1134) [screen.lua:20](../../../../raw/current/scripts/widgets/screen.lua#L20-L22) [widget.lua:325](../../../../raw/current/scripts/widgets/widget.lua#L325-L334)
+手柄接入时隐藏返回按钮。若基类未消费取消松开，`Close` 调 `FadeBack`，淡出后弹屏并显示恢复的屏幕。沿默认销毁路径，前端调用 `OnDestroy`，`Screen` 转 `Kill`，停止控件更新并递归清理子控件。[compendiumscreen.lua:49](../../../../raw/current/scripts/screens/redux/compendiumscreen.lua#L49-L52) [compendiumscreen.lua:100](../../../../raw/current/scripts/screens/redux/compendiumscreen.lua#L100-L114) [frontend.lua:1081](../../../../raw/current/scripts/frontend.lua#L1081-L1095) [frontend.lua:1121](../../../../raw/current/scripts/frontend.lua#L1121-L1135) [screen.lua:20](../../../../raw/current/scripts/widgets/screen.lua#L20-L22) [widget.lua:325](../../../../raw/current/scripts/widgets/widget.lua#L325-L334)
 
 ## 典型接入
 
@@ -85,5 +85,7 @@ status: active
 - 未运行游戏。
 
 植物卡片与游戏内入口见 [[reference/mechanisms/ui/plant-registry|植物登记表]]。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/mechanisms/ui/screens-and-panels-index|界面控件、聊天与弹窗]]。

@@ -1,12 +1,12 @@
 ---
 title: "knownlocations"
 created: "2026-10-19"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "按名称保存位置快照并随实体存读，区分坐标记录、动态实体关联与真正回家行动。"
 aliases: ["记录初始位置", "保存巡逻点", "生物记住坐标", "knownlocations"]
 tags: [component, creature, ai, data, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/knownlocations.lua", "components/spawner.lua", "prefabs/pigman.lua", "brains/beebrain.lua", "mainfunctions.lua", "entityscript.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -30,7 +30,7 @@ status: active
 | `RememberLocation(name, pos, dont_overwrite)` | 无显式返回 | 默认覆盖；第三参为真且原项非 nil 时不写。pos=nil 可清项。写入后才检查 x/y/z 是否坏数并报错，不把错误当安全拒绝／回滚；传有效有限坐标。[实现](../../../raw/current/scripts/components/knownlocations.lua#L61-L69) |
 | `GetLocation(name)`／`ForgetLocation(name)` | 位置或 nil／无显式返回 | Get 返回同一引用，Forget 只清该项；不撤销正在执行的行为或家园关联。[实现](../../../raw/current/scripts/components/knownlocations.lua#L71-L77) |
 | `SerializeLocations()`／`DeserializeLocations(data)` | 数组或 nil／无显式返回 | 序列化输出 name/x/y/z；反序列化创建 Vector3 并逐项写入，不先清空旧表，也不接受任意格式的“路径对象”。[实现](../../../raw/current/scripts/components/knownlocations.lua#L29-L47) |
-| `OnSave()`／`OnLoad(data)` | `{locations=...}` 或 nil | 空记录无保存数据；有 locations 才恢复。宿主正常组件存读已调用，无需再复制一份到 inst.OnSave。[组件](../../../raw/current/scripts/components/knownlocations.lua#L49-L59) [宿主保存](../../../raw/current/scripts/entityscript.lua#L1928-L1950) [宿主加载](../../../raw/current/scripts/entityscript.lua#L1992-L2012) |
+| `OnSave()`／`OnLoad(data)` | `{locations=...}` 或 nil | 空记录无保存数据；有 locations 才恢复。宿主正常组件存读已调用，无需再复制一份到 inst.OnSave。[组件](../../../raw/current/scripts/components/knownlocations.lua#L49-L59) [宿主保存](../../../raw/current/scripts/entityscript.lua#L1936-L1958) [宿主加载](../../../raw/current/scripts/entityscript.lua#L2000-L2020) |
 
 原版用法由消费者决定：工蜂 Brain 在初始化完成时记 home，Wander 查询该坐标；spawner 接管子体时另写家园当前位置，换掉旧子体会清其 home 坐标。键名本身没有“自动回家”的魔法。[工蜂消费者](../../../raw/current/scripts/brains/beebrain.lua#L80-L88) [生成器](../../../raw/current/scripts/components/spawner.lua#L186-L209)
 
@@ -61,7 +61,7 @@ end)
 
 - **改 GetLocation 返回值只影响临时变量**：对象没有复制；需要独立调整时自行构造位置副本，避免直接改写共享记录。[引用返回](../../../raw/current/scripts/components/knownlocations.lua#L61-L77)
 - **home 一定跟随房屋／等于当前有效家园**：它只是坐标记录，生成器写入时才更新；家园销毁和动态引用走其他组件，不靠这个键判断接收资格。[协作](../../../raw/current/scripts/components/spawner.lua#L186-L209)
-- **挂了组件就会重载恢复／自动走回原点**：组件要在宿主恢复时存在，正常存读需该实体实际被保存；行为须另接消费者。本例使用原 pigman 组件，不给任意实体承诺持久化或同步。[宿主加载](../../../raw/current/scripts/entityscript.lua#L1992-L2012) [工蜂行为](../../../raw/current/scripts/brains/beebrain.lua#L80-L88)
+- **挂了组件就会重载恢复／自动走回原点**：组件要在宿主恢复时存在，正常存读需该实体实际被保存；行为须另接消费者。本例使用原 pigman 组件，不给任意实体承诺持久化或同步。[宿主加载](../../../raw/current/scripts/entityscript.lua#L2000-L2020) [工蜂行为](../../../raw/current/scripts/brains/beebrain.lua#L80-L88)
 
 ## 验证记录
 
@@ -71,3 +71,4 @@ end)
 - 游戏运行：未运行；新建／读档、进屋／出屋、提前移除、延迟放置、停用后数据清理及多模组改键待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-08）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

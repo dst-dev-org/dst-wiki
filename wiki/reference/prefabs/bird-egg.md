@@ -1,12 +1,12 @@
 ---
 title: "鸟蛋、熟鸟蛋与腐烂鸟蛋（bird_egg、bird_egg_cooked、rottenegg）"
 created: "2026-11-09"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: prefab
 summary: "查鸟蛋烤制与生熟腐坏分流，以及腐烂鸟蛋的鸟笼和永冻企鸥来源、农地施肥、燃料与配方用途。"
 aliases: ["bird_egg", "bird_egg_cooked", "rottenegg", "鸟蛋", "熟鸟蛋", "腐烂鸟蛋", "鸟蛋食材", "腐烂鸟蛋施肥"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/egg.lua", "prefabs/birdcage.lua", "prefabs/penguin.lua", "brains/penguinbrain.lua", "recipes.lua", "cooking.lua", "componentactions.lua", "components/lootdropper.lua", "components/klaussackloot.lua", "components/edible.lua", "components/perishable.lua", "components/tradable.lua", "components/bait.lua", "prefabs/antlion.lua", "prefabs/catcoon.lua", "prefabs/cookpot.lua", "tuning.lua", "languages/chinese_s.po", "screens/redux/scrapbookdata.lua", "prefabs/fertilizer_nutrient_defs.lua", "standardcomponents.lua", "components/fertilizer.lua", "components/farming_manager.lua", "components/fueled.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -34,7 +34,7 @@ status: active
 
 ### 名称核验
 
-简中实显：`bird_egg`＝**鸟蛋**（英文 Egg）、`bird_egg_cooked`＝**熟鸟蛋**（Cooked Egg）、`rottenegg`＝**腐烂鸟蛋**（Rotten Egg），三个键各命中一次，注册名与 `STRINGS.NAMES` 键同名。[鸟蛋](../../../raw/current/scripts/languages/chinese_s.po#L339550-L339552)、[熟鸟蛋](../../../raw/current/scripts/languages/chinese_s.po#L339555-L339557)、[腐烂鸟蛋](../../../raw/current/scripts/languages/chinese_s.po#L348890-L348892)
+简中实显：`bird_egg`＝**鸟蛋**（英文 Egg）、`bird_egg_cooked`＝**熟鸟蛋**（Cooked Egg）、`rottenegg`＝**腐烂鸟蛋**（Rotten Egg），三个键各命中一次，注册名与 `STRINGS.NAMES` 键同名。[鸟蛋](../../../raw/current/scripts/languages/chinese_s.po#L342200-L342202)、[熟鸟蛋](../../../raw/current/scripts/languages/chinese_s.po#L342205-L342207)、[腐烂鸟蛋](../../../raw/current/scripts/languages/chinese_s.po#L351595-L351597)
 
 ## 数值与获得
 
@@ -45,7 +45,7 @@ status: active
 | `bird_egg` | 9.375／0／0（`CALORIES_TINY`） | `PERISH_MED`＝10 天＝4800 秒 → `rottenegg` | 40（`STACK_SIZE_SMALLITEM`） | `catfood`、`cookable`、`bait`、`tradable.goldvalue`＝1、`rocktribute`＝1 |
 | `bird_egg_cooked` | 12.5／0／0（`CALORIES_SMALL`） | `PERISH_FAST`＝6 天＝2880 秒 → `spoiled_food` | 40 | `catfood`、`bait`、`tradable.goldvalue`＝1；无 `cookable` |
 
-数值来源：[生蛋](../../../raw/current/scripts/prefabs/egg.lua#L90-L95)、[熟蛋](../../../raw/current/scripts/prefabs/egg.lua#L110-L116)、[堆叠常量](../../../raw/current/scripts/tuning.lua#L83-L83)、[鲜度档位](../../../raw/current/scripts/tuning.lua#L2046-L2048)、[热量档位](../../../raw/current/scripts/tuning.lua#L2058-L2059)。采集册同项写作 `stacksize=40`、`hungervalue=9.375／12.5`、`perishable=4800／2880`，与源码一致。[采集册](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L170-L171)
+数值来源：[生蛋](../../../raw/current/scripts/prefabs/egg.lua#L90-L95)、[熟蛋](../../../raw/current/scripts/prefabs/egg.lua#L110-L116)、[堆叠常量](../../../raw/current/scripts/tuning.lua#L83-L83)、[鲜度档位](../../../raw/current/scripts/tuning.lua#L2056-L2058)、[热量档位](../../../raw/current/scripts/tuning.lua#L2068-L2069)。采集册同项写作 `stacksize=40`、`hungervalue=9.375／12.5`、`perishable=4800／2880`，与源码一致。[采集册](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L171-L172)
 
 ### 获得路径
 
@@ -59,15 +59,15 @@ status: active
 ## 腐烂鸟蛋
 
 - 来源：生蛋到期替换；鸟笼里的普通变异鸟消化收下的肉时产出腐烂鸟蛋；永冻企鸥的 `eggprefab` 直接指定腐烂鸟蛋，由共享行为树在满足筑巢条件时生成。燃烧中的企鸥改写保有的蛋另见[烤制与燃烧掉落](#烤制与燃烧掉落共享规则-s1s2-的接入)。[腐坏配置](../../../raw/current/scripts/prefabs/egg.lua#L61-L64)、[笼中鸟结算](../../../raw/current/scripts/prefabs/birdcage.lua#L106-L132)、[永冻企鸥](../../../raw/current/scripts/prefabs/penguin.lua#L465-L476)、[下蛋](../../../raw/current/scripts/brains/penguinbrain.lua#L242-L274)
-- 农地施肥：预览与部署测试查农地，成功后给所指地块补 `(0, 16, 0)` 农化／堆肥／粪肥养分，各项限在 0–100；随后 `OnApplied` 从堆叠移除一枚，养分已满也会消耗。对实体施肥则由 `FERTILIZE` 调用目标的施肥能力，成功时才扣除。[部署与结算](../../../raw/current/scripts/standardcomponents.lua#L1797-L1828)、[挂载](../../../raw/current/scripts/prefabs/egg.lua#L166-L173)、[养分定义](../../../raw/current/scripts/prefabs/fertilizer_nutrient_defs.lua#L11-L14)、[养分顺序和值](../../../raw/current/scripts/tuning.lua#L5854-L5864)、[地块限制](../../../raw/current/scripts/components/farming_manager.lua#L394-L398)、[实体施肥](../../../raw/current/scripts/actions.lua#L1812-L1842)、[扣除](../../../raw/current/scripts/components/fertilizer.lua#L30-L47)
-- 物品与消耗：40 上限，`GENERIC` 食性并强制标为腐坏食物，基础饥饿／生命／理智为 −10／−1／0，实际进食由食用者的 [[reference/components/eater]] 结算。作为燃料值为 15（`SMALL_FUEL`），单独点燃的配置时长为 7.5 秒；补入火源的实得燃料还走目标与潮湿等倍率。火药和万圣节易挥发实验各消耗一枚。[腐烂蛋配置](../../../raw/current/scripts/prefabs/egg.lua#L178-L196)、[食性默认](../../../raw/current/scripts/components/edible.lua#L19-L25)、[三维常量](../../../raw/current/scripts/tuning.lua#L2075-L2076)、[腐食标记](../../../raw/current/scripts/components/edible.lua#L161-L169)、[燃料配置](../../../raw/current/scripts/tuning.lua#L1674-L1682)、[燃料结算](../../../raw/current/scripts/components/fueled.lua#L197-L212)、[火药](../../../raw/current/scripts/recipes.lua#L507)、[实验](../../../raw/current/scripts/recipes.lua#L1419-L1420)
+- 农地施肥：预览与部署测试查农地，成功后给所指地块补 `(0, 16, 0)` 农化／堆肥／粪肥养分，各项限在 0–100；随后 `OnApplied` 从堆叠移除一枚，养分已满也会消耗。对实体施肥则由 `FERTILIZE` 调用目标的施肥能力，成功时才扣除。[部署与结算](../../../raw/current/scripts/standardcomponents.lua#L1590-L1621)、[挂载](../../../raw/current/scripts/prefabs/egg.lua#L166-L173)、[养分定义](../../../raw/current/scripts/prefabs/fertilizer_nutrient_defs.lua#L11-L14)、[养分顺序和值](../../../raw/current/scripts/tuning.lua#L5872-L5882)、[地块限制](../../../raw/current/scripts/components/farming_manager.lua#L394-L398)、[实体施肥](../../../raw/current/scripts/actions.lua#L1813-L1843)、[扣除](../../../raw/current/scripts/components/fertilizer.lua#L30-L47)
+- 物品与消耗：40 上限，`GENERIC` 食性并强制标为腐坏食物，基础饥饿／生命／理智为 −10／−1／0，实际进食由食用者的 [[reference/components/eater]] 结算。作为燃料值为 15（`SMALL_FUEL`），单独点燃的配置时长为 7.5 秒；补入火源的实得燃料还走目标与潮湿等倍率。火药和万圣节易挥发实验各消耗一枚。[腐烂蛋配置](../../../raw/current/scripts/prefabs/egg.lua#L178-L196)、[食性默认](../../../raw/current/scripts/components/edible.lua#L19-L25)、[三维常量](../../../raw/current/scripts/tuning.lua#L2085-L2086)、[腐食标记](../../../raw/current/scripts/components/edible.lua#L161-L169)、[燃料配置](../../../raw/current/scripts/tuning.lua#L1684-L1692)、[燃料结算](../../../raw/current/scripts/components/fueled.lua#L197-L212)、[火药](../../../raw/current/scripts/recipes.lua#L507)、[实验](../../../raw/current/scripts/recipes.lua#L1423-L1424)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 组件：edible | 写 `FOODTYPE.MEAT` 与三维（饥饿／生命／理智）；生蛋 9.375／0／0，熟蛋 12.5／0／0 | 仅主模拟；`foodtype` 赋值同步 `edible_MEAT` 标签 | [[reference/components/edible]]；[生蛋](../../../raw/current/scripts/prefabs/egg.lua#L53-L54)、[熟蛋](../../../raw/current/scripts/prefabs/egg.lua#L110-L111) |
-| 组件：perishable | 两注册各写替换值；`SetPerishTime` 同时重置剩余时间并重启计时 | 主模拟；生蛋被 `defaultfn` 二次覆盖为 `PERISH_MED` | [[reference/components/perishable]]；[赋值](../../../raw/current/scripts/components/perishable.lua#L188-L194) |
+| 组件：perishable | 两注册各写替换值；`SetPerishTime` 同时重置剩余时间并重启计时 | 主模拟；生蛋被 `defaultfn` 二次覆盖为 `PERISH_MED` | [[reference/components/perishable]]；[赋值](../../../raw/current/scripts/components/perishable.lua#L247-L253) |
 | 组件：stackable | `maxsize = TUNING.STACK_SIZE_SMALLITEM`＝40 | 两端由 replica 同步堆叠数 | [[reference/components/stackable]]；[显式 40](../../../raw/current/scripts/prefabs/egg.lua#L68-L69) |
 | 组件：cookable | `product = "bird_egg_cooked"`；标签在 pristine 前、组件在主模拟 | 仅生蛋；熟蛋无标签无组件 | [[reference/components/cookable]]；[接线](../../../raw/current/scripts/prefabs/egg.lua#L40-L43)、[产物](../../../raw/current/scripts/prefabs/egg.lua#L56-L59) |
 | 组件：tradable | `goldvalue = 1`；生蛋另写 `rocktribute = 1` | 主模拟 | [[reference/components/tradable]]；[赋值](../../../raw/current/scripts/prefabs/egg.lua#L77-L78)、[祭品值](../../../raw/current/scripts/prefabs/egg.lua#L95-L95) |
@@ -78,7 +78,7 @@ status: active
 
 ### 烤制与燃烧掉落（共享规则 S1／S2 的接入）
 
-- **S1 烤制端**：`cookable` 的 COOK 门禁是目标带 `cooker` 标签且未 `fueldepleted`（危险炉具另需专家厨师、骑乘时要求目标归自己所有）[门禁](../../../raw/current/scripts/componentactions.lua#L1096-L1105)；烹饪锅只有 `stewer` 标签与组件，不是 `cooker`[烹饪锅](../../../raw/current/scripts/prefabs/cookpot.lua#L288-L309)。**在带 `cooker` 的实体（营火、火坑、龙鳞火炉等）上烤鸟蛋**得到 `bird_egg_cooked`。
+- **S1 烤制端**：`cookable` 的 COOK 门禁是目标带 `cooker` 标签且未 `fueldepleted`（危险炉具另需专家厨师、骑乘时要求目标归自己所有）[门禁](../../../raw/current/scripts/componentactions.lua#L1105-L1114)；烹饪锅只有 `stewer` 标签与组件，不是 `cooker`[烹饪锅](../../../raw/current/scripts/prefabs/cookpot.lua#L288-L310)。**在带 `cooker` 的实体（营火、火坑、龙鳞火炉等）上烤鸟蛋**得到 `bird_egg_cooked`。
 - **S2 燃烧掉落**：`DropLoot` 仅在掉落者已带 `burnt`，或正在燃烧且（无 `fueled` 或 `burnable.ignorefuel`）时，按 `BURNED_LOOT_OVERRIDES` → `<name>_cooked` → `cooked<name>` 改写[门禁与改写](../../../raw/current/scripts/components/lootdropper.lua#L415-L442)。企鸥另在点燃回调改写它抱着的生蛋（约 70% `rottenegg`、30% `bird_egg_cooked`）；原本已是熟蛋则直接改成 `rottenegg`。[企鹅](../../../raw/current/scripts/prefabs/penguin.lua#L184-L195)
 
 ## 典型接入
@@ -102,18 +102,19 @@ AddPrefabPostInit("bird_egg", function(inst)
 end)
 ```
 
-- 调整与验证：`PERISH_SLOW`＝15 天＝7200 秒[档位](../../../raw/current/scripts/tuning.lua#L2049-L2049)；实测看新生成鸟蛋的鲜度条与读档后的剩余比例，不要只看组件字段。
+- 调整与验证：`PERISH_SLOW`＝15 天＝7200 秒[档位](../../../raw/current/scripts/tuning.lua#L2059)；实测看新生成鸟蛋的鲜度条与读档后的剩余比例，不要只看组件字段。
 
 ## 常见陷阱与限制
 
 - **误区：熟鸟蛋还能回炉烤。** `cookedfn` 调 `commonfn("cooked")` 时没传 `cookable`，既无 `cookable` 标签也无组件，COOK 动作不会出现；熟蛋也没有 `dryable` 组件或标签，进不了晾肉架（生蛋同样没有）。[熟态](../../../raw/current/scripts/prefabs/egg.lua#L103-L119)
-- **误区：克劳斯袋能开出鸟蛋。** `klaussackloot` 的巨人战利品池里只有 `tallbirdegg`，没有 `bird_egg`；鸟蛋的可核验来源是鸟笼与企鹅；`book_birds` 消耗鸟蛋，是去向不是来源。[战利品池](../../../raw/current/scripts/components/klaussackloot.lua#L23-L34)
+- **误区：克劳斯袋能开出鸟蛋。** `klaussackloot` 的巨人战利品池里没有 `bird_egg`，本版重新抽取时也不再包含 `tallbirdegg`；鸟蛋的可核验来源是鸟笼与企鹅；`book_birds` 消耗鸟蛋，是去向不是来源。[战利品池](../../../raw/current/scripts/components/klaussackloot.lua#L24-L34)
 - **边界：鸟笼不接受蛋。** `invalid_foods` 直接列了 `bird_egg`／`bird_egg_cooked`／`rottenegg`／`woby_treat`，即使食性是 `MEAT` 也会被拒。[拒收表](../../../raw/current/scripts/prefabs/birdcage.lua#L30-L39)、[判定](../../../raw/current/scripts/prefabs/birdcage.lua#L168-L170)
 - **边界：`bait` 不等于自动进陷阱。** 它只是让陷阱能把物品登记为饵；要由陷阱侧写入 `bait.trap` 后才在被吃／被偷时收到通知。[诱饵组件](../../../raw/current/scripts/components/bait.lua#L21-L36)
 - **未核验**：本页未运行游戏；鸟笼出蛋率、企鹅下蛋的时间分布、以及 `book_birds` 的实际出鸟行为都只按源码推导。
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。常规巨人战利品三池均无普通鸟蛋，本版新抽取也不含高脚鸟蛋。仅静态核对，未实机测试。
 - 源码审阅：Steam buildid 26797476 核对三个注册、译名与腐烂鸟蛋的来源、施肥、燃料和配方；生／熟蛋的烹饪、鲜度与其它用途沿用 Steam buildid 26474873 的源码审阅范围。
 - 未覆盖：所有角色的腐烂食物结算；裂隙变异鸟的辉煌冷却参数、`book_birds` 的生成行为及 `preparedfoods` 中仅作展示卡的鸟蛋条目。
 - 游戏运行：未运行。

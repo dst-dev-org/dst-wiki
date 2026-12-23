@@ -1,13 +1,13 @@
 ---
 title: "walkingplankuser"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "记录玩家当前乘坐的船踏板：维护 current_plank 与其 onremove 监听，Dismount 时让踏板结束 mounting；玩家侧配套组件。"
 aliases: ["walkingplankuser", "踏板使用者", "登板状态"]
 tags: [component, callback, lifecycle]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/walkingplankuser.lua", "components/walkingplank.lua", "prefabs/player_common.lua", "stategraphs/SGwilson.lua"]
 reliability: verified
 validation: source-reviewed
@@ -35,8 +35,8 @@ status: active
 
 ### 玩家与踏板的配对链路（原版参照）
 
-- 前提与选择：组件在 player_common 的 mastersim 分支为所有玩家挂载；踏板实体带 `walkingplank` 组件并维护自己的 doer 字段。[玩家挂载](../../../raw/current/scripts/prefabs/player_common.lua#L2843)
-- 生效与撤销：登板流程 `MountPlank` → 传送玩家到踏板 → `SetCurrentPlank`；弃船 `AbandonShip` → `Dismount` → 踏板进 start_abandoning；SGwilson 的踏板状态退出时（非弃船路径）也会强制 `Dismount` 兜底。[SG 兜底](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12933-L12934)
+- 前提与选择：组件在 player_common 的 mastersim 分支为所有玩家挂载；踏板实体带 `walkingplank` 组件并维护自己的 doer 字段。[玩家挂载](../../../raw/current/scripts/prefabs/player_common.lua#L2844)
+- 生效与撤销：登板流程 `MountPlank` → 传送玩家到踏板 → `SetCurrentPlank`；弃船 `AbandonShip` → `Dismount` → 踏板进 start_abandoning；SGwilson 的踏板状态退出时（非弃船路径）也会强制 `Dismount` 兜底。[SG 兜底](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12984-L12985)
 
 ```lua
 -- 服务端：一般由 walkingplank:MountPlank 调用，勿手动乱序操作
@@ -61,3 +61,4 @@ doer.components.walkingplankuser:Dismount()
 相关：[[reference/components/walkableplatform]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

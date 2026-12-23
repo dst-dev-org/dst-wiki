@@ -1,12 +1,12 @@
 ---
 title: "vaulttorchgrid"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "地窖 lightsout 试炼的火炬网格：按列/行/间距批量布置 vault_torch，提供坐标取炬与邻接遍历，并把每只火炬的开关/卡死/破损状态位打包成十六进制串存档。"
 aliases: ["vaulttorchgrid", "火炬网格", "lightsout 火炬阵", "vault torch grid"]
 tags: [component, callback, data]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/vaulttorchgrid.lua", "prefabs/lightsout_trial.lua"]
 reliability: verified
 validation: source-reviewed
@@ -70,3 +70,4 @@ inst.components.vaulttorchgrid:Initialize(3, 3, 6)
 - 游戏运行：未运行。
 - 结构检查：未执行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：lightsout_trial.lua 的 AllPlayers 选点修正与网格/点亮逻辑无关（页引 32-35、73-77、495-500、509 未动）。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "itemmimicconfig：物品拟态强制揭示配置"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "为拟态物品登记无条件揭示的动作并记录最近动作，供 ShouldItemMimicBeRevealedFor 判定拟态是否现形。"
 aliases: [物品拟态配置, itemmimicconfig, 强制揭示拟态动作]
 tags: [component, actions]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/itemmimicconfig.lua", "componentutil.lua", "components/itemmimic.lua", "components/socket_shadow_mimicry.lua", "components/builder.lua", "actions.lua", "prefabs/king_cane.lua", "prefabs/staff_common.lua"]
 reliability: verified
 validation: source-reviewed
@@ -43,7 +43,7 @@ size_class: simple
 4. 物品带 `itemmimicconfig` 时：以 `action or GetLastAction()` 查强制揭示表（第三参缺省回退最近动作），随后无条件 `SetLastAction(action)`。[:2356-2359](../../../raw/current/scripts/componentutil.lua#L2356-L2359)
 5. 返回 `itemisamimic and (forcemimicprocs or userprocsmimics)`。[:2362](../../../raw/current/scripts/componentutil.lua#L2362)
 
-消费者：`actions.lua` 33 处动作 fn 传实际动作，抽样核验如 [DoToolWork:1699](../../../raw/current/scripts/actions.lua#L1699-L1701)、[GIVE.fn:2289-2292](../../../raw/current/scripts/actions.lua#L2289-L2292)（即时 `TurnEvil`）、[CASTSPELL:3453-3455](../../../raw/current/scripts/actions.lua#L3453-L3455)；`components/itemmimic.lua` 4 处延迟响应传 nil（([itemmimic.lua:43-57](../../../raw/current/scripts/components/itemmimic.lua#L43-L57)、[112-119](../../../raw/current/scripts/components/itemmimic.lua#L112-L119)、[212](../../../raw/current/scripts/components/itemmimic.lua#L212)），依赖最近动作回查。
+消费者：`actions.lua` 33 处动作 fn 传实际动作，抽样核验如 [DoToolWork:1700](../../../raw/current/scripts/actions.lua#L1700-L1702)、[GIVE.fn:2290-2293](../../../raw/current/scripts/actions.lua#L2290-L2293)（即时 `TurnEvil`）、[CASTSPELL:3454-3456](../../../raw/current/scripts/actions.lua#L3454-L3456)；`components/itemmimic.lua` 4 处延迟响应传 nil（([itemmimic.lua:43-57](../../../raw/current/scripts/components/itemmimic.lua#L43-L57)、[112-119](../../../raw/current/scripts/components/itemmimic.lua#L112-L119)、[212](../../../raw/current/scripts/components/itemmimic.lua#L212)），依赖最近动作回查。
 
 ## 典型接入
 
@@ -60,7 +60,7 @@ local function master_postinit(inst)
 end
 ```
 
-生效与撤销：登记后该动作对任何使用者都返回"应揭示"——GIVE 在动作 fn 内即时 `TurnEvil` 并以 `ITEMMIMIC` 失败；撤销用 `RemoveActionForceMimicReveal(ACTIONS.GIVE)`。不登记时普通使用者依然揭示，仅带 `socket_shadow_mimicry` 的使用者被按住。原版参照：king_cane 构造登记 [ACTIONS.GIVE](../../../raw/current/scripts/prefabs/king_cane.lua#L361-L362)；绿宝石法杖实现登记 [ACTIONS.CASTSPELL](../../../raw/current/scripts/prefabs/staff_common.lua#L778-L781)。
+生效与撤销：登记后该动作对任何使用者都返回"应揭示"——GIVE 在动作 fn 内即时 `TurnEvil` 并以 `ITEMMIMIC` 失败；撤销用 `RemoveActionForceMimicReveal(ACTIONS.GIVE)`。不登记时普通使用者依然揭示，仅带 `socket_shadow_mimicry` 的使用者被按住。原版参照：king_cane 构造登记 [ACTIONS.GIVE](../../../raw/current/scripts/prefabs/king_cane.lua#L361-L362)；绿宝石法杖实现登记 [ACTIONS.CASTSPELL](../../../raw/current/scripts/prefabs/staff_common.lua#L794-L797)。
 
 ## 常见陷阱与限制
 
@@ -75,3 +75,4 @@ end
 - 结构检查：通过；lua 示例通过 parser_probe 语法检查。
 - 游戏运行：未运行；自制拟态物品强制揭示与 WX-78 插座按住行为待实测。
 - 2026-11-01 build 26335394：新消费方 cleargemstaff（king_cane 降级）撤销绿杖 CASTSPELL 强制揭示；greenstaff 挂载改幂等（[[updates/build-26335394/index#wiki-沿用记录]]，P-10）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

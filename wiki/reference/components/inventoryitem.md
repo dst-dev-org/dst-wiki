@@ -1,12 +1,12 @@
 ---
 title: inventoryitem
 created: "2026-10-11"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "让实体接入拾取与物品栏流程，配置收纳限制、图标和持有者回调；容器与装备另行组合。"
 aliases: ["可拾取物品", "物品栏图标", "禁止放入箱子", "持有者", "入栏回调", "携带物品", "inventoryitem"]
 tags: [component, item, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/inventoryitem.lua", "components/inventoryitem_replica.lua", "components/inventory.lua", "components/container.lua", "actions.lua", "componentactions.lua", "class.lua", "entityscript.lua", "prefabs/flint.lua", "prefabs/backpack.lua", "prefabs/heatrock.lua", "modutil.lua", "mainfunctions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -54,7 +54,7 @@ status: active
 
 可拾取容器入栏／丢落还向内部物品发 `onownerputininventory`（data 为 owner）／`onownerdropped`，并非任意层数的全局归属变更通知。[inventoryitem.lua:362](../../../raw/current/scripts/components/inventoryitem.lua#L362)、[:394](../../../raw/current/scripts/components/inventoryitem.lua#L394)
 
-移组件的 `OnRemoveFromEntity` 只清辅助组件与自身监听；实体删除的 `OnRemoveEntity` 则请求持有者移出物品。宿主删除先发 onremove，再调用各组件 OnRemoveEntity。不能把移组件、转移、丢落和删除当成同一收尾入口。[inventoryitem.lua:106](../../../raw/current/scripts/components/inventoryitem.lua#L106)、[:485](../../../raw/current/scripts/components/inventoryitem.lua#L485)、[entityscript.lua:670](../../../raw/current/scripts/entityscript.lua#L670)、[:1730](../../../raw/current/scripts/entityscript.lua#L1730)
+移组件的 `OnRemoveFromEntity` 只清辅助组件与自身监听；实体删除的 `OnRemoveEntity` 则请求持有者移出物品。宿主删除先发 onremove，再调用各组件 OnRemoveEntity。不能把移组件、转移、丢落和删除当成同一收尾入口。[inventoryitem.lua:106](../../../raw/current/scripts/components/inventoryitem.lua#L106)、[:485](../../../raw/current/scripts/components/inventoryitem.lua#L485)、[entityscript.lua:670](../../../raw/current/scripts/entityscript.lua#L670)、[:1738](../../../raw/current/scripts/entityscript.lua#L1738)
 
 ## 典型接入
 
@@ -90,7 +90,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **把有组件等同于始终可拾取**：普通动作还检查 INLIMBO、燃烧、投射状态和人物限制（26148036 核验：燃烧排除放宽——燃烧中带 `torch` 标签的物品可被拾取，服务端 PICKUP.fn 与客户端 SCENE 过滤两侧同步，客户端另放行 `lighter`）；非装备容器的右键不生成 PICKUP，被其他人打开时服务端也拒绝拾取。新增 container 后应核对左右键与占用流程。[componentactions.lua:474](../../../raw/current/scripts/componentactions.lua#L474)、[actions.lua:904](../../../raw/current/scripts/actions.lua#L904
+- **把有组件等同于始终可拾取**：普通动作还检查 INLIMBO、燃烧、投射状态和人物限制（26148036 核验：燃烧排除放宽——燃烧中带 `torch` 标签的物品可被拾取，服务端 PICKUP.fn 与客户端 SCENE 过滤两侧同步，客户端另放行 `lighter`）；非装备容器的右键不生成 PICKUP，被其他人打开时服务端也拒绝拾取。新增 container 后应核对左右键与占用流程。[componentactions.lua:483](../../../raw/current/scripts/componentactions.lua#L483)、[actions.lua:901-905](../../../raw/current/scripts/actions.lua#L901-L905
 - **用改 owner／直接 OnPutInInventory 代替入栏**：组件不登记持有者槽位；通过 inventory／container 的实际转移入口处理。onputininventory 不保证主栏或装备槽登记完成，activeitem／装备路径先回调后登记。[inventoryitem.lua:285](../../../raw/current/scripts/components/inventoryitem.lua#L285)、[inventory.lua:1149](../../../raw/current/scripts/components/inventory.lua#L1149)、[:1184](../../../raw/current/scripts/components/inventory.lua#L1184)、[:1364](../../../raw/current/scripts/components/inventory.lua#L1364)
 - **只靠 GetGrandOwner 和 ondropped 管人物效果**：末端玩家不证明主栏；转移可能不发 ondropped，itemlose 时旧 owner 仍在。按[持有者接口](#关键接口)和[生命周期](#生命周期)核验清理；主栏／背包／手持／装备范围见 [[reference/components/inventory#携带范围的选择]]，本页无完整随身效果实现。
 - **携带发光只开物品自身 Light**：入栏会 RemoveFromScene，不能据此保证携带照明；原版暖石用独立灯光并调整父实体／场景状态。具体网络显示仍需运行验证。[inventoryitem.lua:353](../../../raw/current/scripts/components/inventoryitem.lua#L353)、[heatrock.lua:174](../../../raw/current/scripts/prefabs/heatrock.lua#L174
@@ -105,3 +105,4 @@ end)
 
 相关：[[reference/components/inventory#携带范围的选择|人物收纳范围]]；[[reference/components/container|内部格子]]；[[reference/components/stackable|件数]]；[[reference/components/equippable#典型接入|装备属性]]；[[reference/components/finiteuses#典型接入|按次消耗]]；[[reference/components/heater#携带范围与地面热源的分工|携带供热]]；[[reference/components/sanityaura#附近光环装备与随身效果如何选择|精神效果选型]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

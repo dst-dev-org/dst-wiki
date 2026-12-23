@@ -1,12 +1,12 @@
 ---
 title: "playervoter"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "玩家投票客户端组件：桥接 classified 的票选/禁言网络变量，提交选票并维护 UI 用的 selection、canvote、squelched 状态。"
 aliases: ["玩家投票", "投票组件", "playervoter"]
 tags: [component, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/playervoter.lua", "components/worldvoter.lua", "prefabs/player_common.lua", "prefabs/player_classified.lua", "usercommands.lua", "widgets/votedialog.lua", "constants.lua"]
 reliability: verified
 validation: source-reviewed
@@ -26,7 +26,7 @@ status: active
 
 | 接口／字段 | 已核验类型／单位 | 条件、作用与证据 |
 |---|---|---|
-| `classified.voteselection` | net_tinybyte `playervoter.selection` | 0=不可投，1..6=已投选项，7（`MAX_VOTE_OPTIONS+1`）=可投票中；定义在 player_classified。[定义](../../../raw/current/scripts/prefabs/player_classified.lua#L1481-L1482)、[常量](../../../raw/current/scripts/constants.lua#L2600) |
+| `classified.voteselection` | net_tinybyte `playervoter.selection` | 0=不可投，1..6=已投选项，7（`MAX_VOTE_OPTIONS+1`）=可投票中；定义在 player_classified。[定义](../../../raw/current/scripts/prefabs/player_classified.lua#L1481-L1482)、[常量](../../../raw/current/scripts/constants.lua#L2599) |
 | `SubmitVote(sel)` | 无返回 | 仅当当前值为 `VOTE_PENDING` 时有效：本地先 `OnVoteChanged` 再 3 秒刷新任务兜底，最后 `TheNet:Vote(sel)` 发包。[L74-L84](../../../raw/current/scripts/components/playervoter.lua#L74-L84) |
 | `SetSelection(sel)`／`SetSquelched(val)` | 无返回 | 仅 mastersim；worldvoter 在投票开启/玩家进出时批量写每个玩家的 selection 与 squelched。[L86-L91](../../../raw/current/scripts/components/playervoter.lua#L86-L91)、[worldvoter 写入](../../../raw/current/scripts/components/worldvoter.lua#L170-L178) |
 | `GetSelection()`／`HasVoted()`／`CanVote()` | 选项或 nil／布尔 | 全部读 classified 当前值并按常量区间解释；classified 缺失时 `HasVoted`/`CanVote` 为 false。[L93-L110](../../../raw/current/scripts/components/playervoter.lua#L93-L110) |
@@ -79,3 +79,4 @@ end)
 - 游戏运行：未运行；本页结论均来自源码静态核验。
 - 结构检查：`validate_page.py`、`validate_source_links.py --strict` 与示例 Lua 语法检查通过（见批记录）。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

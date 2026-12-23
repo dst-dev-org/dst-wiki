@@ -1,7 +1,7 @@
 ---
 title: 生物生成与巢穴组件索引
 created: 2026-10-22
-updated: 2026-10-29
+updated: 2026-12-20
 type: index
 tags: [overview]
 ---
@@ -65,7 +65,7 @@ tags: [overview]
 | [[reference/components/riftthralltype]] | 裂隙门登记爪牙类型，管理器生成时读取分支 | 裂隙爪牙类型 / active |
 | [[reference/components/ruinsshadelingspawner]] | 遗迹梦魇区空椅生成暗影小妖，搜刮后一天冷却 | 遗迹暗影小妖生成器 / active |
 | [[reference/components/lunaralterguardianspawner]] | 世界组件：找点延时生成月裂守卫并跨存档跟踪 | 月裂守卫生成器 / active |
-| [[reference/components/moonbeastspawner]] | 月台充能期波次刷月亮兽，变身替换实体 | 月亮怪兽波次 / active |
+| [[reference/components/moonbeastspawner]] | 月亮石充能时对可疑的月岩调用 Reanimate，周期变身跳过 gargoyle | 月亮怪兽波次 / active |
 | [[reference/components/brightmarespawner]] | 月狂 gestalt 人口生成器，理智档位掷运 | 月狂影灵生成器 / active |
 | [[reference/components/shadowthrall_mimics]] | 世界组件：黑暗中物品克隆成拟态，宝箱变拟态箱 | 影子拟态生成 / active |
 | [[reference/components/gelblobspawner|gelblobspawner（暗影裂隙恶液生成管理）]] | 洞穴世界组件，暗影裂隙激活时在标记点尝试生成恶液，管理名册、上限、点冷却及关闭后的回收 | gelblobspawner、恶液生成器、裂隙恶液生成、软泥怪生成器、软泥怪管理、裂隙软泥怪 / active |

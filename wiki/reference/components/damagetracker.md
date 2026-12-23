@@ -1,12 +1,12 @@
 ---
 title: "damagetracker"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "在启用期间累计宿主 healthdelta.amount 的绝对值，跨过总量阈值时回调。"
 aliases: ["damagetracker", "累计生命变化", "龙蝇掉鳞阈值", "分时累计受伤"]
 tags: [component, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/damagetracker.lua", "components/health.lua", "prefabs/dragonfly.lua", "stategraphs/SGdragonfly.lua", "entityscript.lua", "modutil.lua", "mainfunctions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -32,7 +32,7 @@ status: active
 | `damage_threshold_fn` | nil 或 `fn(inst)` | 达到门槛时调用；回调不接收增量、攻击者或总量，需自行读取字段。[damagetracker.lua:30](../../../raw/current/scripts/components/damagetracker.lua#L30 |
 | `enabled` | 初始 false | 只有启用时才累计；构造时已经注册匿名监听。[damagetracker.lua:11](../../../raw/current/scripts/components/damagetracker.lua#L11 |
 
-原版 `health:DoDelta` 先处理拦截／吸收／单次上限，再 `SetVal` 封顶当前生命，最后把处理量作为 `healthdelta.amount` 发送。事件量可能不同于实际前后生命差：过量治疗、过量伤害也可能被累计；正数治疗同样取绝对值。`DoDelta(0)` 不增加总量，提前拦截不发事件。[health.lua:565](../../../raw/current/scripts/components/health.lua#L565)、[:613](../../../raw/current/scripts/components/health.lua#L613)
+原版 `health:DoDelta` 先处理拦截／吸收／单次上限，再 `SetVal` 封顶当前生命，最后把处理量作为 `healthdelta.amount` 发送。事件量可能不同于实际前后生命差：过量治疗、过量伤害也可能被累计；正数治疗同样取绝对值。`DoDelta(0)` 不增加总量，提前拦截不发事件。[health.lua:566](../../../raw/current/scripts/components/health.lua#L566)、[:614](../../../raw/current/scripts/components/health.lua#L614)
 
 ## 典型接入
 
@@ -58,8 +58,8 @@ end)
 
 - **把文件头的 damage done 理解为输出伤害**：监听对象是宿主本身，累计规则也没有 amount 符号或来源筛选；受治疗也累计。要统计玩家输出，应另选战斗归因入口。[damagetracker.lua:13](../../../raw/current/scripts/components/damagetracker.lua#L13)、[:27](../../../raw/current/scripts/components/damagetracker.lua#L27)
 - **Start 当作重开一轮**：Stop 后再次 Start 继续原累计；需要新一轮时由自有生命周期显式将 `damage_done = 0`。回调为 nil 时跨线同样已经发生，之后才设置回调不会补发；阈值应为正数。[damagetracker.lua:16](../../../raw/current/scripts/components/damagetracker.lua#L16)、[:29](../../../raw/current/scripts/components/damagetracker.lua#L29)
-- **RemoveComponent 当作完整停用**：组件没有 `OnRemoveFromEntity`，匿名监听捕获旧 self；`RemoveComponent` 不替组件自动解绑。先 Stop 可使旧闭包停止累计，但反复删加仍留监听；常规需求保留组件、成对启停，实体删除才清理全部事件。[entityscript.lua:670](../../../raw/current/scripts/entityscript.lua#L670)、[:1258](../../../raw/current/scripts/entityscript.lua#L1258)、[:1731](../../../raw/current/scripts/entityscript.lua#L1731)
-- **累计自动存档**：组件没有保存／加载钩子，重建时回到 0／false；宿主若要延续，需自行保存并恢复。原版龙蝇只存交战标记，加载时处理战斗重置，不保存此总量。[entityscript.lua:1928](../../../raw/current/scripts/entityscript.lua#L1928)、[dragonfly.lua:386](../../../raw/current/scripts/prefabs/dragonfly.lua#L386)、[:401](../../../raw/current/scripts/prefabs/dragonfly.lua#L401)
+- **RemoveComponent 当作完整停用**：组件没有 `OnRemoveFromEntity`，匿名监听捕获旧 self；`RemoveComponent` 不替组件自动解绑。先 Stop 可使旧闭包停止累计，但反复删加仍留监听；常规需求保留组件、成对启停，实体删除才清理全部事件。[entityscript.lua:670](../../../raw/current/scripts/entityscript.lua#L670)、[:1258](../../../raw/current/scripts/entityscript.lua#L1258)、[:1739](../../../raw/current/scripts/entityscript.lua#L1739)
+- **累计自动存档**：组件没有保存／加载钩子，重建时回到 0／false；宿主若要延续，需自行保存并恢复。原版龙蝇只存交战标记，加载时处理战斗重置，不保存此总量。[entityscript.lua:1936](../../../raw/current/scripts/entityscript.lua#L1936)、[dragonfly.lua:386](../../../raw/current/scripts/prefabs/dragonfly.lua#L386)、[:401](../../../raw/current/scripts/prefabs/dragonfly.lua#L401)
 
 ## 验证记录
 
@@ -70,3 +70,4 @@ end)
 
 相关：[[reference/components/health]]；[[reference/components/healthtrigger]]；[[reference/components/dpstracker]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

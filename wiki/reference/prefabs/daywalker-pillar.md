@@ -1,12 +1,12 @@
 ---
 title: "开裂的柱子（daywalker_pillar）"
 created: "2026-11-21"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: prefab
 summary: "梦魇疯猪的囚禁柱。挖掘降档产大理石，已在最低档的柱子受硬质击打后，扣量结算到 1 点可触发共振。梦魇疯猪的塌陷摧毁柱子时结算绝望石。"
 aliases: ["daywalker_pillar", "开裂的柱子", "梦魇疯猪柱子", "开裂的柱子怎么挖", "震动柱子", "梦魇疯猪怎么解锁", "柱子掉绝望石"]
 tags: [prefab, building, loot, actions, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/daywalker_pillar.lua", "prefabs/daywalker.lua", "prefabs/cave.lua", "prefabs/eyeofterror_sinkhole.lua", "prefabs/axe_pickaxe.lua", "prefabs/pickaxe_lunarplant.lua", "components/daywalkerspawner.lua", "components/workable.lua", "components/lootdropper.lua", "stategraphs/SGdaywalker_imprisoned.lua", "stategraphs/SGdaywalker.lua", "componentutil.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -24,12 +24,12 @@ status: active
 
 ### 开裂的柱子
 
-`daywalker_pillar` 带联网障碍、小地图图标及柱链和囚徒关联的网络变量。主模拟挂 `MINE`、掉落与实体追踪。洞穴的疯猪生成组件按半径 1.5 格放置三根，并逐根绑定生成的梦魇疯猪。工厂挂接的基座和裂口由 [[reference/prefabs/crabking_claw_shadow|地面贴片与投影阴影 FX 族]] 承接，柱身提供挖掘、囚徒和掉落行为。[注册](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L838-L840)、[公共端](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L647-L696)、[主模拟](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L699-L721)、[洞穴装配](../../../raw/current/scripts/prefabs/cave.lua#L552)、[布柱常量](../../../raw/current/scripts/components/daywalkerspawner.lua#L57-L58)、[生成并绑定](../../../raw/current/scripts/components/daywalkerspawner.lua#L114-L120)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L342075-L342077)、[囚徒简中](../../../raw/current/scripts/languages/chinese_s.po#L342065-L342067)
+`daywalker_pillar` 带联网障碍、小地图图标及柱链和囚徒关联的网络变量。主模拟挂 `MINE`、掉落与实体追踪。洞穴的疯猪生成组件按半径 1.5 格放置三根，并逐根绑定生成的梦魇疯猪。工厂挂接的基座和裂口由 [[reference/prefabs/crabking_claw_shadow|地面贴片与投影阴影 FX 族]] 承接，柱身提供挖掘、囚徒和掉落行为。[注册](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L838-L840)、[公共端](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L647-L696)、[主模拟](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L699-L721)、[洞穴装配](../../../raw/current/scripts/prefabs/cave.lua#L552)、[布柱常量](../../../raw/current/scripts/components/daywalkerspawner.lua#L57-L58)、[生成并绑定](../../../raw/current/scripts/components/daywalkerspawner.lua#L114-L120)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L344740-L344742)、[囚徒简中](../../../raw/current/scripts/languages/chinese_s.po#L344730-L344732)
 
 ## 挖掘降档与震柱释放
 
-1. 初始工作量为 10。剩余量不超过 7 或 4 时分别进入中档和低档，向下取整不超过 1 时进入最低档。普通工作先扣量再触发柱子的工作回调，该回调会把低于 1 的量拉回 1，并为这次跨过的每档掉一个大理石。进最低档后回弹判定生效，仍可用后续符合条件的击打使柱共振。[初始工作量](../../../raw/current/scripts/tuning.lua#L6915)、[降档与回弹配置](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L407-L449)、[阶段大理石](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L467-L484)、[工作结算次序](../../../raw/current/scripts/components/workable.lua#L130-L164)
-2. 共振读取这次击打扣量并应用保底之后的余量。若余量为 1 且此次没有降档，才检查震柱条件。已在最低档时，即使击打前还有 1.8 点，同一击也可在扣至 1 后满足余量条件。首次降到最低档的那一击则结算大理石。工作者须带 `player`、`possessedbody` 或 `toughworker` 之一，自身能做硬质工作或手持工具能做硬质工作，且柱内还有囚徒，才开始 `pillar_shake` 并通知囚徒。多用斧镐、亮茄粉碎者均在原厂启用硬质工作。[最低档判定](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L411-L422)、[扣量及回调](../../../raw/current/scripts/components/workable.lua#L130-L153)、[保底与降档](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L467-L484)、[共振门禁](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L490-L519)、[多用斧镐](../../../raw/current/scripts/prefabs/axe_pickaxe.lua#L65-L68)、[亮茄粉碎者](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L93-L96)、[多用斧镐简中](../../../raw/current/scripts/languages/chinese_s.po#L346065-L346067)、[亮茄粉碎者简中](../../../raw/current/scripts/languages/chinese_s.po#L346940-L346942)
+1. 初始工作量为 10。剩余量不超过 7 或 4 时分别进入中档和低档，向下取整不超过 1 时进入最低档。普通工作先扣量再触发柱子的工作回调，该回调会把低于 1 的量拉回 1，并为这次跨过的每档掉一个大理石。进最低档后回弹判定生效，仍可用后续符合条件的击打使柱共振。[初始工作量](../../../raw/current/scripts/tuning.lua#L6933)、[降档与回弹配置](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L407-L449)、[阶段大理石](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L467-L484)、[工作结算次序](../../../raw/current/scripts/components/workable.lua#L130-L164)
+2. 共振读取这次击打扣量并应用保底之后的余量。若余量为 1 且此次没有降档，才检查震柱条件。已在最低档时，即使击打前还有 1.8 点，同一击也可在扣至 1 后满足余量条件。首次降到最低档的那一击则结算大理石。工作者须带 `player`、`possessedbody` 或 `toughworker` 之一，自身能做硬质工作或手持工具能做硬质工作，且柱内还有囚徒，才开始 `pillar_shake` 并通知囚徒。多用斧镐、亮茄粉碎者均在原厂启用硬质工作。[最低档判定](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L411-L422)、[扣量及回调](../../../raw/current/scripts/components/workable.lua#L130-L153)、[保底与降档](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L467-L484)、[共振门禁](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L490-L519)、[多用斧镐](../../../raw/current/scripts/prefabs/axe_pickaxe.lua#L65-L68)、[亮茄粉碎者](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L93-L96)、[多用斧镐简中](../../../raw/current/scripts/languages/chinese_s.po#L348770-L348772)、[亮茄粉碎者简中](../../../raw/current/scripts/languages/chinese_s.po#L349645-L349647)
 3. 以梦魇疯猪为中心，6.1 范围内只计仍绑定它的柱子。状态图的判定是共振数非零、闲置数为零，通常就是三根都震起来。单柱排 6 秒检查，检查时若已全震则保持。囚徒在挣扎动画中复查并进入断链阶段，断链动画发事件后柱移除铁链并继续追踪获释的疯猪。[计数距离](../../../raw/current/scripts/prefabs/daywalker.lua#L51-L65)、[保留全震](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L452-L464)、[检查计时](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L502-L515)、[状态判定](../../../raw/current/scripts/stategraphs/SGdaywalker_imprisoned.lua#L8-L11)、[挣扎中的复查](../../../raw/current/scripts/stategraphs/SGdaywalker_imprisoned.lua#L234-L275)、[断链事件](../../../raw/current/scripts/stategraphs/SGdaywalker_imprisoned.lua#L395-L413)、[柱子接收](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L744-L757)
 
 ## 绝望石掉落与柱体清理
@@ -40,5 +40,6 @@ status: active
 ## 验证记录
 
 - 2026-11-21，Steam buildid 26474873。核验主体注册与名称、生成与链条绑定、挖矿档位、硬质工作和共振检查、塌陷摧毁与分别清理。未运行游戏，未覆盖疯猪完整战斗招式或柱链表现的逐帧同步。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/landmark-machines-and-trials-index|机械机关、试炼与战斗派生物]]。

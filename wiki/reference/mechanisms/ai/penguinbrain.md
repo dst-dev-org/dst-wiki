@@ -1,12 +1,12 @@
 ---
 title: "企鸥行为树（penguinbrain）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: mechanism
 summary: "查企鸥和永冻企鸥如何回巢、追击、取食，以及何时护蛋、放蛋或下蛋。"
 aliases: [penguinbrain, 企鸥行为树, 企鸥下蛋, 企鸥护蛋, 永冻企鸥下腐烂鸟蛋]
 tags: [mechanism, ai, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [brains/penguinbrain.lua, prefabs/penguin.lua, stategraphs/SGpenguin.lua, components/penguinspawner.lua, tuning.lua]
 reliability: verified
 validation: source-reviewed
@@ -28,7 +28,7 @@ status: active
 
 ## 护蛋、放蛋和下蛋
 
-`AtRookery` 在实体存在且没有 `rookery` 记录时放行。有记录时，距离平方不大于 100 才放行。放下库存、新下蛋和低温或入夜收蛋都用这条判断。两种工厂初始将 `rookery` 记为原点，世界群登记时用巢坐标覆写。活体月变只复制 `colonyNum`，新个体尚未重挂群时仍用工厂给的 `rookery` 初值。[共用门禁](../../../../raw/current/scripts/brains/penguinbrain.lua#L53-L65)、[普通初值](../../../../raw/current/scripts/prefabs/penguin.lua#L279-L284)、[永冻初值](../../../../raw/current/scripts/prefabs/penguin.lua#L421-L426)、[世界群重设](../../../../raw/current/scripts/components/penguinspawner.lua#L471-L490)、[活体月变回调](../../../../raw/current/scripts/prefabs/penguin.lua#L197-L199)
+`AtRookery` 在实体存在且没有 `rookery` 记录时放行。有记录时，距离平方不大于 100 才放行。放下库存、新下蛋和低温或入夜收蛋都用这条判断。两种工厂初始将 `rookery` 记为原点，世界群登记时用巢坐标覆写。活体月变只复制 `colonyNum`，新个体尚未重挂群时仍用工厂给的 `rookery` 初值。[共用门禁](../../../../raw/current/scripts/brains/penguinbrain.lua#L53-L65)、[普通初值](../../../../raw/current/scripts/prefabs/penguin.lua#L279-L284)、[永冻初值](../../../../raw/current/scripts/prefabs/penguin.lua#L421-L426)、[世界群重设](../../../../raw/current/scripts/components/penguinspawner.lua#L475-L494)、[活体月变回调](../../../../raw/current/scripts/prefabs/penguin.lua#L197-L199)
 
 | 分支 | 候选与门禁 |
 |---|---|
@@ -42,5 +42,6 @@ status: active
 ## 验证记录
 
 - Steam build 26474873 静态核对根顺序、两个拾蛋分支、下蛋数量和延时复核。未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/index|生物 AI 与行为树]]。

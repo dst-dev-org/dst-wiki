@@ -1,12 +1,12 @@
 ---
 title: "age"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "实体存活时长组件：记录跨存档的秒龄并换算天数，玩家挂载后周期上报天数成就与统计，生成类组件按玩家龄调参。"
 aliases: ["实体年龄", "存活天数", "age 组件"]
 tags: [component, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/age.lua", "prefabs/player_common.lua", "prefabs/crabking.lua"]
 reliability: verified
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：`GetAge()` = saved_age + (last_pause_time or GetTime()) - spawntime - paused_time（components/age.lua:51-53）；玩家全员挂载（prefabs/player_common.lua:2803），每 `SYNC_PERIOD`=10s 与 setowner 时 syncage（age.lua:1、:21-36）。
+- 职责与适用：`GetAge()` = saved_age + (last_pause_time or GetTime()) - spawntime - paused_time（components/age.lua:51-53）；玩家全员挂载（prefabs/player_common.lua:2804），每 `SYNC_PERIOD`=10s 与 setowner 时 syncage（age.lua:1、:21-36）。
 - 优先使用：`GetAgeInDays()`（整天）/`GetDisplayAgeInDays()`（+1，展示口径）；hounded、piratespawner、spooked 等按玩家龄加权（components/hounded.lua:115、components/spooked.lua:71）。
 - 重要副作用：syncage 在展示天数变化时发 survive_20/35/55/70 成就、`NotifyPlayerProgress("days")` 与 `Network:SetPlayerAge`（age.lua:3-19）。
 - 修改边界：PauseAging/ResumeAging 冻结计时（玩家变鬼等，prefabs/player_common_extensions.lua:226、:274、:651）；LongUpdate（睡眠跳时）直接累加 saved_age（:94-101）。
@@ -37,7 +37,7 @@ status: active
 
 ### 挂载核验：crabking 线索的真实落点
 
-- crabking.lua 的 age 实际挂在法术生成器实体而非 boss 本体：`crabking_geyserspawner`（geyserfn，prefabs/crabking.lua:1860 挂载 :1876，喷发计时按 age Remap，:1753、:1970）与未启用的 `crabking_feeze`（freezefn，:2029 挂载 :2045，注册行 :2140 被注释）。
+- crabking.lua 的 age 实际挂在法术生成器实体而非 boss 本体：`crabking_geyserspawner`（geyserfn，prefabs/crabking.lua:1862 挂载 :1878，喷发计时按 age Remap，:1755、:1972）与未启用的 `crabking_feeze`（freezefn，:2031 挂载 :2047，注册行 :2142 被注释）。
 - 玩家之外的挂载极少；读龄方（hounded/spooked/worldoverseer 等）均先判玩家存在。
 
 ## 常见陷阱与限制
@@ -51,3 +51,4 @@ status: active
 - 源码审阅：2026-10-28，steam-buildid:26230496，通读组件全部 115 行；玩家挂载（player_common.lua:2803）与 crabking.lua:1753/1860/1876/1908/1970/2029/2045/2140 逐行核对，确认线索指向的是生成器实体；读龄消费方抽验 hounded.lua:115/143、spooked.lua:71。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

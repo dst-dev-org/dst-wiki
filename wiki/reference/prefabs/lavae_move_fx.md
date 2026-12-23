@@ -1,13 +1,13 @@
 ---
 title: "岩浆虫与哈奇移动拖尾（lavae_move_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: prefab
 summary: "岩浆虫／宠物岩浆虫与哈奇移动时留下的网络壳拖尾：主模拟 SetVariation 选 7 种动画与 8 档缩放，非专服延迟一帧在宿主位置生成本地一次性动画并自毁；同文件另一注册 hutch_move_fx。"
 aliases: ["lavae_move_fx", "hutch_move_fx", "岩浆虫拖尾", "哈奇黏液拖尾", "move trail fx"]
 tags: [prefab, fx, server-client]
 size_class: standard
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lavae_move_fx.lua", "stategraphs/SGlavae.lua", "stategraphs/SGchester.lua", "prefabs/lavae.lua", "prefabs/lavae_pet.lua", "prefabs/hutch.lua", "prefabs/chester.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -67,9 +67,10 @@ fx.Transform:SetPosition(inst.Transform:GetWorldPosition())
 
 ## 验证记录
 
-- 源码审阅：2026-10-30，Steam buildid 26230496；97 行工厂全文（壳、本地 FX、量化与守卫）、SGlavae SpawnMoveFx 与 walk 态、SGchester walktimeline 与 leave_slime 链、lavae／lavae_pet／hutch／chester 接线、译名 po 行（[LAVAE L344084-344087](../../../raw/current/scripts/languages/chinese_s.po#L344084-L344087)、[LAVAE_PET L344104-344107](../../../raw/current/scripts/languages/chinese_s.po#L344104-L344107)、[HUTCH L343509-343512](../../../raw/current/scripts/languages/chinese_s.po#L343509-L343512)、[CHESTER L341029-341032](../../../raw/current/scripts/languages/chinese_s.po#L341029-L341032)）已核验；anim 资源内容、宠物岩浆虫实际行走表现、晚加入时序未覆盖。
+- 源码审阅：2026-10-30，Steam buildid 26230496；97 行工厂全文（壳、本地 FX、量化与守卫）、SGlavae SpawnMoveFx 与 walk 态、SGchester walktimeline 与 leave_slime 链、lavae／lavae_pet／hutch／chester 接线、译名 po 行（[LAVAE L346754-346757](../../../raw/current/scripts/languages/chinese_s.po#L346754-L346757)、[LAVAE_PET L346774-346777](../../../raw/current/scripts/languages/chinese_s.po#L346774-L346777)、[HUTCH L346174-346177](../../../raw/current/scripts/languages/chinese_s.po#L346174-L346177)、[CHESTER L343679-343682](../../../raw/current/scripts/languages/chinese_s.po#L343679-L343682)）已核验；anim 资源内容、宠物岩浆虫实际行走表现、晚加入时序未覆盖。
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）。
 
 返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

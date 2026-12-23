@@ -1,12 +1,12 @@
 ---
 title: "luckitem"
 created: "2026-10-24"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "把携带或装备物品的幸运贡献登记到最终持有者，处理堆叠倍率、动态刷新与来源撤销。"
 aliases: ["luckitem", "携带幸运物品", "马蹄铁幸运", "装备幸运值", "updateownerluck"]
 tags: [component, item, equipment, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/luckitem.lua", "components/luckuser.lua", "componentutil.lua", "prefabs/horseshoe.lua", "prefabs/oceanfish.lua", "prefabs/hats.lua"]
 reliability: verified
 validation: source-reviewed
@@ -63,7 +63,7 @@ end)
 ## 常见陷阱与限制
 
 - **SetLuck 后总值不变：** setter 仅赋字段，GetLuck 也只是读取；配置后用原事件刷新，回调依赖的技能／套装变化同理。[setter](../../../raw/current/scripts/components/luckitem.lua#L79-L92) [刷新入口](../../../raw/current/scripts/components/luckitem.lua#L14-L15)
-- **所有带 luckyitem 标签的物品自动加幸运：** 贡献读组件与持有者，不读该外观标签。海鱼工厂分别配置标签与服务端 luckitem；单加标签没有这份来源效果。[海鱼标签](../../../raw/current/scripts/prefabs/oceanfish.lua#L470-L472) [组件配置](../../../raw/current/scripts/prefabs/oceanfish.lua#L561-L564)
+- **所有带 luckyitem 标签的物品自动加幸运：** 贡献读组件与持有者，不读该外观标签。海鱼工厂分别配置标签与服务端 luckitem；单加标签没有这份来源效果。[海鱼标签](../../../raw/current/scripts/prefabs/oceanfish.lua#L477-L479) [组件配置](../../../raw/current/scripts/prefabs/oceanfish.lua#L573-L576)
 - **把幸运物品当全局随机数修改器：** 组件只登记数值；具体随机路径须主动使用幸运公式。概率与负幸运副作用见 [[reference/components/luckuser#关键接口]]，不能据此保证全部掉落或所有 math.random 都受影响。[登记](../../../raw/current/scripts/components/luckitem.lua#L47-L50)
 - **移组件后仍保留贡献：** 原移除钩子撤 helper 来源并去四类额外监听；自定义替代必须保留这条清理，勿只清 luck 字段或仅删一个事件回调。[组件清理](../../../raw/current/scripts/components/luckitem.lua#L31-L36) [helper清理](../../../raw/current/scripts/componentutil.lua#L1842-L1855)
 
@@ -74,3 +74,4 @@ end)
 - 结构检查：本页格式、来源、本地链接与源码锚点严格检查通过；完整 modmain 示例通过 Lua 5.1 语法检查，临时文件已清理。导航登记由本批统一检查。
 - 游戏运行：未运行；套装／活动变化、装备与携带切换、堆叠及嵌套容器易主未实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "胡萝卜鼠与月化萝卜丛（carrat、carrat_planted）"
 created: "2026-11-17"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "carrat.lua 的两个注册：活体胡萝卜鼠（25 血、见人就逃、只吃落地 bait 食物、出土超过 120 秒后的下一次 idle 检查才埋回）与伪装成胡萝卜的 carrat_planted（采摘／挖出／点燃才放出活鼠）；含月化入口分别产出 carrat 还是 carrat_planted（含在叠物品只消耗一件、容器可能拒收）、月岛布景、陷阱捕获的属性存档、以及直接烤制而非锅料的食物口径。"
 aliases: ["carrat", "carrat_planted", "胡萝卜鼠", "胡萝卜鼠植株", "月化胡萝卜", "胡萝卜"]
 tags: [prefab, creature]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/carrat.lua", "prefabs/yotc_carratshrine.lua", "prefabs/carrot.lua", "prefabs/veggies.lua", "prefabs/plant_normal.lua", "prefabs/campfire.lua", "prefabs/firepit.lua", "components/quaker.lua", "components/halloweenmoonmutable.lua", "components/halloweenpotionmoon.lua", "components/cookable.lua", "components/cooker.lua", "components/container.lua", "components/inventory.lua", "components/stackable.lua", "components/lootdropper.lua", "components/trap.lua", "components/perishable.lua", "standardcomponents.lua", "brains/carratbrain.lua", "stategraphs/SGcarrat.lua", "prefabs/corpses_defs.lua", "map/forest_map.lua", "map/rooms/forest/terrain_moonisland.lua", "map/static_layouts/retrofit_moonisland_large.lua", "recipes.lua", "actions.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -39,7 +39,7 @@ status: active
 
 ### 名称核验
 
-`STRINGS.NAMES.CARRAT`＝胡萝卜鼠（Carrat）、`STRINGS.NAMES.CARRAT_PLANTED`＝胡萝卜（Carrot，msgid 与胡萝卜物品同名）。`carrat_planted` 的 `inspectable.nameoverride` 还指向 `CARROT_PLANTED`，其简中同样是「胡萝卜」，所以玩家看不到「胡萝卜鼠植株」这类名字；活鼠埋回时也会 `SetPrefabNameOverride("CARROT_PLANTED")`。[CARRAT](../../../raw/current/scripts/languages/chinese_s.po#L340720-L340722)、[CARRAT_PLANTED](../../../raw/current/scripts/languages/chinese_s.po#L340735-L340737)、[CARROT_PLANTED](../../../raw/current/scripts/languages/chinese_s.po#L340760-L340762)、[显名改动](../../../raw/current/scripts/prefabs/carrat.lua#L260-L260)
+`STRINGS.NAMES.CARRAT`＝胡萝卜鼠（Carrat）、`STRINGS.NAMES.CARRAT_PLANTED`＝胡萝卜（Carrot，msgid 与胡萝卜物品同名）。`carrat_planted` 的 `inspectable.nameoverride` 还指向 `CARROT_PLANTED`，其简中同样是「胡萝卜」，所以玩家看不到「胡萝卜鼠植株」这类名字；活鼠埋回时也会 `SetPrefabNameOverride("CARROT_PLANTED")`。[CARRAT](../../../raw/current/scripts/languages/chinese_s.po#L343370-L343372)、[CARRAT_PLANTED](../../../raw/current/scripts/languages/chinese_s.po#L343385-L343387)、[CARROT_PLANTED](../../../raw/current/scripts/languages/chinese_s.po#L343410-L343412)、[显名改动](../../../raw/current/scripts/prefabs/carrat.lua#L260-L260)
 
 ## 关联机制导航
 
@@ -47,13 +47,13 @@ status: active
 |---|---|---|---|
 | 组件：`hatchable`／`edible` | **都没有**：胡萝卜鼠不是蛋、也不能生吃；食物侧只有 `cookable`（直接烤制） | 火（`cooker`，篝火与火坑都挂）**接收**并直接烤成 `plantmeat_cooked`；「锅料」不接收（`cooking.lua` 无登记）；生吃不成立（无 `edible`） | [组件清单](../../../raw/current/scripts/prefabs/carrat.lua#L754-L806)、[CanCook 只查 cookable](../../../raw/current/scripts/components/cooker.lua#L12-L23)、[篝火挂 cooker](../../../raw/current/scripts/prefabs/campfire.lua#L174-L174)、[火坑挂 cooker](../../../raw/current/scripts/prefabs/firepit.lua#L211-L211) |
 | 组件：`cookable` | `product = "plantmeat_cooked"`；`Cook()` 里因本体带 `smallcreature` 标签而**跳过**鲜度折半，产物鲜度按 1 | 主模拟；活鼠被 `Cooker:CookItem` 消费后 `Remove()` | [[reference/prefabs/plantmeat]]；[产物](../../../raw/current/scripts/prefabs/carrat.lua#L768-L770)、[折半条件](../../../raw/current/scripts/components/cookable.lua#L18-L36)、[消费](../../../raw/current/scripts/components/cooker.lua#L25-L49) |
-| 组件：`perishable`（helper 添加） | `MakeFeedableSmallLivestock(2400 秒)`：默认 `StopPerishing`，只在被放进容器时开始计时；出土时 `SetPercent(1)` 重置 | 腐烂结算走标准 `onperish`：把 `lootdropper` 产物塞回持有者并删除本体 | [[reference/components/perishable]]；[接线](../../../raw/current/scripts/prefabs/carrat.lua#L805-L806)、[重置](../../../raw/current/scripts/prefabs/carrat.lua#L469-L469)、[结算](../../../raw/current/scripts/standardcomponents.lua#L929-L966) |
+| 组件：`perishable`（helper 添加） | `MakeFeedableSmallLivestock(2400 秒)`：默认 `StopPerishing`，只在被放进容器时开始计时；出土时 `SetPercent(1)` 重置 | 腐烂结算走标准 `onperish`：把 `lootdropper` 产物塞回持有者并删除本体 | [[reference/components/perishable]]；[接线](../../../raw/current/scripts/prefabs/carrat.lua#L805-L806)、[重置](../../../raw/current/scripts/prefabs/carrat.lua#L469-L469)、[结算](../../../raw/current/scripts/standardcomponents.lua#L937-L974) |
 | 组件：`eater` | `SetDiet({FOODGROUP.OMNI}, {FOODGROUP.OMNI})`＋`SetStrongStomach(true)`；吃的是地上带 `bait` 组件、未被持有、同平台、可通行且无 `planted` 标签的物品 | brain 的 `eat_food_action` 负责挑食，避开 `scarytoprey` 3 格内的食物 | [[reference/components/eater]]；[食性](../../../raw/current/scripts/prefabs/carrat.lua#L764-L766)、[挑食](../../../raw/current/scripts/brains/carratbrain.lua#L93-L151) |
 | 组件：`lootdropper` | `SetChanceLootTable("carrat")` → 共享表 `plantmeat` 1.00／`carrot_seeds` 0.33 | 埋回状态没有该组件 | [[reference/components/lootdropper]]；[表](../../../raw/current/scripts/prefabs/carrat.lua#L52-L56)、[挂载](../../../raw/current/scripts/prefabs/carrat.lua#L778-L779) |
 | SG：`SGcarrat` | 初始状态 `emerge_fast`；只有 `idle` 的 `ontimeout` 会判「出土已严格超过 120 秒且不是皮弗娄牛鼠」→ `submerge`（`idle` 每次重入的超时是 1–2 秒，所以实际埋回发生在 120 秒后的下一次 `idle` 超时）；埋地态可被 `pickup`／`dug_up`／点燃强制出土 | 埋地态 `tags` 含 `noattack`／`noknockback` 等 | [初始状态](../../../raw/current/scripts/stategraphs/SGcarrat.lua#L942-L942)、[计时](../../../raw/current/scripts/stategraphs/SGcarrat.lua#L93-L119)、[埋地态](../../../raw/current/scripts/stategraphs/SGcarrat.lua#L191-L213) |
 | Brain：`carratbrain` | 见人就逃（`scarytoprey` 3 格内起步、5 格停）、吃地上的 `bait` 食物、`beefalo_carrat` 时才回皮弗娄牛、否则游走 20 格 | 赛事分支只在挂了 `yotc_racecompetitor` 时接管 | [根节点](../../../raw/current/scripts/brains/carratbrain.lua#L171-L229)、[逃逸半径](../../../raw/current/scripts/brains/carratbrain.lua#L9-L11) |
 | 组件：`burnable`（自定义） | 不用 `MakeSmallBurnableCharacter`：`SetBurnTime(6 × PLANTMOB_BURNTIME_MULT)`、`canlight=false`、`AddBurnFX("fire")`、`health.fire_damage_scale = PLANTMOB_FIRE_DAMAGE_SCALE` | 烧毁转换见「掉落」节 | [燃烧](../../../raw/current/scripts/prefabs/carrat.lua#L786-L791) |
-| API／数据：`TUNING.CARRAT` | `WALK_SPEED`4／`RUN_SPEED`7／`HEALTH`25×`multiplayer_attack_modifier`／`PERISH_TIME`＝`total_day_time×5`＝2400 秒／`PLANTED_RUFFLE_TIME`30／`EMERGED_TIME_LIMIT`＝`seg_time×4`＝120 秒 | 编译期常量 | [常量](../../../raw/current/scripts/tuning.lua#L4380-L4391)、[时间基准](../../../raw/current/scripts/tuning.lua#L19-L29) |
+| API／数据：`TUNING.CARRAT` | `WALK_SPEED`4／`RUN_SPEED`7／`HEALTH`25×`multiplayer_attack_modifier`／`PERISH_TIME`＝`total_day_time×5`＝2400 秒／`PLANTED_RUFFLE_TIME`30／`EMERGED_TIME_LIMIT`＝`seg_time×4`＝120 秒 | 编译期常量 | [常量](../../../raw/current/scripts/tuning.lua#L4398-L4409)、[时间基准](../../../raw/current/scripts/tuning.lua#L19-L29) |
 | 关联 Prefab：`carrat_ghostracer`／`yotc_carrat_*` | 普通胡萝卜鼠由落地回调报名。查理的胡萝卜鼠和赛道设施各有自己的注册。 | `on_dropped` 在活动外切入晕眩后返回。鼠年活动开启时才搜索附近同平台的合格起点，并尝试向世界赛事组件报名。 | [回调接线](../../../raw/current/scripts/prefabs/carrat.lua#L806) · [丢落活动门](../../../raw/current/scripts/prefabs/carrat.lua#L382-L399) · [起点筛选](../../../raw/current/scripts/prefabs/carrat.lua#L313-L326) · 健身房、秤、神龛与赛道门槛见 [[reference/prefabs/carrat-race-track#常见陷阱与限制|赛道的活动边界]]。 |
 | 关联 Prefab：`wormwood_carrat` | 沃姆伍德的月化宠物，`SetPrefabNameOverride("carrat")` 让它沿用鼠的显示名，但注册与配方都是独立条目 | 由 `wormwood_carrat` 配方产出，不是本页注册 | 源码入口：[月化宠物](../../../raw/current/scripts/prefabs/wormwood_carrat.lua#L116-L116)、[配方](../../../raw/current/scripts/recipes.lua#L349-L349) |
 
@@ -68,8 +68,8 @@ status: active
    - 若目标已设 `SetConversionOverrideFn`，覆盖分支优先于 `prefab_mutated`，这里配置的 prefab 不会被用到。
    - 非活动期间玩家想把它装进背包只能靠陷阱收获（活动赛跑窗口内 `canbepickedup` 会被置真、玩家可直接拾取，见「捕捉」节）。[设置](../../../raw/current/scripts/prefabs/veggies.lua#L45-L51)、[挂组件](../../../raw/current/scripts/prefabs/veggies.lua#L672-L677)、[药水](../../../raw/current/scripts/components/halloweenpotionmoon.lua#L11-L30)、[变异](../../../raw/current/scripts/components/halloweenmoonmutable.lua#L28-L77)、[取一件](../../../raw/current/scripts/components/stackable.lua#L109-L120)、[入槽门禁](../../../raw/current/scripts/components/container.lua#L269-L296)、[拾取开关](../../../raw/current/scripts/prefabs/carrat.lua#L429-L438)
 2. **月亮精华液 × 成熟农田植株 → `carrat`（活鼠）**：同一个 `halloweenmoonmutable_settings` 被 `plant_normal.lua` 读取，但组件只在 `onmatured` 时才挂，所以未成熟的植株不会被月化。[挂载时机](../../../raw/current/scripts/prefabs/plant_normal.lua#L30-L41)
-3. **月亮精华液 × 野生 `carrot_planted` → `carrat_planted`**：这条是另一条路径，`carrot_planted` 自己把 mutated prefab 设成 `carrat_planted`；也就是说月化得到的是「伪装成胡萝卜的植株」，要再采／挖／烧才出活鼠。[接线](../../../raw/current/scripts/prefabs/carrot.lua#L46-L47)
-4. **世界布景与其它投放**：月岛地形房间按权重撒 `carrat_planted`（0.2／0.25／1 三套房间），`forest_map.lua` 的 `TRANSLATE_TO_PREFABS` 也把世界生成选项 `moon_carrot` 翻译成 `carrat_planted`；赛事祭坛的供奉配方产出 `carrat`（`yotc_shrinecarrat`）；`lunacyarea` 地块的地震碎屑 uncommon 档 `loot` 里含 `carrat`。[房间](../../../raw/current/scripts/map/rooms/forest/terrain_moonisland.lua#L79-L90)、[映射](../../../raw/current/scripts/map/forest_map.lua#L230-L230)、[祭坛配方](../../../raw/current/scripts/recipes.lua#L1165-L1165)、[地震碎屑](../../../raw/current/scripts/components/quaker.lua#L780-L800)
+3. **月亮精华液 × 野生 `carrot_planted` → `carrat_planted`**：这条是另一条路径，`carrot_planted` 自己把 mutated prefab 设成 `carrat_planted`；也就是说月化得到的是「伪装成胡萝卜的植株」，要再采／挖／烧才出活鼠。[接线](../../../raw/current/scripts/prefabs/carrot.lua#L47-L48)
+4. **世界布景与其它投放**：月岛地形房间按权重撒 `carrat_planted`（0.2／0.25／1 三套房间），`forest_map.lua` 的 `TRANSLATE_TO_PREFABS` 也把世界生成选项 `moon_carrot` 翻译成 `carrat_planted`；赛事祭坛的供奉配方产出 `carrat`（`yotc_shrinecarrat`）；`lunacyarea` 地块的地震碎屑 uncommon 档 `loot` 里含 `carrat`。[房间](../../../raw/current/scripts/map/rooms/forest/terrain_moonisland.lua#L79-L90)、[映射](../../../raw/current/scripts/map/forest_map.lua#L238)、[祭坛配方](../../../raw/current/scripts/recipes.lua#L1169)、[地震碎屑](../../../raw/current/scripts/components/quaker.lua#L787-L807)
 
 ### 出土与埋地循环
 
@@ -90,8 +90,8 @@ status: active
 | 场景 | 结果 | 判据 |
 |---|---|---|
 | 普通死亡 | `plantmeat` 必掉 1、`carrot_seeds` 33% | 共享表逐项独立判定；权重和为 1 不代表必掉，这里是两条独立概率。[表](../../../raw/current/scripts/prefabs/carrat.lua#L52-L56) |
-| 燃烧死亡 | `plantmeat` → `plantmeat_cooked`（命中 `<prefab>_cooked`）；`carrot_seeds` → `seeds_cooked`（命中 `BURNED_LOOT_OVERRIDES` 的覆盖表）；薇洛受控燃烧只对**没有**烤制对应物的项保留原物，本页两项都已被前两级改写 | `DropLoot` 的烧焦分支按 `BURNED_LOOT_OVERRIDES`→`_cooked`／`cooked`→受控燃烧→`ash` 顺序逐项替换。[转换](../../../raw/current/scripts/components/lootdropper.lua#L414-L441)、[覆盖表](../../../raw/current/scripts/tuning.lua#L4511-L4530) |
-| 直接烤 | 活鼠变成 `plantmeat_cooked`，本体 `Remove`；产物鲜度不折半 | `ACTIONS.COOK` → `Cooker:CookItem` → `cookable:Cook`。[动作](../../../raw/current/scripts/actions.lua#L2013-L2036) |
+| 燃烧死亡 | `plantmeat` → `plantmeat_cooked`（命中 `<prefab>_cooked`）；`carrot_seeds` → `seeds_cooked`（命中 `BURNED_LOOT_OVERRIDES` 的覆盖表）；薇洛受控燃烧只对**没有**烤制对应物的项保留原物，本页两项都已被前两级改写 | `DropLoot` 的烧焦分支按 `BURNED_LOOT_OVERRIDES`→`_cooked`／`cooked`→受控燃烧→`ash` 顺序逐项替换。[转换](../../../raw/current/scripts/components/lootdropper.lua#L414-L441)、[覆盖表](../../../raw/current/scripts/tuning.lua#L4529-L4548) |
+| 直接烤 | 活鼠变成 `plantmeat_cooked`，本体 `Remove`；产物鲜度不折半 | `ACTIONS.COOK` → `Cooker:CookItem` → `cookable:Cook`。[动作](../../../raw/current/scripts/actions.lua#L2014-L2037) |
 | 陷阱取回 | 新生鼠（不是原实例） | 见上节 |
 | 成尸 | 不发生：`corpses_defs.lua` 全文件检索 `carrat` 零命中，死亡状态直接 `DropDeathLoot` → `DropLoot` | 检索范围 `raw/current/scripts`，含 `prefabs/corpses_defs.lua` 全文件；未覆盖引擎侧。[对照：同文件的兔王成尸条目](../../../raw/current/scripts/prefabs/corpses_defs.lua#L678-L692) |
 
@@ -122,7 +122,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **误区：月化胡萝卜一律变「活鼠」。** 物品与成熟农田植株变 `carrat`，而野生的 `carrot_planted` 变的是 `carrat_planted`（还要再采／挖／烧一次才出活鼠）。三条入口的 mutated prefab 取值不同，不能混写。[物品与农田](../../../raw/current/scripts/prefabs/veggies.lua#L45-L51)、[野生植株](../../../raw/current/scripts/prefabs/carrot.lua#L46-L47)
+- **误区：月化胡萝卜一律变「活鼠」。** 物品与成熟农田植株变 `carrat`，而野生的 `carrot_planted` 变的是 `carrat_planted`（还要再采／挖／烧一次才出活鼠）。三条入口的 mutated prefab 取值不同，不能混写。[物品与农田](../../../raw/current/scripts/prefabs/veggies.lua#L45-L51)、[野生植株](../../../raw/current/scripts/prefabs/carrot.lua#L47-L48)
 - **误区：`carrat_planted` 采下来是胡萝卜。** 它的 `pickable` 没有产物，采摘回调直接生成活鼠并自删；玩家看到的名字「胡萝卜」来自 `nameoverride`，不是物品形态。[采摘](../../../raw/current/scripts/prefabs/carrat.lua#L849-L856)、[显名](../../../raw/current/scripts/prefabs/carrat.lua#L906-L907)
 - **边界：埋回状态打不掉东西。** 埋回时 `lootdropper`／`combat`／`cookable` 都被移除，只有 `pickable`／`workable`／`burnable` 还在；想取掉落必须先让它出土（采、挖或用火）。[移除清单](../../../raw/current/scripts/prefabs/carrat.lua#L225-L232)
 - **边界：`carrat` 不吃田里的作物。** 挑食条件要求物品带 `bait` 组件、未被持有、同一平台、可通行且无 `planted` 标签；种在地里的作物没有 `bait` 组件，因此「偷菜」只发生在落地成件的食物上。[挑食条件](../../../raw/current/scripts/brains/carratbrain.lua#L93-L104)
@@ -136,6 +136,7 @@ end)
 - 未覆盖：`carrat_ghostracer`／`yotc_carrat_*` 与 `wormwood_carrat` 的内部机制、赛事组件 `yotc_racecompetitor` 的全流程、`crop`（旧版农田）全部月化分支、`onperish` 里 `murdered` 事件的其它消费者。
 - 游戏运行：未运行；以上均为该快照的源码静态审阅，出土计时、陷阱还原与烤制产物未在游戏内复现。
 - 局部源码审阅：2026-11-29，Steam build 26797476。复核落地报名回调、鼠年活动门与同平台起点筛选。赛道设施的活动门槛由赛道页承接。本页引用的 3 处简中译文区间与 build 26474873 逐行一致。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

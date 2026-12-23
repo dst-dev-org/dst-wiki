@@ -1,13 +1,13 @@
 ---
 title: "暗影收割者（voidcloth_scythe）"
 created: "2026-11-06"
-updated: "2026-11-15"
+updated: "2026-12-20"
 type: prefab
 summary: "原版裂隙暗影武器 voidcloth_scythe：HANDS 槽近战＋右键 SCYTHE 群体采收植物，位面伤害、耐尽残破可修复、对影阵营持有者说话，Wortox 影契下攻击可耗灵魂触发范围打击；同文件注册持握跟随 FX，独立文件 classified 说话代理。"
 aliases: ["voidcloth_scythe", "暗影收割者", "Shadow Reaper", "虚布镰刀"]
 tags: [prefab, item, equipment]
 size_class: complex
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/voidcloth_scythe.lua", "prefabs/voidcloth_scythe_classified.lua", "prefabs/wortox.lua", "prefabs/skilltree_wortox.lua", "prefabs/gestalt_guard.lua", "prefabs/hats.lua", "prefabs/skinprefabs.lua", "components/weapon.lua", "components/equippable.lua", "components/finiteuses.lua", "components/planardamage.lua", "components/damagetypebonus.lua", "components/talker.lua", "components/combat.lua", "components/tool.lua", "components/socket_shadow_harvester.lua", "componentactions.lua", "componentutil.lua", "bufferedaction.lua", "actions.lua", "constants.lua", "standardcomponents.lua", "tuning.lua", "recipes.lua", "recipes_filter.lua", "mods.lua", "strings.lua", "stringutil.lua", "widgets/itemtile.lua", "screens/redux/scrapbookdata.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -31,9 +31,9 @@ status: active
 | `voidcloth_scythe_fx` | 同文件 `FollowSymbolFxFn`：网络跟随 FX 实体 | 持握/浮水视觉；`equiptoggle` netvar、`persists = false`。[工厂](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L567-L597) |
 | `voidcloth_scythe_classified` | 独立文件 `fn`：隐藏网络代理实体 | 只承载说话文本/音效选择 netvar。[工厂](../../../raw/current/scripts/prefabs/voidcloth_scythe_classified.lua#L99-L142) |
 
-共同初始化（[ScytheFn](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L371-L479)）：实体组件＋`MakeInventoryPhysics` → bank/build `scythe_voidcloth`＋`idle` → 公共端标签 `sharp`/`show_broken_ui`/`weapon`/`shadowlevel`/`shadow_item` → floater＋`isbroken` net_bool → talker（**公共端**挂载，字体 28／TALKINGFONT／暗红／符号 swap_object）→ 非专用端 `localsounds` 声音子实体 → `SetPristine`（客户端只听 `isbrokendirty`）→ 主模拟：生成 classified（父子互挂＋`SetTarget(nil)`）→ 随机帧同步＋生成 fx＋`SetFxOwner(nil)` → inspectable→inventoryitem→finiteuses→planardamage→damagetypebonus→`SetupComponents`（equippable→weapon→tool）→shadowlevel → `MakeForgeRepairable(FORGEMATERIALS.VOIDCLOTH, OnBroken, OnRepaired)` → `MakeHauntableLaunch`（以上 [L388-L469](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L388-L469)）。[equippable 默认 HANDS](../../../raw/current/scripts/components/equippable.lua#L29)、[MakeForgeRepairable](../../../raw/current/scripts/standardcomponents.lua#L1851-L1878)
+共同初始化（[ScytheFn](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L371-L479)）：实体组件＋`MakeInventoryPhysics` → bank/build `scythe_voidcloth`＋`idle` → 公共端标签 `sharp`/`show_broken_ui`/`weapon`/`shadowlevel`/`shadow_item` → floater＋`isbroken` net_bool → talker（**公共端**挂载，字体 28／TALKINGFONT／暗红／符号 swap_object）→ 非专用端 `localsounds` 声音子实体 → `SetPristine`（客户端只听 `isbrokendirty`）→ 主模拟：生成 classified（父子互挂＋`SetTarget(nil)`）→ 随机帧同步＋生成 fx＋`SetFxOwner(nil)` → inspectable→inventoryitem→finiteuses→planardamage→damagetypebonus→`SetupComponents`（equippable→weapon→tool）→shadowlevel → `MakeForgeRepairable(FORGEMATERIALS.VOIDCLOTH, OnBroken, OnRepaired)` → `MakeHauntableLaunch`（以上 [L388-L469](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L388-L469)）。[equippable 默认 HANDS](../../../raw/current/scripts/components/equippable.lua#L29)、[MakeForgeRepairable](../../../raw/current/scripts/standardcomponents.lua#L1644-L1671)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.VOIDCLOTH_SCYTHE`＝暗影收割者（官方英文名 Shadow Reaper，注册名不等于官方名；`scythe_voidcloth` 只是动画资源名）；配方描述＝"从容地剔除植物群落。"；检视＝"大为简化了收割流程，简直可怕！"。[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L351449-L351452)、[RECIPE_DESC](../../../raw/current/scripts/languages/chinese_s.po#L359619-L359622)、[DESCRIBE](../../../raw/current/scripts/languages/chinese_s.po#L21859-L21862)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.VOIDCLOTH_SCYTHE`＝暗影收割者（官方英文名 Shadow Reaper，注册名不等于官方名；`scythe_voidcloth` 只是动画资源名）；配方描述＝"从容地剔除植物群落。"；检视＝"大为简化了收割流程，简直可怕！"。[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L354164-L354167)、[RECIPE_DESC](../../../raw/current/scripts/languages/chinese_s.po#L362409-L362412)、[DESCRIBE](../../../raw/current/scripts/languages/chinese_s.po#L21959-L21962)
 
 ### 与暗影槌的同族差异
 
@@ -49,26 +49,26 @@ status: active
 
 ### 数值
 
-（tuning 键＋实际值；`wilson_attack`＝34×倍率 1，[tuning.lua#L31-L37](../../../raw/current/scripts/tuning.lua#L31-L37)；键域 [L7809-L7819](../../../raw/current/scripts/tuning.lua#L7810-L7820)）
+（tuning 键＋实际值；`wilson_attack`＝34×倍率 1，[tuning.lua#L31-L37](../../../raw/current/scripts/tuning.lua#L31-L37)；键域 [L7841-L7851](../../../raw/current/scripts/tuning.lua#L7841-L7851)）
 
 | 项 | 键 | 实际值 |
 |---|---|---|
-| 武器伤害 | `VOIDCLOTH_SCYTHE_DAMAGE`＝`wilson_attack`×2−30 | 38 生命值（源码推导；图鉴 weapondamage=38 交叉印证，[scrapbookdata](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L1672)） |
+| 武器伤害 | `VOIDCLOTH_SCYTHE_DAMAGE`＝`wilson_attack`×2−30 | 38 生命值（源码推导；图鉴 weapondamage=38 交叉印证，[scrapbookdata](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L1679)） |
 | 位面伤害 | `VOIDCLOTH_SCYTHE_PLANAR_DAMAGE` | 18（图鉴同值） |
 | 耐久上限 | `VOIDCLOTH_SCYTHE_USES` | 200；收割 1/次＋攻击 1/次（weapon 默认磨损） |
 | 收割半径 | `VOIDCLOTH_SCYTHE_HARVEST_RADIUS` | 4（每次执行时读表） |
 | 收割锥角 | `VOIDCLOTH_SCYTHE_HARVEST_ANGLE_WIDTH`＝165/RADIANS（[constants.lua#L15](../../../raw/current/scripts/constants.lua#L15)） | 165°，以持有者朝向为轴 |
 | 对月相加成 | `WEAPONS_VOIDCLOTH_VS_LUNAR_BONUS` | 目标带 `lunar_aligned` 时 ×1.1 |
 | 套装增益 | `WEAPONS_VOIDCLOTH_SETBONUS_DAMAGE_MULT`＝1.1、`..._SETBONUS_PLANAR_DAMAGE`＝5 | 伤害 41.8、位面 +5 |
-| 装备理智 | `dapperness`＝−`DAPPERNESS_MED`（[tuning.lua#L2215](../../../raw/current/scripts/tuning.lua#L2215)） | ≈−0.056/秒（约 −26.7/游戏天）；`is_magic_dapperness`＝true |
-| 影子等级 | `VOIDCLOTH_SCYTHE_SHADOW_LEVEL` | 3（[tuning.lua#L2881](../../../raw/current/scripts/tuning.lua#L2881)） |
+| 装备理智 | `dapperness`＝−`DAPPERNESS_MED`（[tuning.lua#L2225](../../../raw/current/scripts/tuning.lua#L2225)） | ≈−0.056/秒（约 −26.7/游戏天）；`is_magic_dapperness`＝true |
+| 影子等级 | `VOIDCLOTH_SCYTHE_SHADOW_LEVEL` | 3（[tuning.lua#L2891](../../../raw/current/scripts/tuning.lua#L2891)） |
 | 说话间隔 | `TALK_INITIAL_INTERVAL`／`TALK_INTERVAL` | 3 秒首句／30 秒周期 |
-| AoE 范围 | `SKILLS.WORTOX.VOIDCLOTHSCYTHE_AOE_RANGE` | 2.5（[tuning.lua#L7465](../../../raw/current/scripts/tuning.lua#L7466)） |
+| AoE 范围 | `SKILLS.WORTOX.VOIDCLOTHSCYTHE_AOE_RANGE` | 2.5（[tuning.lua#L7484](../../../raw/current/scripts/tuning.lua#L7484)） |
 
 ### 收割动作（SCYTHE）
 
 - 动作可用：tool 挂 `SetAction(ACTIONS.SCYTHE)`（[SetupComponents](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L295-L308)）；右键动作（[ACTIONS.SCYTHE](../../../raw/current/scripts/actions.lua#L663)：rmb、distance=1.8、禁长按）只对带 `pickable` 标签且属于 `HARVESTABLE_PLANT_TARGET_TAGS`＝{plant, lichen, oceanvine, kelp} 的实体出现（[IsValidScytheTarget](../../../raw/current/scripts/componentactions.lua#L128-L130)、[标签定义](../../../raw/current/scripts/componentutil.lua#L167-L172)）。
-- 执行链：[ACTIONS.SCYTHE.fn](../../../raw/current/scripts/actions.lua#L4545-L4554) 先调 `inst:DoScythe(target, doer)` 并返回 true（是否实际采到作物由 DoScythe 内部判定）→ [bufferedaction](../../../raw/current/scripts/bufferedaction.lua#L22-L37) 在动作成功后调 `OnUsedAsItem` → [finiteuses](../../../raw/current/scripts/components/finiteuses.lua#L101-L114) 按 `SetConsumption(SCYTHE, 1)` 扣 1 耐久。
+- 执行链：[ACTIONS.SCYTHE.fn](../../../raw/current/scripts/actions.lua#L4553-L4562) 先调 `inst:DoScythe(target, doer)` 并返回 true（是否实际采到作物由 DoScythe 内部判定）→ [bufferedaction](../../../raw/current/scripts/bufferedaction.lua#L22-L37) 在动作成功后调 `OnUsedAsItem` → [finiteuses](../../../raw/current/scripts/components/finiteuses.lua#L101-L114) 按 `SetConsumption(SCYTHE, 1)` 扣 1 耐久。
 - [DoScythe](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L224-L248)：先说 onharvest 台词（见[说话系统](#说话系统与网络代理voidclothscytheclassified)）→ 目标带 pickable 组件才进入收割 → 以**持有者位置**为中心 `FindEntities`（半径 4，must `pickable`，cant INLIMBO/FX/intense，mustoneof 四植物标签）→ [IsEntityInFront](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L215-L219) 过滤朝向 165° 锥角内 → 逐个 [HarvestPickable](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L200-L213)：播 picksound＋`pickable:Pick(TheWorld)`＋产物 `Launch` 弹向持有者（力度 1.5）→ 采收 ≥1 株时推 `picksomethingfromaoe`（消费者：[socket_shadow_harvester](../../../raw/current/scripts/components/socket_shadow_harvester.lua#L63) WX-78 模块计次）。收割不走 workable/效率结算，固定 1 耐久/次。
 
 ### 攻击与影契 AoE
@@ -78,14 +78,14 @@ status: active
 
 ### 说话系统与网络代理（voidcloth_scythe_classified）
 
-- 文案 `STRINGS.VOIDCLOTH_SCYTHE_TALK`（[strings.lua#L16583](../../../raw/current/scripts/strings.lua#L16583)）：overtime 15 句／onharvest 11 句／lucy 4 句，`{mortal}` 占位经 [GetMortalityStringFor](../../../raw/current/scripts/stringutil.lua#L625) 替换。**仅对 `player_shadow_aligned` 持有者说话**（影契等技能节点加同标签）；其他角色装备完全沉默。
+- 文案 `STRINGS.VOIDCLOTH_SCYTHE_TALK`（[strings.lua#L16670](../../../raw/current/scripts/strings.lua#L16670)）：overtime 15 句／onharvest 11 句／lucy 4 句，`{mortal}` 占位经 [GetMortalityStringFor](../../../raw/current/scripts/stringutil.lua#L645-L646) 替换。**仅对 `player_shadow_aligned` 持有者说话**（影契等技能节点加同标签）；其他角色装备完全沉默。
 - 触发：[OnEquip](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L171-L185) → [ToggleTalking](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L159-L169) → `classified:SetTarget(owner)` → 3 秒后首句（overtime 表），之后每 30 秒 [SayRandomLine](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L143-L157)：说传入表随机句后，Woodie（`woodcutter` 标签）30% 概率换 lucy 表再排下一轮；收割时 DoScythe 先说 onharvest 并重置周期。卸下即取消任务。
 - 复制：`SayRandomLine` → [classified:Say](../../../raw/current/scripts/prefabs/voidcloth_scythe_classified.lua#L53-L62) 写 string_list/string_id/sound_override 三 netvar（音效未指定恒随机，[GetTalkSound](../../../raw/current/scripts/prefabs/voidcloth_scythe_classified.lua#L36-L38)）＋1 秒超时清空；仅 `istarget`（装备期＝持有者本人客户端）监听 `saydirty` → [OnSayDirty](../../../raw/current/scripts/prefabs/voidcloth_scythe_classified.lua#L23-L34) → `talker:Say(..., nobroadcast=true)` 本地显示不广播（[分支](../../../raw/current/scripts/components/talker.lua#L193-L200)）；`ontalk` 驱动 [localsounds](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L40-L50) 播 `rifts2/thrall_generic` 喉音。代理挂接/清理（[AttachClassified](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L14-L36)、[OnEntityReplicated](../../../raw/current/scripts/prefabs/voidcloth_scythe_classified.lua#L81-L88)）同暗影槌页模式，差异在触发点：本镰刀按装备/卸装切换，暗影槌按拾入/掉地。
 
 ### 残破与修复
 
-- 耐久归零 → [SetUses](../../../raw/current/scripts/components/finiteuses.lua#L64-L79) → MakeForgeRepairable 的 `SetOnFinished` 接线：先自动卸下 → [OnBroken](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L350-L358)：[DisableComponents](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L310-L314)（移除 equippable/weapon/tool，finiteuses 保留）＋`broken` 动画＋[SetIsBroken(true)](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L334-L348)（fx Hide、floater 换 `scythe_base_broken_float`）＋`broken` 标签＋检视名 `BROKEN_FORGEDITEM`（[po](../../../raw/current/scripts/languages/chinese_s.po#L9959-L9962)）。
-- 修复：`voidcloth_kit`（材质 `voidcloth`，[FORGEMATERIALS](../../../raw/current/scripts/constants.lua#L1962-L1966)）→ 耐久回满并消耗 1 个 → [OnRepaired](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L360-L369)：[SetupComponents](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L295-L308) 重组件＋fx 帧复位＋idle＋摘标签。耐久不满即可修（[finiteuses watcher](../../../raw/current/scripts/components/finiteuses.lua#L1-L8) → `SetRepairable(current < total)`）。
+- 耐久归零 → [SetUses](../../../raw/current/scripts/components/finiteuses.lua#L64-L79) → MakeForgeRepairable 的 `SetOnFinished` 接线：先自动卸下 → [OnBroken](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L350-L358)：[DisableComponents](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L310-L314)（移除 equippable/weapon/tool，finiteuses 保留）＋`broken` 动画＋[SetIsBroken(true)](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L334-L348)（fx Hide、floater 换 `scythe_base_broken_float`）＋`broken` 标签＋检视名 `BROKEN_FORGEDITEM`（[po](../../../raw/current/scripts/languages/chinese_s.po#L10019-L10022)）。
+- 修复：`voidcloth_kit`（材质 `voidcloth`，[FORGEMATERIALS](../../../raw/current/scripts/constants.lua#L1961-L1965)）→ 耐久回满并消耗 1 个 → [OnRepaired](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L360-L369)：[SetupComponents](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L295-L308) 重组件＋fx 帧复位＋idle＋摘标签。耐久不满即可修（[finiteuses watcher](../../../raw/current/scripts/components/finiteuses.lua#L1-L8) → `SetRepairable(current < total)`）。
 - 读档：[finiteuses OnLoad](../../../raw/current/scripts/components/finiteuses.lua#L54-L58) `SetUses(0)` 触发同一 onfinished 链，残破态跨存档恢复（构造时 current>0，`was_positive` 成立）。
 
 ### 浮水与持握视觉（voidcloth_scythe_fx）
@@ -102,8 +102,8 @@ status: active
 | 途径 | 内容与证据 |
 |---|---|
 | 配方（唯一，全 scripts grep 无其他生成点） | 纯粹恐惧（horrorfuel）×3＋暗影碎布（voidcloth）×1；`TECH.SHADOWFORGING_TWO`（＝{SHADOWFORGING=2}，[constants.lua#L1334-L1335](../../../raw/current/scripts/constants.lua#L1334-L1335)），`station_tag="shadow_forge"`＋`nounlock=true`（每次都需基座）。[配方](../../../raw/current/scripts/recipes.lua#L869) |
-| 制作站 | 暗影术基座：`PROTOTYPER_TREES.SHADOW_FORGE`（[tuning.lua#L1452-L1454](../../../raw/current/scripts/tuning.lua#L1452-L1454)）；配方归 SHADOW_FORGE 过滤组（[recipes_filter.lua#L458-L471](../../../raw/current/scripts/recipes_filter.lua#L458-L471)） |
-| 原料名锚点 | [纯粹恐惧](../../../raw/current/scripts/languages/chinese_s.po#L344049-L344052)、[暗影碎布](../../../raw/current/scripts/languages/chinese_s.po#L351430-L351432) |
+| 制作站 | 暗影术基座：`PROTOTYPER_TREES.SHADOW_FORGE`（[tuning.lua#L1462-L1464](../../../raw/current/scripts/tuning.lua#L1462-L1464)）；配方归 SHADOW_FORGE 过滤组（[recipes_filter.lua#L464-L477](../../../raw/current/scripts/recipes_filter.lua#L464-L477)） |
+| 原料名锚点 | [纯粹恐惧](../../../raw/current/scripts/languages/chinese_s.po#L346719-L346722)、[暗影碎布](../../../raw/current/scripts/languages/chinese_s.po#L354145-L354147) |
 
 ## 关联机制导航
 
@@ -120,7 +120,7 @@ status: active
 | 组件：forgerepairable | `MakeForgeRepairable(FORGEMATERIALS.VOIDCLOTH)`＋OnBroken/OnRepaired | 主模拟；修复物须 forgerepair 材质 voidcloth（voidcloth_kit） | [[reference/components/forgerepairable#关键接口]]；[调用](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L468) |
 | 同步：netvar | `isbroken`（isbrokendirty→双端尺寸/贴图）；fx `equiptoggle`；classified 说话三 netvar | 公共端声明、双端消费 | [isbroken](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L400)、[fx](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L584)、[classified](../../../raw/current/scripts/prefabs/voidcloth_scythe_classified.lua#L110-L112) |
 | SG／Brain | 无（不挂 SetStateGraph/SetBrain） | — | 全文核验无 |
-| API／数据：标签 | `sharp`→钝/利命中音；`show_broken_ui`→物品格破损 UI；`shadow_item`→凝碎卫 L3 敌对＋帽侧过滤；`broken`→残破态 | 运行时读取 | [combat](../../../raw/current/scripts/components/combat.lua#L745)、[itemtile](../../../raw/current/scripts/widgets/itemtile.lua#L601)、[gestalt_guard](../../../raw/current/scripts/prefabs/gestalt_guard.lua#L62-L65)、[hats](../../../raw/current/scripts/prefabs/hats.lua#L4008) |
+| API／数据：标签 | `sharp`→钝/利命中音；`show_broken_ui`→物品格破损 UI；`shadow_item`→凝碎卫 L3 敌对＋帽侧过滤；`broken`→残破态 | 运行时读取 | [combat](../../../raw/current/scripts/components/combat.lua#L745)、[itemtile](../../../raw/current/scripts/widgets/itemtile.lua#L600)、[gestalt_guard](../../../raw/current/scripts/prefabs/gestalt_guard.lua#L62-L65)、[hats](../../../raw/current/scripts/prefabs/hats.lua#L4008) |
 | API／数据：事件与条件 | `player_shadow_aligned`（说话条件，技能树授予）；`picksomethingfromaoe`（收割 ≥1 株由 doer 推送，socket_shadow_harvester 计次） | 装备期/收割时 | [判定](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L143-L145)、[推送](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L244-L246)、[消费](../../../raw/current/scripts/components/socket_shadow_harvester.lua#L63) |
 | 关联 Prefab：hitsparks_fx／voidclothhat／voidcloth_kit | 命中火花（红 override＋black）；套装判定（HEAD 槽事件）；修复材料（耗 1 个） | 命中/装备/修复时 | [[reference/prefabs/hitsparks_fx]]、[[reference/prefabs/hats]]；[火花](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L251-L257)、[套装判定](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L83-L103) |
 | 资源：anim | `anim/scythe_voidcloth.zip`（bank＋build 同名）；swap 符号 `swap_scythe` | 静态声明 | [assets](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L1-L4) |
@@ -152,7 +152,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **误区：叫"虚空镰刀/虚布镰刀"**：官方名是暗影收割者（Shadow Reaper）；注册名与文件名才是 `voidcloth_scythe`。[名称键](../../../raw/current/scripts/languages/chinese_s.po#L351449-L351452)
+- **误区：叫"虚空镰刀/虚布镰刀"**：官方名是暗影收割者（Shadow Reaper）；注册名与文件名才是 `voidcloth_scythe`。[名称键](../../../raw/current/scripts/languages/chinese_s.po#L354164-L354167)
 - **边界：收割目标面窄**：动作只对 `pickable`＋四植物标签（plant/lichen/oceanvine/kelp）实体出现，且实际采收要求目标带 pickable 组件、位于持有者朝向 165° 锥角内。[判定](../../../raw/current/scripts/componentactions.lua#L128-L130)
 - **边界：台词条件双门槛**：需装备中（卸下即取消任务）且持有者带 `player_shadow_aligned`；文案仅持有者客户端本地显示，专用服务器无 `localsounds` 无说话声。[ToggleTalking](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L159-L169)
 - **边界：耐久耗尽不消失而是残破**：与 batbat/spear 的 `inst.Remove` 不同——移除三组件进残破态，voidcloth_kit 修复回满；残破态跨存档恢复（同 [[reference/prefabs/shadow-battleaxe#常见陷阱与限制|暗影槌]]，差异见上文）。
@@ -170,3 +170,4 @@ end)
 
 返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 3 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-12）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

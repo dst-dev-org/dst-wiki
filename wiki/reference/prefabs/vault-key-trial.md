@@ -1,13 +1,13 @@
 ---
 title: "钥石试炼（vault_key_trial）"
 created: "2026-11-28"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: prefab
 summary: "宝库钥石房的试炼宿主。四座托盘得电后排程唤醒戍卫塔、请求开启插槽并伸出放虫杠杆。四份送电和四个已占插槽达标后，中央圣匣或锻台才可显现。末位戍卫掉落与钥石进度分别结算。"
 aliases: ["vault_key_trial", "钥石试炼", "宝库钥石房", "钥石试炼怎么启动", "钥石试炼进度", "钥石房怎么离开"]
 tags: [prefab, mechanism, lifecycle, network-sync, loot]
-dst_build: "steam-buildid:27075228"
-sources: ["prefabs/vault_key_trial.lua", "prefabs/vaultroom_defs.lua", "prefabs/vault_markers.lua", "components/virtualroomset.lua", "components/entitytracker.lua", "entityscript.lua", "prefabs/vault_key_activator.lua", "prefabs/archive_props.lua", "prefabs/security_pulse_cage.lua", "prefabs/archive_chandelier.lua", "prefabs/vault_crawler.lua", "stategraphs/SGvault_crawler.lua", "prefabs/vault_pillar_guard.lua", "stategraphs/SGvault_pillar_guard.lua", "prefabs/vault_lobby_exit.lua", "components/map.lua", "simutil.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:27519578"
+sources: ["prefabs/vault_key_trial.lua", "prefabs/vaultroom_defs.lua", "prefabs/vault_markers.lua", "components/virtualroomset.lua", "components/entitytracker.lua", "entityscript.lua", "prefabs/vault_key_activator.lua", "prefabs/archive_props.lua", "prefabs/security_pulse_cage.lua", "prefabs/archive_chandelier.lua", "prefabs/vault_crawler.lua", "stategraphs/SGvault_crawler.lua", "prefabs/vault_pillar_guard.lua", "stategraphs/SGvault_pillar_guard.lua", "prefabs/vault_lobby_exit.lua", "components/map.lua", "simutil.lua", "languages/chinese_s.po", "tuning.lua", "components/lootdropper.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -36,7 +36,7 @@ status: active
 ## 送电、唤塔与放虫
 
 1. **送电事件推进宿主。** 空闲基座接收警戒光球的 `possess` 或满载[[reference/prefabs/security-pulse-cage#满柜定靶使用|火花柜]]发来的 `ms_depositspark`。基座确认处在 `activator_off_idle` 才播放得电动画并通知托盘。托盘首次置 `gotspark` 后发 `ms_vaultactivator_changed`，宿主重新统计。四座都得电且 `inst.task` 空闲时，正常运行下首轮唤柱检查等 3 秒，之后每 1.5 秒检查。[光球附体](../../../raw/current/scripts/prefabs/archive_props.lua#L499-L514) [火花柜执行](../../../raw/current/scripts/prefabs/security_pulse_cage.lua#L166-L193) [基座门槛](../../../raw/current/scripts/prefabs/vault_key_activator.lua#L33-L55) [托盘事件](../../../raw/current/scripts/prefabs/vault_key_activator.lua#L592-L605) [统计与排程](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L228-L266)
-2. **唤醒与开槽请求。** 每次处理第一个仍在册的休眠柱，将其替换成活动戍卫塔，记录 `guardN` 并绑定监听，再对同槽发出 `TryOpenSocket`。插槽自行等待半径 2.6 内没有可见 `epic` 候选才开，包括仍占该区域的戍卫塔。休眠柱槽位都处理完后，宿主把任务换成检查杠杆，正常运行下先等 5 秒，再每 0.5 秒为仍有吊灯、尚未开成杠杆的托盘处理一处。[挨槽调度](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L161-L176) [唤塔、请求与换任务](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L198-L225) [休眠塔替换](../../../raw/current/scripts/prefabs/vault_pillar_guard.lua#L665-L684) [插槽自己的检查](../../../raw/current/scripts/prefabs/vault_crawler.lua#L410-L427) [可见性过滤](../../../raw/current/scripts/simutil.lua#L31-L42)
+2. **唤醒与开槽请求。** 每次处理第一个仍在册的休眠柱，将其替换成活动戍卫塔，记录 `guardN` 并绑定监听，再对同槽发出 `TryOpenSocket`。插槽自行等待半径 2.6 内没有可见 `epic` 候选才开，包括仍占该区域的戍卫塔。休眠柱槽位都处理完后，宿主把任务换成检查杠杆，正常运行下先等 5 秒，再每 0.5 秒为仍有吊灯、尚未开成杠杆的托盘处理一处。[挨槽调度](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L161-L176) [唤塔、请求与换任务](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L198-L225) [休眠塔替换](../../../raw/current/scripts/prefabs/vault_pillar_guard.lua#L669-L688) [插槽自己的检查](../../../raw/current/scripts/prefabs/vault_crawler.lua#L410-L427) [可见性过滤](../../../raw/current/scripts/simutil.lua#L31-L42)
 3. **玩家拉杆后吊灯放虫。** `lever_pull` 动画结束才从托盘发 `ms_vaultcrawlerlever_pulled`。宿主按对应编号让吊灯 `DropCrawler`，若拉杆者仍有效则向存活戍卫建议该目标。吊灯坠落动画结束才造虫并令其进入 `spawn`，随后发 `ms_vaultcrawler_dropped`，宿主取消 `lightN` 登记并跟踪 `crawlerN`。[杠杆动画](../../../raw/current/scripts/prefabs/vault_key_activator.lua#L105-L136) [事件转发](../../../raw/current/scripts/prefabs/vault_key_activator.lua#L599-L601) [宿主接线](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L141-L159) [坠落与实际生成](../../../raw/current/scripts/prefabs/archive_chandelier.lua#L477-L515) [转追踪](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L465-L482)
 
 ## 进度、清场与退出
@@ -49,7 +49,7 @@ status: active
 
 宿主为活动戍卫塔和吊灯放出的象鼻虫登记试炼归属，监听受击以向其他活跃戍卫塔转交仇恨建议。攻击者带 `vault_key_trial_guardian` 标签且当前目标并非受击者时，回调跳过这次误伤。戍卫掉失目标时还会尝试接其他在册塔的目标，或从可见、存活的圣殿玩家中重新取目标。[归属与监听](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L178-L196) [受击与重选](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L484-L540) [圣殿坐标判定](../../../raw/current/scripts/components/map.lua#L1565-L1569)
 
-每座在册戍卫收到死亡事件先标记本次死亡。四个槽里仍有休眠柱，或其他在册活动塔尚未标记死亡时，回调直接返回。通过这两项检查才标记本塔可追加掉落。死亡动画第 34 帧执行掉落，结算仍须在 `guardN` 找到本体，才给对应零件并按该标记追加远古戍卫塔草图。八项进度单独读取基座与插槽。[死亡判定](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L542-L558) [掉落标记与槽位](../../../raw/current/scripts/prefabs/vault_pillar_guard.lua#L346-L363) [草图](../../../raw/current/scripts/prefabs/vault_pillar_guard.lua#L78-L89) [死亡帧](../../../raw/current/scripts/stategraphs/SGvault_pillar_guard.lua#L521-L524) [进度来源](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L97-L125)
+每座在册戍卫收到死亡事件先标记本次死亡。四个槽里仍有休眠柱，或其他在册活动塔尚未标记死亡时，回调直接返回。通过这两项检查才标记本塔可追加掉落。死亡动画第 34 帧执行掉落，结算仍须在 `guardN` 找到本体，才给对应零件并按该标记追加远古戍卫塔草图。若加载脚本时冬季盛宴已开启，末塔表还含 `winter_ornament_boss_vault_guard`。活动期间每座活动态塔的 `DropLoot` 另给 1 件随机基础挂饰。[冬季盛宴配置](../../../raw/current/scripts/tuning.lua#L3637) [节日追加](../../../raw/current/scripts/components/lootdropper.lua#L447-L456) 八项进度单独读取基座与插槽。[死亡判定](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L542-L558) [掉落标记与槽位](../../../raw/current/scripts/prefabs/vault_pillar_guard.lua#L350-L367) [草图](../../../raw/current/scripts/prefabs/vault_pillar_guard.lua#L79-L93) [死亡帧](../../../raw/current/scripts/stategraphs/SGvault_pillar_guard.lua#L521-L524) [进度来源](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L97-L125)
 
 ### 锻台之后的裂口
 
@@ -60,7 +60,7 @@ status: active
 ## 离房与读档恢复
 
 - 经路标切房时，虚室保存符合条件的实体再卸载。通过裂口离开后，当有效标记下的虚室玩家数降到零，宝库中心会延迟一拍排程回到入口房，切房走同一保存路径。[无人时排回入口](../../../raw/current/scripts/prefabs/vault_markers.lua#L112-L142) [立即切房分支](../../../raw/current/scripts/components/virtualroomset.lua#L255-L275) [切房](../../../raw/current/scripts/components/virtualroomset.lua#L669-L713) [存后卸载](../../../raw/current/scripts/components/virtualroomset.lua#L1045-L1077)
-- 有记录时重造存档实体、在 `POPULATING` 内做 post-pass。`entitytracker` 先用保存的槽名和 GUID 恢复有效引用，宿主的 `OnLoadPostPass` 再重绑插槽、基座、戍卫、吊灯、虫、中央托盘和裂口，按顺序调用 `CheckAllActivators`、`CheckAllSockets`、`CheckChasm`。首次 `InitializeLayout` 属于无记录布置分支，见[[reference/prefabs/vault-layout-and-passage#虚室的首次布置复进与读档|宝库虚室的布置和复进流程]]。[读档分支](../../../raw/current/scripts/components/virtualroomset.lua#L1163-L1195) [组件先于宿主](../../../raw/current/scripts/entityscript.lua#L1964-L1977) [引用表](../../../raw/current/scripts/components/entitytracker.lua#L39-L64) [宿主补检](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L339-L380)
+- 有记录时重造存档实体、在 `POPULATING` 内做 post-pass。`entitytracker` 先用保存的槽名和 GUID 恢复有效引用，宿主的 `OnLoadPostPass` 再重绑插槽、基座、戍卫、吊灯、虫、中央托盘和裂口，按顺序调用 `CheckAllActivators`、`CheckAllSockets`、`CheckChasm`。首次 `InitializeLayout` 属于无记录布置分支，见[[reference/prefabs/vault-layout-and-passage#虚室的首次布置复进与读档|宝库虚室的布置和复进流程]]。[读档分支](../../../raw/current/scripts/components/virtualroomset.lua#L1163-L1195) [组件先于宿主](../../../raw/current/scripts/entityscript.lua#L1972-L1985) [引用表](../../../raw/current/scripts/components/entitytracker.lua#L39-L64) [宿主补检](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L339-L380)
 - 恢复从各装置保存的状态重新推进。托盘保存得电和中央上层件的状态，插槽与虫按已占位记录重接。宿主重新检查待唤柱、待放虫杠杆及进度。填充时首轮唤柱可立即执行，已无柱的槽也会重新收到开槽请求；处理完唤柱后开杠杆检查可立即处理多个合格托盘。裂口再按托盘状态补检开口，目标仍由宝库标记回绑。恢复时根据现存装置和事件重新排程，原有任务的剩余时间和动画走到的帧数不在托盘或宿主记录里。[托盘保存与读回](../../../raw/current/scripts/prefabs/vault_key_activator.lua#L607-L638) [虫回接](../../../raw/current/scripts/prefabs/vault_crawler.lua#L159-L170) [槽回接](../../../raw/current/scripts/prefabs/vault_crawler.lua#L513-L533) [填充分支](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L161-L176) [唤柱和开槽](../../../raw/current/scripts/prefabs/vault_key_trial.lua#L198-L253) [裂口自存](../../../raw/current/scripts/prefabs/vault_lobby_exit.lua#L263-L286) [裂口目标恢复](../../../raw/current/scripts/prefabs/vault_markers.lua#L209-L227)
 
 ## 关联机制导航
@@ -75,7 +75,8 @@ status: active
 
 ## 验证记录
 
-- 2026-11-28，Steam build 26797476。核验宿主注册、房间布置、启动事件、阶段排程、进度门槛、死亡结算、裂口开口与目标绑定、离房保存与恢复。简中译名表精确查找 `STRINGS.NAMES.VAULT_KEY_TRIAL` 无记录，「钥石试炼」为描述名。裂口和目标机的实显名称分别有对应键。[裂口译文](../../../raw/current/scripts/languages/chinese_s.po#L351320-L351322) [小合奏机译文](../../../raw/current/scripts/languages/chinese_s.po#L338825-L338827)
+- 2026-12-20 按 Steam buildid 27519578 核对。冬季盛宴期间活动态塔各有 1 件基础挂饰。加载时已开启活动，末塔结算仍在槽且有追加标记才给专属挂饰。仅静态核对，未实机测试。
+- 2026-11-28，Steam build 26797476。核验宿主注册、房间布置、启动事件、阶段排程、进度门槛、死亡结算、裂口开口与目标绑定、离房保存与恢复。简中译名表精确查找 `STRINGS.NAMES.VAULT_KEY_TRIAL` 无记录，「钥石试炼」为描述名。裂口和目标机的实显名称分别有对应键。[裂口译文](../../../raw/current/scripts/languages/chinese_s.po#L354035-L354037) [小合奏机译文](../../../raw/current/scripts/languages/chinese_s.po#L341470-L341472)
 - 待核验拉杆与开槽任务同刻提交、活动戍卫退场期间切房及多人同时穿越裂口的游戏表现。未运行游戏。
 
 返回 [[index/reference/prefabs/landmark-machines-and-trials-index|机械机关、试炼与战斗派生物]]。

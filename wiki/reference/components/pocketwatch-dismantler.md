@@ -1,12 +1,12 @@
 ---
 title: "pocketwatch_dismantler"
 created: "2026-10-20"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "精密工具拆怀表的资格与执行分工、完整配方返还和噩梦燃料排除；不提供通用物品拆解协议。"
 aliases: ["禁止拆解回溯表", "精密工具拆表", "怀表拆解返材料", "pocketwatch_dismantler"]
 tags: [component, item, loot, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/pocketwatch_dismantler.lua", "components/lootdropper.lua", "prefabs/pocketwatch_dismantler.lua", "prefabs/pocketwatch_common.lua", "prefabs/pocketwatch.lua", "componentactions.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,9 +18,9 @@ status: active
 ## 快速判断
 
 - 职责与适用：精密工具执行原怀表拆解，按配方全额材料表排除 nightmarefuel；有 itemmimic 时改为使拟态生物变恶，不走返材料／删除路径。[执行](../../../raw/current/scripts/components/pocketwatch_dismantler.lua#L16-L40)
-- 优先使用：改资格包 CanDismantle，保留原冷却／clockmaker；合法执行由 DISMANTLE_POCKETWATCH 动作先查再调 Dismantle。不要直接调执行方法来测试“能否拆”。[资格](../../../raw/current/scripts/components/pocketwatch_dismantler.lua#L5-L13) [动作](../../../raw/current/scripts/actions.lua#L5687-L5693)
+- 优先使用：改资格包 CanDismantle，保留原冷却／clockmaker；合法执行由 DISMANTLE_POCKETWATCH 动作先查再调 Dismantle。不要直接调执行方法来测试“能否拆”。[资格](../../../raw/current/scripts/components/pocketwatch_dismantler.lua#L5-L13) [动作](../../../raw/current/scripts/actions.lua#L5695-L5701)
 - 重要副作用：Dismantle 生成返还实体，正常路径删除目标；自身不复查资格、不返回成功。工具没有在该执行链扣耐久或消费自身。[完整方法](../../../raw/current/scripts/components/pocketwatch_dismantler.lua#L16-L40)
-- 修改边界：服务端；候选要求 clockmaker 与目标 pocketwatch 标签，执行又假定 inventoryitem／lootdropper／配方等存在。挂此组件不等于支持拆所有物品。[候选](../../../raw/current/scripts/componentactions.lua#L1568-L1571) [原目标工厂](../../../raw/current/scripts/prefabs/pocketwatch_common.lua#L66-L85)
+- 修改边界：服务端；候选要求 clockmaker 与目标 pocketwatch 标签，执行又假定 inventoryitem／lootdropper／配方等存在。挂此组件不等于支持拆所有物品。[候选](../../../raw/current/scripts/componentactions.lua#L1577-L1580) [原目标工厂](../../../raw/current/scripts/prefabs/pocketwatch_common.lua#L66-L85)
 
 ## 关键接口
 
@@ -54,7 +54,7 @@ AddPrefabPostInit("pocketwatch_dismantler", function(inst)
 end)
 ```
 
-先保留原冷却原因／角色门禁，再拒绝回溯表；仅返回 false，不编造本地化失败字符串。原动作会因此不执行拆解，原候选仍可能显示；若需隐藏按钮须另审双端 ComponentAction，不能据服务端门禁声称 UI 已同步。[动作](../../../raw/current/scripts/actions.lua#L5687-L5693) [候选](../../../raw/current/scripts/componentactions.lua#L1568-L1571)
+先保留原冷却原因／角色门禁，再拒绝回溯表；仅返回 false，不编造本地化失败字符串。原动作会因此不执行拆解，原候选仍可能显示；若需隐藏按钮须另审双端 ComponentAction，不能据服务端门禁声称 UI 已同步。[动作](../../../raw/current/scripts/actions.lua#L5695-L5701) [候选](../../../raw/current/scripts/componentactions.lua#L1577-L1580)
 
 停用并重载后恢复原方法，不改保存数据或回溯标记；已经拆掉的目标不恢复。其他代码直接调 Dismantle 会绕过资格包装。本例只保护原 Prefab 名，模组新增怀表须明确加入自己的保护名单；回溯坐标机制另见 [[reference/components/recallmark]]。
 
@@ -72,3 +72,4 @@ end)
 - 结构检查：本批格式、来源、链接／锚点、大小与登记检查；完整保护包装经已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；冷却／角色／保护目标、候选提示、拟态、满库存与口袋维度、材料数量和其他模组包装待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

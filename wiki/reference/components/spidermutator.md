@@ -1,12 +1,12 @@
 ---
 title: "spidermutator"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "蜘蛛变异器组件：挂在可让蜘蛛变异的物品上，执行时把蜘蛛替换成目标蜘蛛 prefab，变异器自身被消耗。"
 aliases: ["蜘蛛变异器", "spidermutator", "蜘蛛变异物品"]
 tags: [component, item]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/spidermutator.lua", "prefabs/spider_mutators.lua", "actions.lua", "componentactions.lua", "prefabs/spider.lua", "stategraphs/SGspider.lua"]
 reliability: verified
 validation: source-reviewed
@@ -36,7 +36,7 @@ size_class: simple
 ### 让自定义物品变异蜘蛛
 
 - 前提与选择：物品加 `spidermutator` 标签供原版识别（原版在 prefab 内加，[标签](../../../raw/current/scripts/prefabs/spider_mutators.lua#L47)），主机端加组件并设目标 prefab。
-- 生效与撤销：执行函数要求 `CanMutate` 通过，否则返回 "SAMETYPE"（[执行](../../../raw/current/scripts/actions.lua#L5641-L5647)）；候选要求目标带 `spider` 标签且未死亡（[候选](../../../raw/current/scripts/componentactions.lua#L1803-L1806)）；消耗发生在 Mutate 末尾，无法撤销。
+- 生效与撤销：执行函数要求 `CanMutate` 通过，否则返回 "SAMETYPE"（[执行](../../../raw/current/scripts/actions.lua#L5649-L5655)）；候选要求目标带 `spider` 标签且未死亡（[候选](../../../raw/current/scripts/componentactions.lua#L1812-L1815)）；消耗发生在 Mutate 末尾，无法撤销。
 
 ```lua
 AddPrefabPostInit("my_spider_mutator", function(inst)
@@ -49,7 +49,7 @@ AddPrefabPostInit("my_spider_mutator", function(inst)
 end)
 ```
 
-- 调整与验证：蜘蛛吃下变异器同样触发——oneat 监听检查组件后调 `Mutate(inst)`（[蜘蛛侧](../../../raw/current/scripts/prefabs/spider.lua#L366-L369)）；蜘蛛进食状态图路径传 `skip_event=true`（[SG](../../../raw/current/scripts/stategraphs/SGspider.lua#L7-L10)）。
+- 调整与验证：蜘蛛吃下变异器同样触发——oneat 监听检查组件后调 `Mutate(inst)`（[蜘蛛侧](../../../raw/current/scripts/prefabs/spider.lua#L368-L371)）；蜘蛛进食状态图路径传 `skip_event=true`（[SG](../../../raw/current/scripts/stategraphs/SGspider.lua#L7-L10)）。
 
 ## 常见陷阱与限制
 
@@ -66,3 +66,4 @@ end)
 
 相关：[[reference/components/follower]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

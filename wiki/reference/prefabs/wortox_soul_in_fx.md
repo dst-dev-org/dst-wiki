@@ -1,12 +1,12 @@
 ---
 title: "灵魂入体特效（wortox_soul_in_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: prefab
 summary: "灵魂投射物命中接收者时在落点生成的联网特效：经 net_entity 同步目标，客户端按 FX 动画帧给目标推红暗色调并播灵魂音；发放灵魂由宿主 OnHit 完成。"
 aliases: ["wortox_soul_in_fx", "灵魂入体特效", "灵魂命中特效", "soul in fx"]
 tags: [prefab, fx, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/wortox_soul_in_fx.lua", "prefabs/wortox_soul_spawn.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：灵魂投射物（wortox_soul_spawn，灵魂物族官方译名"灵魂"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L351970-L351972)）命中接收者时，在命中点生成的联网 FX：bank／build `wortox_soul_ball` 从 `idle_pst` 第 6 帧起播、0.8 缩放、FinalOffset 3；主模拟 `Setup(target)` 记录目标并给目标推红暗色调，同时在目标身上播 `soul/spawn` 音。把灵魂物品塞进接收者背包的是宿主 OnHit，不是本 FX。[工厂](../../../raw/current/scripts/prefabs/wortox_soul_in_fx.lua#L70-L88)
+- 职责与适用：灵魂投射物（wortox_soul_spawn，灵魂物族官方译名"灵魂"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L354685-L354687)）命中接收者时，在命中点生成的联网 FX：bank／build `wortox_soul_ball` 从 `idle_pst` 第 6 帧起播、0.8 缩放、FinalOffset 3；主模拟 `Setup(target)` 记录目标并给目标推红暗色调，同时在目标身上播 `soul/spawn` 音。把灵魂物品塞进接收者背包的是宿主 OnHit，不是本 FX。[工厂](../../../raw/current/scripts/prefabs/wortox_soul_in_fx.lua#L70-L88)
 - 优先使用：查"灵魂命中／入体特效"选本页；投射物飞行途中的目标变色是另一个机制，见下文辨析。
 - 重要副作用：目标 AnimState 高亮／乘法色被临时改写（10 帧渐变后恢复）；目标中途无效则立即停止。[色调](../../../raw/current/scripts/prefabs/wortox_soul_in_fx.lua#L25-L41)
 - 修改边界：net_entity `_target` 联网同步目标；专服不做本地色调（Setup 里跳过），客户端经 `targetdirty` 事件执行。[同步](../../../raw/current/scripts/prefabs/wortox_soul_in_fx.lua#L86-L94)
@@ -73,3 +73,4 @@ fx:Setup(target)
 
 返回 [[index/reference/prefabs/fx-character-index|角色技能、施法与读书]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

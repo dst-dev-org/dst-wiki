@@ -1,13 +1,13 @@
 ---
 title: "枕头大战坑与兔人火炬（yotr_fightring 族）"
 created: "2026-11-05"
-updated: "2026-11-20"
+updated: "2026-12-20"
 type: prefab
 summary: "兔人年枕头大战的四种注册＋放置预览：坑本体是擂台控制器，套装部署成坑，钟负责开局／锤毁回收，八支兔人火炬是事件驱动的非持久 FX 壳。"
 aliases: ["yotr_fightring", "yotr_fightring_kit", "yotr_fightring_torch", "yotr_fightring_bell", "yotr_fightring_kit_placer", "枕头大战坑", "枕头大战钟", "枕头大战坑套装", "兔人火炬"]
 tags: [prefab, fx, building]
 size_class: standard
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/yotr_fightring.lua", "prefabs/torchfire_yotrpillowfight.lua", "prefabs/torchfire.lua", "prefabs/cozy_bunnyman.lua", "recipes.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -22,7 +22,7 @@ status: active
 - 优先使用：需要"擂台周围一圈火炬，开场逐支点亮、残局逐支变小、结束熄灭"的演出时，照搬火炬的四个事件（`onplaced`／`turnon`／`gosmall`／`turnoff`）；火炬本身不判定比赛，只负责火苗与灯光。[火炬工厂](../../../raw/current/scripts/prefabs/yotr_fightring.lua#L841-L870)
 - 重要副作用：火炬只有 `FX` 标签、没有 `NOCLICK`／physics；火苗是另一个联网实体 `torchfire_yotrpillowfight`，父挂并 `FollowSymbol("wick")`，灯光用 `AttachLightTo` 挂到火炬上。`gosmall` 会把大火换成普通 `torchfire`，之后再 `turnon` 不会恢复大火（`_fire` 已存在）。[点火](../../../raw/current/scripts/prefabs/yotr_fightring.lua#L809-L839)
 - 修改边界：只覆盖 4 注册＋placer 的工厂、生成／回收链与火炬事件；枕头大战的参赛者、作弊判定、计分、奖励与 AI 不展开。
-- 名称：`YOTR_FIGHTRING`＝"枕头大战坑"、`YOTR_FIGHTRING_BELL`＝"枕头大战钟"、`YOTR_FIGHTRING_KIT`＝"枕头大战坑套装"、`YOTR_FIGHTRING_TORCH`＝"兔人火炬"（[po](../../../raw/current/scripts/languages/chinese_s.po#L353155-L353172)）；placer 无 `STRINGS.NAMES` 键。
+- 名称：`YOTR_FIGHTRING`＝"枕头大战坑"、`YOTR_FIGHTRING_BELL`＝"枕头大战钟"、`YOTR_FIGHTRING_KIT`＝"枕头大战坑套装"、`YOTR_FIGHTRING_TORCH`＝"兔人火炬"（[po](../../../raw/current/scripts/languages/chinese_s.po#L355910-L355927)）；placer 无 `STRINGS.NAMES` 键。
 
 ## 注册与构造
 
@@ -38,7 +38,7 @@ status: active
 
 ### 从套装到擂台
 
-- 套装来自兔人供奉配方 `Recipe2("yotr_fightring_kit", {boards×2}, TECH.RABBITOFFERING_THREE, {nounlock=true, actionstr="PERDOFFERING"})`（[配方](../../../raw/current/scripts/recipes.lua#L1120-L1120)）。
+- 套装来自兔人供奉配方 `Recipe2("yotr_fightring_kit", {boards×2}, TECH.RABBITOFFERING_THREE, {nounlock=true, actionstr="PERDOFFERING"})`（[配方](../../../raw/current/scripts/recipes.lua#L1124)）。
 - 部署回调 `on_kit_deployed` 生成 `yotr_fightring`、放到落点、推 `onplaced`，然后删套装（[部署](../../../raw/current/scripts/prefabs/yotr_fightring.lua#L729-L737)）。
 - 擂台 `DoTaskInTime(0, SetUpAuxiliaryObjects)`：建 8 支火炬（`WAITING_FIGHTERS_COUNT=8`，沿半径 `RING_SIZE-0.4` 均布）和 1 口钟；钟 `SetParentRing(inst)`；若擂台已放置，则给火炬补 `onplaced`、给钟补 `onplaced`。[布置](../../../raw/current/scripts/prefabs/yotr_fightring.lua#L546-L562)、[常量](../../../raw/current/scripts/prefabs/yotr_fightring.lua#L17-L22)
 - 擂台把自身注册进 `TheWorld.yotr_fightrings`，移除时注销；兔人 `cozy_bunnyman` 用这张表找最近的擂台（[注册](../../../raw/current/scripts/prefabs/yotr_fightring.lua#L473-L480)、[消费者](../../../raw/current/scripts/prefabs/cozy_bunnyman.lua#L75-L90)）。
@@ -84,7 +84,7 @@ status: active
 | 类型／对象 | 本注册如何使用 | 变体、端与条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | `Prefab：yotr_fightring` | 擂台控制器；生成 8 火炬＋1 钟；开赛排程；移除清理 | 只有套装部署生成 | [注册](../../../raw/current/scripts/prefabs/yotr_fightring.lua#L1105-L1105) |
-| `Prefab：yotr_fightring_kit` | 部署入口；配方产物 | 兔人供奉配方 | [配方](../../../raw/current/scripts/recipes.lua#L1120-L1120) |
+| `Prefab：yotr_fightring_kit` | 部署入口；配方产物 | 兔人供奉配方 | [配方](../../../raw/current/scripts/recipes.lua#L1124) |
 | `Prefab：yotr_fightring_bell` | 开赛／锤毁回收 | 需手持 pillow 才能开赛 | [钟](../../../raw/current/scripts/prefabs/yotr_fightring.lua#L968-L1023) |
 | `Prefab：torchfire_yotrpillowfight` | 火炬的大火苗；`gosmall` 后换成普通 `torchfire` | 独立注册，不属本页 4 注册 | [注册](../../../raw/current/scripts/prefabs/torchfire_yotrpillowfight.lua#L178-L182) |
 | `世界表：TheWorld.yotr_fightrings` | 擂台注册表；兔人选最近擂台 | 擂台 `OnRemove` 注销 | [消费](../../../raw/current/scripts/prefabs/cozy_bunnyman.lua#L75-L90) |
@@ -121,11 +121,12 @@ torch:PushEvent("turnon")   -- 挂 torchfire_yotrpillowfight
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/yotr_fightring.lua`（1109 行）的注册、擂台、套装、火炬、钟、placer 段；按需读取 `prefabs/torchfire_yotrpillowfight.lua`（L1-L30、L170-L182）、`prefabs/torchfire.lua`（L182-L182）、`prefabs/cozy_bunnyman.lua`（L75-L90）、`recipes.lua`（L1120）、`tuning.lua`（`BUNNY_RING_*` 与 `SEG_TIME`）。全域反查：`yotr_fightring_torch` 仅 `yotr_fightring.lua:528` 生成；`yotr_fightring` 仅 `:730` 部署生成；`yotr_fightring_bell` 仅 `:556` 生成；placer 仅 `MakePlacer` 注册。台账分诊结论（4 注册＋placer、生成点 kit L730／torch L528／bell L556／recipes L1120、火炬事件与官方名）复核属实；补充实核：8 支火炬、`gosmall` 后 `turnon` 不恢复大火、火炬无 `NOCLICK`、钟锤毁连擂台移除。
-- 名称核验：`languages/chinese_s.po` 定向检索——`YOTR_FIGHTRING`＝"枕头大战坑"、`YOTR_FIGHTRING_BELL`＝"枕头大战钟"、`YOTR_FIGHTRING_KIT`＝"枕头大战坑套装"、`YOTR_FIGHTRING_TORCH`＝"兔人火炬"（[L353155-L353172](../../../raw/current/scripts/languages/chinese_s.po#L353155-L353172)）；placer 无 `STRINGS.NAMES` 键。
+- 名称核验：`languages/chinese_s.po` 定向检索——`YOTR_FIGHTRING`＝"枕头大战坑"、`YOTR_FIGHTRING_BELL`＝"枕头大战钟"、`YOTR_FIGHTRING_KIT`＝"枕头大战坑套装"、`YOTR_FIGHTRING_TORCH`＝"兔人火炬"（[L355910-L355927](../../../raw/current/scripts/languages/chinese_s.po#L355910-L355927)）；placer 无 `STRINGS.NAMES` 键。
 - 分档说明：`size_class: standard`——4 注册＋placer，但核心是火炬的四个事件与擂台生成链；擂台比赛规则不展开，未升 complex。
 - 未覆盖：枕头大战参赛者／作弊／计分／奖励／AI、`minigame` 组件内部、`torchfire` 粒子细节、`collapse_big/small` 工厂；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

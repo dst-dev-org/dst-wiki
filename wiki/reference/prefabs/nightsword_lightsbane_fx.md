@@ -1,12 +1,12 @@
 ---
 title: "魔光剑攻击像素粒子特效（nightsword_lightsbane_fx）"
 created: "2026-10-29"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "暗夜剑魔光剑皮肤的挥击像素风粒子爆发：像素化 reveal 烟与 pixel 纹理火星，攻击动画 0.13 秒处一次性喷出，envelope 沿用 sharp 命名。"
 aliases: ["nightsword_lightsbane_fx", "魔光剑特效", "魔光剑", "Lightsbane", "暗夜剑皮肤特效"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/nightsword_lightsbane_fx.lua", "prefabs/nightsword_sharp_fx.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "constants.lua", "emitters.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -28,13 +28,13 @@ status: active
 |---|---|---|
 | `nightsword_lightsbane_fx` | fn：Transform＋Network＋FX 标签 → SetPristine → 专服早退 → 注册 envelope 并配 VFXEffect（2 发射器）→ EmitterManager 回调 | 单一注册。烟（0 号，上限 32，寿命 1.2s，animsmoke.tex＋像素化 reveal）、火星（1 号，上限 128，寿命 0.4s，fx/pixel.tex＋add＋bloom，AddParticle 无 UV）；烟 envelope 缩放 0.4→0.8 递增，火星恒定 0.8。[构造](../../../raw/current/scripts/prefabs/nightsword_lightsbane_fx.lua#L137-L163)、[注册](../../../raw/current/scripts/prefabs/nightsword_lightsbane_fx.lua#L218) |
 
-皮肤 `STRINGS.SKIN_NAMES.nightsword_lightsbane` 官方译名“魔光剑”（msgid Lightsbane）；未发现该 FX 注册名的 NAMES 翻译条目，标题中“攻击像素粒子特效”为已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L401060-L401062)
+皮肤 `STRINGS.SKIN_NAMES.nightsword_lightsbane` 官方译名“魔光剑”（msgid Lightsbane）；未发现该 FX 注册名的 NAMES 翻译条目，标题中“攻击像素粒子特效”为已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L404350-L404352)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 来源皮肤 nightsword_lightsbane | fx_prefab 单项存入 SKIN_FX_PREFAB；皮肤 init_fn 仅主模拟读第 1 项存 inst.vfx_fx 并挂 equipped／unequipped／onremove 监听 | 监听在武器实体上；联网实体复制到各端 | [皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8901-L8912)、[映射保存](../../../raw/current/scripts/prefabskin.lua#L4146-L4148)、[初始化](../../../raw/current/scripts/prefabskin.lua#L3290-L3306) |
+| 来源皮肤 nightsword_lightsbane | fx_prefab 单项存入 SKIN_FX_PREFAB；皮肤 init_fn 仅主模拟读第 1 项存 inst.vfx_fx 并挂 equipped／unequipped／onremove 监听 | 监听在武器实体上；联网实体复制到各端 | [皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L9036-L9047)、[映射保存](../../../raw/current/scripts/prefabskin.lua#L4153-L4155)、[初始化](../../../raw/current/scripts/prefabskin.lua#L3290-L3306) |
 | 宿主装备协议 | equipped 时 SpawnPrefab → SetParent(data.owner) → FollowSymbol(owner, "swap_object", 0, -100, 0)；unequipped／onremove 直接 Remove | FX 挂持剑者；再装备生成新实例 | [equipped](../../../raw/current/scripts/prefabskin.lua#L3272-L3281)、[清理](../../../raw/current/scripts/prefabskin.lua#L3283-L3288) |
 | 发射驱动：EmitterManager | AddEmitter(inst, nil, fn) 无限寿命注册，每 tick 调回调；实体移除时自动反注册 | 非专服各端独立运行；无父级时空转 | [AddEmitter](../../../raw/current/scripts/emitters.lua#L16-L31)、[回调](../../../raw/current/scripts/prefabs/nightsword_lightsbane_fx.lua#L174-L213) |
 | 攻击门禁与骑乘 | 宿主 "atk" 动画时间 > 0.13 时 burst_state 0→1→2 发射一次；mount 非 nil 跳过整段 | 门禁读宿主动画；骑乘抑制仅主模拟有效 | [门禁](../../../raw/current/scripts/prefabs/nightsword_lightsbane_fx.lua#L179-L188)、[骑乘](../../../raw/current/scripts/prefabs/nightsword_lightsbane_fx.lua#L177) |
@@ -45,7 +45,7 @@ status: active
 
 ### 复用挥击爆发协议
 
-原版仅经皮肤系统接入：皮肤 fx_prefab → nightsword_init_fn 装监听 → equipped 生成并挂载跟随。模组直接 SpawnPrefab 后自行 SetParent＋FollowSymbol 亦可，但父实体 AnimState 必须播 "atk" 动画；无父级则回调空转。本厂没有朝向分支（仅 facing 1 加 NIGHTSWORD_FX_OFFSETS 偏移），复用时不需要处理朝向兜底。[偏移](../../../raw/current/scripts/prefabs/nightsword_lightsbane_fx.lua#L196-L199)、[常量](../../../raw/current/scripts/constants.lua#L2944-L2947)
+原版仅经皮肤系统接入：皮肤 fx_prefab → nightsword_init_fn 装监听 → equipped 生成并挂载跟随。模组直接 SpawnPrefab 后自行 SetParent＋FollowSymbol 亦可，但父实体 AnimState 必须播 "atk" 动画；无父级则回调空转。本厂没有朝向分支（仅 facing 1 加 NIGHTSWORD_FX_OFFSETS 偏移），复用时不需要处理朝向兜底。[偏移](../../../raw/current/scripts/prefabs/nightsword_lightsbane_fx.lua#L196-L199)、[常量](../../../raw/current/scripts/constants.lua#L2943-L2946)
 
 ## 常见陷阱与限制
 
@@ -63,3 +63,4 @@ status: active
 返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "socketholder"
 created: "2026-10-23"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "管理实体的固定网络插槽，将镶嵌物品转换为存档数据，并在卸下、死亡和读档时协作重建实体与效果。"
 aliases: ["插槽接收方", "WX78暗影插槽", "镶嵌物品存档", "socketholder"]
 tags: [component, item, callback, lifecycle, network-sync, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/socketholder.lua", "componentutil.lua", "prefabs/wx78_common.lua", "prefabs/wx78_backupbody.lua", "prefabs/wx78_classified.lua", "prefabs/player_common.lua", "stategraphs/SGwilson.lua", "networkclientrpc.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：宿主实体的固定镶嵌槽；双端公开占用／品质／名字 netvar，服务端保存物品序列化数据，不是持有活实体的普通容器。[构造](../../../raw/current/scripts/components/socketholder.lua#L10-L28) [存入](../../../raw/current/scripts/components/socketholder.lua#L268-L312)
 - 优先使用：双端初始化一次 `MakeInstSocketHolder_Client` 配数量／名称，服务端配置门禁与装卸回调；正常装入用 `TryToSocket`，恢复／内部执行才用跳过门禁的 `DoSocket`。[helper](../../../raw/current/scripts/componentutil.lua#L2306-L2319) [门禁链](../../../raw/current/scripts/components/socketholder.lua#L315-L328)
 - 重要副作用：装入保存并删除原物品，卸下重新 Spawn；装入回调在保存之前，卸下先清槽再回调。不能把 socketdata 当容器实体表或把 GUID 当持续身份。[装入](../../../raw/current/scripts/components/socketholder.lua#L279-L312) [卸下](../../../raw/current/scripts/components/socketholder.lua#L332-L348)
-- 修改边界：`SetMaxSockets` 创建网络变量且只准调用一次，须在双端网络初始化、`SetPristine` 前完成；服务端数据方法不能在纯客户端直接调用。原版备用机体明确采用该顺序。[断言与netvar](../../../raw/current/scripts/components/socketholder.lua#L34-L47) [宿主](../../../raw/current/scripts/prefabs/wx78_backupbody.lua#L901-L902)
+- 修改边界：`SetMaxSockets` 创建网络变量且只准调用一次，须在双端网络初始化、`SetPristine` 前完成；服务端数据方法不能在纯客户端直接调用。原版备用机体明确采用该顺序。[断言与netvar](../../../raw/current/scripts/components/socketholder.lua#L34-L47) [宿主](../../../raw/current/scripts/prefabs/wx78_backupbody.lua#L905-L906)
 
 ## 关键接口
 
@@ -34,8 +34,8 @@ status: active
 | `SetShouldAllowSocketableFn_CLIENT(fn)`／`SetShouldAllowSocketableFn_SERVER(fn)` | 两者 fn(holder,item,doer)；TryToSocket 先通用判断再 SERVER 判断。CLIENT 需使用两端可得信息；额外权威限制仍由 SERVER 执行，不把动作候选当授权。[通用检查](../../../raw/current/scripts/components/socketholder.lua#L195-L218) [服务端检查](../../../raw/current/scripts/components/socketholder.lua#L244-L245) [执行顺序](../../../raw/current/scripts/components/socketholder.lua#L315-L328) |
 | `TryToSocket(item, doer)`／`DoSocket(item_or_savedata, doer, position)` | 前者选槽并检查，后者不重查槽名／容量／权限，直接拆堆或移出 owner、更新占用／品质、回调、保存并 Remove；position 必须对应已建槽，doer 可 nil。[实现](../../../raw/current/scripts/components/socketholder.lua#L279-L328) |
 | `SetOnGetSocketableFn(fn)`／`SetOnRemoveSocketableFn(fn)` | getfn(holder,item,doer)，removefn(holder,item)；get 后发 `onsocketeditem`，remove 后发 `onunsocketeditem`，事件均发在宿主。装入时 netvar／metadata 已更新，socketdata 尚未写入。[setter](../../../raw/current/scripts/components/socketholder.lua#L248-L253) [get顺序](../../../raw/current/scripts/components/socketholder.lua#L297-L311) [remove顺序](../../../raw/current/scripts/components/socketholder.lua#L332-L345) |
-| `UnsocketPosition(position)`／`UnsocketEverything()` | 前者重建物品并返回实体或 nil；后者返回重建成功的实体数组，不保留空槽编号。方法不自动给玩家，也不保证新实体落在宿主身边；由调用者放置／接收。[卸下](../../../raw/current/scripts/components/socketholder.lua#L332-L362) [原版放入库存](../../../raw/current/scripts/stategraphs/SGwilson.lua#L28121-L28128) |
-| `TryToUnsocket(position)` | 只立即发 `socketholder_unsocket` 请求事件，不直接卸下；客户端也可发。原版 classified 转 RPC，再由玩家 SG 真正取物，新宿主须自己实现适合的请求、授权和交付路径。[请求](../../../raw/current/scripts/components/socketholder.lua#L221-L224) [客户端转发](../../../raw/current/scripts/prefabs/wx78_classified.lua#L161-L172) [SG执行](../../../raw/current/scripts/stategraphs/SGwilson.lua#L28121-L28128) |
+| `UnsocketPosition(position)`／`UnsocketEverything()` | 前者重建物品并返回实体或 nil；后者返回重建成功的实体数组，不保留空槽编号。方法不自动给玩家，也不保证新实体落在宿主身边；由调用者放置／接收。[卸下](../../../raw/current/scripts/components/socketholder.lua#L332-L362) [原版放入库存](../../../raw/current/scripts/stategraphs/SGwilson.lua#L28209-L28216) |
+| `TryToUnsocket(position)` | 只立即发 `socketholder_unsocket` 请求事件，不直接卸下；客户端也可发。原版 classified 转 RPC，再由玩家 SG 真正取物，新宿主须自己实现适合的请求、授权和交付路径。[请求](../../../raw/current/scripts/components/socketholder.lua#L221-L224) [客户端转发](../../../raw/current/scripts/prefabs/wx78_classified.lua#L161-L172) [SG执行](../../../raw/current/scripts/stategraphs/SGwilson.lua#L28209-L28216) |
 
 ## 典型接入
 
@@ -43,10 +43,10 @@ status: active
 
 在目标模组自己的 Prefab 工厂组装，复用已有网络／资源／生命周期；这里提供经核验的接入位置与原版模式，不提供缺少 UI、RPC 与 SG 的伪完整 Prefab：
 
-- 双端网络区一次性创建确定数量的槽。WX78 公共初始化先以数字 `1` 创建未命名槽，备用机体在 `SetPristine` 前调用公共初始化；只有技能／主人关系满足才激活 SHADOW 或 GESTALTTRAPPER 名称，未满足则设 0。不要给所有机体无条件预开暗影槽。[公共初始化](../../../raw/current/scripts/prefabs/wx78_common.lua#L1165-L1171) [工厂位置](../../../raw/current/scripts/prefabs/wx78_backupbody.lua#L901-L902) [技能选择](../../../raw/current/scripts/prefabs/wx78_backupbody.lua#L114-L125)
+- 双端网络区一次性创建确定数量的槽。WX78 公共初始化先以数字 `1` 创建未命名槽，备用机体在 `SetPristine` 前调用公共初始化；只有技能／主人关系满足才激活 SHADOW 或 GESTALTTRAPPER 名称，未满足则设 0。不要给所有机体无条件预开暗影槽。[公共初始化](../../../raw/current/scripts/prefabs/wx78_common.lua#L1165-L1171) [工厂位置](../../../raw/current/scripts/prefabs/wx78_backupbody.lua#L905-L906) [技能选择](../../../raw/current/scripts/prefabs/wx78_backupbody.lua#L118-L129)
 - 名称与物品 [[reference/components/socketable]] 一致；CLIENT 回调使用可见所有权信息筛候选，SERVER 回调另做自定义权限、距离或状态核验。WX78 的通用回调允许给自己装，或给 userid 匹配的 [[reference/components/linkeditem]] 装；这不是任意 mod 的默认授权策略。[原版判断](../../../raw/current/scripts/prefabs/wx78_common.lua#L598-L603) [服务端入口](../../../raw/current/scripts/components/socketholder.lua#L315-L328)
 - 服务端 get／remove 回调根据当前槽状态刷新增益，避免永久保存瞬时物品引用；WX78 按最高暗影品质刷新组件／外观／无人机限制，GESTALTTRAPPER 则增删对应标记和效果。成对回调用来同时覆盖装入和卸下，恢复时 doer=nil 也必须安全。[安装回调](../../../raw/current/scripts/prefabs/wx78_common.lua#L1201-L1203) [增益与撤销](../../../raw/current/scripts/prefabs/wx78_common.lua#L715-L768)
-- 独立拆卸 UI 不能只调用 TryToUnsocket 就结束：原版请求经 classified 的 RPC 到玩家，服务端 RPC 检查暗影技能，特定 SG 状态再按槽名取物并 GiveItem。新名字或非 WX78 宿主需自己接线，不能直接依赖该专用通路。[RPC](../../../raw/current/scripts/networkclientrpc.lua#L1325-L1365) [请求状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L28031-L28034) [实际取物](../../../raw/current/scripts/stategraphs/SGwilson.lua#L28121-L28128)
+- 独立拆卸 UI 不能只调用 TryToUnsocket 就结束：原版请求经 classified 的 RPC 到玩家，服务端 RPC 检查暗影技能，特定 SG 状态再按槽名取物并 GiveItem。新名字或非 WX78 宿主需自己接线，不能直接依赖该专用通路。[RPC](../../../raw/current/scripts/networkclientrpc.lua#L1348-L1388) [请求状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L28119-L28122) [实际取物](../../../raw/current/scripts/stategraphs/SGwilson.lua#L28209-L28216)
 
 ### 宿主销毁／角色重选时释放物品
 
@@ -81,3 +81,4 @@ status: active
 相关：[[reference/components/socketable]]、[[reference/components/useabletargeteditem]]、[[reference/components/linkeditem]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

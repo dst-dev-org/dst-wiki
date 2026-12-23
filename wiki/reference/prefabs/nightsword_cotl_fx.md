@@ -1,12 +1,12 @@
 ---
 title: "咩咩之刃攻击烟尘特效（nightsword_cotl_fx）"
 created: "2026-10-29"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "暗夜剑咩咩之刃皮肤的挥击烟尘爆发：装备时挂在持剑者身上跟随武器符号，攻击动画 0.13 秒处一次性喷出 15 粒烟与 3 粒余烬。"
 aliases: ["nightsword_cotl_fx", "咩咩之刃特效", "咩咩之刃", "暗夜剑皮肤特效", "CotL暗夜剑"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/nightsword_cotl_fx.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "constants.lua", "emitters.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -28,18 +28,18 @@ status: active
 |---|---|---|
 | `nightsword_cotl_fx` | fn：Transform＋Network＋FX 标签 → SetPristine → 专服早退 → 非专服注册 envelope 并配 VFXEffect（2 发射器）→ EmitterManager 回调 | 单一注册。烟（0 号，上限 45，寿命 0.8s）与余烬（1 号，上限 5，寿命 0.6s）都走 fx/animsmoke.tex＋reveal 着色器、AlphaBlended；envelope `nightsword_cotl_*` 仅首次创建实体时注册一次。[构造](../../../raw/current/scripts/prefabs/nightsword_cotl_fx.lua#L113-L158)、[注册](../../../raw/current/scripts/prefabs/nightsword_cotl_fx.lua#L238) |
 
-皮肤 `STRINGS.SKIN_NAMES.nightsword_cotl` 官方译名“咩咩之刃”；未发现该 FX 注册名的 NAMES 翻译条目，标题中“攻击烟尘特效”为已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L401050-L401052)
+皮肤 `STRINGS.SKIN_NAMES.nightsword_cotl` 官方译名“咩咩之刃”；未发现该 FX 注册名的 NAMES 翻译条目，标题中“攻击烟尘特效”为已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L404340-L404342)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 来源皮肤 nightsword_cotl | fx_prefab 单项存入 SKIN_FX_PREFAB；皮肤 init_fn 仅主模拟读第 1 项存 inst.vfx_fx 并挂 equipped／unequipped／onremove 监听 | 监听在武器实体上；SpawnPrefab 出的联网实体复制到各端 | [皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8875-L8886)、[映射保存](../../../raw/current/scripts/prefabskin.lua#L4146-L4148)、[初始化](../../../raw/current/scripts/prefabskin.lua#L3290-L3306) |
+| 来源皮肤 nightsword_cotl | fx_prefab 单项存入 SKIN_FX_PREFAB；皮肤 init_fn 仅主模拟读第 1 项存 inst.vfx_fx 并挂 equipped／unequipped／onremove 监听 | 监听在武器实体上；SpawnPrefab 出的联网实体复制到各端 | [皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8997-L9008)、[映射保存](../../../raw/current/scripts/prefabskin.lua#L4153-L4155)、[初始化](../../../raw/current/scripts/prefabskin.lua#L3290-L3306) |
 | 宿主装备协议 | equipped 时 SpawnPrefab → SetParent(data.owner) → FollowSymbol(owner, "swap_object", 0, -100, 0)；unequipped／onremove 直接 Remove | FX 挂持剑者而非武器；再装备生成新实例 | [equipped](../../../raw/current/scripts/prefabskin.lua#L3272-L3281)、[清理](../../../raw/current/scripts/prefabskin.lua#L3283-L3288) |
 | 发射驱动：EmitterManager | AddEmitter(inst, nil, fn) 以无限寿命注册，每 tick 调回调；实体移除时自动反注册 | 非专服各端独立运行；无父级时回调空转 | [AddEmitter](../../../raw/current/scripts/emitters.lua#L16-L31)、[回调](../../../raw/current/scripts/prefabs/nightsword_cotl_fx.lua#L168-L233) |
 | 攻击门禁 | 宿主 AnimState 当前动画为 "atk" 且时间 > 0.13 时 burst_state 0→1，随后 1→2 发射一次；动画不在播则复位 0 | 读宿主动画，需要父实体有 AnimState | [门禁](../../../raw/current/scripts/prefabs/nightsword_cotl_fx.lua#L173-L182) |
 | 骑乘抑制 | parent.components.rider:GetMount() 非 nil 时跳过整段发射逻辑 | rider 组件仅主模拟存在；纯客户端恒为 nil，抑制不生效 | [骑乘](../../../raw/current/scripts/prefabs/nightsword_cotl_fx.lua#L171) |
-| 朝向与偏移 | 按 GetCurrentFacing 选烟扇角度：0→270°，1→0°加 RIGHT/DOWN 相机偏移，2→90°并垂直翻转，3→180°加 DOWN 偏移，再叠加相机 heading | 常量 NIGHTSWORD_FX_OFFSETS.RIGHT=0.75、DOWN=2.9 | [朝向](../../../raw/current/scripts/prefabs/nightsword_cotl_fx.lua#L189-L205)、[常量](../../../raw/current/scripts/constants.lua#L2944-L2947) |
+| 朝向与偏移 | 按 GetCurrentFacing 选烟扇角度：0→270°，1→0°加 RIGHT/DOWN 相机偏移，2→90°并垂直翻转，3→180°加 DOWN 偏移，再叠加相机 heading | 常量 NIGHTSWORD_FX_OFFSETS.RIGHT=0.75、DOWN=2.9 | [朝向](../../../raw/current/scripts/prefabs/nightsword_cotl_fx.lua#L189-L205)、[常量](../../../raw/current/scripts/constants.lua#L2943-L2946) |
 | 资源 | fx/animsmoke.tex＋shaders/vfx_particle_reveal.ksh；黑烟（RGB 10,10,10）烟扇半角 70°，15 烟＋3 烬 | 声明与使用已核验，贴图内容未解包 | [资源声明](../../../raw/current/scripts/prefabs/nightsword_cotl_fx.lua#L1-L16)、[发射器配置](../../../raw/current/scripts/prefabs/nightsword_cotl_fx.lua#L135-L158) |
 
 ## 典型接入
@@ -64,3 +64,4 @@ status: active
 返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

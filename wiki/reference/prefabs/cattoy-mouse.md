@@ -1,12 +1,12 @@
 ---
 title: "发条鼠玩具（cattoy_mouse）"
 created: "2026-11-16"
-updated: "2026-11-16"
+updated: "2026-12-20"
 type: prefab
 summary: "浣猫献礼换来的猫玩具：被猫狸／小猫狸逗玩后开始无规则乱窜约两秒并播放叫声音效，小猫狸还会短时跟着它走；可作小火堆燃料、可点燃传播、落水沉底。"
 aliases: ["cattoy_mouse", "发条鼠玩具", "发条老鼠", "发条鼠", "猫玩具老鼠", "浣猫玩具"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/cattoy_mouse.lua", "stategraphs/SGcattoy_mouse.lua", "components/cattoy.lua", "components/inventoryitem.lua", "components/locomotor.lua", "brains/kitcoonbrain.lua", "prefabs/kitcoon.lua", "stategraphs/commonstates.lua", "simutil.lua", "recipes.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：单一注册 `cattoy_mouse`（[注册](../../../raw/current/scripts/prefabs/cattoy_mouse.lua#L92)），浣猫献礼商店里的猫玩具。核心玩法只有一条：被猫狸／小猫狸逗玩后原地乱窜约 2 秒并叫一声；它另带 `kitcoonfollowtoy` 标签，让小猫狸在逗玩后短时跟着它走（[逗玩回调](../../../raw/current/scripts/prefabs/cattoy_mouse.lua#L19-L26)）。
-- 名称：`STRINGS.NAMES.CATTOY_MOUSE`＝发条鼠玩具（msgid `Wind-up Mouse Toy`，[po](../../../raw/current/scripts/languages/chinese_s.po#L340790-L340792)）。
+- 名称：`STRINGS.NAMES.CATTOY_MOUSE`＝发条鼠玩具（msgid `Wind-up Mouse Toy`，[po](../../../raw/current/scripts/languages/chinese_s.po#L343440-L343442)）。
 - 优先使用：查"猫玩具回调的签名与门禁"读 [[reference/components/cattoy]]；查"猫脑怎么挑玩具、怎么预留"读猫脑侧（本页只写它命中的分支）；查"气球／别的可逗玩物"见对应物品页。
 - 重要副作用：逗玩后会自行奔跑（`runspeed` 7），期间不受玩家操控；燃料值 `SMALL_FUEL` 可丢进火堆；可点燃并传播火；落水按 `SetSinks(true)` 沉底。
 - 修改边界：猫脑的检索、预留与动作分发，以及浣猫献礼站的兑换机制都不在本页；本页只覆盖物品自己的工厂、状态图与"被逗玩后跑动"这一段。
@@ -39,14 +39,14 @@ status: active
 | 组件：`cattoy` | 唯一玩法入口：`SetOnPlay` 绑定回调，被逗玩时取消旧的方向更新任务、重排乱窜与停止任务、播放叫声 | 主模拟；回调参数为 `(inst, doer, is_airborne)`，本物品恒为地面逗玩 | [[reference/components/cattoy]]、[组件](../../../raw/current/scripts/components/cattoy.lua#L22-L27)、[回调](../../../raw/current/scripts/prefabs/cattoy_mouse.lua#L19-L26) |
 | 组件：`locomotor` | 乱窜的执行器：每周期性任务调 `RunInDirection(角度)`，停止时 `Stop()` | 主模拟；只在奔跑状态生效 | [乱窜](../../../raw/current/scripts/prefabs/cattoy_mouse.lua#L6-L17) |
 | 组件：`inventoryitem` | `nobounce` 掉落不反弹；`SetSinks(true)` 落水沉底（与漂浮物品相反） | 主模拟设置，跨端拾取判定走 replica | [设置](../../../raw/current/scripts/prefabs/cattoy_mouse.lua#L67-L69)、[沉底计算](../../../raw/current/scripts/components/inventoryitem.lua#L538-L549) |
-| 组件：`fuel` | `fuelvalue = TUNING.SMALL_FUEL`（`seg_time×0.5`＝15）——可当作火堆／营火的少量燃料 | 主模拟 | [燃料](../../../raw/current/scripts/prefabs/cattoy_mouse.lua#L76-L77)、[调值](../../../raw/current/scripts/tuning.lua#L1674)、[基准](../../../raw/current/scripts/tuning.lua#L19-L20) |
+| 组件：`fuel` | `fuelvalue = TUNING.SMALL_FUEL`（`seg_time×0.5`＝15）——可当作火堆／营火的少量燃料 | 主模拟 | [燃料](../../../raw/current/scripts/prefabs/cattoy_mouse.lua#L76-L77)、[调值](../../../raw/current/scripts/tuning.lua#L1684)、[基准](../../../raw/current/scripts/tuning.lua#L19-L20) |
 | 组件：`burnable`／传播／`hauntable` | `MakeSmallBurnable`＋`MakeSmallPropagator` 可点燃并传火；`MakeHauntable` 可被作祟 | 主模拟 | [L80-L84](../../../raw/current/scripts/prefabs/cattoy_mouse.lua#L80-L84) |
 | 标签：`cattoy`／`cattoyairborne`／`catfood`（检索表） | 猫脑的 `PLAY_TAGS` 三选一；命中 `cattoy` 走 `CATPLAYGROUND`，命中 `cattoyairborne` 走 `CATPLAYAIR` | 双端（标签在 pristine 前加） | [检索表](../../../raw/current/scripts/brains/kitcoonbrain.lua#L196-L208)、[二选一](../../../raw/current/scripts/brains/kitcoonbrain.lua#L210-L223) |
 | 标签：`kitcoonfollowtoy` | 小猫狸逗玩成功（`on_played_with`）后把玩具本身设为 2 秒的跟随目标 | 主模拟；目标失效或进 limbo 即被忽略 | [跟随](../../../raw/current/scripts/prefabs/kitcoon.lua#L176-L185)、[消费](../../../raw/current/scripts/brains/kitcoonbrain.lua#L233-L237) |
 | 标签：`donotautopick` | 列在自动拾取搜索的排除表 `PICKUP_CANT_TAGS` 里，自动拾取类逻辑会跳过它 | 双端 | [排除表](../../../raw/current/scripts/simutil.lua#L407-L418) |
 | SG：`SGcattoy_mouse` | 只有 `idle` 与公共奔跑状态：跑动开始播 `chicks/LP` 循环音（key `active_loop`），结束时杀音；`startrun` 用 `run_pre2` | 主模拟安装 | [状态图](../../../raw/current/scripts/stategraphs/SGcattoy_mouse.lua#L1-L23) |
 | API／数据：`TUNING.KITCOON_PLAY_DELAY` | 猫脑侧的逗玩冷却，本物品不参与计算 | 只作协作边界 | [猫脑](../../../raw/current/scripts/brains/kitcoonbrain.lua#L221) |
-| 关联 Prefab：`cattoy_mouse`（自身） | 唯一生成入口是浣猫献礼配方：`lucky_goldnugget` 6 个，`TECH.CATCOONOFFERING_THREE`、`nounlock`、`actionstr="PERDOFFERING"` | 献礼站与献礼科技不在本页 | [配方](../../../raw/current/scripts/recipes.lua#L1148) |
+| 关联 Prefab：`cattoy_mouse`（自身） | 唯一生成入口是浣猫献礼配方：`lucky_goldnugget` 6 个，`TECH.CATCOONOFFERING_THREE`、`nounlock`、`actionstr="PERDOFFERING"` | 献礼站与献礼科技不在本页 | [配方](../../../raw/current/scripts/recipes.lua#L1152) |
 | 资源：`cattoy_mouse.zip` | bank／build／`idle` 循环与六朝向移动 | 原版复用；动画内容未解包核验 | [工厂](../../../raw/current/scripts/prefabs/cattoy_mouse.lua#L42-L44) |
 
 ## 交互流程
@@ -67,7 +67,7 @@ status: active
 
 ### 复刻"被逗玩后自己乱跑一会儿"
 
-- 前提与选择：缺一不可的五件事——`AnimState`（跑动动画）、`Physics`（`MakeInventoryPhysics`）、`SoundEmitter`、`locomotor`、以及**响应 `locomote` 事件并进入 run 状态的状态图**（如 `CommonStates.AddRunStates`）。只挂 `locomotor` + `cattoy` 不够：`RunInDirection` 只是改朝向并推 `locomote`，未开 `directdrive` 时位移由状态图的 run 状态在 `onenter` 调 `RunForward` 驱动（[指令](../../../raw/current/scripts/components/locomotor.lua#L1141-L1146)、[事件与直驱](../../../raw/current/scripts/components/locomotor.lua#L1116-L1138)）；原版宿主正是把五件事都备齐（[网络段与物理](../../../raw/current/scripts/prefabs/cattoy_mouse.lua#L28-L52)、[组件与状态图](../../../raw/current/scripts/prefabs/cattoy_mouse.lua#L63-L87)、[run 状态](../../../raw/current/scripts/stategraphs/commonstates.lua#L578-L631)）。标签在 pristine 前加；若玩具要空中逗玩，改用 `cattoyairborne` 标签，回调里的 `is_airborne` 才会为真。
+- 前提与选择：缺一不可的五件事——`AnimState`（跑动动画）、`Physics`（`MakeInventoryPhysics`）、`SoundEmitter`、`locomotor`、以及**响应 `locomote` 事件并进入 run 状态的状态图**（如 `CommonStates.AddRunStates`）。只挂 `locomotor` + `cattoy` 不够：`RunInDirection` 只是改朝向并推 `locomote`，未开 `directdrive` 时位移由状态图的 run 状态在 `onenter` 调 `RunForward` 驱动（[指令](../../../raw/current/scripts/components/locomotor.lua#L1261-L1266)、[事件与直驱](../../../raw/current/scripts/components/locomotor.lua#L1236-L1258)）；原版宿主正是把五件事都备齐（[网络段与物理](../../../raw/current/scripts/prefabs/cattoy_mouse.lua#L28-L52)、[组件与状态图](../../../raw/current/scripts/prefabs/cattoy_mouse.lua#L63-L87)、[run 状态](../../../raw/current/scripts/stategraphs/commonstates.lua#L578-L631)）。标签在 pristine 前加；若玩具要空中逗玩，改用 `cattoyairborne` 标签，回调里的 `is_airborne` 才会为真。
 - 生效与撤销：位移链是"周期回调 → `RunInDirection` → `locomote` → run 状态 `RunForward`"，断在任何一环都只会原地转向而不移动；任务都挂在玩具实体上，实体移除时随之失效，被放进背包时不会自动取消（原版没有为此加停止钩子）。重复逗玩只取消方向更新任务并重排；上一轮的停止任务仍在原定 61 帧处触发，会提前打断新一轮。
 - 原版依据：见上文"被逗玩：乱窜两秒"；宿主侧五件套与状态图见 [cattoy_mouse](../../../raw/current/scripts/prefabs/cattoy_mouse.lua#L63-L87)；组件签名与门禁见 [[reference/components/cattoy]]、[SGcattoy_mouse](../../../raw/current/scripts/stategraphs/SGcattoy_mouse.lua#L1-L23)。
 
@@ -114,6 +114,7 @@ end)
 - 源码审阅：2026-11-16，Steam buildid 26474873。核验单一注册 `cattoy_mouse` 的工厂分段、组件与标签、乱窜与停止时序、状态图音效、猫脑检索与预留、小猫狸跟随、燃料／可燃／沉底、浣猫献礼配方；名称核验 `STRINGS.NAMES.CATTOY_MOUSE`＝发条鼠玩具。
 - 未覆盖：`cattoy_mouse.zip` 动画内容、逗玩动作（`CATPLAYGROUND`）在 `actions.lua` 的完整分发、浣猫献礼站与 `PERDOFFERING` 科技、`donotautopick` 的其他消费端。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

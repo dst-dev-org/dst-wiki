@@ -1,12 +1,12 @@
 ---
 title: "spellbookcooldowns"
 created: "2026-10-17"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "人物按技能键维护并同步多个冷却，效果入口需主动检查，冷却实体不存档。"
 aliases: ["spellbookcooldowns","人物技能冷却","多技能共享CD","技能冷却百分比"]
 tags: ["component","network","callback","server-client"]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/spellbookcooldowns.lua","prefabs/spellbookcooldown.lua","prefabs/player_common.lua","prefabs/ghostcommand_defs.lua","prefabs/abigail.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：人物按技能名／哈希管理多个冷却实体，服务端计时并同步到该人物客户端；区别物品 [[reference/components/rechargeable]] 和单实体 [[reference/components/cooldown]]。[components/spellbookcooldowns.lua:1](../../../raw/current/scripts/components/spellbookcooldowns.lua#L1)、[components/spellbookcooldowns.lua:49](../../../raw/current/scripts/components/spellbookcooldowns.lua#L49
 - 优先使用：效果入口检查 IsInCooldown，成功后 RestartSpellCooldown；UI 用 GetSpellCooldownPercent。组件不自动阻止技能，已有名字不要借作无关模组的通用键。[prefabs/ghostcommand_defs.lua:125](../../../raw/current/scripts/prefabs/ghostcommand_defs.lua#L125
 - 重要副作用：同名 Restart 重置整段冷却，不叠加剩余时间；Stop 删除条目实体。实例无存档，不能承诺跨退出保留。[components/spellbookcooldowns.lua:49](../../../raw/current/scripts/components/spellbookcooldowns.lua#L49)、[components/spellbookcooldowns.lua:66](../../../raw/current/scripts/components/spellbookcooldowns.lua#L66)、[prefabs/spellbookcooldown.lua:120](../../../raw/current/scripts/prefabs/spellbookcooldown.lua#L120
-- 修改边界：原版 player_common 已提供宿主，服务端才能启动／停止；本地只读同步状态，延迟下 UI 与服务端判断可能不同。[prefabs/player_common.lua:2523](../../../raw/current/scripts/prefabs/player_common.lua#L2523)、[components/spellbookcooldowns.lua:49](../../../raw/current/scripts/components/spellbookcooldowns.lua#L49
+- 修改边界：原版 player_common 已提供宿主，服务端才能启动／停止；本地只读同步状态，延迟下 UI 与服务端判断可能不同。[prefabs/player_common.lua:2524](../../../raw/current/scripts/prefabs/player_common.lua#L2524)、[components/spellbookcooldowns.lua:49](../../../raw/current/scripts/components/spellbookcooldowns.lua#L49
 
 ## 关键接口
 
@@ -54,7 +54,7 @@ AddPlayerPostInit(function(inst)
 end)
 ```
 
-替换 my_mod 为模组命名空间；原版人物宿主已具备组件，不重复 AddComponent。两秒后条目删除；每次人物重新初始化都可能重新启动，不是仅新世界一次；停用模组不再注册，已启动两秒自然结束。不提供跨存档防刷保证。[components/spellbookcooldowns.lua:49](../../../raw/current/scripts/components/spellbookcooldowns.lua#L49)、[prefabs/spellbookcooldown.lua:21](../../../raw/current/scripts/prefabs/spellbookcooldown.lua#L21)、[prefabs/player_common.lua:2523](../../../raw/current/scripts/prefabs/player_common.lua#L2523
+替换 my_mod 为模组命名空间；原版人物宿主已具备组件，不重复 AddComponent。两秒后条目删除；每次人物重新初始化都可能重新启动，不是仅新世界一次；停用模组不再注册，已启动两秒自然结束。不提供跨存档防刷保证。[components/spellbookcooldowns.lua:49](../../../raw/current/scripts/components/spellbookcooldowns.lua#L49)、[prefabs/spellbookcooldown.lua:21](../../../raw/current/scripts/prefabs/spellbookcooldown.lua#L21)、[prefabs/player_common.lua:2524](../../../raw/current/scripts/prefabs/player_common.lua#L2524
 
 ## 常见陷阱与限制
 
@@ -72,3 +72,4 @@ end)
 
 相关：[[reference/components/spellbook]]；[[reference/components/aoespell]]；[[reference/components/rechargeable]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

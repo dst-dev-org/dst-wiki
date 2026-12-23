@@ -1,12 +1,12 @@
 ---
 title: "yoth_hecklermanager"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "马年活动（YOTH）吐槽鸟（charlie_heckler）落点调度器：全场单名额把吐槽鸟预约到激活的骑士神殿，用世界定时器控制停留与回归，舞台演出打断落鸟，playbill 状态随存档保留。"
 aliases: ["yoth_hecklermanager", "吐槽鸟管理器", "heckler 调度器", "马年吐槽鸟"]
 tags: [component, callback, event]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/yoth_hecklermanager.lua", "prefabs/forest.lua", "prefabs/yoth_knightshrine.lua", "prefabs/charlie_stage.lua"]
 reliability: verified
 validation: source-reviewed
@@ -70,3 +70,4 @@ end
 
 相关链接：[[reference/components/yoth_knightmanager]]、[[reference/components/timer]]、[[reference/components/talker]]、[[reference/components/prototyper]]
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 prefabs/forest.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：页内 0 条指向变更文件的 Markdown 源码链接，正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

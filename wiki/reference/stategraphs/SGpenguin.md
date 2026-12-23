@@ -1,12 +1,12 @@
 ---
 title: "企鸥状态图（SGpenguin）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: stategraph
 summary: "查企鸥两种攻击的结算帧与目标、拾取进食、飞离中断，以及清醒尸体变异时序。"
 aliases: [SGpenguin, 企鸥状态图, 企鸥滑行攻击, 永冻企鸥变异帧]
 tags: [mechanism, state-machine, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [stategraphs/SGpenguin.lua, stategraphs/commonstates.lua, prefabs/penguin.lua, prefabs/corpses.lua, components/penguinspawner.lua, components/combat.lua, components/inventory.lua, components/inventoryitem.lua, brains/penguinbrain.lua]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- [[reference/prefabs/penguin|企鸥和永冻企鸥]]共用 `SGpenguin`，内部名 `penguin`，从 `init` 进入活体空闲或尸体空闲。寻找敌人与蛋、何时发迁移信号见 [[reference/mechanisms/ai/penguinbrain|企鸥行为树]]。[两工厂挂载](../../../raw/current/scripts/prefabs/penguin.lua#L249-L255)、[永冻挂载](../../../raw/current/scripts/prefabs/penguin.lua#L386-L394)、[图入口](../../../raw/current/scripts/stategraphs/SGpenguin.lua#L637-L639)、[初始状态分流](../../../raw/current/scripts/stategraphs/commonstates.lua#L2895-L2904)
+- [[reference/prefabs/penguin|企鸥和永冻企鸥]]共用 `SGpenguin`，内部名 `penguin`，从 `init` 进入活体空闲或尸体空闲。寻找敌人与蛋、何时发迁移信号见 [[reference/mechanisms/ai/penguinbrain|企鸥行为树]]。[两工厂挂载](../../../raw/current/scripts/prefabs/penguin.lua#L249-L255)、[永冻挂载](../../../raw/current/scripts/prefabs/penguin.lua#L386-L394)、[图入口](../../../raw/current/scripts/stategraphs/SGpenguin.lua#L637-L639)、[初始状态分流](../../../raw/current/scripts/stategraphs/commonstates.lua#L2911-L2920)
 - 站定攻击于第 15 帧尝试，滑行攻击于第 1 帧尝试，两者读取目标的时机不同。[站定攻击](../../../raw/current/scripts/stategraphs/SGpenguin.lua#L432-L461)、[滑行攻击](../../../raw/current/scripts/stategraphs/SGpenguin.lua#L514-L536)
 
 ## 攻击、拾取与进食
@@ -30,16 +30,17 @@ status: active
 
 ## 上岸与飞离
 
-世界生成器把新实体放到坐标和朝向后直接进 `appear`，播下水声和起滑，随后进 `landing` 向前滑。收到 `flyaway` 时，已死或已经在飞行的个体不响应。忙碌并被电击或击退会标记待飞离，正常恢复可消耗标记，相关中断会清除标记。进入 `flyaway` 后关碰撞、清影子并向上移动，在状态的 2 秒时间线上移除。[上岸调用](../../../raw/current/scripts/components/penguinspawner.lua#L162-L175)、[上岸动画](../../../raw/current/scripts/stategraphs/SGpenguin.lua#L378-L409)、[事件门禁](../../../raw/current/scripts/stategraphs/SGpenguin.lua#L77-L85)、[飞离态](../../../raw/current/scripts/stategraphs/SGpenguin.lua#L463-L512)、[中断及恢复](../../../raw/current/scripts/stategraphs/SGpenguin.lua#L552-L598)
+世界生成器把新实体放到坐标和朝向后直接进 `appear`，播下水声和起滑，随后进 `landing` 向前滑。收到 `flyaway` 时，已死或已经在飞行的个体不响应。忙碌并被电击或击退会标记待飞离，正常恢复可消耗标记，相关中断会清除标记。进入 `flyaway` 后关碰撞、清影子并向上移动，在状态的 2 秒时间线上移除。[上岸调用](../../../raw/current/scripts/components/penguinspawner.lua#L167-L180)、[上岸动画](../../../raw/current/scripts/stategraphs/SGpenguin.lua#L378-L409)、[事件门禁](../../../raw/current/scripts/stategraphs/SGpenguin.lua#L77-L85)、[飞离态](../../../raw/current/scripts/stategraphs/SGpenguin.lua#L463-L512)、[中断及恢复](../../../raw/current/scripts/stategraphs/SGpenguin.lua#L552-L598)
 
 ## 死亡和尸体变异
 
-死亡入态调用 `DropDeathLoot` 并移除碰撞。死亡动画结束时若 health 标记正在生成尸体，共用处理转入尸体态。永冻工厂已设置 `nocorpse` 和 `nolunarmutate`。[死亡](../../../raw/current/scripts/stategraphs/SGpenguin.lua#L356-L375)、[尸体门禁](../../../raw/current/scripts/stategraphs/commonstates.lua#L2867-L2883)、[变体禁用](../../../raw/current/scripts/prefabs/penguin.lua#L390-L394)
+死亡入态调用 `DropDeathLoot` 并移除碰撞。死亡动画结束时若 health 标记正在生成尸体，共用处理转入尸体态。永冻工厂已设置 `nocorpse` 和 `nolunarmutate`。[死亡](../../../raw/current/scripts/stategraphs/SGpenguin.lua#L356-L375)、[尸体门禁](../../../raw/current/scripts/stategraphs/commonstates.lua#L2883-L2899)、[变体禁用](../../../raw/current/scripts/prefabs/penguin.lua#L390-L394)
 
-清醒尸体走 `corpse_prerift_mutate`，企鸥图设超时为 97 帧。超时时在原位置按原朝向生成变异体，先把新实体转入变异后摇，再调用 `LoadCorpseData`。此时去除旧尸体交互标签和组件，抛出尸体战利品并停止持久化，旧尸体动画结束或休眠时移除。新实体播完后摇进 `taunt`。休眠尸体可走直接替换入口，跳过这套图时序。[尸体入口](../../../raw/current/scripts/prefabs/corpses.lua#L269-L279)、[本图配置](../../../raw/current/scripts/stategraphs/SGpenguin.lua#L606-L632)、[通用变异与清理](../../../raw/current/scripts/stategraphs/commonstates.lua#L2641-L2699)、[变异后摇](../../../raw/current/scripts/stategraphs/commonstates.lua#L2701-L2726)
+清醒尸体走 `corpse_prerift_mutate`，企鸥图设超时为 97 帧。超时时在原位置按原朝向生成变异体，先把新实体转入变异后摇，再调用 `LoadCorpseData`。此时去除旧尸体交互标签和组件，抛出尸体战利品并停止持久化，旧尸体动画结束或休眠时移除。新实体播完后摇进 `taunt`。休眠尸体可走直接替换入口，跳过这套图时序。[尸体入口](../../../raw/current/scripts/prefabs/corpses.lua#L269-L279)、[本图配置](../../../raw/current/scripts/stategraphs/SGpenguin.lua#L606-L632)、[通用变异与清理](../../../raw/current/scripts/stategraphs/commonstates.lua#L2657-L2715)、[变异后摇](../../../raw/current/scripts/stategraphs/commonstates.lua#L2717-L2742)
 
 ## 验证记录
 
 - Steam build 26474873 静态核对两型挂载、两套攻击读取、离场与尸体变异时序。未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/index|生物状态图]]。

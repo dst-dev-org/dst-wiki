@@ -1,7 +1,7 @@
 ---
 title: "uianim"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 size_class: simple
 summary: "UI widget 补间动画组件：为控件提供缩放、位移、旋转、着色四类 outCubic 补间，挂墙钟更新不随服务器暂停。"
@@ -49,11 +49,11 @@ self.inst.components.uianim:MoveTo(startpos, destpos, 0.3, function() print("don
 self.inst.components.uianim:CancelMoveTo(true)
 ```
 
-- 调整与验证：duration 单位为秒（墙钟）；`itemtile.lua` 还直接读 `pos_t > 0` 判断"位移进行中"（[参照](../../../raw/current/scripts/widgets/itemtile.lua#L248)），模组可复用同一状态字段。
+- 调整与验证：duration 单位为秒（墙钟）；`itemtile.lua` 还直接读 `pos_t > 0` 判断"位移进行中"（[参照](../../../raw/current/scripts/widgets/itemtile.lua#L245)），模组可复用同一状态字段。
 
 ## 常见陷阱与限制
 
-- `UIAnim` 类并未定义 `ForceStartWallUpdating`/`ForceStopWallUpdating`，而 `Widget:ForceStartWallUpdating` 会转发调用（[封装](../../../raw/current/scripts/widgets/widget.lua#L212-L230)），frontend.lua 保存指示器走该路径（[调用点](../../../raw/current/scripts/frontend.lua#L261)）；触发时是对 nil 方法的调用错误，复用这两个封装前需自行核验。
+- `UIAnim` 类并未定义 `ForceStartWallUpdating`/`ForceStopWallUpdating`，而 `Widget:ForceStartWallUpdating` 会转发调用（[封装](../../../raw/current/scripts/widgets/widget.lua#L212-L230)），frontend.lua 保存指示器走该路径（[调用点](../../../raw/current/scripts/frontend.lua#L262)）；触发时是对 nil 方法的调用错误，复用这两个封装前需自行核验。
 - `MoveTo` 重复调用会立即触发上一次的 `pos_whendone` 再替换（[顺序](../../../raw/current/scripts/components/uianim.lua#L109-L112)），不要把首次完成回调当作"新动画完成"。
 
 ## 验证记录

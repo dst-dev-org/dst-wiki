@@ -1,12 +1,12 @@
 ---
 title: firedetector：火情扫描与灭火器调度
 created: 2026-10-22
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: 调整灭火器的目标扫描与紧急响应，区分发现目标、发射雪球和实际保护效果。
 aliases: [firedetector, 灭火器扫描, 只灭火不浇植物, 紧急灭火]
 tags: [component, building, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [components/firedetector.lua, prefabs/firesuppressor.lua, stategraphs/SGfiresuppressor.lua, prefabs/waterprojectiles.lua, components/wateryprotection.lua, components/machine.lua, tuning.lua]
 reliability: verified
 validation: source-reviewed
@@ -26,7 +26,7 @@ status: active
 
 | 接口／字段 | 参数或约束 | 条件、作用与证据 |
 |---|---|---|
-| `range`、`detectPeriod` | 距离、秒；默认来自 TUNING | 本快照默认 15、1；周期任务创建时读取周期，之后改周期须重新激活；范围在每次扫描读取。[初始化](../../../raw/current/scripts/components/firedetector.lua#L15-L39)、[默认值](../../../raw/current/scripts/tuning.lua#L2934-L2935)、[扫描与激活](../../../raw/current/scripts/components/firedetector.lua#L139-L170) |
+| `range`、`detectPeriod` | 距离、秒；默认来自 TUNING | 本快照默认 15、1；周期任务创建时读取周期，之后改周期须重新激活；范围在每次扫描读取。[初始化](../../../raw/current/scripts/components/firedetector.lua#L15-L39)、[默认值](../../../raw/current/scripts/tuning.lua#L2944-L2945)、[扫描与激活](../../../raw/current/scripts/components/firedetector.lua#L139-L170) |
 | `fireOnly` | 真值启用；默认未赋值 | 普通模式候选由 `witherable/fire/smolder` 缩为 `fire/smolder`；不会改变紧急模式的筛选。[候选标签](../../../raw/current/scripts/components/firedetector.lua#L1-L5)、[普通扫描](../../../raw/current/scripts/components/firedetector.lua#L139-L165) || `SetOnFindFireFn(fn)` | `fn(inst, targetpos)` | 回调收到位置，不是目标实体；普通扫描优先燃烧、阴燃、可枯萎、可恢复植物。植物保护只排除枯萎／复壮分支，不阻止前面的燃烧／阴燃选择。[设置](../../../raw/current/scripts/components/firedetector.lua#L52-L54)、[评分](../../../raw/current/scripts/components/firedetector.lua#L119-L165) |
 | `Activate(randomizedStartTime)` | 可选真值 | 取消旧模式并创建普通扫描；首次延迟 13 帧，可再随机延迟一个周期。[实现](../../../raw/current/scripts/components/firedetector.lua#L167-L170) |
 | `ActivateEmergencyMode(randomizedStartTime)` | 可选真值 | 先进入监视/预警模式，监听候选的 `onburnt/onremove`；达到计数、预警时长且仍有火才转为紧急发射扫描。[升级条件](../../../raw/current/scripts/components/firedetector.lua#L215-L265)、[监视与激活](../../../raw/current/scripts/components/firedetector.lua#L268-L315) |
@@ -82,3 +82,4 @@ end)
 - 结构与语法：本页通过页面格式和严格源码链接检查；完整 `modmain.lua` 通过 Lua 5.1 语法检查。检查不验证游戏效果。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

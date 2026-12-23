@@ -1,13 +1,13 @@
 ---
 title: "法术精通 buff 与法球（spellmasterybuff 族）"
 created: "2026-11-05"
-updated: "2026-11-05"
+updated: "2026-12-20"
 type: prefab
 summary: "熔炉事件法术精通的三件表现：buff 锚点壳、环绕法球载体与单颗法球；buff／orbs 的主模拟初始化都在缺失的 lavaarena 事件包，快照内只能核验可见工厂与缺口。"
 aliases: ["spellmasterybuff", "spellmasteryorb", "spellmasteryorbs", "法术精通", "法术精通法球", "熔炉法术精通特效"]
 tags: [prefab, fx, server-client]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/spellmasterybuff.lua", "entityscript.lua", "prefabs/wickerbottom.lua", "prefablist.lua"]
 reliability: verified
 validation: source-reviewed
@@ -75,6 +75,7 @@ EventServerFiles[fullpath] = requireeventfile(fullpath)
 - 未覆盖：`lavaarena_event_server` 内的 buff／orbs 实现、熔炉事件玩法、Wickerbottom 技能树、法球数量与跟随行为；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 entityscript.lua、prefablist.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 2 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 ## 相关链接
 

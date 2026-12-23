@@ -1,12 +1,12 @@
 ---
 title: "walkableplatformplayer"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "玩家侧平台跟随组件：维护玩家与所在平台的双端绑定，驱动船上音乐检测、船用镜头与移动预测碰撞的启停。"
 aliases: ["玩家平台跟随", "上船检测", "walkableplatformplayer"]
 tags: [component, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/walkableplatformplayer.lua", "prefabs/player_common.lua", "components/walkableplatformmanager.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,8 +17,8 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在每个玩家（[安装](../../../raw/current/scripts/prefabs/player_common.lua#L2518-L2520)），与 [[reference/components/walkableplatformmanager]]／[[reference/components/walkableplatform]] 协作，处理"玩家所在平台变化"的双端登记与表现；对象是玩家而不是平台。
-- 优先使用：不直接调组件；由 walkableplatformmanager 周期调 `TestForPlatform`（[调用](../../../raw/current/scripts/components/walkableplatformmanager.lua#L68-L77)）、mainfunctions 在位移后调用（[调用](../../../raw/current/scripts/mainfunctions.lua#L2122-L2146)）。
+- 职责与适用：挂在每个玩家（[安装](../../../raw/current/scripts/prefabs/player_common.lua#L2519-L2521)），与 [[reference/components/walkableplatformmanager]]／[[reference/components/walkableplatform]] 协作，处理"玩家所在平台变化"的双端登记与表现；对象是玩家而不是平台。
+- 优先使用：不直接调组件；由 walkableplatformmanager 周期调 `TestForPlatform`（[调用](../../../raw/current/scripts/components/walkableplatformmanager.lua#L68-L77)）、mainfunctions 在位移后调用（[调用](../../../raw/current/scripts/mainfunctions.lua#L2141-L2165)）。
 - 重要副作用：登船／离船在 master 上登记 `AddPlayerOnPlatform`／`RemovePlayerOnPlatform`，本地玩家另推 `got_on_platform`／`got_off_platform` 事件并启停音乐测试与船镜头（[L198-L242](../../../raw/current/scripts/components/walkableplatformplayer.lua#L198-L242)）。
 - 修改边界：客户端预测由 `enablemovementprediction` 事件开关，决定是否 `AddPlatformFollower` 与生成玩家碰撞（[L84-L97](../../../raw/current/scripts/components/walkableplatformplayer.lua#L84-L97)）。
 
@@ -53,3 +53,4 @@ status: active
 
 相关：[[reference/components/walkableplatform]]、[[reference/components/walkableplatformmanager]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

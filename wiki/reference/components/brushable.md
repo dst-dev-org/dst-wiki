@@ -1,12 +1,12 @@
 ---
 title: "brushable"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "可刷目标按世界天数结算奖品、事件与回调；区分标签门禁、实际条件表达式及宿主驯化收益。"
 aliases: ["刷毛积攒两份牛毛", "刷毛产出间隔", "brushable"]
 tags: [component, creature, event, callback, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/brushable.lua", "prefabs/beefalo.lua", "actions.lua", "stategraphs/SGBeefalo.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：装在可刷目标上，按世界 cycles 与 lastbrushcycle 的差计算产物数，向刷毛者库存发放，再发 brushed 和调用回调；工具标记见 [[reference/components/brush]]。[数量](../../../raw/current/scripts/components/brushable.lua#L31-L34) [结算](../../../raw/current/scripts/components/brushable.lua#L36-L56)
 - 优先使用：SetBrushable(bool, reset) 管标签／可选重置起算天，SetOnBrushed(fn) 管宿主回调；产物相关字段为 prize、max、cyclesperprize。[开关](../../../raw/current/scripts/components/brushable.lua#L20-L29)
 - 重要副作用：进入产物分支即更新 lastbrushcycle，即使计算出 0；brushed 和 onbrushfn 在分支外执行。原牛只在 numprizes>0 时给驯化与服从收益。[结算顺序](../../../raw/current/scripts/components/brushable.lua#L36-L56) [牛收益](../../../raw/current/scripts/prefabs/beefalo.lua#L482-L490)
-- 修改边界：直接 Brush 不检查死亡／战斗，也未严格以 brushable 为总门禁；正常动作另做这些检查。剃毛、毛发生长／外观和刷毛产出属于协作层。[动作](../../../raw/current/scripts/actions.lua#L4205-L4215) [牛剃毛](../../../raw/current/scripts/prefabs/beefalo.lua#L431-L442)
+- 修改边界：直接 Brush 不检查死亡／战斗，也未严格以 brushable 为总门禁；正常动作另做这些检查。剃毛、毛发生长／外观和刷毛产出属于协作层。[动作](../../../raw/current/scripts/actions.lua#L4206-L4216) [牛剃毛](../../../raw/current/scripts/prefabs/beefalo.lua#L431-L442)
 
 ## 关键接口
 
@@ -70,3 +70,4 @@ end)
 
 - 2026-10-28 build 26230496：brushable.lua 重构为 AddOrRemoveTag（无行为变化）锚点重定位；actions.lua BRUSH 接入拟态第三参随之移位。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

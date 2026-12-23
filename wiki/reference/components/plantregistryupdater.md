@@ -1,12 +1,12 @@
 ---
 title: "plantregistryupdater"
 created: "2026-10-18"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "承接人物植物／肥料研究，区分服务器去重、本地档案持久化、客户端通知与新知识奖励边界。"
 aliases: ["植物图鉴登记", "新研究奖励精神", "研究去重与重登", "plantregistryupdater"]
 tags: [component, event, network, data, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/plantregistryupdater.lua", "plantregistrydata.lua", "prefabs/player_common.lua", "prefabs/player_common_extensions.lua", "networkclientrpc.lua", "main.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：人物侧包装 plantregistrydata，学习植物阶段／肥料并在适当条件通知本人客户端；不是只存在服务端的组件，也不是完整图鉴注册 API。[构造与更新](../../../raw/current/scripts/components/plantregistryupdater.lua#L1-L48) [双端安装位置](../../../raw/current/scripts/prefabs/player_common.lua#L2516-L2518) [客户端返回位置](../../../raw/current/scripts/prefabs/player_common.lua#L2611-L2615)
+- 职责与适用：人物侧包装 plantregistrydata，学习植物阶段／肥料并在适当条件通知本人客户端；不是只存在服务端的组件，也不是完整图鉴注册 API。[构造与更新](../../../raw/current/scripts/components/plantregistryupdater.lua#L1-L48) [双端安装位置](../../../raw/current/scripts/prefabs/player_common.lua#L2517-L2519) [客户端返回位置](../../../raw/current/scripts/prefabs/player_common.lua#L2612-L2616)
 - 优先使用：正常研究从人物 learnplantstage／learnfertilizer 事件进入；明确授予知识时用实例 LearnPlantStage／LearnFertilizer，不手动复制 RPC 或直接改私有表。[人物监听](../../../raw/current/scripts/prefabs/player_common.lua#L692-L695) [事件转发](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L929-L948)
 - 重要副作用：本地玩家激活时改用 ThePlantRegistry 并启用保存；远端／专服角色持有单独记录，服务器不能据此知道完整客户端图鉴。方法自身没有新增布尔返回。[激活](../../../raw/current/scripts/components/plantregistryupdater.lua#L1-L14) [新增／通知](../../../raw/current/scripts/components/plantregistryupdater.lua#L16-L48)
 - 修改边界：涉及角色奖励只在服务端；人物实例去重不等于账号终身成就或跨重登防刷，组件本身无 OnSave／OnLoad。[完整组件](../../../raw/current/scripts/components/plantregistryupdater.lua#L1-L64) 本地保存范围见下文。
@@ -32,7 +32,7 @@ status: active
 | `plantregistry:KnowsPlantStage(plant,stage)`／`:KnowsFertilizer(key)` | boolean | 只查询该数据对象；奖励需明确是哪一端／哪次角色实体的记录，不能跨端合并推断。[查询](../../../raw/current/scripts/plantregistrydata.lua#L35-L40) [肥料查询](../../../raw/current/scripts/plantregistrydata.lua#L64-L66) |
 | `TakeOversizedPicture(plant,weight,beardskin?,beardlength?)` | 无显式返回 | 向数据层传自身人物；需 userid 且角色在 DST_CHARACTERLIST，模组角色被数据层拒绝。服务器／非本地人物不能比较个人纪录时数据层直接 true，不能套用普通阶段的去重理解。[包装](../../../raw/current/scripts/components/plantregistryupdater.lua#L50-L61) [限制／转发依据](../../../raw/current/scripts/plantregistrydata.lua#L277-L297) |
 
-植物／肥料 updated 为真时，若专服或服务端上的远端玩家且有 userid，发对应 CLIENT_RPC；客户端 handler 再调用本人的 updater。音效还要求 TheFocalPoint 的父实体为该人物。不要在本地处理后自行再发同一 RPC。[植物通知](../../../raw/current/scripts/components/plantregistryupdater.lua#L16-L31) [肥料通知](../../../raw/current/scripts/components/plantregistryupdater.lua#L33-L48) [接收](../../../raw/current/scripts/networkclientrpc.lua#L1440-L1459)
+植物／肥料 updated 为真时，若专服或服务端上的远端玩家且有 userid，发对应 CLIENT_RPC；客户端 handler 再调用本人的 updater。音效还要求 TheFocalPoint 的父实体为该人物。不要在本地处理后自行再发同一 RPC。[植物通知](../../../raw/current/scripts/components/plantregistryupdater.lua#L16-L31) [肥料通知](../../../raw/current/scripts/components/plantregistryupdater.lua#L33-L48) [接收](../../../raw/current/scripts/networkclientrpc.lua#L1471-L1490)
 
 数据层的 save_enabled 初始未设；学习新增且保存启用时才走本地 Save(true)，写 PersistentString("plantregistry")，原版非 modded 定义还可能更新平台档案。保存不是人物世界存档字段；新键能进入记录不代表已有图鉴展示、完整定义或平台同步支持。[初值](../../../raw/current/scripts/plantregistrydata.lua#L7-L15) [保存](../../../raw/current/scripts/plantregistrydata.lua#L101-L107) [植物保存](../../../raw/current/scripts/plantregistrydata.lua#L219-L247) [肥料保存](../../../raw/current/scripts/plantregistrydata.lua#L256-L267)
 
@@ -78,3 +78,4 @@ end)
 - 结构检查：格式、来源、链接／行号、大小与登记通过；完整示例通过已有 Full Moon Lua 5.1 syntax-only，不证明网络、持久化或奖励防重效果。
 - 游戏运行：未运行；主机／专服／远端玩家、playeractivated 时序、重复提交、重登／角色更换、档案保存与其他模组方法包装待实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

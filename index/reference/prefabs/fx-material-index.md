@@ -1,7 +1,7 @@
 ---
 title: "FX · 采集、制作、碎裂与生成烟"
 created: "2026-11-07"
-updated: "2026-11-07"
+updated: "2026-12-20"
 type: index
 tags: [overview]
 ---
@@ -25,7 +25,7 @@ tags: [overview]
 
 | 页面入口 | 需求摘要 | 别名 / 状态 |
 |---|---|---|
-| [[reference/prefabs/shatter|一次性碎裂与爆裂表现族]] | 8 注册：冻结碎裂等级壳＋本地动画双端代理、蛛网溅落（无生成点诚实缺口）、贝壳小生物、木牌碎裂、南瓜炸弹确定性 PRNG 碎块、风滚草破碎、工具损坏代理、亮茄爆裂 | `shatter`、`splash_spiderweb`、`brokentool` 等 / active |
+| [[reference/prefabs/shatter|一次性碎裂与爆裂表现族]] | 8 注册：冻结碎裂等级壳＋本地动画双端代理、蛛网溅落（无生成点诚实缺口）、贝壳小生物、木牌碎裂、南瓜炸弹仅在非专服抛本地碎块、风滚草破碎、工具损坏代理、亮茄爆裂 | `shatter`、`splash_spiderweb`、`brokentool` 等 / active |
 | [[reference/prefabs/junk_break_fx|退化、破裂与改造特效]] | 11 注册：草船与冰碎片、海冰、围栏、地皮、废料、箱子、打蜡与藤条 | degrade_fx_grass、degrade_fx_ice、fx_ice_pop、fence_rotator_fx、turf_smoke_fx、pull_smoke_fx、chestupgrade_stacksize_fx、chestupgrade_stacksize_taller_fx、beeswax_spray_fx、goo_vines_break_fx / active |
 | [[reference/prefabs/fossilized_break_fx|化石碎裂与化石化特效]] | 四种化石表现；本地尘雾代理与碎裂淡出 | `fossilizing_fx`、`fossilizing_fx_1`、`fossilizing_fx_2` / active |
 | [[reference/prefabs/petrified_trunk_break_fx|树木石化特效]] | 五种树木石化代理；阶段选择与灰度继承 | `petrified_tree_fx_short`、`petrified_tree_fx_normal`、`petrified_tree_fx_tall`、`petrified_tree_fx_old`、`petrify_fx` / active |

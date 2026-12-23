@@ -1,12 +1,12 @@
 ---
 title: "独眼巨鹿冰刺（deerclops_icespike_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: prefab
 summary: "独眼巨鹿攻击的地面冰刺动画：按宿主朝向四面向、对象池复用，无玩法组件，伤害由宿主 SG 的 AOE 单独结算。"
 aliases: ["deerclops_icespike_fx", "独眼巨鹿冰刺", "冰刺特效", "ice spike"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/deerclops_icespike_fx.lua", "stategraphs/SGdeerclops.lua", "prefabs/deerclops.lua", "languages/chinese_s.po"]
 size_class: simple
 reliability: verified
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：独眼巨鹿（官方译名，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L341565-L341567)）攻击时在目标区域刺出的地面冰刺动画，`spike1-4` 与更大号的 `spike_big1-4` 由生成方按落点信息选择；不是会攻击的实体。[动画选择](../../../raw/current/scripts/prefabs/deerclops_icespike_fx.lua#L19-L22)
+- 职责与适用：独眼巨鹿（官方译名，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L344230-L344232)）攻击时在目标区域刺出的地面冰刺动画，`spike1-4` 与更大号的 `spike_big1-4` 由生成方按落点信息选择；不是会攻击的实体。[动画选择](../../../raw/current/scripts/prefabs/deerclops_icespike_fx.lua#L19-L22)
 - 优先使用：想要"地面刺出物＋对象池复用＋四面向"参照选本页；落点分布与伤害链路见下文生成者条目。
 - 重要副作用：自身无组件、无伤害；实际伤害与冻结击退由宿主 SG 的 `DoIceSpikeAOE` 用独眼巨鹿自己的 combat 结算，冰刺只是同帧的表现层。[AOE 结算](../../../raw/current/scripts/stategraphs/SGdeerclops.lua#L41-L67)
 - 修改边界：联网实体（Transform＋AnimState＋SoundEmitter＋Network），动画选择与回池监听只在主模拟；客户端副本接受服务端场景进出／移除与动画同步，本地不参与池决策。[构造](../../../raw/current/scripts/prefabs/deerclops_icespike_fx.lua#L24-L53)
@@ -61,3 +61,4 @@ status: active
 
 返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

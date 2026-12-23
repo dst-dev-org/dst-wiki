@@ -1,12 +1,12 @@
 ---
 title: "caveins"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "洞穴世界的落石执行器：接收主分片经 shard_sinkholes 网络同步的蚁狮目标，在洞穴本地重演警告（碎石+镜头摇晃）与攻击（ms_miniquake 落巨石）。"
 aliases: ["洞穴落石", "caveins", "蚁狮洞穴报复", "落石警告"]
 tags: [component, server-client, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/caveins.lua", "components/shard_sinkholes.lua", "components/sinkholespawner.lua", "components/quaker.lua", "prefabs/cave.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：仅洞穴（非主分片）安装的洞穴世界主模拟组件（构造即断言 mastersim）；蚁狮目标决策在主分片，本组件只负责在洞穴里"演"出来。[安装](../../../raw/current/scripts/prefabs/cave.lua#L530) [断言](../../../raw/current/scripts/components/caveins.lua#L7)
-- 优先使用：不要直接调用本组件触发落石——原版入口是 `ms_miniquake` 世界事件（quaker 组件消费）；本组件的攻击路径也只是构造该事件。[攻击](../../../raw/current/scripts/components/caveins.lua#L72-L82) [quaker 消费](../../../raw/current/scripts/components/quaker.lua#L743)
+- 优先使用：不要直接调用本组件触发落石——原版入口是 `ms_miniquake` 世界事件（quaker 组件消费）；本组件的攻击路径也只是构造该事件。[攻击](../../../raw/current/scripts/components/caveins.lua#L72-L82) [quaker 消费](../../../raw/current/scripts/components/quaker.lua#L750)
 - 重要副作用：警告目标会被 `ShakeAllCameras`、淋 `cavein_debris` 碎石（追踪玩家 4 单位内）并说 `ANNOUNCE_CAVEIN`；攻击目标触发半径 4、30 发、3.5 秒的小地震，碎片固定 `cavein_boulder`。[警告](../../../raw/current/scripts/components/caveins.lua#L55-L66)
 - 修改边界：目标数据跨分片经 `shard_sinkholes` 的 netvar（userhash+state）传输，本组件不感知蚁狮愤怒度等决策细节；组件无 OnRemoveEntity 清理，随世界销毁。[同步](../../../raw/current/scripts/components/shard_sinkholes.lua#L64-L78)
 
@@ -33,13 +33,13 @@ status: active
 | `OnUpdate(dt)` | 组件更新 | 有目标时运行：跟踪玩家实时坐标（失效则冻结坐标）、递减 `warncd`。[实现](../../../raw/current/scripts/components/caveins.lua#L152-L163) |
 | `OnSave`／`OnLoad` | 标准存读钩子 | 存目标坐标（仅 x/z）；载入对每个存档点 0 帧后直接 `DoTargetAttack`（不再追人）。[实现](../../../raw/current/scripts/components/caveins.lua#L169-L190) |
 | `GetDebugString()` | 调试串 | 列出目标与坐标。[实现](../../../raw/current/scripts/components/caveins.lua#L196-L202) |
-| 攻击事件 `ms_miniquake` | TheWorld | 参数 `rad=4, minrad=1.5, num=30, duration=3.5, pos, target, debrisfn`；由 quaker 组件实际执行落石。[构造](../../../raw/current/scripts/components/caveins.lua#L72-L82) [消费](../../../raw/current/scripts/components/quaker.lua#L743) |
+| 攻击事件 `ms_miniquake` | TheWorld | 参数 `rad=4, minrad=1.5, num=30, duration=3.5, pos, target, debrisfn`；由 quaker 组件实际执行落石。[构造](../../../raw/current/scripts/components/caveins.lua#L72-L82) [消费](../../../raw/current/scripts/components/quaker.lua#L750) |
 
 ## 典型接入
 
 ### 复现/调试蚁狮洞穴落石
 
-- 前提与选择：洞穴世界主模拟端；直接事件方式绕过分片同步，适合验证表现层。[事件消费](../../../raw/current/scripts/components/quaker.lua#L743)
+- 前提与选择：洞穴世界主模拟端；直接事件方式绕过分片同步，适合验证表现层。[事件消费](../../../raw/current/scripts/components/quaker.lua#L750)
 
 ```lua
 local function DebugCaveInAt(pos)
@@ -68,3 +68,4 @@ end
 
 相关：[[reference/components/shard_sinkholes]]
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

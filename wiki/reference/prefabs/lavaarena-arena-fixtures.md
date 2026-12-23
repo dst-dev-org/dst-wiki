@@ -1,12 +1,12 @@
 ---
 title: "熔炉远古大门、看台与场地设施"
 created: "2026-11-28"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "定位熔炉远古大门、场心、看台、格栅和掉落标记的布局、端分工与公共效果。"
 aliases: ["lavaarena_portal", "lavaarena_keyhole", "lavaarena_portal_activefx", "lavaarena_center", "lavaarena_crowdstand", "lavaarena_groundtargetblocker", "lavaarena_spectator", "lavaarena_teambanner", "lavaarena_floorgrate", "lavaarena_lootbeacon", "远古大门", "远古锚", "熔炉场心", "熔炉看台", "熔炉格栅", "熔炉战利品光标"]
 tags: [prefab, fx, worldgen, network-sync, server-client]
-dst_build: "Steam buildid 26797476"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lavaarena_portal.lua", "prefabs/lavaarena_center.lua", "prefabs/lavaarena_crowdstand.lua", "prefabs/lavaarena_floorgrate.lua", "prefabs/lavaarena_lootbeacon.lua", "prefabs/lavaarena.lua", "prefabs/player_common_extensions.lua", "map/static_layouts/events/lava_arena.lua", "gamelogic.lua", "mainfunctions.lua", "entityscript.lua", "components/map.lua", "components/inspectable.lua", "components/spellcaster.lua", "fx.lua", "prefabs/fx.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -37,9 +37,9 @@ status: active
 | `lavaarena_floorgrate` | 联网格栅装饰。非专服额外创建本地岩浆动画子实体，主模拟写速度并驱动余烬任务。 | 固定布局直接放置，另依赖 `ember_short_fx`。[注册](../../../raw/current/scripts/prefabs/lavaarena_floorgrate.lua#L96) [端分工](../../../raw/current/scripts/prefabs/lavaarena_floorgrate.lua#L73-L91) [布局实例](../../../raw/current/scripts/map/static_layouts/events/lava_arena.lua#L517) [依赖](../../../raw/current/scripts/prefabs/lavaarena_floorgrate.lua#L8) |
 | `lavaarena_lootbeacon` | 联网且默认隐藏、不可点击的掉落标记，动画使用 `lavaarena_item_pickup_fx`。主模拟交活动模块。 | 世界声明依赖，公开布局未列该对象。触发与物品关联待活动实现。[注册](../../../raw/current/scripts/prefabs/lavaarena_lootbeacon.lua#L35) [构造](../../../raw/current/scripts/prefabs/lavaarena_lootbeacon.lua#L6-L30) [世界依赖](../../../raw/current/scripts/prefabs/lavaarena.lua#L38) |
 
-简中游戏名按 `STRINGS.NAMES.LAVAARENA_PORTAL` 和 `STRINGS.NAMES.LAVAARENA_KEYHOLE` 分别取「远古大门」和「远古锚」。其余本页对象的精确 `NAMES` 键未匹配简中译文，使用注册名或职责描述。[远古大门](../../../raw/current/scripts/languages/chinese_s.po#L344680-L344682) [远古锚](../../../raw/current/scripts/languages/chinese_s.po#L344660-L344662)
+简中游戏名按 `STRINGS.NAMES.LAVAARENA_PORTAL` 和 `STRINGS.NAMES.LAVAARENA_KEYHOLE` 分别取「远古大门」和「远古锚」。其余本页对象的精确 `NAMES` 键未匹配简中译文，使用注册名或职责描述。[远古大门](../../../raw/current/scripts/languages/chinese_s.po#L347365-L347367) [远古锚](../../../raw/current/scripts/languages/chinese_s.po#L347345-L347347)
 
-简中「远古大门」也用于中庭的 `atrium_gate` 和暴食的 `quagmire_portal`。按场景与注册名区分三个对象。[[reference/prefabs/atrium-landmarks#远古大门|中庭远古大门]] [[reference/prefabs/quagmire-portal-and-keys#注册与构造|暴食远古大门]] [中庭译名](../../../raw/current/scripts/languages/chinese_s.po#L339005-L339007) [暴食译名](../../../raw/current/scripts/languages/chinese_s.po#L348165-L348167)
+简中「远古大门」也用于中庭的 `atrium_gate` 和暴食的 `quagmire_portal`。按场景与注册名区分三个对象。[[reference/prefabs/atrium-landmarks#远古大门|中庭远古大门]] [[reference/prefabs/quagmire-portal-and-keys#注册与构造|暴食远古大门]] [中庭译名](../../../raw/current/scripts/languages/chinese_s.po#L341655-L341657) [暴食译名](../../../raw/current/scripts/languages/chinese_s.po#L350870-L350872)
 
 ## 关联机制导航
 
@@ -57,7 +57,7 @@ status: active
 ### 格栅的岩浆与余烬
 
 - 格栅隐藏主动画的岩浆层，非专服用本地岩浆子实体播放该层。主模拟给 `_lavaspeed` 写入 0–7 的随机整数后立即应用，纯客户端监听 `lavaspeeddirty`。当子实体存在时，消费值为 `_lavaspeed * 0.4 / 7 + 0.8`，作用于岩浆子动画的播放倍速。[本地岩浆工厂](../../../raw/current/scripts/prefabs/lavaarena_floorgrate.lua#L11-L35) [公式](../../../raw/current/scripts/prefabs/lavaarena_floorgrate.lua#L44-L46) [网络值与端分界](../../../raw/current/scripts/prefabs/lavaarena_floorgrate.lua#L69-L89)
-- 主模拟以 `21.1 + math.random() * 9` 秒为余烬周期，首延迟取 `math.random() * 30` 秒。每次生成 `ember_short_fx` 的联网代理并父挂格栅，代理在主模拟排 1 秒后的移除任务。非专服延后创建本地动画实体，有代理父实体时挂到同一父实体，动画队列播完由 `animqueueover` 自删。格栅经过 `EntityScript:Remove()` 时会取消自己的周期任务，原生父挂提前级联移除仍待实测。[任务与生成](../../../raw/current/scripts/prefabs/lavaarena_floorgrate.lua#L88-L91) [代理父挂](../../../raw/current/scripts/prefabs/lavaarena_floorgrate.lua#L40-L41) [余烬注册数据](../../../raw/current/scripts/fx.lua#L899-L905) [联网代理与本地排程](../../../raw/current/scripts/prefabs/fx.lua#L121-L135) [主端代理回收](../../../raw/current/scripts/prefabs/fx.lua#L152-L157) [本地动画与同父挂接](../../../raw/current/scripts/prefabs/fx.lua#L18-L37) [动画回收](../../../raw/current/scripts/prefabs/fx.lua#L98-L101) [格栅任务清理](../../../raw/current/scripts/entityscript.lua#L1739-L1746)
+- 主模拟以 `21.1 + math.random() * 9` 秒为余烬周期，首延迟取 `math.random() * 30` 秒。每次取用 `ember_short_fx` 的联网代理并父挂格栅，主模拟安排代理在 1 秒后回池。非专服延后从本地池取动画实体，有代理父实体时挂到同一父实体，动画队列播完由 `animqueueover` 触发本地表现回池。[回收分支](../../../raw/current/scripts/prefabs/fx.lua#L3-L9) 格栅经过 `EntityScript:Remove()` 时会取消自己的周期任务，原生父挂提前级联移除仍待实测。[任务与生成](../../../raw/current/scripts/prefabs/lavaarena_floorgrate.lua#L88-L91) [代理父挂](../../../raw/current/scripts/prefabs/lavaarena_floorgrate.lua#L40-L41) [余烬注册数据](../../../raw/current/scripts/fx.lua#L877-L887) [联网代理与本地排程](../../../raw/current/scripts/prefabs/fx.lua#L178-L187) [主端代理回收](../../../raw/current/scripts/prefabs/fx.lua#L201-L203) [本地动画与同父挂接](../../../raw/current/scripts/prefabs/fx.lua#L90-L110) [动画回收](../../../raw/current/scripts/prefabs/fx.lua#L159) [格栅任务清理](../../../raw/current/scripts/entityscript.lua#L1747-L1754)
 
 ## 常见陷阱与限制
 
@@ -65,6 +65,7 @@ status: active
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。短余烬联网代理在主模拟约 1 秒后回池，本地表现在动画队列结束后回池。仅静态核对，未实机测试。
 - 源码审阅（2026-11-28，Steam buildid 26797476）覆盖 10 项注册、固定布局消费者、看台的两个点阻挡入口、格栅同步、余烬任务和清理，以及尸体复活流程对 `lavaarenaevent:IsIntermission()` 的条件读取和 `NOCLICK` 标签分支。
 - 快照缺少活动包，`lavaarenaevent` 的安装处、间歇期判定及动态活动消费者未核验。实体原生父挂销毁行为和资源实物亦未核验。
 - 未运行游戏。远古大门进场、看台朝向、格栅表现和掉落标记均无本页运行记录。

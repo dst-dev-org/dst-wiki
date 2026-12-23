@@ -1,13 +1,13 @@
 ---
 title: "喷气孔地面特效（cave_vent_ground_fx）"
 created: "2026-10-29"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "洞穴喷气孔（Fumarole）配套的地面红晕动画实体：联网、可存档（animnum 与朝向持久化），但当前版本原版代码没有运行时生成点。"
 aliases: ["cave_vent_ground_fx", "喷气孔地面特效", "喷气孔红晕", "cave vent ground fx"]
 tags: [prefab, fx, server-client]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/cave_vent_ground_fx.lua", "prefabs/cave_vents.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,7 +29,7 @@ status: active
 |---|---|---|
 | `cave_vent_ground_fx` | fn：Transform＋AnimState（bank/build `cave_vent_ground`、播 `idle1`、OnGround 背景层 SortOrder 3、bloom、MultColour(1,0.5,0.5,1)）→ FX／NOCLICK 标签 → SetPristine → 主模拟：随机朝向、随机 animnum(1-2)（非 1 重播 `idle{animnum}`）、savedrotation 组件、OnSave/OnLoad 存 animnum | 单一注册；客户端共享动画与标签，朝向与变体由主模拟定。[工厂](../../../raw/current/scripts/prefabs/cave_vent_ground_fx.lua#L71-L115)、[存读](../../../raw/current/scripts/prefabs/cave_vent_ground_fx.lua#L60-L68) |
 
-宿主岩石的官方译名为"喷气孔"（NAMES.CAVE_VENT_ROCK，[译名](../../../raw/current/scripts/languages/chinese_s.po#L340259-L340262)）；本 FX 注册名无 NAMES 条目，标题"喷气孔地面特效"是已核验效果描述（借宿主官方名），非官方译名。
+宿主岩石的官方译名为"喷气孔"（NAMES.CAVE_VENT_ROCK，[译名](../../../raw/current/scripts/languages/chinese_s.po#L342909-L342912)）；本 FX 注册名无 NAMES 条目，标题"喷气孔地面特效"是已核验效果描述（借宿主官方名），非官方译名。
 
 ## 关联机制导航
 
@@ -74,3 +74,4 @@ fx.anglemod = 0                     -- checkspawn 继承字段（模组复用时
 
 返回 [[index/reference/prefabs/fx-world-index|天气、地形与生态痕迹]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "sewing"
 created: "2026-10-17"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "针线包／胶带的衣物时间耐久修补，区分 fueled 单位、可缝补标签和工具消费。"
 aliases: ["针线包", "胶带修衣服", "缝补装备", "时间耐久修复", "sewing"]
 tags: [component, item, equipment, actions, callback]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/sewing.lua", "components/fueled.lua", "components/finiteuses.lua", "actions.lua", "componentactions.lua", "prefabs/sewingkit.lua", "prefabs/sewing_tape.lua", "tuning.lua", "stategraphs/SGwilson.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：挂在**缝补工具／耗材**上，给有 needssewing 标签的目标 fueled 加量；不是 armor 或 finiteuses 的统一修理接口。[sewing.lua:6](../../../raw/current/scripts/components/sewing.lua#L6)；次数修复见 [[reference/components/repairable]]。
 - 优先使用：`repair_value` 设置一次恢复的 fueled 单位，`onsewn` 加后续事件。保持 SEW 动作对目标 fueled 的检查，不仅凭标签直接调用。[sewing.lua:3](../../../raw/current/scripts/components/sewing.lua#L3)、[actions.lua:1015](../../../raw/current/scripts/actions.lua#L1015
 - 重要副作用：先恢复目标，再扣工具一次 finiteuses；没有次数组件时才消耗一件 stackable，随后回调并尝试授予缝补成就。[sewing.lua:10](../../../raw/current/scripts/components/sewing.lua#L10
-- 修改边界：服务端配置；候选受 needssewing 与骑乘／持有关系影响，目标标签应由 fueled 的 USAGE／缺损／no_sewing 规则维护，不手工贴标签伪造能力。[componentactions.lua:1708](../../../raw/current/scripts/componentactions.lua#L1708)、[fueled.lua:5](../../../raw/current/scripts/components/fueled.lua#L5
+- 修改边界：服务端配置；候选受 needssewing 与骑乘／持有关系影响，目标标签应由 fueled 的 USAGE／缺损／no_sewing 规则维护，不手工贴标签伪造能力。[componentactions.lua:1717](../../../raw/current/scripts/componentactions.lua#L1717)、[fueled.lua:5](../../../raw/current/scripts/components/fueled.lua#L5
 
 ## 关键接口
 
@@ -57,7 +57,7 @@ AddPrefabPostInit("sewing_kit", function(inst)
 end)
 ```
 
-原版基础量 TUNING.SEWINGKIT_REPAIR_VALUE 为 `total_day_time * 5`；翻倍为十个游戏日的**燃料量**，受目标剩余容量封顶，实际可穿多久还取决于 rate／来源倍率、消耗条件。每次仍直接 Use(1)，不读取 efficientuser 的 SEW 倍率。胶带 sewing_tape 不受本例影响；停用模组后新建／载入工具恢复默认配置，已补充耐久不回退。[tuning.lua:2366](../../../raw/current/scripts/tuning.lua#L2366)、[sewing.lua:12](../../../raw/current/scripts/components/sewing.lua#L12)、[fueled.lua:325](../../../raw/current/scripts/components/fueled.lua#L325
+原版基础量 TUNING.SEWINGKIT_REPAIR_VALUE 为 `total_day_time * 5`；翻倍为十个游戏日的**燃料量**，受目标剩余容量封顶，实际可穿多久还取决于 rate／来源倍率、消耗条件。每次仍直接 Use(1)，不读取 efficientuser 的 SEW 倍率。胶带 sewing_tape 不受本例影响；停用模组后新建／载入工具恢复默认配置，已补充耐久不回退。[tuning.lua:2376](../../../raw/current/scripts/tuning.lua#L2376)、[sewing.lua:12](../../../raw/current/scripts/components/sewing.lua#L12)、[fueled.lua:325](../../../raw/current/scripts/components/fueled.lua#L325
 
 ### 两种原版工具消费模式
 
@@ -81,3 +81,4 @@ end)
 相关：[[reference/components/fueled]]；[[reference/components/finiteuses]]；[[reference/components/stackable]]；[[reference/components/repairable]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "simplebook"
 created: "2026-10-20"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "轻量阅读回调与可见性检查；原烹饪指南用它打开弹窗，不要求 reader 或自动消费／精神结算。"
 aliases: ["烹饪指南阅读后发送模组事件", "普通角色阅读物品", "simplebook"]
 tags: [component, item, ui, callback, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/simplebook.lua", "prefabs/cookbook.lua", "actions.lua", "componentactions.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,8 +19,8 @@ status: active
 
 - 职责与适用：Read(doer) 检查 CanEntitySeeTarget 后执行 onreadfn(item,doer)，原 cookbook 由此 ShowPopUp(COOKBOOK,true)。需要技能书消费／精神规则时看 [[reference/components/book]] 和 [[reference/components/reader]]。[组件](../../../raw/current/scripts/components/simplebook.lua#L14-L22) [原效果](../../../raw/current/scripts/prefabs/cookbook.lua#L6-L8)
 - 优先使用：直接设置 onreadfn 字段，没有 SetOnReadFn；改现成物品时包装原回调，保留弹窗行为。[字段与调用](../../../raw/current/scripts/components/simplebook.lua#L2-L22) [原挂载](../../../raw/current/scripts/prefabs/cookbook.lua#L40-L45)
-- 重要副作用：可见性失败返回 false，其余路径通常 nil；READ 动作丢弃这个返回值并返回 true，因此动作成功不证明回调已执行或 UI 已显示。[方法](../../../raw/current/scripts/components/simplebook.lua#L14-L22) [动作](../../../raw/current/scripts/actions.lua#L1328-L1339)
-- 修改边界：默认库存候选不检查 reader；原 SG 将库存 simplebook 分到 cookbook_open。组件不提供任意图书 UI、数据存档、扣次数、精神变化或完整客户端同步。[候选](../../../raw/current/scripts/componentactions.lua#L2896-L2898) [服务端路由](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1046-L1051) [客户端路由](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L363-L368)
+- 重要副作用：可见性失败返回 false，其余路径通常 nil；READ 动作丢弃这个返回值并返回 true，因此动作成功不证明回调已执行或 UI 已显示。[方法](../../../raw/current/scripts/components/simplebook.lua#L14-L22) [动作](../../../raw/current/scripts/actions.lua#L1329-L1340)
+- 修改边界：默认库存候选不检查 reader；原 SG 将库存 simplebook 分到 cookbook_open。组件不提供任意图书 UI、数据存档、扣次数、精神变化或完整客户端同步。[候选](../../../raw/current/scripts/componentactions.lua#L2905-L2907) [服务端路由](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1051-L1056) [客户端路由](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L367-L372)
 
 ## 关键接口
 
@@ -55,8 +55,8 @@ end)
 
 ## 常见陷阱与限制
 
-- **onreadfn 返回 false 可让 READ 失败**：组件忽略回调返回值，动作又忽略组件返回值；拒绝提示／动作返回需要另设计实际执行链，不从布尔值推断。[动作](../../../raw/current/scripts/actions.lua#L1328-L1339)
-- **加 reader 才能读烹饪指南**：simplebook 分支无需 reader，reader 也不会帮它派发 OnRead；先区分技能书与轻量 UI 物品。[动作优先级](../../../raw/current/scripts/actions.lua#L1328-L1339)
+- **onreadfn 返回 false 可让 READ 失败**：组件忽略回调返回值，动作又忽略组件返回值；拒绝提示／动作返回需要另设计实际执行链，不从布尔值推断。[动作](../../../raw/current/scripts/actions.lua#L1329-L1340)
+- **加 reader 才能读烹饪指南**：simplebook 分支无需 reader，reader 也不会帮它派发 OnRead；先区分技能书与轻量 UI 物品。[动作优先级](../../../raw/current/scripts/actions.lua#L1329-L1340)
 - **组件自己生成书页或保存阅读进度**：文件只有标签、可见性与回调；UI 和进度归宿主或独立机制，不能从名字补造接口。[完整定义](../../../raw/current/scripts/components/simplebook.lua#L2-L24)
 
 ## 验证记录
@@ -68,3 +68,4 @@ end)
 - 游戏运行：未运行；不同角色、可见性失败、重复通知、主机／远端弹窗与其他模组回调包装待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "birdspawner"
 created: "2026-10-24"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "管理森林世界按玩家调度的飞鸟生成、落点与鸟种选择，并提供显式生成、时间修正和离屏追踪接口。"
 aliases: ["birdspawner", "世界刷鸟", "改变自然鸟生成速度", "地皮鸟种", "鸟离屏消失", "SetBirdTypesForTile"]
 tags: [component, creature, lifecycle, modding, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/birdspawner.lua", "components/birdattractor.lua", "prefabs/forest.lua", "prefabs/player_common.lua", "prefabs/hats.lua", "prefabs/birds.lua", "prefabs/books.lua", "prefabs/birdtrap.lua", "util/sourcemodifierlist.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：森林世界的主模拟飞鸟管理器，构造断言 `TheWorld.ismastersim`，原版在森林 master_postinit 安装；围绕活跃玩家尝试生成，不是通用物品周期产物器或单体住户管理。[断言](../../../raw/current/scripts/components/birdspawner.lua#L8-L10) [世界安装](../../../raw/current/scripts/prefabs/forest.lua#L639-L644) [自然尝试](../../../raw/current/scripts/components/birdspawner.lua#L154-L165)
+- 职责与适用：森林世界的主模拟飞鸟管理器，构造断言 `TheWorld.ismastersim`，原版在森林 master_postinit 安装；围绕活跃玩家尝试生成，不是通用物品周期产物器或单体住户管理。[断言](../../../raw/current/scripts/components/birdspawner.lua#L8-L10) [世界安装](../../../raw/current/scripts/prefabs/forest.lua#L642-L647) [自然尝试](../../../raw/current/scripts/components/birdspawner.lua#L154-L165)
 - 优先使用：玩家附近数量／间隔差值走 [[reference/components/birdattractor]]；世界延迟倍率用 `SetTimeScaleModifier(factor,key)`，地皮鸟种用 `SetBirdTypesForTile`。改值后需重排现有任务才调用 `ToggleUpdate()`。[公共接口](../../../raw/current/scripts/components/birdspawner.lua#L593-L603) [强制重排](../../../raw/current/scripts/components/birdspawner.lua#L195-L213)
 - 重要副作用：直接 `SpawnBird(point)` 不经过自然数量、夜晚或落点筛查，并可能被附近诱饵／陷阱改落点；它会改传入点的坐标。`StartTracking` 还改实体持久化并在休眠后删除。[生成](../../../raw/current/scripts/components/birdspawner.lua#L519-L565) [追踪](../../../raw/current/scripts/components/birdspawner.lua#L568-L590)
 - 修改边界：依赖世界 Map／GroundCreep、状态、timer 等宿主设施；不为自定义生物或洞穴盲加组件。若当前世界无该组件，原版鸟书也直接拒绝；组件没有网络副本或自身存档钩子。[环境引用](../../../raw/current/scripts/components/birdspawner.lua#L63-L91) [初始化依赖](../../../raw/current/scripts/components/birdspawner.lua#L407-L425) [鸟书判断](../../../raw/current/scripts/prefabs/books.lua#L279-L282)
@@ -38,9 +38,9 @@ status: active
 
 ### 自然排程、数量与天气
 
-构造缓存 `TUNING.BIRD_SPAWN_MAX` 和延迟上下限，当前基础是4、5～15秒；运行中改全局 TUNING 不会自动更新已捕获的局部值。调度先要求非夜晚且基础上限>0；每位玩家尝试前在其周围64半径统计所有 bird 标签实体，再与基础值＋玩家吸引差值比较。不是全世界最多4只，也不是 `_birds` 追踪表大小控制生成。[缓存](../../../raw/current/scripts/components/birdspawner.lua#L69-L73) [常量](../../../raw/current/scripts/tuning.lua#L1078-L1083) [计数](../../../raw/current/scripts/components/birdspawner.lua#L154-L165)
+构造缓存 `TUNING.BIRD_SPAWN_MAX` 和延迟上下限，当前基础是4、5～15秒；运行中改全局 TUNING 不会自动更新已捕获的局部值。调度先要求非夜晚且基础上限>0；每位玩家尝试前在其周围64半径统计所有 bird 标签实体，再与基础值＋玩家吸引差值比较。不是全世界最多4只，也不是 `_birds` 追踪表大小控制生成。[缓存](../../../raw/current/scripts/components/birdspawner.lua#L69-L73) [常量](../../../raw/current/scripts/tuning.lua#L1084-L1089) [计数](../../../raw/current/scripts/components/birdspawner.lua#L154-L165)
 
-常规下轮延迟在修正后的 min～max 内取随机；初次／强制重排改为 0～(max-min)，然后乘全局时间倍率。有来源修正时由调用者保证上下限有效；不能用“马上重排”推断立刻补齐数量。雨天倍率当前0.25，月雹后恢复阶段另加随 timer 变化的倍率；自然任务在月雹状态改为鸟尸体分支。事件 timer 还有独立批量掉尸体，夜间停止自然排程不等于禁止所有事件生成。[排程](../../../raw/current/scripts/components/birdspawner.lua#L168-L180) [雨修正](../../../raw/current/scripts/components/birdspawner.lua#L322-L328) [恢复更新](../../../raw/current/scripts/components/birdspawner.lua#L108-L114) [事件批量生成](../../../raw/current/scripts/components/birdspawner.lua#L268-L310) [当前倍率](../../../raw/current/scripts/tuning.lua#L2355-L2356)
+常规下轮延迟在修正后的 min～max 内取随机；初次／强制重排改为 0～(max-min)，然后乘全局时间倍率。有来源修正时由调用者保证上下限有效；不能用“马上重排”推断立刻补齐数量。雨天倍率当前0.25，月雹后恢复阶段另加随 timer 变化的倍率；自然任务在月雹状态改为鸟尸体分支。事件 timer 还有独立批量掉尸体，夜间停止自然排程不等于禁止所有事件生成。[排程](../../../raw/current/scripts/components/birdspawner.lua#L168-L180) [雨修正](../../../raw/current/scripts/components/birdspawner.lua#L322-L328) [恢复更新](../../../raw/current/scripts/components/birdspawner.lua#L108-L114) [事件批量生成](../../../raw/current/scripts/components/birdspawner.lua#L268-L310) [当前倍率](../../../raw/current/scripts/tuning.lua#L2365-L2366)
 
 ## 典型接入
 
@@ -79,6 +79,7 @@ status: active
 
 相关：[[reference/components/birdattractor]]、[[reference/components/spawner]]、[[reference/components/periodicspawner]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

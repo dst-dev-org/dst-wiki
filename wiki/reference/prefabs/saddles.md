@@ -1,12 +1,12 @@
 ---
 title: "皮弗娄牛鞍具与鞍角（saddle_basic、saddle_war、saddle_race、saddle_wathgrithr、saddle_shadow、saddlehorn）"
 created: "2026-11-17"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "五个可装备鞍具与鞍角：配方与安装门、替换与甩落、骑乘属性与耐久、梦魇鞍具的破损修复、鞍角的卸鞍消耗与武器属性，以及驭牛鞍、喜庆鞍具、猛冲者鞍具和节日王座鞍具的皮肤 build 与换肤回调。"
 aliases: ["saddle_basic", "saddle_war", "saddle_race", "saddle_wathgrithr", "saddle_shadow", "saddlehorn", "saddle_basic_western", "saddle_basic_yotb", "saddle_basic_yotbalt", "saddle_race_advent", "saddle_war_advent", "鞍具", "闪亮鞍具", "战争鞍具", "战斗鞍具", "梦魇鞍具", "鞍角", "牛鞍", "驭牛鞍", "喜庆鞍具", "猛冲者鞍具", "节日王座鞍具"]
 tags: [prefab, item, recipe]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/saddle.lua", "prefabs/saddlehorn.lua", "prefabs/beefalo.lua", "components/saddler.lua", "components/unsaddler.lua", "components/rideable.lua", "components/rider.lua", "components/domesticatable.lua", "components/combat.lua", "components/locomotor.lua", "components/finiteuses.lua", "standardcomponents.lua", "actions.lua", "componentactions.lua", "bufferedaction.lua", "stategraphs/SGwilson.lua", "recipes.lua", "tuning.lua", "languages/chinese_s.po", "prefabs/skinprefabs.lua", "prefabskins.lua", "prefabskin.lua", "entityscript.lua", "skinsutils.lua"]
 reliability: verified
 validation: source-reviewed
@@ -30,9 +30,9 @@ status: active
 |---|---|---|
 | `saddle_basic`／`saddle_war`／`saddle_race`／`saddle_wathgrithr`／`saddle_shadow` | 五个都走 `MakeSaddle(name, data)`：内部 `fn()` 做 Transform／AnimState／Network → `MakeInventoryPhysics` → bank 固定 `saddlebasic`、build 取注册名、播 `idle`（梦魇鞍具循环）→ `MakeInventoryFloatable`（各档参数）→ 附加 tag（战争／战斗／梦魇带 `combatmount`，梦魇另带 `show_broken_ui`）→ `SetPristine` → 端分界；主模拟挂 `inspectable`、`inventoryitem`、`SetupSaddler()`、`finiteuses`（`forgerepairable` 为真时不接 `OnUsedUp`），再跑可选 `postinit`。[MakeSaddle](../../../raw/current/scripts/prefabs/saddle.lua#L256-L322) | **工厂是循环外的普通函数，`Prefab(name, fn, assets, data.prefabs)` 在函数体内执行一次、由文件尾部五次 `MakeSaddle` 调用展开**，所以 source_index 没有这五个 `Prefab("...")` 的字面命中。[展开点](../../../raw/current/scripts/prefabs/saddle.lua#L407-L412) |
 | `saddle_shadow_fx` | 同文件 `ShadowSaddleFx`，注册在五个鞍具之后 | FX 注册，不是鞍具；归 [[reference/prefabs/saddle_shadow_fx]]。[注册](../../../raw/current/scripts/prefabs/saddle.lua#L413-L413) |
-| `saddlehorn` | `fn()`：Transform／AnimState／Network → `MakeInventoryPhysics` → bank／build `saddlehorn`、播 `idle` → tag `weapon` → `MakeInventoryFloatable(inst, "med")` → `SetPristine`；主模拟 `weapon`（伤害与 `attackwear=3`）、`unsaddler` 标记、`finiteuses`（10 次、`ACTIONS.UNSADDLE` 每次 1）、`inspectable`、`inventoryitem`、`equippable`（换手部符号）、`MakeHauntableLaunch`。[L40-L69](../../../raw/current/scripts/prefabs/saddlehorn.lua#L40-L69) | 无 `saddler`；只提供 `unsaddler` 标记与 `UNSADDLE` 消耗；是武器也是工具。 |
+| `saddlehorn` | `fn()`：Transform／AnimState／Network → `MakeInventoryPhysics` → bank／build `saddlehorn`、播 `idle` → tag `weapon` → `MakeInventoryFloatable(inst, "med")` → `SetPristine`；主模拟 `weapon`（伤害与 `attackwear=3`）、`unsaddler` 标记、`finiteuses`（10 次、`ACTIONS.UNSADDLE` 每次 1）、`inspectable`、`inventoryitem`、`equippable`（换手部符号）、`MakeHauntableLaunch`。[L38-L67](../../../raw/current/scripts/prefabs/saddlehorn.lua#L38-L67) | 无 `saddler`；只提供 `unsaddler` 标记与 `UNSADDLE` 消耗；是武器也是工具。 |
 
-**名称核验**：`SADDLE_BASIC`＝**鞍具**、`SADDLE_RACE`＝**闪亮鞍具**、`SADDLE_WAR`＝**战争鞍具**、`SADDLE_WATHGRITHR`＝**战斗鞍具**、`SADDLE_SHADOW`＝**梦魇鞍具**、`SADDLEHORN`＝**鞍角**，六个 `NAMES` 键各命中一次。[基本／闪亮](../../../raw/current/scripts/languages/chinese_s.po#L348975-L348982)、[梦魇／战争／战斗](../../../raw/current/scripts/languages/chinese_s.po#L348985-L348997)、[鞍角](../../../raw/current/scripts/languages/chinese_s.po#L348970-L348972)
+**名称核验**：`SADDLE_BASIC`＝**鞍具**、`SADDLE_RACE`＝**闪亮鞍具**、`SADDLE_WAR`＝**战争鞍具**、`SADDLE_WATHGRITHR`＝**战斗鞍具**、`SADDLE_SHADOW`＝**梦魇鞍具**、`SADDLEHORN`＝**鞍角**，六个 `NAMES` 键各命中一次。[基本／闪亮](../../../raw/current/scripts/languages/chinese_s.po#L351680-L351687)、[梦魇／战争／战斗](../../../raw/current/scripts/languages/chinese_s.po#L351690-L351702)、[鞍角](../../../raw/current/scripts/languages/chinese_s.po#L351675-L351677)
 
 | 配方 | 材料 | 科技／站点 |
 |---|---|---|
@@ -45,20 +45,20 @@ status: active
 
 ### 鞍具皮肤
 
-表中前三个物品皮肤的 `base_prefab` 均为 `saddle_basic`，宿主皮肤表也一并列出。它们沿用普通鞍具的速度倍率 ×1.4、5 次耐久、空手骑乘攻击加成 0 和减伤 0。[宿主列表](../../../raw/current/scripts/prefabskins.lua#L1691-L1696)、[普通鞍具数据](../../../raw/current/scripts/prefabs/saddle.lua#L324-L331)、[调值](../../../raw/current/scripts/tuning.lua#L402-L410)、[默认减伤](../../../raw/current/scripts/components/saddler.lua#L53-L55)
+表中前三个物品皮肤的 `base_prefab` 均为 `saddle_basic`，宿主皮肤表也一并列出。它们沿用普通鞍具的速度倍率 ×1.4、5 次耐久、空手骑乘攻击加成 0 和减伤 0。[宿主列表](../../../raw/current/scripts/prefabskins.lua#L1703-L1708)、[普通鞍具数据](../../../raw/current/scripts/prefabs/saddle.lua#L324-L331)、[调值](../../../raw/current/scripts/tuning.lua#L402-L410)、[默认减伤](../../../raw/current/scripts/components/saddler.lua#L53-L55)
 
-Steam build 27075228 为闪亮鞍具和战争鞍具[首次建立皮肤列表](../../../raw/current/scripts/prefabskins.lua#L1697-L1704)。两项新注册均为 `item`，`rarity` 为 `Loyal`，`release_group` 为 188。[旧版列表](../../../raw/archive/build-26797476/scripts/prefabskins.lua#L1661-L1670)
+Steam build 27075228 为闪亮鞍具和战争鞍具[首次建立皮肤列表](../../../raw/current/scripts/prefabskins.lua#L1709-L1716)。两项新注册均为 `item`，`rarity` 为 `Loyal`，`release_group` 为 188。[旧版列表](../../../raw/archive/build-26797476/scripts/prefabskins.lua#L1661-L1670)
 
 | 皮肤注册 | 简中显示名 | 动画 build 与宿主 |
 |---|---|---|
-| `saddle_basic_western` | 驭牛鞍 | `saddle_basic_western`。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11088-L11096)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L407220-L407222) |
-| `saddle_basic_yotb` | 喜庆鞍具 | `saddle_basic_yotb`。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11098-L11106)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L407225-L407227) |
-| `saddle_basic_yotbalt` | 喜庆鞍具 | 仍用 `saddle_basic_yotb`。独立注册用 `build_name_override` 指向同一 build，初始化也传这个 build。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11108-L11117)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L407230-L407232) |
-| `saddle_race_advent` | 猛冲者鞍具（`STRINGS.SKIN_NAMES.saddle_race_advent`） | 与注册名同名，`base_prefab` 为闪亮鞍具 `saddle_race`。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11119-L11127)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L407235-L407237) |
-| `saddle_war_advent` | 节日王座鞍具（`STRINGS.SKIN_NAMES.saddle_war_advent`） | 与注册名同名，`base_prefab` 为战争鞍具 `saddle_war`。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11129-L11137)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L407240-L407242) |
+| `saddle_basic_western` | 驭牛鞍 | `saddle_basic_western`。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11223-L11231)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L410570-L410572) |
+| `saddle_basic_yotb` | 喜庆鞍具 | `saddle_basic_yotb`。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11233-L11241)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L410575-L410577) |
+| `saddle_basic_yotbalt` | 喜庆鞍具 | 仍用 `saddle_basic_yotb`。独立注册用 `build_name_override` 指向同一 build，初始化也传这个 build。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11243-L11252)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L410580-L410582) |
+| `saddle_race_advent` | 猛冲者鞍具（`STRINGS.SKIN_NAMES.saddle_race_advent`） | 与注册名同名，`base_prefab` 为闪亮鞍具 `saddle_race`。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11254-L11262)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L410585-L410587) |
+| `saddle_war_advent` | 节日王座鞍具（`STRINGS.SKIN_NAMES.saddle_war_advent`） | 与注册名同名，`base_prefab` 为战争鞍具 `saddle_war`。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11264-L11272)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L410590-L410592) |
 
 - **地面与物品栏**：`saddle_basic_init_fn` 调 `basic_init_fn`，用对应 build 换物品动画，物品图按 `GetSkinName()` 选取。它还用物品 GUID 和同一 build 调 `saddler:SetSwaps`。清除皮肤时恢复普通 build、默认物品图和无皮肤 GUID 的 `swap_saddle`。[物品外观](../../../raw/current/scripts/prefabskin.lua#L106-L141)、[鞍具回调](../../../raw/current/scripts/prefabskin.lua#L2031-L2038)、[替换字段](../../../raw/current/scripts/components/saddler.lua#L27-L31)
-- **闪亮与战争鞍具**：两项注册的 `init_fn` 分别调用 `saddle_race_init_fn`、`saddle_war_init_fn`，`CreatePrefabSkin` 按宿主名绑定 `saddle_race_clear_fn`、`saddle_war_clear_fn`。初始化先调 `basic_init_fn`，再调 `saddler:SetSwaps(build_name, "swap_saddle", inst.GUID)`。清除时先用 `basic_clear_fn` 恢复各自的默认 build 和物品图，再用同一默认 build 调 `SetSwaps`，保留 `swap_saddle`，省略第三个参数使 `skin_guid` 变为 `nil`。直接调用前需确认主模拟已添加 `saddler`。[绑定](../../../raw/current/scripts/prefabskin.lua#L4150-L4152)、[回调](../../../raw/current/scripts/prefabskin.lua#L2039-L2054)、[主模拟](../../../raw/current/scripts/prefabs/saddle.lua#L291-L302)
+- **闪亮与战争鞍具**：两项注册的 `init_fn` 分别调用 `saddle_race_init_fn`、`saddle_war_init_fn`，`CreatePrefabSkin` 按宿主名绑定 `saddle_race_clear_fn`、`saddle_war_clear_fn`。初始化先调 `basic_init_fn`，再调 `saddler:SetSwaps(build_name, "swap_saddle", inst.GUID)`。清除时先用 `basic_clear_fn` 恢复各自的默认 build 和物品图，再用同一默认 build 调 `SetSwaps`，保留 `swap_saddle`，省略第三个参数使 `skin_guid` 变为 `nil`。直接调用前需确认主模拟已添加 `saddler`。[绑定](../../../raw/current/scripts/prefabskin.lua#L4157-L4159)、[回调](../../../raw/current/scripts/prefabskin.lua#L2039-L2054)、[主模拟](../../../raw/current/scripts/prefabs/saddle.lua#L291-L302)
 - **装到牛背与骑乘**：`Rideable:SetSaddle` 在成功装鞍时读 `GetSkinBuild()`，存在 build 就用鞍的 GUID 执行 `OverrideItemSkinSymbol`，否则走 `saddler` 的普通符号覆盖。`GetSkinBuild()` 通过 `GetBuildForItem` 读取 `build_name_override`。上牛时 `Rider:Mount` 按 `saddler.skin_guid` 选择皮肤覆盖或普通覆盖，两者都读取 `swapbuild` 和 `swapsymbol`。[装鞍](../../../raw/current/scripts/components/rideable.lua#L136-L153)、[build 查询](../../../raw/current/scripts/entityscript.lua#L830-L838)、[覆盖取值](../../../raw/current/scripts/skinsutils.lua#L131-L138)、[骑乘](../../../raw/current/scripts/components/rider.lua#L81-L103)
 
 ## 关键流程
@@ -69,19 +69,19 @@ Steam build 27075228 为闪亮鞍具和战争鞍具[首次建立皮肤列表](..
 
 这是本批「鞍具装备与骑乘」的共享主章节；[[reference/prefabs/beef-bell]] 与 [[reference/prefabs/beefalo]] 只引用这里的接口与顺序。
 
-1. **候选动作**：玩家物品带 `saddler` 组件时，对一个带 `saddleable` tag 且不带 `dogrider_only` 的目标插入 `ACTIONS.SADDLE`（priority 1）；`saddleable` tag 由 `rideable` 组件在构造时加到宿主身上，所以「有这个 tag」不等于「当前允许装」。[动作入口](../../../raw/current/scripts/componentactions.lua#L1702-L1706)、[tag](../../../raw/current/scripts/components/rideable.lua#L54-L70)
-2. **动作结算**：`SADDLE.fn` 拒绝目标战斗中（`TARGETINCOMBAT`）、目标死亡、物品拟态；通过后推 `saddle` 事件、从背包 `RemoveItem`、调 `target.components.rideable:SetSaddle(doer, invobject)`。[SADDLE.fn](../../../raw/current/scripts/actions.lua#L4174-L4188)
+1. **候选动作**：玩家物品带 `saddler` 组件时，对一个带 `saddleable` tag 且不带 `dogrider_only` 的目标插入 `ACTIONS.SADDLE`（priority 1）；`saddleable` tag 由 `rideable` 组件在构造时加到宿主身上，所以「有这个 tag」不等于「当前允许装」。[动作入口](../../../raw/current/scripts/componentactions.lua#L1711-L1715)、[tag](../../../raw/current/scripts/components/rideable.lua#L54-L70)
+2. **动作结算**：`SADDLE.fn` 拒绝目标战斗中（`TARGETINCOMBAT`）、目标死亡、物品拟态；通过后推 `saddle` 事件、从背包 `RemoveItem`、调 `target.components.rideable:SetSaddle(doer, invobject)`。[SADDLE.fn](../../../raw/current/scripts/actions.lua#L4175-L4189)
 3. **安装门**：`SetSaddle` 先处理旧鞍（清 `swap_saddle` 符号、`RemoveChild`、`ReturnToScene`、推 `unequipped`、抛出点取牛当前位置并把 `y` 置 3（世界坐标）、`canride=false`），再看 `self.saddleable`：为真才 `AddChild`、`RemoveFromScene`、推 `equipped`、覆盖 `swap_saddle` 符号、`canride=true`；为假则把**新**鞍甩出并让牛对执行者 `SuggestTarget`。[SetSaddle](../../../raw/current/scripts/components/rideable.lua#L113-L164)
-4. **`saddleable` 来源**：牛在 `obediencedelta` 时按 `data.new >= TUNING.BEEFALO_SADDLEABLE_OBEDIENCE`（0.1）设置；读档时 `domesticatable:OnLoad` 先归零再 `DeltaObedience`，因此会重算一次。低于 0.1 时安装会被甩鞍，而不是动作不可见。[牛侧](../../../raw/current/scripts/prefabs/beefalo.lua#L661-L664)、[阈值](../../../raw/current/scripts/tuning.lua#L900-L902)
-5. **上牛**：`ACTIONS.MOUNT` 先看战斗状态（目标有战斗目标时，只有鞍带 `combatmount` 才允许），再要求 `rideable.canride`、未死、未冻结、未拴、未被骑；`rider:Mount` 另测 `TestObedience()`（牛要求 0.5）与 `TestRider`，通过后才把鞍的 `swap_saddle` 与 FX 转到骑手、把牛挂为子实体并 `SetRider`。[MOUNT.fn](../../../raw/current/scripts/actions.lua#L4141-L4165)、[Mount](../../../raw/current/scripts/components/rider.lua#L67-L108)、[服从阈值](../../../raw/current/scripts/tuning.lua#L900-L902)
-6. **骑乘中的消费点**：速度倍率只在 `rider:IsRiding()` 时乘进 `locomotor`；伤害加成只在骑手**空手（坐骑）**攻击分支加到 `basedamage`，并叠鞍的 `damagetypebonus`／`planardamage`（持武器分支改用武器伤害，不读鞍）；减伤在牛受击时读 `rideable.saddle`，与是否被骑无关。[速度](../../../raw/current/scripts/components/locomotor.lua#L178-L185)、[伤害](../../../raw/current/scripts/components/combat.lua#L922-L929)、[减伤](../../../raw/current/scripts/components/combat.lua#L634-L641)
+4. **`saddleable` 来源**：牛在 `obediencedelta` 时按 `data.new >= TUNING.BEEFALO_SADDLEABLE_OBEDIENCE`（0.1）设置；读档时 `domesticatable:OnLoad` 先归零再 `DeltaObedience`，因此会重算一次。低于 0.1 时安装会被甩鞍，而不是动作不可见。[牛侧](../../../raw/current/scripts/prefabs/beefalo.lua#L661-L664)、[阈值](../../../raw/current/scripts/tuning.lua#L906-L908)
+5. **上牛**：`ACTIONS.MOUNT` 先看战斗状态（目标有战斗目标时，只有鞍带 `combatmount` 才允许），再要求 `rideable.canride`、未死、未冻结、未拴、未被骑；`rider:Mount` 另测 `TestObedience()`（牛要求 0.5）与 `TestRider`，通过后才把鞍的 `swap_saddle` 与 FX 转到骑手、把牛挂为子实体并 `SetRider`。[MOUNT.fn](../../../raw/current/scripts/actions.lua#L4142-L4166)、[Mount](../../../raw/current/scripts/components/rider.lua#L67-L108)、[服从阈值](../../../raw/current/scripts/tuning.lua#L906-L908)
+6. **骑乘中的消费点**：速度倍率只在 `rider:IsRiding()` 时乘进 `locomotor`；伤害加成只在骑手**空手（坐骑）**攻击分支加到 `basedamage`，并叠鞍的 `damagetypebonus`／`planardamage`（持武器分支改用武器伤害，不读鞍）；减伤在牛受击时读 `rideable.saddle`，与是否被骑无关。[速度](../../../raw/current/scripts/components/locomotor.lua#L179-L186)、[伤害](../../../raw/current/scripts/components/combat.lua#L922-L929)、[减伤](../../../raw/current/scripts/components/combat.lua#L634-L641)
 7. **存档顺序**：鞍具由 `domesticatable:OnSave` 内的 `rideable:OnSaveDomesticatable` 存成 `saddle` 的 save record；读档时 `domesticatable:OnLoad` **先**恢复服从、**再**调 `rideable:OnLoadDomesticatable` 生成鞍，源码注释明确要求 domesticatable 先于 rideable 读档。[存档](../../../raw/current/scripts/components/domesticatable.lua#L216-L245)、[鞍记录](../../../raw/current/scripts/components/rideable.lua#L215-L233)
 
 ### 安装与替换
 
 - **已带鞍**：`SetSaddle` 总会先卸下旧鞍；一次只保留一个。用 SADDLE 动作替换时 `doer` 非 nil，旧鞍只会被 `FlingItem` 甩出，不会触发耐久消耗。[替换](../../../raw/current/scripts/components/rideable.lua#L113-L134)
 - **装不上**：`saddleable` 为假时新鞍被甩到牛附近，且牛对执行者 `SuggestTarget`；这不是「动作失败」，物品已经离开背包，需要自己捡回。[失败分支](../../../raw/current/scripts/components/rideable.lua#L158-L162)
-- **战斗中**：目标有战斗目标时 `SADDLE.fn` 直接返回 `TARGETINCOMBAT`；`UNSADDLE` 同理。[门禁](../../../raw/current/scripts/actions.lua#L4174-L4203)
+- **战斗中**：目标有战斗目标时 `SADDLE.fn` 直接返回 `TARGETINCOMBAT`；`UNSADDLE` 同理。[门禁](../../../raw/current/scripts/actions.lua#L4175-L4204)
 - **骑乘中更换**：动作链没有针对「执行者正在骑乘」的专门禁令；被骑的牛已被 `RemoveFromScene`，通常不可再被选中。给另一头牛上鞍、或在骑乘中卸鞍的实机可达性未运行验证。[挂载与移除场景](../../../raw/current/scripts/components/rider.lua#L67-L108)
 - **鞍槽与骑手**：`rideable.saddle` 是唯一数据源；骑手的 `rider:GetSaddle()` 只是镜像，`saddlechanged` 事件同步。改动鞍槽时不能只改镜像，否则速度／伤害读不到鞍。[rider 镜像](../../../raw/current/scripts/components/rider.lua#L1-L60)
 
@@ -89,13 +89,13 @@ Steam build 27075228 为闪亮鞍具和战争鞍具[首次建立皮肤列表](..
 
 | 路径 | 调用与结果 | 耐久 | 证据 |
 |---|---|---|---|
-| 鞍角卸鞍（UNSADDLE） | 物品带 `unsaddler`、目标 `saddled`、非右键 → `ACTIONS.UNSADDLE`（priority 3，`rmb=false`）→ `SetSaddle(doer, nil)`；SGwilson 播 21 帧动作，第 15 帧 `PerformBufferedAction` | **不扣鞍具耐久**；鞍角经 `finiteuses` 的 `UNSADDLE` 消耗扣 1 次（10 次用尽后 `inst.Remove`） | [动作入口](../../../raw/current/scripts/componentactions.lua#L1883-L1887)、[状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L7772-L7803)、[消耗](../../../raw/current/scripts/prefabs/saddlehorn.lua#L50-L54) |
+| 鞍角卸鞍（UNSADDLE） | 物品带 `unsaddler`、目标 `saddled`、非右键 → `ACTIONS.UNSADDLE`（priority 3，`rmb=false`）→ `SetSaddle(doer, nil)`；SGwilson 播 21 帧动作，第 15 帧 `PerformBufferedAction` | **不扣鞍具耐久**；鞍角经 `finiteuses` 的 `UNSADDLE` 消耗扣 1 次（10 次用尽后 `inst.Remove`） | [动作入口](../../../raw/current/scripts/componentactions.lua#L1892-L1896)、[状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L7776-L7807)、[消耗](../../../raw/current/scripts/prefabs/saddlehorn.lua#L48-L52) |
 | 强制甩鞍 | `SetSaddle(nil, nil)`：牛死亡、`shake_off_saddle` 状态（服从度 < `BEEFALO_KEEP_SADDLE_OBEDIENCE=0.4` 时在 idle／alert 超时随机进入） | `saddle:ListenForEvent("on_landed", OnSaddleDiscard)` 落地后 `finiteuses:Use()`，**扣 1 次** | [死亡](../../../raw/current/scripts/components/rideable.lua#L72-L74)、[甩鞍状态](../../../raw/current/scripts/stategraphs/SGBeefalo.lua#L225-L239)、[判定](../../../raw/current/scripts/stategraphs/SGBeefalo.lua#L152-L155)、[回调](../../../raw/current/scripts/components/rideable.lua#L44-L50) |
 | 普通鞍具用尽 | `OnUsedUp`：生成 `ground_chunks_breaking`，然后 `inst:Remove()` | 物品消失，不返还材料 | [OnUsedUp](../../../raw/current/scripts/prefabs/saddle.lua#L6-L9) |
-| 梦魇鞍具用尽 | `MakeForgeRepairable` 接管 `onfinished`：生成 `slurper_respawn`、移除 `saddler`、播 `broken`、加 `broken` tag、名字覆盖为 `BROKEN_FORGEDITEM` | 物品保留；用 `voidcloth` 修复后 `SetupSaddler()` 复原并去掉 `broken` | [破损](../../../raw/current/scripts/prefabs/saddle.lua#L17-L35)、[接线](../../../raw/current/scripts/prefabs/saddle.lua#L402-L402)、[工厂](../../../raw/current/scripts/standardcomponents.lua#L1851-L1879) |
+| 梦魇鞍具用尽 | `MakeForgeRepairable` 接管 `onfinished`：生成 `slurper_respawn`、移除 `saddler`、播 `broken`、加 `broken` tag、名字覆盖为 `BROKEN_FORGEDITEM` | 物品保留；用 `voidcloth` 修复后 `SetupSaddler()` 复原并去掉 `broken` | [破损](../../../raw/current/scripts/prefabs/saddle.lua#L17-L35)、[接线](../../../raw/current/scripts/prefabs/saddle.lua#L402-L402)、[工厂](../../../raw/current/scripts/standardcomponents.lua#L1644-L1672) |
 
 - 耐久只有「被甩落」这一条消耗路径：`finiteuses` 没有登记 SADDLE／UNSADDLE 的消耗，`saddler:SetDiscardedCallback(OnDiscarded)` 是唯一回调。[配置](../../../raw/current/scripts/prefabs/saddle.lua#L243-L254)
-- 鞍角自身：`finiteuses:SetMaxUses(10)`、`SetOnFinished(inst.Remove)`、`SetConsumption(ACTIONS.UNSADDLE, 1)`；消耗发生在 `bufferedaction` 的 `invobject:OnUsedAsItem` 阶段。[L50-L54](../../../raw/current/scripts/prefabs/saddlehorn.lua#L50-L54)、[统一入口](../../../raw/current/scripts/bufferedaction.lua#L24-L34)
+- 鞍角自身：`finiteuses:SetMaxUses(10)`、`SetOnFinished(inst.Remove)`、`SetConsumption(ACTIONS.UNSADDLE, 1)`；消耗发生在 `bufferedaction` 的 `invobject:OnUsedAsItem` 阶段。[L48-L52](../../../raw/current/scripts/prefabs/saddlehorn.lua#L48-L52)、[统一入口](../../../raw/current/scripts/bufferedaction.lua#L24-L34)
 
 ### 骑乘属性与消费点
 
@@ -107,10 +107,10 @@ Steam build 27075228 为闪亮鞍具和战争鞍具[首次建立皮肤列表](..
 | `saddle_wathgrithr` 战斗鞍具 | ×1.3 | +5 | 0.4×`multiplayer_armor_absorption_modifier` | 6 | `combatmount`；女武神技能配方 |
 | `saddle_shadow` 梦魇鞍具 | ×1.45 | +0 | 0.6×`multiplayer_armor_absorption_modifier` | 12 | 平面防御 15、平面伤害 18、对月阵营 ×1.1、受暗影伤害 ×0.9、`show_broken_ui` |
 
-- 数值来源：基本／战争／闪亮在 `tuning.lua` 的 `SADDLE_*` 段，战斗／梦魇在同文件的扩展段；表里是定义值，实际速度还受骑手与其它倍率相乘。[基本三档](../../../raw/current/scripts/tuning.lua#L402-L412)、[战斗](../../../raw/current/scripts/tuning.lua#L8088-L8091)、[梦魇](../../../raw/current/scripts/tuning.lua#L8458-L8465)
+- 数值来源：基本／战争／闪亮在 `tuning.lua` 的 `SADDLE_*` 段，战斗／梦魇在同文件的扩展段；表里是定义值，实际速度还受骑手与其它倍率相乘。[基本三档](../../../raw/current/scripts/tuning.lua#L402-L412)、[战斗](../../../raw/current/scripts/tuning.lua#L8119-L8122)、[梦魇](../../../raw/current/scripts/tuning.lua#L8489-L8496)
 - **伤害加成只给空手骑乘**：`Combat:CalcDamage` 只在 `weapon == nil` 且 `rider:IsRiding()` 的分支读 `rider:GetSaddle()`，把 `saddler:GetBonusDamage()` 加进 `basedamage`，再叠 `damagetypebonus`／`SpDamageUtil`；持武器或未骑乘时这段不执行。[伤害](../../../raw/current/scripts/components/combat.lua#L922-L929)
 - **减伤给牛**：牛受击时读 `rideable.saddle`，调 `saddler:ApplyDamage`：先按鞍的 `damagetyperesist` 乘类型抗性，再扣 `absorbpercent`，平面伤害再减 `planardefense`。这套只保护牛，不保护骑手。[ApplyDamage](../../../raw/current/scripts/components/saddler.lua#L61-L90)、[受击](../../../raw/current/scripts/components/combat.lua#L634-L641)
-- **速度倍率只给骑手**：`ServerGetSpeedMultiplier` 在 `rider:IsRiding()` 时乘 `saddler:GetBonusSpeedMult()`；空鞍或被甩下后不生效。[速度](../../../raw/current/scripts/components/locomotor.lua#L178-L185)
+- **速度倍率只给骑手**：`ServerGetSpeedMultiplier` 在 `rider:IsRiding()` 时乘 `saddler:GetBonusSpeedMult()`；空鞍或被甩下后不生效。[速度](../../../raw/current/scripts/components/locomotor.lua#L179-L186)
 - **鞍的额外组件**：梦魇鞍具的 `planardamage`／`planardefense`／`damagetypebonus`／`damagetyperesist` 都挂在鞍具物品上，由 `postinit` 添加；`planardamage`／`damagetypebonus` 随骑手空手攻击结算，`planardefense`／`damagetyperesist` 随牛受击结算。[接线](../../../raw/current/scripts/prefabs/saddle.lua#L383-L402)
 
 ### 梦魇鞍具
@@ -122,9 +122,9 @@ Steam build 27075228 为闪亮鞍具和战争鞍具[首次建立皮肤列表](..
 
 ## 鞍角
 
-- **只此一件卸鞍工具**：组件集合里只有 `unsaddler` 标记（空组件），`componentactions.unsaddler` 靠它给 `saddled` 目标插入 `UNSADDLE`；没有别的物品提供该组件。[组件](../../../raw/current/scripts/components/unsaddler.lua#L1-L5)、[动作](../../../raw/current/scripts/componentactions.lua#L1883-L1887)
-- **武器属性**：`weapon:SetDamage(TUNING.SADDLEHORN_DAMAGE)`（`wilson_attack*.5`）、`attackwear=3`；`equippable` 只改手上符号，不提供防御。[属性](../../../raw/current/scripts/prefabs/saddlehorn.lua#L44-L46)、[数值](../../../raw/current/scripts/tuning.lua#L378-L378)
-- **10 次寿命**：每次 `UNSADDLE` 扣 1，耗尽 `inst.Remove`；鞍具本身不因这次卸鞍掉耐久。[寿命](../../../raw/current/scripts/prefabs/saddlehorn.lua#L50-L54)
+- **只此一件卸鞍工具**：组件集合里只有 `unsaddler` 标记（空组件），`componentactions.unsaddler` 靠它给 `saddled` 目标插入 `UNSADDLE`；没有别的物品提供该组件。[组件](../../../raw/current/scripts/components/unsaddler.lua#L1-L5)、[动作](../../../raw/current/scripts/componentactions.lua#L1892-L1896)
+- **武器属性**：`weapon:SetDamage(TUNING.SADDLEHORN_DAMAGE)`（`wilson_attack*.5`）、`attackwear=3`；`equippable` 只改手上符号，不提供防御。[属性](../../../raw/current/scripts/prefabs/saddlehorn.lua#L42-L44)、[数值](../../../raw/current/scripts/tuning.lua#L378-L378)
+- **10 次寿命**：每次 `UNSADDLE` 扣 1，耗尽 `inst.Remove`；鞍具本身不因这次卸鞍掉耐久。[寿命](../../../raw/current/scripts/prefabs/saddlehorn.lua#L48-L52)
 - **配方位置**：独立成品，材料为树枝／骨头碎片／乌鸦羽毛，`TECH.SCIENCE_TWO`；不是其它配方的中间材料（`recipes.lua` 中无第二处 `Ingredient("saddlehorn", ...)`）。[配方](../../../raw/current/scripts/recipes.lua#L681-L681)
 
 ## 关联机制导航
@@ -136,9 +136,9 @@ Steam build 27075228 为闪亮鞍具和战争鞍具[首次建立皮肤列表](..
 | 组件：rideable（牛） | `SetSaddle`／`SetSaddleable`／`IsSaddled`／`canride`／`OnSaveDomesticatable` | 仅主模拟；`canride` 与 `saddled` 是 netvar 驱动的 tag | [[reference/components/rideable#关键接口]]；[接线](../../../raw/current/scripts/prefabs/beefalo.lua#L1197-L1201) |
 | 组件：rider（玩家） | 骑乘后镜像 `saddle`，读速度与伤害的入口 | 仅主模拟；`Mount` 前测服从与自定义 rider test | [[reference/components/rider#关键接口]]；[Mount](../../../raw/current/scripts/components/rider.lua#L67-L108) |
 | 组件：domesticatable（牛） | 存档顺序的宿主：先服从、后鞍 | 仅主模拟；`OnLoad` 中恢复 `obedience` 再调 `rideable:OnLoadDomesticatable` | [[reference/components/domesticatable#关键接口]]；[存读](../../../raw/current/scripts/components/domesticatable.lua#L216-L245) |
-| 组件：finiteuses（双方） | 鞍具的「甩落扣 1」、鞍角的「每次卸鞍扣 1」 | 仅主模拟；鞍具用尽走 `OnUsedUp`／梦魇走 `_onbroken` | [[reference/components/finiteuses#关键接口]]；[鞍具](../../../raw/current/scripts/prefabs/saddle.lua#L304-L310)、[鞍角](../../../raw/current/scripts/prefabs/saddlehorn.lua#L50-L54) |
+| 组件：finiteuses（双方） | 鞍具的「甩落扣 1」、鞍角的「每次卸鞍扣 1」 | 仅主模拟；鞍具用尽走 `OnUsedUp`／梦魇走 `_onbroken` | [[reference/components/finiteuses#关键接口]]；[鞍具](../../../raw/current/scripts/prefabs/saddle.lua#L304-L310)、[鞍角](../../../raw/current/scripts/prefabs/saddlehorn.lua#L48-L52) |
 | 组件：planardamage／planardefense／damagetypebonus／damagetyperesist（梦魇） | 给骑手加平面伤害与对月增伤，给牛加平面防御与暗影减伤 | 仅主模拟；破损时随 `saddler` 一起失效（组件仍在物品上，但鞍不可装） | [接线](../../../raw/current/scripts/prefabs/saddle.lua#L383-L402) |
-| SG／状态：`SGwilson` 的 `unsaddle` | 21 帧动作，第 15 帧执行缓冲动作 | 玩家侧 | [状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L7772-L7803) |
+| SG／状态：`SGwilson` 的 `unsaddle` | 21 帧动作，第 15 帧执行缓冲动作 | 玩家侧 | [状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L7776-L7807) |
 | FX：`saddle_shadow_fx` | 梦魇鞍具装备／卸下、骑手上下牛时切 owner | 服务端代理 + 客户端本地帧 | [[reference/prefabs/saddle_shadow_fx]]；[接线](../../../raw/current/scripts/prefabs/saddle.lua#L39-L53) |
 
 ## 典型接入
@@ -179,10 +179,10 @@ end)
 
 ## 常见陷阱与限制
 
-- **误区：装上鞍就掉耐久。** 原版只有无执行者的强制卸鞍才 `finiteuses:Use()` 扣鞍具耐久。**替换鞍不使用鞍角**：`SADDLE.fn` 直接把新鞍交给 `rideable:SetSaddle(doer, invobject)`，旧鞍被甩出但不扣耐久；**用鞍角卸鞍**时消耗的是鞍角自身 1 次（`finiteuses:SetConsumption(ACTIONS.UNSADDLE, 1)`），鞍具耐久不变。[耐久回调](../../../raw/current/scripts/prefabs/saddle.lua#L2-L4)、[替换](../../../raw/current/scripts/components/rideable.lua#L113-L134)、[SADDLE／UNSADDLE](../../../raw/current/scripts/actions.lua#L4174-L4203)、[鞍角消耗](../../../raw/current/scripts/prefabs/saddlehorn.lua#L50-L54)
+- **误区：装上鞍就掉耐久。** 原版只有无执行者的强制卸鞍才 `finiteuses:Use()` 扣鞍具耐久。**替换鞍不使用鞍角**：`SADDLE.fn` 直接把新鞍交给 `rideable:SetSaddle(doer, invobject)`，旧鞍被甩出但不扣耐久；**用鞍角卸鞍**时消耗的是鞍角自身 1 次（`finiteuses:SetConsumption(ACTIONS.UNSADDLE, 1)`），鞍具耐久不变。[耐久回调](../../../raw/current/scripts/prefabs/saddle.lua#L2-L4)、[替换](../../../raw/current/scripts/components/rideable.lua#L113-L134)、[SADDLE／UNSADDLE](../../../raw/current/scripts/actions.lua#L4175-L4204)、[鞍角消耗](../../../raw/current/scripts/prefabs/saddlehorn.lua#L48-L52)
 - **误区：`saddleable` tag 等于可装。** tag 由 `rideable` 构造时添加；真正决定是否接收新鞍的是 `rideable.saddleable` 布尔（服从度 ≥0.1 才为真），不满足时新鞍被甩出并激怒牛。[tag](../../../raw/current/scripts/components/rideable.lua#L54-L70)、[判定](../../../raw/current/scripts/components/rideable.lua#L136-L162)
-- **边界：耐久降低来自服从度，而不是战斗。** 服从度低于 0.4 时牛会在 idle／alert 超时进入 `shake_off_saddle`，把鞍甩掉并扣 1 次；0.4 与 0.1 都是定义值，不是玩家可见百分比。[阈值](../../../raw/current/scripts/tuning.lua#L900-L902)、[状态](../../../raw/current/scripts/stategraphs/SGBeefalo.lua#L152-L155)
-- **边界：鞍具的属性只在该用的位置结算。** 速度与空手攻击加成只在骑乘时生效，减伤在牛受击时生效；写成「装上就加移动速度」或「骑手也吃鞍的减伤」都不对。[速度](../../../raw/current/scripts/components/locomotor.lua#L178-L185)、[减伤](../../../raw/current/scripts/components/combat.lua#L634-L641)
+- **边界：耐久降低来自服从度，而不是战斗。** 服从度低于 0.4 时牛会在 idle／alert 超时进入 `shake_off_saddle`，把鞍甩掉并扣 1 次；0.4 与 0.1 都是定义值，不是玩家可见百分比。[阈值](../../../raw/current/scripts/tuning.lua#L906-L908)、[状态](../../../raw/current/scripts/stategraphs/SGBeefalo.lua#L152-L155)
+- **边界：鞍具的属性只在该用的位置结算。** 速度与空手攻击加成只在骑乘时生效，减伤在牛受击时生效；写成「装上就加移动速度」或「骑手也吃鞍的减伤」都不对。[速度](../../../raw/current/scripts/components/locomotor.lua#L179-L186)、[减伤](../../../raw/current/scripts/components/combat.lua#L634-L641)
 - **边界：梦魇鞍具没有诅咒。** 「暗影」体现在配方、光照、平面属性与破损修理上；诅咒与复活链在阴郁牛铃页。[梦魇属性](../../../raw/current/scripts/prefabs/saddle.lua#L365-L404)、[阴郁铃](../../../raw/current/scripts/prefabs/beef_bell.lua#L277-L283)
 - **边界：`saddle_race` 的 `butterflywings` 数量是 68。** 这是 `recipes.lua` 的字面值，不要按「蝴蝶翅膀×6」或「×8」改写。[配方](../../../raw/current/scripts/recipes.lua#L684-L684)
 
@@ -192,6 +192,7 @@ end)
 - 源码审阅：2026-11-17，Steam buildid 26474873；通读 `saddle.lua` 全文、`saddlehorn.lua` 全文、`saddler`／`unsaddler`／`rideable`／`rider`／`domesticatable` 相关段、`actions.lua` 的 SADDLE／UNSADDLE／MOUNT、`componentactions` 两处入口、`SGwilson` 的 unsaddle 状态、`SGBeefalo` 的甩鞍段、`combat`／`locomotor` 的消费点、`finiteuses`／`bufferedaction`／`standardcomponents` 的修理工厂、`recipes`／`tuning` 与名称键。
 - 未覆盖：各皮肤的实际显示与换肤交互、骑乘中替换鞍的实机可达性、鞍具被甩进海里后的落地与耐久结算、梦魇鞍具破损后修理的实际 UI 流程、多人同时给同一头牛上鞍的时序。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

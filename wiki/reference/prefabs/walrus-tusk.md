@@ -1,12 +1,12 @@
 ---
 title: "海象牙（walrus_tusk）"
 created: "2026-11-10"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "单注册物品海象牙：宿主掉落只有成年海象 0.50（无幸运基准；小海象与海象营地都不掉），拆解法杖可从步行手杖、刷子回收 1 牙，10 叠大件与三条配方。"
 aliases: ["walrus_tusk", "海象牙", "步行手杖材料", "刷子材料"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/walrus_tusk.lua", "prefabs/walrus.lua", "prefabs/walrus_camp.lua", "components/stackable.lua", "components/lootdropper.lua", "components/spellcaster.lua", "standardcomponents.lua", "recipes.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -32,11 +32,11 @@ size_class: simple
 - **堆叠 10 是显式的大件档**：`stackable.maxsize = TUNING.STACK_SIZE_LARGEITEM`＝10，不是小件默认的 40（S7）。[赋值](../../../raw/current/scripts/prefabs/walrus_tusk.lua#L30-L31)、[常量](../../../raw/current/scripts/tuning.lua#L81-L83)
 - **没有任何显式标签**：全文件只有 `AddComponent`，没有 `AddTag`；因此不参与"有标签才算"的过滤（如容器 `itemtestfn`、食谱标签判定）。[构造](../../../raw/current/scripts/prefabs/walrus_tusk.lua#L22-L35)
 - **不可燃、不可当燃料**：既没有 `MakeSmallBurnable` 也没有 `fuel`，与触手皮、针刺同批但不是同类材料。
-- **作祟只抛飞**：`MakeHauntableLaunch` 没有碎裂或转化分支。[helper](../../../raw/current/scripts/standardcomponents.lua#L1053-L1069)
+- **作祟只抛飞**：`MakeHauntableLaunch` 没有碎裂或转化分支。[helper](../../../raw/current/scripts/standardcomponents.lua#L1064-L1096)
 
 ### 名称核验
 
-`NAMES.WALRUS_TUSK`＝**海象牙**，是简中实显名（S1）；没有改名调用。[po 名称键](../../../raw/current/scripts/languages/chinese_s.po#L351804-L351807)
+`NAMES.WALRUS_TUSK`＝**海象牙**，是简中实显名（S1）；没有改名调用。[po 名称键](../../../raw/current/scripts/languages/chinese_s.po#L354519-L354522)
 
 ## 掉落来源
 
@@ -91,6 +91,7 @@ size_class: simple
   未覆盖：海象 AI、冰猎犬护卫、营地刷新计时；手杖／刷子／怀表的成品机制。
 - 游戏运行：未运行；概率与叠数为源码推导。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付回报。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

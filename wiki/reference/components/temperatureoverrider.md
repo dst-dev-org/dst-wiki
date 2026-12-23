@@ -1,12 +1,12 @@
 ---
 title: "temperatureoverrider"
 created: "2026-10-22"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "用已同步的范围实体覆盖当地环境温度，理解最近来源选择、眼球塔启停及禁止卸载的生命周期。"
 aliases: ["局部环境温度", "范围温度覆盖", "眼球塔温度", "temperatureoverrider"]
 tags: [component, lifecycle, network, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/temperatureoverrider.lua", "prefabs/deerclopseyeball_sentryward.lua", "components/inventoryitemholder.lua", "components/fumarolelocaltemperature.lua"]
 reliability: verified
 validation: source-reviewed
@@ -76,3 +76,4 @@ end)
 
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 components/fumarolelocaltemperature.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 1 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

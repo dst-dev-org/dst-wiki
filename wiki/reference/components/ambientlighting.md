@@ -1,12 +1,12 @@
 ---
 title: "ambientlighting"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "世界环境光组件：按昼夜相位/季节/满月/洞穴插值 SetAmbientColour，叠加天气亮度、夜视视觉通道与闪电屏幕闪光。"
 aliases: ["ambientlighting", "环境光", "环境颜色", "屏幕闪光"]
 tags: [component, mechanism, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/ambientlighting.lua", "prefabs/cave.lua", "prefabs/forest.lua", "prefabs/moon_fissure.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：世界组件（森林、洞穴、熔炉、暴食均装；洞穴在世界初始化早期安装，注释标明“light watchers 需要”），把相位/季节/月亮/天气换算为两条环境色通道并调 `TheSim:SetAmbientColour`（真实光）与 `SetVisualAmbientColour`（视觉覆盖）。颜色表全部是文件局部常量，不能运行时改表。[安装](../../../raw/current/scripts/prefabs/cave.lua#L333-L339) [森林安装](../../../raw/current/scripts/prefabs/forest.lua#L622) [颜色表](../../../raw/current/scripts/components/ambientlighting.lua#L11-L47)
+- 职责与适用：世界组件（森林、洞穴、熔炉、暴食均装；洞穴在世界初始化早期安装，注释标明“light watchers 需要”），把相位/季节/月亮/天气换算为两条环境色通道并调 `TheSim:SetAmbientColour`（真实光）与 `SetVisualAmbientColour`（视觉覆盖）。颜色表全部是文件局部常量，不能运行时改表。[安装](../../../raw/current/scripts/prefabs/cave.lua#L333-L339) [森林安装](../../../raw/current/scripts/prefabs/forest.lua#L625) [颜色表](../../../raw/current/scripts/components/ambientlighting.lua#L11-L47)
 - 优先使用：固定世界色调用 `overrideambientlighting` 事件（原版熔炉/暴食写法，但源码注释标记 NOT safe）；触发屏幕闪光用 `screenflash` 事件；查询当前视觉亮度供消费用 `GetVisualAmbientValue()`。[覆盖事件](../../../raw/current/scripts/components/ambientlighting.lua#L252-L259) [亮度查询](../../../raw/current/scripts/components/ambientlighting.lua#L289-L292) [消费示例](../../../raw/current/scripts/prefabs/moon_fissure.lua#L49)
 - 重要副作用：双通道独立插值，夜视玩家会把**视觉通道**换成灰白 `NIGHTVISION_COLOURS`（由 [[reference/components/playervision]] 的 `nightvision`/`nightvisionambientoverrides` 事件驱动）；真实通道不受夜视影响。[夜视切换](../../../raw/current/scripts/components/ambientlighting.lua#L179-L194)
 - 修改边界：更新自限——仅插值/闪光期间 StartUpdating，完成即停；LongUpdate 直接吸附到目标色。无 OnSave/OnLoad（视觉态每次重算）。[自限更新](../../../raw/current/scripts/components/ambientlighting.lua#L338-L347) [快进](../../../raw/current/scripts/components/ambientlighting.lua#L349-L359)
@@ -71,3 +71,4 @@ end
 
 相关：[[reference/components/playervision]]、[[reference/components/dsp]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

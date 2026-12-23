@@ -1,7 +1,7 @@
 ---
 title: "FX · 皮肤与装备挂件"
 created: "2026-11-07"
-updated: 2026-12-12
+updated: 2026-12-20
 type: index
 tags: [overview]
 ---
@@ -62,7 +62,7 @@ tags: [overview]
 | [[reference/prefabs/staff_lunarplant_fx|装备与物品持握跟随层 FX 族]] | 6 注册：亮茄魔杖／剑刃、暗影香炉、弹弓部件、雪人帽与滚雪球拖影 | `sword_lunarplant_blade_fx`、`thuriblebody`、`snowmanhat_fx` 等 / active |
 | [[reference/prefabs/hats|帽子跟随层与帽灯特效族]] | 12 注册：9 个 MakeFollowFx 跟随层（重建式）＋2 盏帽灯＋1 技术实体；mask_halfwit_fx 唯一生成点在舞台剧剧本 | `mask_halfwit_fx`、`minerhatlight`、`lunarplanthat_fx`、`tophat_container` 等 / active |
 | [[reference/prefabs/wagpunksteam_hat_up|WAGpunk 装备蒸汽]] | 4 注册：帽与护甲追踪阶段变化的上下蒸汽 | wagpunksteam_hat_down、wagpunksteam_armor_up、wagpunksteam_armor_down / active |
-| [[reference/prefabs/king_cane_fx|宿主持有与跟随的附属 FX 族]] | 7 注册：国王魔杖宝石/腐蚀、风铃装饰、牧者岩核、亮茄背层、月装置连接件、传送门掉落跟随与哈奇音乐地光 | `hermithouse_ornament_fx`、`moon_altar_link_contained`、`hutch_music_light_fx` 等 / active |
+| [[reference/prefabs/king_cane_fx|宿主持有与跟随的附属 FX 族]] | 6 注册，含国王魔杖宝石与腐蚀、隐士屋装饰和叮丁铃铛共用的挂饰、牧者岩核、亮茄背层、月装置连接件、传送门掉落跟随。哈奇音乐地光仅作对照 | `hermithouse_ornament_fx`、`moon_altar_link_contained`、`hutch_music_light_fx` 等 / active |
 | [[reference/prefabs/balloon_held_child|气球持握两层与彩带表现]] | 4 注册：联网代理＋非联网贴手客户对象（ballon 通道拼写陷阱）、彩带云混合载体（逐秒 AddDebuff、未置 persists 反例）、彩带气球 | `balloon_held_child`、`balloon_held_child_client`、`balloonparty_confetti_cloud`、`balloonparty_confetti_balloon` / active |
 | [[reference/prefabs/saddle_shadow_fx|梦魇鞍具跟随特效与暗影脚印]] | 2 注册：梦魇鞍具的跟随层（三段改主）与暗影脚印贴片 | `saddle_shadow_fx`、`saddle_shadow_footprint` / active |
 | [[reference/prefabs/bat_bosshat_fx|蝙蝠Boss系表现]] | 5 注册：蝙蝠帽三层栖立小蝠（DECOR 标签异例）、分裂残影、蝙蝠棒皮肤代理＋本地播放双实体、惊树 classified 定向可见 | `bat_bosshat_fx`、`bat_boss_shadow_split_fx`、`batbat_bats`、`battreefx` 等 / active |

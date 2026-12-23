@@ -1,12 +1,12 @@
 ---
 title: "skilltreeupdater"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "玩家技能树端组件：包装 skilltreedata 提供查询／激活／XP 三类接口，处理主机-客户端 RPC 分派与技能 blob 存读迁移。"
 aliases: ["技能树更新器", "技能点接口", "skilltreeupdater"]
 tags: [component, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/skilltreeupdater.lua", "prefabs/player_common.lua", "prefabs/player_common_extensions.lua", "networking.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,9 +17,9 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在每个玩家（[安装](../../../raw/current/scripts/prefabs/player_common.lua#L2518-L2520)），是技能树数据（skilltreedata）与游戏逻辑之间的抽象层；角色技能效果、技能 XP、UI 显示都经它读写（[消费例](../../../raw/current/scripts/prefabs/wortox.lua#L70-L71)）。
+- 职责与适用：挂在每个玩家（[安装](../../../raw/current/scripts/prefabs/player_common.lua#L2519-L2521)），是技能树数据（skilltreedata）与游戏逻辑之间的抽象层；角色技能效果、技能 XP、UI 显示都经它读写（[消费例](../../../raw/current/scripts/prefabs/wortox.lua#L70-L71)）。
 - 优先使用：技能效果判断用 `IsActivated(skill)`／`CountSkillTag(tag)`／`HasSkillTag(tag)`；加点经验用 `AddSkillXP(amount)`（[L27-L65](../../../raw/current/scripts/components/skilltreeupdater.lua#L27-L65)）。
-- 重要副作用：激活／取消／XP 三类操作按端分派——主机调 `SKILLTREE_DEFS` 的 onactivate／ondeactivate 回调并推 `onactivateskill_server` 等事件，客户端发 `RPC.SetSkillActivatedState`／`RPC.AddSkillXP`（[L84-L112](../../../raw/current/scripts/components/skilltreeupdater.lua#L84-L112)、[RPC 处理](../../../raw/current/scripts/networkclientrpc.lua#L1159-L1192)）。
+- 重要副作用：激活／取消／XP 三类操作按端分派——主机调 `SKILLTREE_DEFS` 的 onactivate／ondeactivate 回调并推 `onactivateskill_server` 等事件，客户端发 `RPC.SetSkillActivatedState`／`RPC.AddSkillXP`（[L84-L112](../../../raw/current/scripts/components/skilltreeupdater.lua#L84-L112)、[RPC 处理](../../../raw/current/scripts/networkclientrpc.lua#L1182-L1215)）。
 - 修改边界：存档是编码 blob（`EncodeSkillTreeData`），OnSave/OnLoad 只搬 blob；角色换肤／换角色经 `TransferComponent` 迁移（[L216-L235](../../../raw/current/scripts/components/skilltreeupdater.lua#L216-L235)）。
 
 ## 关键接口
@@ -70,3 +70,4 @@ end
 
 相关：[[reference/components/attunable]]、[[reference/components/experiencecollector]]（同属玩家成长侧）。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

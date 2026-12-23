@@ -1,12 +1,12 @@
 ---
 title: "planardefense"
 created: "2026-10-11"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: "component"
 summary: "为装备或受击实体设置位面防御，区分普通护甲吸收和特殊伤害抵消。"
 aliases: ["位面防御", "位面减伤", "装备位面抗性", "planardefense"]
 tags: ["component", "equipment", "mechanism"]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/combat.lua", "components/inventory.lua", "components/planardefense.lua", "components/spdamageutil.lua", "modutil.lua", "prefabs/armor_voidcloth.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -62,3 +62,4 @@ end)
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 相关：[[reference/components/armor]]；[[reference/components/planardamage]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 components/combat.lua、components/inventory.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 7 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

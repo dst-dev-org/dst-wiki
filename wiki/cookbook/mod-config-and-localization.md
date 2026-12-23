@@ -1,12 +1,12 @@
 ---
 title: 模组配置、本地化与兼容开关
 created: "2026-12-12"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: cookbook
 summary: 给木头名称加本地化后缀，分别读取世界开关与本机偏好，用独立翻译器加载 PO，并在名称已被接管时跳过。
 aliases: [模组配置开关, 客户端本地偏好, 服务端配置同步, STRINGS 注入, LoadPOFile, 多语言切换, mod-config-and-localization]
 tags: [cookbook, modding, global, data, ui, post-init, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - main.lua
   - mods.lua
@@ -37,7 +37,7 @@ status: active
 
 ## 适用条件
 
-想让房主统一决定是否启用材料标记，又允许玩家在自己这台机器上隐藏标记。下面用原版木头（`log`）演示。本机读到的两项都为真时，普通木头在简中环境显示为“木头 [材料]”，英文环境显示为“Log [Material]”。只改符合条件的实例显示名，配方、物品注册名和原版名称表保持原样。[木头注册](../../raw/current/scripts/prefabs/log.lua#L60) [英文名](../../raw/current/scripts/strings.lua#L1600) [简中名](../../raw/current/scripts/languages/chinese_s.po#L344870-L344872)
+想让房主统一决定是否启用材料标记，又允许玩家在自己这台机器上隐藏标记。下面用原版木头（`log`）演示。本机读到的两项都为真时，普通木头在简中环境显示为“木头 [材料]”，英文环境显示为“Log [Material]”。只改符合条件的实例显示名，配方、物品注册名和原版名称表保持原样。[木头注册](../../raw/current/scripts/prefabs/log.lua#L60) [英文名](../../raw/current/scripts/strings.lua#L1605) [简中名](../../raw/current/scripts/languages/chinese_s.po#L347555-L347557)
 
 先分清三个问题。谁加载模组由模组标志决定；哪一页显示某个配置项由界面筛选；代码到底用哪份值由读取参数和当前配置表决定。这里把世界开关当作**显示策略**。涉及游戏结算时，主模拟还要独立检查自己的规则，不能依赖客户端隐藏了某个选项。
 
@@ -198,5 +198,7 @@ install()
 - **停用与兼容。** 关闭其中一项并完整重载，或停用模组后重启。示例不注册常驻任务或事件。若自行增加热撤销，保留安装时的函数和子表引用，只在仍为同一对象时清理；后来的包装可能已捕获该回调，不能直接清掉对方的字段。参见 [[cookbook/postinit-and-mod-hooks#最小-demo|包装与撤销]]。
 
 核验范围为 Steam buildid `26797476` 的配置界面、保存与分端取值、服务器配置打包和加入侧读取、PO 解析及木头显示名消费。未覆盖引擎传输、文件打包与多模组加载顺序的实测，未启动游戏。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/cookbook/index|cookbook 场景导航]]。

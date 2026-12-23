@@ -1,12 +1,12 @@
 ---
 title: "bait"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "诱饵物品与 trap 的双向关联、被吃／偷／拾取通知；不内置吸引生物或鱼饵机制。"
 aliases: ["服务端解除熟胡萝卜诱饵关联", "陷阱诱饵", "诱饵被吃与偷走", "bait"]
 tags: [component, item, event, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/bait.lua", "components/trap.lua", "prefabs/veggies.lua", "componentactions.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：保存所属 Trap **组件**引用，监听被吃／偷／拾取／删除并通知该陷阱；不直接规定生物食谱、诱惑范围或海钓鱼饵。[完整组件](../../../raw/current/scripts/components/bait.lua#L1-L46)
 - 优先使用：建立关联走 trap:SetBait(item)，解除走同一 trap:RemoveBait()；仅赋 bait.trap 会漏目标端、位置与显示层序。捕获逻辑见 [[reference/components/trap]]。[设置与解除](../../../raw/current/scripts/components/trap.lua#L400-L424)
 - 重要副作用：oneaten 把 data.eater、onstolen 把 data.thief 交 BaitTaken；无绑定陷阱的偷窃事件还会尝试把本实体 GiveItem 给 thief。不能把 onstolen 当无效果通知。[被吃／偷](../../../raw/current/scripts/components/bait.lua#L7-L17)
-- 修改边界：服务端关联；动作候选靠目标 canbait 标签，执行移出执行者库存后 SetBait，不复查全部状态。吸引／进食与标签可见性需要实际食物和消费者协作。[候选](../../../raw/current/scripts/componentactions.lua#L1046-L1048) [动作](../../../raw/current/scripts/actions.lua#L1600-L1603)
+- 修改边界：服务端关联；动作候选靠目标 canbait 标签，执行移出执行者库存后 SetBait，不复查全部状态。吸引／进食与标签可见性需要实际食物和消费者协作。[候选](../../../raw/current/scripts/componentactions.lua#L1055-L1057) [动作](../../../raw/current/scripts/actions.lua#L1601-L1604)
 
 ## 关键接口
 
@@ -75,3 +75,4 @@ end)
 - 结构检查：本批格式、来源、链接／锚点、大小与登记；完整撤下事件例经已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；关联后吃／偷／拾取、撤下后周边再消费、层序与 GUID 恢复、满库存转移待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

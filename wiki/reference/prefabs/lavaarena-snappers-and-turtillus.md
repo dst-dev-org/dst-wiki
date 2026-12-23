@@ -1,12 +1,12 @@
 ---
 title: "熔炉鳄鱼指挥官与坦克龟"
 created: "2026-11-28"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "核对鳄鱼指挥官、坦克龟和喷吐特效的公共工厂，定位鳄鱼指挥官的黏液弹体依赖及活动后置边界。"
 aliases: ["snapper", "turtillus", "goo_spit_fx", "鳄鱼指挥官", "坦克龟", "鳄鱼指挥官喷吐特效", "鳄鱼指挥官的黏液弹体依赖"]
 tags: [prefab, creature, event, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lavaarena_snapper.lua", "prefabs/lavaarena_turtillus.lua", "prefabs/lavaarena.lua", "prefabs/fireball_projectile.lua", "components/lavaarenamobtracker.lua", "standardcomponents.lua", "prefablist.lua", "entityscript.lua", "strings.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -22,9 +22,9 @@ status: active
 
 ## 注册与构造
 
-`PREFABFILES` 加载 `lavaarena_snapper` 与 `lavaarena_turtillus`，熔炉世界工厂的预载依赖另列两种战斗单位 `snapper` 与 `turtillus`。喷吐 FX `goo_spit_fx` 由鳄鱼文件返回，并列在鳄鱼本体的依赖表。[文件清单](../../../raw/current/scripts/prefablist.lua#L656-L659) [世界依赖](../../../raw/current/scripts/prefabs/lavaarena.lua#L28-L36) [世界工厂](../../../raw/current/scripts/prefabs/lavaarena.lua#L158) [喷吐依赖](../../../raw/current/scripts/prefabs/lavaarena_snapper.lua#L17) [喷吐注册](../../../raw/current/scripts/prefabs/lavaarena_snapper.lua#L99)
+`PREFABFILES` 加载 `lavaarena_snapper` 与 `lavaarena_turtillus`，熔炉世界工厂的预载依赖另列两种战斗单位 `snapper` 与 `turtillus`。喷吐 FX `goo_spit_fx` 由鳄鱼文件返回，并列在鳄鱼本体的依赖表。[文件清单](../../../raw/current/scripts/prefablist.lua#L659-L662) [世界依赖](../../../raw/current/scripts/prefabs/lavaarena.lua#L28-L36) [世界工厂](../../../raw/current/scripts/prefabs/lavaarena.lua#L158) [喷吐依赖](../../../raw/current/scripts/prefabs/lavaarena_snapper.lua#L17) [喷吐注册](../../../raw/current/scripts/prefabs/lavaarena_snapper.lua#L99)
 
-两战斗单位均添加 Transform、AnimState、SoundEmitter、DynamicShadow、Network，调用角色物理 helper，循环 `idle_loop`，预挂 `fossilized` 覆盖 build 及 `LA_mob`、`monster`、`hostile`、`fossilizable` 标签。两单位的简中名按 `STRINGS.NAMES.SNAPPER`、`STRINGS.NAMES.TURTILLUS` 核对。`goo_spit_fx` 未找到对应的 `STRINGS.NAMES` 专名，文中用注册名定位，表内喷吐表现描述取自工厂与本体的依赖关系。[角色物理](../../../raw/current/scripts/standardcomponents.lua#L403-L421) [名称定义](../../../raw/current/scripts/strings.lua#L2887-L2888) [鳄鱼译名](../../../raw/current/scripts/languages/chinese_s.po#L349780-L349782) [龟译名](../../../raw/current/scripts/languages/chinese_s.po#L351195-L351197)
+两战斗单位均添加 Transform、AnimState、SoundEmitter、DynamicShadow、Network，调用角色物理 helper，循环 `idle_loop`，预挂 `fossilized` 覆盖 build 及 `LA_mob`、`monster`、`hostile`、`fossilizable` 标签。两单位的简中名按 `STRINGS.NAMES.SNAPPER`、`STRINGS.NAMES.TURTILLUS` 核对。`goo_spit_fx` 未找到对应的 `STRINGS.NAMES` 专名，文中用注册名定位，表内喷吐表现描述取自工厂与本体的依赖关系。[角色物理](../../../raw/current/scripts/standardcomponents.lua#L411-L429) [名称定义](../../../raw/current/scripts/strings.lua#L2896-L2897) [鳄鱼译名](../../../raw/current/scripts/languages/chinese_s.po#L352495-L352497) [龟译名](../../../raw/current/scripts/languages/chinese_s.po#L353910-L353912)
 
 | 注册名／工厂 | 专属构造、端分界与证据 |
 |---|---|
@@ -49,5 +49,6 @@ status: active
 
 - 源码审阅（2026-11-28，Steam build `26797476`）覆盖三个注册、两种单位的工厂与跟踪接线、喷吐 FX 的初态、黏液弹体的工厂参数及依赖。
 - 公共 `scripts` 的注册、生成调用及 SG／Brain 词根检索未闭合波次刷新、喷吐、坦克龟技能、伤害与掉落。对应 `lavaarena_event_server/` 实现缺失。动画包内容及帧长未核，未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/lavaarena-index|熔炉]]。

@@ -1,12 +1,12 @@
 ---
 title: "mast（桅杆）"
 created: 2026-10-21
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "船用桅杆：绑定船只、向 boatphysics 注册帆力与最大速度，并管理收帆/升帆的连续状态"
 aliases: ["桅杆", "帆力", "收帆", "升帆", "mast"]
 tags: [component, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/mast.lua", "components/boatphysics.lua", "prefabs/mast.lua", "tuning.lua", "actions.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -29,7 +29,7 @@ status: active
 |---|---|---|
 | `SetBoat(boat)` | `boat` 为船实体或 `nil` | 先 `boatphysics:RemoveMast(self)` 并移除旧船的 `onremove`/`death` 监听，再登记新船、把桅杆转到船朝向、加/移 `rotatableobject`；重复传同一船直接返回。[L108-L128](../../../raw/current/scripts/components/mast.lua#L108-L128) |
 | `sail_force` / `SetSailForce(set)` | 数值，默认 `TUNING.BOAT.MAST.BASIC.SAIL_FORCE` = 0.6 | 只保存数值，实际使用在 `CalcSailForce`；马瘤鲣桅杆在 prefab 中直接写 1.3。[默认值](../../../raw/current/scripts/components/mast.lua#L21-L29) |
-| `max_velocity` | 数值，默认 2.5 | 桅杆自身的速度上限；马瘤鲣为 4。与 `boatphysics.max_velocity`（全局倍率）相乘后还受 `MAX_ALLOWED_VELOCITY` 限制。[TUNING](../../../raw/current/scripts/tuning.lua#L4245-L4258) |
+| `max_velocity` | 数值，默认 2.5 | 桅杆自身的速度上限；马瘤鲣为 4。与 `boatphysics.max_velocity`（全局倍率）相乘后还受 `MAX_ALLOWED_VELOCITY` 限制。[TUNING](../../../raw/current/scripts/tuning.lua#L4263-L4276) |
 | `CalcSailForce()` | 返回数值 | 普通模式且已升帆：`sail_force * (1 - furlunits/furlunits_max)`；反向部署（`inverted`）在未升帆或过渡中按 `furlunits` 比例给力；其余为 0。[L86-L93](../../../raw/current/scripts/components/mast.lua#L86-L93) |
 | `CalcMaxVelocity()` | 返回数值 | 与帆力同一比例，乘 `max_velocity`；`boatphysics:GetMaxVelocity` 会把多条桅杆升序排序后按 1、0.7、0.49… 递减权重相加（先加较小值）。[L95-L102](../../../raw/current/scripts/components/mast.lua#L95-L102) |
 | `AddSailFurler(doer, strength)` / `RemoveSailFurler(doer)` | `strength` 为每秒收帆单位 | 登记拉帆者并置 `is_sail_transitioning`，从而启用 `OnUpdate`；`furlunits_max = 4.5`、无人时 `autounfurlunits = 8` 每秒回落。[L149-L161](../../../raw/current/scripts/components/mast.lua#L149-L161) |
@@ -46,7 +46,7 @@ status: active
 - 加载与端：prefab 文件由游戏 prefab 加载器加载；`fn_pre` 建 Transform/AnimState/Light/SoundEmitter/Network，`fn_pst` 仅在 `TheWorld.ismastersim` 为真时执行，客户端只拿到表现实体。[主机注册](../../../raw/current/scripts/prefabs/mast.lua#L404-L431)
 - 注册名与资源：`mast`（船用普通桅杆）、`mast_malbatross`、`mast_yotd` 分别注册；资源为对应 `anim/*.zip` 与迷你地图图标，物品形态是 `mast_item` 等部署套件。[注册](../../../raw/current/scripts/prefabs/mast.lua#L613-L623)
 - 单位与差异：普通/`mast_yotd` 用 `sail_force=0.6`、`max_velocity=2.5`；`mast_malbatross` 在 `fn_pst` 后覆盖为 `SAIL_FORCE=1.3`、`MAX_VELOCITY=4`，并调用 `SetReveseDeploy(true)`，因此其帆力方向与普通桅杆相反。[马瘤鲣覆盖](../../../raw/current/scripts/prefabs/mast.lua#L456-L462)
-- 生效与撤销：桅杆部署到船上后，构造函数下一帧自动绑定；玩家通过 `RAISE_SAIL`/`LOWER_SAIL_BOOST` 推动收放，动作是否出现由 `sailraised`/`saillowered`/`sail_transitioning` 标签决定。[动作条件](../../../raw/current/scripts/componentactions.lua#L590-L604)
+- 生效与撤销：桅杆部署到船上后，构造函数下一帧自动绑定；玩家通过 `RAISE_SAIL`/`LOWER_SAIL_BOOST` 推动收放，动作是否出现由 `sailraised`/`saillowered`/`sail_transitioning` 标签决定。[动作条件](../../../raw/current/scripts/componentactions.lua#L599-L613)
 - 拆除：锤子拆掉前若 `mast.boat ~= nil` 会 `SetBoat(nil)`，再 `Remove()`；船死亡时 `OnDeath` 置 `boat_death` 并解绑，实体移除时按有无船播放沉没/坍塌特效。[拆解](../../../raw/current/scripts/prefabs/mast.lua#L73-L85) [死亡](../../../raw/current/scripts/components/mast.lua#L141-L147)
 
 服务端最小挂接骨架（放在已 `SetPristine` 的自定义 prefab `fn_pst` 内；不是完整 prefab，部署/物理/动画需另备）：
@@ -80,3 +80,4 @@ inst.components.mast.max_velocity = 2.5
 相关页面：[[reference/components/boatphysics]]、[[reference/components/steeringwheel]]、[[reference/components/boatdrag]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

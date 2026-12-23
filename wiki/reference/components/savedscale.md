@@ -1,13 +1,13 @@
 ---
 title: "savedscale"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "把实体 Transform 缩放自动写入存档并在载入时恢复，适合尸体、鸟粪等生成时带随机缩放的可再生物件。"
 aliases: ["savedscale", "缩放存档", "保存实体缩放", "Transform 缩放持久化"]
 tags: [component, data]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/savedscale.lua", "prefabs/corpses.lua", "prefabs/guano.lua", "prefabs/rock_ice_temperature.lua", "prefabs/sharkboi_ice_hazard.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -27,15 +27,15 @@ status: active
 
 | 接口／字段 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
-| `OnSave()` | `-> {x=?, y=?, z=?}|nil` | `x` 仅当 `sx ~= 1`；`y` 仅当 `sy ~= sx`；`z` 仅当 `sz ~= sx`。等比缩放(如 1.5,1.5,1.5)只写 x。全默认返回 nil，EntityScript 跳过该键。[实现](../../../raw/current/scripts/components/savedscale.lua#L5-L14) [收集协议](../../../raw/current/scripts/entityscript.lua#L1928-L1935) |
-| `OnLoad(data)` | `data: {x?, y?, z?}` -> `nil` | `scale = data.x or 1`，再 `SetScale(scale, data.y or scale, data.z or scale)`；EntityScript 只在有存档数据时分发，data 不会为 nil。[实现](../../../raw/current/scripts/components/savedscale.lua#L16-L19) [分发](../../../raw/current/scripts/entityscript.lua#L1992-L2006) |
+| `OnSave()` | `-> {x=?, y=?, z=?}|nil` | `x` 仅当 `sx ~= 1`；`y` 仅当 `sy ~= sx`；`z` 仅当 `sz ~= sx`。等比缩放(如 1.5,1.5,1.5)只写 x。全默认返回 nil，EntityScript 跳过该键。[实现](../../../raw/current/scripts/components/savedscale.lua#L5-L14) [收集协议](../../../raw/current/scripts/entityscript.lua#L1936-L1943) |
+| `OnLoad(data)` | `data: {x?, y?, z?}` -> `nil` | `scale = data.x or 1`，再 `SetScale(scale, data.y or scale, data.z or scale)`；EntityScript 只在有存档数据时分发，data 不会为 nil。[实现](../../../raw/current/scripts/components/savedscale.lua#L16-L19) [分发](../../../raw/current/scripts/entityscript.lua#L2000-L2014) |
 
 ## 典型接入
 
 ### 让随机缩放的再生物件跨存档保持外观（原版参照）
 
 - 前提与选择：服务端挂载；corpses 在构造时按数据表 `SetScale(scale, scale, scale)`，同批挂 savedscale；guano、rock_ice_temperature、sharkboi_ice_hazard 同构挂载。[corpses 挂载](../../../raw/current/scripts/prefabs/corpses.lua#L748) [guano](../../../raw/current/scripts/prefabs/guano.lua#L117)
-- 生效与撤销：组件随实体存读自动工作，无注册回调、无撤销路径；移除组件后已有存档里的 savedscale 键会被 EntityScript 忽略（组件缺失时不分发）。[分发守卫](../../../raw/current/scripts/entityscript.lua#L2005-L2006)
+- 生效与撤销：组件随实体存读自动工作，无注册回调、无撤销路径；移除组件后已有存档里的 savedscale 键会被 EntityScript 忽略（组件缺失时不分发）。[分发守卫](../../../raw/current/scripts/entityscript.lua#L2013-L2014)
 - 原版依据：rocks 冰石等世界再生物件用同一组件维持视觉随机性；不涉及动画缩放或战斗碰撞体缩放。
 
 ```lua
@@ -58,3 +58,4 @@ inst.Transform:SetScale(scale, scale, scale)
 - 结构检查：2026-10-28 validate_page.py 通过（savedscale.md）；validate_source_links.py --strict 本页全部源码锚点通过；Lua 示例经 parser_probe --syntax-only 解析通过。
 - 游戏运行：未运行；缩放跨存档恢复未实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

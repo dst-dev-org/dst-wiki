@@ -1,12 +1,12 @@
 ---
 title: "guardian"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "守护者召唤组件：宿主累计召唤计数达阈值自动召唤或寻回守护者，计数衰减归零或守护者死亡时解除，供巢穴-守护兽绑定。"
 aliases: ["守护者召唤", "召唤守护兽", "guardian"]
 tags: [component, ai, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: standard
 sources: ["components/guardian.lua", "prefabs/mooseegg.lua", "actions.lua", "brains/mosslingbrain.lua", "stategraphs/SGmooseegg.lua"]
 reliability: verified
@@ -19,7 +19,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：维护"宿主 ↔ 守护者实体"的计数召唤关系（文件头注记：守护者由其他生物召唤，components/guardian.lua:1）。计数到 `threshold`（默认 20）自动召唤，衰减到 0 或守护者死亡／移除时解除（lines 43-60、118-137）。
-- 优先使用：原版唯一消费者麋鹿蛋巢——蛋孵化时 `SummonGuardian(母亲)`＋`DoDelta(1)`（stategraphs/SGmooseegg.lua:33-34），玩家逗弄走 `ACTIONS.SUMMONGUARDIAN → Call()`（actions.lua:1680-1683）。
+- 优先使用：原版唯一消费者麋鹿蛋巢——蛋孵化时 `SummonGuardian(母亲)`＋`DoDelta(1)`（stategraphs/SGmooseegg.lua:33-34），玩家逗弄走 `ACTIONS.SUMMONGUARDIAN → Call()`（actions.lua:1681-1684）。
 - 重要副作用：每次 `DoDelta` 推送 `summonsdelta` 事件（line 49）；每次计数变化都会重置 20 秒的衰减任务（lines 83-91）。
 - 修改边界：`OnRemoveFromEntity` 取消衰减并解绑守护者（lines 21-27）；守护者经 `death`／`onremove` 事件自动清引用（lines 17-18、29-41）。
 
@@ -72,3 +72,4 @@ end
 
 相关：[[reference/components/herd]]、[[reference/components/herdmember]]
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

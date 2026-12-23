@@ -1,12 +1,12 @@
 ---
 title: "sharklistener"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "世界级鲨鱼音效距离跟踪：周期测量玩家与在场鲨鱼的距离，写入玩家 _sharksoundparam 网络变量驱动本地焦点音效。"
 aliases: ["鲨鱼监听", "sharklistener"]
 tags: [component, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/sharklistener.lua", "prefabs/player_common.lua", "prefabs/shark.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,9 +18,9 @@ size_class: simple
 
 ## 快速判断
 
-- 职责与适用：挂在 TheWorld（forest.lua 注册，[L703](../../../raw/current/scripts/prefabs/forest.lua#L703)）的主机世界组件；监听 `ms_playerjoined/ms_playerleft` 维护玩家表、`sharkspawned` 事件登记鲨鱼（推送方 [shark.lua](../../../raw/current/scripts/prefabs/shark.lua#L349)），每 3 秒重算距离参数。
+- 职责与适用：挂在 TheWorld（forest.lua 注册，[L706](../../../raw/current/scripts/prefabs/forest.lua#L706)）的主机世界组件；监听 `ms_playerjoined/ms_playerleft` 维护玩家表、`sharkspawned` 事件登记鲨鱼（推送方 [shark.lua](../../../raw/current/scripts/prefabs/shark.lua#L349)），每 3 秒重算距离参数。
 - 优先使用：想让自定义鲨鱼类实体参与原版危险音效，只需在生成时推 `sharkspawned` 事件；组件无任何可调用的公开操作接口（除 GetDebugString），行为完全内部。
-- 重要副作用：直接写玩家实体的 `_sharksoundparam`（net_float，[player_common](../../../raw/current/scripts/prefabs/player_common.lua#L2562)）；本地客户端读该值驱动 TheFocalPoint 的 "shark" 循环音（[L1920-L1928](../../../raw/current/scripts/prefabs/player_common.lua#L1920-L1928)）。
+- 重要副作用：直接写玩家实体的 `_sharksoundparam`（net_float，[player_common](../../../raw/current/scripts/prefabs/player_common.lua#L2563)）；本地客户端读该值驱动 TheFocalPoint 的 "shark" 循环音（[L1920-L1928](../../../raw/current/scripts/prefabs/player_common.lua#L1920-L1928)）。
 - 修改边界：参数映射固定——30 距离内（DIST=30，[L13](../../../raw/current/scripts/components/sharklistener.lua#L13)）按最近距离 Remap 出 0..1，无接近鲨鱼时 3 秒后置 2（表示静音）。
 
 ## 关键接口
@@ -56,3 +56,4 @@ TheWorld:PushEvent("sharkspawned", {target = my_shark_ent})
 - 源码审阅：2026-10-28，Steam buildid 26230496；组件全文、player_common 的 net 变量与音效消费点、shark.lua 推送点。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

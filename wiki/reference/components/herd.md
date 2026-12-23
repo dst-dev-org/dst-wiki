@@ -1,12 +1,12 @@
 ---
 title: "herd"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "管理群体成员、聚集／合并与群体中心，向成员更新坐标并保存关联；区分繁殖、跟随和硬数量上限。"
 aliases: ["牛群目标上限改为二十", "群体成员管理", "牛群中心", "herd"]
 tags: [component, creature, ai, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/herd.lua", "components/herdmember.lua", "prefabs/beefaloherd.lua", "prefabs/lightninggoatherd.lua", "prefabs/grassgekkoherd.lua", "brains/beefalobrain.lua", "entityscript.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,8 +19,8 @@ status: active
 
 - 职责与适用：群体节点侧管理成员集合、收集／合并和中心坐标；成员侧引用／自动建群见 [[reference/components/herdmember]]。它不直接生成生物，也不等于随从主人。[构造](../../../raw/current/scripts/components/herd.lua#L15-L37) [更新](../../../raw/current/scripts/components/herd.lua#L195-L241)
 - 优先使用：完整登记／退出用 AddMember／RemoveMember；SetMaxSize 改 IsFull 的目标阈值，GatherNearbyMembers 按范围／标签收集。改牛群阈值见下文，不能把它当任何路径都不能超员的硬上限。
-- 重要副作用：登记会写成员 knownlocations.herd、设置 herdmember 引用并调用宿主回调；最后一个成员退出可触发宿主删除整个群体节点。繁殖、发情与实际走动由消费者实现。[增删](../../../raw/current/scripts/components/herd.lua#L101-L149) [宿主](../../../raw/current/scripts/prefabs/beefaloherd.lua#L113-L139)
-- 修改边界：本例仅改主模拟中的非联网牛群节点；保留成员、发情和周期生成配置。提高阈值不保证立刻出现更多牛，密度、亲本、季节与离屏条件仍有效。[工厂](../../../raw/current/scripts/prefabs/beefaloherd.lua#L102-L139) [繁殖资格](../../../raw/current/scripts/prefabs/beefaloherd.lua#L57-L81)
+- 重要副作用：登记会写成员 knownlocations.herd、设置 herdmember 引用并调用宿主回调；最后一个成员退出可触发宿主删除整个群体节点。繁殖、发情与实际走动由消费者实现。[增删](../../../raw/current/scripts/components/herd.lua#L101-L149) [宿主](../../../raw/current/scripts/prefabs/beefaloherd.lua#L109-L134)
+- 修改边界：本例仅改主模拟中的非联网牛群节点；保留成员、发情和周期生成配置。提高阈值不保证立刻出现更多牛，密度、亲本、季节与离屏条件仍有效。[工厂](../../../raw/current/scripts/prefabs/beefaloherd.lua#L98-L134) [繁殖资格](../../../raw/current/scripts/prefabs/beefaloherd.lua#L57-L81)
 
 ## 关键接口
 
@@ -34,7 +34,7 @@ status: active
 | `MergeNearbyHerds()`／`nomerging` | 无参数／可选 true | 自身未满且允许合并，搜索同 membertag、成员数<4 且总数能容纳的邻群；先 AddMember，再移除旧节点。跨群清理顺序见下文，不把它当保留全部双向关系的安全搬群协议。[实现](../../../raw/current/scripts/components/herd.lua#L172-L193) |
 | `SetUpdateRange(range)`／`updatepos`／`updateposincombat` | 范围／默认 true／默认 false | 有 updaterange 才做成员组件／物种标签清理与中心更新；超出此范围只不参与平均，不因此退群。平均还要求 updatepos 且 combat 存在无 target，或 updateposincombat=true；无 combat 不默认参与。[实现](../../../raw/current/scripts/components/herd.lua#L195-L230) |
 | `updateposfn(host, average)` | 返回位置；average 可 nil | 有 updaterange 时调用，接收可用成员的平均坐标或 nil，返回值直接读 x/y/z；必须总能返回有效位置，不把 nil 当“保留原位”。[实现](../../../raw/current/scripts/components/herd.lua#L218-L230) |
-| `SetAddMemberFn/SetRemoveMemberFn/SetOnEmptyFn/SetOnFullFn(fn)` | 增删 fn(host, member)；满空 fn(host) | setter 替换回调；原牛群添加回调向成员同步 entermood/leavemood，空群回调删除节点，扩展须保留所需宿主行为。[设置](../../../raw/current/scripts/components/herd.lua#L80-L94) [牛群回调](../../../raw/current/scripts/prefabs/beefaloherd.lua#L51-L55) [安装](../../../raw/current/scripts/prefabs/beefaloherd.lua#L119-L129) |
+| `SetAddMemberFn/SetRemoveMemberFn/SetOnEmptyFn/SetOnFullFn(fn)` | 增删 fn(host, member)；满空 fn(host) | setter 替换回调；原牛群添加回调向成员同步 entermood/leavemood，空群回调删除节点，扩展须保留所需宿主行为。[设置](../../../raw/current/scripts/components/herd.lua#L80-L94) [牛群回调](../../../raw/current/scripts/prefabs/beefaloherd.lua#L51-L55) [安装](../../../raw/current/scripts/prefabs/beefaloherd.lua#L115-L124) |
 
 ### 中心、关联与清理
 
@@ -42,7 +42,7 @@ status: active
 
 OnSave 仅保存成员 GUID 并返回引用；LoadPostPass 对已重建实体逐个 AddMember，因此会重新执行登记副作用，不按 maxsize 截断恢复。目标阈值、范围和回调由工厂／模组重新配置，不会因设过一次就自动持久化。[保存／重连](../../../raw/current/scripts/components/herd.lua#L243-L266)
 
-组件卸载的 OnRemoveFromEntity 只取消采样任务并去成员监听；群体实体删除的 OnRemoveEntity 才逐个 RemoveMember、清引用／坐标。引擎将两种钩子用于不同路径，不可只移除 herd 组件就认为双向关系已清理。[组件钩子](../../../raw/current/scripts/components/herd.lua#L39-L50) [卸载调用](../../../raw/current/scripts/entityscript.lua#L671-L679) [实体删除调用](../../../raw/current/scripts/entityscript.lua#L1739-L1750)
+组件卸载的 OnRemoveFromEntity 只取消采样任务并去成员监听；群体实体删除的 OnRemoveEntity 才逐个 RemoveMember、清引用／坐标。引擎将两种钩子用于不同路径，不可只移除 herd 组件就认为双向关系已清理。[组件钩子](../../../raw/current/scripts/components/herd.lua#L39-L50) [卸载调用](../../../raw/current/scripts/entityscript.lua#L671-L679) [实体删除调用](../../../raw/current/scripts/entityscript.lua#L1747-L1758)
 
 自动合并先在新群登记，再删除旧群，旧群的 RemoveMember 也会清成员侧引用／坐标；不要复制这种顺序自行实现任意搬群。合并后的多方引用一致性保留为运行待核验项，本批不提供迁群修复或保证。[合并](../../../raw/current/scripts/components/herd.lua#L173-L193) [旧群清理](../../../raw/current/scripts/components/herd.lua#L46-L50) [成员清理](../../../raw/current/scripts/components/herd.lua#L127-L149)
 
@@ -50,7 +50,7 @@ OnSave 仅保存成员 GUID 并返回引用；LoadPostPass 对已重建实体逐
 
 ### 普通牛群目标上限设为 20，保留繁殖门禁
 
-放目标模组 `modmain.lua`，无需资源，只处理 beefaloherd。原工厂用 herd 默认 maxsize，SetMaxSize 只调 IsFull 的阈值；完整生长／数量结果仍由原宿主控制。[默认值](../../../raw/current/scripts/components/herd.lua#L15-L37) [阈值](../../../raw/current/scripts/components/herd.lua#L76-L98) [宿主配置](../../../raw/current/scripts/prefabs/beefaloherd.lua#L113-L139) [Hook](../../../raw/current/scripts/modutil.lua#L593-L599)
+放目标模组 `modmain.lua`，无需资源，只处理 beefaloherd。原工厂用 herd 默认 maxsize，SetMaxSize 只调 IsFull 的阈值；完整生长／数量结果仍由原宿主控制。[默认值](../../../raw/current/scripts/components/herd.lua#L15-L37) [阈值](../../../raw/current/scripts/components/herd.lua#L76-L98) [宿主配置](../../../raw/current/scripts/prefabs/beefaloherd.lua#L109-L134) [Hook](../../../raw/current/scripts/modutil.lua#L593-L599)
 
 ```lua
 AddPrefabPostInit("beefaloherd", function(inst)
@@ -62,9 +62,9 @@ AddPrefabPostInit("beefaloherd", function(inst)
 end)
 ```
 
-`20` 是每个群体的目标阈值，不是全世界牛数或强制产量。CanSpawn 还要求合适亲本、范围内数量低于 BEEFALOHERD_MAX_IN_RANGE；periodicspawner 另有近处密度／离屏条件，mood 控制启动／停止。只改阈值不立即生成牛，也不重排生成计时。[资格](../../../raw/current/scripts/prefabs/beefaloherd.lua#L57-L81) [发情启停](../../../raw/current/scripts/prefabs/beefaloherd.lua#L28-L48) [生成配置](../../../raw/current/scripts/prefabs/beefaloherd.lua#L133-L139) 计时与密度见 [[reference/components/periodicspawner]]；发情条件、回调与存读见 [[reference/components/mood]]。
+`20` 是每个群体的目标阈值，不是全世界牛数或强制产量。CanSpawn 还要求合适亲本、范围内数量低于 BEEFALOHERD_MAX_IN_RANGE；periodicspawner 另有近处密度／离屏条件，mood 控制启动／停止。只改阈值不立即生成牛，也不重排生成计时。[资格](../../../raw/current/scripts/prefabs/beefaloherd.lua#L57-L81) [发情启停](../../../raw/current/scripts/prefabs/beefaloherd.lua#L28-L48) [生成配置](../../../raw/current/scripts/prefabs/beefaloherd.lua#L128-L134) 计时与密度见 [[reference/components/periodicspawner]]；发情条件、回调与存读见 [[reference/components/mood]]。
 
-新节点和重载重新应用；已有成员按 GUID 恢复，改小阈值也不驱逐超额成员。停用重载恢复工厂阈值，不回滚已生成生物。此例不修改 lightninggoatherd：山羊群另设 TUNING 上限、nomerging=true 和自己的周期配置。草蜥蜴群只挂 herd，其周期生成段位于注释块，不能据搜索命中当作活跃繁殖。[山羊群](../../../raw/current/scripts/prefabs/lightninggoatherd.lua#L27-L41) [草蜥蜴群](../../../raw/current/scripts/prefabs/grassgekkoherd.lua#L27-L44)
+新节点和重载重新应用；已有成员按 GUID 恢复，改小阈值也不驱逐超额成员。停用重载恢复工厂阈值，不回滚已生成生物。此例不修改 lightninggoatherd：山羊群另设 TUNING 上限、nomerging=true 和自己的周期配置。草蜥蜴群只挂 herd，其周期生成段位于注释块，不能据搜索命中当作活跃繁殖。[山羊群](../../../raw/current/scripts/prefabs/lightninggoatherd.lua#L31-L46) [草蜥蜴群](../../../raw/current/scripts/prefabs/grassgekkoherd.lua#L27-L44)
 
 ## 常见陷阱与限制
 
@@ -79,3 +79,4 @@ end)
 - 结构检查：格式、来源、链接／锚点、大小及唯一登记通过；完整阈值例通过已有 Full Moon Lua 5.1 syntax-only，不证明实际牛数／繁殖效果。
 - 游戏运行：未运行；聚集／满群／超额、迁移／合并、成员死亡／节点删除、中心战斗筛选、存读、发情／密度和其他模组直接加成员待实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

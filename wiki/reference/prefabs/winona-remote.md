@@ -1,12 +1,12 @@
 ---
 title: "称手遥控器（winona_remote）"
 created: "2026-11-16"
-updated: "2026-11-17"
+updated: "2026-12-20"
 type: prefab
 summary: "薇诺娜工程技能遥控器：以法术书选招、指向选点向投石机下达指令，靠电池电路充能；四招共用有电炮台筛选与最大范围，普通／元素齐射另设最小距离且元素齐射还查技能与元素电源，唤醒／加速无近距门槛；不是持续施法（channelcast）物品。"
 aliases: ["winona_remote", "薇诺娜遥控器", "称手遥控器", "Handy Remote"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/winona_remote.lua", "stategraphs/SGwinona_catapult.lua", "languages/chinese_s.po", "prefabs/winona_catapult.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：物品态工程遥控器。公共端挂 `spellbook`／`aoetargeting`，主模拟端挂 `fueled`／`circuitnode`／`powerload`／`aoespell`；四个法术把目标点转成对投石机的事件指令。官方简中名「称手遥控器」取自 `STRINGS.NAMES.WINONA_REMOTE`＝「Handy Remote」的简中译文。[工厂](../../../raw/current/scripts/prefabs/winona_remote.lua#L650-L753)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L352180-L352182)
+- 职责与适用：物品态工程遥控器。公共端挂 `spellbook`／`aoetargeting`，主模拟端挂 `fueled`／`circuitnode`／`powerload`／`aoespell`；四个法术把目标点转成对投石机的事件指令。官方简中名「称手遥控器」取自 `STRINGS.NAMES.WINONA_REMOTE`＝「Handy Remote」的简中译文。[工厂](../../../raw/current/scripts/prefabs/winona_remote.lua#L650-L753)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L354895-L354897)
 - 优先使用：需要「工程技能 + 手持遥控器 + 指向选点」控制投石机齐射／加速／唤醒／元素弹时用本工厂；持续施法／物品握手另见 [[reference/components/channelcastable]]、[[reference/components/channelcaster]]，本物品**没有**那两个组件。[法术表](../../../raw/current/scripts/prefabs/winona_remote.lua#L282-L417)
 - 重要副作用：燃料非空时，四招都在落点周围逐台筛炮台。任一单台回调返回真，施法成功并扣一次 `WINONA_REMOTE_COST`。没有回调返回真时返回 `NO_CATAPULTS`。投石机 SG 消费 `dovolley`／`doelementalvolley`，先查启用、存活和目标点，再按状态立即开火或入队。`activewakeup`／`catapultspeedboost` 分别由宿主的唤醒和加速回调消费。遥控器落地时接电路，被持有或离地时断开。[筛选](../../../raw/current/scripts/prefabs/winona_remote.lua#L25-L39)、[扣费与返回](../../../raw/current/scripts/prefabs/winona_remote.lua#L81-L88)、[齐射 SG](../../../raw/current/scripts/stategraphs/SGwinona_catapult.lua#L30-L59)、[唤醒](../../../raw/current/scripts/prefabs/winona_catapult.lua#L887-L891)、[加速](../../../raw/current/scripts/prefabs/winona_catapult.lua#L709-L717)、[监听](../../../raw/current/scripts/prefabs/winona_catapult.lua#L1132-L1133)、[接线](../../../raw/current/scripts/prefabs/winona_remote.lua#L504-L554)
 - 修改边界：法术启用条件在客户端从 `skilltreeupdater` 读，实际 `SpellFn` 只在 `TheWorld.ismastersim` 设置；客户端没有其他服务端法术逻辑。本页不展开 WX78 模块与技能树细节。[分端](../../../raw/current/scripts/prefabs/winona_remote.lua#L294-L298)
@@ -50,7 +50,7 @@ status: active
 
 - 前提与选择：`aoetargeting` 在 `SetPristine` 之前挂，模组 Hook 在 `modmain.lua` 用 `AddPrefabPostInit` 两端一并修改即可；`SetRange` 只写 `aoetargeting.range`，`playeractionpicker` 把该值作为 `CASTAOE` 动作的接近距离传给 `BufferedAction`。范围单位是地图距离，原值来自 `TUNING.WINONA_REMOTE_RANGE`。
 - 生效与撤销：改写实例上的指向设置，保留原 reticule、法术表与技能门槛；模组停用重载后按原工厂重建。
-- 作用边界：本例**只改施法动作的接近距离，不改手柄准星的选点范围**。手柄选点范围来自工厂另设的 `reticule.twinstickrange`，由 `reticule` 组件在 twinstick 偏移夹紧时读取，与 `SetRange` 写的 `range` 是两个字段；准星默认落点函数（`ReticuleTargetAllowWaterFn` 从前方 10 递减找点）与炮台围绕落点的 `WINONA_CATAPULT_MAX_RANGE` 检索也都各自独立。要把手柄选点一并改大，须同步修改 `reticule.twinstickrange`。[SetRange](../../../raw/current/scripts/components/aoetargeting.lua#L74-L80)、[动作距离](../../../raw/current/scripts/components/playeractionpicker.lua#L93-L98)、[twinstick 读取](../../../raw/current/scripts/components/reticule.lua#L253-L265)、[工厂字段](../../../raw/current/scripts/prefabs/winona_remote.lua#L686-L695)
+- 作用边界：本例**只改施法动作的接近距离，不改手柄准星的选点范围**。手柄选点范围来自工厂另设的 `reticule.twinstickrange`，由 `reticule` 组件在 twinstick 偏移夹紧时读取，与 `SetRange` 写的 `range` 是两个字段；准星默认落点函数（`ReticuleTargetAllowWaterFn` 从前方 10 递减找点）与炮台围绕落点的 `WINONA_CATAPULT_MAX_RANGE` 检索也都各自独立。要把手柄选点一并改大，须同步修改 `reticule.twinstickrange`。[SetRange](../../../raw/current/scripts/components/aoetargeting.lua#L74-L80)、[动作距离](../../../raw/current/scripts/components/playeractionpicker.lua#L166-L171)、[twinstick 读取](../../../raw/current/scripts/components/reticule.lua#L253-L265)、[工厂字段](../../../raw/current/scripts/prefabs/winona_remote.lua#L686-L695)
 
 ```lua
 AddPrefabPostInit("winona_remote", function(inst)
@@ -75,5 +75,7 @@ end)
 - 游戏运行：未运行；技能门禁、指向选点、耗能、充电与断链待实测。
 
 相关：[[reference/components/channelcastable]]、[[reference/components/channelcaster]]（仅作边界对照，本物品不挂这两组件）
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/machinery-automation-index|机械、自动化与角色装备边界（暂行索引）]]、[[index/reference/prefabs/index|Prefab 索引]]。

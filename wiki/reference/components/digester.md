@@ -1,12 +1,12 @@
 ---
 title: "digester"
 created: "2026-10-24"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "按周期从宿主 inventory 主栏选择物品类型并消耗一件，复用食人花的消化筛选与任务启停边界。"
 aliases: ["digester", "食人花消化", "库存定时消耗", "消化筛选", "TryDigest"]
 tags: [component, item, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/digester.lua", "components/inventory.lua", "prefabs/lureplant.lua", "entityscript.lua", "scheduler.lua"]
 reliability: verified
 validation: source-reviewed
@@ -51,7 +51,7 @@ status: active
 - **保护了某实例却仍被吃掉：** 同 prefab 的另一个实例可入候选，最终 ConsumeByName 按槽序消费，并不重跑筛选或检查 irreplaceable。不同实例具有不同资格时，原筛选不能提供最终授权保证。[记录名字](../../../raw/current/scripts/components/digester.lua#L18-L31) [最终消费](../../../raw/current/scripts/components/inventory.lua#L1778-L1785)
 - **给箱子加组件期待消化容器内容：** 组件只读 inventory；只有 container 时每次都直接跳过，而且原周期任务继续存在。先选正确的持有模型，不把两种组件当成同名接口。[入口](../../../raw/current/scripts/components/digester.lua#L14-L18)
 - **改 digesttime 就立即变速：** 已创建任务保留原周期；组件没有专用重启 API。直接 TryDigest 是立即尝试消费，不是更改任务周期的 setter。[构造](../../../raw/current/scripts/components/digester.lua#L1-L10) [直接执行](../../../raw/current/scripts/components/digester.lua#L14-L31)
-- **移组件或取消一次 task 就完成清理：** 没有 OnRemoveFromEntity；构造的匿名 gotnewitem 监听仍捕获旧组件，task=nil 时还会新建任务。动态替换应设计完整任务和监听清理，不只 RemoveComponent 或一次 Cancel；整个宿主删除才会清事件和 pending tasks。[匿名监听](../../../raw/current/scripts/components/digester.lua#L5-L10) [移组件](../../../raw/current/scripts/entityscript.lua#L670-L683) [移实体](../../../raw/current/scripts/entityscript.lua#L1741-L1746)
+- **移组件或取消一次 task 就完成清理：** 没有 OnRemoveFromEntity；构造的匿名 gotnewitem 监听仍捕获旧组件，task=nil 时还会新建任务。动态替换应设计完整任务和监听清理，不只 RemoveComponent 或一次 Cancel；整个宿主删除才会清事件和 pending tasks。[匿名监听](../../../raw/current/scripts/components/digester.lua#L5-L10) [移组件](../../../raw/current/scripts/entityscript.lua#L670-L683) [移实体](../../../raw/current/scripts/entityscript.lua#L1749-L1754)
 - **存档恢复保留剩余消化秒数：** 组件无存读方法，工厂重新创建任务；库存持久化与消化计时是两件事，不承诺恢复上次周期进度。[完整定义](../../../raw/current/scripts/components/digester.lua#L1-L41)
 
 ## 验证记录
@@ -61,3 +61,4 @@ status: active
 - 结构检查：本页格式、来源、本地链接及源码锚点严格检查通过；无新增完整 Lua 示例，导航登记由本批统一检查。
 - 游戏运行：未运行；同 prefab 实例筛选差异、重新入栏调度、动态卸载和存读时序未实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

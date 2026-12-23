@@ -1,12 +1,12 @@
 ---
 title: "gym"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "卡墩训练器械逻辑：接收受训者、按 timer 倒计时循环训练并在结束时施加训练效果，夜晚自动休息。"
 aliases: ["卡墩健身房", "gym", "训练器械"]
 tags: [component, callback]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/gym.lua", "prefabs/rat_gym.lua", "stategraphs/SGrat_gym.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -57,7 +57,7 @@ inst.components.gym:SetTrainee(trainee)
 inst.components.gym:StartTraining(inst)
 ```
 
-- 调整与验证：默认训练时长为 3 个时段（[调参](../../../raw/current/scripts/tuning.lua#L5204)）；`trainee.training` 计数由组件维护，回调内直接读取即可。
+- 调整与验证：默认训练时长为 3 个时段（[调参](../../../raw/current/scripts/tuning.lua#L5222)）；`trainee.training` 计数由组件维护，回调内直接读取即可。
 
 ## 常见陷阱与限制
 
@@ -70,3 +70,4 @@ inst.components.gym:StartTraining(inst)
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

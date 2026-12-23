@@ -1,12 +1,12 @@
 ---
 title: "waxable"
 created: "2026-10-23"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "给目标接入打蜡回调，区分材料匹配、成功消耗、物品替换与持久化的责任。"
 aliases: ["物品打蜡", "巨型作物防腐", "雪人喷蜡", "打蜡成功才消耗", "waxable"]
 tags: [component, item, callback, actions, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/waxable.lua", "components/wax.lua", "componentactions.lua", "actions.lua", "prefabs/veggies.lua", "prefabs/snowman.lua", "prefabs/hats.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在被打蜡的目标上，通过 `waxfn(target, doer, waxitem)` 实现防腐、转换或停止融化；仅挂组件不自带这些效果。材料侧用 [[reference/components/wax]]。[回调与消耗](../../../raw/current/scripts/components/waxable.lua#L38-L62)
-- 优先使用：`SetWaxfn(fn)` 设置效果，返回 true 才消费材料；需要喷雾时 `SetNeedsSpray(true)`，普通蜡用 false。普通动作还要求材料和目标喷雾标签严格相等。[setter](../../../raw/current/scripts/components/waxable.lua#L26-L36) [发现条件](../../../raw/current/scripts/componentactions.lua#L1932-L1936)
+- 优先使用：`SetWaxfn(fn)` 设置效果，返回 true 才消费材料；需要喷雾时 `SetNeedsSpray(true)`，普通蜡用 false。普通动作还要求材料和目标喷雾标签严格相等。[setter](../../../raw/current/scripts/components/waxable.lua#L26-L36) [发现条件](../../../raw/current/scripts/componentactions.lua#L1941-L1945)
 - 重要副作用：回调先执行，成功后按 finiteuses→stackable→整件删除的优先级消费；目标可在回调内替换自己或移除 waxable，组件不会额外保护／回滚。[消费顺序](../../../raw/current/scripts/components/waxable.lua#L43-L58) [替换目标](../../../raw/current/scripts/prefabs/veggies.lua#L290-L309)
 - 修改边界：服务端配置组件；客户端动作依赖标签。组件仅管理标签和转发，不自带存档、同步完成状态或失败原因；这些由宿主承担。[标签与构造](../../../raw/current/scripts/components/waxable.lua#L1-L24) [移除](../../../raw/current/scripts/components/waxable.lua#L64-L67) [宿主存读](../../../raw/current/scripts/prefabs/hats.lua#L6010-L6026)
 
@@ -58,9 +58,9 @@ AddPrefabPostInit("pumpkinhat", function(inst)
 end)
 ```
 
-原版 `MakeHat("pumpkin")` 通过 `name.."hat"` 注册为 `pumpkinhat`，服务端挂 waxable。原回调移除 perishable／waxable、设置网络蜡状态，并在 OnSave／OnLoad 保存恢复 `data.waxed`。[注册名](../../../raw/current/scripts/prefabs/hats.lua#L16-L20) [工厂选择](../../../raw/current/scripts/prefabs/hats.lua#L6961-L6966) [导出](../../../raw/current/scripts/prefabs/hats.lua#L7947) [挂载](../../../raw/current/scripts/prefabs/hats.lua#L6167-L6176) [原回调](../../../raw/current/scripts/prefabs/hats.lua#L6058-L6085) [持久化](../../../raw/current/scripts/prefabs/hats.lua#L6010-L6026)
+原版 `MakeHat("pumpkin")` 通过 `name.."hat"` 注册为 `pumpkinhat`，服务端挂 waxable。原回调移除 perishable／waxable、设置网络蜡状态，并在 OnSave／OnLoad 保存恢复 `data.waxed`。[注册名](../../../raw/current/scripts/prefabs/hats.lua#L16-L20) [工厂选择](../../../raw/current/scripts/prefabs/hats.lua#L7242-L7247) [导出](../../../raw/current/scripts/prefabs/hats.lua#L8387) [挂载](../../../raw/current/scripts/prefabs/hats.lua#L6167-L6176) [原回调](../../../raw/current/scripts/prefabs/hats.lua#L6058-L6085) [持久化](../../../raw/current/scripts/prefabs/hats.lua#L6010-L6026)
 
-失败只返回 false，不消费蜂蜡；将帽子放到地面再执行时才沿用原行为。代码不隐藏原交互菜单，也不添加专用失败台词。已打蜡帽读档仍走原恢复逻辑；本包装不加任务、监听或额外存档状态，无需新增清理。替换目标 Prefab 前，重新核验目标组件、回调及持有语义。[消费门槛](../../../raw/current/scripts/components/waxable.lua#L43-L58) [动作转发](../../../raw/current/scripts/actions.lua#L5547-L5554)
+失败只返回 false，不消费蜂蜡；将帽子放到地面再执行时才沿用原行为。代码不隐藏原交互菜单，也不添加专用失败台词。已打蜡帽读档仍走原恢复逻辑；本包装不加任务、监听或额外存档状态，无需新增清理。替换目标 Prefab 前，重新核验目标组件、回调及持有语义。[消费门槛](../../../raw/current/scripts/components/waxable.lua#L43-L58) [动作转发](../../../raw/current/scripts/actions.lua#L5555-L5562)
 
 ### 按目标效果选择原版模式
 
@@ -74,7 +74,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **要求喷雾不等于严格校验所有材料：** 裸 `Wax` 对“没有 wax 的非 nil 物品”不会因喷雾需求自动拒绝；普通目标也不拒绝喷雾。玩家菜单的严格匹配不能替代自定义调用者的检查。[执行门禁](../../../raw/current/scripts/components/waxable.lua#L38-L41) [菜单门禁](../../../raw/current/scripts/componentactions.lua#L2564-L2568)
+- **要求喷雾不等于严格校验所有材料：** 裸 `Wax` 对“没有 wax 的非 nil 物品”不会因喷雾需求自动拒绝；普通目标也不拒绝喷雾。玩家菜单的严格匹配不能替代自定义调用者的检查。[执行门禁](../../../raw/current/scripts/components/waxable.lua#L38-L41) [菜单门禁](../../../raw/current/scripts/componentactions.lua#L2573-L2577)
 - **回调做完效果却没 return true：** nil／false 不消费，效果也不会回滚；返回真值前完成必需处理，失败前避免不可逆副作用。[顺序](../../../raw/current/scripts/components/waxable.lua#L43-L58)
 - **先在回调删除材料：** 组件成功后仍访问 waxitem 的组件并消费；让组件负责消费，回调只实现目标效果。[消费](../../../raw/current/scripts/components/waxable.lua#L44-L55)
 - **只添加组件没有菜单：** waxable 标签来自 waxfn 非空；巨型作物、南瓜帽在共同构造预加标签，服务端再配置组件。对新网络目标保留客户端标签与服务端实际资格的一致性。[标签回调](../../../raw/current/scripts/components/waxable.lua#L1-L7) [作物](../../../raw/current/scripts/prefabs/veggies.lua#L847-L849) [帽子](../../../raw/current/scripts/prefabs/hats.lua#L6109-L6110)
@@ -88,3 +88,4 @@ end)
 - 游戏运行：未运行；持有时失败、落地成功、材料消费及打蜡后读档需实测。
 - 结构检查：页面格式／链接、源码锚点严格检查及完整 modmain 的 Lua 5.1 语法检查通过。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

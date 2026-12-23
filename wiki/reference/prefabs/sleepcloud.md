@@ -1,13 +1,13 @@
 ---
 title: "睡眠云与孢子云（sleepcloud 与 sporecloud 两族五注册）"
 created: "2026-11-04"
-updated: "2026-11-15"
+updated: "2026-12-20"
 type: prefab
 summary: "两族同构云实体：sleepcloud／sleepcloud_lunar 持续范围催眠，sporecloud 持续范围伤害并加速腐败；各由本地底座、7 片 overlay 与 net_tinybyte 状态组成，逐注册核验生成点、端、父挂与清理。"
 aliases: ["sleepcloud", "sleepcloud_lunar", "sleepcloud_overlay", "sporecloud", "sporecloud_overlay", "睡眠云", "孢子云", "睡眠云特效", "孢子云特效"]
 tags: [prefab, fx, server-client]
 size_class: complex
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/sleepcloud.lua", "prefabs/sporecloud.lua", "prefabs/sleepbomb.lua", "prefabs/moon_mushroom.lua", "prefabs/sporebomb.lua", "prefabs/mushroomsprout.lua", "prefabs/toadstool.lua", "stategraphs/SGtoadstool.lua", "components/aura.lua", "components/combat.lua", "components/perishable.lua", "widgets/fumeover.lua", "widgets/countdownbeta.lua", "prefablist.lua", "fx.lua", "prefabs/alterguardian_phase4_lunarrift.lua", "prefabs/bomb_lunarplant.lua", "prefabs/charliearena_spike.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 职责与适用：本页收 5 个注册——`sleepcloud` 是睡眠炸弹命中后的睡眠云（混合：0.5s 周期 `DoAreaDrowsy`＋20s `disperse` timer）；`sporecloud` 是毒菌蟾蜍的孢子炸弹／烧毁的孢子帽产生的孢子云（混合：combat 默认伤害＋aura 半径与 tick＋60s timer）；`sleepcloud_lunar` 是月亮蘑菇触发的蓝色变体；`sleepcloud_overlay`／`sporecloud_overlay` 是纯 FX。两族不在 `fx.lua` 通用注册表，各由独立 prefab 工厂构造。[睡眠云工厂](../../../raw/current/scripts/prefabs/sleepcloud.lua#L313-L363)、[孢子云工厂](../../../raw/current/scripts/prefabs/sporecloud.lua#L313-L388)
 - 尺寸档：`complex`。5 个注册、两套玩法（催眠／伤害＋腐败）、底座／overlay／状态三部分和新建／读档／消散三条生命周期分支需要整体说明；不是因为源码行数升档。
 - 优先使用：查“谁让人睡着、谁造成伤害”先看下面的玩法归属；查 5 个注册的工厂、端与初始化看“注册与构造”；查生成宿主和清理看“关联机制导航”；纯表现差异看 overlay 行。
-- 重要副作用：睡眠云每 0.5s 对半径 3.5 内目标结算，非 PVP 仅 `sleeper` 生物（玩家被排除），PVP 才把玩家纳入并走 `grogginess`；孢子云每 1s 对半径 3.5 内目标造成 20 伤害，并让新鲜度物品每 tick 减少 0.07（7 个百分点），两者都在 `disperse` 后播放 pst 并在 3 秒后移除。[睡眠筛选](../../../raw/current/scripts/prefabs/sleepcloud.lua#L238-L307)、[孢子配置](../../../raw/current/scripts/prefabs/sporecloud.lua#L358-L367)、[ReducePercent](../../../raw/current/scripts/components/perishable.lua#L235-L238)
+- 重要副作用：睡眠云每 0.5s 对半径 3.5 内目标结算，非 PVP 仅 `sleeper` 生物（玩家被排除），PVP 才把玩家纳入并走 `grogginess`；孢子云每 1s 对半径 3.5 内目标造成 20 伤害，并让新鲜度物品每 tick 减少 0.07（7 个百分点），两者都在 `disperse` 后播放 pst 并在 3 秒后移除。[睡眠筛选](../../../raw/current/scripts/prefabs/sleepcloud.lua#L238-L307)、[孢子配置](../../../raw/current/scripts/prefabs/sporecloud.lua#L358-L367)、[ReducePercent](../../../raw/current/scripts/components/perishable.lua#L294-L297)
 - 修改边界：组件、timer、周期任务与范围结算都在 `SetPristine` 后的主模拟分支；客户端只读 netvar 并建本地表现；专服不建底座；overlay 本身无玩法组件、无自删调用，清理由云统一发起。[端分界](../../../raw/current/scripts/prefabs/sleepcloud.lua#L337-L344)、[专服判断](../../../raw/current/scripts/prefabs/sleepcloud.lua#L228-L236)
 
 ### 玩法归属
@@ -62,7 +62,7 @@ status: active
 | `组件：grogginess` | `sleepcloud` 对 PVP 玩家 `AddGrogginess(1, sleeptime)`，已晕则 `ExtendKnockout`；两者皆无的目标推 `knockedout` | PVP 才纳入 `player`；首轮 4s，续时最低 1s | [[reference/components/grogginess]]；[玩家分支](../../../raw/current/scripts/prefabs/sleepcloud.lua#L275-L301) |
 | `组件：combat` | `sporecloud` `SetDefaultDamage(20)`；`aura:OnTick` 以云自身为攻击者调 `DoAreaAttack` | 主模拟；每 tick 1s、半径 3.5，排除 `AURA_EXCLUDE_TAGS`（含 `toadstool`） | [[reference/components/combat]]；[安装](../../../raw/current/scripts/prefabs/sporecloud.lua#L358-L367)、[DoAreaAttack](../../../raw/current/scripts/components/combat.lua#L1312-L1340) |
 | `组件：aura` | `sporecloud` 设 `radius`／`tickperiod`／`auraexcludetags` 后 `Enable(true)`；`DisableCloud` 关闭 | 主模拟；消散或读档过期时关闭；周期任务在 `Enable` 时按当时 `tickperiod` 建立 | [[reference/components/aura]]；[配置](../../../raw/current/scripts/prefabs/sporecloud.lua#L361-L365)、[关闭](../../../raw/current/scripts/prefabs/sporecloud.lua#L166-L175) |
-| `组件：perishable` | `sporecloud` `DoAreaSpoil` 对半径内 `fresh`／`stale`／`spoiled` 物品 `ReducePercent(.07)` | 每 1s；排除 `small_livestock`；Limbo 物品只在 owner 为 nil，或 owner 有 container 且未打开并带 `structure`／`portablestorage` 标签时跳过，其他带 owner 的 Limbo 物品仍会扣减 | [[reference/components/perishable]]；[扫描](../../../raw/current/scripts/prefabs/sporecloud.lua#L305-L311)、[单件](../../../raw/current/scripts/prefabs/sporecloud.lua#L286-L301)、[扣减](../../../raw/current/scripts/components/perishable.lua#L235-L238) |
+| `组件：perishable` | `sporecloud` `DoAreaSpoil` 对半径内 `fresh`／`stale`／`spoiled` 物品 `ReducePercent(.07)` | 每 1s；排除 `small_livestock`；Limbo 物品只在 owner 为 nil，或 owner 有 container 且未打开并带 `structure`／`portablestorage` 标签时跳过，其他带 owner 的 Limbo 物品仍会扣减 | [[reference/components/perishable]]；[扫描](../../../raw/current/scripts/prefabs/sporecloud.lua#L305-L311)、[单件](../../../raw/current/scripts/prefabs/sporecloud.lua#L286-L301)、[扣减](../../../raw/current/scripts/components/perishable.lua#L294-L297) |
 | 同步：net_tinybyte／net_smallbyte | `_state` 三态驱动底座与主层动画；`sporecloud` 另有 `_fade` 灯光淡变 | 主模拟 `set`，客户端 `statedirty`／`fadedirty` 本地插值；专服不建底座 | [状态分支](../../../raw/current/scripts/prefabs/sleepcloud.lua#L106-L121)、[淡变](../../../raw/current/scripts/prefabs/sporecloud.lua#L43-L65) |
 | 标签：`sporecloud` | 毒菌蟾蜍死亡时按标签清云；客户端 HUD 按标签叠加雾效 | 工厂在 `SetPristine` 前添加（两端都有）；主模拟 `DisableCloud` 移除；HUD 在 4 单位内按距离累计 | [清云](../../../raw/current/scripts/stategraphs/SGtoadstool.lua#L458-L462)、[HUD](../../../raw/current/scripts/widgets/fumeover.lua#L16-L27) |
 
@@ -76,7 +76,7 @@ status: active
 | 关联 Prefab：`mushroomsprout` | 孢子帽被烧毁时在自身位置生成 `sporecloud` | 主模拟 | [OnBurnt](../../../raw/current/scripts/prefabs/mushroomsprout.lua#L79-L112) |
 | 调用方：`SGtoadstool` | 毒菌蟾蜍死亡第 35 帧对 8 单位内的 `sporecloud` 调 `FinishImmediately` | 主模拟；停表并进入消散，不是立即 Remove | [死亡清云](../../../raw/current/scripts/stategraphs/SGtoadstool.lua#L458-L462)、[FinishImmediately](../../../raw/current/scripts/prefabs/sporecloud.lua#L217-L222) |
 | 资源 | `anim/sleepcloud.zip`、`anim/sporecloud.zip`、`anim/sporecloud_base.zip` | 声明与实际 bank/build 一致；包内动画内容未解包 | [睡眠云资源](../../../raw/current/scripts/prefabs/sleepcloud.lua#L1-L5)、[孢子云资源](../../../raw/current/scripts/prefabs/sporecloud.lua#L1-L5) |
-| API／数据：`TUNING` | `TOADSTOOL_SPORECLOUD_DAMAGE`／`ROT`／`RADIUS`／`TICK`／`LIFETIME`；`SLEEPBOMB_DURATION` | 20／.07／3.5／1／60；20 | [孢子云常量](../../../raw/current/scripts/tuning.lua#L2521-L2525)、[睡眠云时长](../../../raw/current/scripts/tuning.lua#L1939) |
+| API／数据：`TUNING` | `TOADSTOOL_SPORECLOUD_DAMAGE`／`ROT`／`RADIUS`／`TICK`／`LIFETIME`；`SLEEPBOMB_DURATION` | 20／.07／3.5／1／60；20 | [孢子云常量](../../../raw/current/scripts/tuning.lua#L2531-L2535)、[睡眠云时长](../../../raw/current/scripts/tuning.lua#L1949) |
 | 关联 Prefab：throwables | 生成方：睡袋命中生成本页睡眠云，南瓜／亮茄炸弹命中后动态挂 explosive | — | [[reference/prefabs/throwables]] |
 | 关联 Prefab：scorchedground | 生成方：附着玩家的 sporebomb 计时到期在目标位置生成 sporecloud，伤害与腐败结算归本页 | — | [[reference/prefabs/scorchedground]] |
 
@@ -117,8 +117,9 @@ end
 
 - 源码审阅：2026-11-04，Steam buildid 26335394。5 个注册逐项核对工厂、初始化分界、端、父挂与清理；全 `raw/current/scripts` 的 Lua 逐文件扫描（编码异常按忽略处理）共 77 处命中、13 个文件。主注册生成点仅 `sleepbomb.lua`（L20）、`moon_mushroom.lua`（L38）、`sporebomb.lua`（L79-L81）、`mushroomsprout.lua`（L94）；`sleepcloud_overlay`／`sporecloud_overlay` 只在各自文件的 `SpawnOverlayFX` 生成。`alterguardian_phase4_lunarrift`、`bomb_lunarplant` 仅 `OverrideSymbol("sleepcloud_pre", …)`，`charliearena_spike` 仅对 `sleepcloud_pre` 设符号高光，均不是生成点；`widgets/countdownbeta.lua` 的 UI 烟段已被块注释禁用（死代码），当前不构成生成/复用；`prefablist.lua` 只预载两个主注册。
 - 消费者与宿主：`toadstool.lua` 的 `DoSporeBomb` 与 `SGtoadstool.lua` 的 `sporebomb` 状态、死亡清云、`widgets/fumeover.lua` 的 `sporecloud` 标签 HUD 均已核对；`sleepbomb` 的同点 `sleepbomb_burst` 归 [[reference/prefabs/glass_fx]]。
-- 语言文件：`languages/chinese_s.po` 中 `STRINGS.NAMES.SPORECLOUD`＝“孢子云”（官方名），`sleepcloud` 无名称键，故“睡眠云”是效果描述、不是官方译名；“孢子云”按官方名使用。[名称](../../../raw/current/scripts/languages/chinese_s.po#L350015-L350017)
+- 语言文件：`languages/chinese_s.po` 中 `STRINGS.NAMES.SPORECLOUD`＝“孢子云”（官方名），`sleepcloud` 无名称键，故“睡眠云”是效果描述、不是官方译名；“孢子云”按官方名使用。[名称](../../../raw/current/scripts/languages/chinese_s.po#L352730-L352732)
 - 游戏运行：未运行；动画包内容与时长、父子实体移除的实际时机、睡眠／伤害／腐败在游戏内的表现均未实测。未覆盖：模组侧接入未验证，多语言名称未逐一检索。
 
 返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]；相邻条目：[[reference/prefabs/glass_fx|睡眠炸弹爆裂与玻璃化 FX]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

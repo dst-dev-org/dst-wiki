@@ -1,12 +1,12 @@
 ---
 title: "暴食阶段 Prefab 与对局结算（quagmirestage_*）"
 created: "2026-11-28"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "八个暴食阶段注册委派给事件包。公开脚本可核验大厅生成许可、饕餮饥饿同步和结算结果消费，阶段顺序与输赢判定保留待核验。"
 aliases: ["quagmirestage_allplayersspawned", "quagmirestage_cravings", "quagmirestage_delay", "quagmirestage_dialog", "quagmirestage_endofmatch", "quagmirestage_pushevent", "quagmirestage_resetgame", "quagmirestage_wait", "暴食阶段", "暴食开局", "暴食胜负", "暴食结算", "暴食重开"]
 tags: [prefab, event, state-machine, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefablist.lua", "prefabs/quagmire_eventstages.lua", "prefabs/quagmire.lua", "prefabs/quagmire_network.lua", "entityscript.lua", "actions.lua", "gamemodes.lua", "components/worldcharacterselectlobby.lua", "networking.lua", "components/quagmire_hangriness.lua", "components/quagmire_music.lua", "screens/playerhud.lua", "screens/redux/lobbyscreen.lua", "mainfunctions.lua", "quagmire_achievements.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,11 +19,11 @@ status: active
 
 - `quagmirestage_*` 是内部阶段注册。八个包装工厂用同一事件包查找各自构造函数。阶段状态、监听对象与清理条件须查这些函数的实际实现。[八个注册](../../../raw/current/scripts/prefabs/quagmire_eventstages.lua#L1-L16) [加载接口](../../../raw/current/scripts/entityscript.lua#L77-L86)
 - 要查什么时候允许玩家生成，从 [[#大厅倒数与生成许可|大厅倒数与生成许可]] 追大厅计时及服务器请求验证。要查比赛结果如何显示，从 [[#对局结果与重置入口|对局结果与重置入口]] 追结果数据、通知和界面。
-- 献祭动作进入祭坛组件，菜品匹配规则需要服务器事件模块。查远古钥匙、大门激活和玩家离场的证据，见大门页。[祭坛动作](../../../raw/current/scripts/actions.lua#L2344-L2348) [[reference/prefabs/quagmire-altar-and-buried-park#献祭动作与同步|饕餮祭坛]] [[reference/prefabs/quagmire-portal-and-keys#远古钥匙与离场证据|远古钥匙与离场]]
+- 献祭动作进入祭坛组件，菜品匹配规则需要服务器事件模块。查远古钥匙、大门激活和玩家离场的证据，见大门页。[祭坛动作](../../../raw/current/scripts/actions.lua#L2345-L2349) [[reference/prefabs/quagmire-altar-and-buried-park#献祭动作与同步|饕餮祭坛]] [[reference/prefabs/quagmire-portal-and-keys#远古钥匙与离场证据|远古钥匙与离场]]
 
 ## 注册与构造
 
-`prefablist.lua` 导入 `quagmire_eventstages`。文件遍历后缀列表，注册 `quagmirestage_..` 名，实例构造时才调用 `event_server_data("quagmire", "prefabs/quagmire_eventstages")[v.."fn"]()`。包装器没有独立的组件、端门禁或阶段对照表之外的行为。世界在依赖表里列出其中七个。[加载文件](../../../raw/current/scripts/prefablist.lua#L976) [包装工厂](../../../raw/current/scripts/prefabs/quagmire_eventstages.lua#L1-L16) [世界声明](../../../raw/current/scripts/prefabs/quagmire.lua#L25-L32)
+`prefablist.lua` 导入 `quagmire_eventstages`。文件遍历后缀列表，注册 `quagmirestage_..` 名，实例构造时才调用 `event_server_data("quagmire", "prefabs/quagmire_eventstages")[v.."fn"]()`。包装器没有独立的组件、端门禁或阶段对照表之外的行为。世界在依赖表里列出其中七个。[加载文件](../../../raw/current/scripts/prefablist.lua#L980) [包装工厂](../../../raw/current/scripts/prefabs/quagmire_eventstages.lua#L1-L16) [世界声明](../../../raw/current/scripts/prefabs/quagmire.lua#L25-L32)
 
 | 注册名 | 事件包函数键 | 世界依赖表 |
 |---|---|---|
@@ -40,7 +40,7 @@ status: active
 
 ### 大厅倒数与生成许可
 
-[[reference/prefabs/quagmire-world#世界逻辑与网络实体|暴食网络实体]] 先挂 `quagmire_hangriness` 再挂 `worldcharacterselectlobby`。暴食模式属性 `lobbywaitforallplayers` 为真，大厅 UI 提交选角到服务器，监听世界事件 `lobbyplayerspawndelay`，在通知时间为 0 时调用 `StartGame`。[网络挂载](../../../raw/current/scripts/prefabs/quagmire_network.lua#L52-L57) [模式属性](../../../raw/current/scripts/gamemodes.lua#L128-L132) [选角请求](../../../raw/current/scripts/screens/redux/lobbyscreen.lua#L393-L404) [大厅事件](../../../raw/current/scripts/screens/redux/lobbyscreen.lua#L595-L603)
+[[reference/prefabs/quagmire-world#世界逻辑与网络实体|暴食网络实体]] 先挂 `quagmire_hangriness` 再挂 `worldcharacterselectlobby`。暴食模式属性 `lobbywaitforallplayers` 为真，大厅 UI 提交选角到服务器，监听世界事件 `lobbyplayerspawndelay`，在通知时间为 0 时调用 `StartGame`。[网络挂载](../../../raw/current/scripts/prefabs/quagmire_network.lua#L52-L57) [模式属性](../../../raw/current/scripts/gamemodes.lua#L128-L132) [选角请求](../../../raw/current/scripts/screens/redux/lobbyscreen.lua#L313-L324) [大厅事件](../../../raw/current/scripts/screens/redux/lobbyscreen.lua#L515-L523)
 
 | 阶段 | 条件与可见效果 | 证据 |
 |---|---|---|
@@ -57,8 +57,8 @@ status: active
 
 | 消费者 | 实际可核验的条件和结果 | 证据 |
 |---|---|---|
-| 暴食成就与大厅 | 成就 `quag_win_first` 读取已生成的 `data.outcome.won`；其他胜局成就可附带献祭成功／失败次数或调味等约束。大厅在可用奖励或 MVP 数据时可添加结算面板，读 `outcome.won` 选胜负标题；统计路径另读暴食的局数、用时、得分和成功／失败献祭次数。 | [胜局成就](../../../raw/current/scripts/quagmire_achievements.lua#L152-L181) [计数成就](../../../raw/current/scripts/quagmire_achievements.lua#L199-L224) [胜负标题](../../../raw/current/scripts/screens/redux/lobbyscreen.lua#L53-L61) [显示条件](../../../raw/current/scripts/screens/redux/lobbyscreen.lua#L559-L573) [暴食统计](../../../raw/current/scripts/screens/redux/lobbyscreen.lua#L606-L625) |
-| 通用换局与清理 | 调用 `StartNextInstance` 时收集世界提供的比赛结果或前端缓存。服务器通过 `NotifyLoadingState` 通知加载，然后把结果交 `SimReset`。重置标记 `SimTearingDown` 并调用引擎 Reset；客户端收到加载状态时停用世界，暴食使用的隐藏生成界面分支在 `Loading` 时可解包结果给前端。 | [收集、通知、重置](../../../raw/current/scripts/mainfunctions.lua#L1519-L1539) [重置参数与引擎调用](../../../raw/current/scripts/mainfunctions.lua#L1548-L1568) [客户端接收](../../../raw/current/scripts/mainfunctions.lua#L2194-L2208) [服务端通知](../../../raw/current/scripts/mainfunctions.lua#L2226-L2228) [暴食界面属性](../../../raw/current/scripts/gamemodes.lua#L128-L132) |
+| 暴食成就与大厅 | 成就 `quag_win_first` 读取已生成的 `data.outcome.won`；其他胜局成就可附带献祭成功／失败次数或调味等约束。大厅在可用奖励或 MVP 数据时可添加结算面板，读 `outcome.won` 选胜负标题；统计路径另读暴食的局数、用时、得分和成功／失败献祭次数。 | [胜局成就](../../../raw/current/scripts/quagmire_achievements.lua#L152-L181) [计数成就](../../../raw/current/scripts/quagmire_achievements.lua#L199-L224) [胜负标题](../../../raw/current/scripts/screens/redux/lobbyscreen.lua#L54-L62) [显示条件](../../../raw/current/scripts/screens/redux/lobbyscreen.lua#L479-L493) [暴食统计](../../../raw/current/scripts/screens/redux/lobbyscreen.lua#L526-L545) |
+| 通用换局与清理 | 调用 `StartNextInstance` 时收集世界提供的比赛结果或前端缓存。服务器通过 `NotifyLoadingState` 通知加载，然后把结果交 `SimReset`。重置标记 `SimTearingDown` 并调用引擎 Reset；客户端收到加载状态时停用世界，暴食使用的隐藏生成界面分支在 `Loading` 时可解包结果给前端。 | [收集、通知、重置](../../../raw/current/scripts/mainfunctions.lua#L1534-L1554) [重置参数与引擎调用](../../../raw/current/scripts/mainfunctions.lua#L1563-L1583) [客户端接收](../../../raw/current/scripts/mainfunctions.lua#L2213-L2227) [服务端通知](../../../raw/current/scripts/mainfunctions.lua#L2245-L2247) [暴食界面属性](../../../raw/current/scripts/gamemodes.lua#L128-L132) |
 | 通用 HUD 与音乐 | 公共 HUD 监听世界 `endofmatch`，按 `data.victory` 延迟 2.5 秒或 0 秒显示使用熔炉文案的提示。暴食音乐另有胜利声监听，玩家停用时取消 BGM 和监听。暴食阶段具体会发哪些事件，需按对应阶段的事件包实现核对。 | [HUD 监听](../../../raw/current/scripts/screens/playerhud.lua#L87) [HUD 分支](../../../raw/current/scripts/screens/playerhud.lua#L460-L470) [暴食音乐监听与清理](../../../raw/current/scripts/components/quagmire_music.lua#L51-L76) |
 
 ## 常见陷阱与限制
@@ -70,5 +70,6 @@ status: active
 
 - 源码审阅（2026-11-28，Steam buildid 26797476）覆盖八个注册、七个世界依赖、可见大厅时序与存读、饥饿同步、结果消费与通用重置。缺少事件包各阶段构造及调用代码，未核验场内实际推进、成功／失败和重开触发。
 - 游戏未运行。全员就绪与失败退出、献祭开门、比赛结算和重开均无本页运行记录。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/quagmire-index|暴食]]。

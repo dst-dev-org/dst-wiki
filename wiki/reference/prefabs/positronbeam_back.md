@@ -1,13 +1,13 @@
 ---
 title: "月亮石充能光束与光柱（positronbeam_back、positronbeam_front、positronpulse）"
 created: "2026-11-05"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "月亮石满月充能期间的贴地光环前后层与中央光柱：createbeam/createpulse 双工厂、三 FX 随充能时机整组生成、pulse 两档等级与 FinishFX 收束、king_cane 换动画库。"
 aliases: ["positronbeam_back", "positronbeam_front", "positronpulse", "positronbeam", "月亮石光束", "月亮石充能特效", "月亮石光柱"]
 tags: [prefab, fx, server-client]
 size_class: standard
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/positronbeam.lua", "prefabs/moonbase.lua", "tuning.lua", "prefablist.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -22,7 +22,7 @@ status: active
 - 优先使用：想在自定义设施上复刻"持续型充能光束＋可升降级"的表现时，直接 `SpawnPrefab` 三注册并用宿主侧暴露的 `SetStaff`／`SetLevel`／`FinishFX`／`KillFX` 方法驱动；只取一层光环可单用 back 或 front。[典型接入](#在自定义设施上手动播放充能光束组)
 - 重要副作用：纯表现层——无 combat、无伤害、无玩法组件；声音三处：pulse 的 `beam` 参数化循环声（intensity 随等级）＋升级声、front 的收束声 `beam_stop_fail`；三个 FX 的可见状态与等级变化都由月亮石（主模拟）驱动。
 - 修改边界：只覆盖 3 个注册的工厂结构、月亮石侧的生成／停止／收尾时机与 king_cane 换库；月亮石本体玩法（workable 修理、trader 塞杖、moonbeastspawner 月兽、staffcoldlightfx 星光点）只在条目内辨析不展开。
-- 名称：`MOONBASE`＝"月亮石"（[po](../../../raw/current/scripts/languages/chinese_s.po#L345690-L345692)）；3 个 FX 注册名在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键，标题与正文中文为已核验效果描述，非官方译名。
+- 名称：`MOONBASE`＝"月亮石"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348395-L348397)）；3 个 FX 注册名在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键，标题与正文中文为已核验效果描述，非官方译名。
 
 ## 注册与构造
 
@@ -51,7 +51,7 @@ status: active
 
 | 时机 | 条件与动作 | 证据 |
 |---|---|---|
-| 满月开始 | `WatchWorldState("isfullmoon")` → 起 `fullmoonstartdelay` 定时器（`MOONBASE_CHARGE_DELAY`＝10 秒，注释： fade to night 缓冲） | [OnFullmoon](../../../raw/current/scripts/prefabs/moonbase.lua#L608-L616)、[调值](../../../raw/current/scripts/tuning.lua#L2144-L2148) |
+| 满月开始 | `WatchWorldState("isfullmoon")` → 起 `fullmoonstartdelay` 定时器（`MOONBASE_CHARGE_DELAY`＝10 秒，注释： fade to night 缓冲） | [OnFullmoon](../../../raw/current/scripts/prefabs/moonbase.lua#L608-L616)、[调值](../../../raw/current/scripts/tuning.lua#L2154-L2158) |
 | 充能预备 | 塞入杖（`yellowstaff` 或带 corruption 的 `king_cane`）＋已修好＋可摘取＋满月 → 起 `moonchargepre`（取 fullmoonstartdelay 剩余与 1 秒的较大值） | [ToggleMoonCharge](../../../raw/current/scripts/prefabs/moonbase.lua#L257-L276) |
 | StartFX | `moonchargepre` 到时 → 起 `mooncharge`（`seg_time*2-10.1`＝49.9 秒）与 `mooncharge2`（18.7 秒）→ `moonbeastspawner:Start()` → **StartFX** → 音乐 1 级 | [OnTimerDone](../../../raw/current/scripts/prefabs/moonbase.lua#L436-L446) |
 | 升级 2 | `mooncharge2` 到时 → `SetLevel(2)`（光柱显形）→ 加 `intense` 标签 → 起 `mooncharge3`（18.7 秒） | [mooncharge2](../../../raw/current/scripts/prefabs/moonbase.lua#L447-L453) |
@@ -74,7 +74,7 @@ status: active
 | `moonbase` | 宿主设施（月亮石）：唯一生成方；被锤受损／修理／塞杖都经 `ToggleMoonCharge` 重新评估 FX | [注册](../../../raw/current/scripts/prefabs/moonbase.lua#L725) |
 | `staffcoldlightfx` | 塞入 `opalstaff`（唤月者魔杖）后 `ShowColdStar` 生成、取杖时移除的星光点（月亮石的子体） | [L161-L169](../../../raw/current/scripts/prefabs/moonbase.lua#L161-L169) |
 | `shadow_despawn` | 腐蚀 king_cane 充能完成时在月亮石上方生成的消散演出（非本页覆盖） | [L465](../../../raw/current/scripts/prefabs/moonbase.lua#L464-L466) |
-| `yellowstaff`／`opalstaff` | 充能原料与产物：唤星者魔杖（[po](../../../raw/current/scripts/languages/chinese_s.po#L352860-L352862)）→ 唤月者魔杖（[po](../../../raw/current/scripts/languages/chinese_s.po#L346755-L346757)）；`king_cane`（国王魔杖，[po](../../../raw/current/scripts/languages/chinese_s.po#L344295-L344297)）可替换塞入并切换 FX 动画库 | [KEY_STAFF／MORPHED_STAFF](../../../raw/current/scripts/prefabs/moonbase.lua#L20-L21) |
+| `yellowstaff`／`opalstaff` | 充能原料与产物：唤星者魔杖（[po](../../../raw/current/scripts/languages/chinese_s.po#L355615-L355617)）→ 唤月者魔杖（[po](../../../raw/current/scripts/languages/chinese_s.po#L349460-L349462)）；`king_cane`（国王魔杖，[po](../../../raw/current/scripts/languages/chinese_s.po#L346980-L346982)）可替换塞入并切换 FX 动画库 | [KEY_STAFF／MORPHED_STAFF](../../../raw/current/scripts/prefabs/moonbase.lua#L20-L21) |
 
 ## 典型接入
 
@@ -121,12 +121,13 @@ fx.pulse:FinishFX()
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/positronbeam.lua` 与 `prefabs/moonbase.lua` 全文；按需读取 `tuning.lua` 的 `MOONBASE_*` 段（L2144-L2148）与 `seg_time`/`total_day_time` 定义（L19-L20）。全域反查（`grep -rn "positronbeam\|positronpulse" --include=*.lua`）：命中 positronbeam.lua 注册 2 行（L57、L132）、moonbase.lua 依赖 3 行（L13-L15）＋生成 3 行（L90、L97、L104）、prefablist.lua:950（`PREFABFILES` 的**文件名** `positronbeam`，非注册名）——生成点唯一且全在 moonbase.StartFX；`positronbeam_back`／`positronbeam_front`／`positronpulse` 三注册名与工厂返回一致。`positronbeam.lua` 内无清单外 FX 注册。台账批 21 分诊结论复核属实（工厂 L57 一带、pulse L132、moonbase 生成 L90/97/104）。
-- 名称核验：`languages/chinese_s.po` 定向检索——`MOONBASE`＝"月亮石"（msgid "Moon Stone"，[L345690-L345692](../../../raw/current/scripts/languages/chinese_s.po#L345690-L345692)）；`YELLOWSTAFF`＝"唤星者魔杖"（[L352860-L352862](../../../raw/current/scripts/languages/chinese_s.po#L352860-L352862)）、`OPALSTAFF`＝"唤月者魔杖"（[L346755-L346757](../../../raw/current/scripts/languages/chinese_s.po#L346755-L346757)）、`KING_CANE`＝"国王魔杖"（[L344295-L344297](../../../raw/current/scripts/languages/chinese_s.po#L344295-L344297)）；`POSITRONBEAM`／`POSITRONPULSE` 相关键均无 `STRINGS.NAMES` 命中。
+- 名称核验：`languages/chinese_s.po` 定向检索——`MOONBASE`＝"月亮石"（msgid "Moon Stone"，[L348395-L348397](../../../raw/current/scripts/languages/chinese_s.po#L348395-L348397)）；`YELLOWSTAFF`＝"唤星者魔杖"（[L355615-L355617](../../../raw/current/scripts/languages/chinese_s.po#L355615-L355617)）、`OPALSTAFF`＝"唤月者魔杖"（[L349460-L349462](../../../raw/current/scripts/languages/chinese_s.po#L349460-L349462)）、`KING_CANE`＝"国王魔杖"（[L346980-L346982](../../../raw/current/scripts/languages/chinese_s.po#L346980-L346982)）；`POSITRONBEAM`／`POSITRONPULSE` 相关键均无 `STRINGS.NAMES` 命中。
 - 分档说明：`size_class: standard`——3 注册但共用两工厂、需承载月亮石满月充能的完整时机链（满月→预备→生成→两档升级→变形/中断双收尾）与主模拟方法协议；无多形态切换，未升 complex。
 - 未覆盖：月亮石本体修建／修理／月兽防御玩法全貌（moonbeastspawner、moonhound/moonpig）、`staffcoldlightfx` 与 `shadow_despawn` 工厂内部、`intense` 标签全部消费方、动画包实际内容与帧长、`beam` 循环声的跨端参数同步细节；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录（0 error 0 warning 后交付）。
 - 第 16 轮补正（2026-11-07）：`SetLevel(1)` 改为“没有 level 1 播放分支、nil/<2 直接 Hide”，撤回“资源存在、模组可触达”；示例改为返回整组句柄并给出 `KillFX`／`FinishFX` 收尾，删除无法清理的裸局部变量写法。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

@@ -1,13 +1,13 @@
 ---
 title: "实验台三层特效与粒子杂项（madscience_lab_goop、mist、nonslipgrit_buff_fx、kitcoon_hide_fx）"
 created: "2026-11-04"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "四组六个无官方名称的外围 FX 对照：实验台 goop／fire／glow 三层、森林 Mist 节点雾、防滑砂 buff 粒子与小猫可躲藏动画。"
 aliases: ["madscience_lab_goop", "madscience_lab_fire", "madscience_lab_glow", "mist", "nonslipgrit_buff_fx", "kitcoon_hide_fx", "疯狂科学家实验室特效", "森林雾粒子"]
 tags: [prefab, fx, server-client]
 size_class: standard
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/madscience_lab.lua", "prefabs/mistparticle.lua", "prefabs/nonslipgrit.lua", "prefabs/kitcoon.lua", "gamelogic.lua", "components/emitter.lua", "emitters.lua", "components/hideandseekhider.lua", "components/debuffable.lua", "components/slipperyfeet.lua", "components/nonslipgrituser.lua", "components/nonslipgritsource.lua", "map/maptags.lua", "map/rooms/forest/graveyard.lua", "entityscript.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -34,7 +34,7 @@ status: active
 | `nonslipgrit_buff_fx` | `fn_buff_fx`：Transform＋SoundEmitter＋Network、`FX`、循环音、`persists = false` → `SetPristine` → 专服 return → 双发射器（`confetti`／`snow` 各 50 粒、寿命 1 秒）→ `EmitterManager` 按父级位移补发 | 生成于 `nonslipgrit_buff` 附着回调，原版父挂防滑粉物品；专服无粒子。物品状态与防滑池见 [[reference/prefabs/nonslipgrit|防滑粉与防滑颗粒]]。[工厂](../../../raw/current/scripts/prefabs/nonslipgrit.lua#L304-L375)、[注册](../../../raw/current/scripts/prefabs/nonslipgrit.lua#L381)、[用粉](../../../raw/current/scripts/prefabs/nonslipgrit.lua#L17-L20)、[生成](../../../raw/current/scripts/prefabs/nonslipgrit.lua#L176-L189) |
 | `kitcoon_hide_fx` | `hide_fx_fn`：Transform＋AnimState＋SoundEmitter＋Network、`SetSixFaced`、bank／build `kitcoon_fx`、`FinalOffset 1`、`FX` → 非主机 return → `persists = false`＋1 秒 `Remove`＋`animover` | 无父挂；位置／朝向由生成方复制；自身不播音。[工厂](../../../raw/current/scripts/prefabs/kitcoon.lua#L409-L439)、[注册](../../../raw/current/scripts/prefabs/kitcoon.lua#L452)、[生成](../../../raw/current/scripts/prefabs/kitcoon.lua#L120-L127) |
 
-名称：六个注册名均无 `STRINGS.NAMES` 条目（按名检索 `.po`），标题是效果描述、非官方译名；`.po` 只有宿主名，如 `STRINGS.NAMES.MADSCIENCE_LAB`＝"疯狂科学家实验室"（[译名](../../../raw/current/scripts/languages/chinese_s.po#L345034-L345037)）。
+名称：六个注册名均无 `STRINGS.NAMES` 条目（按名检索 `.po`），标题是效果描述、非官方译名；`.po` 只有宿主名，如 `STRINGS.NAMES.MADSCIENCE_LAB`＝"疯狂科学家实验室"（[译名](../../../raw/current/scripts/languages/chinese_s.po#L347719-L347722)）。
 
 分层：本体与 goop／glow 共用 `madscience_lab` bank／build，本体隐藏 `goop`／`glow`，goop 隐藏 `lab`／`glow`，glow 隐藏 `lab`／`goop`；本体／glow／fire 的 `FinalOffset` 为 1／2／3，goop 未设。[本体符号](../../../raw/current/scripts/prefabs/madscience_lab.lua#L270-L276) 宿主在 `PlayAnimation`／`PushAnimation` 同推三层，服务端生成 goop／glow 后 `SetParent`。[动画同步](../../../raw/current/scripts/prefabs/madscience_lab.lua#L83-L93)、[子实体生成](../../../raw/current/scripts/prefabs/madscience_lab.lua#L288-L295)
 
@@ -49,7 +49,7 @@ status: active
 | 组件：`hideandseekhider` | 超时入点前调宿主 `OnHide`，kitcoon 据此生成 FX | 服务端 | [[reference/components/hideandseekhider]]、[调用点](../../../raw/current/scripts/components/hideandseekhider.lua#L19-L35) |
 | 关联 prefab：`kitcoon` | `OnHide_HideAndSeek` 生成、复制位姿、覆盖 `hair`、播 emote；FX 在其依赖表 | 服务端 | [生成](../../../raw/current/scripts/prefabs/kitcoon.lua#L120-L127)、[依赖](../../../raw/current/scripts/prefabs/kitcoon.lua#L4-L6) |
 | 组件：`debuffable`＋`nonslipgrit_buff` | 同名 buff 唯一实例：首次 `AddDebuff` 生成、重复走 `Extend`；附着建 FX、脱离删除 | 服务端；buff 为 `CLASSIFIED` 非联网，FX 联网 | [[reference/components/debuffable]]、[AddDebuff](../../../raw/current/scripts/components/debuffable.lua#L95-L108)、[附着／脱离](../../../raw/current/scripts/prefabs/nonslipgrit.lua#L176-L197) |
-| 物品侧链路 | fueled `OnDelta` 在跑动累计时 `AddDebuff`；`slipperyfeet` 跑动时把 `dt` 交给 `nonslipgrituser` → `nonslipgritsource` | 服务端 | [[reference/components/nonslipgrituser]]、[[reference/components/nonslipgritsource]]、[OnDelta](../../../raw/current/scripts/prefabs/nonslipgrit.lua#L17-L20)、[跑动](../../../raw/current/scripts/components/slipperyfeet.lua#L245-L249)、[转交](../../../raw/current/scripts/components/nonslipgrituser.lua#L24-L31)、[源](../../../raw/current/scripts/components/nonslipgritsource.lua#L31-L34) |
+| 物品侧链路 | fueled `OnDelta` 在跑动累计时 `AddDebuff`；`slipperyfeet` 跑动时把 `dt` 交给 `nonslipgrituser` → `nonslipgritsource` | 服务端 | [[reference/components/nonslipgrituser]]、[[reference/components/nonslipgritsource]]、[OnDelta](../../../raw/current/scripts/prefabs/nonslipgrit.lua#L17-L20)、[跑动](../../../raw/current/scripts/components/slipperyfeet.lua#L249-L253)、[转交](../../../raw/current/scripts/components/nonslipgrituser.lua#L24-L31)、[源](../../../raw/current/scripts/components/nonslipgritsource.lua#L31-L34) |
 | 数据：`Mist` 标签 | 房间声明 → `maptags` 转节点 TAG → `gamelogic` 只对含该 TAG 的节点生成雾 | 世界加载；专服跳过 | [转换](../../../raw/current/scripts/map/maptags.lua#L199)、[房间](../../../raw/current/scripts/map/rooms/forest/graveyard.lua#L5)、[生成循环](../../../raw/current/scripts/gamelogic.lua#L551-L577) |
 | 资源 | `anim/madscience_lab.zip`（三层共用）、`ds_fog1.tex`＋`vfx_particle.ksh`、`confetti.tex`／`snow.tex`＋`winter2025.fsb`、`kitcoon_fx.zip` | 分别声明在宿主或工厂；声明不等于资源已验证 | [实验台](../../../raw/current/scripts/prefabs/madscience_lab.lua#L3-L6)、[雾](../../../raw/current/scripts/prefabs/mistparticle.lua#L1-L12)、[buff](../../../raw/current/scripts/prefabs/nonslipgrit.lua#L162-L174)、[hide](../../../raw/current/scripts/prefabs/kitcoon.lua#L452) |
 
@@ -101,5 +101,6 @@ end
 - 2026-11-29 按 Steam build `26797476` 定向核对防滑粉施加对象、粒子生成与父挂。
 - 游戏运行：未运行。
 - 结构检查：`validate_page.py` 通过；`validate_source_links.py --strict` 无错误／警告；Lua 片段经 `parser_probe.exe --syntax-only` 通过。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]。

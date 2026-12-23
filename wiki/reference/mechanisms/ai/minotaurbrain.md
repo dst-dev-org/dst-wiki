@@ -1,12 +1,12 @@
 ---
 title: "远古守护者行为树（minotaurbrain）"
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-20
 type: mechanism
 summary: "查远古守护者优先跳砸的血量、距离、冷却与挡柱门禁，再查冲锋、步行追击、站定和返家条件。"
 aliases: ["minotaurbrain", "远古守护者 AI", "远古守护者跳砸条件", "远古守护者冲锋条件", "远古守护者仇恨", "远古守护者返家"]
 tags: [mechanism, ai]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["brains/minotaurbrain.lua", "prefabs/minotaur.lua", "stategraphs/SGminotaur.lua", "entityscript.lua", "brain.lua", "behaviourtree.lua", "behaviours/chaseandram.lua", "behaviours/chaseandattack.lua", "behaviours/doaction.lua", "behaviours/faceentity.lua", "behaviours/standstill.lua", "brains/braincommon.lua", "components/combat.lua", "simutil.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -34,12 +34,13 @@ size_class: simple
 ## 常见陷阱与限制
 
 - 跳砸计时存在时，恰好在计算攻击范围边界或更远的目标仍可满足该项门禁；距离恰好 15 必退。柱判断是距离和夹角筛选，用于决定是否跳砸。Brain 查的 `stunned` 是定时器名，而 SG 的硬直回调设置 `endstun` 并暂停 Brain。[判断顺序](../../../../raw/current/scripts/brains/minotaurbrain.lua#L97-L142) · [硬直接线](../../../../raw/current/scripts/stategraphs/SGminotaur.lua#L569-L584) · [停止理由](../../../../raw/current/scripts/entityscript.lua#L1104-L1127)
-- 仇恨由本体 Combat 管理。距 `home` 达 40 时停止给重选函数提供候选；较近时在 25 内从带 `_combat` 且符合 `character`／`monster` 的对象中筛，排除 `chess`、`INLIMBO`、本体的领袖（若有 follower 组件）及 `CanTarget` 失败者。保持目标时 `running` 优先放行，否则须有 `home` 且距家严格小于 40。即使返家候选成立，只要目标尚在，`GoHomeAction` 仍不提交移动。[目标回调](../../../../raw/current/scripts/prefabs/minotaur.lua#L105-L109) · [重选与保持](../../../../raw/current/scripts/prefabs/minotaur.lua#L133-L160) · [安装](../../../../raw/current/scripts/prefabs/minotaur.lua#L548-L554) · [重选消费者](../../../../raw/current/scripts/components/combat.lua#L250-L286) · [重选距离](../../../../raw/current/scripts/tuning.lua#L624) · [返家动作](../../../../raw/current/scripts/brains/minotaurbrain.lua#L22-L30)
+- 仇恨由本体 Combat 管理。距 `home` 达 40 时停止给重选函数提供候选；较近时在 25 内从带 `_combat` 且符合 `character`／`monster` 的对象中筛，排除 `chess`、`INLIMBO`、本体的领袖（若有 follower 组件）及 `CanTarget` 失败者。保持目标时 `running` 优先放行，否则须有 `home` 且距家严格小于 40。即使返家候选成立，只要目标尚在，`GoHomeAction` 仍不提交移动。[目标回调](../../../../raw/current/scripts/prefabs/minotaur.lua#L105-L109) · [重选与保持](../../../../raw/current/scripts/prefabs/minotaur.lua#L133-L160) · [安装](../../../../raw/current/scripts/prefabs/minotaur.lua#L548-L554) · [重选消费者](../../../../raw/current/scripts/components/combat.lua#L248-L284) · [重选距离](../../../../raw/current/scripts/tuning.lua#L624) · [返家动作](../../../../raw/current/scripts/brains/minotaurbrain.lua#L22-L30)
 
 ## 验证记录
 
 - 2026-11-22，Steam buildid 26474873，核对宿主与启动、节点调度、跳砸与冲锋候选、事件与缓冲动作消费者、追击和返家门禁。
 - 未覆盖寻路成功率、帧间调度偏差或模组替换行为节点后的结果。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/giants-and-bosses-index|巨兽与 Boss 行为树]]。

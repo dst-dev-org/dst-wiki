@@ -1,13 +1,13 @@
 ---
 title: "洞穴水池瀑布声发射器（grottopool_sfx）"
 created: "2026-11-02"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "洞穴水声控制器使用的非联网声音实体：构造、移动淡变及清理边界。"
 aliases: ["grottopool_sfx", "洞穴水池声音", "格罗托瀑布声发射器"]
 tags: [prefab, fx]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/grottopool_sfx.lua", "components/grottowaterfallsoundcontroller.lua", "components/fader.lua", "prefabs/cave.lua", "prefabs/grotto_pool_big.lua", "prefabs/grotto_pool_small.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -49,5 +49,6 @@ status: active
 
 - 源码审阅：2026-11-02，Steam buildid 26335394。核验工厂、控制器生成与播声分支、`fader` 调用和洞穴端分界；在 `raw/current/scripts` 全树检索完整注册名及 `grottopool` 前缀，区分真正生成、资源依赖与 prefab 清单。未核验引擎卸载时资源回收、其他模组动态生成及声音素材内容。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 languages/chinese_s.po 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：页内 0 条指向变更文件的 Markdown 源码链接，正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/prefabs/fx-light-index|灯光、火焰与音效代理]]。

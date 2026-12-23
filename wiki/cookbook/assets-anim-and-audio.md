@@ -1,12 +1,12 @@
 ---
 title: 美术资源、动画覆盖与音频接入
 created: "2026-12-12"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: cookbook
 summary: 给可拾取的展示锅接入原版动画、符号和音效，在丢下与收起时切换表现，再按需替换物品栏图集、地图标记及自制音频包。
 aliases: [美术资源接入, Assets, 动画覆盖, OverrideSymbol, ClearOverrideSymbol, 自定义物品栏图标, 小地图图集, SoundEmitter, 自定义音效]
 tags: [cookbook, modding, prefab, item, lifecycle, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - mods.lua
   - modutil.lua
@@ -46,7 +46,7 @@ status: active
 
 ## 适用条件
 
-已有一个能加载的 DST 世界模组，想先确认播放动画、替换图案和停止声音的时机，再换自己的文件。示例新增一件展示道具，外观借用[烹饪锅](../../raw/current/scripts/languages/chinese_s.po#L341760-L341762)，可拾起、丢下，不能投料或收取料理。测试时用普通角色，留一个空物品格，在陆地操作。
+已有一个能加载的 DST 世界模组，想先确认播放动画、替换图案和停止声音的时机，再换自己的文件。示例新增一件展示道具，外观借用[烹饪锅](../../raw/current/scripts/languages/chinese_s.po#L344425-L344427)，可拾起、丢下，不能投料或收取料理。测试时用普通角色，留一个空物品格，在陆地操作。
 
 | 想改的地方 | 先看什么 |
 |---|---|
@@ -160,16 +160,16 @@ return Prefab("my_mod_pot", fn)
 
 ### 按动作验证切换
 
-1. 在有本地玩家的测试房主控制台，确认没有调试选中其他玩家，再执行 `c_give("my_mod_pot")`。`ConsoleCommandPlayer()` 优先选取 `c_sel()` 返回的带 `player` 标签的实体，其次才是 `ThePlayer`，最后回退到 `AllPlayers[1]`。若成功放进本地玩家的空格，应看到使用[肉丸](../../raw/current/scripts/languages/chinese_s.po#L345340-L345342)图标的「展示锅」。[接收者顺序](../../raw/current/scripts/consolecommands.lua#L2-L4) · [调试选择](../../raw/current/scripts/consolecommands.lua#L299-L300) · [命令](../../raw/current/scripts/consolecommands.lua#L486-L505) · [生成前提](../../raw/current/scripts/util.lua#L20-L28) · [空格接收](../../raw/current/scripts/components/inventory.lua#L1149-L1151) · [料理图元名来源](../../raw/current/scripts/preparedfoods.lua#L1098-L1101) · [料理资源](../../raw/current/scripts/prefabs/preparedfoods.lua#L7-L12) · [原版图集](../../raw/current/scripts/prefabs/global.lua#L476-L483)。
-2. 丢到地面，观察工作动画和声音。普通丢弃经 `DropItem` 到 `OnDropped`，在启动丢弃物理后调用 `Start`，计时不等落地。约 3 个模拟秒后，若未被取消，`Finish` 请求停止工作声、切换到满锅肉丸外观并调用一次完成音效。这个时间来自示例，与食谱无关。[丢弃动作](../../raw/current/scripts/actions.lua#L1176-L1189) · [丢出](../../raw/current/scripts/components/inventory.lua#L733-L744) · [回调](../../raw/current/scripts/components/inventoryitem.lua#L378-L392) · [挂任务](../../raw/current/scripts/entityscript.lua#L1547-L1554) · [按帧调度](../../raw/current/scripts/scheduler.lua#L276-L299)。
-3. 拾起再丢出，这次在完成前收回。入栏时 `OnPutInInventory` 先将物品移出场景，再调用 `HibernateLivingItem`。展示锅有 `SoundEmitter`，所以原版在此调用 `KillAllSounds()`，范围包括这个发声对象上的其他声音。随后才执行入栏回调 `Reset`，取消未完成的任务、再按 `CHANNEL` 停工作声、清符号并选回空锅动画。等过原定时间，已取消的任务不应再调用 `Finish`。若已完成，收回也会清掉覆盖。再次丢下按新一轮计时。[拾取候选](../../raw/current/scripts/componentactions.lua#L470-L479) · [执行条件](../../raw/current/scripts/actions.lua#L894-L910) · [交给物品栏](../../raw/current/scripts/actions.lua#L960) · [入栏顺序](../../raw/current/scripts/components/inventoryitem.lua#L348-L360) · [停声范围](../../raw/current/scripts/components/inventoryitem.lua#L332-L340) · [取消任务](../../raw/current/scripts/scheduler.lua#L56-L72)。
+1. 在有本地玩家的测试房主控制台，确认没有调试选中其他玩家，再执行 `c_give("my_mod_pot")`。`ConsoleCommandPlayer()` 优先选取 `c_sel()` 返回的带 `player` 标签的实体，其次才是 `ThePlayer`，最后回退到 `AllPlayers[1]`。若成功放进本地玩家的空格，应看到使用[肉丸](../../raw/current/scripts/languages/chinese_s.po#L348045-L348047)图标的「展示锅」。[接收者顺序](../../raw/current/scripts/consolecommands.lua#L2-L4) · [调试选择](../../raw/current/scripts/consolecommands.lua#L299-L300) · [命令](../../raw/current/scripts/consolecommands.lua#L486-L505) · [生成前提](../../raw/current/scripts/util.lua#L20-L28) · [空格接收](../../raw/current/scripts/components/inventory.lua#L1149-L1151) · [料理图元名来源](../../raw/current/scripts/preparedfoods.lua#L1099-L1102) · [料理资源](../../raw/current/scripts/prefabs/preparedfoods.lua#L7-L12) · [原版图集](../../raw/current/scripts/prefabs/global.lua#L479-L486)。
+2. 丢到地面，观察工作动画和声音。普通丢弃经 `DropItem` 到 `OnDropped`，在启动丢弃物理后调用 `Start`，计时不等落地。约 3 个模拟秒后，若未被取消，`Finish` 请求停止工作声、切换到满锅肉丸外观并调用一次完成音效。这个时间来自示例，与食谱无关。[丢弃动作](../../raw/current/scripts/actions.lua#L1177-L1190) · [丢出](../../raw/current/scripts/components/inventory.lua#L733-L744) · [回调](../../raw/current/scripts/components/inventoryitem.lua#L378-L392) · [挂任务](../../raw/current/scripts/entityscript.lua#L1555-L1562) · [按帧调度](../../raw/current/scripts/scheduler.lua#L276-L299)。
+3. 拾起再丢出，这次在完成前收回。入栏时 `OnPutInInventory` 先将物品移出场景，再调用 `HibernateLivingItem`。展示锅有 `SoundEmitter`，所以原版在此调用 `KillAllSounds()`，范围包括这个发声对象上的其他声音。随后才执行入栏回调 `Reset`，取消未完成的任务、再按 `CHANNEL` 停工作声、清符号并选回空锅动画。等过原定时间，已取消的任务不应再调用 `Finish`。若已完成，收回也会清掉覆盖。再次丢下按新一轮计时。[拾取候选](../../raw/current/scripts/componentactions.lua#L479-L488) · [执行条件](../../raw/current/scripts/actions.lua#L894-L910) · [交给物品栏](../../raw/current/scripts/actions.lua#L960) · [入栏顺序](../../raw/current/scripts/components/inventoryitem.lua#L348-L360) · [停声范围](../../raw/current/scripts/components/inventoryitem.lua#L332-L340) · [取消任务](../../raw/current/scripts/scheduler.lua#L56-L72)。
 4. 对照地面和物品栏两种状态下的地图。原版场景移除与返回会对已有的 `MiniMapEntity` 调 `SetEnabled(false/true)`，还分别暂停、恢复动画。实际地图显示另受引擎和探索状态影响。[场景切换](../../raw/current/scripts/entityscript.lua#L348-L401) · [[reference/components/inventoryitem#生命周期|物品归属与场景时序]]。
 
 ## 按需求扩展
 
 ### 只换锅里的图案，还是换整套动画
 
-先看 [原版烹饪锅资源](../../raw/current/scripts/prefabs/cookpot.lua#L7-L9) 和 [两个外观使用同一 bank](../../raw/current/scripts/prefabs/cookpot.lua#L243-L260)。`SetBank("cook_pot")` 选动作所属的 bank，`SetBuild("cook_pot")` 选基础外观，`PlayAnimation("cooking_loop", true)` 选循环动作。原版[另一个锅的定义](../../raw/current/scripts/prefabs/cookpot.lua#L359-L361)用同一 bank 配 `cookpot_archive` 这个 build。仅改文件路径不会替你改内部名字。
+先看 [原版烹饪锅资源](../../raw/current/scripts/prefabs/cookpot.lua#L7-L9) 和 [两个外观使用同一 bank](../../raw/current/scripts/prefabs/cookpot.lua#L243-L260)。`SetBank("cook_pot")` 选动作所属的 bank，`SetBuild("cook_pot")` 选基础外观，`PlayAnimation("cooking_loop", true)` 选循环动作。原版[另一个锅的定义](../../raw/current/scripts/prefabs/cookpot.lua#L360-L362)用同一 bank 配 `cookpot_archive` 这个 build。仅改文件路径不会替你改内部名字。
 
 上例用 `OverrideSymbol(目标符号, 来源 build, 来源符号)` 局部替换。肉丸的 `potlevel` 是 `high`，原版选高层、隐藏中低层，再将产物符号放到 `swap_cooked`。这里固定使用这组层，不随食谱变化。清除时传**目标符号**，层的显隐另行控制。切回空锅时播放 `idle_empty`，下次显示满锅再明确选层。[肉丸数据](../../raw/current/scripts/preparedfoods.lua#L185-L197) · [锅内层与符号](../../raw/current/scripts/prefabs/cookpot.lua#L105-L125) · [满锅状态](../../raw/current/scripts/prefabs/cookpot.lua#L153-L157) · [按目标清除的原版用法](../../raw/current/scripts/prefabs/piggyback.lua#L13-L27)。
 
@@ -226,8 +226,9 @@ local FINISH = "my_mod_pot/fx/ready"
 
 ## 边界与验证
 
-- **分端**。原版锅在公共段创建动画、发声、地图和网络对象，再在主模拟接入烹饪回调。本例借用该划分，把触发改为物品收放。客户端不要另起同一套任务或再播一遍完成声。物品格通过副本取图，仍需显示端有相应资源。[原版分支](../../raw/current/scripts/prefabs/cookpot.lua#L267-L315) · [物品物理](../../raw/current/scripts/standardcomponents.lua#L371-L386) · [可拾取物品工厂](../../raw/current/scripts/prefabs/flint.lua#L15-L39) · [组件挂载](../../raw/current/scripts/entityscript.lua#L648-L656) · [副本登记](../../raw/current/scripts/entityreplica.lua#L17)。
-- **撤销**。重复丢下先撤旧任务。实体移除时自监听 `onremove` 按声道停工作声并取消未完成任务，随后实体清理监听和待办。完成声按一次性事件处理。未保存展示进度，读档不要依赖重放。测试结束移除测试实体，撤掉相关条目与代码后重启。旧图集缓存和已建地图不能靠删一行声明原地刷新。[监听](../../raw/current/scripts/entityscript.lua#L1214-L1228) · [移除顺序](../../raw/current/scripts/entityscript.lua#L1730-L1746) · [资源卸载](../../raw/current/scripts/mods.lua#L700-L705) · [[reference/api/assets/assets-declaration#关键流程|资源加载与路径解析]]。
+- **分端**。原版锅在公共段创建动画、发声、地图和网络对象，再在主模拟接入烹饪回调。本例借用该划分，把触发改为物品收放。客户端不要另起同一套任务或再播一遍完成声。物品格通过副本取图，仍需显示端有相应资源。[原版分支](../../raw/current/scripts/prefabs/cookpot.lua#L267-L316) · [物品物理](../../raw/current/scripts/standardcomponents.lua#L379-L394) · [可拾取物品工厂](../../raw/current/scripts/prefabs/flint.lua#L15-L39) · [组件挂载](../../raw/current/scripts/entityscript.lua#L648-L656) · [副本登记](../../raw/current/scripts/entityreplica.lua#L17)。
+- **撤销**。重复丢下先撤旧任务。实体移除时自监听 `onremove` 按声道停工作声并取消未完成任务，随后实体清理监听和待办。完成声按一次性事件处理。未保存展示进度，读档不要依赖重放。测试结束移除测试实体，撤掉相关条目与代码后重启。旧图集缓存和已建地图不能靠删一行声明原地刷新。[监听](../../raw/current/scripts/entityscript.lua#L1214-L1228) · [移除顺序](../../raw/current/scripts/entityscript.lua#L1738-L1754) · [资源卸载](../../raw/current/scripts/mods.lua#L700-L705) · [[reference/api/assets/assets-declaration#关键流程|资源加载与路径解析]]。
 - **核验范围**。按 Steam build `26797476` 静态回核加载、收放、动画与音效调用、图集消费者及撤销路径。未运行游戏，未核对自备 ZIP、XML、TEX、FEV、FSB 内容或工具链。远端画面、声音传播和中途加入需实测。缺文件时先查 [路径解析与回填](../../raw/current/scripts/mainfunctions.lua#L145-L150) 和 [缓存及失败条件](../../raw/current/scripts/util.lua#L638-L644)。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/cookbook/index|cookbook 场景导航]]。

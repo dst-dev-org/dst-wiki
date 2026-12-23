@@ -1,12 +1,12 @@
 ---
 title: "planarentity"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "让受击实体在 combat 中压低普通伤害，并提供非位面抵抗和未防御攻击的特效入口。"
 aliases: ["位面实体普通伤害衰减", "非位面攻击抵抗特效", "planarentity"]
 tags: [component, mechanism, callback, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/planarentity.lua", "components/combat.lua", "prefabs/shadowthrall_hands.lua", "prefabs/shadowthrall_centipede.lua"]
 reliability: verified
 validation: source-reviewed
@@ -72,3 +72,4 @@ combat 的顺序是：装备／鞍具处理、伤害类型与外部倍率、攻�
 相关：[[reference/components/combat]]；[[reference/components/planardamage]]；[[reference/components/planardefense]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 5 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09-rest）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：combat.lua 的改动在构造/移除的 knockback 监听、ShareTarget 第 3 参、BattleCry 与 OnRemoveFromEntity，不在页引用的 615-699 受击/重定向链；shadowthrall_centipede.lua 仅 CheckSpawnStatus 增 SHADOWTHRALL_CENTIPEDE_ENABLED，也避开 354-488。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

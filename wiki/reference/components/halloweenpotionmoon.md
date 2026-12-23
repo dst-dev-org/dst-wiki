@@ -1,13 +1,13 @@
 ---
 title: "halloweenpotionmoon"
 created: "2026-10-28"
-updated: "2026-11-15"
+updated: "2026-12-20"
 type: component
 summary: "万圣节月之药水的使用执行：对带 halloweenmoonmutable 的目标触发变异，回调宿主效果并无条件消耗药水。"
 aliases: ["halloweenpotionmoon", "月之药水", "万圣节变形药水"]
 tags: [component, item, actions]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/halloweenpotionmoon.lua", "prefabs/halloweenpotion_moon.lua", "actions.lua", "componentactions.lua", "components/halloweenmoonmutable.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在月之药水物品上；HALLOWEENMOONMUTATE 动作执行时调 `Use(doer, target)`，对带 `halloweenmoonmutable` 组件的目标做变异，把结果交给 onusefn 回调。[Use](../../../raw/current/scripts/components/halloweenpotionmoon.lua#L11-L30)
-- 优先使用：想让物品"对目标施放变异"就走现成动作路由——componentactions 的 USEITEM（持物品对目标使用）候选只要求目标没有 `DECOR` 标签，动作层再排除燃烧／冻结目标。[候选](../../../raw/current/scripts/componentactions.lua#L1340-L1343)
+- 优先使用：想让物品"对目标施放变异"就走现成动作路由——componentactions 的 USEITEM（持物品对目标使用）候选只要求目标没有 `DECOR` 标签，动作层再排除燃烧／冻结目标。[候选](../../../raw/current/scripts/componentactions.lua#L1349-L1352)
 - 重要副作用：`Use` 结束时无条件消耗药水（stackable 取一件删除，否则整瓶 Remove），与目标是否真的发生变异无关。[消耗](../../../raw/current/scripts/components/halloweenpotionmoon.lua#L25-L29)
 - 修改边界：组件不做变异本身（在 halloweenmoonmutable），也不判断目标合法性（动作层已做）；变异结果与失败提示都在 onusefn。[变异侧](../../../raw/current/scripts/components/halloweenmoonmutable.lua#L28-L35)
 
@@ -35,7 +35,7 @@ status: active
 ### 月之药水的原版效果装配
 
 - 前提与选择：prefab 在 mastersim 分支挂组件并设 onusefn；原版回调负责生成 `halloween_moonpuff` 特效，失败时向使用者推 `on_halloweenmoonpotion_failed`、向目标推零伤害 `attacked`。[装配](../../../raw/current/scripts/prefabs/halloweenpotion_moon.lua#L63-L64) [原版回调](../../../raw/current/scripts/prefabs/halloweenpotion_moon.lua#L13-L26)
-- 生效与撤销：动作层（actions.lua）先拒绝无目标／燃烧／阴燃／冻结的目标，随后才调 Use；药水一旦进入 Use 必被消耗。[动作](../../../raw/current/scripts/actions.lua#L4601-L4611)
+- 生效与撤销：动作层（actions.lua）先拒绝无目标／燃烧／阴燃／冻结的目标，随后才调 Use；药水一旦进入 Use 必被消耗。[动作](../../../raw/current/scripts/actions.lua#L4609-L4619)
 
 ```lua
 -- 服务端：仿 halloweenpotion_moon 的装配
@@ -63,6 +63,7 @@ end)
 - 结构检查：2026-10-28 validate_page.py 通过；validate_source_links.py --strict 锚点通过（见批级记录）。
 - 游戏运行：未运行；变异结果未实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

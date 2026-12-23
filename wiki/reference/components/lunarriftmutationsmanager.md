@@ -1,12 +1,12 @@
 ---
 title: "lunarriftmutationsmanager"
 created: "2026-10-28"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: component
 summary: "世界级月裂突变任务管理器：登记三种突变 Boss 的击杀、驱动 Wagstaff NPC 出场与奖励完成态，供猎人波次和竞技场流程查询。"
 aliases: ["月裂突变管理", "突变Boss击杀登记", "lunarriftmutationsmanager"]
 tags: [component, lifecycle, event]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 size_class: standard
 sources: ["components/lunarriftmutationsmanager.lua", "prefabs/forest.lua", "prefabs/warg.lua", "components/hunter.lua", "prefabs/wagstaff_npc.lua", "components/wagpunk_arena_manager.lua", "prefabs/bearger.lua", "prefabs/deerclops.lua", "componentutil.lua"]
 reliability: verified
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在 TheWorld 上的任务进度组件（仅 forest 世界，prefabs/forest.lua:712）。登记 `mutatedwarg`／`mutatedbearger`／`mutateddeerclops` 的击杀（components/lunarriftmutationsmanager.lua:5-10），安排 Wagstaff NPC（`wagstaff_npc_mutations`）出场，并给出任务完成态。管理器本身不改写 Boss 数值（文件头注记 lines 1-2）。
+- 职责与适用：挂在 TheWorld 上的任务进度组件（仅 forest 世界，prefabs/forest.lua:715）。登记 `mutatedwarg`／`mutatedbearger`／`mutateddeerclops` 的击杀（components/lunarriftmutationsmanager.lua:5-10），安排 Wagstaff NPC（`wagstaff_npc_mutations`）出场，并给出任务完成态。管理器本身不改写 Boss 数值（文件头注记 lines 1-2）。
 - 优先使用：查询突变任务进度用 `IsTaskCompleted`、`ShouldGiveReward` 或 `GetNumDefeatedMutations`。Wagstaff NPC 持有管理器引用，并按已有或新出场分支驱动对话。[击杀计数](../../../raw/current/scripts/components/lunarriftmutationsmanager.lua#L41-L47)、[任务与奖励查询](../../../raw/current/scripts/components/lunarriftmutationsmanager.lua#L115-L121)、[对话分支](../../../raw/current/scripts/prefabs/wagstaff_npc.lua#L947-L965)。
 - 重要副作用：向 TheWorld 推送 `ms_lunarriftmutationsmanager_taskcompleted` 时不传事件数据。竞技场管理器监听并处理 SparkArk 完成。首次登记某种突变体、旺普未被登记为已击败且没有已出场的 Wagstaff 时，才把遗体的 `health.destroytime` 设为 15 秒并尝试生成 NPC。[计时常量](../../../raw/current/scripts/components/lunarriftmutationsmanager.lua#L14-L17)、[击杀分流](../../../raw/current/scripts/components/lunarriftmutationsmanager.lua#L75-L92)、[当局事件](../../../raw/current/scripts/components/lunarriftmutationsmanager.lua#L123-L129)、[读档事件](../../../raw/current/scripts/components/lunarriftmutationsmanager.lua#L143-L153)、[监听](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1853)。
 - 修改边界：仅主模拟。任务进度随世界保存和加载，`TryMutate` 保留给旧调用。[构造](../../../raw/current/scripts/components/lunarriftmutationsmanager.lua#L16-L26)、[存读档](../../../raw/current/scripts/components/lunarriftmutationsmanager.lua#L132-L154)、[旧接口](../../../raw/current/scripts/components/lunarriftmutationsmanager.lua#L49-L65)。
@@ -82,3 +82,4 @@ end)
 
 相关：[[reference/components/wagboss_tracker]]、[[reference/components/moonstorms]]
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "矮星（stafflight）"
 created: "2026-10-29"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "唤星法杖生成的矮星实体：脉动光照、供热、烹饪、火势传播、精神光环和定时熄灭，与施法物品分开维护。"
 aliases: ["stafflight", "矮星", "Dwarf Star", "矮星光源", "矮星持续时间", "矮星供热", "矮星烹饪"]
 tags: [prefab, aura, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/stafflight.lua", "prefabs/staff_common.lua", "tuning.lua", "entityscript.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,13 +29,13 @@ status: active
 | `stafflight` | makestafflight(name, is_hot=true, …, is_fx=false) → 公共 Light／Network／net_float／动画 → SetPristine → 主模拟组件 | star_hot 资源，普通热星；定时和作祟熄灭均启用。[工厂](../../../raw/current/scripts/prefabs/stafflight.lua#L66-L147)、[注册](../../../raw/current/scripts/prefabs/stafflight.lua#L202) |
 | `emberlight` | 同函数另一组 name／动画／pre／pst 参数 | 同源关联；有独立时长配置，来源与生命周期见 [[reference/prefabs/emberlight|火球]]，不在本页扩展。[注册区别](../../../raw/current/scripts/prefabs/stafflight.lua#L205)、[定时分支](../../../raw/current/scripts/prefabs/stafflight.lua#L184-L186) |
 
-名称键 `STRINGS.NAMES.STAFFLIGHT` 为“矮星”／Dwarf Star。[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L349425-L349427)、[默认取名](../../../raw/current/scripts/entityscript.lua#L840-L844)
+名称键 `STRINGS.NAMES.STAFFLIGHT` 为“矮星”／Dwarf Star。[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L352130-L352132)、[默认取名](../../../raw/current/scripts/entityscript.lua#L840-L844)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 来源：yellowstaff | createlight 显式生成 stafflight，并放到目标 pos | 主模拟；生成后未在此函数登记为法杖子实体 | [[reference/prefabs/yellowstaff#施法与消耗应修改哪一层]]；[生成](../../../raw/current/scripts/prefabs/staff_common.lua#L788-L806) |
+| 来源：yellowstaff | createlight 显式生成 stafflight，并放到目标 pos | 主模拟；生成后未在此函数登记为法杖子实体 | [[reference/prefabs/yellowstaff#施法与消耗应修改哪一层]]；[生成](../../../raw/current/scripts/prefabs/staff_common.lua#L804-L822) |
 | cooker | 热星且非 is_fx 时挂载；用于直接烤制，不是 stewer 烹饪锅 | stafflight 满足两个条件 | [[reference/components/cooker#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/stafflight.lua#L152-L155) |
 | propagator／heater | 前者 heatoutput=15 并 StartUpdating；后者 heat=100 | 主模拟热星；携带者专属输出没有配置 | [[reference/components/propagator#关键接口]]；[[reference/components/heater#携带范围与地面热源的分工]]；[配置](../../../raw/current/scripts/prefabs/stafflight.lua#L157-L169) |
 | sanityaura | aura=TUNING.SANITYAURA_SMALL | 主模拟；实际距离／叠加和接收条件沿用组件规则 | [[reference/components/sanityaura#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/stafflight.lua#L171-L172) |
@@ -71,3 +71,4 @@ timerdone 只在 name="extinguish" 时调用 kill_light；主动 ForceExtinguish
 返回 [[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

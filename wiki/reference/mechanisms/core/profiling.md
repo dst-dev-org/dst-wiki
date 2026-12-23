@@ -1,13 +1,14 @@
 ---
 title: Lua 性能剖析、实体计数与世界快照
 created: 2026-12-12
-updated: 2026-12-12
+updated: "2026-12-20"
 type: mechanism
 summary: 区分引擎采样与 Lua 函数统计，核对世界生成报告为何未写入、实体统计口径和性能元数据何时能带上存档。
 aliases: [profiler, perfutil, newProfiler, PROFILE_world_gen, Grab Profile, ToggleFrameProfiler, CountEntities, GetProfilerMetaData, ExpandWorldFromProfile]
 tags: [mechanism, engine, data, worldgen, server-client]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources:
+  - util/pool.lua
   - profiler.lua
   - perfutil.lua
   - main.lua
@@ -34,7 +35,7 @@ status: active
 ## 快速判断
 
 - **职责与适用**　查函数耗时看 `newProfiler` 安装的 Lua 钩子，查某次采集附带的环境字段看 `GetProfilerMetaData`。后者只组装表，不启动计时。[钩子](../../../../raw/current/scripts/profiler.lua#L143-L155) · [字段汇总](../../../../raw/current/scripts/perfutil.lua#L104-L110)
-- **优先使用**　只想知道某个 Prefab 有多少实例时，控制台函数 `c_countprefabs(prefab, noprint)` 遍历执行端的 `Ents`，返回匹配数。第二参数为真时省去打印。[按名称计数](../../../../raw/current/scripts/consolecommands.lua#L905-L915)
+- **优先使用**　只想知道某个 Prefab 有多少实例时，控制台函数 `c_countprefabs(prefab, noprint)` 遍历执行端的 `Ents`，先跳过 `dbg_IsInPool` 识别的对象，再按 `prefab` 比较并返回匹配数。第二参数为真时省去打印。[按名称计数](../../../../raw/current/scripts/consolecommands.lua#L905-L916) [调试检查](../../../../raw/current/scripts/util/pool.lua#L68-L78)
 - **重要副作用**　`start` 会重建统计表并设置调试钩子，`stop` 只接受当前运行实例，清除钩子和运行标记。两者没有保存、恢复原钩子的逻辑。[启动](../../../../raw/current/scripts/profiler.lua#L143-L155) · [停止](../../../../raw/current/scripts/profiler.lua#L168-L174)
 - **修改边界**　主程序与世界生成都加载 `profiler`，这两处加载均未套 `CHEATS_ENABLED`。常规世界生成直接调用局部生成函数，不能据此预期自动写出性能报告。[主程序](../../../../raw/current/scripts/main.lua#L226) · [生成环境](../../../../raw/current/scripts/worldgen_main.lua#L129) · [实际返回](../../../../raw/current/scripts/worldgen_main.lua#L521-L532)
 
@@ -55,7 +56,7 @@ status: active
 
 ### 性能元数据能说明哪一端的情况
 
-`Start` 在建立前端后加载 `gamelogic`，后者先引入 `perfutil`，稍后才构造 `ShardGameIndex`。`GetProfilerMetaData()` 新建结果表，依次调用下列四个函数后立即返回。[启动顺序](../../../../raw/current/scripts/mainfunctions.lua#L1436-L1444) · [加载工具](../../../../raw/current/scripts/gamelogic.lua#L10) · [建立索引](../../../../raw/current/scripts/gamelogic.lua#L1260-L1262) · [组装顺序](../../../../raw/current/scripts/perfutil.lua#L104-L110)
+`Start` 在建立前端后加载 `gamelogic`，后者先引入 `perfutil`，稍后才构造 `ShardGameIndex`。`GetProfilerMetaData()` 新建结果表，依次调用下列四个函数后立即返回。[启动顺序](../../../../raw/current/scripts/mainfunctions.lua#L1440-L1448) · [加载工具](../../../../raw/current/scripts/gamelogic.lua#L10) · [建立索引](../../../../raw/current/scripts/gamelogic.lua#L1260-L1262) · [组装顺序](../../../../raw/current/scripts/perfutil.lua#L104-L110)
 
 | 写入者 | 条件与字段 |
 |---|---|
@@ -71,7 +72,7 @@ status: active
 ### 先确定触发的是哪条采集路径
 
 1. **菜单**　调试屏成功激活后，`Grab Profile` 在游戏内外分支汇合后加入，执行 `TheSim:Profile()` 后关屏。[菜单接线](../../../../raw/current/scripts/screens/DebugMenuScreen.lua#L172-L192)
-2. **热键**　`CHEATS_ENABLED` 为真才从主程序加载 `debugkeys`。Steam Deck 在相关绑定前返回。原始按键经输入处理器转给前端，控件未禁用、有活动屏、没有被强制文本输入分支截走且该屏未消费时，前端才在开关开启下调用 `DoDebugKey`。[加载条件](../../../../raw/current/scripts/main.lua#L541-L543) · [提前返回](../../../../raw/current/scripts/debugkeys.lua#L127-L128) · [按键分发](../../../../raw/current/scripts/input.lua#L186-L191) · [前端监听](../../../../raw/current/scripts/frontend.lua#L220) · [按键门禁](../../../../raw/current/scripts/frontend.lua#L1198-L1208)
+2. **热键**　`CHEATS_ENABLED` 为真才从主程序加载 `debugkeys`。Steam Deck 在相关绑定前返回。原始按键经输入处理器转给前端，控件未禁用、有活动屏、没有被强制文本输入分支截走且该屏未消费时，前端才在开关开启下调用 `DoDebugKey`。[加载条件](../../../../raw/current/scripts/main.lua#L541-L543) · [提前返回](../../../../raw/current/scripts/debugkeys.lua#L127-L128) · [按键分发](../../../../raw/current/scripts/input.lua#L186-L191) · [前端监听](../../../../raw/current/scripts/frontend.lua#L221) · [按键门禁](../../../../raw/current/scripts/frontend.lua#L1199-L1209)
 3. **同键顺序**　处理器按登记顺序遍历，首个真值中断。先登记的全局 `KEY_KP_DIVIDE` 处理器在按下时检查 Alt，按住才调 `TheSim:ToggleFrameProfiler()`，否则切换调试纹理。正常走完两支都返回真，后登记的同键游戏处理器收不到这次按下。[注册与短路](../../../../raw/current/scripts/debugkeys.lua#L86-L106) · [全局处理](../../../../raw/current/scripts/debugkeys.lua#L1242-L1252) · [后登记项](../../../../raw/current/scripts/debugkeys.lua#L1340-L1344)
 4. **更新段标记**　例如更新前端时，`TheSim:ProfilerPush("fe")` 和 `ProfilerPop()` 包围错误界面或普通前端更新。这一段没有创建 Lua 分析器。[更新分支](../../../../raw/current/scripts/update.lua#L87-L97)
 
@@ -81,7 +82,9 @@ status: active
 
 ### 控制台计数与状态统计为何对不上
 
-`c_countallprefabs()` 把有 Prefab 的条目计入 total，缺名的另算 unknown，按名称排序输出。全局 `CountEntities()` 则先计入每个 `Ents` 条目，再独立检查无效、未休眠和无 Prefab，按各 Prefab 的数量降序打印。无效条目也继续参与后续检查，这三类数不能当互斥分组相加。对比时应固定执行端和采集时刻。[控制台统计](../../../../raw/current/scripts/consolecommands.lua#L931-L946) · [输出](../../../../raw/current/scripts/consolecommands.lua#L948-L966) · [状态统计](../../../../raw/current/scripts/perfutil.lua#L1-L31) · [有效性](../../../../raw/current/scripts/entityscript.lua#L1799-L1800) · [休眠判定](../../../../raw/current/scripts/entityscript.lua#L1490-L1491)
+`c_countallprefabs()` 先排除 `dbg_IsInPool` 识别的对象，它们既不计入 `total` 也不进 `unknown`。其余条目按 `prefab` 的真值分别计数，按名称排序输出。`c_counttagged` 也先做同样的池检查。全局 `CountEntities()` 则先计入每个 `Ents` 条目，再独立检查无效、未休眠和无 Prefab，按各 Prefab 的数量降序打印。无效条目也继续参与后续检查，这三类数不能当互斥分组相加。对比时应固定执行端和采集时刻。[控制台统计](../../../../raw/current/scripts/consolecommands.lua#L931-L948) · [输出](../../../../raw/current/scripts/consolecommands.lua#L950-L968) · [状态统计](../../../../raw/current/scripts/perfutil.lua#L1-L31) · [有效性](../../../../raw/current/scripts/entityscript.lua#L1807-L1808) · [休眠判定](../../../../raw/current/scripts/entityscript.lua#L1498-L1499) [按标签](../../../../raw/current/scripts/consolecommands.lua#L918-L929)
+
+`util/pool.lua` 加载时要求 `BRANCH == "dev"` 且全局已有 `TheSim` 才启动这一检查。调试分支能识别已换元表的对象和正在等待切换的实体。其他环境的检查函数没有返回值，仅靠它过滤不了仍登记在 `Ents` 的回池对象。`CountEntities` 不作这项检查，在调试环境直接调用已换元表实体的方法还有读取警告或报错的风险。[启用条件](../../../../raw/current/scripts/util/pool.lua#L1-L3) [元表与延后切换](../../../../raw/current/scripts/util/pool.lua#L24-L53) [判定与空函数](../../../../raw/current/scripts/util/pool.lua#L68-L78)
 
 ## 常见陷阱与限制
 
@@ -91,6 +94,7 @@ status: active
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。计数命令只跳过调试检查识别的池对象，区分 dev、发行与 CountEntities。再次检索性能入口并核对更新标记。仅静态核对，未实机测试。
 - 源码审阅　2026-12-12，Steam build 26797476。核对 Lua 钩子与报告、生成入口、前端调用、实体统计和元数据分支。
 - 未覆盖　引擎内部采集、时钟精度、原生回调时机、动态拼名和外部注入的调用。
 - 游戏运行　未运行，未生成报告或读写实际世界存档。

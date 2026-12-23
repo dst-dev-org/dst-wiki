@@ -1,12 +1,12 @@
 ---
 title: "fertilizerresearchable"
 created: "2026-10-18"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "提供肥料图鉴键并通知研究者学习，区分研究登记、实际养分与施肥消耗。"
 aliases: ["施肥自动研究便便", "肥料图鉴", "肥料研究键", "fertilizerresearchable"]
 tags: [component, item, callback, event, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/fertilizerresearchable.lua", "components/fertilizer.lua", "prefabs/poop.lua", "prefabs/fertilizer_nutrient_defs.lua", "componentactions.lua", "actions.lua", "prefabs/player_common.lua", "prefabs/player_common_extensions.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 
 - 职责与适用：被研究肥料侧的键查询与学习事件，不配置实际养分、施肥效果或使用次数。[完整组件](../../../raw/current/scripts/components/fertilizerresearchable.lua#L1-L24) 施肥能力见 [[reference/components/fertilizer]]。
 - 优先使用：SetResearchFn 配置键；LearnFertilizer(doer) 发人物学习事件，由 [[reference/components/plantregistryupdater]] 登记，别把研究动作当施肥。[事件](../../../raw/current/scripts/components/fertilizerresearchable.lua#L7-L22) [人物消费者](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L936-L941)
-- 重要副作用：只在键为真值时发 learnfertilizer，没有新增成功布尔，也不扣肥料；正常研究动作的 true 不证明档案新增。[组件](../../../raw/current/scripts/components/fertilizerresearchable.lua#L17-L22) [动作](../../../raw/current/scripts/actions.lua#L5480-L5487)
+- 重要副作用：只在键为真值时发 learnfertilizer，没有新增成功布尔，也不扣肥料；正常研究动作的 true 不证明档案新增。[组件](../../../raw/current/scripts/components/fertilizerresearchable.lua#L17-L22) [动作](../../../raw/current/scripts/actions.lua#L5488-L5495)
 - 修改边界：本页服务端调用；普通研究候选另查 plantinspector 装备、客户端 GetFertilizerKey 和本地图鉴。组件不会给任意新物品自动注册图鉴条目。[候选](../../../raw/current/scripts/componentactions.lua#L60-L77) [原双端入口](../../../raw/current/scripts/prefabs/poop.lua#L73-L93)
 
 ## 关键接口
@@ -30,7 +30,7 @@ status: active
 | `GetResearchInfo()` | 原样返回回调结果；无回调则无返回 | 原便便经 GetFertilizerKey 返回 inst.prefab，对应已定义的 poop 键。[原回调](../../../raw/current/scripts/prefabs/poop.lua#L48-L54) [定义](../../../raw/current/scripts/prefabs/fertilizer_nutrient_defs.lua#L1-L6) |
 | `LearnFertilizer(doer)` | 无显式返回 | 查键后向 doer 发 `learnfertilizer`，data 为 `{fertilizer=key}`；不检查 doer=nil、已知状态、装备、距离或扣材料。[实现](../../../raw/current/scripts/components/fertilizerresearchable.lua#L17-L22) |
 
-原便便在 pristine 前加 fertilizerresearchable 标签和 GetFertilizerKey，服务端才安装组件／回调及实际 fertilizer。地面／物品栏研究候选共同使用 PlantRegistryResearch，FERTILIZER 失败理由与实际施肥动作不同。[原工厂](../../../raw/current/scripts/prefabs/poop.lua#L73-L99) [候选调用](../../../raw/current/scripts/componentactions.lua#L387-L391) [物品栏](../../../raw/current/scripts/componentactions.lua#L2721-L2723) [研究失败](../../../raw/current/scripts/actions.lua#L5445-L5457)
+原便便在 pristine 前加 fertilizerresearchable 标签和 GetFertilizerKey，服务端才安装组件／回调及实际 fertilizer。地面／物品栏研究候选共同使用 PlantRegistryResearch，FERTILIZER 失败理由与实际施肥动作不同。[原工厂](../../../raw/current/scripts/prefabs/poop.lua#L73-L99) [候选调用](../../../raw/current/scripts/componentactions.lua#L396-L400) [物品栏](../../../raw/current/scripts/componentactions.lua#L2730-L2732) [研究失败](../../../raw/current/scripts/actions.lua#L5453-L5465)
 
 ## 典型接入
 
@@ -75,3 +75,4 @@ end)
 - 结构检查：格式、来源、链接／行号、大小与登记通过；完整示例通过已有 Full Moon Lua 5.1 syntax-only，不证明实际施肥、客户端登记或档案保存。
 - 游戏运行：未运行；部署／自肥／目标施肥、最后一份、无 doer、重复研究、远端玩家与旧回调移除物品的兼容待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

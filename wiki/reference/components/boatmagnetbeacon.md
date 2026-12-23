@@ -1,12 +1,12 @@
 ---
 title: "boatmagnetbeacon"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "磁铁信标：登记配对磁铁与开关状态、随拾取或放置切换跟随目标，本身不产生牵引力。"
 aliases: ["磁铁信标", "船用信标", "自动航行信标", "boatmagnetbeacon"]
 tags: [component, lifecycle, callback]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/boatmagnetbeacon.lua", "components/boatmagnet.lua", "components/boatphysics.lua", "prefabs/boat_magnet_beacon.lua", "prefabs/boat_magnet.lua", "stategraphs/SGboatmagnetbeacon.lua", "actions.lua", "componentactions.lua", "tuning.lua", "entityscript.lua", "recipes.lua"]
 reliability: verified
 validation: source-reviewed
@@ -49,7 +49,7 @@ status: active
 - 自身 SG：`onturnon` → `activate`；`TurnOffBeacon` 直接 `GoToState("deactivate")`，不推事件给自身 SG 的监听表。[SG](../../../raw/current/scripts/stategraphs/SGboatmagnetbeacon.lua#L1-L6)
 - 配对的磁铁：监听 `onturnon`／`onturnoff`，分别转调 prefab 注入的 `beaconturnedonfn`／`beaconturnedofffn`，把磁铁 SG 切到 `pull`／`idle`／`pull_pst`。[磁铁监听](../../../raw/current/scripts/components/boatmagnet.lua#L27-L38)、[监听注册](../../../raw/current/scripts/components/boatmagnet.lua#L136-L139)
 - 力：boatphysics 的磁力汇总会跳过 `IsTurnedOff()` 为真的配对，因此关闭信标后力为 0、`CalcMaxVelocity` 也返回 0，但配对关系与 `paired` tag 都还在。[施力条件](../../../raw/current/scripts/components/boatphysics.lua#L551-L557)
-- 动作可见性：已放置信标只在 `right`、`paired`、未烧毁时出现开／关动作；背包内动作也要求 `paired`。未配对的信标没有玩家可用的开关。[放置](../../../raw/current/scripts/componentactions.lua#L195-L203)、[背包](../../../raw/current/scripts/componentactions.lua#L2573-L2581)
+- 动作可见性：已放置信标只在 `right`、`paired`、未烧毁时出现开／关动作；背包内动作也要求 `paired`。未配对的信标没有玩家可用的开关。[放置](../../../raw/current/scripts/componentactions.lua#L195-L203)、[背包](../../../raw/current/scripts/componentactions.lua#L2582-L2590)
 
 ## 典型接入
 
@@ -90,3 +90,4 @@ status: active
 相关：[[reference/components/boatmagnet]]、[[reference/components/boatphysics]]、[[reference/components/hull]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

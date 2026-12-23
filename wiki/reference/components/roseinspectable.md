@@ -1,12 +1,12 @@
 ---
 title: "roseinspectable"
 created: 2026-10-26
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "定义玫瑰检查目标的残影生成资格、创建／激活回调和是否诱发使用者冷却，实际生成与流程由使用者组件完成。"
 aliases: ["roseinspectable", "玫瑰眼镜目标", "残影创建回调", "强制残影冷却"]
 tags: [component, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/roseinspectable.lua", "components/roseinspectableuser.lua", "prefabs/flower.lua", "prefabs/wormhole.lua"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ size_class: simple
 - 职责与适用：装在被检查目标上，提供残影资格、创建／激活回调和冷却意向；不是普通检查文本，也不自行生成残影。对象生成与激活流程由 [[reference/components/roseinspectableuser]] 消费。[roseinspectable.lua:1-63](../../../raw/current/scripts/components/roseinspectable.lua#L1-L63) [roseinspectableuser.lua:63-72](../../../raw/current/scripts/components/roseinspectableuser.lua#L63-L72)
 - 优先使用：改“某个目标被玫瑰检查后发生什么”时配置目标回调；装备的近距动作分派沿 [[reference/components/closeinspector]]，不要给目标挂使用者组件来替代。[roseinspectableuser.lua:177-194](../../../raw/current/scripts/components/roseinspectableuser.lua#L177-L194)
 - 重要副作用：forcedinducedcooldown只要非nil就覆盖冷却回调，显式false也会覆盖；要恢复回调判定应设nil。默认未配置时不诱发冷却。[roseinspectable.lua:31-49](../../../raw/current/scripts/components/roseinspectable.lua#L31-L49)
-- 修改边界：方法只委托回调，不检查装备、技能、目标合法性或当前冷却。原版花与虫洞均在服务端安装；本组件没有网络或存读钩子。[roseinspectable.lua:23-63](../../../raw/current/scripts/components/roseinspectable.lua#L23-L63) [flower.lua:161-165](../../../raw/current/scripts/prefabs/flower.lua#L161-L165) [wormhole.lua:148-150](../../../raw/current/scripts/prefabs/wormhole.lua#L148-L150)
+- 修改边界：方法只委托回调，不检查装备、技能、目标合法性或当前冷却。原版花与虫洞均在服务端安装；本组件没有网络或存读钩子。[roseinspectable.lua:23-63](../../../raw/current/scripts/components/roseinspectable.lua#L23-L63) [flower.lua:160-164](../../../raw/current/scripts/prefabs/flower.lua#L160-L164) [wormhole.lua:148-150](../../../raw/current/scripts/prefabs/wormhole.lua#L148-L150)
 
 ## 关键接口
 
@@ -37,7 +37,7 @@ size_class: simple
 
 ### 花：创建时变玫瑰，激活后给物品并移除目标
 
-原版花注册资格回调，要求检查者激活winona_charlie_2；创建回调把非玫瑰花改成玫瑰并播放特效。激活回调在仍是玫瑰且检查者有inventory时生成charlierose交给玩家，再移除花；注册时强制诱发冷却。创建和激活发生在不同阶段，不能把第一次近距检查理解为已完成领奖。[flower.lua:113-134](../../../raw/current/scripts/prefabs/flower.lua#L113-L134) [flower.lua:193-197](../../../raw/current/scripts/prefabs/flower.lua#L193-L197)
+原版花注册资格回调，要求检查者激活winona_charlie_2；创建回调把非玫瑰花改成玫瑰并播放特效。激活回调在仍是玫瑰且检查者有inventory时生成charlierose交给玩家，再移除花；注册时强制诱发冷却。创建和激活发生在不同阶段，不能把第一次近距检查理解为已完成领奖。[flower.lua:113-134](../../../raw/current/scripts/prefabs/flower.lua#L113-L134) [flower.lua:196-200](../../../raw/current/scripts/prefabs/flower.lua#L196-L200)
 
 ### 虫洞：创建回调配置残影的地图上下文
 
@@ -59,3 +59,4 @@ size_class: simple
 
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

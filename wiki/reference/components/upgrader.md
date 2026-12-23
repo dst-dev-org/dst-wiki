@@ -1,12 +1,12 @@
 ---
 title: "upgrader"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "通用升级材料的类型、单位升级值和执行者标签检查；消费与阶段累计由 upgradeable 处理。"
 aliases: ["蜘蛛丝每件提供两点升级值", "升级材料类型", "upgrader"]
 tags: [component, item, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/upgrader.lua", "components/upgradeable.lua", "prefabs/silk.lua", "prefabs/webber.lua", "componentactions.lua", "actions.lua", "constants.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,14 +19,14 @@ status: active
 
 - 职责与适用：材料侧保存 upgradetype／upgradevalue，检查目标类型及 doer 的 `<type>_upgradeuser` 标签。材料不是 WX-78 安装模块，后者见 [[reference/components/upgrademodule]]。[定义](../../../raw/current/scripts/components/upgrader.lua#L10-L28)
 - 优先使用：改一次材料投入的升级量用 upgradevalue；配 [[reference/components/upgradeable]]，保留其最终 CanUpgrade 门禁及消费逻辑，不再手工 Remove 材料。[目标执行](../../../raw/current/scripts/components/upgradeable.lua#L75-L92)
-- 重要副作用：类型赋值维护 `<type>_upgrader` 标签；CanUpgrade 本身不消费，也不检查目标是否满级／业务条件，动作在它通过后再检查目标。[标签](../../../raw/current/scripts/components/upgrader.lua#L1-L7) [动作](../../../raw/current/scripts/actions.lua#L4056-L4067)
+- 重要副作用：类型赋值维护 `<type>_upgrader` 标签；CanUpgrade 本身不消费，也不检查目标是否满级／业务条件，动作在它通过后再检查目标。[标签](../../../raw/current/scripts/components/upgrader.lua#L1-L7) [动作](../../../raw/current/scripts/actions.lua#L4057-L4068)
 - 修改边界：服务端，目标和 doer 均须符合原接口前提；方法直接访问 target.components.upgradeable 和 doer，不是对任意实体的安全探测函数。[方法](../../../raw/current/scripts/components/upgrader.lua#L21-L28)
 
 ## 关键接口
 
 | 接口／字段 | 条件、作用与证据 |
 |---|---|
-| `upgradetype` | 默认 UPGRADETYPES.DEFAULT，赋值替换旧／新类型标签；候选枚举 UPGRADETYPES，任意新字符串不自动获得原动作支持。[默认](../../../raw/current/scripts/components/upgrader.lua#L10-L18) [枚举](../../../raw/current/scripts/constants.lua#L1969-L1977) [候选](../../../raw/current/scripts/componentactions.lua#L1889-L1897) |
+| `upgradetype` | 默认 UPGRADETYPES.DEFAULT，赋值替换旧／新类型标签；候选枚举 UPGRADETYPES，任意新字符串不自动获得原动作支持。[默认](../../../raw/current/scripts/components/upgrader.lua#L10-L18) [枚举](../../../raw/current/scripts/constants.lua#L1968-L1976) [候选](../../../raw/current/scripts/componentactions.lua#L1898-L1906) |
 | `upgradevalue` | 默认 1，每次 Upgrade 消费一件时给目标加该值，**不按原材料整堆数量乘算**。组件不验证正数／整数，模组应自行约束。[默认](../../../raw/current/scripts/components/upgrader.lua#L13-L14) [消费](../../../raw/current/scripts/components/upgradeable.lua#L75-L85) |
 | `CanUpgrade(target,doer)` | 仅检查类型相等、doer 有对应 upgradeuser 标签；不读取材料自定义 canupgradefn。原 silk 虽赋该字段，不能据赋值宣称额外回调生效。[方法](../../../raw/current/scripts/components/upgrader.lua#L21-L28) [原赋值](../../../raw/current/scripts/prefabs/silk.lua#L43-L45) |
 
@@ -53,7 +53,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **CanUpgrade=true 表示目标可升且已完成升级**：材料只做两项匹配，目标 CanUpgrade 和最终 Upgrade 是后续步骤。[完整动作](../../../raw/current/scripts/actions.lua#L4056-L4067)
+- **CanUpgrade=true 表示目标可升且已完成升级**：材料只做两项匹配，目标 CanUpgrade 和最终 Upgrade 是后续步骤。[完整动作](../../../raw/current/scripts/actions.lua#L4057-L4068)
 - **canupgradefn 是本组件扩展回调**：当前完整实现没读取它；应对实际被调用的方法扩展，并保持返回和目标业务检查。[完整组件](../../../raw/current/scripts/components/upgrader.lua#L1-L31)
 - **升级值增大可跨多级／保留余点**：目标只做一次 AdvanceStage，随后计数清零；想改升级模型须审目标而非盲增材料值。[目标](../../../raw/current/scripts/components/upgradeable.lua#L51-L56) [阈值](../../../raw/current/scripts/components/upgradeable.lua#L88-L92)
 
@@ -68,3 +68,4 @@ end)
 - 结构检查：本批格式、来源、链接／锚点、大小与登记；完整贡献例经已有 Full Moon Lua 5.1 syntax-only，结果见本轮报告。
 - 游戏运行：未运行；单件／整堆、角色门禁、跨阈值溢出、满级／业务拒绝和保存恢复待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

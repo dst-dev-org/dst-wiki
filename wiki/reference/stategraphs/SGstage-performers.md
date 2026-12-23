@@ -1,12 +1,12 @@
 ---
 title: "舞台之手、多刺舞台之手与恐怖猎手状态图"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: stategraph
 summary: "查舞台之手起身、灭火及掉图纸帧，多刺舞台之手发影手与返场，以及恐怖猎手短扑、长扑与三类图内退出。"
 aliases: ["SGstagehand", "SGstageusher", "SGcharlie_boss_runner", "舞台之手掉图纸帧", "多刺舞台之手影手帧", "恐怖猎手扑击帧"]
 tags: [mechanism, state-machine, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/stagehand.lua", "prefabs/stageusher.lua", "prefabs/charlie_boss_runner.lua", "prefabs/charlie_boss.lua", "prefabs/charlie_boss_trial.lua", "stategraphs/SGstagehand.lua", "stategraphs/SGstageusher.lua", "stategraphs/SGcharlie_boss_runner.lua", "stategraphs/commonstates.lua", "components/spawnfader.lua", "components/combat.lua", "aoeutil.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-[[reference/prefabs/stage-performers|三个实体]]分别实装 `SGstagehand`、`SGstageusher`、`SGcharlie_boss_runner`，初态依次为 `initialstate`、`idle`、`walk`。引座者的站坐和发手由其图执行，影手本身走任务与更新回调。[舞台之手装配](../../../raw/current/scripts/prefabs/stagehand.lua#L118-L125) [图返回](../../../raw/current/scripts/stategraphs/SGstagehand.lua#L343) [引座者装配](../../../raw/current/scripts/prefabs/stageusher.lua#L275-L280) [图返回](../../../raw/current/scripts/stategraphs/SGstageusher.lua#L310) [猎手装配](../../../raw/current/scripts/prefabs/charlie_boss_runner.lua#L157-L163) [图返回](../../../raw/current/scripts/stategraphs/SGcharlie_boss_runner.lua#L432)
+[[reference/prefabs/stage-performers|三个实体]]分别实装 `SGstagehand`、`SGstageusher`、`SGcharlie_boss_runner`，初态依次为 `initialstate`、`idle`、`walk`。引座者的站坐和发手由其图执行，影手本身走任务与更新回调。[舞台之手装配](../../../raw/current/scripts/prefabs/stagehand.lua#L118-L125) [图返回](../../../raw/current/scripts/stategraphs/SGstagehand.lua#L343) [引座者装配](../../../raw/current/scripts/prefabs/stageusher.lua#L275-L280) [图返回](../../../raw/current/scripts/stategraphs/SGstageusher.lua#L310) [猎手装配](../../../raw/current/scripts/prefabs/charlie_boss_runner.lua#L159-L165) [图返回](../../../raw/current/scripts/stategraphs/SGcharlie_boss_runner.lua#L432)
 
 ## 舞台之手的起身、熄火和蓝图帧
 
@@ -33,11 +33,12 @@ status: active
 
 - 跑预备以步行速度起步，第 11 帧向跑速拉一档，跑循环每次进入再将当前与目标跑速平均。步行或跑循环入态，仅在当前位置位于查理竞技场且朝前 1 的瓦片无效时改走淡出。淡出入态开渐隐，0.5 秒清 `SANITY` 碰撞，`spawnfaderout` 移除，离态恢复该碰撞并结束渐隐组件的当前更新。[步行检查](../../../raw/current/scripts/stategraphs/SGcharlie_boss_runner.lua#L104-L128) [起跑和循环](../../../raw/current/scripts/stategraphs/SGcharlie_boss_runner.lua#L150-L204) [淡出](../../../raw/current/scripts/stategraphs/SGcharlie_boss_runner.lua#L241-L267) [渐隐事件](../../../raw/current/scripts/components/spawnfader.lua#L53-L74) [结束更新](../../../raw/current/scripts/components/spawnfader.lua#L100-L110)
 - 存活且非忙才接受攻击。扑击入态灭本体灯并启动攻击，按有效目标位置和物理速度预测 16 帧。以计划距离上限 8 算出的速度达 6 就走长扑，否则改用 11 帧预测和至少 1 的计划距离。入态面向目标当时位置，转向跟踪到第 6 帧结束；更新读取 `drot` 而写 `lastdrot`，源码这段通常每次按 ±6° 裁剪。短扑第 11 帧、长扑第 16 帧，对本体当时位置做范围攻击再停电机，动画完成直接移除。失效目标不再追瞄，但帧事件仍按长短分支触发。[攻击事件](../../../raw/current/scripts/stategraphs/SGcharlie_boss_runner.lua#L5-L13) [入态计算](../../../raw/current/scripts/stategraphs/SGcharlie_boss_runner.lua#L270-L305) [跟踪与时间线](../../../raw/current/scripts/stategraphs/SGcharlie_boss_runner.lua#L307-L380)
-- 范围击以 0.6 加对象物理半径判严格水平距离，过标签与 `CanTarget` 再用猎手自身 `DoAttack`。有效首领只提供筛选表，替代路径使用图中的默认暗影排除。结算期间临时设置拒绝别人把猎手当作仇恨候选的回调。单独的死亡态入态才调用 `DropLoot`，播完也会移除。[范围入口](../../../raw/current/scripts/stategraphs/SGcharlie_boss_runner.lua#L16-L42) [首领标签表](../../../raw/current/scripts/prefabs/charlie_boss.lua#L44-L53) [范围命中](../../../raw/current/scripts/aoeutil.lua#L96-L139) [仇恨读取](../../../raw/current/scripts/components/combat.lua#L425-L431) [死亡结算](../../../raw/current/scripts/stategraphs/SGcharlie_boss_runner.lua#L403-L428)
+- 范围击以 0.6 加对象物理半径判严格水平距离，过标签与 `CanTarget` 再用猎手自身 `DoAttack`。有效首领只提供筛选表，替代路径使用图中的默认暗影排除。结算期间临时设置拒绝别人把猎手当作仇恨候选的回调。单独的死亡态入态才调用 `DropLoot`，播完也会移除。[范围入口](../../../raw/current/scripts/stategraphs/SGcharlie_boss_runner.lua#L16-L42) [首领标签表](../../../raw/current/scripts/prefabs/charlie_boss.lua#L45-L54) [范围命中](../../../raw/current/scripts/aoeutil.lua#L96-L139) [仇恨读取](../../../raw/current/scripts/components/combat.lua#L423-L429) [死亡结算](../../../raw/current/scripts/stategraphs/SGcharlie_boss_runner.lua#L403-L428)
 
 ## 验证记录
 
 - 源码审阅：2026-11-22，Steam buildid 26474873。核三图的装配、派发、主要状态时序及退出。
 - 未覆盖：动画文件实际长度、完整首领战状态图、通用组件其余接线。游戏未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/special-encounters-index|拟态与特殊遭遇状态图]]。

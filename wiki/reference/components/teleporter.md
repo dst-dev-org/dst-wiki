@@ -1,12 +1,12 @@
 ---
 title: "teleporter"
 created: "2026-10-17"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "管理虫洞类入口的目标、激活与接收流程，区分瞬移坐标、人物 SG 和跨分片迁移。"
 aliases: ["虫洞传送", "传送门配对", "传送落点偏移", "teleporter"]
 tags: [component, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/teleporter.lua", "prefabs/wormhole.lua", "stategraphs/SGwilson.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -38,7 +38,7 @@ status: active
 
 ## 生命周期
 
-人物原版 SG 先预登记，在跳入动画结束时取消登记再 Activate；成功后还负责隐藏、无敌、输入关闭，并依赖到达状态收尾。直接从 idle 调 Activate 不能取代这条链。[SG 激活与隐藏](../../../raw/current/scripts/stategraphs/SGwilson.lua#L15740-L15773)、[到达处理](../../../raw/current/scripts/components/teleporter.lua#L311-L347)
+人物原版 SG 先预登记，在跳入动画结束时取消登记再 Activate；成功后还负责隐藏、无敌、输入关闭，并依赖到达状态收尾。直接从 idle 调 Activate 不能取代这条链。[SG 激活与隐藏](../../../raw/current/scripts/stategraphs/SGwilson.lua#L15816-L15849)、[到达处理](../../../raw/current/scripts/components/teleporter.lua#L311-L347)
 
 物品接收会挂到出口、移出场景，3.5 秒后脱离并落地；出口计数减少并发送 `doneteleporting`，可触发 OnDoneTeleporting。原版虫洞投料先 DropItem，避免把仍在物品栏的实体直接当落地输入。[物品处理](../../../raw/current/scripts/components/teleporter.lua#L244-L300)、[投料](../../../raw/current/scripts/prefabs/wormhole.lua#L73-L76)、[完成通知](../../../raw/current/scripts/components/teleporter.lua#L237-L242)
 
@@ -82,3 +82,4 @@ end)
 - 游戏运行：未运行；多人拥挤、水陆／平台、跳入中断、接收中读档、出口移除、跨分片及专服待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

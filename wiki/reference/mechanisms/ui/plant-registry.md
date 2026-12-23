@@ -1,12 +1,12 @@
 ---
 title: 植物登记表的作物、杂草和肥料页面
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 查耕作先驱帽打开的登记表怎样恢复标签、选择详情页、解锁摘要，以及为何模组条目缺失。
 aliases: [农作物登记, 植物登记表, 杂草详情, 肥料箭头, 未知植物, PlantRegistryWidget, PlantsPage]
 tags: [mechanism, ui, lifecycle]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - languages/chinese_s.po
   - screens/plantregistrypopupscreen.lua
@@ -39,17 +39,17 @@ status: active
 
 ## 快速判断
 
-- **优先使用**　游戏中从耕作先驱帽进入 `PlantRegistryPopupScreen`，主菜单「资料」从 `PlantRegistryPanel` 进入。两处挂同一个 `PlantRegistryWidget` 类，前者把玩家传入，后者先清筛选再传自身。[chinese_s.po:347080](../../../../raw/current/scripts/languages/chinese_s.po#L347080-L347082) [plantregistrypopupscreen.lua:7](../../../../raw/current/scripts/screens/plantregistrypopupscreen.lua#L7-L32) [plantregistrypanel.lua:5](../../../../raw/current/scripts/screens/redux/panels/plantregistrypanel.lua#L5-L17)
+- **优先使用**　游戏中从耕作先驱帽进入 `PlantRegistryPopupScreen`，主菜单「资料」从 `PlantRegistryPanel` 进入。两处挂同一个 `PlantRegistryWidget` 类，前者把玩家传入，后者先清筛选再传自身。[chinese_s.po:349785](../../../../raw/current/scripts/languages/chinese_s.po#L349785-L349787) [plantregistrypopupscreen.lua:7](../../../../raw/current/scripts/screens/plantregistrypopupscreen.lua#L7-L32) [plantregistrypanel.lua:5](../../../../raw/current/scripts/screens/redux/panels/plantregistrypanel.lua#L5-L17)
 - **重要副作用**　点击标签会杀掉当前内容页并重建。登记表控件自身 `Kill` 时调用 `ThePlantRegistry:Save()`，此次无强制参数，需要开启保存且已标脏才写。[plantregistrywidget.lua:76](../../../../raw/current/scripts/widgets/redux/plantregistrywidget.lua#L76-L91) [plantregistrywidget.lua:117](../../../../raw/current/scripts/widgets/redux/plantregistrywidget.lua#L117-L121) [plantregistrydata.lua:101](../../../../raw/current/scripts/plantregistrydata.lua#L101-L107)
-- **修改边界**　「植物」网格同时接作物与杂草，「肥料」单独走排序表。`WeedsPage` 的定义只做基类初始化，当前标签构造表没有为它配入口。[chinese_s.po:438240](../../../../raw/current/scripts/languages/chinese_s.po#L438240-L438242) [chinese_s.po:438225](../../../../raw/current/scripts/languages/chinese_s.po#L438225-L438227) [plantregistrywidget.lua:49](../../../../raw/current/scripts/widgets/redux/plantregistrywidget.lua#L49-L61) [weedspage.lua:5](../../../../raw/current/scripts/widgets/redux/weedspage.lua#L5-L12)
+- **修改边界**　「植物」网格同时接作物与杂草，「肥料」单独走排序表。`WeedsPage` 的定义只做基类初始化，当前标签构造表没有为它配入口。[chinese_s.po:441745](../../../../raw/current/scripts/languages/chinese_s.po#L441745-L441747) [chinese_s.po:441730](../../../../raw/current/scripts/languages/chinese_s.po#L441730-L441732) [plantregistrywidget.lua:49](../../../../raw/current/scripts/widgets/redux/plantregistrywidget.lua#L49-L61) [weedspage.lua:5](../../../../raw/current/scripts/widgets/redux/weedspage.lua#L5-L12)
 
 ## 关键流程
 
 ### 从使用帽子到关闭屏幕
 
-1. `MakeHat("plantregistry")` 在主模拟接使用与穿脱回调。装备时帽子监听持有者的 `newstate`，离开登记状态时回调查头部装备并停止使用，卸下移除监听。使用回调有持有者且能看见目标时转入 `plantregistry_open` 并发出显示请求。[hats.lua:16](../../../../raw/current/scripts/prefabs/hats.lua#L16-L20) [hats.lua:7900](../../../../raw/current/scripts/prefabs/hats.lua#L7900) [hats.lua:3065](../../../../raw/current/scripts/prefabs/hats.lua#L3065-L3089) [hats.lua:3101](../../../../raw/current/scripts/prefabs/hats.lua#L3101-L3113)
+1. `MakeHat("plantregistry")` 在主模拟接使用与穿脱回调。装备时帽子监听持有者的 `newstate`，离开登记状态时回调查头部装备并停止使用，卸下移除监听。使用回调有持有者且能看见目标时转入 `plantregistry_open` 并发出显示请求。[hats.lua:16](../../../../raw/current/scripts/prefabs/hats.lua#L16-L20) [hats.lua:8340](../../../../raw/current/scripts/prefabs/hats.lua#L8340) [hats.lua:3065](../../../../raw/current/scripts/prefabs/hats.lua#L3065-L3089) [hats.lua:3101](../../../../raw/current/scripts/prefabs/hats.lua#L3101-L3113)
 2. `POPUPS.PLANTREGISTRY.fn` 以 HUD 存在为前提。打开先收掉旧实例，创建新屏并走 `OpenScreenUnderPause`。背景点击可直接弹屏，焦点默认交给登记表。构造调用 `SetAutopaused(true)`，销毁时传 `false`、通知 `POPUPS.PLANTREGISTRY:Close`，再走基类销毁。[popupmanager.lua:159](../../../../raw/current/scripts/popupmanager.lua#L159-L167) [playerhud.lua:705](../../../../raw/current/scripts/screens/playerhud.lua#L705-L719) [plantregistrypopupscreen.lua:11](../../../../raw/current/scripts/screens/plantregistrypopupscreen.lua#L11-L40)
-3. 角色状态收到匹配的 `ms_closepopup`，或更新时可见性检查失败，都会转入关闭状态。退出打开状态时通知隐藏，HUD 检查实例有效性后弹出并清引用。栈位置与消息收发见 [[reference/mechanisms/ui/dialogs-and-subscreens|弹窗与子面板切换]]。[SGwilson.lua:7105](../../../../raw/current/scripts/stategraphs/SGwilson.lua#L7105-L7139) [playerhud.lua:712](../../../../raw/current/scripts/screens/playerhud.lua#L712-L719)
+3. 角色状态收到匹配的 `ms_closepopup`，或更新时可见性检查失败，都会转入关闭状态。退出打开状态时通知隐藏，HUD 检查实例有效性后弹出并清引用。栈位置与消息收发见 [[reference/mechanisms/ui/dialogs-and-subscreens|弹窗与子面板切换]]。[SGwilson.lua:7109](../../../../raw/current/scripts/stategraphs/SGwilson.lua#L7109-L7143) [playerhud.lua:712](../../../../raw/current/scripts/screens/playerhud.lua#L712-L719)
 
 ### 标签、卡片、详情是三层状态
 
@@ -77,7 +77,7 @@ status: active
 ## 常见陷阱与限制
 
 - 主程序加载全局登记表并开启保存。[main.lua:421](../../../../raw/current/scripts/main.lua#L421-L423) 构造时 `ApplyOnlineProfileData` 尝试合并已下载的数据。未同步时要满足离线皮肤支持或在线条件，并已下载库存。返回假会显示同步提示，构造仍继续。[plantregistrywidget.lua:39](../../../../raw/current/scripts/widgets/redux/plantregistrywidget.lua#L39-L51) [plantregistrydata.lua:156](../../../../raw/current/scripts/plantregistrydata.lua#L156-L179)
-- 非专服的本地玩家触发 `playeractivated` 后，更新组件改用全局登记表并启用保存。远端学习阶段和肥料通过对应客户端消息进入更新组件。数据层在记录新增且允许保存时另行强制保存。排查时分开看数据是否已学会和网格是否重新填充。[plantregistryupdater.lua:1](../../../../raw/current/scripts/components/plantregistryupdater.lua#L1-L48) [networkclientrpc.lua:1440](../../../../raw/current/scripts/networkclientrpc.lua#L1440-L1452) [plantregistrydata.lua:213](../../../../raw/current/scripts/plantregistrydata.lua#L213-L265)
+- 非专服的本地玩家触发 `playeractivated` 后，更新组件改用全局登记表并启用保存。远端学习阶段和肥料通过对应客户端消息进入更新组件。数据层在记录新增且允许保存时另行强制保存。排查时分开看数据是否已学会和网格是否重新填充。[plantregistryupdater.lua:1](../../../../raw/current/scripts/components/plantregistryupdater.lua#L1-L48) [networkclientrpc.lua:1471](../../../../raw/current/scripts/networkclientrpc.lua#L1471-L1483) [plantregistrydata.lua:213](../../../../raw/current/scripts/plantregistrydata.lua#L213-L265)
 
 ## 验证记录
 
@@ -86,5 +86,7 @@ status: active
 - 未运行游戏。
 
 前端入口和构造时机见 [[reference/mechanisms/ui/compendium-panels|主菜单资料面板]]。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/mechanisms/ui/screens-and-panels-index|界面控件、聊天与弹窗]]。

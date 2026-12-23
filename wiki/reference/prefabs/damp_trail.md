@@ -1,13 +1,13 @@
 ---
 title: "地面痕迹与瞬时提示的外围 FX 族（damp_trail、poopcloud、petrify_announce）"
 created: "2026-11-04"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "三个一次性外围表现注册：森林复活骸骨的地面拖尾 damp_trail、施肥／便便用的本地便便云 poopcloud、森林石化的纯音效公告 petrify_announce；差异在联网壳与本地代理、三段动画与 1 秒兜底清理。"
 aliases: ["damp_trail", "poopcloud", "petrify_announce", "地面拖尾", "便便云", "石化公告音", "外围 FX 族"]
 tags: [prefab, fx, server-client]
 size_class: complex
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/damp_trail.lua", "prefabs/stalker.lua", "stategraphs/SGstalker.lua", "tuning.lua", "prefabs/poopcloud.lua", "prefabs/compost.lua", "prefabs/compostwrap.lua", "prefabs/guano.lua", "prefabs/poop.lua", "prefabs/mosquitofertalizer.lua", "scenarios/chest_foodspoil.lua", "scenarios/sleepingspider_spiderambush.lua", "scenarios/statue_enemywave.lua", "scenarios/wes_enemywave.lua", "prefabs/petrify_announce.lua", "components/forestpetrification.lua", "prefabs/forest.lua", "prefabs/compostingbin.lua", "prefabs/soil_amender.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -44,7 +44,7 @@ status: active
 | `compost`／`compostwrap`／`poop`／`mosquitofertalizer` 的 `FuelTaken` | `poopcloud` | 主模拟；取 `taker` 的 burnable fx 或自身位置，`y+1` 生成 | [compost](../../../raw/current/scripts/prefabs/compost.lua#L15-L24)、[compostwrap](../../../raw/current/scripts/prefabs/compostwrap.lua#L27-L36)、[poop](../../../raw/current/scripts/prefabs/poop.lua#L24-L33)、[mosquitofertalizer](../../../raw/current/scripts/prefabs/mosquitofertalizer.lua#L40) |
 | `guano` 的 `FuelTaken` | `poopcloud` | 主模拟；直接在 `taker` 世界位置生成（不 `y+1`） | [guano](../../../raw/current/scripts/prefabs/guano.lua#L24-L26) |
 | `scenarios/chest_foodspoil`、`sleepingspider_spiderambush`、`statue_enemywave`、`wes_enemywave` | `poopcloud` | 场景脚本；一次性位置生成，`chest_foodspoil` 另把缩放设为 1.5 并播放 `toxic_cloud`；是否在 current 世界流程中启用未核验 | [chest_foodspoil](../../../raw/current/scripts/scenarios/chest_foodspoil.lua#L45-L49)、[sleepingspider](../../../raw/current/scripts/scenarios/sleepingspider_spiderambush.lua#L24-L26)、[statue](../../../raw/current/scripts/scenarios/statue_enemywave.lua#L47-L49)、[wes](../../../raw/current/scripts/scenarios/wes_enemywave.lua#L49-L51) |
-| `forestpetrification` 的 `PetrifyForest` | `petrify_announce` | 主模拟；石化完成后按被石化树的平均坐标 `(xsum/count, 0, zsum/count)` 生成；`count` 为 0 时不生成 | [PetrifyForest](../../../raw/current/scripts/components/forestpetrification.lua#L152-L166)、[世界挂载](../../../raw/current/scripts/prefabs/forest.lua#L668) |
+| `forestpetrification` 的 `PetrifyForest` | `petrify_announce` | 主模拟；石化完成后按被石化树的平均坐标 `(xsum/count, 0, zsum/count)` 生成；`count` 为 0 时不生成 | [PetrifyForest](../../../raw/current/scripts/components/forestpetrification.lua#L152-L166)、[世界挂载](../../../raw/current/scripts/prefabs/forest.lua#L671) |
 
 ### 端、挂接与清理
 
@@ -59,7 +59,7 @@ status: active
 | 类型／对象 | 本注册如何使用 | 条件与边界 | 证据 |
 |---|---|---|---|
 | 依赖声明 | `stalker.lua` 的 `prefabs_forest` 声明 `damp_trail`，`forest.lua` 的 `prefabs` 声明 `petrify_announce`，`compostingbin.lua`／`soil_amender.lua` 的 `prefabs` 表声明 `poopcloud`；声明不证明生成 | 仅加载保证；实际生成点见上表 | [stalker](../../../raw/current/scripts/prefabs/stalker.lua#L44-L53)、[forest](../../../raw/current/scripts/prefabs/forest.lua#L316)、[compostingbin](../../../raw/current/scripts/prefabs/compostingbin.lua#L9-L14)、[soil_amender](../../../raw/current/scripts/prefabs/soil_amender.lua#L9-L12) |
-| `TUNING.STALKER_BLOOM_DECAY` | `damp_trail` 的 `duration` 与宿主刷新周期都用它：值 5 秒，刷新任务每 2.5 秒一次 | 主模拟；只影响 `stalker_forest` 生成链 | [tuning](../../../raw/current/scripts/tuning.lua#L3390)、[DoTrail](../../../raw/current/scripts/prefabs/stalker.lua#L1199-L1203) |
+| `TUNING.STALKER_BLOOM_DECAY` | `damp_trail` 的 `duration` 与宿主刷新周期都用它：值 5 秒，刷新任务每 2.5 秒一次 | 主模拟；只影响 `stalker_forest` 生成链 | [tuning](../../../raw/current/scripts/tuning.lua#L3400)、[DoTrail](../../../raw/current/scripts/prefabs/stalker.lua#L1199-L1203) |
 | `TheFocalPoint` | `petrify_announce` 用它把远处音源归一到 20 距离；为空时退回 `SetFromProxy` | 本地焦点实体；专用端不生成本地音效实体 | [归一化](../../../raw/current/scripts/prefabs/petrify_announce.lua#L9-L25) |
 | 资源 | `anim/damp_trail.zip`、`anim/poop_cloud.zip`；`petrify_announce` 仅内置音效 `dontstarve/common/together/petrified/post_distant` | 动画包内容、帧数与循环标记未解包核验 | [damp_trail 资源](../../../raw/current/scripts/prefabs/damp_trail.lua#L1-L4)、[poopcloud 资源](../../../raw/current/scripts/prefabs/poopcloud.lua#L1-L4) |
 
@@ -121,6 +121,7 @@ end
 - 分档说明：覆盖 3 个注册、3 个工厂、3 种端模型（联网动画／本地代理／本地音效）与 10 个以上生成点，需整体对照保留，故 `size_class: complex`。
 - 结构检查：`validate_page.py` 通过（0 issue；133 行、17,810 字节，低于 complex 档 400 行／32 KiB）；`validate_source_links.py --strict` 通过（errors 0、warnings 0；55 处源码引用）；正文两段 Lua 示例另存临时文件经 `parser_probe --syntax-only` 通过（只查 Lua 5.1 语法，未执行）。
 - 未覆盖：三个动画／音效资源的实际帧数、循环标记与观感；未穷举运行时拼接名（本族以字面注册名生成）；`poopcloud` 在晚加入客户端的代理创建时序；`petrify_announce` 在专用服务器无本地焦点时的声音行为。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

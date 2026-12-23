@@ -1,12 +1,12 @@
 ---
 title: "canopylightrays"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "在树冠宿主周围按 4 单位网格随机铺 lightrays_canopy 光柱特效，用全局引用计数让重叠树冠共享光柱。"
 aliases: ["树冠光柱", "光柱特效", "canopylightrays"]
 tags: [component]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/canopylightrays.lua", "prefabs/watertree_pillar.lua"]
 reliability: verified
 validation: source-reviewed
@@ -27,7 +27,7 @@ size_class: simple
 
 | 接口／字段 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
-| `range` | `number`，默认 `math.floor(TUNING.SHADE_CANOPY_RANGE/4)`（tuning.lua:6334 为 28，即 7 格） | 以 4 单位为步长的方形枚举半径，圆形判定后落点对齐 `floor(坐标/4)*4+2` 网格。[构造](../../../raw/current/scripts/components/canopylightrays.lua#L9-L18) [落点](../../../raw/current/scripts/components/canopylightrays.lua#L33-L34) |
+| `range` | `number`，默认 `math.floor(TUNING.SHADE_CANOPY_RANGE/4)`（tuning.lua:6353 为 28，即 7 格） | 以 4 单位为步长的方形枚举半径，圆形判定后落点对齐 `floor(坐标/4)*4+2` 网格。[构造](../../../raw/current/scripts/components/canopylightrays.lua#L9-L18) [落点](../../../raw/current/scripts/components/canopylightrays.lua#L33-L34) |
 | `lightray_prefab` | `string`，默认 `"lightrays_canopy"` | 光柱预制体名，可在安装后替换。[构造](../../../raw/current/scripts/components/canopylightrays.lua#L13) |
 | `SpawnLightrays()` | 无参数 | `math.random() < 0.1` 的格子生成光柱，占用格只累计 `refs`；重复调用会继续叠引用。[实现](../../../raw/current/scripts/components/canopylightrays.lua#L28-L50) |
 | `DespawnLightrays()` | 无参数 | 按 `lightray_positions` 逐项减引用，减到 0 移除光柱实体并清全局表项。[实现](../../../raw/current/scripts/components/canopylightrays.lua#L52-L63) |
@@ -58,3 +58,4 @@ inst.components.canopylightrays.range = math.floor(TUNING.SHADE_CANOPY_RANGE / 4
 - 源码审阅：2026-10-28，steam-buildid:26230496，覆盖全部接口与 watertree_pillar 消费链、tuning 取值；未运行游戏。
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

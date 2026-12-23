@@ -1,12 +1,12 @@
 ---
 title: 新增远程武器与施法法杖
 created: "2026-12-12"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: cookbook
 summary: 用三把手持物分别接入追踪弹普攻、指向治疗和选地抛射群疗，区分命中扣耐久、发射扣弹药与施法冷却
 aliases: [远程武器骨架, 投射物武器, 指向施法, 地面范围施法, 抛物线群疗, 法杖冷却, 弹药消耗, ranged-and-magic-weapons]
 tags: [cookbook, item, equipment, prefab, actions, server-client, modding]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources:
   - mods.lua
   - mainfunctions.lua
@@ -294,7 +294,7 @@ return Prefab("my_mod_bolt", Wand("bluestaff", "icestaff", "bolt"), assets, {"ic
     Prefab("my_mod_orb", Orb, orb_assets)
 ```
 
-**替换资源**时分开看地面动画、手持符号与图标。蓝杖动画是 `bluestaff`，手持用 `swap_bluestaff`，图标却取 `icestaff`。`ChangeImageName` 不加 `.tex`，由 replica 组装图元名并查图集。抛射物沿用原版冰弹动画，准星沿用 `reticule`，均无需另放模组资源。[法杖工厂](../../../raw/current/scripts/prefabs/staff.lua#L31)、[持握](../../../raw/current/scripts/prefabs/staff.lua#L92)、[蓝杖图元](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L731)、[图集](../../../raw/current/scripts/components/inventoryitem_replica.lua#L163)、[弹体](../../../raw/current/scripts/prefabs/staff_projectile.lua#L86)、[准星](../../../raw/current/scripts/prefabs/reticule.lua#L28)
+**替换资源**时分开看地面动画、手持符号与图标。蓝杖动画是 `bluestaff`，手持用 `swap_bluestaff`，图标却取 `icestaff`。`ChangeImageName` 不加 `.tex`，由 replica 组装图元名并查图集。抛射物沿用原版冰弹动画，准星沿用 `reticule`，均无需另放模组资源。[法杖工厂](../../../raw/current/scripts/prefabs/staff.lua#L31)、[持握](../../../raw/current/scripts/prefabs/staff.lua#L92)、[蓝杖图元](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L735)、[图集](../../../raw/current/scripts/components/inventoryitem_replica.lua#L163)、[弹体](../../../raw/current/scripts/prefabs/staff_projectile.lua#L86)、[准星](../../../raw/current/scripts/prefabs/reticule.lua#L28)
 
 ### 在测试世界对照三条路径
 
@@ -308,7 +308,7 @@ c_spawn("my_mod_rain")
 
 1. **蓝杖**对普通可攻击目标发射冰弹，观察耐久。20 是基础伤害，`SetRange(8, 10)` 给出攻击／命中距离增量。冰弹外观不会带来原版法杖攻击回调里的加寒冷度效果。[距离计算](../../../raw/current/scripts/components/combat.lua#L1014)、[伤害入口](../../../raw/current/scripts/components/combat.lua#L889)、[原版接线](../../../raw/current/scripts/prefabs/staff_common.lua#L237)、[寒冷度](../../../raw/current/scripts/prefabs/staff_common.lua#L200)
 2. **绿杖**右键指向水平距离小于 8 的受伤同伴，进入基础 4 秒冷却并尝试回复 15 点生命。换满血目标、超距或未装备时即使出现候选，服务端也应拒绝效果。这里查的是执行时的距离。
-3. **黄杖**在步行时使用，先清空鼠标上的物品。在没有其他右键动作的可见空地右击进入瞄准，左击确认，瞄准时再右击取消。选水平距离 1 至 8 的合法点，抛射后进入基础 8 秒冷却。让两名受伤玩家站到实际落点附近，水平距离小于 3 的合格玩家各尝试回复 10 点生命，施法者也可受益。再测落地前离开范围。[开启与取消](../../../raw/current/scripts/components/playercontroller.lua#L4999)、[确认](../../../raw/current/scripts/components/playercontroller.lua#L4728)、[水平距离](../../../raw/current/scripts/entityscript.lua#L1431)
+3. **黄杖**在步行时使用，先清空鼠标上的物品。在没有其他右键动作的可见空地右击进入瞄准，左击确认，瞄准时再右击取消。选水平距离 1 至 8 的合法点，抛射后进入基础 8 秒冷却。让两名受伤玩家站到实际落点附近，水平距离小于 3 的合格玩家各尝试回复 10 点生命，施法者也可受益。再测落地前离开范围。[开启与取消](../../../raw/current/scripts/components/playercontroller.lua#L5065)、[确认](../../../raw/current/scripts/components/playercontroller.lua#L4788)、[水平距离](../../../raw/current/scripts/entityscript.lua#L1439)
 
 ## 按需求扩展
 
@@ -326,19 +326,21 @@ c_spawn("my_mod_rain")
 - 蓝杖初始耐久 12。普通非反弹攻击进入 `Weapon:OnAttack` 后，无倍率修正时扣 1，耗尽移除。不能据此保证能发射恰好 12 枚或目标一定扣血。[结算点](../../../raw/current/scripts/components/combat.lua#L1224)、[损耗条件](../../../raw/current/scripts/components/weapon.lua#L111)、[耗尽](../../../raw/current/scripts/components/finiteuses.lua#L64)
 - 若想每次发射都消耗弹药，`SetOnProjectileLaunch` 的前置回调没有返回值否决机制。`SetOnProjectileLaunched` 的后置回调参数为 `(武器, 攻击者, 目标, 弹体)`，生成返回空值也能走到这里。原版单槽例直接扣弹。若希望生成失败时保留弹药，先检查第四个参数和弹药槽。清空弹体名只关闭该远程分支，空仓禁普攻还需单独处理。[回调顺序](../../../raw/current/scripts/components/weapon.lua#L125)、[原版扣弹](../../../raw/current/scripts/prefabs/houndstooth_blowpipe.lua#L69)
 
-**从输入到执行。** 普通角色的绿杖走 `quickcastspell`，黄杖走 `castspell`。客户端状态执行预览，服务端在各自的动画时间线上执行缓冲动作。候选出现或起手动画播放后，手持物和目标仍可能变化。[客户端分支](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L585)、[普通预览](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L4055)、[快速预览](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L4090)、[黄杖执行](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16250)、[绿杖执行](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16310)
+**从输入到执行。** 普通角色的绿杖走 `quickcastspell`，黄杖走 `castspell`。客户端状态执行预览，服务端在各自的动画时间线上执行缓冲动作。候选出现或起手动画播放后，手持物和目标仍可能变化。[客户端分支](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L590)、[普通预览](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L4100)、[快速预览](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L4135)、[黄杖执行](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16326)、[绿杖执行](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16386)
 
-**指向施法。** 绿杖只开 `canuseontargets` 并提供 `SetCanCastFn`。不再开内置 `canonlyuseon*`，因为内置分支与自定义判定为或关系。候选可能来自装备或直接使用物品。`Ready` 会核对手部槽中是否仍是这把杖。`CASTSPELL` 通过 `CanCast` 后调用 `CastSpell`，忽略效果函数返回值，物品还会发 `onspellcast`。用判定函数拒绝动作，效果处也复核，不能从事件推断实际回血。[装备候选](../../../raw/current/scripts/componentactions.lua#L2467)、[另一入口](../../../raw/current/scripts/componentactions.lua#L1774)、[状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1303)、[目标判定](../../../raw/current/scripts/components/spellcaster.lua#L190)、[执行](../../../raw/current/scripts/actions.lua#L3465)、[通知](../../../raw/current/scripts/components/spellcaster.lua#L134)
+**指向施法。** 绿杖只开 `canuseontargets` 并提供 `SetCanCastFn`。不再开内置 `canonlyuseon*`，因为内置分支与自定义判定为或关系。候选可能来自装备或直接使用物品。`Ready` 会核对手部槽中是否仍是这把杖。`CASTSPELL` 通过 `CanCast` 后调用 `CastSpell`，忽略效果函数返回值，物品还会发 `onspellcast`。用判定函数拒绝动作，效果处也复核，不能从事件推断实际回血。[装备候选](../../../raw/current/scripts/componentactions.lua#L2476)、[另一入口](../../../raw/current/scripts/componentactions.lua#L1783)、[状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1309)、[目标判定](../../../raw/current/scripts/components/spellcaster.lua#L190)、[执行](../../../raw/current/scripts/actions.lua#L3466)、[通知](../../../raw/current/scripts/components/spellcaster.lua#L134)
 
-**选点与落地。** 黄杖在 `SetPristine` 前双端加 `aoetargeting`，仅主模拟加 `aoespell`。`SetRange` 供动作距离使用，`validfn` 供本地着色。`CASTAOE` 经 `CanCast` 检查启用、骑乘和地图，本例再查手持、充能与水平距离。`Rain` 明确返回成败，`CastSpell` 会向有效施法者发 `oncastaoespell`，其中 `success` 在本例只表明抛射流程成功。[动作距离](../../../raw/current/scripts/components/playeractionpicker.lua#L95)、[着色](../../../raw/current/scripts/components/reticule.lua#L172)、[执行](../../../raw/current/scripts/actions.lua#L4535)、[门禁](../../../raw/current/scripts/components/aoespell.lua#L51)、[结果](../../../raw/current/scripts/components/aoespell.lua#L11)
+**选点与落地。** 黄杖在 `SetPristine` 前双端加 `aoetargeting`，仅主模拟加 `aoespell`。`SetRange` 供动作距离使用，`validfn` 供本地着色。`CASTAOE` 经 `CanCast` 检查启用、骑乘和地图，本例再查手持、充能与水平距离。`Rain` 明确返回成败，`CastSpell` 会向有效施法者发 `oncastaoespell`，其中 `success` 在本例只表明抛射流程成功。[动作距离](../../../raw/current/scripts/components/playeractionpicker.lua#L168)、[着色](../../../raw/current/scripts/components/reticule.lua#L172)、[执行](../../../raw/current/scripts/actions.lua#L4543)、[门禁](../../../raw/current/scripts/components/aoespell.lua#L51)、[结果](../../../raw/current/scripts/components/aoespell.lua#L11)
 
 - `Launch` 会改目标向量的高度，传新副本并避开零水平距离。14 参与总初速求解，重力设为 −25。下降至近地面时 `Hit()` 先停止运动再回调，第三参可为空。`Land` 用弹体实际位置筛选，准星只标选点。普攻若另选 `complexprojectile`，`weapon` 传入的是目标当时的坐标，落地效果与扣次仍需自行接入。[轨迹](../../../raw/current/scripts/components/complexprojectile.lua#L106)、[目标高度](../../../raw/current/scripts/components/complexprojectile.lua#L157)、[落地](../../../raw/current/scripts/components/complexprojectile.lua#L191)、[普攻接线](../../../raw/current/scripts/components/weapon.lua#L146)
-- 两种治疗均排除幽灵、死亡、满血、带 `nomagic` 标签及 `IsInLimbo()` 返回真的对象，未按队伍划分。`DoDelta` 受无敌、重定向及生命上限等限制。抛出后即使无人受益或弹体提前消失也不返还冷却。[治疗判定](../../../raw/current/scripts/components/health.lua#L520)、[生命变化](../../../raw/current/scripts/components/health.lua#L613)、[上限](../../../raw/current/scripts/components/health.lua#L572)
+- 两种治疗均排除幽灵、死亡、满血、带 `nomagic` 标签及 `IsInLimbo()` 返回真的对象，未按队伍划分。`DoDelta` 受无敌、重定向及生命上限等限制。抛出后即使无人受益或弹体提前消失也不返还冷却。[治疗判定](../../../raw/current/scripts/components/health.lua#L521)、[生命变化](../../../raw/current/scripts/components/health.lua#L614)、[上限](../../../raw/current/scripts/components/health.lua#L573)
 
-**恢复与清理。** 充能回调在满充状态切换时触发。绿杖切换 `nomagiccast`，黄杖由主模拟切换 `SetEnabled` 并同步，二者都在服务端检查 `IsCharged()`。卸装恢复手臂，保留物品的冷却。正常换下手部装备时玩家控制器清理旧准星显示，禁用瞄准会停止选点。已抛出的水珠独立结算，不持久化，落地移除，另设 5 秒超时移除。实体移除会取消自身挂起任务。[充能](../../../raw/current/scripts/components/rechargeable.lua#L101)、[瞄准同步](../../../raw/current/scripts/components/aoetargeting.lua#L40)、[卸装](../../../raw/current/scripts/components/playercontroller.lua#L249)、[准星清理](../../../raw/current/scripts/components/reticule.lua#L72)、[任务清理](../../../raw/current/scripts/entityscript.lua#L1746)
+**恢复与清理。** 充能回调在满充状态切换时触发。绿杖切换 `nomagiccast`，黄杖由主模拟切换 `SetEnabled` 并同步，二者都在服务端检查 `IsCharged()`。卸装恢复手臂，保留物品的冷却。正常换下手部装备时玩家控制器清理旧准星显示，禁用瞄准会停止选点。已抛出的水珠独立结算，不持久化，落地移除，另设 5 秒超时移除。实体移除会取消自身挂起任务。[充能](../../../raw/current/scripts/components/rechargeable.lua#L101)、[瞄准同步](../../../raw/current/scripts/components/aoetargeting.lua#L40)、[卸装](../../../raw/current/scripts/components/playercontroller.lua#L252)、[准星清理](../../../raw/current/scripts/components/reticule.lua#L72)、[任务清理](../../../raw/current/scripts/entityscript.lua#L1754)
 
 核验范围为 Steam buildid 26797476 的注册、原版资源调用、穿脱、普通攻击与两种施法的候选和执行、消耗与移除路径。弹药槽只核对原版接线，未提供完整装填界面。
 未核验安装包内美术文件、引擎物理内部、移动平台、特殊角色状态图与其他模组兼容性。
 未运行游戏。还需在主机和远端分别测试取消选点、施法中换装、最后一点耐久、冷却中存读档和飞行中丢杖。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/cookbook/equipment/index|装备场景导航]]。

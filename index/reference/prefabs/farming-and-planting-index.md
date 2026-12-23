@@ -1,7 +1,7 @@
 ---
 title: "农业、栽种与地皮（暂行索引）"
 created: "2026-11-10"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: index
 tags: [overview]
 ---
@@ -12,7 +12,7 @@ tags: [overview]
 
 | 页面入口 | 需求摘要 | 别名 / 状态 |
 |---|---|---|
-| [[reference/prefabs/fertilizer-materials|基础肥料五件（堆肥、鸟粪、粪肥、嗡嗡肥料、便便桶）]] | 五件共用农田土壤部署门禁（三养分按格夹 0–100）与扑灭阴燃；四件另有 45 秒燃料链（quagmire 仅鸟粪／粪肥摘除取用回调但燃料值仍在；FX 缺失时堆肥／粪肥／嗡嗡肥料退回取用者坐标，鸟粪始终取用者坐标）与作祟只弹飞，差异为 300／450／300／300 秒与 0-24-0／0-0-16／0-0-8／12-12-12、鸟粪存档缩放与嗡嗡肥料制作二阶、部署后三阶另给三类各 8。便便桶按 10 次 finiteuses 计耗（部署／扑灭各扣 1）、不可堆叠、不可燃、无燃料链；配方 poop×3＋boneshard×2＋log×4（科学二），另生成 fertilizer_blueprint；来源含堆肥桶、牛／小牛／考拉象／猴子、蝙蝠族、鸟笼喂食（仅普通鸟无对应种子分支）与沃特技能配方 | 堆肥、鸟粪、粪肥、嗡嗡肥料、便便桶、施肥 / active |
+| [[reference/prefabs/fertilizer-materials|基础肥料五件（堆肥、鸟粪、粪肥、嗡嗡肥料、便便桶）]] | 五件共用农田土壤部署门禁（三养分按格夹 0–100）与扑灭阴燃，作祟都只弹飞；四件另有 45 秒燃料链（quagmire 仅鸟粪／粪肥摘除取用回调但燃料值仍在；FX 缺失时堆肥／粪肥／嗡嗡肥料退回取用者坐标，鸟粪始终取用者坐标），差异为 300／450／300／300 秒与 0-24-0／0-0-16／0-0-8／12-12-12、鸟粪存档缩放与嗡嗡肥料制作二阶、部署后三阶另给三类各 8。便便桶按 10 次 finiteuses 计耗（部署／扑灭各扣 1）、不可堆叠、不可燃、无燃料链；配方 poop×3＋boneshard×2＋log×4（科学二），另生成 fertilizer_blueprint；来源含堆肥桶、牛／小牛／考拉象／猴子、蝙蝠族、鸟笼喂食（仅普通鸟无对应种子分支）与沃特技能配方 | 堆肥、鸟粪、粪肥、嗡嗡肥料、便便桶、施肥 / active |
 | [[reference/prefabs/treegrowthsolution|树果酱（treegrowthsolution）]] | 四类用途／五个动作入口（催长、农田 DEPLOY、旧 FERTILIZE、补漏、直修）；三处主扣件＋一处兜底：对树 ADVANCE_TREE_GROWTH（挡 monster／fire／stump／leif／no_force_grow）、农田部署 +8／+32／+8、船漏补丁走 repaired_treegrowth（两次 animover 自删、不设到期）、WOOD 材质 20 点直修；不可燃无燃料；配方 fig×2＋glommerfuel×1 | 树果酱、树生长溶液 / active |
 | [[reference/prefabs/tree-seeds|可种植的树种与四种地面苗]] | addcone 三注册与独立 marblebean。四件均查 PLANT 门禁（陆地非硬地、间距 2、禁建带与 IsDeployable）、四个放置器，堆叠 40。三个 addcone 15 秒燃料／7.5 秒燃尽，大理石豌豆无 fuel／burnable，棕榈松果树鳞片不可种。树苗 225±75 秒长成对应成树。大理石芽挖回豌豆，另三种苗挖取给树枝。种源含树、浣猫、托儿所与传送门 | 松果、多枝树种、棕榈松果树芽、大理石豌豆、种树、常青树苗、多枝树苗、棕榈松果树苗、大理石芽、pinecone_sapling、twiggy_nut_sapling、palmcone_sapling、marblebean_sapling / active |
 | [[reference/prefabs/special-tree-planting|活树根种植与树精召唤（livingtree_root、leif_idol；附 lunar_seed）]] | 只有活树根能种（PLANT→livingtree_sapling→livingtree_halloween，挖苗时机决定回根／回活木）；树精雕像靠伍迪技能，烧毁按每件 2 的上限（2×当时堆叠）、当燃料固定 2 个上限；最多预约 N 棵，常青树变树精、桦栗树延迟怪物化；候选不足只耗尽遍历并返回剩余额度；天体珠宝无 deployable，戴满珠宝帽且宠物槽未满时用地面充能月玻璃（3 件） | 完全正常的树、树精守卫雕像、天体珠宝、活树根 / active |

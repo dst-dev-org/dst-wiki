@@ -1,12 +1,12 @@
 ---
 title: "克劳斯行为树（klausbrain）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: mechanism
 summary: "查克劳斯尚未狂暴且在册随从少于两只时的狂暴请求、脱链后的扑咬请求，以及追击让位后的返袋和脱战恢复。"
 aliases: [klausbrain, 克劳斯行为树, 克劳斯 AI, 克劳斯失鹿狂暴, 克劳斯返袋, 克劳斯脱战回血]
 tags: [mechanism, ai, creature]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [brains/klausbrain.lua, prefabs/klaus.lua, prefabs/klaus_sack.lua, stategraphs/SGklaus.lua, brain.lua, entityscript.lua, behaviourtree.lua, behaviours/chaseandattack.lua, behaviours/wander.lua, components/knownlocations.lua, components/commander.lua, components/health.lua, components/combat.lua, tuning.lua]
 reliability: verified
 validation: source-reviewed
@@ -35,12 +35,13 @@ size_class: simple
 ## 归位点与回血
 
 - `OnInitializationComplete` 以自身位置补 `spawnpoint`，已有值时保留。赃物袋在生成活体并让它召鹿后覆盖该点为袋位置。归位时 `GetHomePos` 实时读取该键，留敌也用这个点。 [取点](../../../../raw/current/scripts/brains/klausbrain.lua#L10-L12) · [初始化](../../../../raw/current/scripts/brains/klausbrain.lua#L45-L49) · [禁止覆盖语义](../../../../raw/current/scripts/components/knownlocations.lua#L61-L72) · [袋覆盖](../../../../raw/current/scripts/prefabs/klaus_sack.lua#L115-L123) · [留敌](../../../../raw/current/scripts/prefabs/klaus.lua#L118-L121)
-- 构造末尾已调用 `SetEngaged(false)`，因此初始就启用每秒 25 点的回复并等待取得新目标。已经交战时，退到并行分支并等满 10 秒才会尝试切回。重新取得目标会停止回血、开 6 秒号令冷却并卸下这条监听。 [初始设置](../../../../raw/current/scripts/prefabs/klaus.lua#L626-L629) · [交战切换](../../../../raw/current/scripts/prefabs/klaus.lua#L243-L265) · [回血任务](../../../../raw/current/scripts/components/health.lua#L328-L345) · [回血常量](../../../../raw/current/scripts/tuning.lua#L709) · [号令冷却](../../../../raw/current/scripts/tuning.lua#L723)
+- 构造末尾已调用 `SetEngaged(false)`，因此初始就启用每秒 25 点的回复并等待取得新目标。已经交战时，退到并行分支并等满 10 秒才会尝试切回。重新取得目标会停止回血、开 6 秒号令冷却并卸下这条监听。 [初始设置](../../../../raw/current/scripts/prefabs/klaus.lua#L626-L629) · [交战切换](../../../../raw/current/scripts/prefabs/klaus.lua#L243-L265) · [回血任务](../../../../raw/current/scripts/components/health.lua#L329-L346) · [回血常量](../../../../raw/current/scripts/tuning.lua#L710) · [号令冷却](../../../../raw/current/scripts/tuning.lua#L724)
 
 ## 验证记录
 
 - 2026-11-22，Steam build `26474873`。核对主模拟安装、优先级、请求门禁、追击、返袋及脱战恢复。
 - 未覆盖战斗失效的所有底层原因与多人环境下的实际重评时刻。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/giants-and-bosses-index|巨兽与 Boss 行为树]]。

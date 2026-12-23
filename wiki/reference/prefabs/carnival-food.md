@@ -1,13 +1,13 @@
 ---
 title: "玉米泥（carnivalfood_corntea）"
 created: "2026-11-09"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 size_class: simple
 summary: "玉米泥可在鸦年华奖品摊位用 12 张奖票兑换。食性为 VEGGIE，饥饿／生命／理智为 9.375／0／5，进食给 −40 度冷食修正 15 秒，基准鲜度 3 天，也是小乌鸦接受的零食。"
 aliases: ["carnivalfood_corntea", "玉米泥", "Corny Slush", "狂欢节玉米泥", "小乌鸦零食"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/carnival_food.lua", "stategraphs/SGwilson.lua", "modutil.lua", "mainfunctions.lua", "components/trader.lua", "recipes.lua", "recipes_filter.lua", "constants.lua", "tuning.lua", "recipe.lua", "prefabs/carnival_prizebooth.lua", "prefabs/carnival_crowkid.lua", "stategraphs/SGcarnival_crowkid.lua", "components/edible.lua", "components/perishable.lua", "components/tradable.lua", "components/builder.lua", "widgets/craftslot.lua", "standardcomponents.lua", "actions.lua", "prefabs/warly.lua", "components/eater.lua", "scrapbook_prefabs.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -33,26 +33,26 @@ status: active
 
 ### 鲜度口径
 
-基准：`seg_time`＝30 秒、`total_day_time`＝480 秒、`perish_warp`＝1，天数按 480 秒／天；1440 秒是 modifier=1 的定义值（手持／普通容器）。`perishable:Update` 无 owner 时乘 `PERISH_GROUND_MULT`（1.5，约 960 秒），`fridge` 且未冻结时乘 `PERISH_FRIDGE_MULT`（0.5，约 2880 秒），`preserver` 优先于 `fridge`。落地秒数按常温／干燥／无酸雨／默认倍率；落地且 `isacidraining`、无 `rainimmunity`、`CanPointHaveAcidRain` 同时成立时另有额外折旧，潮湿 ×1.3；`ambient_temperature < 0`（未冻结）乘 `PERISH_WINTER_MULT`（0.75），`ambient_temperature > OVERHEAT_TEMP`（70）乘 `PERISH_SUMMER_MULT`（1.25）。剩余比例挂 `fresh`／`stale`／`spoiled` 标签供 `edible` 判衰减。[基准](../../../raw/current/scripts/tuning.lua#L19-L20)、[冰箱](../../../raw/current/scripts/components/perishable.lua#L80-L86)、[落地／酸雨](../../../raw/current/scripts/components/perishable.lua#L97-L125)、[标签](../../../raw/current/scripts/components/perishable.lua#L3-L22)、[结算](../../../raw/current/scripts/components/perishable.lua#L129-L133)、[倍率](../../../raw/current/scripts/tuning.lua#L2079-L2088)
+基准：`seg_time`＝30 秒、`total_day_time`＝480 秒、`perish_warp`＝1，天数按 480 秒／天；1440 秒是 modifier=1 的定义值（手持／普通容器）。`perishable:Update` 无 owner 时乘 `PERISH_GROUND_MULT`（1.5，约 960 秒），`fridge` 且未冻结时乘 `PERISH_FRIDGE_MULT`（0.5，约 2880 秒），`preserver` 优先于 `fridge`。落地秒数按常温／干燥／无酸雨／默认倍率；落地且 `isacidraining`、无 `rainimmunity`、`CanPointHaveAcidRain` 同时成立时另有额外折旧，潮湿 ×1.3；`ambient_temperature < 0`（未冻结）乘 `PERISH_WINTER_MULT`（0.75），`ambient_temperature > OVERHEAT_TEMP`（70）乘 `PERISH_SUMMER_MULT`（1.25）。剩余比例挂 `fresh`／`stale`／`spoiled` 标签供 `edible` 判衰减。[基准](../../../raw/current/scripts/tuning.lua#L19-L20)、[保鲜分支](../../../raw/current/scripts/components/perishable.lua#L66-L74)、[冰箱倍率](../../../raw/current/scripts/components/perishable.lua#L109-L116)、[落地与倍率](../../../raw/current/scripts/components/perishable.lua#L131-L155)、[酸雨](../../../raw/current/scripts/components/perishable.lua#L178-L188)、[标签](../../../raw/current/scripts/components/perishable.lua#L3-L22)、[结算](../../../raw/current/scripts/components/perishable.lua#L190-L196)、[倍率](../../../raw/current/scripts/tuning.lua#L2089-L2098)
 
 ### 名称核验
 
-简中 `STRINGS.NAMES.CARNIVALFOOD_CORNTEA`＝**玉米泥**（msgid `Corny Slush`），注册名与 `NAMES` 键同名。[名称](../../../raw/current/scripts/languages/chinese_s.po#L340349-L340352)
+简中 `STRINGS.NAMES.CARNIVALFOOD_CORNTEA`＝**玉米泥**（msgid `Corny Slush`），注册名与 `NAMES` 键同名。[名称](../../../raw/current/scripts/languages/chinese_s.po#L342999-L343002)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 组件：`edible` | 写 `foodtype=VEGGIE`、hunger 9.375、health 0、sanity 5、`temperaturedelta=-40`、`temperatureduration=15` | 仅主模拟；`foodtype` 赋值同时挂 `edible_VEGGIE` 标签 | [[reference/components/edible]]；[赋值](../../../raw/current/scripts/prefabs/carnival_food.lua#L43-L49)、[饥饿结算](../../../raw/current/scripts/components/edible.lua#L118)、[生命](../../../raw/current/scripts/components/edible.lua#L142)、[理智](../../../raw/current/scripts/components/edible.lua#L93)、[温度](../../../raw/current/scripts/components/edible.lua#L202-L207)、[温度档](../../../raw/current/scripts/tuning.lua#L2326-L2332)、[热量档](../../../raw/current/scripts/tuning.lua#L2058-L2058)、[理智档](../../../raw/current/scripts/tuning.lua#L2032-L2038) |
-| 组件：`perishable` | `SetPerishTime(PERISH_SUPERFAST)`＋`StartPerishing()`＋`onperishreplacement="spoiled_food"` | 构造即开始，没有 StopPerishing／进背包开关 | [[reference/components/perishable]]；[接线](../../../raw/current/scripts/prefabs/carnival_food.lua#L51-L56)、[计时](../../../raw/current/scripts/components/perishable.lua#L262-L271)、[替换](../../../raw/current/scripts/components/perishable.lua#L293-L304) |
+| 组件：`edible` | 写 `foodtype=VEGGIE`、hunger 9.375、health 0、sanity 5、`temperaturedelta=-40`、`temperatureduration=15` | 仅主模拟；`foodtype` 赋值同时挂 `edible_VEGGIE` 标签 | [[reference/components/edible]]；[赋值](../../../raw/current/scripts/prefabs/carnival_food.lua#L43-L49)、[饥饿结算](../../../raw/current/scripts/components/edible.lua#L118)、[生命](../../../raw/current/scripts/components/edible.lua#L142)、[理智](../../../raw/current/scripts/components/edible.lua#L93)、[温度](../../../raw/current/scripts/components/edible.lua#L202-L207)、[温度档](../../../raw/current/scripts/tuning.lua#L2336-L2342)、[热量档](../../../raw/current/scripts/tuning.lua#L2068)、[理智档](../../../raw/current/scripts/tuning.lua#L2042-L2048) |
+| 组件：`perishable` | `SetPerishTime(PERISH_SUPERFAST)`＋`StartPerishing()`＋`onperishreplacement="spoiled_food"` | 构造即开始，没有 StopPerishing／进背包开关 | [[reference/components/perishable]]；[接线](../../../raw/current/scripts/prefabs/carnival_food.lua#L51-L56)、[计时](../../../raw/current/scripts/components/perishable.lua#L321-L330)、[替换](../../../raw/current/scripts/components/perishable.lua#L352-L363) |
 | 组件：`stackable` | `maxsize = TUNING.STACK_SIZE_SMALLITEM`＝40 | 主模拟 | [[reference/components/stackable]]；[接线](../../../raw/current/scripts/prefabs/carnival_food.lua#L58-L59)、[常量](../../../raw/current/scripts/tuning.lua#L83-L83) |
-| 组件：`burnable`／`propagator` | `MakeSmallBurnable(SMALL_BURNTIME)`＝7.5 秒；`MakeSmallPropagator` 传热引燃（flashpoint 5–10、range 3–5） | 仅主模拟；同族 yotp／yotr 不挂 | [[reference/components/burnable]]；[接线](../../../raw/current/scripts/prefabs/carnival_food.lua#L65-L66)、[helper](../../../raw/current/scripts/standardcomponents.lua#L164-L174)、[传播参数](../../../raw/current/scripts/standardcomponents.lua#L200-L213)、[常量](../../../raw/current/scripts/tuning.lua#L1681-L1681) |
+| 组件：`burnable`／`propagator` | `MakeSmallBurnable(SMALL_BURNTIME)`＝7.5 秒；`MakeSmallPropagator` 传热引燃（flashpoint 5–10、range 3–5） | 仅主模拟；同族 yotp／yotr 不挂 | [[reference/components/burnable]]；[接线](../../../raw/current/scripts/prefabs/carnival_food.lua#L65-L66)、[helper](../../../raw/current/scripts/standardcomponents.lua#L166-L176)、[传播参数](../../../raw/current/scripts/standardcomponents.lua#L202-L215)、[常量](../../../raw/current/scripts/tuning.lua#L1691) |
 | 组件：`tradable` | 只 `AddComponent("tradable")`，未写 `goldvalue`，保持默认 0 | 主模拟；`goldvalue` 默认 0，不是按金值交易的物品 | [[reference/components/tradable]]；[接线](../../../raw/current/scripts/prefabs/carnival_food.lua#L61-L61)、[默认值](../../../raw/current/scripts/components/tradable.lua#L1-L7) |
 | 标签：`fooddrink` | 让 EAT 的 `strfn` 返回 `DRINK`（界面／动作串），不改变动作类型 | 两端，`SetPristine` 之前加 | [数据](../../../raw/current/scripts/prefabs/carnival_food.lua#L4-L4)、[消费](../../../raw/current/scripts/actions.lua#L787-L793) |
-| 标签：`pre-preparedfood` | 沃利 `SetPrefersEatingTag("pre-preparedfood")`，`PrefersToEat` 对不在偏好标签里的食物返回 false | 两端；只对带该偏好的进食者生效 | [加标签](../../../raw/current/scripts/prefabs/carnival_food.lua#L28-L28)、[沃利](../../../raw/current/scripts/prefabs/warly.lua#L35-L38)、[判定](../../../raw/current/scripts/components/eater.lua#L304-L318)、[EAT 入口](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1228-L1240) |
-| API：`Recipe2("carnivalfood_corntea")` | 12 张奖票（`carnival_prizeticket`）；`TECH.CARNIVAL_PRIZESHOP_ONE`；`nounlock`、`no_deconstruction`、`actionstr="CARNIVAL_PRIZESHOP"`、`sg_state="give"` | 奖品摊位入口，不是世界掉落 | [配方](../../../raw/current/scripts/recipes.lua#L1195-L1195)、[TECH](../../../raw/current/scripts/constants.lua#L1285-L1285)、[配方页签定义](../../../raw/current/scripts/constants.lua#L1552-L1552)、[站科技树](../../../raw/current/scripts/tuning.lua#L1373-L1375)、[站接线](../../../raw/current/scripts/prefabs/carnival_prizebooth.lua#L131-L135)、[筛选表](../../../raw/current/scripts/recipes_filter.lua#L398-L398)、[条目](../../../raw/current/scripts/recipes_filter.lua#L793-L793) |
+| 标签：`pre-preparedfood` | 沃利 `SetPrefersEatingTag("pre-preparedfood")`，`PrefersToEat` 对不在偏好标签里的食物返回 false | 两端；只对带该偏好的进食者生效 | [加标签](../../../raw/current/scripts/prefabs/carnival_food.lua#L28-L28)、[沃利](../../../raw/current/scripts/prefabs/warly.lua#L35-L38)、[判定](../../../raw/current/scripts/components/eater.lua#L304-L318)、[EAT 入口](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1233-L1245) |
+| API：`Recipe2("carnivalfood_corntea")` | 12 张奖票（`carnival_prizeticket`）；`TECH.CARNIVAL_PRIZESHOP_ONE`；`nounlock`、`no_deconstruction`、`actionstr="CARNIVAL_PRIZESHOP"`、`sg_state="give"` | 奖品摊位入口，不是世界掉落 | [配方](../../../raw/current/scripts/recipes.lua#L1199)、[TECH](../../../raw/current/scripts/constants.lua#L1285-L1285)、[配方页签定义](../../../raw/current/scripts/constants.lua#L1552-L1552)、[站科技树](../../../raw/current/scripts/tuning.lua#L1383-L1385)、[站接线](../../../raw/current/scripts/prefabs/carnival_prizebooth.lua#L131-L135)、[筛选表](../../../raw/current/scripts/recipes_filter.lua#L404)、[条目](../../../raw/current/scripts/recipes_filter.lua#L805) |
 | 关联 Prefab：`carnival_crowkid` | 玉米泥是小乌鸦接受的零食，物品资格按 prefab 名判断，剩余鲜度不影响匹配 | 主模拟 | 门禁、个体冷却与奖励见 [[reference/prefabs/carnival-crows#投喂与回礼|小乌鸦投喂与回礼]] [物品匹配](../../../raw/current/scripts/prefabs/carnival_crowkid.lua#L29-L31) |
-| 关联 Prefab：`spoiled_food` | 腐坏替换目标；替换时把原堆叠数复制给产物 | 到点由 `perishable:Perish` 生成 | [替换](../../../raw/current/scripts/components/perishable.lua#L293-L304) |
+| 关联 Prefab：`spoiled_food` | 腐坏替换目标；替换时把原堆叠数复制给产物 | 到点由 `perishable:Perish` 生成 | [替换](../../../raw/current/scripts/components/perishable.lua#L352-L363) |
 | 资源：`anim/carnival_food.zip` | bank／build `carnival_food`、anim `corn_tea` | 原版资源，不随页分发 | [assets](../../../raw/current/scripts/prefabs/carnival_food.lua#L18-L21)、[声明](../../../raw/current/scripts/prefabs/carnival_food.lua#L73-L76) |
 | 关联 Prefab：carnival-tokens | 兑换入口：12 张奖票在奖品摊位换本页食物；货币获得与流向归该页 | — | [[reference/prefabs/carnival-tokens]] |
 
@@ -61,7 +61,7 @@ status: active
 ### 延长玉米泥鲜度
 
 - 前提与选择：服务端 `modmain.lua` 的 `AddPrefabPostInit`；改实例的 `perishable`，不改 `TUNING.PERISH_SUPERFAST`（波及其它）。
-- 生效与撤销：`AddPrefabPostInit` 按 prefab 名登记（[登记](../../../raw/current/scripts/modutil.lua#L593-L599)），每次 `SpawnPrefab` 构造（含读档重建）都会调用（[调用](../../../raw/current/scripts/mainfunctions.lua#L394-L407)）：`SetPerishTime` 先把总时长与剩余都设为新值；读档时 `perishable:OnLoad` 再用存档 `time` 覆盖 `perishremainingtime`（[读档](../../../raw/current/scripts/components/perishable.lua#L340-L346)），新生成是满的新总时长，读档实例的总时长变新、剩余时间保留存档值、百分比按新总时长重算。卸模组后新构造回 `PERISH_SUPERFAST`。
+- 生效与撤销：`AddPrefabPostInit` 按 prefab 名登记（[登记](../../../raw/current/scripts/modutil.lua#L593-L599)），每次 `SpawnPrefab` 构造（含读档重建）都会调用（[调用](../../../raw/current/scripts/mainfunctions.lua#L394-L407)）：`SetPerishTime` 先把总时长与剩余都设为新值；读档时 `perishable:OnLoad` 再用存档 `time` 覆盖 `perishremainingtime`（[读档](../../../raw/current/scripts/components/perishable.lua#L399-L405)），新生成是满的新总时长，读档实例的总时长变新、剩余时间保留存档值、百分比按新总时长重算。卸模组后新构造回 `PERISH_SUPERFAST`。
 - 原版依据：鲜度接线在工厂主模拟段，没有第二处覆盖。
 
 ```lua
@@ -77,15 +77,15 @@ AddPrefabPostInit("carnivalfood_corntea", function(inst)
 end)
 ```
 
-- 调整与验证：`PERISH_SLOW`＝15 天＝15×480＝7200 秒（[档位](../../../raw/current/scripts/tuning.lua#L2049-L2049)）；验证看新生成与读档重建实例的鲜度百分比，不要只读组件字段。本页未运行游戏。
+- 调整与验证：`PERISH_SLOW`＝15 天＝15×480＝7200 秒（[档位](../../../raw/current/scripts/tuning.lua#L2059)）；验证看新生成与读档重建实例的鲜度百分比，不要只读组件字段。本页未运行游戏。
 
 ## 常见陷阱与限制
 
-- **误区：玉米泥是世界掉落或烹饪锅产物。** 可核验的生产入口只有奖品摊位的 `Recipe2`（12 张奖票 `carnival_prizeticket`）；`carnival_popcorn` 是另一条配方且 `product="corn_cooked"`，两件不能混。[配方](../../../raw/current/scripts/recipes.lua#L1193-L1195)
+- **误区：玉米泥是世界掉落或烹饪锅产物。** 可核验的生产入口只有奖品摊位的 `Recipe2`（12 张奖票 `carnival_prizeticket`）；`carnival_popcorn` 是另一条配方且 `product="corn_cooked"`，两件不能混。[配方](../../../raw/current/scripts/recipes.lua#L1197-L1199)
 - **误区：`nounlock=true` 等于免费或不需要站点。** 它只免去"已解锁／知道"的知识（`self.nounlock` 与 UI 的 `knows or recipe.nounlock`），配方受 `CanPrototypeRecipe(recipe.level, tech trees)` 与材料数量约束；本配方要 12 张票，科技树由 `carnival_prizebooth` 的 `prototyper` 提供。[定义](../../../raw/current/scripts/recipe.lua#L124-L131)、[UI 门禁](../../../raw/current/scripts/widgets/craftslot.lua#L168-L171)、[站科技树](../../../raw/current/scripts/prefabs/carnival_prizebooth.lua#L131-L135)
 - **边界：工厂显式标签只有两个＋食性标签。** 构造函数加 `fooddrink` 与 `pre-preparedfood`；`edible_VEGGIE` 由 `edible.foodtype` 赋值挂上；`perishable` 另挂 `fresh`／`stale`／`spoiled`（见[鲜度口径](#鲜度口径)）。[标签](../../../raw/current/scripts/prefabs/carnival_food.lua#L23-L28)、[食性标签](../../../raw/current/scripts/components/edible.lua#L9-L17)
-- **边界：腐坏从构造开始，3 天＝1440 秒（定义值；倍率见[鲜度口径](#鲜度口径)）。** `StartPerishing` 就在构造段，没有进背包才计时的分支；到点用 `SpawnPrefab("spoiled_food")` 替换并继承堆叠。[计时](../../../raw/current/scripts/prefabs/carnival_food.lua#L51-L56)、[基准](../../../raw/current/scripts/tuning.lua#L19-L20)、[鲜度档](../../../raw/current/scripts/tuning.lua#L2043-L2046)、[替换](../../../raw/current/scripts/components/perishable.lua#L293-L304)
-- **边界：−40 度是"体温修正量×时长"，不是立刻降 40 度。** 只有 `temperaturedelta` 与 `temperatureduration` 都非 0、且 `chill<1` 时才走 `SetTemperatureInBelly`；辣椒粉等香料还会再乘倍率。[结算](../../../raw/current/scripts/components/edible.lua#L202-L207)、[常量](../../../raw/current/scripts/tuning.lua#L2326-L2332)
+- **边界：腐坏从构造开始，3 天＝1440 秒（定义值；倍率见[鲜度口径](#鲜度口径)）。** `StartPerishing` 就在构造段，没有进背包才计时的分支；到点用 `SpawnPrefab("spoiled_food")` 替换并继承堆叠。[计时](../../../raw/current/scripts/prefabs/carnival_food.lua#L51-L56)、[基准](../../../raw/current/scripts/tuning.lua#L19-L20)、[鲜度档](../../../raw/current/scripts/tuning.lua#L2053-L2056)、[替换](../../../raw/current/scripts/components/perishable.lua#L352-L363)
+- **边界：−40 度是"体温修正量×时长"，不是立刻降 40 度。** 只有 `temperaturedelta` 与 `temperatureduration` 都非 0、且 `chill<1` 时才走 `SetTemperatureInBelly`；辣椒粉等香料还会再乘倍率。[结算](../../../raw/current/scripts/components/edible.lua#L202-L207)、[常量](../../../raw/current/scripts/tuning.lua#L2336-L2342)
 - **未核验**：未运行游戏；采集册名单里 `carnivalfood_corntea` 被注释、实际是否显示未核验；`sg_state="give"` 在建造者状态机里的具体表现与配方在非狂欢节期间的可见性未核验。
 
 ## 验证记录
@@ -95,6 +95,7 @@ end)
 - 游戏运行：未运行；天数、秒数与温度结算均为源码推导。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 见交付回执。
 - 修订记录：2026-11-09 按内外检修订：鲜度倍率／标签／温湿酸雨、乌鸦顺序／门禁、读档。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

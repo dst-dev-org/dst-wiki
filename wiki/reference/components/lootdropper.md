@@ -1,12 +1,12 @@
 ---
 title: "lootdropper"
 created: "2026-10-12"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "组合固定、概率、加权与配方返还掉落，区分生成名单和实际散落实体。"
 aliases: ["额外掉落", "概率掉落", "掉落表", "拆除返材料", "死亡掉落", "lootdropper"]
 tags: [component, loot, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/lootdropper.lua", "prefabs/rocks.lua", "prefabs/treasurechest.lua", "entityscript.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：保存多来源掉落规则，生成 Prefab 名单或生成地面实体；组件自身不监听死亡自动掉物。[lootdropper.lua:1](../../../raw/current/scripts/components/lootdropper.lua#L1 [entityscript.lua:2181](../../../raw/current/scripts/entityscript.lua#L2181
+- 职责与适用：保存多来源掉落规则，生成 Prefab 名单或生成地面实体；组件自身不监听死亡自动掉物。[lootdropper.lua:1](../../../raw/current/scripts/components/lootdropper.lua#L1 [entityscript.lua:2189](../../../raw/current/scripts/entityscript.lua#L2189
 - 优先使用：增补一项用 `AddChanceLoot`；预览名单用 `GenerateLoot`，实际散落用 `DropLoot`，只生成一件用 `SpawnLootPrefab`。[lootdropper.lua:68](../../../raw/current/scripts/components/lootdropper.lua#L68 [lootdropper.lua:186](../../../raw/current/scripts/components/lootdropper.lua#L186 [lootdropper.lua:382](../../../raw/current/scripts/components/lootdropper.lua#L382
 - 重要副作用：SetLoot 只清部分来源；默认还可能追加共享表／配方返还／烧毁木炭，DropLoot 再做烧焦转换与节日附加。[lootdropper.lua:30](../../../raw/current/scripts/components/lootdropper.lua#L30 [lootdropper.lua:242](../../../raw/current/scripts/components/lootdropper.lua#L242 [lootdropper.lua:415](../../../raw/current/scripts/components/lootdropper.lua#L415
 - 修改边界：服务端配置；实际触发点来自目标工作回调／死亡流程。改变名单不会自动增加触发点或处理容器内容。[rocks.lua:168](../../../raw/current/scripts/prefabs/rocks.lua#L168 [treasurechest.lua:53](../../../raw/current/scripts/prefabs/treasurechest.lua#L53
@@ -57,7 +57,7 @@ end)
 
 - **SetLoot({}) 清空全部掉落**：共享表、setup、fallback、配方返还与烧毁／节日附加仍需分别审阅。ClearChanceLoot 只清本地 chance 和 fallback，不清共享引用。[lootdropper.lua:30](../../../raw/current/scripts/components/lootdropper.lua#L30 [lootdropper.lua:82](../../../raw/current/scripts/components/lootdropper.lua#L82
 - **fallback 表示这次一件都没掉**：droppingchanceloot 不在每次 GenerateLoot 重置，且≥1 条目不置位；不可用它判定本次总名单为空。[lootdropper.lua:202](../../../raw/current/scripts/components/lootdropper.lua#L202 [lootdropper.lua:229](../../../raw/current/scripts/components/lootdropper.lua#L229
-- **生物加组件后死亡一定掉**：还需现有死亡链调用 DropDeathLoot／DropLoot；尸体模式可能先存名单。本页仅核验宿主入口，不提供全生物 SG／尸体流程。[entityscript.lua:2181](../../../raw/current/scripts/entityscript.lua#L2181
+- **生物加组件后死亡一定掉**：还需现有死亡链调用 DropDeathLoot／DropLoot；尸体模式可能先存名单。本页仅核验宿主入口，不提供全生物 SG／尸体流程。[entityscript.lua:2189](../../../raw/current/scripts/entityscript.lua#L2189
 - **拆容器的内容也在掉落表里**：木箱另调 container:DropEverything 后 Remove；这是完成回调协作，不能重复放进固定名单。[treasurechest.lua:53](../../../raw/current/scripts/prefabs/treasurechest.lua#L53
 
 ## 验证记录
@@ -69,3 +69,4 @@ end)
 
 相关：[[reference/components/workable#工作顺序与原版完成位置]]；[[reference/components/container#关键接口]]；[[reference/components/builder#关键接口]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

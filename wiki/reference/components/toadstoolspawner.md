@@ -1,12 +1,12 @@
 ---
 title: "toadstoolspawner"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "洞穴世界的蛤蟆菌生成协调器：经 worldsettingstimer 保证全场同时至多一只活跃蛤蟆菌，协调各生成点（toadstool_cap）登记、重生与气体状态。"
 aliases: ["蛤蟆菌生成器", "toadstoolspawner", "蛤蟆菌重生", "toadstool cap 协调"]
 tags: [component, creature, lifecycle, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/toadstoolspawner.lua", "prefabs/cave.lua", "prefabs/toadstool_cap.lua", "prefabs/birds.lua", "prefabs/birdcage.lua", "prefabs/cave_vents.lua"]
 reliability: verified
 validation: source-reviewed
@@ -49,7 +49,7 @@ local function IsToadstoolGasActive()
 end
 ```
 
-- 调整与验证：金丝雀毒化状态图还要求组件存在（`== nil` 时走普通分支）；裂隙按 `riftspawner` 与本组件组合判断。[状态图守卫](../../../raw/current/scripts/stategraphs/SGcanarypoisoned.lua#L11) [裂隙组合](../../../raw/current/scripts/prefabs/cave_vents.lua#L435-L442)
+- 调整与验证：金丝雀毒化状态图还要求组件存在（`== nil` 时走普通分支）；裂隙按 `riftspawner` 与本组件组合判断。[状态图守卫](../../../raw/current/scripts/stategraphs/SGcanarypoisoned.lua#L11) [裂隙组合](../../../raw/current/scripts/prefabs/cave_vents.lua#L437-L444)
 
 ## 常见陷阱与限制
 
@@ -63,3 +63,4 @@ end
 - 结构检查：2026-10-28 validate_page.py 通过（本页）；validate_source_links.py --strict 本批 16 页通过。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

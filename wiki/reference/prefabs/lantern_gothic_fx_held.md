@@ -1,13 +1,13 @@
 ---
 title: "哥特灯笼光屑飘落特效（lantern_gothic_fx_held）"
 created: "2026-10-29"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "哥特灯笼皮肤提灯的飘落光屑特效：与纸灯笼花瓣特效工厂近同构，符号与动画前缀不同，机制细节主页为 lantern_flower_fx_held。"
 aliases: ["lantern_gothic_fx_held", "lantern_gothic_fx_ground", "哥特灯笼特效", "哥特灯笼光屑"]
 tags: [prefab, fx, lifecycle, server-client]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lantern_gothic_fx.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "prefabs/mininglantern.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -30,7 +30,7 @@ status: active
 | `lantern_gothic_fx_held` | 同 flower 结构；光屑 bank lantern_gothic_fx、build lantern、符号 glowflake、动画 glowfall1..7 | 发射器无 AnimState、不装 KillFX；本地光屑实体非联网。[构造](../../../raw/current/scripts/prefabs/lantern_gothic_fx.lua#L71-L104)、[光屑](../../../raw/current/scripts/prefabs/lantern_gothic_fx.lua#L35-L58) |
 | `lantern_gothic_fx_ground` | 同 flower 结构；glow_pre 起播，POPULATING 直入 glow_loop 随机帧，安装 KillFX | 联网动画实体；pre／loop／pst 未显式传循环参数，loop 靠 animover 重播。[构造](../../../raw/current/scripts/prefabs/lantern_gothic_fx.lua#L119-L151)、[注册](../../../raw/current/scripts/prefabs/lantern_gothic_fx.lua#L153-L154) |
 
-皮肤键 `STRINGS.SKIN_NAMES.lantern_gothic` 为"哥特灯笼"（官方译名）；标题"光屑飘落特效"按 glowfall 动画名与 glowflake 符号写的已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L398619-L398622)。皮肤 `lantern_gothic` 的 fx_prefab 两项即本组注册名，rarity_modifier 为 Woven。[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7532-L7542)
+皮肤键 `STRINGS.SKIN_NAMES.lantern_gothic` 为"哥特灯笼"（官方译名）；标题"光屑飘落特效"按 glowfall 动画名与 glowflake 符号写的已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L401894-L401897)。皮肤 `lantern_gothic` 的 fx_prefab 两项即本组注册名，rarity_modifier 为 Woven。[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7654-L7664)
 
 ## 关联机制导航
 
@@ -61,3 +61,4 @@ status: active
 返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "火花柜（security_pulse_cage 族）"
 created: "2026-11-17"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "prefabs/security_pulse_cage.lua 双注册的安保脉冲捕捉笼：空柜有 security_powerpoint 标签供档案馆电脉冲附体、附体即换成满柜；满柜是对宝库钥匙激活器放电、激活休眠柱卫的定靶物品，也是三件月之锻造装备的核心材料。"
 aliases: ["security_pulse_cage", "security_pulse_cage_full", "火花柜", "Spark Ark", "安保脉冲笼", "安保脉冲笼（空柜／满柜）"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/security_pulse_cage.lua", "prefabs/archive_props.lua", "prefabs/vault_key_activator.lua", "prefabs/vault_pillar_guard.lua", "prefabs/wagstaff_npc.lua", "components/useabletargeteditem.lua", "components/wagpunk_arena_manager.lua", "componentactions.lua", "actions.lua", "recipes.lua", "prefabs/staff_common.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：`prefabs/security_pulse_cage.lua` 注册两件 item：空柜 `security_pulse_cage` 与满柜 `security_pulse_cage_full`（官方简中同显"火花柜"，[po L349160-L349162](../../../raw/current/scripts/languages/chinese_s.po#L349160-L349162)、[L349165-L349167](../../../raw/current/scripts/languages/chinese_s.po#L349165-L349167)）。空柜用来捕捉档案馆电脉冲（archive_security_pulse），满柜用来给宝库钥匙激活器放电或唤醒休眠柱卫，并作为三件月之锻造装备的必需材料。
+- 职责与适用：`prefabs/security_pulse_cage.lua` 注册两件 item：空柜 `security_pulse_cage` 与满柜 `security_pulse_cage_full`（官方简中同显"火花柜"，[po L351865-L351867](../../../raw/current/scripts/languages/chinese_s.po#L351865-L351867)、[L351870-L351872](../../../raw/current/scripts/languages/chinese_s.po#L351870-L351872)）。空柜用来捕捉档案馆电脉冲（archive_security_pulse），满柜用来给宝库钥匙激活器放电或唤醒休眠柱卫，并作为三件月之锻造装备的必需材料。
 - 优先使用：想复现"实体被某类使者附体后变体"的机制，看"空柜：附体换柜"；要做"选中物品→点目标"的定靶道具，看"满柜：定靶使用"。
 - 重要副作用：空柜附体时**脉冲实体被移除**；满柜使用后回吐一枚空柜并消耗自身。
 - 修改边界：电脉冲的 AI/Brain、宝库 trial 流程、月之锻造装备本体不展开；`archive_security_pulse` 只写到附体与 Despawn 所需。
@@ -39,17 +39,17 @@ status: active
 
 施工完成的塔、试炼守卫与两条唤醒路径见 [[reference/prefabs/vault-pillar-guard#唤醒与活动态|戍卫塔的唤醒与活动态]]。
 
-- **动作候选**（收集阶段）：componentactions 的 `useabletargeteditem` 分支按满柜两端的 `FullCage_UseableTargetedItem_ValidTarget`（[L126-L133](../../../raw/current/scripts/prefabs/security_pulse_cage.lua#L126-L133)，SetPristine 前赋值、客户端可用）或 `<prefab>_targeter` 标签在目标上收 `USEITEMON`，要求满柜未带 `inuse_targeted` 标签且不骑乘（[componentactions.lua L1900-L1905](../../../raw/current/scripts/componentactions.lua#L1900-L1905)）；目标资格为 [[reference/prefabs/vault_refiner_pedestal#脉冲基座与杠杆|脉冲基座]] `vault_key_activator`（须 `IsEmpty`，即处于 `activator_off_idle` 态，[vault_key_activator.lua L54-L56](../../../raw/current/scripts/prefabs/vault_key_activator.lua#L54-L56)）或 `vault_pillar_guard_dormant`（须 `IsCrafted`）。
-- **执行门禁**：`USEITEMON.fn` 在服务器只复查满柜仍有 useabletargeteditem 组件且 `CanInteract()`（不在占用态），随后 `StartUsingItem`——不重跑目标资格测试（[actions.lua L3351-L3363](../../../raw/current/scripts/actions.lua#L3351-L3363)）。
-- **目标回调的二次状态检查**（[FullCage_OnUsedOnTargetedItem L166-L177](../../../raw/current/scripts/prefabs/security_pulse_cage.lua#L166-L177)）：回调按 `target.prefab` 分流，不重新校验候选阶段的资格测试。激活器分支直接 `PushEvent("ms_depositspark", inst)`——激活器是否真放电由其 `OnDepositSpark` 再查一次当前动画是否仍是 `activator_off_idle`（[vault_key_activator.lua L33-L44](../../../raw/current/scripts/prefabs/vault_key_activator.lua#L33-L44)、放电效果 [L592-L605](../../../raw/current/scripts/prefabs/vault_key_activator.lua#L592-L605)、等同脉冲附体 [L46-L52](../../../raw/current/scripts/prefabs/vault_key_activator.lua#L46-L52)）：候选之后激活器状态已变（如已被放电）时不再放电，但回调照常走完消费。柱卫分支在宝库房间内拒绝（`PILLARGUARD_INVAULT`，`TheWorld.Map:IsPointInVaultRoom`）；否则生成一枚 `archive_security_pulse` 并立即 `Despawn(target)`（在目标处播放电阻散动画，[archive_props.lua L549-L566](../../../raw/current/scripts/prefabs/archive_props.lua#L549-L566)），再 `target:ActivatePillarGuard()`——休眠体 `ReplacePrefab` 成活动柱卫并进 `activate` 态（[vault_pillar_guard.lua L701-L706](../../../raw/current/scripts/prefabs/vault_pillar_guard.lua#L701-L706)、[L665-L684](../../../raw/current/scripts/prefabs/vault_pillar_guard.lua#L665-L684)）。
+- **动作候选**（收集阶段）：componentactions 的 `useabletargeteditem` 分支按满柜两端的 `FullCage_UseableTargetedItem_ValidTarget`（[L126-L133](../../../raw/current/scripts/prefabs/security_pulse_cage.lua#L126-L133)，SetPristine 前赋值、客户端可用）或 `<prefab>_targeter` 标签在目标上收 `USEITEMON`，要求满柜未带 `inuse_targeted` 标签且不骑乘（[componentactions.lua L1909-L1914](../../../raw/current/scripts/componentactions.lua#L1909-L1914)）；目标资格为 [[reference/prefabs/vault_refiner_pedestal#脉冲基座与杠杆|脉冲基座]] `vault_key_activator`（须 `IsEmpty`，即处于 `activator_off_idle` 态，[vault_key_activator.lua L54-L56](../../../raw/current/scripts/prefabs/vault_key_activator.lua#L54-L56)）或 `vault_pillar_guard_dormant`（须 `IsCrafted`）。
+- **执行门禁**：`USEITEMON.fn` 在服务器只复查满柜仍有 useabletargeteditem 组件且 `CanInteract()`（不在占用态），随后 `StartUsingItem`——不重跑目标资格测试（[actions.lua L3352-L3364](../../../raw/current/scripts/actions.lua#L3352-L3364)）。
+- **目标回调的二次状态检查**（[FullCage_OnUsedOnTargetedItem L166-L177](../../../raw/current/scripts/prefabs/security_pulse_cage.lua#L166-L177)）：回调按 `target.prefab` 分流，不重新校验候选阶段的资格测试。激活器分支直接 `PushEvent("ms_depositspark", inst)`——激活器是否真放电由其 `OnDepositSpark` 再查一次当前动画是否仍是 `activator_off_idle`（[vault_key_activator.lua L33-L44](../../../raw/current/scripts/prefabs/vault_key_activator.lua#L33-L44)、放电效果 [L592-L605](../../../raw/current/scripts/prefabs/vault_key_activator.lua#L592-L605)、等同脉冲附体 [L46-L52](../../../raw/current/scripts/prefabs/vault_key_activator.lua#L46-L52)）：候选之后激活器状态已变（如已被放电）时不再放电，但回调照常走完消费。柱卫分支在宝库房间内拒绝（`PILLARGUARD_INVAULT`，`TheWorld.Map:IsPointInVaultRoom`）；否则生成一枚 `archive_security_pulse` 并立即 `Despawn(target)`（在目标处播放电阻散动画，[archive_props.lua L549-L566](../../../raw/current/scripts/prefabs/archive_props.lua#L549-L566)），再 `target:ActivatePillarGuard()`——休眠体 `ReplacePrefab` 成活动柱卫并进 `activate` 态（[vault_pillar_guard.lua L705-L710](../../../raw/current/scripts/prefabs/vault_pillar_guard.lua#L705-L710)、[L669-L688](../../../raw/current/scripts/prefabs/vault_pillar_guard.lua#L669-L688)）。
 - **消费结果**：两个成功分支最后都生成一枚新空柜、继承 `prevcontainer`/`prevslot`，交给使用者背包或落地物理，满柜 `Remove`（[L179-L193](../../../raw/current/scripts/prefabs/security_pulse_cage.lua#L179-L193)）；`StartUsingItem` 只在 onusefn 成功**且实例仍有效**时置占用态（[useabletargeteditem.lua L113-L129](../../../raw/current/scripts/components/useabletargeteditem.lua#L113-L129)）——成功路径满柜已删除，没有存活满柜可供置占用。
 
 ## 获得路径与配方
 
-- **空柜**：瓦格斯塔夫变异任务奖励（`Mutations_GiveSecurityPulseCage` 用 `LaunchGameItem` 抛向最近玩家；任务完成且 NPC 睡眠／读档时直接 `ReplacePrefab` 成空柜，[wagstaff_npc.lua L873-L891](../../../raw/current/scripts/prefabs/wagstaff_npc.lua#L873-L891)、[L968-L987](../../../raw/current/scripts/prefabs/wagstaff_npc.lua#L968-L987)）；瓦格斯工作台配方 `wagpunk_workstation_security_pulse_cage`（铥矿 2＋约束静电 1＋核化液 1，`product="security_pulse_cage"`，[recipes.lua L1021](../../../raw/current/scripts/recipes.lua#L1021)），该配方在击败竞技场瓦格boss后由工作台学习（[wagpunk_arena_manager.lua L1086-L1092](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1086-L1092)）。
+- **空柜**：瓦格斯塔夫变异任务奖励（`Mutations_GiveSecurityPulseCage` 用 `LaunchGameItem` 抛向最近玩家；任务完成且 NPC 睡眠／读档时直接 `ReplacePrefab` 成空柜，[wagstaff_npc.lua L873-L891](../../../raw/current/scripts/prefabs/wagstaff_npc.lua#L873-L891)、[L968-L987](../../../raw/current/scripts/prefabs/wagstaff_npc.lua#L968-L987)）；瓦格斯工作台配方 `wagpunk_workstation_security_pulse_cage`（铥矿 2＋约束静电 1＋核化液 1，`product="security_pulse_cage"`，[recipes.lua L1025](../../../raw/current/scripts/recipes.lua#L1025)），该配方在击败竞技场瓦格boss后由工作台学习（[wagpunk_arena_manager.lua L1086-L1092](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1086-L1092)）。
 - **满柜**：只能由空柜附体而来（见上节）；无配方生产。
 - **满柜配方消耗**（月之锻造 `TECH.LUNARFORGING_TWO`、`lunar_forge`，[recipes.lua L857-L859](../../../raw/current/scripts/recipes.lua#L857-L859)）：极地熊獾桶（[[reference/prefabs/beargerfur-sack]]）、冰眼结晶器套装（`deerclopseyeball_sentryward_kit`）、嚎弹炮（`houndstooth_blowpipe`）。
-- **拆解**：满柜有 `DeconstructRecipe("security_pulse_cage_full", {security_pulse_cage 1}, {no_deconstruction=true})`，注释明示"不拆时按空柜掉落"（[recipes.lua L1567-L1568](../../../raw/current/scripts/recipes.lua#L1567-L1568)）；`no_deconstruction=true` 会被拆解法杖的 `destroystructure` 直接拒绝（[staff_common.lua L638-L641](../../../raw/current/scripts/prefabs/staff_common.lua#L638-L641)），即满柜不能用拆解法杖处理；哨戒炮台拆解时其满柜配料按 `deconstruct` 标记递归成一枚空柜（[recipes.lua L1662](../../../raw/current/scripts/recipes.lua#L1662)、[lootdropper 递归 L120/L149](../../../raw/current/scripts/components/lootdropper.lua#L120)）。
+- **拆解**：满柜有 `DeconstructRecipe("security_pulse_cage_full", {security_pulse_cage 1}, {no_deconstruction=true})`，注释明示"不拆时按空柜掉落"（[recipes.lua L1579-L1580](../../../raw/current/scripts/recipes.lua#L1579-L1580)）；`no_deconstruction=true` 会被拆解法杖的 `destroystructure` 直接拒绝（[staff_common.lua L638-L641](../../../raw/current/scripts/prefabs/staff_common.lua#L638-L641)），即满柜不能用拆解法杖处理；哨戒炮台拆解时其满柜配料按 `deconstruct` 标记递归成一枚空柜（[recipes.lua L1674](../../../raw/current/scripts/recipes.lua#L1674)、[lootdropper 递归 L120/L149](../../../raw/current/scripts/components/lootdropper.lua#L120)）。
 
 ## 常见陷阱与限制
 
@@ -64,5 +64,6 @@ status: active
 - 名称核验：`SECURITY_PULSE_CAGE`／`SECURITY_PULSE_CAGE_FULL` 简中同显"火花柜"（msgctxt 精确命中）；派发工作名"安保脉冲笼"与实显不符，已进 aliases。
 - 定向源码审阅（2026-11-21，Steam build `26474873`）。核对满柜以待机脉冲基座为目标的条件及送电入口。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[reference/prefabs/wagstaff-items|瓦格斯塔夫物品]]、[[reference/prefabs/beargerfur-sack|熊皮背包]]、[[index/reference/prefabs/vault-celestial-hermit-index|宝库、天体、隐士与解锁道具（暂行索引）]]。

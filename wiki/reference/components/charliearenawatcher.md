@@ -1,12 +1,12 @@
 ---
 title: "charliearenawatcher"
 created: "2026-10-24"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: "component"
 summary: "查理Boss竞技场 FX 实体上的双端观察器：每帧检测玩家进出竞技场并广播 changearea，同时管理画面渐隐高度与粒子清理；判定本身委托 Map:IsPointInCharlieBossArena。"
 aliases: ["查理竞技场进出检测", "竞技场 changearea 广播", "charliearenawatcher"]
 tags: ["component", "server-client", "ui"]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/charliearenawatcher.lua", "prefabs/charlie_boss_trial.lua", "components/map.lua", "entityscript.lua", "components/hounded.lua", "components/shadowcreaturespawner.lua", "components/areaaware.lua", "components/playervision.lua", "tuning.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -38,7 +38,7 @@ status: "active"
 
 - 进入（Master，[components/charliearenawatcher.lua:44](../../../raw/current/scripts/components/charliearenawatcher.lua#L44）：`IsPointInCharlieBossArena` 为真且未记录 → 置 `playersinarena[v]=true`、推 `v:PushEvent("changearea")`（不带数据）、非专用时 `SetUndergroundFadeHeight(0.001)` 关闭洞穴渐隐。Client 路径对 `ThePlayer` 相同且无条件做视觉切换。[components/charliearenawatcher.lua:65](../../../raw/current/scripts/components/charliearenawatcher.lua#L65
 - 离开（Master，[components/charliearenawatcher.lua:52](../../../raw/current/scripts/components/charliearenawatcher.lua#L52）：置 false、推 `changearea`（带 `areaaware:GetCurrentArea()` 数据）、非专用时清空宿主实体 VFXEffect 的 0/1/2 号发射器并 `SetUndergroundFadeHeight(5)` 还原洞穴渐隐。[components/charliearenawatcher.lua:54](../../../raw/current/scripts/components/charliearenawatcher.lua#L54 [components/charliearenawatcher.lua:56](../../../raw/current/scripts/components/charliearenawatcher.lua#L56
-- 移除（宿主实体被删）：`EntityScript:Remove` 会对带 `OnRemoveEntity` 的组件逐个调用（区别于 `OnRemoveFromEntity`）；Master 路径用 `DoTaskInTime(0)` 延迟 1 tick——源码注释说明不延迟的话 `IsPointInCharlieBossArena` 仍返回 true，清理会失效。[entityscript.lua:1749](../../../raw/current/scripts/entityscript.lua#L1749 [components/charliearenawatcher.lua:22](../../../raw/current/scripts/components/charliearenawatcher.lua#L22
+- 移除（宿主实体被删）：`EntityScript:Remove` 会对带 `OnRemoveEntity` 的组件逐个调用（区别于 `OnRemoveFromEntity`）；Master 路径用 `DoTaskInTime(0)` 延迟 1 tick——源码注释说明不延迟的话 `IsPointInCharlieBossArena` 仍返回 true，清理会失效。[entityscript.lua:1757-1759](../../../raw/current/scripts/entityscript.lua#L1757-L1759 [components/charliearenawatcher.lua:22](../../../raw/current/scripts/components/charliearenawatcher.lua#L22
 
 ### 与 map 竞技场判定的交互
 
@@ -48,7 +48,7 @@ status: "active"
 ### 竞技场内原版联动（均经 Map 判定，非本组件代码）
 
 - 猎犬潮免疫：hounded 的 `CheckForLocationImmunity` 把竞技场内玩家标记为 `"charliearena"`，`ReleaseSpawn` 只对状态为 nil 或 `"land"` 的目标放怪——竞技场内玩家免疫猎犬潮。[components/hounded.lua:631](../../../raw/current/scripts/components/hounded.lua#L631 [components/hounded.lua:460](../../../raw/current/scripts/components/hounded.lua#L460
-- 影怪参数：shadowcreaturespawner 在竞技场内启用专属键——`TUNING.SANITYMONSTERS_CHARLIEARENA_MAXPOP=3`、`CHANCES{inc=0.75, dec=0.2}`、`POP_CHANGE_INTERVAL=7 + VARIANCE=7*random`；且竞技场内无视 sanity>0.1 的低强度档（源码注释"在场内恒为最大强度"），仅保留 sanity>0.5 的清怪分支。[components/shadowcreaturespawner.lua:226](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L226 [components/shadowcreaturespawner.lua:231](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L231 [tuning.lua:9779](../../../raw/current/scripts/tuning.lua#L9779
+- 影怪参数：shadowcreaturespawner 在竞技场内启用专属键——`TUNING.SANITYMONSTERS_CHARLIEARENA_MAXPOP=3`、`CHANCES{inc=0.75, dec=0.2}`、`POP_CHANGE_INTERVAL=7 + VARIANCE=7*random`；且竞技场内无视 sanity>0.1 的低强度档（源码注释"在场内恒为最大强度"），仅保留 sanity>0.5 的清怪分支。[components/shadowcreaturespawner.lua:226](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L226 [components/shadowcreaturespawner.lua:231](../../../raw/current/scripts/components/shadowcreaturespawner.lua#L231 [tuning.lua:9815-9821](../../../raw/current/scripts/tuning.lua#L9815-L9821
 - 天气与地震：`CanPointHaveRain`、`CanPointHaveQuaker`、`CanPointCauseQuaker` 对竞技场内的点恒返回 false。[components/map.lua:956](../../../raw/current/scripts/components/map.lua#L956 [components/map.lua:974](../../../raw/current/scripts/components/map.lua#L974 [components/map.lua:989](../../../raw/current/scripts/components/map.lua#L989
 - 视野与幻影：playervision 监听 `changearea`（即本组件广播的事件之一）并在回调里用 `IsPointInCharlieBossArena` 强制梦魇视野；brightmarespawner 对竞技场内玩家跳过 gestalt 生成（build-26148036 变更报告 C-28/C-06 已核验行）。[components/playervision.lua:98](../../../raw/current/scripts/components/playervision.lua#L98 [components/playervision.lua:132](../../../raw/current/scripts/components/playervision.lua#L132
 
@@ -87,3 +87,4 @@ end)
 相关：[[reference/components/charlie_tracker]]、[[reference/components/shard_charlieinfo]]（同属查理Boss战线的世界级组件）。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "mapspotrevealer"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "可读物品（漂流瓶藏宝图等）的地图点位揭示器：经 player_classified 向客户端推图钉并在延迟后揭示区域。"
 aliases: ["地图揭示", "藏宝图揭示", "mapspotrevealer"]
 tags: [component, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/mapspotrevealer.lua", "prefabs/messagebottle.lua", "prefabs/stash_map.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -31,7 +31,7 @@ size_class: simple
 | `SetPreRevealFn(fn)` | `fn(inst, doer) -> boolean` | 返回 `false` 时本次不揭示但 RevealMap 仍返回 `true`（动作已消费），用于"读出纸条"这类分支。[注册](../../../raw/current/scripts/components/mapspotrevealer.lua#L21-L23) [分支](../../../raw/current/scripts/components/mapspotrevealer.lua#L26-L32) |
 | `RevealMap(doer)` | `doer: player` → `success:boolean, reason:string 或 nil` | 主入口：写 `player_classified.revealmapspot_worldx/z` 并 push `revealmapspotevent`，随后 `MapExplorer:RevealArea`。[实现](../../../raw/current/scripts/components/mapspotrevealer.lua#L25-L69) |
 | `open_map_on_reveal` | `boolean`，默认 `true` | false 时不推图钉事件、只延迟揭示区域。[字段](../../../raw/current/scripts/components/mapspotrevealer.lua#L10) [分支](../../../raw/current/scripts/components/mapspotrevealer.lua#L53-L57) |
-| `postreveal` | `fn(inst) 或 nil`（宿主自设，组件不声明） | actions.lua 在 RevealMap 之后无条件调用，成功与否都会执行。[动作集成](../../../raw/current/scripts/actions.lua#L3273-L3277) |
+| `postreveal` | `fn(inst) 或 nil`（宿主自设，组件不声明） | actions.lua 在 RevealMap 之后无条件调用，成功与否都会执行。[动作集成](../../../raw/current/scripts/actions.lua#L3274-L3278) |
 
 ## 典型接入
 
@@ -58,7 +58,7 @@ end)
 
 ## 常见陷阱与限制
 
-- prerevealfn 返回 false 表示"不揭示但动作成功"，与"揭示失败"（返回 false + reason）不同；做一次性物品时注意两者都会让 postreveal 执行（[动作](../../../raw/current/scripts/actions.lua#L3273-L3277)）。
+- prerevealfn 返回 false 表示"不揭示但动作成功"，与"揭示失败"（返回 false + reason）不同；做一次性物品时注意两者都会让 postreveal 执行（[动作](../../../raw/current/scripts/actions.lua#L3274-L3278)）。
 - dedicated 服务器控制台给假玩家（无 player_classified）使用会拿到 `false, "NO_MAP"`，不报错（[实现](../../../raw/current/scripts/components/mapspotrevealer.lua#L63)）。
 
 ## 验证记录
@@ -66,6 +66,7 @@ end)
 - 源码审阅：2026-10-28，steam-buildid:26230496，覆盖全部接口与 messagebottle／stash_map／actions 消费链；未运行游戏。
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

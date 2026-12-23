@@ -1,12 +1,12 @@
 ---
 title: "spectatorcorpse"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "尸体观战相机：玩家以可复活尸体形态倒地时，本地焦点相机平滑吸附到最近的存活玩家，客户端/服务端共跑一个组件。"
 aliases: ["尸体观战", "观战镜头", "spectatorcorpse"]
 tags: [component, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/spectatorcorpse.lua", "prefabs/player_common.lua", "prefabs/player_common_extensions.lua", "prefabs/world.lua", "gamemodes.lua"]
 reliability: verified
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：游戏模式开启 `spectator_corpse` 时给玩家挂上；玩家变成"可复活尸体"后把本地相机焦点源 `CorpseCam` 指向范围内最近的存活玩家。[挂载](../../../raw/current/scripts/prefabs/player_common.lua#L2475-L2477)
+- 职责与适用：游戏模式开启 `spectator_corpse` 时给玩家挂上；玩家变成"可复活尸体"后把本地相机焦点源 `CorpseCam` 指向范围内最近的存活玩家。[挂载](../../../raw/current/scripts/prefabs/player_common.lua#L2476-L2478)
 - 优先使用：无公开调用方法；状态由 `ms_becameghost{corpse=true}`／`ms_respawnedfromghost{corpse=true}` 事件驱动，读取视角表现应关注 `focalpoint` 的焦点源。[构造](../../../raw/current/scripts/components/spectatorcorpse.lua#L81-L84)
 - 重要副作用：网络变量 `spectatorcorpse._isspectating`（脏事件 `isspectatingdirty`）跨端同步；组件 `OnUpdate` 只在本地玩家（`TheFocalPoint` 的父实体是自己）时执行相机逻辑。[网络变量](../../../raw/current/scripts/components/spectatorcorpse.lua#L79)
 - 修改边界：构造双端都会跑，但 master 端只负责置网络变量；`TheFocalPoint` 仅客户端存在；gamemode 关闭该属性时组件根本不挂载。[gamemode](../../../raw/current/scripts/gamemodes.lua#L71)
@@ -72,3 +72,4 @@ end)
 
 相关：[[reference/components/revivablecorpse]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,13 +1,13 @@
 ---
 title: "playbill"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "戏单数据组件：承载一副戏的脚本、服装表、起始/当前幕与讲台外观，供戏台讲读器换幕、写文本并注册演出。"
 aliases: ["戏单", "playbill", "演出剧本数据"]
 tags: [component, item]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/playbill.lua", "prefabs/playbill.lua", "components/playbill_lecturn.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -37,7 +37,7 @@ status: active
 
 ### 复刻"把戏单放上讲台开演"链路（原版参照）
 
-- 前提与选择：服务端；戏单物品挂 playbill，讲台挂 [playbill_lecturn](../../../raw/current/scripts/components/playbill_lecturn.lua#L1-L14)（自带 `playbill_lecturn` 标签）。玩家把戏单放上讲台走 `ACTIONS` 的判定：目标带 `playbill_lecturn` 标签且 `invobject.components.playbill` 存在。[动作判定](../../../raw/current/scripts/actions.lua#L2296-L2297)
+- 前提与选择：服务端；戏单物品挂 playbill，讲台挂 [playbill_lecturn](../../../raw/current/scripts/components/playbill_lecturn.lua#L1-L14)（自带 `playbill_lecturn` 标签）。玩家把戏单放上讲台走 `ACTIONS` 的判定：目标带 `playbill_lecturn` 标签且 `invobject.components.playbill` 存在。[动作判定](../../../raw/current/scripts/actions.lua#L2297-L2298)
 - 生效与撤销：`SwapPlayBill` 把旧戏单弹回地面、新戏单设为 `playbill_item`、按 `book_build` 换讲台外观，并在有舞台时把 costumes/scripts/act 注册给 `stageactingprop:AddPlay`；换幕走 `ChangeAct` → `SetCurrentAct` → `UpdateText` 重写 writeable 文本。[SwapPlayBill 全流程](../../../raw/current/scripts/components/playbill_lecturn.lua#L46-L85)
 - 原版依据：四副剧目 prefab 由 `makeplay` 工厂生成，剧目数据来自 `play_the_doll` 等模块的 `scripts/costumes/starting_act` 字段。[工厂](../../../raw/current/scripts/prefabs/playbill.lua#L124-L128)
 
@@ -65,3 +65,4 @@ inst.components.playbill.current_act = "act1"
 
 相关：[[reference/components/writeable]]
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

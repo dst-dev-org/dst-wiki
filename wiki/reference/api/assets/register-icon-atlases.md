@@ -1,12 +1,12 @@
 ---
 title: AddMinimapAtlas 与 RegisterInventoryItemAtlas 接入图标
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-20
 type: api
 summary: 在运行时 modmain.lua 接入自定义地图和物品栏图集，按显示端排查图标缺失或选错图集。
 aliases: [AddMinimapAtlas, RegisterInventoryItemAtlas, 自定义地图图标, 小地图图标不显示, 自定义物品栏图标, 物品栏图标不显示, 按图元名查图集]
 tags: [modding, ui, engine, lifecycle]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources: [modutil.lua, mods.lua, main.lua, worldgen_main.lua, prefabs/minimap.lua, prefabs/world.lua, prefabs/grass.lua, screens/mapscreen.lua, widgets/mapwidget.lua, simutil.lua, components/inventoryitem.lua, components/inventoryitem_replica.lua, entityscript.lua, widgets/itemtile.lua, widgets/image.lua, mainfunctions.lua, gamelogic.lua, util.lua, screens/consolescreen.lua]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ size_class: simple
 
 ## 快速判断
 
-- **给实体加地图标记**，在模组的 `modmain.lua` 用 `AddMinimapAtlas` 预先登记 XML 路径，在实体的公共构造段用 `MiniMapEntity:SetIcon` 指定图元。打开地图的一端需要执行模组登记。地图渲染实体与地图界面的生命周期见 [[reference/prefabs/runtime-session-shells#关联机制导航|会话资源壳与地图渲染实体]]。[图集读取](../../../../raw/current/scripts/prefabs/minimap.lua#L42-L51) [实体用法](../../../../raw/current/scripts/prefabs/grass.lua#L207-L238) [地图界面取纹理](../../../../raw/current/scripts/widgets/mapwidget.lua#L79-L82)
+- **给实体加地图标记**，在模组的 `modmain.lua` 用 `AddMinimapAtlas` 预先登记 XML 路径，在实体的公共构造段用 `MiniMapEntity:SetIcon` 指定图元。打开地图的一端需要执行模组登记。地图渲染实体与地图界面的生命周期见 [[reference/prefabs/runtime-session-shells#关联机制导航|会话资源壳与地图渲染实体]]。[图集读取](../../../../raw/current/scripts/prefabs/minimap.lua#L42-L51) [实体用法](../../../../raw/current/scripts/prefabs/grass.lua#L207-L236) [地图界面取纹理](../../../../raw/current/scripts/widgets/mapwidget.lua#L79-L82)
 - **给物品栏的默认图标指定图集**，用 `RegisterInventoryItemAtlas` 把带后缀的图元名关联到 XML。普通物品栏格在实例没有优先图集时，到显示端的本地表查找；这条链断掉时，症状通常是图标空白或错图且不报错，画面交由引擎处理，模组侧没有日志可查。让每个需要显示此自定义图标的客户端加载模组，在查找前执行登记，并用 `Assets` 声明该端使用的资源。[登记与查找](../../../../raw/current/scripts/simutil.lua#L661-L704) [实例优先级](../../../../raw/current/scripts/components/inventoryitem_replica.lua#L151-L169) [物品栏格取图](../../../../raw/current/scripts/widgets/itemtile.lua#L64-L75) [资源交接](../../../../raw/current/scripts/mods.lua#L673-L680)
 
 ## 关键接口
@@ -26,7 +26,7 @@ size_class: simple
 | 接口／配置项 | 参数与登记行为 |
 |---|---|
 | `AddMinimapAtlas(atlaspath)` | 模组环境内直接调用，参数为可解析的 XML 图集路径。逐次追加到当前模组的 `postinitdata.MinimapAtlases`，Lua 层每次都追加，无返回值。实际读取在 `minimap` 构造时。[登记](../../../../raw/current/scripts/modutil.lua#L511-L515) [消费者](../../../../raw/current/scripts/prefabs/minimap.lua#L44-L51) |
-| `MiniMapEntity:SetIcon(icon)` | 对已经通过 `inst.entity:AddMiniMapEntity()` 建立的实体标记操作。传图集里的图元名，使用图元名自带的后缀。原版草丛在公共构造段传 `"grass.png"`，随后才进入主模拟分支。[原版接入](../../../../raw/current/scripts/prefabs/grass.lua#L207-L238) |
+| `MiniMapEntity:SetIcon(icon)` | 对已经通过 `inst.entity:AddMiniMapEntity()` 建立的实体标记操作。传图集里的图元名，使用图元名自带的后缀。原版草丛在公共构造段传 `"grass.png"`，随后才进入主模拟分支。[原版接入](../../../../raw/current/scripts/prefabs/grass.lua#L207-L236) |
 | `RegisterInventoryItemAtlas(atlas, imagename)` | 模组环境内直接调用，无返回值。第一个参数是 XML 图集路径。包装器把第二个参数命名为 `prefabname`，底层直接拿它做图元查找键，保留传入值。默认物品图元通常为 `"<Prefab 注册名>.tex"`，登记时把 `.tex` 一起传入。[包装器](../../../../raw/current/scripts/modutil.lua#L954-L957) [查找键](../../../../raw/current/scripts/simutil.lua#L661-L673) [默认图元](../../../../raw/current/scripts/components/inventoryitem_replica.lua#L151-L157) |
 | `GLOBAL.GetInventoryItemAtlas(imagename, no_fallback)` | 从模组代码访问游戏全局查找函数，返回已登记或默认查到的图集路径。在未命中缓存且禁止默认回退时，原版四组图集都没有该图元可返回 `nil`。普通物品栏格通过 replica 使用默认回退。[模组环境的 GLOBAL](../../../../raw/current/scripts/mods.lua#L288-L292) [全局查找](../../../../raw/current/scripts/simutil.lua#L675-L704) [replica 调用](../../../../raw/current/scripts/components/inventoryitem_replica.lua#L163-L169) |
 
@@ -44,11 +44,11 @@ size_class: simple
 
 世界工厂在公共构造段生成本地的 `TheWorld.minimap`。它持有 `MiniMap` 渲染器，按顺序装入三份原版图集，再取启用模组的列表，对每条路径执行 `resolvefilepath` 并交给 `MiniMap:AddAtlas`。单次登记只改列表，已创建的地图需要重新走构造才能通过这条路径读到新项。[创建与分支](../../../../raw/current/scripts/prefabs/world.lua#L538-L570) [渲染器创建与图集安装](../../../../raw/current/scripts/prefabs/minimap.lua#L33-L51) [登记实现](../../../../raw/current/scripts/modutil.lua#L511-L515) [取表实现](../../../../raw/current/scripts/mods.lua#L840-L858)
 
-地图界面打开后取渲染器的纹理句柄作为画面。实体上的 `MiniMapEntity` 负责提交图标名，世界持有的 `MiniMap` 负责加载图集。Lua 在主模拟和专用服分支之前创建渲染实体，实际绘制条件由引擎处理。[标记配置](../../../../raw/current/scripts/prefabs/grass.lua#L207-L238) [世界构造位置](../../../../raw/current/scripts/prefabs/world.lua#L538-L570) [界面打开](../../../../raw/current/scripts/screens/mapscreen.lua#L116-L122) [地图界面消费](../../../../raw/current/scripts/widgets/mapwidget.lua#L32-L44) [纹理句柄](../../../../raw/current/scripts/widgets/mapwidget.lua#L55-L57) [刷新画面](../../../../raw/current/scripts/widgets/mapwidget.lua#L79-L82)
+地图界面打开后取渲染器的纹理句柄作为画面。实体上的 `MiniMapEntity` 负责提交图标名，世界持有的 `MiniMap` 负责加载图集。Lua 在主模拟和专用服分支之前创建渲染实体，实际绘制条件由引擎处理。[标记配置](../../../../raw/current/scripts/prefabs/grass.lua#L207-L236) [世界构造位置](../../../../raw/current/scripts/prefabs/world.lua#L538-L570) [界面打开](../../../../raw/current/scripts/screens/mapscreen.lua#L116-L122) [地图界面消费](../../../../raw/current/scripts/widgets/mapwidget.lua#L32-L44) [纹理句柄](../../../../raw/current/scripts/widgets/mapwidget.lua#L55-L57) [刷新画面](../../../../raw/current/scripts/widgets/mapwidget.lua#L79-L82)
 
 ### 物品栏如何选择图集
 
-1. **实例优先数据。** `GetImage()` 依次尝试在本地旗标下匹配到的图元覆写、replica 的本地 `OverrideImage`、已同步的图元、`inst.prefab..".tex"`。`GetAtlas()` 依次尝试匹配到的本地图集覆写、已同步的显式图集、按 `GetImage()` 查找。组件 `atlasname` 赋值会通过 replica 解析并设置显式图集。普通物品栏格将这对值交给 `Image:SetTexture`，分层图标走自己的图层数据。[本地覆写条件](../../../../raw/current/scripts/entityscript.lua#L2063-L2084) [图元及图集优先级](../../../../raw/current/scripts/components/inventoryitem_replica.lua#L131-L169) [组件回调](../../../../raw/current/scripts/components/inventoryitem.lua#L1-L7) [字段绑定](../../../../raw/current/scripts/components/inventoryitem.lua#L92-L96) [分层图标](../../../../raw/current/scripts/widgets/itemtile.lua#L15-L39) [普通图标](../../../../raw/current/scripts/widgets/itemtile.lua#L64-L75) [传给图像控件](../../../../raw/current/scripts/widgets/image.lua#L84-L95)
+1. **实例优先数据。** `GetImage()` 依次尝试在本地旗标下匹配到的图元覆写、replica 的本地 `OverrideImage`、已同步的图元、`inst.prefab..".tex"`。`GetAtlas()` 依次尝试匹配到的本地图集覆写、已同步的显式图集、按 `GetImage()` 查找。组件 `atlasname` 赋值会通过 replica 解析并设置显式图集。普通物品栏格将这对值交给 `Image:SetTexture`，分层图标走自己的图层数据。[本地覆写条件](../../../../raw/current/scripts/entityscript.lua#L2071-L2092) [图元及图集优先级](../../../../raw/current/scripts/components/inventoryitem_replica.lua#L131-L169) [组件回调](../../../../raw/current/scripts/components/inventoryitem.lua#L1-L7) [字段绑定](../../../../raw/current/scripts/components/inventoryitem.lua#L92-L96) [分层图标](../../../../raw/current/scripts/widgets/itemtile.lua#L15-L39) [普通图标](../../../../raw/current/scripts/widgets/itemtile.lua#L64-L75) [传给图像控件](../../../../raw/current/scripts/widgets/image.lua#L84-L95)
 2. **查表及默认缓存。** 同一 Lua 环境里，每个图元键保留首次写入的图集。重复登记相同图集保持原值。试图登记到不同图集时会打印冲突提示并保留原值。未命中时按顺序用 `AtlasContains` 检查 `inventoryimages1.xml` 至 `inventoryimages3.xml`。前三份都没有时，默认取 `inventoryimages4.xml`。传 `no_fallback = true` 时才检查第四份是否包含该图元。任何非 `nil` 查找结果都会进入同一张表，包括默认回退，所以先发生的查询也可以占键，且已缓存的结果优先于 `no_fallback`。[首次写入和回退条件](../../../../raw/current/scripts/simutil.lua#L661-L704)
 3. **资源加载。** 登记函数只写图元名和路径的映射。`Image:SetTexture` 会对字符串图集路径调用 `resolvefilepath`，再把图集和图元交给引擎。如果 `Assets` 登记阶段已解析同一路径，控件可直接命中路径缓存。下面的示例用模组 `Assets` 为两类图标声明 XML 和配套纹理，常规资源流程把它们交给引擎。地图仍由 `MiniMap:AddAtlas` 安装到渲染器。资源声明和路径缓存见 [[reference/api/assets/assets-declaration#关键流程|Assets 加载流程]]。[映射写入](../../../../raw/current/scripts/simutil.lua#L661-L673) [资源壳加载](../../../../raw/current/scripts/mods.lua#L673-L680) [资源登记与路径解析](../../../../raw/current/scripts/mainfunctions.lua#L129-L150) [控件调用](../../../../raw/current/scripts/widgets/image.lua#L84-L95) [路径缓存](../../../../raw/current/scripts/util.lua#L624-L645) [地图安装](../../../../raw/current/scripts/prefabs/minimap.lua#L44-L51)
 
@@ -81,7 +81,7 @@ AddMinimapAtlas(map_atlas)
 RegisterInventoryItemAtlas(item_atlas, "dstwiki_icon_probe.tex")
 ```
 
-在该物品的 Prefab 工厂中，已有 `inst` 和 `Transform` 后、`SetPristine()` 与主模拟早返之前插入以下两句。[公共构造用法](../../../../raw/current/scripts/prefabs/grass.lua#L207-L238)
+在该物品的 Prefab 工厂中，已有 `inst` 和 `Transform` 后、`SetPristine()` 与主模拟早返之前插入以下两句。[公共构造用法](../../../../raw/current/scripts/prefabs/grass.lua#L207-L236)
 
 ```lua
 inst.entity:AddMiniMapEntity()
@@ -100,5 +100,6 @@ inst.MiniMapEntity:SetIcon("dstwiki_probe_map.png")
 
 - 源码审阅（2026-12-03，Steam buildid 26797476）覆盖公开入口、加载环境、地图安装与界面消费、物品栏显示端查表、回退和实例优先级，并逐项核对示例的宿主、资源和验收路径。
 - 未运行游戏。未核验自备 XML／TEX 的实际内容、引擎图集载入与重名规则、地图可见性，以及独立服务器或远端客户端显示。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/api/assets/index|Prefab 与资源声明 API]]。

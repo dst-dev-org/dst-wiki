@@ -1,12 +1,12 @@
 ---
 title: "playingcardsmanager"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "森林世界的主模拟扑克牌 ID 池管理器：为卡组与散卡分配牌 ID 并在实体移除时回收，供抽牌、发牌与补登记使用。"
 aliases: ["扑克牌管理器", "playingcardsmanager", "发牌", "牌 ID 回收"]
 tags: [component, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/playingcardsmanager.lua", "prefabs/forest.lua", "prefabs/deck_of_cards.lua", "prefabs/balatro_machine.lua", "actions.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,9 +17,9 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在森林世界实体上的主模拟组件（构造即断言 `TheWorld.ismastersim`），维护全局可用牌 ID 池并跟踪卡组／散卡实体；发牌从池取 ID，实体移除时回收。[断言](../../../raw/current/scripts/components/playingcardsmanager.lua#L7) [安装](../../../raw/current/scripts/prefabs/forest.lua#L731-L732)
+- 职责与适用：挂在森林世界实体上的主模拟组件（构造即断言 `TheWorld.ismastersim`），维护全局可用牌 ID 池并跟踪卡组／散卡实体；发牌从池取 ID，实体移除时回收。[断言](../../../raw/current/scripts/components/playingcardsmanager.lua#L7) [安装](../../../raw/current/scripts/prefabs/forest.lua#L734-L735)
 - 牌 ID 语义：`suit * 100 + pip`（`PIP_DIGIT_BARRIER = 100`），初始化按 `TUNING.PLAYINGCARDS_NUM_SUITS`（4）× `TUNING.PLAYINGCARDS_NUM_PIPS` 全量枚举；池空后退化为纯随机 ID 且不再入池。[构造](../../../raw/current/scripts/components/playingcardsmanager.lua#L16-L29) [回退](../../../raw/current/scripts/components/playingcardsmanager.lua#L109-L113)
-- 优先使用：从卡组抽牌走 `ACTIONS.DRAW_FROM_DECK`（组件发牌＋回收）；新生成且未定 ID 的扑克牌由卡组工厂调用 `RegisterPlayingCard` 补登记。[抽牌](../../../raw/current/scripts/actions.lua#L6468-L6477) [登记](../../../raw/current/scripts/prefabs/deck_of_cards.lua#L340-L347)
+- 优先使用：从卡组抽牌走 `ACTIONS.DRAW_FROM_DECK`（组件发牌＋回收）；新生成且未定 ID 的扑克牌由卡组工厂调用 `RegisterPlayingCard` 补登记。[抽牌](../../../raw/current/scripts/actions.lua#L6476-L6485) [登记](../../../raw/current/scripts/prefabs/deck_of_cards.lua#L340-L347)
 - 修改边界：仅主模拟端存在；客户端消费方都自带无组件兜底分支。组件本身无网络字段，牌 ID 的表现由 `playingcard` 组件承担。[客户端兜底](../../../raw/current/scripts/prefabs/deck_of_cards.lua#L349-L351)
 
 ## 关键接口
@@ -60,7 +60,7 @@ end
 
 ## 常见陷阱与限制
 
-- **Debug_ResetAvailableIDs 是坏的：** 它读全局 `NUM_SUITS`／`NUM_PIPS`（本快照从未定义），而初始化读 `TUNING.PLAYINGCARDS_*`；直接调用抛 `attempt to index a nil value (global 'NUM_SUITS')`。[对比](../../../raw/current/scripts/components/playingcardsmanager.lua#L25-L29) [常量位置](../../../raw/current/scripts/tuning.lua#L8643)
+- **Debug_ResetAvailableIDs 是坏的：** 它读全局 `NUM_SUITS`／`NUM_PIPS`（本快照从未定义），而初始化读 `TUNING.PLAYINGCARDS_*`；直接调用抛 `attempt to index a nil value (global 'NUM_SUITS')`。[对比](../../../raw/current/scripts/components/playingcardsmanager.lua#L25-L29) [常量位置](../../../raw/current/scripts/tuning.lua#L8677)
 - **池空不补：** `available_ids` 耗尽后发牌退化为纯随机，且这种 ID 不入池、不回收；只有登记过 onremove 的实体才在移除时归还 ID。[回退](../../../raw/current/scripts/components/playingcardsmanager.lua#L109-L113)
 - **跟踪表混装卡组与散卡：** `decks` 同时登记 deck_of_cards 与 playing_card 实体，OnSave 的 `living_decks` 两者都会出现；这是设计行为，LoadPostPass 按实体类型各自的 onremove 回调处理。[存档](../../../raw/current/scripts/components/playingcardsmanager.lua#L65-L82)
 
@@ -73,3 +73,4 @@ end
 相关：[[reference/components/playingcard]]、[[reference/components/deckcontainer]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09-rest）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

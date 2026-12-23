@@ -1,13 +1,13 @@
 ---
 title: "retrofitforestmap_anr"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "地表老档内容迁移组件：消费存档版本迁移写入的一次性旗标，用拓扑节点选点给旧森林世界补 ANR／Return of Them／跨界联动世代内容，改动地形或导航时强制存档重启。"
 aliases: ["地表地图迁移", "老档补内容", "retrofitforestmap_anr"]
 tags: [component, worldgen, data]
 size_class: complex
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/retrofitforestmap_anr.lua", "prefabs/forest.lua", "savefileupgrades.lua", "gamelogic.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：地表世界（forest）专用世界组件，仅主端（[装配](../../../raw/current/scripts/prefabs/forest.lua#L670)、[mastersim 断言](../../../raw/current/scripts/components/retrofitforestmap_anr.lua#L9)）；只服务**旧存档升级**——旗标由 `savefileupgrades.lua` 按存档版本迁移写入 `map.persistdata.retrofitforestmap_anr`（[写入器](../../../raw/current/scripts/savefileupgrades.lua#L3-L14)），经 `world:SetPersistData(savedata.map.persistdata)` 送达组件 OnLoad（[gamelogic](../../../raw/current/scripts/gamelogic.lua#L579-L580)）。新世界与已迁移世界不触发。洞穴侧对应 [[reference/components/retrofitcavemap_anr]]。
+- 职责与适用：地表世界（forest）专用世界组件，仅主端（[装配](../../../raw/current/scripts/prefabs/forest.lua#L673)、[mastersim 断言](../../../raw/current/scripts/components/retrofitforestmap_anr.lua#L9)）；只服务**旧存档升级**——旗标由 `savefileupgrades.lua` 按存档版本迁移写入 `map.persistdata.retrofitforestmap_anr`（[写入器](../../../raw/current/scripts/savefileupgrades.lua#L3-L14)），经 `world:SetPersistData(savedata.map.persistdata)` 送达组件 OnLoad（[gamelogic](../../../raw/current/scripts/gamelogic.lua#L579-L580)）。新世界与已迁移世界不触发。洞穴侧对应 [[reference/components/retrofitcavemap_anr]]。
 - 优先使用：模组给老档补内容时仿其三段式（OnLoad 读旗标 → OnPostInit 执行 → 用后置 nil）并复用 50 次尝试选点思路（[RetrofitNewContentPrefab](../../../raw/current/scripts/components/retrofitforestmap_anr.lua#L48-L88)）；查"为什么我的老档没补到内容"先看旗标清单与消费点是否对得上。
 - 重要副作用：直接生成／删除实体、改 `TheWorld.topology` 节点标签、改地块与导航网格；`requiresreset` 会在 30 秒倒数后存档并 `SendWorldRollbackRequestToServer(0)` 重启（[L1909-L1921](../../../raw/current/scripts/components/retrofitforestmap_anr.lua#L1909-L1921)）。
 - 修改边界：`OnSave` 返回空表（[L1929-L1931](../../../raw/current/scripts/components/retrofitforestmap_anr.lua#L1929-L1931)）——旗标只活一次会话，重启后的存档不再携带；组件生命周期就是"读档 → OnPostInit 跑批"（[L1296-L1923](../../../raw/current/scripts/components/retrofitforestmap_anr.lua#L1296-L1923)）。
@@ -94,3 +94,4 @@ end)
 
 相关：[[reference/components/retrofitcavemap_anr]]、[[reference/components/undertile]]、[[reference/components/terraformer]]
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

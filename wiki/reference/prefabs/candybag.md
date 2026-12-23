@@ -1,12 +1,12 @@
 ---
 title: "糖果袋（candybag）"
 created: "2026-11-07"
-updated: "2026-11-12"
+updated: "2026-12-20"
 type: prefab
 summary: "原版糖果袋：BODY 槽十四格万圣节专用过滤背包容器，只收 halloweencandy／halloween_ornament 标签或 trinket_ 前缀物品；配方草×6 锁 HALLOWED_NIGHTS 活动档、活动期自动解锁，本体可燃烧、燃尽成灰。"
 aliases: ["candybag", "糖果袋", "Candy Bag"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/candybag.lua", "containers.lua", "components/container.lua", "components/container_replica.lua", "components/builder.lua", "widgets/widgetutil.lua", "recipes.lua", "constants.lua", "simutil.lua", "gamelogic.lua", "map/forest_map.lua", "map/boons.lua", "prefabs/halloweencandy.lua", "prefabs/halloween_ornaments.lua", "standardcomponents.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -28,18 +28,18 @@ status: active
 |---|---|---|
 | `candybag` | `fn`：公共端 Transform／AnimState／SoundEmitter／Network、inventory physics、bank／build `candybag`、`backpack` 标签、floater → `SetPristine`（客户端到此返回）→ 主模拟 inspectable／inventoryitem／equippable／container／burnable／propagator／hauntable helper | 物品＋装备（BODY，[constants.lua#L658](../../../raw/current/scripts/constants.lua#L658)）＋过滤容器三合一；`cangoincontainer=false` 不能再入其他容器；`prefabs` 依赖表只声明 `ash`；无 SG／Brain。[工厂](../../../raw/current/scripts/prefabs/candybag.lua#L51-L101)、[注册](../../../raw/current/scripts/prefabs/candybag.lua#L103) |
 
-名称键 `STRINGS.NAMES.CANDYBAG` 对应"糖果袋"／Candy Bag。[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L340180-L340182)
+名称键 `STRINGS.NAMES.CANDYBAG` 对应"糖果袋"／Candy Bag。[简中条目](../../../raw/current/scripts/languages/chinese_s.po#L342830-L342832)
 
 ## 配方与 HALLOWED_NIGHTS 活动档
 
-配方：`Recipe2("candybag", {Ingredient("cutgrass", 6)}, TECH.HALLOWED_NIGHTS, {hint_msg = "NEEDSHALLOWED_NIGHTS"})`，与 madscience_lab、pumpkinhat、witchbroom 同段登记。[配方](../../../raw/current/scripts/recipes.lua#L1411-L1415)
+配方：`Recipe2("candybag", {Ingredient("cutgrass", 6)}, TECH.HALLOWED_NIGHTS, {hint_msg = "NEEDSHALLOWED_NIGHTS"})`，与 madscience_lab、pumpkinhat、witchbroom 同段登记。[配方](../../../raw/current/scripts/recipes.lua#L1415-L1419)
 
 锁定与解锁全链：
 
 1. `TECH.HALLOWED_NIGHTS = { SCIENCE = 10 }`，源码注释即"ApplySpecialEvent() will change this from lost to 0"。[定义](../../../raw/current/scripts/constants.lua#L1311)
 2. 普通玩家尚未学会配方、无站点许可且走科技比较时，`KnowsRecipe` 在 SCIENCE 加成低于 10 时判否。[判定](../../../raw/current/scripts/components/builder.lua#L883-L907)
 3. 活动期 `ApplyEvent` 把匹配事件的 `TECH[k].SCIENCE` 置 0（[ApplyEvent](../../../raw/current/scripts/simutil.lua#L624-L633)），0 在 `KnowsRecipe` 与 `CanPrototypeRecipe`（[widgetutil.lua#L16-L24](../../../raw/current/scripts/widgets/widgetutil.lua#L16-L24)）中都不再设限，普通玩家无需原型机即可满足这项科技要求，仍需备齐材料。
-4. 生成时 `ApplySpecialEvent(current_gen_params.specialevent)`（[forest_map.lua](../../../raw/current/scripts/map/forest_map.lua#L455)）、读档有覆写表时 `ApplySpecialEvent(savedata_overrides.specialevent or "default")`（[gamelogic.lua](../../../raw/current/scripts/gamelogic.lua#L368)）。两处随后都会遍历 `SPECIAL_EVENTS`，把设置里为 `enabled` 的**额外事件**再 `ApplyExtraEvent(event_name)`。开启额外项 `hallowed_nights` 同样把该科技档置 0（[生成侧](../../../raw/current/scripts/map/forest_map.lua#L456-L460)、[读档侧](../../../raw/current/scripts/gamelogic.lua#L365-L373)、[ApplyExtraEvent](../../../raw/current/scripts/simutil.lua#L649-L659)）。`default` 保留当时的主项。Steam build `27075228` 新进程初始为 `none`，不另开万圣夜时不会自动降低这项科技要求（[主项应用](../../../raw/current/scripts/simutil.lua#L635-L647)、[初始值](../../../raw/current/scripts/constants.lua#L843-L859)）。事件常量 `"hallowed_nights"`（[constants.lua](../../../raw/current/scripts/constants.lua#L844)），活动判定 `IsSpecialEventActive`（[constants.lua](../../../raw/current/scripts/constants.lua#L1095-L1097)）。
+4. 生成时 `ApplySpecialEvent(current_gen_params.specialevent)`（[forest_map.lua](../../../raw/current/scripts/map/forest_map.lua#L465)）、读档有覆写表时 `ApplySpecialEvent(savedata_overrides.specialevent or "default")`（[gamelogic.lua](../../../raw/current/scripts/gamelogic.lua#L368)）。两处随后都会遍历 `SPECIAL_EVENTS`，把设置里为 `enabled` 的**额外事件**再 `ApplyExtraEvent(event_name)`。开启额外项 `hallowed_nights` 同样把该科技档置 0（[生成侧](../../../raw/current/scripts/map/forest_map.lua#L466-L470)、[读档侧](../../../raw/current/scripts/gamelogic.lua#L365-L373)、[ApplyExtraEvent](../../../raw/current/scripts/simutil.lua#L649-L659)）。`default` 保留当时的主项。新进程的主活动初值为冬季盛宴（`SPECIAL_EVENTS.WINTERS_FEAST`），不另开万圣夜时不会自动降低这项科技要求（[主项应用](../../../raw/current/scripts/simutil.lua#L635-L647)、[初始值](../../../raw/current/scripts/constants.lua#L843-L859)）。事件常量 `"hallowed_nights"`（[constants.lua](../../../raw/current/scripts/constants.lua#L844)），活动判定 `IsSpecialEventActive`（[constants.lua](../../../raw/current/scripts/constants.lua#L1095-L1097)）。
 
 另一获取链：地图 boon 布景在活动期把 candybag 放进 WoodBoon／GrassBoon／TwigsBoon 的 item_area 战利品（[boons.lua](../../../raw/current/scripts/map/boons.lua#L11-L12)、[GrassBoon](../../../raw/current/scripts/map/boons.lua#L47-L48)、[TwigsBoon](../../../raw/current/scripts/map/boons.lua#L65-L66)）。
 
@@ -51,8 +51,8 @@ status: active
 | equippable | BODY 槽；onequip 双符号（`backpack`＋`swap_body` 都从 candybag build 覆盖）＋`Open`，onunequip 清符号＋`Close`，onequiptomodel 仅 `Close` | 主模拟；入模型展示不开包 | [[reference/components/equippable#关键接口]]；[回调](../../../raw/current/scripts/prefabs/candybag.lua#L12-L26)、[绑定](../../../raw/current/scripts/prefabs/candybag.lua#L82-L87) |
 | container | `WidgetSetup("candybag")`：两列七行 14 格、bank／build `ui_krampusbag_2x8`（与 krampus_sack 同款）、`issidewidget`、type `"pack"`、`openlimit=1`；`itemtestfn` 只收 `halloweencandy`／`halloween_ornament` 标签或 `trinket_` 前缀；`priorityfn` 同一函数 | 两端共享 containers.params；WidgetSetup 调用时现拷参数（[widgetsetup](../../../raw/current/scripts/containers.lua#L9-L17)）；服务端过滤 [container.lua](../../../raw/current/scripts/components/container.lua#L295)、Replica 过滤 [container_replica.lua](../../../raw/current/scripts/components/container_replica.lua#L373) | [[reference/components/container#新容器的客户端布局]]；[参数](../../../raw/current/scripts/containers.lua#L1741-L1764)、[同款布局对照](../../../raw/current/scripts/containers.lua#L1061-L1078) |
 | container priorityfn 消费端 | 服务端 `ShouldPrioritizeContainer` 把匹配物品标记为优先送入本容器，并使本袋成为"专用口袋容器"（ValidateSpecializedContainer 要求 priorityfn）；Replica 同名判定 | 两端；priorityfn 原 与 itemtestfn 同一函数 | [服务端](../../../raw/current/scripts/components/container.lua#L308-L320)、[专用容器判定](../../../raw/current/scripts/components/container.lua#L789-L798)、[Replica](../../../raw/current/scripts/components/container_replica.lua#L386-L398) |
-| burnable／propagator | `MakeSmallBurnable`（默认燃时 10 秒）＋`MakeSmallPropagator`，随后三回调全部覆盖：onignite 锁包、onextinguish 恢复、onburnt 掉物＋ash＋移除 | 主模拟；覆盖发生在 helper 之后，最终生效的是 candybag 自己的回调 | [[reference/components/burnable#生命周期]]；[[reference/components/propagator#关键接口]]；[helper](../../../raw/current/scripts/standardcomponents.lua#L164-L174)、[覆盖](../../../raw/current/scripts/prefabs/candybag.lua#L92-L96) |
-| hauntable／floater | 漂浮 `MakeInventoryFloatable("med", 0.125, 0.65)` 在 `SetPristine` **前**、公共端执行；作祟 `MakeHauntableLaunchAndDropFirstItem` 在**主模拟**分支（本 build 掉物分支注释，仅发射） | 两个 helper 的初始化端不同 | [[reference/components/hauntable#按效果选工厂]]；[helper](../../../raw/current/scripts/standardcomponents.lua#L1486-L1530)、[漂浮](../../../raw/current/scripts/prefabs/candybag.lua#L69) |
+| burnable／propagator | `MakeSmallBurnable`（默认燃时 10 秒）＋`MakeSmallPropagator`，随后三回调全部覆盖：onignite 锁包、onextinguish 恢复、onburnt 掉物＋ash＋移除 | 主模拟；覆盖发生在 helper 之后，最终生效的是 candybag 自己的回调 | [[reference/components/burnable#生命周期]]；[[reference/components/propagator#关键接口]]；[helper](../../../raw/current/scripts/standardcomponents.lua#L166-L176)、[覆盖](../../../raw/current/scripts/prefabs/candybag.lua#L92-L96) |
+| hauntable／floater | 漂浮 `MakeInventoryFloatable("med", 0.125, 0.65)` 在 `SetPristine` **前**、公共端执行；作祟 `MakeHauntableLaunchAndDropFirstItem` 在**主模拟**分支（仅挂接共享抛飞回调） | 两个 helper 的初始化端不同 | [[reference/components/hauntable#按效果选工厂]]；[helper](../../../raw/current/scripts/standardcomponents.lua#L1337-L1340)、[漂浮](../../../raw/current/scripts/prefabs/candybag.lua#L69) |
 | API／数据：`backpack` 标签 | `SetPristine` 前加标，家族识别用；消费端（熊獾打劫、掉落保留、阿比盖尔花跳过监听）见 piggyback 页同节 | 公共端标签，两端可见 | [[reference/prefabs/piggyback#关联机制导航]]；[加标](../../../raw/current/scripts/prefabs/candybag.lua#L67) |
 | 关联 Prefab：`ash` | onburnt 显式生成 | 燃尽时服务端生成；`prefabs` 依赖表同步声明 | [生成](../../../raw/current/scripts/prefabs/candybag.lua#L34-L36)、[声明](../../../raw/current/scripts/prefabs/candybag.lua#L7-L10) |
 | 关联 Prefab：`halloweencandy_N` 家族 | itemtestfn 按 `halloweencandy` 标签接收 | 万圣节糖果，标签在家族共享工厂加注；进食与全部产出端归本体页 | [[reference/prefabs/halloweencandy]]；[加标](../../../raw/current/scripts/prefabs/halloweencandy.lua#L43)、[注册名](../../../raw/current/scripts/prefabs/halloweencandy.lua#L77) |
@@ -88,10 +88,11 @@ containers.params.candybag.priorityfn = containers.params.candybag.itemtestfn
 - **误区：装备糖果袋会自动收集或转化糖果**：onequip 只做外观覆盖与 Open（[回调](../../../raw/current/scripts/prefabs/candybag.lua#L12-L16)）；在**已核验的装备回调与 grep 检索范围**内（容器参数、配方、boon 战利品、scrapbook／debug 登记），没有发现穿戴触发的收集逻辑；糖果的进食行为属于 halloweencandy 家族自身（未检索引擎侧）。
 - **误区：活动结束 TECH 会自动恢复锁定**：`ApplyEvent` 只有“把匹配档位 `SCIENCE` 置 0”这一条路径，脚本里没有对应的恢复分支（[simutil.lua](../../../raw/current/scripts/simutil.lua#L624-L633)），锁定态来自常量初始值 `{SCIENCE = 10}`。解锁发生在世界生成／读档时按 specialevent 与额外事件设置整体施加；同会话内切换活动是否恢复，本快照未核到恢复实现。
 - **边界：燃尽掉物后本体成灰**：onburnt 先 DropEverything、Close，再生成 ash 并 Remove；掉出的可燃内容物若留在火场会继续烧掉。
-- **边界：作祟不掉内容物**：MakeHauntableLaunchAndDropFirstItem 的掉物分支在本 build 被注释，实际只发射本体（与 [[reference/prefabs/backpack#常见陷阱与限制]] 同源）。
+- **边界：作祟不掉内容物**：`MakeHauntableLaunchAndDropFirstItem` 只注册[抛飞本体的回调](../../../raw/current/scripts/standardcomponents.lua#L1064-L1072)，不取出首件物品（与 [[reference/prefabs/backpack#常见陷阱与限制]] 同源）。
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。主活动初值为冬季盛宴，仍需主项或额外项开启万圣夜才降低对应科技要求。作祟只抛飞糖果袋。仅静态核对，未实机测试。
 - 整页基线为 Steam build `26335394`。在 `27075228` 定向核对译名、活动初值、配方科技与布景分支。
 - 源码审阅：2026-11-07，Steam buildid 26335394。全文实读 prefabs/candybag.lua（103 行）；核验注册名、公共端／主模拟分界、双符号穿戴回调、14 格过滤布局与 krampus_sack 同款对照（containers.lua L1741-L1764／L1061-L1078）、itemtestfn／priorityfn 两端消费（container.lua L295／L308-L320／L789-L798、container_replica.lua L373／L386-L398）、燃烧三回调与 helper 覆盖、活动档全链（constants.lua L844／L858／L1095-L1097／L1311、simutil.lua L624-L659、gamelogic.lua L368、forest_map.lua L455、widgetutil.lua L16-L24、builder.lua L896-L907）、boon 三处（boons.lua L12／L48／L66）、接受物品家族加标（halloweencandy.lua L43／L77、halloween_ornaments.lua L35／L67）。
 - 名称核验：`chinese_s.po` 以 python 按 `msgctxt "STRINGS.NAMES.CANDYBAG"` 定位（L340180-L340182），msgid "Candy Bag" → "糖果袋"。

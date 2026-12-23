@@ -1,12 +1,12 @@
 ---
 title: "stageactingprop"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "查理舞台（charlie_stage）的演出调度：按演员与戏服匹配剧本、驱动台词线程与 heckler 乌鸦、处理演出中断与幕间推进。"
 aliases: ["stageactingprop", "查理舞台", "舞台演出", "charlie stage", "play script"]
 tags: [component, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/stageactingprop.lua", "prefabs/charlie_stage.lua", "actions.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：charlie_stage 实体的组件（master 端），从 `play_generalscripts` 预载通用剧本、接收 playbill 讲台的 `AddPlay`，按到场演员（stageactor 标签）与其头/身装备匹配戏服跑演出；不管理讲台与观众生成。[安装](../../../raw/current/scripts/prefabs/charlie_stage.lua#L604-L608) [通用剧本预载](../../../raw/current/scripts/components/stageactingprop.lua#L22-L24)
-- 优先使用：启动演出走动作系统（PLAY 动作→`DoPerformance(doer)`）；换幕用 `FinishAct(next_act)`（同步 playbill_lecturn）；开关用 `EnableProp`/`DisableProp(time)`。[动作入口](../../../raw/current/scripts/actions.lua#L1593-L1597)
+- 优先使用：启动演出走动作系统（PLAY 动作→`DoPerformance(doer)`）；换幕用 `FinishAct(next_act)`（同步 playbill_lecturn）；开关用 `EnableProp`/`DisableProp(time)`。[动作入口](../../../raw/current/scripts/actions.lua#L1594-L1598)
 - 重要副作用：演出期间舞台加 `play_in_progress` 与 `NOCLICK` 标签、起线程逐行 Sleep 说台词、推 `play_begun`/`play_ended`/`play_performed` 事件；结束 2 秒后才移除进度标签。演员卸装或离台会被监听中断整场演出。[启动](../../../raw/current/scripts/components/stageactingprop.lua#L287-L320) [中断监听](../../../raw/current/scripts/components/stageactingprop.lua#L303-L306)
 - 修改边界：非演员（无 stageactor 标签）右键不出现动作；演出线程用 scheduler 任务（`ClearPerformance` 强杀）；组件存档只存 DisableProp 的恢复时间，演出状态不存。[清场](../../../raw/current/scripts/components/stageactingprop.lua#L278-L285) [存读](../../../raw/current/scripts/components/stageactingprop.lua#L434-L447)
 
@@ -44,7 +44,7 @@ status: active
 
 - 前提与选择：剧本数据结构与 play_generalscripts 一致（cast 角色名=戏服键、lines 数组带 line/anim/duration/actionfn 等）；模组在 stage 实体 postinit 后 `AddGeneralScript` 追加，或构造 playbill 讲台走 `AddPlay`。演员戏服通过头/身装备 prefab 名匹配 costumes 表。[数据来源](../../../raw/current/scripts/components/stageactingprop.lua#L4-L5)
 - 生效与撤销：演出由 PLAY 动作触发（doer 需 stageactor 标签，如已变身小飞虫等演员态）；中断撤销靠组件挂的 unequip/newstate 监听自动 ClearPerformance，模组无需手动管理。
-- 原版依据：componentactions 里对 stageactingprop 的右键过滤（有 play_in_progress 时不给动作）与 actions 里 PLAY 的执行就是全部官方入口。[动作过滤](../../../raw/current/scripts/componentactions.lua#L857-L858)
+- 原版依据：componentactions 里对 stageactingprop 的右键过滤（有 play_in_progress 时不给动作）与 actions 里 PLAY 的执行就是全部官方入口。[动作过滤](../../../raw/current/scripts/componentactions.lua#L866-L867)
 
 ```lua
 -- 服务器端：给已存在的查理舞台追加一个独白剧本（需要 MONOLOGUE 兼容的单人cast）
@@ -83,6 +83,7 @@ end)
 - 结构检查：本页通过 validate_page.py 与 validate_source_links.py（严格）；Lua 示例经 parser_probe 语法检查。
 - 游戏运行：未运行；完整演出流程与中断表现未实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

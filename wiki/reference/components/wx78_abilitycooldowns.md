@@ -1,12 +1,12 @@
 ---
 title: "wx78_abilitycooldowns"
 created: "2026-10-28"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: component
 summary: "WX-78 技能冷却组件：以哈希为键管理 wx78_abilitycooldown 冷却实体，服务端重启／停止，双端查询并驱动 UI。"
 aliases: ["WX78技能冷却", "技能冷却", "wx78_abilitycooldowns"]
 tags: [component, network, callback]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources: ["components/wx78_abilitycooldowns.lua", "prefabs/wx78.lua", "prefabs/wx78_abilitycooldown.lua", "stategraphs/SGwx78_common.lua", "prefabs/wx78_common.lua", "widgets/upgrademodulesdisplay.lua", "prefabs/wx78_shadow_fuel_debuff.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ size_class: simple
 
 ## 快速判断
 
-- 职责与适用：挂在 WX-78（[挂接](../../../raw/current/scripts/prefabs/wx78.lua#L715)）与被附身躯体（[wx78_possessedbody.lua:656](../../../raw/current/scripts/prefabs/wx78_possessedbody.lua#L656）上，登记每个技能的冷却实体（wx78_abilitycooldown prefab），支撑 shielding/screech/shadow_energy 等冷却的存续与 UI 显示。
+- 职责与适用：挂在 WX-78（[挂接](../../../raw/current/scripts/prefabs/wx78.lua#L715)）与被附身躯体（[wx78_possessedbody.lua:656](../../../raw/current/scripts/prefabs/wx78_possessedbody.lua#L656)）上，登记每个技能的冷却实体（wx78_abilitycooldown prefab），支撑 shielding/screech/shadow_energy 等冷却的存续与 UI 显示。
 - 优先使用：服务端 `RestartAbilityCooldown(abilityname, duration)` 幂等重启；查询用 `IsInCooldown`／`GetAbilityCooldownPercent`（双端可用）。
 - 重要副作用：注册／移除都推 `wx78_abilitycooldowns_update` 事件（data.abilityname），UI 监听它刷新（[推送](../../../raw/current/scripts/components/wx78_abilitycooldowns.lua#L43)、[监听](../../../raw/current/scripts/widgets/upgrademodulesdisplay.lua#L145)）。
 - 修改边界：冷却实体 removal 自动注销并再推事件（[回调](../../../raw/current/scripts/components/wx78_abilitycooldowns.lua#L6-L16)）；重启／停止有 `ismastersim` 守卫。
@@ -37,7 +37,7 @@ size_class: simple
 
 ### 原版使用点（参照）
 
-- 前提与选择：技能状态机在进入冷却时重启（shielding：([SGwx78_common.lua:154-156](../../../raw/current/scripts/stategraphs/SGwx78_common.lua#L154-L156)；screech：([SGwx78_common.lua:1100-1101](../../../raw/current/scripts/stategraphs/SGwx78_common.lua#L1100-L1101)）；能力判定在 wx78_common 查询（[146](../../../raw/current/scripts/prefabs/wx78_common.lua#L146)、[158](../../../raw/current/scripts/prefabs/wx78_common.lua#L158)）。
+- 前提与选择：技能状态机在进入冷却时重启（shielding：([SGwx78_common.lua:154-156](../../../raw/current/scripts/stategraphs/SGwx78_common.lua#L154-L156)；screech：([SGwx78_common.lua:1095-1096](../../../raw/current/scripts/stategraphs/SGwx78_common.lua#L1095-L1096)）；能力判定在 wx78_common 查询（[146](../../../raw/current/scripts/prefabs/wx78_common.lua#L146)、[158](../../../raw/current/scripts/prefabs/wx78_common.lua#L158)）。
 - 生效与撤销：shadow_energy 由暗影燃料 debuff 借道本组件做网络同步（restart/stop，([wx78_shadow_fuel_debuff.lua:22-23](../../../raw/current/scripts/prefabs/wx78_shadow_fuel_debuff.lua#L22-L23)、[48-49](../../../raw/current/scripts/prefabs/wx78_shadow_fuel_debuff.lua#L48-L49)）。
 
 ```lua
@@ -66,3 +66,4 @@ end
 - 结构检查：本批 validate_page、validate_source_links 及示例 lua 语法探测（见批级记录）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

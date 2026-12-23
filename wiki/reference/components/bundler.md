@@ -1,12 +1,12 @@
 ---
 title: "bundler"
 created: "2026-10-17"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "管理人物的临时打包容器、两阶段完成、取消返还与中途存档恢复。"
 aliases: ["人物打包", "每包至少两格", "取消打包返还", "bundler"]
 tags: [component, item, lifecycle, state-machine]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/bundler.lua", "components/bundlemaker.lua", "prefabs/bundle.lua", "prefabs/player_common.lua", "actions.lua", "stategraphs/SGwilson.lua", "containers.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,17 +17,17 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在人物上的打包过程管理；材料配置看 [[reference/components/bundlemaker]]，序列化／拆包看 [[reference/components/unwrappable]]。原版人物已有本组件。[人物装配](../../../raw/current/scripts/prefabs/player_common.lua#L2716-L2721)
-- 优先使用：正常交互沿用 BUNDLE／WRAPBUNDLE 与 SG；额外完成条件包裹 FinishBundling，取消用 StopBundling，不直接移除临时容器。[动作入口](../../../raw/current/scripts/actions.lua#L4347-L4370)
+- 职责与适用：挂在人物上的打包过程管理；材料配置看 [[reference/components/bundlemaker]]，序列化／拆包看 [[reference/components/unwrappable]]。原版人物已有本组件。[人物装配](../../../raw/current/scripts/prefabs/player_common.lua#L2717-L2722)
+- 优先使用：正常交互沿用 BUNDLE／WRAPBUNDLE 与 SG；额外完成条件包裹 FinishBundling，取消用 StopBundling，不直接移除临时容器。[动作入口](../../../raw/current/scripts/actions.lua#L4348-L4371)
 - 重要副作用：开始打开并挂接临时容器，材料消费由材料回调完成；FinishBundling 只请求动画阶段，OnFinishBundling 才生成成品并保存内容。[开始](../../../raw/current/scripts/components/bundler.lua#L20-L41)／[两阶段](../../../raw/current/scripts/components/bundler.lua#L96-L139)
-- 修改边界：服务端，要求兼容的 sg／人物收纳及动作；给普通生物挂组件不等于拥有原版打包 UI／状态机。[状态要求](../../../raw/current/scripts/components/bundler.lua#L8-L17)／[SG 完成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19920-L19924)
+- 修改边界：服务端，要求兼容的 sg／人物收纳及动作；给普通生物挂组件不等于拥有原版打包 UI／状态机。[状态要求](../../../raw/current/scripts/components/bundler.lua#L8-L17)／[SG 完成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20008-L20012)
 
 ## 关键接口
 
 | 接口 | 签名或约定 | 条件、作用与证据 |
 |---|---|---|
 | `CanStartBundling()` | bool | 当前 SG 必须为 bundle，且无临时实例／材料记录；不是 idle 时可直接询问的通用能力判定。[条件](../../../raw/current/scripts/components/bundler.lua#L8-L11) |
-| `StartBundling(item)` | 成功 true，否则 nil | 读取材料两个 Prefab；先 Stop 旧过程，再尝试生成／打开容器，成功后保存材料名／皮肤及成品配置并切 SG；不自行调用 CanStart 或检查可见性。[开始](../../../raw/current/scripts/components/bundler.lua#L20-L45)／[上层门禁](../../../raw/current/scripts/actions.lua#L4347-L4357) |
+| `StartBundling(item)` | 成功 true，否则 nil | 读取材料两个 Prefab；先 Stop 旧过程，再尝试生成／打开容器，成功后保存材料名／皮肤及成品配置并切 SG；不自行调用 CanStart 或检查可见性。[开始](../../../raw/current/scripts/components/bundler.lua#L20-L45)／[上层门禁](../../../raw/current/scripts/actions.lua#L4348-L4358) |
 | `IsBundling(container_inst)` | bool | 指定实体正是临时实例，且 SG 为 bundling。[判断](../../../raw/current/scripts/components/bundler.lua#L14-L17) |
 | `FinishBundling()` | 请求成功 true，否则 nil | 容器非空、有成品名、处于 bundling；关闭容器并转 bundle_pst，不立即产出成品。[请求](../../../raw/current/scripts/components/bundler.lua#L96-L105) |
 | `OnFinishBundling()` | SG 结算入口 | 生成带 unwrappable 的成品，WrapItems 后移除临时容器并清会话，再给人物或落地；不是任意网络请求可直接暴露的接口。[结算](../../../raw/current/scripts/components/bundler.lua#L109-L139) |
@@ -37,7 +37,7 @@ status: active
 
 ### 人物每次打包至少放两格物品
 
-目标模组 `modmain.lua`，复用原版人物与包装材料，不新增资源；在完成请求前补“占用格数”条件，再调用原方法保留状态检查与动画。AddPlayerPostInit 在人物工厂后接入，原版此时已有 bundler。[注册入口](../../../raw/current/scripts/modutil.lua#L586-L589)／[人物组件](../../../raw/current/scripts/prefabs/player_common.lua#L2720)／[原完成请求](../../../raw/current/scripts/components/bundler.lua#L96-L105)
+目标模组 `modmain.lua`，复用原版人物与包装材料，不新增资源；在完成请求前补“占用格数”条件，再调用原方法保留状态检查与动画。AddPlayerPostInit 在人物工厂后接入，原版此时已有 bundler。[注册入口](../../../raw/current/scripts/modutil.lua#L586-L589)／[人物组件](../../../raw/current/scripts/prefabs/player_common.lua#L2721)／[原完成请求](../../../raw/current/scripts/components/bundler.lua#L96-L105)
 
 ```lua
 AddPlayerPostInit(function(inst)
@@ -69,7 +69,7 @@ end)
 
 ## 生命周期
 
-原版 SG 从 bundle 动画执行 BUNDLE，Start 成功转 bundling；完成请求转 bundle_pst，超时回调结算。离开 bundling 且未标记转阶段时 Stop，完成动画在结算前中断也 Stop；人物离场另主动 Stop，组件移除／实体移除同样绑定 Stop。[执行动作](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19815-L19834)／[退出与结算](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19893-L19940)／[离场](../../../raw/current/scripts/prefabs/player_common.lua#L1434-L1437)／[移除](../../../raw/current/scripts/components/bundler.lua#L191-L192)
+原版 SG 从 bundle 动画执行 BUNDLE，Start 成功转 bundling；完成请求转 bundle_pst，超时回调结算。离开 bundling 且未标记转阶段时 Stop，完成动画在结算前中断也 Stop；人物离场另主动 Stop，组件移除／实体移除同样绑定 Stop。[执行动作](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19903-L19922)／[退出与结算](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19981-L20028)／[离场](../../../raw/current/scripts/prefabs/player_common.lua#L1434-L1437)／[移除](../../../raw/current/scripts/components/bundler.lua#L191-L192)
 
 OnSave 保存材料／成品名、成品皮肤与非空临时容器记录；不保存原包装材料完整实体记录。OnLoad 重建临时容器并挂接人物，不自行打开 UI／恢复 bundling SG；有现行会话时先处理载入记录，再还原现行引用，不能简化成“重登继续操作同一个窗口”。[保存](../../../raw/current/scripts/components/bundler.lua#L143-L156)／[恢复](../../../raw/current/scripts/components/bundler.lua#L159-L186)
 
@@ -88,3 +88,4 @@ OnSave 保存材料／成品名、成品皮肤与非空临时容器记录；不�
 - 游戏运行：未运行；UI 提示、多人／专服、动画中断、保存／迁移与模组方法叠加需验证。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

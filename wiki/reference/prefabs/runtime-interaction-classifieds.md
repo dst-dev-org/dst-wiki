@@ -1,12 +1,12 @@
 ---
 title: "绑定、施工与书写的交互代理"
 created: "2026-11-29"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "查清绑定、施工槽和书写 classified 的父实体、网络接收者、客户端消费条件及撤销路径。"
 aliases: ["attunable_classified", "constructionsite_classified", "writeable_classified", "绑定来源代理", "施工材料槽同步", "书写权限代理"]
 tags: [prefab, network, network-sync, server-client, ui]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/attunable_classified.lua", "prefabs/constructionsite_classified.lua", "prefabs/writeable_classified.lua", "components/attunable.lua", "components/attuner.lua", "components/constructionsite.lua", "components/constructionsite_replica.lua", "components/constructionbuilder.lua", "components/writeable.lua", "components/writeable_replica.lua", "entityreplica.lua", "entityscript.lua", "widgets/statusdisplays.lua", "widgets/containerwidget.lua", "networkclientrpc.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -49,7 +49,7 @@ replica 有权威组件时读取组件，否则 `GetSlotCount` 从代理读，�
 
 服务端 `BeginWriting` 只在当前无书写者时设 `writer`，字段回调定向发送权限代理；有本地主机 HUD 时服务端路径可直接开界面。远端挂到 replica 后排零延迟任务，确认代理仍存在、`doer == ThePlayer` 且有 HUD 才开。 [writer 回调](../../../raw/current/scripts/components/writeable.lua#L43-L45) [字段接线](../../../raw/current/scripts/components/writeable.lua#L85-L87) [服务端开界面](../../../raw/current/scripts/components/writeable.lua#L162-L173) [客户端接入](../../../raw/current/scripts/components/writeable_replica.lua#L49-L90)
 
-`writeable_classified` 无文本 netvar。远端写入经 `RPC.SetWriteableText` 发给服务端，服务端检查实体和可选字符串后仍需宿主组件确认当前书写者及 UTF-8 长度才保存。结束时清空 writer，网络目标回到宿主；远端失去代理时 `DetachClassified` 取消开界面任务并关闭现有界面。 [代理构造](../../../raw/current/scripts/prefabs/writeable_classified.lua#L23-L44) [发送](../../../raw/current/scripts/components/writeable_replica.lua#L93-L101) [RPC](../../../raw/current/scripts/networkclientrpc.lua#L1043-L1052) [权威写入](../../../raw/current/scripts/components/writeable.lua#L184-L203) [结束](../../../raw/current/scripts/components/writeable.lua#L207-L228) [撤销界面](../../../raw/current/scripts/components/writeable_replica.lua#L63-L67) [取消与关闭](../../../raw/current/scripts/components/writeable_replica.lua#L104-L126)
+`writeable_classified` 无文本 netvar。远端写入经 `RPC.SetWriteableText` 发给服务端，服务端检查实体和可选字符串后仍需宿主组件确认当前书写者及 UTF-8 长度才保存。结束时清空 writer，网络目标回到宿主；远端失去代理时 `DetachClassified` 取消开界面任务并关闭现有界面。 [代理构造](../../../raw/current/scripts/prefabs/writeable_classified.lua#L23-L44) [发送](../../../raw/current/scripts/components/writeable_replica.lua#L93-L101) [RPC](../../../raw/current/scripts/networkclientrpc.lua#L1066-L1075) [权威写入](../../../raw/current/scripts/components/writeable.lua#L184-L203) [结束](../../../raw/current/scripts/components/writeable.lua#L207-L228) [撤销界面](../../../raw/current/scripts/components/writeable_replica.lua#L63-L67) [取消与关闭](../../../raw/current/scripts/components/writeable_replica.lua#L104-L126)
 
 ## 关联机制导航
 
@@ -58,16 +58,17 @@ replica 有权威组件时读取组件，否则 `GetSlotCount` 从代理读，�
 | `attunable`／`attuner` | 来源组件拥有建链、撤销和读档；玩家组件消费注册事件和类型标签。 [[reference/components/attunable#关键接口]]、[[reference/components/attuner#关键接口]]。[来源维护](../../../raw/current/scripts/components/attunable.lua#L105-L134) [玩家关系表](../../../raw/current/scripts/components/attuner.lua#L67-L78) |
 | `constructionsite`／`constructionbuilder` | 宿主管理材料，施工者打开临时容器后才进入施工，两者的实际业务状态由服务端持有。 [[reference/components/constructionsite#关键接口]]、[[reference/components/constructionbuilder#关键接口]]。[施工入口](../../../raw/current/scripts/components/constructionbuilder.lua#L42-L69) [材料](../../../raw/current/scripts/components/constructionsite.lua#L131-L159) |
 | `writeable` | 宿主组件处理文本、作者字段和存档，权限代理由 replica 管理。 [[reference/components/writeable#关键接口]]。[存读](../../../raw/current/scripts/components/writeable.lua#L91-L109) [权威写入](../../../raw/current/scripts/components/writeable.lua#L184-L203) |
-| `EntityScript` 的 Replica 挂接 | 施工与书写可以直接绑定父实体已创建的内部 replica；否则暂存到父实体，构造 replica 时接回并替换清理回调。服务器移除宿主时 `EntityScript:Remove()` 调用 replica 的 `OnRemoveEntity`，由 replica 显式删除代理；客户端已挂接时，监听代理 `onremove` 来解绑。 [直接挂接](../../../raw/current/scripts/entityreplica.lua#L88-L94) [宿主移除](../../../raw/current/scripts/entityscript.lua#L1748-L1758) [施工接回及移除](../../../raw/current/scripts/components/constructionsite_replica.lua#L6-L13) [施工解绑](../../../raw/current/scripts/components/constructionsite_replica.lua#L33-L51) [书写接回](../../../raw/current/scripts/components/writeable_replica.lua#L9-L17) [书写解绑](../../../raw/current/scripts/components/writeable_replica.lua#L38-L66) |
+| `EntityScript` 的 Replica 挂接 | 施工与书写可以直接绑定父实体已创建的内部 replica；否则暂存到父实体，构造 replica 时接回并替换清理回调。服务器移除宿主时 `EntityScript:Remove()` 调用 replica 的 `OnRemoveEntity`，由 replica 显式删除代理；客户端已挂接时，监听代理 `onremove` 来解绑。 [直接挂接](../../../raw/current/scripts/entityreplica.lua#L88-L94) [宿主移除](../../../raw/current/scripts/entityscript.lua#L1756-L1766) [施工接回及移除](../../../raw/current/scripts/components/constructionsite_replica.lua#L6-L13) [施工解绑](../../../raw/current/scripts/components/constructionsite_replica.lua#L33-L51) [书写接回](../../../raw/current/scripts/components/writeable_replica.lua#L9-L17) [书写解绑](../../../raw/current/scripts/components/writeable_replica.lua#L38-L66) |
 
 ## 常见陷阱与限制
 
 - 施工客户端读到 0 时，可能是槽位为 0、索引超出固定范围或客户端没收到代理。判断施工许可和库存结算使用对应服务端组件。 [代理读取](../../../raw/current/scripts/prefabs/constructionsite_classified.lua#L5-L22) [replica 读取](../../../raw/current/scripts/components/constructionsite_replica.lua#L82-L95)
-- 代理直接挂接和暂存后再接回具有不同清理路径。父实体缺失时回调只写日志；暂存期间移除代理则清父字段。宿主动态卸组件与删除宿主也有区别，`EntityScript:RemoveComponent` 调组件的 `OnRemoveFromEntity` 并取消 replica 标签，显式删除代理的路径在 `OnRemoveEntity`。 [施工回调](../../../raw/current/scripts/prefabs/constructionsite_classified.lua#L29-L41) [书写回调](../../../raw/current/scripts/prefabs/writeable_classified.lua#L5-L17) [卸组件](../../../raw/current/scripts/entityscript.lua#L670-L683) [取消 replica](../../../raw/current/scripts/entityreplica.lua#L62-L66) [宿主销毁](../../../raw/current/scripts/entityscript.lua#L1748-L1758)
+- 代理直接挂接和暂存后再接回具有不同清理路径。父实体缺失时回调只写日志；暂存期间移除代理则清父字段。宿主动态卸组件与删除宿主也有区别，`EntityScript:RemoveComponent` 调组件的 `OnRemoveFromEntity` 并取消 replica 标签，显式删除代理的路径在 `OnRemoveEntity`。 [施工回调](../../../raw/current/scripts/prefabs/constructionsite_classified.lua#L29-L41) [书写回调](../../../raw/current/scripts/prefabs/writeable_classified.lua#L5-L17) [卸组件](../../../raw/current/scripts/entityscript.lua#L670-L683) [取消 replica](../../../raw/current/scripts/entityreplica.lua#L62-L66) [宿主销毁](../../../raw/current/scripts/entityscript.lua#L1756-L1766)
 
 ## 验证记录
 
 - 源码审阅 2026-11-29，Steam build `26797476`。核对三个内部注册、父实体和网络目标、客户端挂接与移除、服务端写入与代表性 UI 消费。三个注册的 `STRINGS.NAMES` 精确简中键无匹配，页面用职责描述。施工流程的具体各宿主、各书写布局和网络引擎复制细节未逐一核验。
 - 游戏运行未执行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/runtime-system-index|世界、会话与运行代理]]。

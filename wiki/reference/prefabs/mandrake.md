@@ -1,12 +1,12 @@
 ---
 title: "曼德拉草与熟曼德拉草（mandrake、cookedmandrake）"
 created: "2026-11-09"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: prefab
 summary: "地面曼德拉草（mandrake_planted）采摘时先生成活体 mandrake_active。活体选最近玩家跟随，按昼相处理死亡或在天亮尝试重植。mandrake 与 cookedmandrake 吃下都会在 0.5 秒后范围催眠（生 15、熟 25，世界坐标单位）。直接烤制生件也会触发催眠。"
 aliases: ["mandrake", "cookedmandrake", "mandrake_planted", "mandrake_active", "曼德拉草", "地面曼德拉草", "活体曼德拉草", "曼德拉草采摘", "曼德拉草跟随", "熟曼德拉草", "烤曼德拉草", "曼德拉草催眠"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/mandrake_inactive.lua", "prefabs/mandrake_active.lua", "prefabs/mandrake_planted.lua", "map/rooms/forest/mandrake.lua", "map/tasks/dst_tasks_forestworld.lua", "tuning.lua", "components/edible.lua", "components/cookable.lua", "components/stackable.lua", "components/tradable.lua", "components/pickable.lua", "components/burnable.lua", "components/regrowthmanager.lua", "components/worldstate.lua", "components/follower.lua", "components/leader.lua", "simutil.lua", "componentutil.lua", "entityscript.lua", "standardcomponents.lua", "stategraphs/SGMandrake.lua", "stategraphs/SGwilson.lua", "containers.lua", "cooking.lua", "preparedfoods.lua", "languages/chinese_s.po", "screens/redux/scrapbookdata.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 
 - 职责与适用：文件叫 `prefabs/mandrake_inactive.lua`，但 `Prefab(...)` 的注册名是 `mandrake`（生）与 `cookedmandrake`（熟），两件共用 `commonfn(anim, cookable)`；生件多一套 `cookable` 与 `SetOnPutInInventoryFn`。[注册](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L149-L150)、[共用工厂](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L69-L117)
 - 优先使用：改"吃下催眠"看[吃下与烹饪的催眠](#吃下与烹饪的催眠)；改三维与堆叠看[数值与部件](#数值与部件)；改烤制产物看 `cookable` 那一行。
-- 重要副作用：**直接烤制生曼德拉草也会催眠。** `cookable:SetOnCookedFn(oncooked)` 以 `chef or cooker` 为中心按 `MANDRAKE_SLEEP_RANGE_COOKED`＝25（世界坐标单位）催眠，吃生件 15、吃熟件 25。三者都用同一个 `MANDRAKE_SLEEP_TIME`＝10 秒（每目标再加 0–1 秒随机）。[吃生](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L47-L52)、[烤制](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L54-L60)、[吃熟](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L62-L67)、[常量](../../../raw/current/scripts/tuning.lua#L1935-L1937)
+- 重要副作用：**直接烤制生曼德拉草也会催眠。** `cookable:SetOnCookedFn(oncooked)` 以 `chef or cooker` 为中心按 `MANDRAKE_SLEEP_RANGE_COOKED`＝25（世界坐标单位）催眠，吃生件 15、吃熟件 25。三者都用同一个 `MANDRAKE_SLEEP_TIME`＝10 秒（每目标再加 0–1 秒随机）。[吃生](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L47-L52)、[烤制](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L54-L60)、[吃熟](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L62-L67)、[常量](../../../raw/current/scripts/tuning.lua#L1945-L1947)
 - 采摘与再生看[形态链](#形态链谁生成谁)，选玩家、跟随和天亮重试看[活体曼德拉草](#活体曼德拉草)。入锅判定与催眠边界见 [[reference/prefabs/crockpot-mandrake-soup#锅内候选与催眠边界|曼德拉草汤]]。
 
 ## 注册与构造
@@ -33,11 +33,11 @@ status: active
 
 共用 pristine（两端）：bank／build 都是 `mandrake`，`PlayAnimation(anim)` 并写 `inst.scrapbook_anim = anim`；只在 `cookable` 为真时加 `cookable` 标签；`MakeInventoryFloatable(inst, "med", 0.2, 0.8)`；`SetPristine`。[pristine 段](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L78-L90)
 
-共用主模拟（仅服务端）：`inspectable` → `inventoryitem` → `stackable`（40）→ `edible`（`foodtype = FOODTYPE.VEGGIE`）→ `tradable` → 可选 `cookable` → `MakeSmallBurnable`（不传时长，取默认 10 秒）+ `MakeSmallPropagator`。**没有** `perishable`、**没有** `fuel`、**没有** `deployable`，也没有 `getstatus`。[主模拟段](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L96-L116)、[燃烧默认](../../../raw/current/scripts/standardcomponents.lua#L164-L174)、[传播者](../../../raw/current/scripts/standardcomponents.lua#L200-L213)
+共用主模拟（仅服务端）：`inspectable` → `inventoryitem` → `stackable`（40）→ `edible`（`foodtype = FOODTYPE.VEGGIE`）→ `tradable` → 可选 `cookable` → `MakeSmallBurnable`（不传时长，取默认 10 秒）+ `MakeSmallPropagator`。**没有** `perishable`、**没有** `fuel`、**没有** `deployable`，也没有 `getstatus`。[主模拟段](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L96-L116)、[燃烧默认](../../../raw/current/scripts/standardcomponents.lua#L166-L176)、[传播者](../../../raw/current/scripts/standardcomponents.lua#L202-L215)
 
 ### 名称核验
 
-简中生件 `NAMES.MANDRAKE`、地面植株 `NAMES.MANDRAKE_PLANTED` 和中间活体 `NAMES.MANDRAKE_ACTIVE` 都显示「曼德拉草」。熟件用 `NAMES.COOKEDMANDRAKE`，显示「熟曼德拉草」。实体按各自注册名读取默认名称。[取名](../../../raw/current/scripts/entityscript.lua#L840-L844) [生](../../../raw/current/scripts/languages/chinese_s.po#L345070-L345072) [熟](../../../raw/current/scripts/languages/chinese_s.po#L341715-L341717) [活体](../../../raw/current/scripts/languages/chinese_s.po#L345080-L345082) [植株](../../../raw/current/scripts/languages/chinese_s.po#L345085-L345087)
+简中生件 `NAMES.MANDRAKE`、地面植株 `NAMES.MANDRAKE_PLANTED` 和中间活体 `NAMES.MANDRAKE_ACTIVE` 都显示「曼德拉草」。熟件用 `NAMES.COOKEDMANDRAKE`，显示「熟曼德拉草」。实体按各自注册名读取默认名称。[取名](../../../raw/current/scripts/entityscript.lua#L840-L844) [生](../../../raw/current/scripts/languages/chinese_s.po#L347755-L347757) [熟](../../../raw/current/scripts/languages/chinese_s.po#L344380-L344382) [活体](../../../raw/current/scripts/languages/chinese_s.po#L347765-L347767) [植株](../../../raw/current/scripts/languages/chinese_s.po#L347770-L347772)
 
 ## 吃下与烹饪的催眠
 
@@ -51,7 +51,7 @@ status: active
 
 - 选目标：`FindEntities(x, y, z, range, nil, SLEEPTARGETS_CANT_TAGS, SLEEPTARGETS_ONEOF_TAGS)`，排除 `playerghost`／`FX`／`DECOR`／`INLIMBO`，且目标必须带 `sleeper` 或 `player` 标签之一。[查找](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L18-L23)
 - 逐目标门禁：`(v == inst or canpvp or not v:HasTag("player"))` 且目标未 `freezable:IsFrozen()`、未 `pinnable:IsStuck()`、未化石化。`canpvp = not inst:HasTag("player") or TheNet:GetPVPEnabled()`，而这里 `inst` 就是被传进来的 `eater`／`chef`：**自己是玩家时，对其他玩家只在 PVP 服生效；自己不是玩家时对所有人生效**。[门禁](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L24-L29)
-- 结算分支：有坐骑先给坐骑 `ridersleep`（`sleepiness = 7`）；玩家推 `yawn`（`grogginess = 4`、`knockoutduration = time + math.random()`）——但 `yawn` 在玩家端还要过门禁：已死、正在睡、被冻、被钉住时**整条跳过**，不会进 `knockout`；有 `sleeper` 的 `AddSleepiness(7, time + math.random())`；有 `grogginess` 的 `AddGrogginess(4, ...)`；其余推 `knockedout`。[分支](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L30-L43)、[yawn 门禁](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2331-L2344)
+- 结算分支：有坐骑先给坐骑 `ridersleep`（`sleepiness = 7`）；玩家推 `yawn`（`grogginess = 4`、`knockoutduration = time + math.random()`）——但 `yawn` 在玩家端还要过门禁：已死、正在睡、被冻、被钉住时**整条跳过**，不会进 `knockout`；有 `sleeper` 的 `AddSleepiness(7, time + math.random())`；有 `grogginess` 的 `AddGrogginess(4, ...)`；其余推 `knockedout`。[分支](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L30-L43)、[yawn 门禁](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2337-L2350)
 - 推导：`time + math.random()` 使**传给目标**的 `knockoutduration`／`sleeptime` 落在 10–11 秒，这是参数值而不是实测睡眠长度；半径 15／25 是以吃的人为圆心的**世界坐标单位**，不带视线判定（源码里没有 `CanEntitySeeTarget` 之类的过滤）。
 - `mandrake_active` 烧死时也会生成 `cookedmandrake` 并催眠，但它调的是**生件**的 `MANDRAKE_SLEEP_RANGE`（15），与上表第三行不同源，不能互相套用。[烧死](../../../raw/current/scripts/prefabs/mandrake_active.lua#L94-L104)
 
@@ -62,7 +62,7 @@ status: active
 | `mandrake` | 75／60／0 | 40（`STACK_SIZE_SMALLITEM`） | `VEGGIE` | `cookable` → `cookedmandrake`；`tradable`（`goldvalue` 默认 0） |
 | `cookedmandrake` | 150／100／0 | 40 | `VEGGIE` | 无 `cookable`；仍是 `tradable` |
 
-数值来源：[生件赋值](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L126-L128)、[熟件赋值](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L142-L144)、[治疗档](../../../raw/current/scripts/tuning.lua#L2028-L2030)、[热量档](../../../raw/current/scripts/tuning.lua#L2063-L2065)、[堆叠](../../../raw/current/scripts/tuning.lua#L83-L83)。采集册同项写作 `hungervalue=75/150`、`healthvalue=60/100`、`stacksize=40`、`foodtype=VEGGIE`，与源码一致：生件条目在 L823、熟件条目在 L344（L824 是另一个实体 `mandrake_active`）。[生件条](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L823)、[熟件条](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L344)
+数值来源：[生件赋值](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L126-L128)、[熟件赋值](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L142-L144)、[治疗档](../../../raw/current/scripts/tuning.lua#L2038-L2040)、[热量档](../../../raw/current/scripts/tuning.lua#L2073-L2075)、[堆叠](../../../raw/current/scripts/tuning.lua#L83-L83)。采集册同项写作 `hungervalue=75/150`、`healthvalue=60/100`、`stacksize=40`、`foodtype=VEGGIE`，与源码一致：生件条目在 L827、熟件条目在 L346（L828 是另一个实体 `mandrake_active`）。[生件条](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L827)、[熟件条](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L346)
 
 - 燃料与腐烂：两件都只有 `burnable`＋`propagator`（可被点燃、火会蔓延），**没有 `fuel` 组件**，不能当燃料塞进火堆；也**没有 `perishable`**，不会腐坏成腐烂物。[主模拟段](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L113-L114)
 - 生件的入包动画：`inventoryitem:SetOnPutInInventoryFn(onputininventory)` 在进背包／手上时重播 `object`，所以地上被烧过、被吃过之后回到包里仍回到"草根"外观。[回调](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L14-L16)、[接线](../../../raw/current/scripts/prefabs/mandrake_inactive.lua#L130-L130)
@@ -77,11 +77,11 @@ status: active
 | `mandrake_active` | 被摘后排程 26 帧，届时活体仍在场才执行 `CheckDay`。当时若为白天则调用 `health:Kill()` | 普通死亡走 `ondeath`，生成地面可拾取的生件 `mandrake` 并移除活体 | [昼相判定](../../../raw/current/scripts/prefabs/mandrake_active.lua#L23-L30) [ondeath](../../../raw/current/scripts/prefabs/mandrake_active.lua#L84-L92) [排程](../../../raw/current/scripts/prefabs/mandrake_active.lua#L126-L134) |
 | `mandrake_active` | 进入 `death` 时仍在燃烧 | 入态灭火并排程 21 帧的 `oncooked`，同时仍有 `animover` 的 `ondeath` 处理。`oncooked` 在活体处抛出 `cookedmandrake`，0.5 秒后以熟件当时的位置按生件半径发出催眠判定 | [death 状态](../../../raw/current/scripts/stategraphs/SGMandrake.lua#L47-L69) [产物及排程](../../../raw/current/scripts/prefabs/mandrake_active.lua#L94-L104) [范围中心](../../../raw/current/scripts/prefabs/mandrake_active.lua#L35-L39) |
 
-若 `startday` 先于采后排程到达，未冻结且未燃烧的活体可先重植。重植移除活体时会取消其待执行的 `CheckDay`。[天亮事件](../../../raw/current/scripts/components/worldstate.lua#L37-L46) [昼相更新](../../../raw/current/scripts/components/worldstate.lua#L72-L79) [重植](../../../raw/current/scripts/prefabs/mandrake_active.lua#L62-L82) [待执行任务](../../../raw/current/scripts/entityscript.lua#L1547-L1554) [移除清理](../../../raw/current/scripts/entityscript.lua#L1739-L1746)
+若 `startday` 先于采后排程到达，未冻结且未燃烧的活体可先重植。重植移除活体时会取消其待执行的 `CheckDay`。[天亮事件](../../../raw/current/scripts/components/worldstate.lua#L37-L46) [昼相更新](../../../raw/current/scripts/components/worldstate.lua#L72-L79) [重植](../../../raw/current/scripts/prefabs/mandrake_active.lua#L62-L82) [待执行任务](../../../raw/current/scripts/entityscript.lua#L1555-L1562) [移除清理](../../../raw/current/scripts/entityscript.lua#L1747-L1754)
 
 各条转换都用 `SpawnPrefab` 新建实体，旧实体删除后其缓存引用会失效。地表任务 `For a nice walk` 的房间选择包含 `MandrakeHome`，房间定义配一株 `mandrake_planted`。[任务](../../../raw/current/scripts/map/tasks/dst_tasks_forestworld.lua#L110-L115) [房间](../../../raw/current/scripts/map/rooms/forest/mandrake.lua#L2-L17)
 
-地面植株把再生监听从 `onremove` 改接到 `onburnt`，所以普通采摘删除不会排入世界再生。烧尽时先发 `onburnt`，植株用 `OnStartRegrowth` 向世界提交 `beginregrowth`，再由默认烧尽回调销毁。管理器为它登记 `day_time × 20`（6000 秒）基准再生计时，到期仍需通过落点检查。[植株监听](../../../raw/current/scripts/prefabs/mandrake_planted.lua#L66-L71) [事件次序](../../../raw/current/scripts/components/burnable.lua#L292-L298) [默认回调](../../../raw/current/scripts/standardcomponents.lua#L164-L173) [销毁](../../../raw/current/scripts/standardcomponents.lua#L34-L43) [提交](../../../raw/current/scripts/standardcomponents.lua#L1834-L1846) [再生类型](../../../raw/current/scripts/components/regrowthmanager.lua#L214-L218) [计时基数](../../../raw/current/scripts/tuning.lua#L19-L27) [再生常量](../../../raw/current/scripts/tuning.lua#L3186-L3187) [落点](../../../raw/current/scripts/components/regrowthmanager.lua#L59-L105)
+地面植株把再生监听从 `onremove` 改接到 `onburnt`，所以普通采摘删除不会排入世界再生。烧尽时先发 `onburnt`，植株用 `OnStartRegrowth` 向世界提交 `beginregrowth`，再由默认烧尽回调销毁。管理器为它登记 `day_time × 20`（6000 秒）基准再生计时，到期仍需通过落点检查。[植株监听](../../../raw/current/scripts/prefabs/mandrake_planted.lua#L66-L71) [事件次序](../../../raw/current/scripts/components/burnable.lua#L292-L298) [默认回调](../../../raw/current/scripts/standardcomponents.lua#L166-L175) [销毁](../../../raw/current/scripts/standardcomponents.lua#L34-L43) [提交](../../../raw/current/scripts/standardcomponents.lua#L1627-L1639) [再生类型](../../../raw/current/scripts/components/regrowthmanager.lua#L214-L218) [计时基数](../../../raw/current/scripts/tuning.lua#L19-L27) [再生常量](../../../raw/current/scripts/tuning.lua#L3196-L3197) [落点](../../../raw/current/scripts/components/regrowthmanager.lua#L59-L105)
 
 ### 活体曼德拉草
 
@@ -138,6 +138,7 @@ GLOBAL.TUNING.MANDRAKE_SLEEP_RANGE = 8
 - 未覆盖：`MandrakeHome` 的全预设出现场次和 `klaussackloot` 的曼德拉草战利品配置。
 - 游戏运行：未运行。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 见交付回报。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

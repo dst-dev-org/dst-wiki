@@ -1,12 +1,12 @@
 ---
 title: "friendlevels"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "任务式好感等级组件：完成友好任务升等级并入队奖励（按等级或默认），事件通知宿主发放礼物，含顺序敏感的存读。"
 aliases: ["好感等级", "友谊任务", "friendlevels"]
 tags: [component, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/friendlevels.lua", "prefabs/hermitcrab.lua", "brains/hermitcrabbrain.lua", "components/wagpunk_arena_manager.lua", "components/retrofitforestmap_anr.lua"]
 reliability: verified
 validation: source-reviewed
@@ -79,3 +79,4 @@ local gifts = inst.components.friendlevels:DoRewards(doer) -- { "goldnugget" } �
 - 游戏运行：未运行；本页结论均来自源码静态核验。
 - 结构检查：`validate_page.py`、`validate_source_links.py --strict` 与示例 Lua 语法检查通过（见批记录）。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 brains/hermitcrabbrain.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 1 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

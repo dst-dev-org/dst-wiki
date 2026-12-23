@@ -1,12 +1,12 @@
 ---
 title: "minionspawner"
 created: "2026-10-26"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "管理食人花眼球草的固定编号落点、延时补生、死亡回收与 GUID 恢复，区分宿主休眠和生成任务。"
 aliases: ["食人花眼球草生成", "眼球草补生", "眼球草编号落点", "minionspawner"]
 tags: [component, creature, lifecycle, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/minionspawner.lua", "prefabs/lureplant.lua", "prefabs/eyeplant.lua", "brains/lureplantbrain.lua", "behaviours/controlminions.lua", "stategraphs/SGeyeplant.lua"]
 reliability: verified
 validation: source-reviewed
@@ -82,3 +82,4 @@ ResumeSleep、采走诱饵、freshspawn、宿主死亡及开始火伤都先 shou
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 相关：[[reference/components/lureplantspawner]]；[[reference/components/childspawner]]；[[reference/components/objectspawner]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：lureplant.lua 只改 MakeHauntableIgnite 的调用（去 HAUNT_CHANCE_OCCASIONAL）；页内未述作祟/点燃相关，引用的行未动；HideBait 等同名符号仅为普通用法。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

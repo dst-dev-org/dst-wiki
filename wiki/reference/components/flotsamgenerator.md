@@ -1,12 +1,12 @@
 ---
 title: "flotsamgenerator"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "服务端 forest 世界的海面漂浮物生成器：按玩家船速周期刷残骸、3–4 天沉没，并提供手动刷点与沉没计时接口。"
 aliases: ["漂浮物生成", "海上残骸", "海面漂浮物", "flotsamgenerator"]
 tags: [component, lifecycle, worldgen]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/flotsamgenerator.lua", "prefabs/forest.lua", "prefabs/world.lua", "map/locations.lua", "components/map.lua", "components/periodicspawner.lua", "prefabs/oceanfishableflotsam.lua", "simutil.lua", "tuning.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -45,7 +45,7 @@ status: active
 
 ### 沉没与清理
 
-- 默认寿终 3–4 天（`LIFESPAN`）；到期生成 `splash_sink` 后 `Remove`。实体若自带 `overrideflotsamsinkfn`（如 `oceanfishableflotsam_water`）则整体交给它。[L205-L221](../../../raw/current/scripts/components/flotsamgenerator.lua#L205-L221)、[覆写](../../../raw/current/scripts/prefabs/oceanfishableflotsam.lua#L277-L278)
+- 默认寿终 3–4 天（`LIFESPAN`）；到期生成 `splash_sink` 后 `Remove`。实体若自带 `overrideflotsamsinkfn`（如 `oceanfishableflotsam_water`）则整体交给它。[L205-L221](../../../raw/current/scripts/components/flotsamgenerator.lua#L205-L221)、[覆写](../../../raw/current/scripts/prefabs/oceanfishableflotsam.lua#L272-L273)
 - 被捡起或移除：停掉计时、摘 `flotsam` tag、从在场表删除，不再占间距。[L217-L221](../../../raw/current/scripts/components/flotsamgenerator.lua#L217-L221)
 - 存读：`OnSave` 顺带把在场实体 GUID 交给引擎；`LoadPostPass` 用 `setinsttoflotsam(实体, 剩余时间, notag)` 复原，所以读档后剩余沉没时间不重置。[L377-L421](../../../raw/current/scripts/components/flotsamgenerator.lua#L377-L421)
 
@@ -53,10 +53,10 @@ status: active
 
 ### 原版宿主：forest 世界
 
-- 唯一宿主：`prefabs/forest.lua` 的 master_postinit 里 `AddComponent("flotsamgenerator")`，世界注册名 `forest`；洞穴世界没有这个组件。[宿主](../../../raw/current/scripts/prefabs/forest.lua#L681-L682)、[注册](../../../raw/current/scripts/prefabs/forest.lua#L745-L747)
+- 唯一宿主：`prefabs/forest.lua` 的 master_postinit 里 `AddComponent("flotsamgenerator")`，世界注册名 `forest`；洞穴世界没有这个组件。[宿主](../../../raw/current/scripts/prefabs/forest.lua#L684-L685)、[注册](../../../raw/current/scripts/prefabs/forest.lua#L748-L750)
 - 海是 forest 世界的一部分：location 覆盖里 `has_ocean = true`，所以默认海图判定通过。[location](../../../raw/current/scripts/map/locations.lua#L3-L17)
 - 启动链路：构造时登记 `ms_playerjoined`／`ms_playerleft`；世界 `PostInit` 遍历组件调 `OnPostInit` → `ToggleUpdate(true)` 才开始给在场玩家排任务，`OnLoad` 也会重排一次。[初始化](../../../raw/current/scripts/components/flotsamgenerator.lua#L269-L284)、[world PostInit](../../../raw/current/scripts/prefabs/world.lua#L336-L348)、[OnLoad](../../../raw/current/scripts/components/flotsamgenerator.lua#L401-L407)
-- 消费者：`periodicspawner` 在海上、落点又不在平台／视觉地面上时，改调 `TheWorld.components.flotsamgenerator:SpawnFlotsam(spawnpos, prefab, true)`，于是这类世界刷点产物也带沉没计时、且不互相挡刷点。[periodicspawner](../../../raw/current/scripts/components/periodicspawner.lua#L179-L183)
+- 消费者：`periodicspawner` 在海上、落点又不在平台／视觉地面上时，改调 `TheWorld.components.flotsamgenerator:SpawnFlotsam(spawnpos, prefab, true)`，于是这类世界刷点产物也带沉没计时、且不互相挡刷点。[periodicspawner](../../../raw/current/scripts/components/periodicspawner.lua#L190-L194)
 
 ### 模组：改密度与周期（含读档覆盖）
 
@@ -106,3 +106,4 @@ end)
 相关：[[reference/components/boatleak]]、[[reference/components/boatphysics]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

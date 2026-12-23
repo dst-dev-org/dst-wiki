@@ -1,13 +1,13 @@
 ---
 title: "nis"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "过场演出执行器：临时实体挂载后按 nis 脚本表跑协程演出，可点按跳过；经全局 PlayNIS 入口驱动，当前原版无调用者。"
 aliases: ["nis", "过场演出", "即时演出系统"]
 tags: [component, ui]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/nis.lua", "mainfunctions.lua", "nis/maxwellintro.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,9 +19,9 @@ status: active
 ## 快速判断
 
 - 职责与适用：Non-Interactive Sequence 过场演出组件。挂在一个临时实体上，`Play(lines)` 依序执行 `init`、以协程跑 `script(nis, data, lines)`、结束自毁实体；注册多种控制键输入，`skippable` 为真时点按任意键取消。[播放](../../../raw/current/scripts/components/nis.lua#L65-L82)
-- 优先使用：统一入口是全局函数 `PlayNIS(nisname, lines)`（`mainfunctions.lua:865-877`）：`require("nis/"..nisname)` 取脚本表、建实体、挂组件、接线后播放；模组勿绕过该入口手工组装。[入口](../../../raw/current/scripts/mainfunctions.lua#L865-L877)
+- 优先使用：统一入口是全局函数 `PlayNIS(nisname, lines)`（`mainfunctions.lua:869-881`）：`require("nis/"..nisname)` 取脚本表、建实体、挂组件、接线后播放；模组勿绕过该入口手工组装。[入口](../../../raw/current/scripts/mainfunctions.lua#L869-L881)
 - 重要副作用：构造即占用六种控制输入（PRIMARY/SECONDARY/ATTACK/INSPECT/ACTION/CONTROLLER_ACTION 全部转成跳过检测），`OnRemoveEntity` 才解除；演出期间这些按键不再进正常游戏输入。[输入占用](../../../raw/current/scripts/components/nis.lua#L8-L13)
-- 修改边界：**当前快照内 `PlayNIS` 无任何调用者**，仅是暴露的全局接口；`nis/` 目录只有 `maxwellintro.lua`（脚本表）与 `xbnyn.lua`（编译字节码的彩蛋文件，非可读源码）。[无调用者事实](../../../raw/current/scripts/mainfunctions.lua#L865)
+- 修改边界：**当前快照内 `PlayNIS` 无任何调用者**，仅是暴露的全局接口；`nis/` 目录只有 `maxwellintro.lua`（脚本表）与 `xbnyn.lua`（编译字节码的彩蛋文件，非可读源码）。[无调用者事实](../../../raw/current/scripts/mainfunctions.lua#L869)
 
 ## 关键接口
 
@@ -69,3 +69,4 @@ return {
 - 结构检查：2026-10-28 validate_page.py 通过；validate_source_links.py --strict 锚点通过（见批级记录）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "wx78_shield"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "WX-78 电荷护盾：经 health.deltamodifierfn 拦截伤害，越过穿透阈值完全免疫，配合充能源按秒回充并同步 wx78_classified。"
 aliases: ["WX78护盾", "wx78_shield", "电荷护盾", "威拓护盾"]
 tags: [component, energy]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/wx78_shield.lua", "prefabs/wx78.lua", "wx78_moduledefs.lua", "prefabs/wx78_possessedbody.lua"]
 reliability: verified
 validation: source-reviewed
@@ -39,7 +39,7 @@ status: active
 
 - 前提与选择：WX-78 已默认挂载（上限 1、当前 0），模组模块技能应像原版蜂王冠电路一样在技能激活时 `SetMax` 与 `AddChargeSource`。
 - 生效与撤销：充能源键用稳定字符串，技能停用时配对 `RemoveChargeSource`；`OnUpdate` 每帧按 `chargegenerationsources:Get()*dt` 回充（[回充](../../../raw/current/scripts/components/wx78_shield.lua#L207-L219)）。
-- 原版依据：蜜蜂电路按模块数设置上限与每秒回充（[bee 电路](../../../raw/current/scripts/wx78_moduledefs.lua#L1115-L1132)）；备用机体模块在换装时保存/恢复当前电量（[backupbody](../../../raw/current/scripts/prefabs/wx78_backupbody.lua#L301-L302)）；控制台 `SetPercent` 调试（[console](../../../raw/current/scripts/consolecommands.lua#L436-L437)）。
+- 原版依据：蜜蜂电路按模块数设置上限与每秒回充（[bee 电路](../../../raw/current/scripts/wx78_moduledefs.lua#L1113-L1130)）；备用机体模块在换装时保存/恢复当前电量（[backupbody](../../../raw/current/scripts/prefabs/wx78_backupbody.lua#L305-L306)）；控制台 `SetPercent` 调试（[console](../../../raw/current/scripts/consolecommands.lua#L436-L437)）。
 
 ```lua
 -- 服务端，wx 为 WX-78 玩家实体
@@ -61,3 +61,4 @@ wx.components.wx78_shield:RemoveChargeSource(wx, "MYMOD_CIRCUIT")
 - 源码审阅：2026-10-28，steam-buildid:26230496，覆盖组件全文与 wx78、wx78_possessedbody 挂载、wx78_moduledefs 蜜蜂电路、wx78_backupbody、consolecommands 消费点；未运行游戏。
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

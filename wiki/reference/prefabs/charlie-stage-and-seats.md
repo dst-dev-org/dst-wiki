@@ -1,12 +1,12 @@
 ---
 title: "查理舞台的地板、台沿与座位"
 created: "2026-11-28"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "帷幕主体为查理剧场重建三类不可点部件。地板给在场对象临时地面参数并在主模拟发 onstage，台沿装饰边界，座位由镀金发条骑士读作跟随目标。"
 aliases: ["charlie_stage", "charlie_stage_lip", "charlie_seat", "查理舞台地板", "查理舞台台沿", "查理舞台座位", "镀金发条骑士看戏", "onstage"]
 tags: [prefab, event, server-client]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/charlie_stage.lua", "entityscript.lua", "components/locomotor.lua", "prefabs/player_common.lua", "prefabs/player_common_extensions.lua", "stategraphs/SGwilson.lua", "brains/knightbrain.lua"]
 reliability: verified
 validation: source-reviewed
@@ -35,18 +35,19 @@ size_class: simple
 
 | 对象 | 消费条件与结果 | 源码入口 |
 |---|---|---|
-| `locomotor`／地面检测 | 地板零延时启动周期任务，立即执行首轮。主模拟以 4.3 为半径查带 `locomotor` 标签的实体，排除 `flying`、`ghost`、`playerghost`、`INLIMBO`、`FX`、`DECOR`，向每个命中实体推送临时倍率 `1.0`、临时地皮 `MOSAIC_GREY`，再发 `onstage`。客户端只给距离严格小于 4.3、拥有移动组件且不带 `playerghost` 的本地玩家推倍率和地皮。 | [筛选与调度](../../../raw/current/scripts/prefabs/charlie_stage.lua#L331-L365) [倍率消费与过期](../../../raw/current/scripts/components/locomotor.lua#L638-L675) |
-| 玩家 `onstage`／`SGwilson` | 主模拟玩家监听 `onstage`，反复刷新默认 `FRAMES` 长度的在台标记。`IsActing()` 会认可该标记或状态图的 `acting` 标签。说话时若通过未在说话、未骑乘等检查，状态图可进入 `acting_talk` 或 `acting_mime`。 | [事件接线](../../../raw/current/scripts/prefabs/player_common.lua#L709-L712) [在台标记](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L1001-L1017) [说话状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2167-L2176) |
+| `locomotor`／地面检测 | 地板零延时启动周期任务，立即执行首轮。主模拟以 4.3 为半径查带 `locomotor` 标签的实体，排除 `flying`、`ghost`、`playerghost`、`INLIMBO`、`FX`、`DECOR`，向每个命中实体推送临时倍率 `1.0`、临时地皮 `MOSAIC_GREY`，再发 `onstage`。客户端只给距离严格小于 4.3、拥有移动组件且不带 `playerghost` 的本地玩家推倍率和地皮。 | [筛选与调度](../../../raw/current/scripts/prefabs/charlie_stage.lua#L331-L365) [倍率消费与过期](../../../raw/current/scripts/components/locomotor.lua#L654-L691) |
+| 玩家 `onstage`／`SGwilson` | 主模拟玩家监听 `onstage`，反复刷新默认 `FRAMES` 长度的在台标记。`IsActing()` 会认可该标记或状态图的 `acting` 标签。说话时若通过未在说话、未骑乘等检查，状态图可进入 `acting_talk` 或 `acting_mime`。 | [事件接线](../../../raw/current/scripts/prefabs/player_common.lua#L709-L712) [在台标记](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L1001-L1017) [说话状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2173-L2182) |
 | `GildedStageSeating` | 镀金骑士的领队有 `stageactor` 且 `GetStage()` 有值时，行为树才启用看戏节点。以该舞台为中心在半径 15 查 `charlie_seat`，按源码的物理阻挡筛选及编队序号选目标；无对应座位时仍有后续跟随节点。 | [座位筛选](../../../raw/current/scripts/brains/knightbrain.lua#L242-L288) [节点门禁与后备](../../../raw/current/scripts/brains/knightbrain.lua#L303-L315) |
 
 ## 常见陷阱与限制
 
-- 帷幕正常移除会走 `AddChild` 对应的子体清理，地板和台沿随主体移除。座位走独立位置放置，清理模组自建剧场时需另外跟踪座位。主模拟地板休眠会取消检测任务，唤醒再启动；临时移动参数由 `locomotor` 自行过期。[放置边界](../../../raw/current/scripts/prefabs/charlie_stage.lua#L297-L307) [子体登记](../../../raw/current/scripts/entityscript.lua#L921-L934) [父体移除](../../../raw/current/scripts/entityscript.lua#L1779-L1783) [检测任务](../../../raw/current/scripts/prefabs/charlie_stage.lua#L367-L377) [移动参数过期](../../../raw/current/scripts/components/locomotor.lua#L655-L673)
+- 帷幕正常移除会走 `AddChild` 对应的子体清理，地板和台沿随主体移除。座位走独立位置放置，清理模组自建剧场时需另外跟踪座位。主模拟地板休眠会取消检测任务，唤醒再启动；临时移动参数由 `locomotor` 自行过期。[放置边界](../../../raw/current/scripts/prefabs/charlie_stage.lua#L297-L307) [子体登记](../../../raw/current/scripts/entityscript.lua#L921-L934) [父体移除](../../../raw/current/scripts/entityscript.lua#L1787-L1791) [检测任务](../../../raw/current/scripts/prefabs/charlie_stage.lua#L367-L377) [移动参数过期](../../../raw/current/scripts/components/locomotor.lua#L671-L689)
 - 地板的活动外观读取 `IsSpecialEventActive(SPECIAL_EVENTS.YOTH)`，世界如何启用活动见[[reference/prefabs/event-dependencies|活动依赖与模式装配]]。骑士看戏的行为树还要读取领队当前绑定的舞台，站到地板触发 `onstage` 是玩家说话表现的独立入口。[外观选择](../../../raw/current/scripts/prefabs/charlie_stage.lua#L486-L500) [骑士门禁](../../../raw/current/scripts/brains/knightbrain.lua#L303-L315) [玩家标记](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L1008-L1017)
 
 ## 验证记录
 
 - 已审阅 Steam build 26797476 的三项注册、布置调用、地面和说话消费者、骑士站位与移除分支。部件无直接对应的简中 `STRINGS.NAMES` 键，使用效果描述。
 - 未覆盖引擎的动画资源表现、实际座位选择次序及网络预测误差。游戏未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/stage-performance-index|舞台与查理事件]]。

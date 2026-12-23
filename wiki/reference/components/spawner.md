@@ -1,12 +1,12 @@
 ---
 title: "spawner"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "管理一只可进屋隐藏再释放的子实体、失去后的补员计时及内外两类保存，区分数量型巢穴。"
 aliases: ["猪人重生等待减半", "保持同一只住户", "猪人房出门", "单体生成器", "spawner"]
 tags: [component, creature, building, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/spawner.lua", "prefabs/pighouse.lua", "prefabs/rabbithole.lua", "worldsettingsutil.lua", "components/worldsettingstimer.lua", "entityscript.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -83,3 +83,4 @@ end)
 - 游戏运行：未运行；失去住户、在屋／在外保存、世界禁用、夜间／春季、毁屋、离屏、排队、异常落点和其他模组改变 delay 待实测。
 - 2026-11-01 build 26335394：pighouse 接线随 P-2 变化——spawner 新增 `SetOnKilledFn(onchildkilled)`（住户死亡即把怪物化猪屋复原普通作息）、新增 `OnStartDusk` 与 `spawncheckday` 的 `IsFrankenPig` 分流（科学怪猪屋改听 startcavedusk、移除 playerprox，见 updates/build-26335394 P-2）；普通猪人房路径语义未变，本页 pighouse 引用区间全部按新版重对（oninit 恰在原行号 L356-L368）。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 worldsettingsutil.lua、entityscript.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 5 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

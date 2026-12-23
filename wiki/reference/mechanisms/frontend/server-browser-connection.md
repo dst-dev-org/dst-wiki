@@ -1,12 +1,12 @@
 ---
 title: 浏览游戏、快速加入与联机等待弹窗
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 区分普通浏览和节日快速匹配，排查筛选、加入提示、取消连接与断线重试。
 aliases: [浏览游戏, 快速加入, ServerListingScreen, QuickJoinScreen, JoinServer, NetworkLoginPopup, ConnectingToGamePopup]
 tags: [mechanism, ui, network]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - gamelogic.lua
   - screens/redux/mainscreen.lua
@@ -38,10 +38,10 @@ status: active
 
 ## 快速判断
 
-- **职责与适用**　非 PS4、非专服的启动分支加载 redux 主屏，从多人菜单进入「浏览游戏」。[平台分支](../../../../raw/current/scripts/gamelogic.lua#L39-L44) [显示主屏](../../../../raw/current/scripts/gamelogic.lua#L1195) [导入](../../../../raw/current/scripts/screens/redux/mainscreen.lua#L16-L17) [切屏](../../../../raw/current/scripts/screens/redux/mainscreen.lua#L218) [浏览类](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L17-L19) [按钮](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L958-L959) [简中名](../../../../raw/current/scripts/languages/chinese_s.po#L433220-L433222)
-- **优先使用**　按下浏览按钮后先检查新用户分支，再取筛选条件、处理 `SHOWLAN`、传入会话与回调。追列表数据从这里进。[OnBrowseServersButton](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L824-L856)
+- **职责与适用**　非 PS4、非专服的启动分支加载 redux 主屏，从多人菜单进入「浏览游戏」。[平台分支](../../../../raw/current/scripts/gamelogic.lua#L39-L44) [显示主屏](../../../../raw/current/scripts/gamelogic.lua#L1195) [导入](../../../../raw/current/scripts/screens/redux/mainscreen.lua#L16-L17) [切屏](../../../../raw/current/scripts/screens/redux/mainscreen.lua#L218) [浏览类](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L17-L19) [按钮](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L961-L962) [简中名](../../../../raw/current/scripts/languages/chinese_s.po#L436710-L436712)
+- **优先使用**　按下浏览按钮后先检查新用户分支，再取筛选条件、处理 `SHOWLAN`、传入会话与回调。追列表数据从这里进。[OnBrowseServersButton](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L827-L859)
 - **重要副作用**　连接等待窗取消会通知取消加入、断线、弹屏并请求停专服。迁移中还调用 `DoRestart(false)`。[OnCancel](../../../../raw/current/scripts/screens/redux/connectingtogamepopup.lua#L7-L24)
-- **修改边界**　普通菜单的「快速加入」受本地常量 `SHOW_QUICKJOIN = false` 阻断。活动启用时另有节日按钮，节日菜单自行创建快速匹配项。[译名](../../../../raw/current/scripts/languages/chinese_s.po#L434055-L434057) [开关](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L37) [插入条件](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L984-L991) [活动屏](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L764-L770) [活动菜单](../../../../raw/current/scripts/screens/redux/festivaleventscreen.lua#L95-L105)
+- **修改边界**　普通菜单的「快速加入」受本地常量 `SHOW_QUICKJOIN = false` 阻断。活动启用时另有节日按钮，节日菜单自行创建快速匹配项。[译名](../../../../raw/current/scripts/languages/chinese_s.po#L437545-L437547) [开关](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L37) [插入条件](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L987-L994) [活动屏](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L767-L773) [活动菜单](../../../../raw/current/scripts/screens/redux/festivaleventscreen.lua#L95-L105)
 
 ## 关键流程
 
@@ -69,11 +69,11 @@ status: active
 
 ### 节日匹配失败后为何跳到下一服
 
-从多人菜单进入活动屏前会检查是否需要提示离线或模组问题。活动屏传游戏模式、评分函数及开服和浏览回调。除 dev 指定测试服特例外，该评分要求无密码、未满、允许新人且 ping 非负并小于 300。[活动入口检查](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L774-L790) [活动评分](../../../../raw/current/scripts/screens/redux/festivaleventscreen.lua#L115-L140)
+从多人菜单进入活动屏前会检查是否需要提示离线或模组问题。活动屏传游戏模式、评分函数及开服和浏览回调。除 dev 指定测试服特例外，该评分要求无密码、未满、允许新人且 ping 非负并小于 300。[活动入口检查](../../../../raw/current/scripts/screens/redux/multiplayermainscreen.lua#L777-L793) [活动评分](../../../../raw/current/scripts/screens/redux/festivaleventscreen.lua#L115-L140)
 
 快速加入自行搜索，更新计时到点尝试选服，好友专用与群组资格等先过滤，评分非负才入候选。多项时先按分数和延迟截取，再打乱并按分数重排。同分时不能保证最小延迟先试。[参数](../../../../raw/current/scripts/screens/redux/festivaleventscreen.lua#L143-L148) [搜索](../../../../raw/current/scripts/screens/redux/quickjoinscreen.lua#L35-L48) [资格](../../../../raw/current/scripts/screens/redux/quickjoinscreen.lua#L76-L86) [候选](../../../../raw/current/scripts/screens/redux/quickjoinscreen.lua#L183-L209) [排序](../../../../raw/current/scripts/screens/redux/quickjoinscreen.lua#L148-L180)
 
-有候选时停搜索、排队，由更新函数消费标志。`JoinGame` 用原始索引重取条目，取到后直接发空密码响应。断线处理若走到活动屏分派，普通连接窗被弹出，快速加入则撤销、断线并交 `TryNextServer`，有剩余且未达上限就再次排队，否则出选择框。用户主动取消走 `Close`，停搜索、取消加入并出栈。[候选与超时](../../../../raw/current/scripts/screens/redux/quickjoinscreen.lua#L215-L240) [消费](../../../../raw/current/scripts/screens/redux/quickjoinscreen.lua#L127-L140) [直发](../../../../raw/current/scripts/screens/redux/quickjoinscreen.lua#L282-L296) [断线分派](../../../../raw/current/scripts/mainfunctions.lua#L1884-L1892) [重试上限](../../../../raw/current/scripts/screens/redux/quickjoinscreen.lua#L251-L260) [取消](../../../../raw/current/scripts/screens/redux/quickjoinscreen.lua#L307-L320)
+有候选时停搜索、排队，由更新函数消费标志。`JoinGame` 用原始索引重取条目，取到后直接发空密码响应。断线处理若走到活动屏分派，普通连接窗被弹出，快速加入则撤销、断线并交 `TryNextServer`，有剩余且未达上限就再次排队，否则出选择框。用户主动取消走 `Close`，停搜索、取消加入并出栈。[候选与超时](../../../../raw/current/scripts/screens/redux/quickjoinscreen.lua#L215-L240) [消费](../../../../raw/current/scripts/screens/redux/quickjoinscreen.lua#L127-L140) [直发](../../../../raw/current/scripts/screens/redux/quickjoinscreen.lua#L282-L296) [断线分派](../../../../raw/current/scripts/mainfunctions.lua#L1901-L1909) [重试上限](../../../../raw/current/scripts/screens/redux/quickjoinscreen.lua#L251-L260) [取消](../../../../raw/current/scripts/screens/redux/quickjoinscreen.lua#L307-L320)
 
 ## 常见陷阱与限制
 
@@ -86,5 +86,7 @@ status: active
 - 未运行游戏。
 
 关联入口见 [[reference/mechanisms/frontend/server-slot-management|服名偏好与活动云服]]、[[reference/mechanisms/frontend/lobby-character-selection|入场选人与生成请求]]。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/mechanisms/frontend/index|前端界面]]。

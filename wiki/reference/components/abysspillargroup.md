@@ -1,12 +1,12 @@
 ---
 title: "abysspillargroup"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "深渊柱阵管理：为试炼实体集中生成、追踪、坍塌一批石柱，记录坍塌点位供整组复活与存读。"
 aliases: ["深渊石柱组", "abysspillargroup", "柱阵管理"]
 tags: [component, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/abysspillargroup.lua", "prefabs/abysspillar_trial.lua", "prefabs/lightsout_trial.lua", "prefabs/abysspillar.lua"]
 reliability: verified
 validation: source-reviewed
@@ -69,3 +69,4 @@ inst.components.abysspillargroup:RespawnAllPillars()
 - 源码审阅：2026-10-28，steam-buildid:26230496，覆盖组件全文与 abysspillar_trial、lightsout_trial、abysspillar 三处消费链；未运行游戏。
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：lightsout_trial.lua 的 AllPlayers 选点修正不在页引用的布阵 92-94 及柱阵流程；abysspillar_trial 等未变；链接同行同文。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

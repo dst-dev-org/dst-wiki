@@ -1,12 +1,12 @@
 ---
 title: "transformer"
 created: "2026-10-26"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "说明生成替代 Prefab、保存旧对象数据再恢复的实现，以及离屏排队、事件重绑和存档引用的已知限制。"
 aliases: ["实体替换变形", "替换 Prefab 后恢复", "离屏变形排队", "transformer"]
 tags: [component, lifecycle, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/transformer.lua", "entityscript.lua", "prefabs/flower.lua", "prefabs/flower_evil.lua", "prefabs/mushrooms.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,9 +18,9 @@ status: active
 ## 快速判断
 
 - 职责与适用：生成另一 Prefab、删除原实体，把旧组件保存数据留在替代体上供以后重建原 Prefab；不是保留同一 GUID 的原地换外观。[transformer.lua:150](../../../raw/current/scripts/components/transformer.lua#L150 [transformer.lua:195](../../../raw/current/scripts/components/transformer.lua#L195
-- 优先使用：用于理解已有接入／审阅历史实现；当前定向命中的花、恶魔花与蘑菇安装代码均为注释，本页不提供可直接套用的通用变身 demo。[flower.lua:178](../../../raw/current/scripts/prefabs/flower.lua#L178 [flower_evil.lua:76](../../../raw/current/scripts/prefabs/flower_evil.lua#L76 [mushrooms.lua:241](../../../raw/current/scripts/prefabs/mushrooms.lua#L241
+- 优先使用：用于理解已有接入／审阅历史实现；当前定向命中的花、恶魔花与蘑菇安装代码均为注释，本页不提供可直接套用的通用变身 demo。[flower.lua:181](../../../raw/current/scripts/prefabs/flower.lua#L181 [flower_evil.lua:77](../../../raw/current/scripts/prefabs/flower_evil.lua#L77 [mushrooms.lua:241](../../../raw/current/scripts/prefabs/mushrooms.lua#L241
 - 重要副作用：成功替换会 Remove 旧体；只显式复制位置，组件引用与 Prefab 数据恢复存在下述缺口。设置 onTransform／onRevert 并不会得到实际通知。[transformer.lua:55](../../../raw/current/scripts/components/transformer.lua#L55 [transformer.lua:150](../../../raw/current/scripts/components/transformer.lua#L150
-- 修改边界：组件无服务端断言，也不补网络、SG 或物理配套；原版注释接线位于主模拟分支。事件／世界状态／离屏字段仅构成此组件自己的替换流程，不能代表其他变身机制。[flower.lua:161](../../../raw/current/scripts/prefabs/flower.lua#L161 [transformer.lua:25](../../../raw/current/scripts/components/transformer.lua#L25
+- 修改边界：组件无服务端断言，也不补网络、SG 或物理配套；原版注释接线位于主模拟分支。事件／世界状态／离屏字段仅构成此组件自己的替换流程，不能代表其他变身机制。[flower.lua:160](../../../raw/current/scripts/prefabs/flower.lua#L160 [transformer.lua:25](../../../raw/current/scripts/components/transformer.lua#L25
 
 ## 关键接口
 
@@ -51,11 +51,11 @@ Transform 对 SpawnPrefab 返回 nil 没有保护，随后直接访问 Transform
 
 ### 世界状态与休眠排队
 
-Set*WorldEvent 的 self:WatchWorldState 是有效的组件方法：EntityScript 的 LoadComponent 会把该方法注入组件类，并以组件自身为世界回调目标；不能只因 transformer 文件未定义它就判断调用无效。不过过滤条件写的是 not value or newvalue==value，所以 value=false 不表示“仅 false 时触发”。[entityscript.lua:42](../../../raw/current/scripts/entityscript.lua#L42 [entityscript.lua:52](../../../raw/current/scripts/entityscript.lua#L52 [transformer.lua:11](../../../raw/current/scripts/components/transformer.lua#L11
+Set*WorldEvent 的 self:WatchWorldState 是有效的组件方法：EntityScript 的 LoadComponent 会把该方法注入组件类，并以组件自身为世界回调目标；不能只因 transformer 文件未定义它就判断调用无效。不过过滤条件写的是 not value or newvalue==value，所以 value=false 不表示“仅 false 时触发”。[entityscript.lua:42-45](../../../raw/current/scripts/entityscript.lua#L42-L45 [entityscript.lua:52-57](../../../raw/current/scripts/entityscript.lua#L52-L57 [transformer.lua:11](../../../raw/current/scripts/components/transformer.lua#L11
 
 TransformOnSleep／RevertOnSleep 设 queued 标志并监听自身 entitysleep；事件包装函数先清对应 queued，再调 Start*。但 sleepTransformEvent／sleepRevertEvent 被赋为 ListenForEvent 的返回值，而该宿主方法**无返回值**。按这套默认安装，两个字段仍是 nil，RemoveSleepEvents 中的条件不会撤监听，只会清 queued 标志，不能视为可靠取消已排队事件。[transformer.lua:1](../../../raw/current/scripts/components/transformer.lua#L1 [transformer.lua:91](../../../raw/current/scripts/components/transformer.lua#L91 [transformer.lua:177](../../../raw/current/scripts/components/transformer.lua#L177 [transformer.lua:216](../../../raw/current/scripts/components/transformer.lua#L216 [entityscript.lua:1214](../../../raw/current/scripts/entityscript.lua#L1214
 
-组件没有 OnRemoveFromEntity，移除组件不主动撤普通事件／世界 watcher，也不取消延时任务；回调里又会访问 inst.components.transformer。删除整个实体时，EntityScript:Remove 才统一停止世界监听、事件回调与 pending tasks。热移除组件与完成实体替换的清理边界不同。[transformer.lua:25](../../../raw/current/scripts/components/transformer.lua#L25 [entityscript.lua:1730](../../../raw/current/scripts/entityscript.lua#L1730
+组件没有 OnRemoveFromEntity，移除组件不主动撤普通事件／世界 watcher，也不取消延时任务；回调里又会访问 inst.components.transformer。删除整个实体时，EntityScript:Remove 才统一停止世界监听、事件回调与 pending tasks。热移除组件与完成实体替换的清理边界不同。[transformer.lua:25](../../../raw/current/scripts/components/transformer.lua#L25 [entityscript.lua:1738](../../../raw/current/scripts/entityscript.lua#L1738
 
 ### OnSave／OnLoad／LoadPostPass 的限制
 
@@ -71,7 +71,7 @@ LoadPostPass 的 onLoadCheck 另排 0 秒任务，按检查结果直接 GetObjec
 
 ### 原版花与蘑菇：当前仅保留注释参照
 
-flower 的服务端 commonfn 中保留了满月变恶魔花、非满月回退及加载检查的注释代码；flower_evil 的 AddComponent 也被注释。mushrooms 同样把组件、世界状态及变体配置全部注释。因此这几处不能作为当前运行的满月变形机制依据，也不能直接取消注释就宣称数据与事件恢复可用；上面的字段、refs、false 过滤与监听问题仍需独立处理。[flower.lua:178](../../../raw/current/scripts/prefabs/flower.lua#L178 [flower_evil.lua:76](../../../raw/current/scripts/prefabs/flower_evil.lua#L76 [mushrooms.lua:241](../../../raw/current/scripts/prefabs/mushrooms.lua#L241
+flower 的服务端 commonfn 中保留了满月变恶魔花、非满月回退及加载检查的注释代码；flower_evil 的 AddComponent 也被注释。mushrooms 同样把组件、世界状态及变体配置全部注释。因此这几处不能作为当前运行的满月变形机制依据，也不能直接取消注释就宣称数据与事件恢复可用；上面的字段、refs、false 过滤与监听问题仍需独立处理。[flower.lua:181](../../../raw/current/scripts/prefabs/flower.lua#L181 [flower_evil.lua:77](../../../raw/current/scripts/prefabs/flower_evil.lua#L77 [mushrooms.lua:241](../../../raw/current/scripts/prefabs/mushrooms.lua#L241
 
 ## 常见陷阱与限制
 
@@ -86,3 +86,4 @@ flower 的服务端 commonfn 中保留了满月变恶魔花、非满月回退及
 
 相关：同一存档内 GUID 关联恢复可比较 [[reference/components/entitytracker]]；关联对象集合见 [[reference/components/objectspawner]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

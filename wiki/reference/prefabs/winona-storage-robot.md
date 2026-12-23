@@ -1,12 +1,12 @@
 ---
 title: "薇机人（winona_storage_robot）"
 created: "2026-11-16"
-updated: "2026-11-17"
+updated: "2026-12-20"
 type: prefab
 summary: "薇诺娜工程版储存机器人，落地可接电路充电。已部署的机器人失活后可周期检查搬运工作，标记等待最低电量时须达到第 3 段才开始检查，找到工作后才重新部署。读档时有剩余电量且存有出生点会直接部署。"
 aliases: ["winona_storage_robot", "winona_storage_robot_placer", "薇机人", "薇诺娜储存机器人", "W.I.N.bot"]
 tags: [prefab, creature, item, building]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/winona_storage_robot.lua", "components/fueled.lua", "stategraphs/SGwinona_storage_robot.lua", "languages/chinese_s.po", "mainfunctions.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：工程电路驱动的储存机器人。物品态接电池充电，部署后装 SG／Brain 执行拾取与储存，失活时回退到物品物理并重新接电；官方简中名「薇机人」取自 `STRINGS.NAMES.WINONA_STORAGE_ROBOT`＝「W.I.N.bot」的简中译文。[工厂](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L659-L828)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L352190-L352192)
+- 职责与适用：工程电路驱动的储存机器人。物品态接电池充电，部署后装 SG／Brain 执行拾取与储存，失活时回退到物品物理并重新接电；官方简中名「薇机人」取自 `STRINGS.NAMES.WINONA_STORAGE_ROBOT`＝「W.I.N.bot」的简中译文。[工厂](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L659-L828)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L354905-L354907)
 - 优先使用：需要「工程电池网供电 + 可部署 + 屏幕外自动失活／再激活」的机器人时用本注册；靠 `MAGIC` 燃料与废料修理的 [[reference/prefabs/storage-robots]] 是另一族。[构造](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L736-L779)
 - 重要副作用：`_isactive` netvar 随部署／失活切换；失活会拆掉 `locomotor`／SG／Brain 并改回 `inventoryitem` 物理。仍处于已部署状态时，低于 `WINONA_STORAGE_ROBOT_LOW_FUEL_PCT`（2%）并失活，或燃料归零，都会置 `_waitforminbattery`。已部署、失活、未持有且仍有电时可尝试启动周期观察。带等待标记时须达到第 3 段（50% 起）才启动。周期任务发现可搬运工作后由 `TryReactivate` 重新部署。读档时若仍有电且存有出生点，则直接 `OnDeploy`。[部署](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L174-L203)、[失活](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L233-L266)、[观察与再激活](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L205-L231)、[读档分支](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L401-L425)
 - 修改边界：`deployable` 由燃料段回调动态装卸——`fn` 内没有直接 `AddComponent("deployable")` 语句，但工厂末尾用正值 `WINONA_STORAGE_ROBOT_FUEL` 初始化触发段回调（0→正段），工厂返回时组件已挂好、新造实体可部署；只有燃料归零后才移除，空电实例不可部署。接线火花 `winona_battery_sparks` 是本文件 `prefabs` 列表中的已注册 FX，不同于传送台内部未注册火花。本页不展开废料修理链（本族无 `forgerepairable`）。[初始化](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L774-L783)、[动态装卸](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L337-L355)
@@ -49,8 +49,8 @@ status: active
 ## 常见陷阱与限制
 
 - **和瓦器人当成同一注册的不同形态**：两者独立文件、独立注册。本族无 `forgerepairable`、靠电路充电，部署态才有 SG／Brain；瓦器人靠燃料与废料修理、构造即挂 SG／Brain。修理材料见 [[reference/prefabs/wagpunk-bits]]。[本族构造](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L659-L784)、[瓦器人构造](../../../raw/current/scripts/prefabs/storage_robot.lua#L581-L601)
-- **把「构造时无直接 AddComponent」读成「新造实体不能部署」，或把旧档空电读成「组件从未挂出」**：三个状态要分开。① `fn` 里确实没有直接 `AddComponent("deployable")` 语句；② 工厂末尾用正值 `WINONA_STORAGE_ROBOT_FUEL` 初始化，`InitializeFuelLevel` 触发 `OnSectionChanged(4, 0)` 的 `oldsection==0` 分支把 `deployable` 挂上，所以工厂返回的新实体已可部署；③ 旧档空电走的是「先挂后卸」，不是「从未挂出」：`SpawnSaveRecord` 先按工厂生成实体（此时满燃料态、`deployable` 已挂、段位 4），再 `SetPersistData` 恢复存档，且逐组件 `OnLoad` 先于宿主 `OnLoad` 执行；`fueled:OnLoad` 读到 `data.fuel = 0`，Lua 中 0 为真，仍调用 `InitializeFuelLevel(0)`，段位由 4→0 触发段回调，宿主在 `newsection == 0` 分支把先前挂上的 `deployable` 移除（运行中被扣到 `newsection==0` 也走同一分支）。空电实例最终不可部署，是读档后被卸除的结果，而非工厂没挂。[生成再恢复存档](../../../raw/current/scripts/mainfunctions.lua#L464-L503)、[组件 OnLoad 先于宿主](../../../raw/current/scripts/entityscript.lua#L1992-L2012)、[初始化](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L774-L779)、[段回调](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L337-L350)、[fueled OnLoad](../../../raw/current/scripts/components/fueled.lua#L139-L142)、[InitializeFuelLevel](../../../raw/current/scripts/components/fueled.lua#L289-L302)
-- **失活等于销毁／不再回来，或「失活就等最低电量」**：失活保留 `_deployed` 与出生点；但只有正常失活时电量低于 `LOW_FUEL_PCT`（2%）或燃料归零且仍部署才置 `_waitforminbattery`，屏幕外失活还先有 2 秒延时且传送后若被唤醒就直接退出。标了等待的实例要充到当前段 ≥3 才启动周期观察，未标等待的已部署实例可直接观察；周期任务仍要有可拾取／可存入目标才 `OnDeploy`。并非所有失活都进入等最低电量分支。[失活](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L233-L266)、[再激活](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L205-L231)、[阈值](../../../raw/current/scripts/tuning.lua#L3720)
+- **把「构造时无直接 AddComponent」读成「新造实体不能部署」，或把旧档空电读成「组件从未挂出」**：三个状态要分开。① `fn` 里确实没有直接 `AddComponent("deployable")` 语句；② 工厂末尾用正值 `WINONA_STORAGE_ROBOT_FUEL` 初始化，`InitializeFuelLevel` 触发 `OnSectionChanged(4, 0)` 的 `oldsection==0` 分支把 `deployable` 挂上，所以工厂返回的新实体已可部署；③ 旧档空电走的是「先挂后卸」，不是「从未挂出」：`SpawnSaveRecord` 先按工厂生成实体（此时满燃料态、`deployable` 已挂、段位 4），再 `SetPersistData` 恢复存档，且逐组件 `OnLoad` 先于宿主 `OnLoad` 执行；`fueled:OnLoad` 读到 `data.fuel = 0`，Lua 中 0 为真，仍调用 `InitializeFuelLevel(0)`，段位由 4→0 触发段回调，宿主在 `newsection == 0` 分支把先前挂上的 `deployable` 移除（运行中被扣到 `newsection==0` 也走同一分支）。空电实例最终不可部署，是读档后被卸除的结果，而非工厂没挂。[生成再恢复存档](../../../raw/current/scripts/mainfunctions.lua#L464-L503)、[组件 OnLoad 先于宿主](../../../raw/current/scripts/entityscript.lua#L2000-L2020)、[初始化](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L774-L779)、[段回调](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L337-L350)、[fueled OnLoad](../../../raw/current/scripts/components/fueled.lua#L139-L142)、[InitializeFuelLevel](../../../raw/current/scripts/components/fueled.lua#L289-L302)
+- **失活等于销毁／不再回来，或「失活就等最低电量」**：失活保留 `_deployed` 与出生点；但只有正常失活时电量低于 `LOW_FUEL_PCT`（2%）或燃料归零且仍部署才置 `_waitforminbattery`，屏幕外失活还先有 2 秒延时且传送后若被唤醒就直接退出。标了等待的实例要充到当前段 ≥3 才启动周期观察，未标等待的已部署实例可直接观察；周期任务仍要有可拾取／可存入目标才 `OnDeploy`。并非所有失活都进入等最低电量分支。[失活](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L233-L266)、[再激活](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L205-L231)、[阈值](../../../raw/current/scripts/tuning.lua#L3738)
 - **把电路入口当固定半径**：`circuitnode` 范围含 footprint 修正且 `rangeincludesfootprint = true`，不能把 `finder` 半径或对端满额标签当所有入口硬约束。[接线](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L736-L742)
 - **接线火花当未注册 FX**：本文件的 `DoWireSparks` 生成的是 `prefabs` 列表里声明的 `winona_battery_sparks`，与传送台的未注册内部火花不同。[资源](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L10-L13)、[火花](../../../raw/current/scripts/prefabs/winona_storage_robot.lua#L612-L622)
 
@@ -60,5 +60,7 @@ status: active
 - 游戏运行：未运行；部署、失活再激活、充能与屏幕外搬运待实测。
 
 相关：[[reference/prefabs/storage-robots]]、[[reference/prefabs/wagpunk-bits]]
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/machinery-automation-index|机械、自动化与角色装备边界（暂行索引）]]、[[index/reference/prefabs/index|Prefab 索引]]。

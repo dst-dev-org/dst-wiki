@@ -1,12 +1,12 @@
 ---
 title: "useableitem"
 created: "2026-10-11"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: "component"
 summary: "为已装备物品接入一次开始／停止使用，明确 inuse、回调返回与收尾责任。"
 aliases: ["已装备物品右键", "物品主动使用", "开始停止使用", "使用状态", "useableitem"]
 tags: ["component", "equipment", "callback", "lifecycle"]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["actions.lua", "componentactions.lua", "components/useableitem.lua", "prefabs/armor_snurtleshell.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -17,10 +17,10 @@ status: "active"
 
 ## 快速判断
 
-- 职责与适用：已装备物品的 USEITEM 开始／停止状态；不是任意背包道具的通用右键开关。[components/useableitem.lua:33](../../../raw/current/scripts/components/useableitem.lua#L33) [componentactions.lua:3055](../../../raw/current/scripts/componentactions.lua#L3055-L3063)
+- 职责与适用：已装备物品的 USEITEM 开始／停止状态；不是任意背包道具的通用右键开关。[components/useableitem.lua:33](../../../raw/current/scripts/components/useableitem.lua#L33) [componentactions.lua:3064](../../../raw/current/scripts/componentactions.lua#L3064-L3072)
 - 优先使用：SetOnUseFn／SetOnStopUseFn，并设计实际结束事件／卸装清理。[components/useableitem.lua:25](../../../raw/current/scripts/components/useableitem.lua#L25)
 - 重要副作用：onuse 只要不明确返回 false 就维持 inuse，后续交互被阻止；onuse 参数仅 inst。[components/useableitem.lua:37](../../../raw/current/scripts/components/useableitem.lua#L37)
-- 修改边界：默认动作检查装备、cannotuse 与 inventory 开启条件；组件不会自动安排持续任务或监听通用停止事件。[actions.lua:3306](../../../raw/current/scripts/actions.lua#L3306)
+- 修改边界：默认动作检查装备、cannotuse 与 inventory 开启条件；组件不会自动安排持续任务或监听通用停止事件。[actions.lua:3307](../../../raw/current/scripts/actions.lua#L3307)
 
 ## 关键接口
 
@@ -45,7 +45,7 @@ status: "active"
 
 ## 常见陷阱与限制
 
-- **回调拿第二个参数当使用者**：StartUsingItem 不向 onuse 传 doer，即使 ACTION 调用带了额外参数；从明确归属取 owner 并判空。[components/useableitem.lua:37](../../../raw/current/scripts/components/useableitem.lua#L37) [actions.lua:3319](../../../raw/current/scripts/actions.lua#L3319)
+- **回调拿第二个参数当使用者**：StartUsingItem 不向 onuse 传 doer，即使 ACTION 调用带了额外参数；从明确归属取 owner 并判空。[components/useableitem.lua:37](../../../raw/current/scripts/components/useableitem.lua#L37) [actions.lua:3320](../../../raw/current/scripts/actions.lua#L3320)
 - **只写 onuse 后永远点不动**：默认 nil 保持 inuse；一次性操作返回 false 或设计匹配 StopUsingItem。[components/useableitem.lua:40](../../../raw/current/scripts/components/useableitem.lua#L40)
 - **移组件触发 onstopuse**：OnRemoveFromEntity 只移 inuse 标签，不调业务清理；须明确停止并取消自己的任务／监听。[components/useableitem.lua:21](../../../raw/current/scripts/components/useableitem.lua#L21)
 
@@ -59,3 +59,4 @@ status: "active"
 
 相关：[[reference/components/equippable]]；[[reference/components/inventoryitem#生命周期]]；[[reference/components/spellcaster]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

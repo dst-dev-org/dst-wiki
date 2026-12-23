@@ -1,13 +1,13 @@
 ---
 title: "知更鸟蛋冰箱持续霜气特效（icebox_kitchen_fx）"
 created: "2026-10-29"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "知更鸟蛋冰箱皮肤的持续霜气动画实体：开箱时在冰箱处生成，关箱或移除宿主时播退场动画再移除。"
 aliases: ["icebox_kitchen_fx", "知更鸟蛋冰箱霜气", "知更鸟蛋冰箱冷气", "知更鸟蛋冰箱特效", "icebox_kitchen"]
 tags: [prefab, fx, lifecycle, server-client]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/icebox_kitchen_fx.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "components/container.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,13 +29,13 @@ status: active
 |---|---|---|
 | `icebox_kitchen_fx` | fn → Transform／AnimState／Network＋FX 标签 → SetPristine → 主模拟 PushAnimation("loop")、persists=false、安装 Kill | 单一注册；bank icebox_kitchen（皮肤 dynamic 动画包）、build ice_box、动画 pre 后排队 loop 段（未显式传循环参数）、SetFinalOffset(1)。[构造](../../../raw/current/scripts/prefabs/icebox_kitchen_fx.lua#L19-L46)、[注册](../../../raw/current/scripts/prefabs/icebox_kitchen_fx.lua#L48) |
 
-皮肤键 `STRINGS.SKIN_NAMES.icebox_kitchen` 为“知更鸟蛋冰箱”（官方译名）；未发现 FX 注册名的直接 NAMES 翻译条目，标题中“持续霜气特效”是已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L398449-L398452)
+皮肤键 `STRINGS.SKIN_NAMES.icebox_kitchen` 为“知更鸟蛋冰箱”（官方译名）；未发现 FX 注册名的直接 NAMES 翻译条目，标题中“持续霜气特效”是已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L401724-L401727)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 来源：icebox_kitchen 皮肤 | fx_prefab 表存入 SKIN_FX_PREFAB，icebox_init_fn 读出第 1 项为 frost_fx 并监听 onopen／onclose／onremove | 主模拟；placer 分支只设皮肤外观、不接 FX | [[reference/prefabs/icebox#皮肤差异与开箱特效]]；[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7156-L7167)、[映射保存](../../../raw/current/scripts/prefabskin.lua#L4146-L4148)、[初始化](../../../raw/current/scripts/prefabskin.lua#L3756-L3783) |
+| 来源：icebox_kitchen 皮肤 | fx_prefab 表存入 SKIN_FX_PREFAB，icebox_init_fn 读出第 1 项为 frost_fx 并监听 onopen／onclose／onremove | 主模拟；placer 分支只设皮肤外观、不接 FX | [[reference/prefabs/icebox#皮肤差异与开箱特效]]；[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7254-L7265)、[映射保存](../../../raw/current/scripts/prefabskin.lua#L4153-L4155)、[初始化](../../../raw/current/scripts/prefabskin.lua#L3756-L3783) |
 | 宿主事件：onopen／onclose | 容器组件开／关时推送事件，宿主监听后生成或 Kill 本实体 | 监听装在冰箱宿主上，本实体不监听事件 | [[reference/components/container#关键接口]]；[开](../../../raw/current/scripts/components/container.lua#L656)、[关](../../../raw/current/scripts/components/container.lua#L719)、[宿主监听](../../../raw/current/scripts/prefabskin.lua#L3771-L3777) |
 | 宿主清理协议：Kill | icebox_closed 调用本工厂安装的 inst.Kill：等当前动画播完→播 pst→延时 pst 长度＋2 帧后 Remove；_killtask 防重复调度 | 仅主模拟安装；同一实体重复 Kill 被挡 | [Kill](../../../raw/current/scripts/prefabs/icebox_kitchen_fx.lua#L13-L17)、[安装](../../../raw/current/scripts/prefabs/icebox_kitchen_fx.lua#L43)、[宿主](../../../raw/current/scripts/prefabskin.lua#L3749-L3754) |
 | 皮肤符号覆盖 | 生成时对 cold_air／blink_dot 两符号 OverrideItemSkinSymbol 指向皮肤 build，基 build 仍为 ice_box | 生成时一次设置；符号内含未解包 | [覆盖](../../../raw/current/scripts/prefabskin.lua#L3739-L3746) |
@@ -63,3 +63,4 @@ status: active
 返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

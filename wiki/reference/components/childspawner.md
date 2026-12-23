@@ -1,12 +1,12 @@
 ---
 title: "childspawner"
 created: "2026-10-19"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: component
 summary: "管理巢内储备、在外子体、补员与回巢；含洞穴／地表洞口蝙蝠的昼夜出巢接线。"
 aliases: ["蜂箱多两只蜜蜂", "巢穴生成生物", "子体回巢", "洞穴黄昏刷新蝙蝠", "蝙蝠出巢", "洞口蝙蝠", "洞内蝙蝠洞出巢", "地表洞口蝙蝠出巢", "childspawner"]
 tags: [component, creature, building, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/childspawner.lua", "components/homeseeker.lua", "prefabs/beebox.lua", "prefabs/beehive.lua", "prefabs/batcave.lua", "prefabs/cave_entrance.lua", "worldsettingsutil.lua", "actions.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -88,7 +88,7 @@ end)
 ## 常见陷阱与限制
 
 - **把回家当重新 SpawnPrefab**：正确接收是去外出记录、Remove 子体、加储备；手动额外生成或再次 TakeOwnership 会造成重复实体／账目。家园引用与登记是两回事。[生成入账](../../../raw/current/scripts/components/childspawner.lua#L615-L633) [接收](../../../raw/current/scripts/components/childspawner.lua#L668-L715)
-- **只给生物 SetHome 就往任意建筑回家**：childspawner 拒绝未登记者；通用 GOHOME 对没有 spawner／childspawner／hideout 的目标会发事件并移除生物，不能用作安全校验。[动作](../../../raw/current/scripts/actions.lua#L2956-L2976)
+- **只给生物 SetHome 就往任意建筑回家**：childspawner 拒绝未登记者；通用 GOHOME 对没有 spawner／childspawner／hideout 的目标会发事件并移除生物，不能用作安全校验。[动作](../../../raw/current/scripts/actions.lua#L2957-L2977)
 - **停出巢等于巢不再补员／清空**：两个开关独立，StopSpawning 不影响在外实体；重复设容量可能立即补储备，不能作为纯 UI 配置操作。[开关](../../../raw/current/scripts/components/childspawner.lua#L134-L163) [容量](../../../raw/current/scripts/components/childspawner.lua#L315-L321)
 - **把头注释 delay／newchilddelay 当现行 API**：实际构造和计时接口是 spawnperiod／regenperiod、两个开关及可选外部计时；按实现配置，不按旧注释推断 nil 的禁用语义。[旧注释](../../../raw/current/scripts/components/childspawner.lua#L1-L6) [实际初值](../../../raw/current/scripts/components/childspawner.lua#L69-L99)
 
@@ -103,3 +103,4 @@ end)
 - 结构检查：格式、来源、链接／锚点、大小及唯一登记通过；完整 modmain 示例通过已有 Full Moon Lua 5.1 syntax-only。位置／语法检查不证明游戏行为。
 - 游戏运行：未运行；新建／读档、换季、世界禁用、满员／超额、归巢、捕获／死亡、离屏／唤醒及多模组包装顺序待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

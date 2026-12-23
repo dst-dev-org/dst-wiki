@@ -1,12 +1,12 @@
 ---
 title: "熔炉酸蚀蝎与酸液（peghook）"
 created: "2026-11-28"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "核对酸蚀蝎、酸液弹体及三个演出特效的公共工厂，定位酸蚀蝎酸液的父实体事件与生命状态、画面叠层消费者。"
 aliases: ["peghook", "peghook_projectile", "peghook_spitfx", "peghook_hitfx", "peghook_splashfx", "peghook_dot", "酸蚀蝎", "酸蚀蝎酸液", "熔炉酸蚀提示", "酸蚀蝎弹体"]
 tags: [prefab, creature, event, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lavaarena_peghook.lua", "prefabs/lavaarena.lua", "prefabs/player_common.lua", "components/lavaarenamobtracker.lua", "components/combat.lua", "components/weapon.lua", "components/complexprojectile.lua", "components/healthsyncer.lua", "components/pethealthbar.lua", "widgets/controls.lua", "widgets/statusdisplays_lavaarena.lua", "widgets/healthbadge.lua", "widgets/teamstatusbars.lua", "widgets/teammatehealthbadge.lua", "widgets/fumeover.lua", "screens/playerhud.lua", "standardcomponents.lua", "prefablist.lua", "entityscript.lua", "strings.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -23,9 +23,9 @@ status: active
 
 ## 注册与构造
 
-`PREFABFILES` 加载 `lavaarena_peghook`。熔炉世界工厂另将本体 `peghook` 列为预载依赖。弹体、酸液和三种演出 FX 由同文件返回，预载关系见下文各自的依赖表。[文件入口](../../../raw/current/scripts/prefablist.lua#L651) [世界依赖](../../../raw/current/scripts/prefabs/lavaarena.lua#L28-L36) [世界工厂](../../../raw/current/scripts/prefabs/lavaarena.lua#L158) [注册表](../../../raw/current/scripts/prefabs/lavaarena_peghook.lua#L313-L318)
+`PREFABFILES` 加载 `lavaarena_peghook`。熔炉世界工厂另将本体 `peghook` 列为预载依赖。弹体、酸液和三种演出 FX 由同文件返回，预载关系见下文各自的依赖表。[文件入口](../../../raw/current/scripts/prefablist.lua#L654) [世界依赖](../../../raw/current/scripts/prefabs/lavaarena.lua#L28-L36) [世界工厂](../../../raw/current/scripts/prefabs/lavaarena.lua#L158) [注册表](../../../raw/current/scripts/prefabs/lavaarena_peghook.lua#L313-L318)
 
-下表各工厂都有网络实体和 `SetPristine` 分界，主模拟负责表中列出的后置或清理。简中专名来自 `STRINGS.NAMES.PEGHOOK` 和 `STRINGS.NAMES.PEGHOOK_DOT`。其余四项未找到对应的 `STRINGS.NAMES` 专名，文中用注册名定位，表内用途取自各工厂。弹体另设 `peghook` 为显示名覆盖键。[名称定义](../../../raw/current/scripts/strings.lua#L2879-L2891) [两条译名](../../../raw/current/scripts/languages/chinese_s.po#L346840-L346847) [弹体覆盖](../../../raw/current/scripts/prefabs/lavaarena_peghook.lua#L168)
+下表各工厂都有网络实体和 `SetPristine` 分界，主模拟负责表中列出的后置或清理。简中专名来自 `STRINGS.NAMES.PEGHOOK` 和 `STRINGS.NAMES.PEGHOOK_DOT`。其余四项未找到对应的 `STRINGS.NAMES` 专名，文中用注册名定位，表内用途取自各工厂。弹体另设 `peghook` 为显示名覆盖键。[名称定义](../../../raw/current/scripts/strings.lua#L2888-L2900) [两条译名](../../../raw/current/scripts/languages/chinese_s.po#L349545-L349552) [弹体覆盖](../../../raw/current/scripts/prefabs/lavaarena_peghook.lua#L168)
 
 | 注册名与工厂 | 公共壳、端分界及关联 |
 |---|---|
@@ -49,9 +49,9 @@ status: active
 
 - `DoT_OnInit` 运行时才取 `inst.entity:GetParent()`。当时有父实体才向它推 `startcorrosivedebuff`，参数是酸液实体本身。`dotfn` 公共段只调度一次，无补发或重试分支。实际由谁设父、何时附着、何时移除，由活动脚本决定。[读取父实体和调度](../../../raw/current/scripts/prefabs/lavaarena_peghook.lua#L283-L306)
 - **自身血条。** 熔炉 `Controls` 创建 `Lavaarena_StatusDisplays`，其中的 `HealthBadge` 在本机玩家收到事件时，按酸液实体登记并监听其 `onremove`。只要集合非空，血条正在更新且服务器未暂停，就将其计为下降趋势并播放下降箭头。[模式分支](../../../raw/current/scripts/widgets/controls.lua#L201-L205) [自身血条](../../../raw/current/scripts/widgets/statusdisplays_lavaarena.lua#L37-L44) [事件及清理](../../../raw/current/scripts/widgets/healthbadge.lua#L82-L91) [更新与箭头](../../../raw/current/scripts/widgets/healthbadge.lua#L384-L422)
-- **队友血条。** 熔炉 `Controls` 创建 `TeamStatusBars`，后者为其他玩家绑定 `TeammateHealthBadge`。熔炉玩家挂载的 `healthsyncer` 在主模拟记录酸液并监听其移除，集合非空时可把同步状态设为下降。状态变更推送 `clienthealthstatusdirty`，队友血条收事件后调用 `GetOverTime()`，值为负时使用下降箭头动画。[模式分支](../../../raw/current/scripts/widgets/controls.lua#L201-L205) [队友绑定](../../../raw/current/scripts/widgets/teamstatusbars.lua#L19-L43) [熔炉玩家挂载](../../../raw/current/scripts/prefabs/player_common.lua#L2529-L2531) [监听与清理](../../../raw/current/scripts/components/healthsyncer.lua#L28-L40) [状态通知](../../../raw/current/scripts/components/healthsyncer.lua#L1-L2) [状态读取与写入](../../../raw/current/scripts/components/healthsyncer.lua#L71-L121) [界面订阅](../../../raw/current/scripts/widgets/teammatehealthbadge.lua#L61-L71) [箭头回调](../../../raw/current/scripts/widgets/teammatehealthbadge.lua#L108-L116) [[reference/components/healthsyncer#关键接口]]
+- **队友血条。** 熔炉 `Controls` 创建 `TeamStatusBars`，后者为其他玩家绑定 `TeammateHealthBadge`。熔炉玩家挂载的 `healthsyncer` 在主模拟记录酸液并监听其移除，集合非空时可把同步状态设为下降。状态变更推送 `clienthealthstatusdirty`，队友血条收事件后调用 `GetOverTime()`，值为负时使用下降箭头动画。[模式分支](../../../raw/current/scripts/widgets/controls.lua#L201-L205) [队友绑定](../../../raw/current/scripts/widgets/teamstatusbars.lua#L19-L43) [熔炉玩家挂载](../../../raw/current/scripts/prefabs/player_common.lua#L2530-L2532) [监听与清理](../../../raw/current/scripts/components/healthsyncer.lua#L28-L40) [状态通知](../../../raw/current/scripts/components/healthsyncer.lua#L1-L2) [状态读取与写入](../../../raw/current/scripts/components/healthsyncer.lua#L71-L121) [界面订阅](../../../raw/current/scripts/widgets/teammatehealthbadge.lua#L61-L71) [箭头回调](../../../raw/current/scripts/widgets/teammatehealthbadge.lua#L108-L116) [[reference/components/healthsyncer#关键接口]]
 - **其他公共消费者。** HUD 的 `FumeOver` 收到本机玩家的酸蚀事件后启用 `over` 并停用 `top` 层，酸液移除时更新叠层。宠物健康条在实际绑定宠物时监听该宠物的酸蚀事件，供状态趋势消费。[FumeOver 挂载](../../../raw/current/scripts/screens/playerhud.lua#L202) [叠层订阅](../../../raw/current/scripts/widgets/fumeover.lua#L116-L133) [宠物订阅](../../../raw/current/scripts/components/pethealthbar.lua#L295-L301) [宠物趋势](../../../raw/current/scripts/components/pethealthbar.lua#L314-L318)
-- 世界公共初始化添加 `lavaarenamobtracker`，酸蚀蝎的工厂在端分界前查组件并登记，登记项在实体移除时回收。活动后置中的战斗组件与技能脚本要另外核对。[世界挂载](../../../raw/current/scripts/prefabs/lavaarena.lua#L124) [本体登记](../../../raw/current/scripts/prefabs/lavaarena_peghook.lua#L68-L80) [跟踪与回收](../../../raw/current/scripts/components/lavaarenamobtracker.lua#L11-L22) [物理 helper](../../../raw/current/scripts/standardcomponents.lua#L403-L421)
+- 世界公共初始化添加 `lavaarenamobtracker`，酸蚀蝎的工厂在端分界前查组件并登记，登记项在实体移除时回收。活动后置中的战斗组件与技能脚本要另外核对。[世界挂载](../../../raw/current/scripts/prefabs/lavaarena.lua#L124) [本体登记](../../../raw/current/scripts/prefabs/lavaarena_peghook.lua#L68-L80) [跟踪与回收](../../../raw/current/scripts/components/lavaarenamobtracker.lua#L11-L22) [物理 helper](../../../raw/current/scripts/standardcomponents.lua#L411-L429)
 
 ## 常见陷阱与限制
 
@@ -62,5 +62,6 @@ status: active
 
 - 源码审阅（2026-11-28，Steam build `26797476`）覆盖六个注册、公共弹体与两种 FX 清理、名字覆盖、父实体通知及其公开消费者。
 - 按注册名、事件及 SG／Brain 词根检索公共 `scripts`。本快照缺活动服务端实现，刷怪、发射、命中、酸液附着及实际结算未核。动画包内容及帧长未核，未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/lavaarena-index|熔炉]]。

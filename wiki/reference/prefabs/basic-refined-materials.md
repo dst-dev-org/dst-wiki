@@ -1,12 +1,12 @@
 ---
 title: 基础精炼材料（boards、cutstone、rope、papyrus）
 created: "2026-11-08"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: 四种由采集材料精炼得到的基础建造材料（木板、石砖、绳子、莎草纸）：注册与构造、配方产出（含 Woodie／Walter 专属替代）、堆叠／燃料／修补参数与进贡／使用方向的实际接线。
 aliases: ["boards", "cutstone", "rope", "papyrus", "木板", "石砖", "绳子", "莎草纸", "精炼材料", "精制材料"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/boards.lua", "prefabs/cutstone.lua", "prefabs/rope.lua", "prefabs/papyrus.lua", "recipes.lua", "prefabs/woodie.lua", "prefabs/antlion.lua", "prefabs/pigking.lua", "prefabs/vault_lobby_exit.lua", "actions.lua", "tuning.lua", "constants.lua", "components/stackable.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 
 - 职责与适用：四个独立文件注册的 `inventoryitem` 建造材料（无共享工厂，同套标准 helper 骨架）：`boards`（木板）、`cutstone`（石砖）、`rope`（绳子）、`papyrus`（莎草纸）。可借鉴：精炼物品的标准接线与"配方产出→建造消费"链路。[boards 注册](../../../raw/current/scripts/prefabs/boards.lua#L57)、[cutstone 注册](../../../raw/current/scripts/prefabs/cutstone.lua#L50)、[rope 注册](../../../raw/current/scripts/prefabs/rope.lua#L81)、[papyrus 注册](../../../raw/current/scripts/prefabs/papyrus.lua#L51)
 - 优先使用：查配方产出与专属替代见[获取途径](#获取途径与入栏路径)；调参数查[数值表](#数值与参数)；采集侧原料见 [[reference/prefabs/basic-gathered-materials]]；矿物原料见 [[reference/prefabs/basic-mineral-materials]]。
-- 重要副作用：rope 挂 `useabletargeteditem`——对 `canrope` 目标使用时走 `ACTIONS.USEITEMON.fn` → `useabletargeteditem:StartUsingItem` → `target:OnUsedRope`（"TIE_ONTO" 只是 `GetUseItemOnVerb` 返回的界面动词文案键，不是动作名）；cutstone 设 `inventoryitem:SetSinks(true)` 并带 `rocktribute`（蚁狮进贡）；boards/papyrus/rope 挂 fuel＋可燃，cutstone 不可燃。[rope 使用接线](../../../raw/current/scripts/prefabs/rope.lua#L10-L27)、[USEITEMON 动作](../../../raw/current/scripts/actions.lua#L3351-L3363)、[cutstone sinks](../../../raw/current/scripts/prefabs/cutstone.lua#L33-L34)
+- 重要副作用：rope 挂 `useabletargeteditem`——对 `canrope` 目标使用时走 `ACTIONS.USEITEMON.fn` → `useabletargeteditem:StartUsingItem` → `target:OnUsedRope`（"TIE_ONTO" 只是 `GetUseItemOnVerb` 返回的界面动词文案键，不是动作名）；cutstone 设 `inventoryitem:SetSinks(true)` 并带 `rocktribute`（蚁狮进贡）；boards/papyrus/rope 挂 fuel＋可燃，cutstone 不可燃。[rope 使用接线](../../../raw/current/scripts/prefabs/rope.lua#L10-L27)、[USEITEMON 动作](../../../raw/current/scripts/actions.lua#L3352-L3364)、[cutstone sinks](../../../raw/current/scripts/prefabs/cutstone.lua#L33-L34)
 - 修改边界：组件在主模拟（`SetPristine` 分支后）挂载；本页不覆盖 boards 的建造消费方清单与 woodie_boards／walter_rope 专属配方内部行为（仅核验产出入口）。
 
 ## 注册与构造
@@ -57,9 +57,9 @@ tuning 基准同采集页（`seg_time`=30、`STACK_SIZE_LARGEITEM`=10、`STACK_S
 | `rope` | 未设→默认 20 | `MED_FUEL`=45 | `LARGE_BURNTIME`=30 | 有 | 否 | 无 repairer |
 | `papyrus` | `STACK_SIZE_SMALLITEM`=40 | `SMALL_FUEL`=15 | `SMALL_BURNTIME`=7.5 | 有 | 否 | 无 repairer |
 
-注意 rope 的燃烧时长（`LARGE_BURNTIME`=seg_time=30 秒）**小于**其燃料值（`MED_FUEL`=seg_time×1.5=45 秒喂出）：燃料值是喂给 `fueled` 对象的秒数、燃烧时长是自身燃尽秒数，两条数值各取不同 tuning 档、彼此独立。[rope fuel](../../../raw/current/scripts/prefabs/rope.lua#L66-L71)、[tuning L1674-L1683](../../../raw/current/scripts/tuning.lua#L1674-L1683)、[修补值](../../../raw/current/scripts/tuning.lua#L2104-L2117)
+注意 rope 的燃烧时长（`LARGE_BURNTIME`=seg_time=30 秒）**小于**其燃料值（`MED_FUEL`=seg_time×1.5=45 秒喂出）：燃料值是喂给 `fueled` 对象的秒数、燃烧时长是自身燃尽秒数，两条数值各取不同 tuning 档、彼此独立。[rope fuel](../../../raw/current/scripts/prefabs/rope.lua#L66-L71)、[tuning L1684-L1693](../../../raw/current/scripts/tuning.lua#L1684-L1693)、[修补值](../../../raw/current/scripts/tuning.lua#L2114-L2127)
 
-名称键经简中 .po `msgctxt` 核验：`NAMES.BOARDS`=木板（Boards）、`NAMES.CUTSTONE`=石砖（Cut Stone）、`NAMES.ROPE`=绳子（Rope）、`NAMES.PAPYRUS`=莎草纸（Papyrus）。[BOARDS](../../../raw/current/scripts/languages/chinese_s.po#L339670-L339672)、[CUTSTONE](../../../raw/current/scripts/languages/chinese_s.po#L342050-L342052)、[ROPE](../../../raw/current/scripts/languages/chinese_s.po#L348875-L348877)、[PAPYRUS](../../../raw/current/scripts/languages/chinese_s.po#L346830-L346832)
+名称键经简中 .po `msgctxt` 核验：`NAMES.BOARDS`=木板（Boards）、`NAMES.CUTSTONE`=石砖（Cut Stone）、`NAMES.ROPE`=绳子（Rope）、`NAMES.PAPYRUS`=莎草纸（Papyrus）。[BOARDS](../../../raw/current/scripts/languages/chinese_s.po#L342320-L342322)、[CUTSTONE](../../../raw/current/scripts/languages/chinese_s.po#L344715-L344717)、[ROPE](../../../raw/current/scripts/languages/chinese_s.po#L351580-L351582)、[PAPYRUS](../../../raw/current/scripts/languages/chinese_s.po#L349535-L349537)
 
 ## 关联机制导航
 
@@ -84,7 +84,7 @@ tuning 基准同采集页（`seg_time`=30、`STACK_SIZE_LARGEITEM`=10、`STACK_S
 
 - 前提与选择：服务端 `modmain.lua`；rope 的 `useabletargeteditem` 模式适合"手持材料对世界目标执行动作"的需求：目标端只需带 `canrope` 标签并实现 `OnUsedRope`，材料端不改。
 - 生效与撤销：玩家对目标使用 rope 走 `ACTIONS.USEITEMON.fn` → `useabletargeteditem:StartUsingItem` → `OnUseFn`（即 `OnUsedRope`），成功与否由 `target:OnUsedRope` 返回值决定（`success, reason`）；rope 在成功路径不锁定 in-use 状态（`DoStaticTaskInTime(0, ResetInUse)`），失败返回原因并保持可再用。
-- 原版依据：公共端 `UseableTargetedItem_ValidTarget` 过滤目标，`GetUseItemOnVerb` 返回的 "TIE_ONTO" 是界面动词文案键（动作本身是 USEITEMON）；当前快照唯一原版目标是宝库出口裂隙（`vault_lobby_exit`）。[rope 逻辑](../../../raw/current/scripts/prefabs/rope.lua#L6-L31)、[USEITEMON 动作](../../../raw/current/scripts/actions.lua#L3351-L3363)、[目标侧](../../../raw/current/scripts/prefabs/vault_lobby_exit.lua#L295-L297)
+- 原版依据：公共端 `UseableTargetedItem_ValidTarget` 过滤目标，`GetUseItemOnVerb` 返回的 "TIE_ONTO" 是界面动词文案键（动作本身是 USEITEMON）；当前快照唯一原版目标是宝库出口裂隙（`vault_lobby_exit`）。[rope 逻辑](../../../raw/current/scripts/prefabs/rope.lua#L6-L31)、[USEITEMON 动作](../../../raw/current/scripts/actions.lua#L3352-L3364)、[目标侧](../../../raw/current/scripts/prefabs/vault_lobby_exit.lua#L295-L297)
 
 ```lua
 -- modmain.lua：让 rope 也能对自定义目标使用（目标端示例）
@@ -118,3 +118,4 @@ end)
 
 返回 [[index/reference/prefabs/base-and-mineral-materials-index|基础与矿物材料]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

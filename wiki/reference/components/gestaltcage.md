@@ -1,12 +1,12 @@
 ---
 title: "gestaltcage"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "织影牢笼工具组件：瞄准 gestaltcapturable 目标并触发捕获，成功后移除本体并生成对应等级的填充牢笼。"
 aliases: ["gestaltcage", "织影牢笼", "gestalt捕获", "牢笼工具"]
 tags: [component, item]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/gestaltcage.lua", "prefabs/gestalt_cage.lua", "actions.lua", "components/gestaltcapturable.lua"]
 reliability: verified
@@ -19,7 +19,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：装在手持牢笼物品上；管理对 gestaltcapturable 目标的瞄准状态（OnTarget／OnUntarget）与捕获（Capture）。([gestaltcage.lua:40-58](../../../raw/current/scripts/components/gestaltcage.lua#L40-L58)
-- 优先使用：捕获走原版 `POUNCECAPTURE` 动作链（动作 → 组件 Capture），不要绕过动作直接调；瞄准由玩家状态图在攻击流程调 OnTarget／OnUntarget。([actions.lua:6580-6589](../../../raw/current/scripts/actions.lua#L6580-L6589)
+- 优先使用：捕获走原版 `POUNCECAPTURE` 动作链（动作 → 组件 Capture），不要绕过动作直接调；瞄准由玩家状态图在攻击流程调 OnTarget／OnUntarget。([actions.lua:6588-6597](../../../raw/current/scripts/actions.lua#L6588-L6597)
 - 重要副作用：Capture 成功即 `self.inst:Remove()` 本体，并在"最外层持有者"位置生成 `gestalt_cage_filled<level>`；目标先收到 `OnCaptured`。([gestaltcage.lua:19-37](../../../raw/current/scripts/components/gestaltcage.lua#L19-L37)
 - 修改边界：未启用 gestaltcapturable、目标失效或 doer 距目标超过 1 时返回 `false, "MISSED"`，本体保留。([gestaltcage.lua:11-17](../../../raw/current/scripts/components/gestaltcage.lua#L11-L17)
 
@@ -57,3 +57,4 @@ inst:AddComponent("gestaltcage")
 - 游戏运行：未运行；未复现完整捕获流程。
 - 结构检查：validate_page.py 通过；validate_source_links.py --strict 通过（本批 16 页合并执行）。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

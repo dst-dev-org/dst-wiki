@@ -1,12 +1,12 @@
 ---
 title: "dockmanager"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "世界级码头瓦片管理器：在地图网格上登记 MONKEY_DOCK 瓦片的根连接、耐久与破损实体，处理建造、损伤修复、断裂队列与沉没清算。"
 aliases: ["dockmanager", "码头管理器", "monkey dock", "码头瓦片", "码头破坏"]
 tags: [component, building, data]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/dockmanager.lua", "prefabs/world.lua", "tuning.lua", "prefabs/dock_kit.lua", "prefabs/dock_damage.lua"]
 reliability: verified
 validation: source-reviewed
@@ -26,7 +26,7 @@ status: active
 
 | 接口／字段 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
-| `CreateDockAtPoint(x,y,z, dock_tile_type)`／`AtTile(tx,ty,…)` | → bool | 瓦片直接 SetTile 成码头类型；有 undertile 组件时先读底瓦并在 SetTile 后回写（绕过农耕回调清空底瓦的行为），然后登记根数据与满耐久（`MONKEYISLANDDOCK_HEALTH=300`）。[创建](../../../raw/current/scripts/components/dockmanager.lua#L205-L228) [耐久常量](../../../raw/current/scripts/tuning.lua#L6676 |
+| `CreateDockAtPoint(x,y,z, dock_tile_type)`／`AtTile(tx,ty,…)` | → bool | 瓦片直接 SetTile 成码头类型；有 undertile 组件时先读底瓦并在 SetTile 后回写（绕过农耕回调清空底瓦的行为），然后登记根数据与满耐久（`MONKEYISLANDDOCK_HEALTH=300`）。[创建](../../../raw/current/scripts/components/dockmanager.lua#L205-L228) [耐久常量](../../../raw/current/scripts/tuning.lua#L6695 |
 | `DamageDockAtPoint(x,y,z, damage)`／`AtTile(tx,ty,…)` | → 新耐久或 nil | 无数据或已到 0 返回 nil；耐久 clamp 到 [0,300]，按比例挂/更新 `dock_damage` 实体（`setdamagepecent`），归零自动进 QueueDestroy。负 damage 即修复（会移除破损实体）。[损伤](../../../raw/current/scripts/components/dockmanager.lua#L366-L388) [修复消费](../../../raw/current/scripts/prefabs/dock_damage.lua#L27-L30) |
 | `QueueDestroyForDockAtPoint(x,y,z, dont_toss_loot?)` | — | 标记删除、播 `fx_dock_crackle`、70+随机10 帧后真删；对海面底瓦上的实体（视觉在地表者）推 `abandon_ship`，玩家另推 `onpresink`。[队列](../../../raw/current/scripts/components/dockmanager.lua#L322-L353) |
 | `DestroyDockAtPoint(x,y,z, dont_toss_loot?)` | → bool | 仅对 MONKEY_DOCK 生效：清破损实体、还原底瓦、清网格数据；若还原成海瓦，则按 walkableplatform 拆除协议对附近实体推 `onsink`、非溺亡实体落物品或 DestroyEntity，再对邻接码头跑连通复检，最后抛木板/原木碎片。[销毁](../../../raw/current/scripts/components/dockmanager.lua#L231-L320) |
@@ -78,6 +78,7 @@ end
 
 相关：[[reference/components/undertile]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

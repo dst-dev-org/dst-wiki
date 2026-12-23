@@ -1,12 +1,12 @@
 ---
 title: "channelcastable"
 created: "2026-10-20"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "持续施法物品的使用者／效果回调桥接，通过人物 channelcaster 成对结束，保留技能动态挂载与卸装清理。"
 aliases: ["服务端停止打火机持续吸火", "持续施法物品", "channelcastable"]
 tags: [component, item, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/channelcastable.lua", "components/channelcaster.lua", "prefabs/lighter.lua", "prefabs/player_common.lua", "actions.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -55,7 +55,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **直接调 OnStartChanneling 就完成使用者交接**：它只做物品端握手，换 user 前没有自动清旧人物组件；正常动作先检查物品未被占用，再调人物入口。（26148036 核验：R-01 START／STOP_CHANNELCAST 定义加 `invalid_hold_action=true`，不可长按连发，消费点 playercontroller.lua:4623）[动作](../../../raw/current/scripts/actions.lua#L4316-L4329) [禁长按](../../../raw/current/scripts/actions.lua#L488-L489)
+- **直接调 OnStartChanneling 就完成使用者交接**：它只做物品端握手，换 user 前没有自动清旧人物组件；正常动作先检查物品未被占用，再调人物入口。（26148036 核验：R-01 START／STOP_CHANNELCAST 定义加 `invalid_hold_action=true`，不可长按连发，消费点 playercontroller.lua:4686）[动作](../../../raw/current/scripts/actions.lua#L4317-L4330) [禁长按](../../../raw/current/scripts/actions.lua#L488-L489)
 - **删物品 user 就能干净取消**：会绕开原效果、移动来源、newstate 监听与人物停止事件；用公开 StopChanneling。[停止](../../../raw/current/scripts/components/channelcaster.lua#L75-L98)
 - **初始没有组件说明这个物品不支持持续施法**：原打火机按技能动态安装，活跃卸装还会移除；按实际条件取当前实例。[宿主](../../../raw/current/scripts/prefabs/lighter.lua#L113-L146)
 
@@ -66,3 +66,4 @@ end)
 - 结构检查：本批格式、来源、链接／行号、大小与登记通过；完整取消事件例通过已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；技能取得／失去、动态重建、吸火取消／卸装、FX／移动恢复和其他模组交接待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

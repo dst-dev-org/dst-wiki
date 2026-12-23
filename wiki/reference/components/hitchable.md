@@ -1,12 +1,12 @@
 ---
 title: "hitchable"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "管理被拴生物侧引用、hitched 标签与战斗解拴，配合拴柱和 Brain 完成拴住流程。"
 aliases: ["服务端释放拴牛", "被拴生物", "牛解拴", "hitchable"]
 tags: [component, creature, ai, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/hitchable.lua", "components/hitcher.lua", "prefabs/beefalo.lua", "prefabs/beefalo_groomer.lua", "brains/beefalobrain.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：被拴生物侧保存柱子引用与 canbehitched，联动 hitched 标签，并在 newcombattarget 时解拴。原牛安装此组件。[定义](../../../raw/current/scripts/components/hitchable.lua#L1-L29) [牛宿主](../../../raw/current/scripts/prefabs/beefalo.lua#L1280)
 - 优先使用：查询 GetHitch；建立关系由柱子 [[reference/components/hitcher]]:SetHitched 发起，释放可用生物侧 Unhitch 并保留双方协作，不只清一个引用。
 - 重要副作用：Unhitch 先去标签／战斗监听，再按对方状态回调柱端。生物组件本身不冻结移动；牛 Brain 在 hitched 且没有待到达柱时 StandStill。[释放](../../../raw/current/scripts/components/hitchable.lua#L31-L43) [Brain](../../../raw/current/scripts/brains/beefalobrain.lua#L211-L215)
-- 修改边界：HITCHUP 是让牛前往目标的请求，不是立刻建立关系；普通 MOUNT 也会拒绝已拴或正在去柱的牛。[请求](../../../raw/current/scripts/actions.lua#L2712-L2747) [骑乘限制](../../../raw/current/scripts/actions.lua#L4147-L4156)
+- 修改边界：HITCHUP 是让牛前往目标的请求，不是立刻建立关系；普通 MOUNT 也会拒绝已拴或正在去柱的牛。[请求](../../../raw/current/scripts/actions.lua#L2713-L2748) [骑乘限制](../../../raw/current/scripts/actions.lua#L4148-L4157)
 
 ## 关键接口
 
@@ -31,7 +31,7 @@ status: active
 | `Unhitch()` | 播音效、去监听、先设可拴，再通知仍处于占用状态的柱；最后清引用。内部假定柱／组件有效，无通用 IsValid 防护，不可用来修复任意损坏关系。[实现](../../../raw/current/scripts/components/hitchable.lua#L31-L39) |
 | `OnSave/OnLoad` | 返回空表／不恢复字段；本组件不保存柱 GUID、布尔或监听，不能据此承诺读档重连。[实现](../../../raw/current/scripts/components/hitchable.lua#L45-L52) |
 
-牛的 hitchto 事件记 hitchingspot、注册死亡／睡眠／点燃／移除清理；Brain 向目标提交 HITCH，动作再由柱侧建立关系。原柱回调向牛发 unhitch，牛才去掉这些监听，不能省略宿主回调。[牛事件](../../../raw/current/scripts/prefabs/beefalo.lua#L861-L880) [Brain 提交](../../../raw/current/scripts/brains/beefalobrain.lua#L165-L173) [动作](../../../raw/current/scripts/actions.lua#L2760-L2765) [装扮台回调](../../../raw/current/scripts/prefabs/beefalo_groomer.lua#L123-L133)
+牛的 hitchto 事件记 hitchingspot、注册死亡／睡眠／点燃／移除清理；Brain 向目标提交 HITCH，动作再由柱侧建立关系。原柱回调向牛发 unhitch，牛才去掉这些监听，不能省略宿主回调。[牛事件](../../../raw/current/scripts/prefabs/beefalo.lua#L861-L880) [Brain 提交](../../../raw/current/scripts/brains/beefalobrain.lua#L165-L173) [动作](../../../raw/current/scripts/actions.lua#L2761-L2766) [装扮台回调](../../../raw/current/scripts/prefabs/beefalo_groomer.lua#L123-L133)
 
 ## 典型接入
 
@@ -73,3 +73,4 @@ end)
 - 结构检查：本批格式、来源、链接／行号、大小与登记通过；完整释放事件例通过已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；实际拴住／途中请求、锁定／解锁、战斗／睡眠／移除、回调重入与多模组关系变更待实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,13 +1,13 @@
 ---
 title: "梦魇鞍具的跟随特效与暗影脚印（saddle_shadow_fx、saddle_shadow_footprint）"
 created: "2026-11-04"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "梦魇鞍具装备后的网络代理 FX：服务端同步归属与颜色，各端用 3 枚本地帧跟随 swap_saddle；骑乘时按 3.5 距离门限生成并池化 4 脚印地面贴片，卸下／换主／移除各有清理。"
 aliases: ["saddle_shadow_fx", "saddle_shadow_footprint", "梦魇鞍具特效", "影鞍特效", "暗影脚印", "鞍具脚印", "外围 FX 族"]
 tags: [prefab, fx, server-client]
 size_class: complex
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/saddle.lua", "prefabs/saddle_shadow_footprints.lua", "components/rideable.lua", "components/rider.lua", "components/colouradder.lua", "components/colouraddersync.lua", "components/updatelooper.lua", "components/highlightchild.lua", "mathutil.lua", "netvars.lua", "prefablist.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -25,14 +25,14 @@ status: active
 
 ## 注册与构造
 
-两个注册分居两个文件：`saddle.lua` 的返回同时注册 5 种鞍物品与 `saddle_shadow_fx`（[L406-L412](../../../raw/current/scripts/prefabs/saddle.lua#L407-L413)），脚印文件单独返回 `Prefab`（[L101](../../../raw/current/scripts/prefabs/saddle_shadow_footprints.lua#L101)）。`prefablist.lua` 的 `saddle_shadow_footprints` 是文件名条目（`PREFABFILES`），不是注册名（[L1079-L1080](../../../raw/current/scripts/prefablist.lua#L1079-L1080)）。
+两个注册分居两个文件：`saddle.lua` 的返回同时注册 5 种鞍物品与 `saddle_shadow_fx`（[L406-L412](../../../raw/current/scripts/prefabs/saddle.lua#L407-L413)），脚印文件单独返回 `Prefab`（[L101](../../../raw/current/scripts/prefabs/saddle_shadow_footprints.lua#L101)）。`prefablist.lua` 的 `saddle_shadow_footprints` 是文件名条目（`PREFABFILES`），不是注册名（[L1083-L1084](../../../raw/current/scripts/prefablist.lua#L1083-L1084)）。
 
 | 注册名／宿主文件 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
 | `saddle_shadow_fx`（`prefabs/saddle.lua`） | `ShadowSaddleFx`：CreateEntity → Transform／Network → `FX` → `colouraddersync` → `net_event("saddle_shadow_fx.ownerevent")` → `SetPristine`；非主模拟只监听 `ownerevent` 后返回，主模拟导出 `SetOwner`、`persists=false`（[工厂 L214-L238](../../../raw/current/scripts/prefabs/saddle.lua#L214-L238)、[端分界 L228-L232](../../../raw/current/scripts/prefabs/saddle.lua#L228-L232)） | 壳无 AnimState；`SetOwner` 尝试解旧颜色子级（`DetachChild` 实参是帧表而非壳，实际不移除旧宿主登记，见陷阱）、`SetParent(owner.entity)`、挂新宿主 `colouradder` 子级、`ownerevent:push()`，非专用端再 `SpawnFxForOwner`（[L181-L204](../../../raw/current/scripts/prefabs/saddle.lua#L181-L204)）。本地帧：非网络实体，bank／build `saddle_shadow`、`swap_loop_1..3` 循环、`SetSymbolLightOverride("red", .5)`、`SetLightOverride(.1)`、`AddOverrideBuild("hat_voidcloth")`、`highlightchild`（[L57-L80](../../../raw/current/scripts/prefabs/saddle.lua#L57-L80)） |
 | `saddle_shadow_footprint`（`prefabs/saddle_shadow_footprints.lua`） | `fn`：CreateEntity → `FX`＋`NOCLICK` → `SetCanSleep(false)`、`persists=false` → Transform／AnimState → bank／build `saddle_shadow_tracks`、`ground` → `OnGround`＋`LAYER_BACKGROUND`＋`SetSortOrder(2)` → 隐藏 4×3 offset 符号 → `updatelooper`＋`animover`（[L63-L99](../../../raw/current/scripts/prefabs/saddle_shadow_footprints.lua#L63-L99)） | 非网络贴片；`RestartFX` 重播 `ground`、随机每枚脚印的 offset（3 选 1）与 art（`swap_footprint1..4`）、重新登记逐帧淡出（[L43-L59](../../../raw/current/scripts/prefabs/saddle_shadow_footprints.lua#L43-L59)）；`OnAnimOver` 优先回池、无池则 `Remove`（[L27-L37](../../../raw/current/scripts/prefabs/saddle_shadow_footprints.lua#L27-L37)） |
 
-名称：两个注册名在 `languages/chinese_s.po` 均无 `STRINGS.NAMES.*` 键；标题中的“跟随特效”“暗影脚印”是效果描述，不是官方译名。宿主物品 `saddle_shadow` 的简中名是 `STRINGS.NAMES.SADDLE_SHADOW`＝梦魇鞍具（[L348984-L348987](../../../raw/current/scripts/languages/chinese_s.po#L348984-L348987)），只用于定位宿主。`saddle_shadow_fx` 复用物品的 `saddle_shadow` 动画包，工厂自身无 assets 声明（[注册](../../../raw/current/scripts/prefabs/saddle.lua#L413)）。
+名称：两个注册名在 `languages/chinese_s.po` 均无 `STRINGS.NAMES.*` 键；标题中的“跟随特效”“暗影脚印”是效果描述，不是官方译名。宿主物品 `saddle_shadow` 的简中名是 `STRINGS.NAMES.SADDLE_SHADOW`＝梦魇鞍具（[L351689-L351692](../../../raw/current/scripts/languages/chinese_s.po#L351689-L351692)），只用于定位宿主。`saddle_shadow_fx` 复用物品的 `saddle_shadow` 动画包，工厂自身无 assets 声明（[注册](../../../raw/current/scripts/prefabs/saddle.lua#L413)）。
 
 ## 关联机制导航
 
@@ -108,6 +108,7 @@ end
 - 分档：覆盖 2 个注册、2 个工厂文件、1 条装备→上鞍→下鞍→读档链、2 种端模型与双端本地帧协议，完整证据链超出 standard 预算（实测 17,621 字节，约 17.2 KiB），按 `complex` 记录；在 400 行／32 KiB 内。
 - 游戏运行：未运行；未验证动画包实际帧数／循环标记、跨端可见时序、晚加入与专用服务器表现。
 - 结构检查：`validate_page.py`、`validate_source_links.py --strict` 与 Lua 语法探针的实际结果见交付报告。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

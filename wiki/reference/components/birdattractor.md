@@ -1,12 +1,12 @@
 ---
 title: "birdattractor"
 created: "2026-10-24"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "给玩家提供按键累加的附近飞鸟上限与生成延迟修正，复用羽毛帽的来源增删和世界排程刷新。"
 aliases: ["birdattractor", "羽毛帽吸引鸟", "玩家附近鸟数量", "吸引飞鸟来源", "maxbirds"]
 tags: [component, creature, equipment, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/birdattractor.lua", "components/birdspawner.lua", "util/sourcemodifierlist.lua", "prefabs/player_common.lua", "prefabs/hats.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,8 +19,8 @@ status: active
 
 - 职责与适用：玩家侧保存 `spawnmodifier` 来源表；由世界 [[reference/components/birdspawner]] 读取，分别加到 `maxbirds`、`mindelay`、`maxdelay`。组件本身不生成鸟、不搜索物品，也不是一定生效的诱鸟区域。[完整定义](../../../raw/current/scripts/components/birdattractor.lua#L1-L15) [读取方](../../../raw/current/scripts/components/birdspawner.lua#L116-L122)
 - 优先使用：对已有玩家组件按独有来源增删三个键；参考羽毛帽的穿戴／卸下流程，变更后调用世界 `birdspawner:ToggleUpdate()` 重排。没有世界生成器则不假定存在同等效果。[穿戴](../../../raw/current/scripts/prefabs/hats.lua#L557-L568) [卸下](../../../raw/current/scripts/prefabs/hats.lua#L572-L582)
-- 重要副作用：这些是**加算差值**，不是倍率或最终上限；当前羽毛帽分别加 `3`、`-3`、`-5`，基础限额由 4 鸟变为 7 鸟，常规下轮延迟由 5～15 秒变为 2～10 秒，仍受世界门禁和落点影响。[默认与差值](../../../raw/current/scripts/tuning.lua#L1078-L1083) [自然数量判定](../../../raw/current/scripts/components/birdspawner.lua#L154-L165)
-- 修改边界：原版玩家在 `SetPristine` 后的服务端分支添加；没有自己的网络、存档、更新或移除钩子。不要为了撤销一次效果移除整个玩家组件，应撤销自己的来源。[端界](../../../raw/current/scripts/prefabs/player_common.lua#L2611-L2614) [挂载](../../../raw/current/scripts/prefabs/player_common.lua#L2668-L2672) [定义](../../../raw/current/scripts/components/birdattractor.lua#L3-L15)
+- 重要副作用：这些是**加算差值**，不是倍率或最终上限；当前羽毛帽分别加 `3`、`-3`、`-5`，基础限额由 4 鸟变为 7 鸟，常规下轮延迟由 5～15 秒变为 2～10 秒，仍受世界门禁和落点影响。[默认与差值](../../../raw/current/scripts/tuning.lua#L1084-L1089) [自然数量判定](../../../raw/current/scripts/components/birdspawner.lua#L154-L165)
+- 修改边界：原版玩家在 `SetPristine` 后的服务端分支添加；没有自己的网络、存档、更新或移除钩子。不要为了撤销一次效果移除整个玩家组件，应撤销自己的来源。[端界](../../../raw/current/scripts/prefabs/player_common.lua#L2612-L2615) [挂载](../../../raw/current/scripts/prefabs/player_common.lua#L2669-L2673) [定义](../../../raw/current/scripts/components/birdattractor.lua#L3-L15)
 
 ## 关键接口
 
@@ -62,3 +62,4 @@ status: active
 相关：[[reference/components/birdspawner]]、[[reference/components/equippable]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

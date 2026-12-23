@@ -1,12 +1,12 @@
 ---
 title: "皮弗娄牛铃与阴郁皮弗娄牛铃（beef_bell、shadow_beef_bell）"
 created: "2026-11-17"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "查两种牛铃的绑定、跟随、解绑与迁移，普通铃的扇形皮弗娄牛铃铛皮肤，以及阴郁铃保尸复活后的 15 天冷却和牛铃诅咒结算。"
 aliases: ["beef_bell", "shadow_beef_bell", "shadow_beef_bell_curse", "cowbell_round", "皮弗娄牛铃", "阴郁皮弗娄牛铃", "扇形皮弗娄牛铃铛", "阴郁牛铃诅咒", "牛铃", "暗影牛铃", "牛铃绑定", "牛铃召回"]
 tags: [prefab, item, recipe]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/beef_bell.lua", "prefabs/beefalo.lua", "prefabs/babybeefalo.lua", "prefabs/shadow_beef_bell_curse.lua", "prefabs/player_common.lua", "brains/beefalobrain.lua", "components/follower.lua", "components/leader.lua", "components/useabletargeteditem.lua", "components/migrationpetowner.lua", "components/worldmigrator.lua", "components/inventory.lua", "components/rechargeable.lua", "components/health.lua", "components/debuff.lua", "components/debuffable.lua", "components/trader.lua", "entityscript.lua", "recipes.lua", "tuning.lua", "fx.lua", "languages/chinese_s.po", "prefabs/skinprefabs.lua", "prefabskins.lua", "prefabskin.lua", "skin_assets.lua"]
 reliability: verified
 validation: source-reviewed
@@ -33,7 +33,7 @@ size_class: complex
 | 注册尾 | `Prefab("beef_bell", RegularFn, regular_assets)`、`Prefab("shadow_beef_bell", ShadowFn, shadow_assets, shadow_prefabs)` | 阴郁铃的预载表含 `shadow_beef_bell_curse`、`beefalo_reviving_lightning_fx`；声明不等于生成。[注册](../../../raw/current/scripts/prefabs/beef_bell.lua#L428-L430)、[预载表](../../../raw/current/scripts/prefabs/beef_bell.lua#L17-L18) |
 | `shadow_beef_bell_curse`（阴郁牛铃诅咒） | 独立注册的 debuff。主模拟创建不可见、非网络化的 `CLASSIFIED` 实体，挂 `debuff` 并接附加、脱离与读档回调；客户端构造分支排移除。 | 简中 PO 无 `STRINGS.NAMES.SHADOW_BEEF_BELL_CURSE`，此处用描述名。工厂不装掉落组件，视觉另由 `beef_bell_shadow_cursefx` 负责。[工厂与注册](../../../raw/current/scripts/prefabs/shadow_beef_bell_curse.lua#L78-L110)、[FX 消费](../../../raw/current/scripts/prefabs/shadow_beef_bell_curse.lua#L45-L55) |
 
-**名称核验**：`STRINGS.NAMES.BEEF_BELL` 为 **皮弗娄牛铃**、`STRINGS.NAMES.SHADOW_BEEF_BELL` 为 **阴郁皮弗娄牛铃**；键名与注册名同名，各命中一次。[BEEF_BELL](../../../raw/current/scripts/languages/chinese_s.po#L339395-L339397)、[SHADOW_BEEF_BELL](../../../raw/current/scripts/languages/chinese_s.po#L349340-L349342)
+**名称核验**：`STRINGS.NAMES.BEEF_BELL` 为 **皮弗娄牛铃**、`STRINGS.NAMES.SHADOW_BEEF_BELL` 为 **阴郁皮弗娄牛铃**；键名与注册名同名，各命中一次。[BEEF_BELL](../../../raw/current/scripts/languages/chinese_s.po#L342045-L342047)、[SHADOW_BEEF_BELL](../../../raw/current/scripts/languages/chinese_s.po#L352045-L352047)
 
 | 配方 | 材料 | 科技／站点 |
 |---|---|---|
@@ -42,8 +42,8 @@ size_class: complex
 
 ### 扇形皮弗娄牛铃铛
 
-- `cowbell_round` 是 `beef_bell` 的物品皮肤。注册指定 `base_prefab = "beef_bell"`，皮肤列表也从普通铃查到它。初始化把铃的动画 build 换为 `cowbell_round`，绑定仍由普通铃的 `OnUsedOnBeefalo` 处理。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L3486-L3495)、[宿主列表](../../../raw/current/scripts/prefabskins.lua#L248-L251)、[简中皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L395265-L395267)、[动画初始化](../../../raw/current/scripts/prefabskin.lua#L106-L111)、[铃的皮肤回调](../../../raw/current/scripts/prefabskin.lua#L379-L386)
-- `cowbell_round` 未绑定时用同名物品图；绑定成功后加 `nobundling`，物品图改为 `cowbell_round_linked`，解绑后恢复同名图。皮肤初始化和清除回调也根据 `nobundling` 选图，处于绑定状态时清除外观会恢复 `cowbell` build 和 `beef_bell_linked` 物品图。[绑定](../../../raw/current/scripts/prefabs/beef_bell.lua#L167-L174)、[解绑](../../../raw/current/scripts/prefabs/beef_bell.lua#L81-L87)、[换图回调](../../../raw/current/scripts/prefabskin.lua#L371-L386)、[已绑定图资源](../../../raw/current/scripts/skin_assets.lua#L108)
+- `cowbell_round` 是 `beef_bell` 的物品皮肤。注册指定 `base_prefab = "beef_bell"`，皮肤列表也从普通铃查到它。初始化把铃的动画 build 换为 `cowbell_round`，绑定仍由普通铃的 `OnUsedOnBeefalo` 处理。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L3541-L3550)、[宿主列表](../../../raw/current/scripts/prefabskins.lua#L251-L254)、[简中皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L398495-L398497)、[动画初始化](../../../raw/current/scripts/prefabskin.lua#L106-L111)、[铃的皮肤回调](../../../raw/current/scripts/prefabskin.lua#L379-L386)
+- `cowbell_round` 未绑定时用同名物品图；绑定成功后加 `nobundling`，物品图改为 `cowbell_round_linked`，解绑后恢复同名图。皮肤初始化和清除回调也根据 `nobundling` 选图，处于绑定状态时清除外观会恢复 `cowbell` build 和 `beef_bell_linked` 物品图。[绑定](../../../raw/current/scripts/prefabs/beef_bell.lua#L167-L174)、[解绑](../../../raw/current/scripts/prefabs/beef_bell.lua#L81-L87)、[换图回调](../../../raw/current/scripts/prefabskin.lua#L371-L386)、[已绑定图资源](../../../raw/current/scripts/skin_assets.lua#L111)
 
 ## 关键流程
 
@@ -64,7 +64,7 @@ size_class: complex
 
 ### 使用与拒绝
 
-对牛使用走通用 `USEITEMON`：`useabletargeteditem:StartUsingItem(target, doer)` → 本页的 `OnUsedOnBeefalo`。判定顺序与返回值如下（`failreason` 会拼成 `BEEF_BELL_` 前缀）：[入口](../../../raw/current/scripts/actions.lua#L3351-L3360)、[OnUsedOnBeefalo](../../../raw/current/scripts/prefabs/beef_bell.lua#L153-L189)
+对牛使用走通用 `USEITEMON`：`useabletargeteditem:StartUsingItem(target, doer)` → 本页的 `OnUsedOnBeefalo`。判定顺序与返回值如下（`failreason` 会拼成 `BEEF_BELL_` 前缀）：[入口](../../../raw/current/scripts/actions.lua#L3352-L3361)、[OnUsedOnBeefalo](../../../raw/current/scripts/prefabs/beef_bell.lua#L153-L189)
 
 | 结果 | 条件 | 说明 |
 |---|---|---|
@@ -77,12 +77,12 @@ size_class: complex
 
 **第二只铃的顶替**：把一只「已带牛」的铃放进背包或容器时，`OnPutInInventory` 先把 owner 解析成最终持有者（背包 → 装备者，或背包自身），再用 `GetOtherPlayerLinkedBell` 找另一只带牛的铃并丢出。玩家 owner 走 `Inventory:FindItem`：普通格、`activeitem`、`GetOverflowContainer()`（body 槽可开背包的容器）一层；箱子或其他被解析为持有者的容器走 `Container:FindItem`：一层 `slots`。任意更深的嵌套都不递归；源码注释称背包也能被拾起，所以不允许同时带两只。[OnPutInInventory](../../../raw/current/scripts/prefabs/beef_bell.lua#L128-L149)
 
-**主动解除**：`useabletargeteditem` 在使用中带 `inuse_targeted`，而铃设了 `SetInventoryDisable(true)`，所以物品栏会提供 `STOPUSINGITEM`；调用 `StopUsingItem` 会走 `OnStopUsing`：有牛时对牛调用 `UnSkin`，再 `leader:RemoveAllFollowers`、`CleanUpBell`（去 `nobundling`、按铃的当前皮肤恢复未绑定物品图、`idle1`、`nobounce=false`、`splash=true`、阴郁铃 `isbonded=false`）。[库存动作](../../../raw/current/scripts/componentactions.lua#L3072-L3080)、[StopUsingItem](../../../raw/current/scripts/components/useabletargeteditem.lua#L113-L128)、[OnStopUsing](../../../raw/current/scripts/prefabs/beef_bell.lua#L191-L199)、[CleanUpBell](../../../raw/current/scripts/prefabs/beef_bell.lua#L81-L97)
+**主动解除**：`useabletargeteditem` 在使用中带 `inuse_targeted`，而铃设了 `SetInventoryDisable(true)`，所以物品栏会提供 `STOPUSINGITEM`；调用 `StopUsingItem` 会走 `OnStopUsing`：有牛时对牛调用 `UnSkin`，再 `leader:RemoveAllFollowers`、`CleanUpBell`（去 `nobundling`、按铃的当前皮肤恢复未绑定物品图、`idle1`、`nobounce=false`、`splash=true`、阴郁铃 `isbonded=false`）。[库存动作](../../../raw/current/scripts/componentactions.lua#L3081-L3089)、[StopUsingItem](../../../raw/current/scripts/components/useabletargeteditem.lua#L113-L128)、[OnStopUsing](../../../raw/current/scripts/prefabs/beef_bell.lua#L191-L199)、[CleanUpBell](../../../raw/current/scripts/prefabs/beef_bell.lua#L81-L97)
 
 ### 跟随与召回
 
 - **绑定与跟随没有冷却或召回动作**：铃的「使用」只负责建立绑定；使用完成后牛靠自己的 Brain 跟随，铃没有主动施法、传送或召唤动作；`leaderrollcall` 也只收当前无 leader 的生物，不作用于已拴铃的牛。15 天冷却属于阴郁铃的复活，不是绑定／跟随。[Brain 跟随节点](../../../raw/current/scripts/brains/beefalobrain.lua#L217-L229)、[召唤条件](../../../raw/current/scripts/components/leaderrollcall.lua#L128-L137)
-- **跟随距离（开始与停止分开）**：有铃主人时优先走「buddy」节点，`MIN=0／TARGET=4／MAX=18`，并要求 leader 在有效地面、不是口袋维度容器。同平台在 READY 或目标切换时，距离**严格 >18** 才进入 `APPROACH`；在 APPROACH 中追到 **<4** 才 `SUCCESS`，追近过程不会因 18 停下；READY 评估时 0–18 其余区间直接 `FAILED`（停住），不同平台则直接 `APPROACH`。18 是开始接近的阈值，不是停止追赶的上限；离屏传送另列。[距离常量](../../../raw/current/scripts/brains/beefalobrain.lua#L20-L30)、[Follow](../../../raw/current/scripts/behaviours/follow.lua#L76-L135)
+- **跟随距离（开始与停止分开）**：有铃主人时优先走「buddy」节点，`MIN=0／TARGET=4／MAX=18`，并要求 leader 在有效地面、不是口袋维度容器。同平台在 READY 或目标切换时，距离**严格 >18** 才进入 `APPROACH`；在 APPROACH 中追到 **<4** 才 `SUCCESS`，追近过程不会因 18 停下；READY 评估时 0–18 其余区间直接 `FAILED`（停住），不同平台则直接 `APPROACH`。18 是开始接近的阈值，不是停止追赶的上限；离屏传送另列。[距离常量](../../../raw/current/scripts/brains/beefalobrain.lua#L20-L30)、[Follow](../../../raw/current/scripts/behaviours/follow.lua#L82-L141)
 - **跨屏补位**：跟随者离屏休眠后，若 leader 清醒且距离超过 40（`distsq > 1600`），传送到 leader 周围 30 格内的可行走点；找不到落点每 3 秒重试；落点测试把船面当海洋排除，避免叠在玩家船上。[TryPorting](../../../raw/current/scripts/components/follower.lua#L86-L135)
 - **绑定到物品链**：铃在玩家／背包／箱子时，`GetLeader()` 解析到最终持有者或容器，而不是铃；因此「把铃交给别人」等于换跟随目标，没有所有权校验。[物品源链路](../../../raw/current/scripts/componentutil.lua#L1805-L1833)
 - **铃在地上**：`GetBeefBellOwner()` 为空，`GetLeader()` 回落到铃实体；Brain 的第一个 Follow 节点仍接受它（第二个节点明确排除带 `bell` 的 leader），所以牛会围着地上的铃，而不是消失或回家。[Brain 两节点](../../../raw/current/scripts/brains/beefalobrain.lua#L217-L229)
@@ -108,9 +108,9 @@ size_class: complex
 
 - **保尸**：`ShouldKeepCorpse` 只要求「leader 是 `shadowbell`、其 `rechargeable` 已充能」；死亡时 SG 走保尸分支，先熄火、不执行 `DropDeathLoot`，并加 `deadcreature`／`give_dolongaction`。[条件](../../../raw/current/scripts/prefabs/beefalo.lua#L1055-L1063)、[SG 分支](../../../raw/current/scripts/stategraphs/SGBeefalo.lua#L642-L655)
 - **复活入口**：向保尸的牛交阴郁铃。能力门要求牛已死、执行者是绑定铃持有者。通过后普通收礼测试会拒绝，拒绝回调复活并把铃留给执行者。同一持有者用另一只阴郁铃也可走此分支（源码推导）。[收礼门与回调](../../../raw/current/scripts/prefabs/beefalo.lua#L493-L521)、[trader](../../../raw/current/scripts/components/trader.lua#L103-L162)、[持有者判断](../../../raw/current/scripts/prefabs/beef_bell.lua#L273-L275)
-- **复活结算**：牛回满血并进 `revive`，随后为执行者请求诅咒，再将手中铃放电 15 天。附加受 debuff 启用和非死亡／鬼魂门约束。同名已附加只调用 `Extend`，工厂未设延长回调，原任务照常。放电无须附加成功，`oncooldown` 标签会阻止拆解。[顺序](../../../raw/current/scripts/prefabs/beef_bell.lua#L277-L283)、[标签](../../../raw/current/scripts/prefabs/beef_bell.lua#L297-L303)、[配方](../../../raw/current/scripts/recipes.lua#L873)、[附加门](../../../raw/current/scripts/entityscript.lua#L2140-L2154)、[同名处理](../../../raw/current/scripts/components/debuffable.lua#L95-L108)、[延长规则](../../../raw/current/scripts/components/debuff.lua#L53-L57)
-- **时间与移除**：附加后第 150 帧（5 秒）将 `beef_bell_shadow_cursefx` 挂到执行者，第 162 帧（5.4 秒）调用 `Stop`。死亡会提前 `Stop`，主动 `RemoveDebuff` 同样走 `OnDetached`，在有效目标上结算再移除。直接移除实体只清登记和任务，可以绕过结算。[附加与脱离](../../../raw/current/scripts/prefabs/shadow_beef_bell_curse.lua#L8-L55)、[Stop](../../../raw/current/scripts/components/debuff.lua#L28-L50)、[登记与删除](../../../raw/current/scripts/components/debuffable.lua#L72-L123)、[直接移除](../../../raw/current/scripts/entityscript.lua#L1730-L1746)
-- **扣除与读档**：脱离时调用 `DeltaPenalty(0.5)`。生命惩罚启用时累加 50 个百分点，上限 75%。存活者再扣 100 理智，非读档时另推 `consumehealthcost` 并震屏。诅咒跳过玩家离开时常规 debuff 清除，由宿主组件嵌套保存。读档重新附加后排零延迟 `Stop`，跳过 FX。[数值与加载标记](../../../raw/current/scripts/prefabs/shadow_beef_bell_curse.lua#L57-L74)、[惩罚上限](../../../raw/current/scripts/components/health.lua#L460-L471)、[调值](../../../raw/current/scripts/tuning.lua#L8388-L8391)、[脱离清理门](../../../raw/current/scripts/components/debuffable.lua#L39-L49)、[存档](../../../raw/current/scripts/components/debuffable.lua#L126-L150)、[附加任务](../../../raw/current/scripts/prefabs/shadow_beef_bell_curse.lua#L13-L26)
+- **复活结算**：牛回满血并进 `revive`，随后为执行者请求诅咒，再将手中铃放电 15 天。附加受 debuff 启用和非死亡／鬼魂门约束。同名已附加只调用 `Extend`，工厂未设延长回调，原任务照常。放电无须附加成功，`oncooldown` 标签会阻止拆解。[顺序](../../../raw/current/scripts/prefabs/beef_bell.lua#L277-L283)、[标签](../../../raw/current/scripts/prefabs/beef_bell.lua#L297-L303)、[配方](../../../raw/current/scripts/recipes.lua#L873)、[附加门](../../../raw/current/scripts/entityscript.lua#L2148-L2162)、[同名处理](../../../raw/current/scripts/components/debuffable.lua#L95-L108)、[延长规则](../../../raw/current/scripts/components/debuff.lua#L53-L57)
+- **时间与移除**：附加后第 150 帧（5 秒）将 `beef_bell_shadow_cursefx` 挂到执行者，第 162 帧（5.4 秒）调用 `Stop`。死亡会提前 `Stop`，主动 `RemoveDebuff` 同样走 `OnDetached`，在有效目标上结算再移除。直接移除实体只清登记和任务，可以绕过结算。[附加与脱离](../../../raw/current/scripts/prefabs/shadow_beef_bell_curse.lua#L8-L55)、[Stop](../../../raw/current/scripts/components/debuff.lua#L28-L50)、[登记与删除](../../../raw/current/scripts/components/debuffable.lua#L72-L123)、[直接移除](../../../raw/current/scripts/entityscript.lua#L1738-L1754)
+- **扣除与读档**：脱离时调用 `DeltaPenalty(0.5)`。生命惩罚启用时累加 50 个百分点，上限 75%。存活者再扣 100 理智，非读档时另推 `consumehealthcost` 并震屏。诅咒跳过玩家离开时常规 debuff 清除，由宿主组件嵌套保存。读档重新附加后排零延迟 `Stop`，跳过 FX。[数值与加载标记](../../../raw/current/scripts/prefabs/shadow_beef_bell_curse.lua#L57-L74)、[惩罚上限](../../../raw/current/scripts/components/health.lua#L461-L472)、[调值](../../../raw/current/scripts/tuning.lua#L8419-L8422)、[脱离清理门](../../../raw/current/scripts/components/debuffable.lua#L39-L49)、[存档](../../../raw/current/scripts/components/debuffable.lua#L126-L150)、[附加任务](../../../raw/current/scripts/prefabs/shadow_beef_bell_curse.lua#L13-L26)
 - **离区边界**：阴郁铃的持有者在牛已死（保尸状态）时 despawn，`OnPlayerDespawned` 会走 `StopUsingItem`；`OnStopUsing` 对这只死牛执行 5 秒侵蚀并 `Remove`，所以复活前离区会丢尸体。[despawn](../../../raw/current/scripts/prefabs/beef_bell.lua#L31-L66)、[侵蚀](../../../raw/current/scripts/prefabs/beef_bell.lua#L201-L240)
 - **阴郁铃的其它差异**：拴着的牛便便 5 秒后消失；绑定时给牛的 `burnable.nocharring=true`，尸体不被烧焦；`tradable` 可交易；`isbonded` 只影响客户端浮动表现。[便便](../../../raw/current/scripts/prefabs/beefalo.lua#L1038-L1050)、[绑定分支](../../../raw/current/scripts/prefabs/beefalo.lua#L205-L212)
 
@@ -126,7 +126,7 @@ size_class: complex
 | 组件：rechargeable（阴郁铃） | 复活后 `Discharge(15 天)`；`oncooldown` tag | 主模拟；存档保存未充满的 `chargetime`／`charge` | [[reference/components/rechargeable#关键接口]]；[接线](../../../raw/current/scripts/prefabs/beef_bell.lua#L416-L418) |
 | 组件：writeable（牛） | 绑定时 `BeginWriting` 让玩家起名；解绑 `RemoveName` | 主模拟；名字存档在牛的 `named`／`writeable` | [[reference/components/named#关键接口]]；[牛侧](../../../raw/current/scripts/prefabs/beefalo.lua#L1273-L1275) |
 | SG／Brain：`SGBeefalo`／`beefalobrain` | 牛的跟随、保尸、复活状态与 buddy 跟随距离 | 仅主模拟副本 | [[reference/prefabs/beefalo#驯化骑乘牛铃与鞍入口]]；[brain](../../../raw/current/scripts/brains/beefalobrain.lua#L217-L229) |
-| 关联 Prefab：`beefalo_reviving_lightning_fx`／`beef_bell_shadow_cursefx` | 复活雷击 FX 由 SG 生成；诅咒 FX 由 debuff 生成 | 都是 FX，无玩法组件 | [诅咒 FX 注册](../../../raw/current/scripts/fx.lua#L3550-L3557)；复活 FX 见 [[reference/prefabs/beefalo]] |
+| 关联 Prefab：`beefalo_reviving_lightning_fx`／`beef_bell_shadow_cursefx` | 复活雷击 FX 由 SG 生成；诅咒 FX 由 debuff 生成 | 都是 FX，无玩法组件 | [诅咒 FX 注册](../../../raw/current/scripts/fx.lua#L3177-L3183)；复活 FX 见 [[reference/prefabs/beefalo]] |
 
 ## 典型接入
 
@@ -235,6 +235,7 @@ end)
 - 整页基线为 Steam build 26797476。本次在同版局部核验普通铃皮肤的注册、宿主、绑定顺序与换图。页内同时保留绑定、跟随、存档与迁移的共用流程，以及阴郁铃保尸复活到诅咒重入、脱离和重载的完整结算路径。原有绑牛和跟随证据按双版本比对复用。
 - 未覆盖皮肤实际显示与换肤交互、幼牛与铃的实机交互、多人拾铃顺序、船面／洞穴离开顺序、骑乘复活和专服浮动表现。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 ## 相关链接
 

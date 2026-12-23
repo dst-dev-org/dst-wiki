@@ -1,12 +1,12 @@
 ---
 title: "firebug"
 created: "2026-10-22"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "核对定时脚下生成 Prefab 的 firebug 计时、理智门禁与睡眠启停，避免误作点火目标 AI。"
 aliases: ["定时生火", "低理智生火", "脚下生成火源", "主动引燃 AI", "firebug"]
 tags: [component, lifecycle, state-machine]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/firebug.lua", "stategraphs/SGwilson.lua", "entityscript.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -56,7 +56,7 @@ end)
 
 SGwilson 的 SetSleeperSleepState 在存在 firebug 时 Disable，SetSleeperAwakeState 则 Enable，不恢复进入睡眠前是否已经人为禁用；外部长期禁用规则需考虑醒来重新启用。它们只消费可选组件，不能证明角色工厂已经安装 firebug。[睡眠与醒来](../../../raw/current/scripts/stategraphs/SGwilson.lua#L300-L329)
 
-自定义接入前要确保 talker 可用；设置 sanity_threshold 后必须有 sanity；非 nil prefab 必须能成功生成且有 Transform。组件没有生成实体引用、OnRemoveFromEntity、OnRemoveEntity、OnSave、OnLoad 或 LongUpdate。移除组件由 EntityScript 停止更新，删除宿主也会清更新表；两者均无此组件专用的已生成实体回收逻辑。保存系统仅调用有 OnSave 的组件，因此该组件不保存计时、enabled、阈值或 prefab；重建后按构造／宿主重新设置，不恢复剩余计时。[组件全文](../../../raw/current/scripts/components/firebug.lua#L1-L44) [移除组件](../../../raw/current/scripts/entityscript.lua#L670-L684) [删除更新清理](../../../raw/current/scripts/entityscript.lua#L1760-L1771) [组件存档入口](../../../raw/current/scripts/entityscript.lua#L1928-L1947)
+自定义接入前要确保 talker 可用；设置 sanity_threshold 后必须有 sanity；非 nil prefab 必须能成功生成且有 Transform。组件没有生成实体引用、OnRemoveFromEntity、OnRemoveEntity、OnSave、OnLoad 或 LongUpdate。移除组件由 EntityScript 停止更新，删除宿主也会清更新表；两者均无此组件专用的已生成实体回收逻辑。保存系统仅调用有 OnSave 的组件，因此该组件不保存计时、enabled、阈值或 prefab；重建后按构造／宿主重新设置，不恢复剩余计时。[组件全文](../../../raw/current/scripts/components/firebug.lua#L1-L44) [移除组件](../../../raw/current/scripts/entityscript.lua#L670-L684) [删除更新清理](../../../raw/current/scripts/entityscript.lua#L1768-L1779) [组件存档入口](../../../raw/current/scripts/entityscript.lua#L1936-L1955)
 
 ## 常见陷阱与限制
 
@@ -72,3 +72,4 @@ SGwilson 的 SetSleeperSleepState 在存在 firebug 时 Disable，SetSleeperAwak
 - 游戏运行：未运行；自定义宿主、理智模式切换、睡眠恢复、读档及生成物生命周期需按实际宿主实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

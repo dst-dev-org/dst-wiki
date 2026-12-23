@@ -1,12 +1,12 @@
 ---
 title: "小惊吓状态图（SGsmallghost）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: stategraph
 summary: "查小惊吓何时执行专用玩具拾取、循环指路、显身和退场，以及如何接收幽灵玩耍邀约。"
 aliases: ["SGsmallghost", "小惊吓状态图", "小惊吓拾取动画", "小惊吓消失动画"]
 tags: [mechanism, state-machine, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["stategraphs/SGsmallghost.lua", "prefabs/smallghost.lua", "prefabs/ghost.lua", "prefabs/lost_toys.lua", "actions.lua", "brains/smallghostbrain.lua"]
 reliability: verified
 validation: source-reviewed
@@ -30,6 +30,10 @@ status: active
 
 - `appear` 第 7 帧发声与台词，结束按 `questing` 进普通或先经过悲伤动画。`disappear` 结束只调用传入回调，墓碑的离远路径借它安排移出场景。`dissipate` 与正常任务的 `quest_finished` 在各自动画完成后发送 `detachchild` 并移除。主动放弃的 `quest_abandoned` 播悲伤，结束回空闲。 [显身](../../../raw/current/scripts/stategraphs/SGsmallghost.lua#L84-L106) · [消失与消散](../../../raw/current/scripts/stategraphs/SGsmallghost.lua#L110-L156) · [任务终止](../../../raw/current/scripts/stategraphs/SGsmallghost.lua#L212-L248) · [离远回调](../../../raw/current/scripts/prefabs/smallghost.lua#L270-L277)
 - 收到幽灵玩耍邀约时要求任务玩具集合不存在或为空、邀约者有效且没有待玩目标。可在空闲时立即重入空闲，取队列进 `play`，届时若目标仍有效才朝向它。 [邀约与队列](../../../raw/current/scripts/stategraphs/SGsmallghost.lua#L18-L31) · [空闲消费](../../../raw/current/scripts/stategraphs/SGsmallghost.lua#L55-L66) · [玩耍状态](../../../raw/current/scripts/stategraphs/SGsmallghost.lua#L289-L310)
+
+## 验证记录
+
+- 2026-12-20，Steam build 27519578（R2-CARRY）：SGghost.lua 只在 dissipate 加 StopBrain("SGghost_dissipate")（L170）；本页的 SGsmallghost 同态仍无该调用，仍走自己的 detachchild/Remove。actions.lua 3 处改动不在引用的 PICKUP 门禁 894-905。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 ## 导航
 

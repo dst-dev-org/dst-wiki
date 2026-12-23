@@ -1,12 +1,12 @@
 ---
 title: 全黑开局、冬季起点与遗留测试布局
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 追踪 LIGHTS_OUT 的起点和箱子，区分冬季、冒险与测试布局的登记、房间引用和实际选用条件。
 aliases: [全黑开局布局, DarknessStart, 冬季起点, WinterStartMedium, ThisMeansWarStart, TeleportatoCrankLayout, SaneWormhole, SymmetryTest, TEST_ROOM]
 tags: [mechanism, worldgen, data]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources:
   - map/levels/forest.lua
   - map/startlocations.lua
@@ -50,7 +50,7 @@ status: active
 
 ## 关键流程
 
-1. `GetStartLocation` 按起点 ID 返回副本。生成器未指定起点时回退到 `default`，表型 `start_setpeice` 和 `start_node` 分别随机取一项。`darkness` 的布局固定，节点从 `DeepForest`、`Forest` 中取。[查起点](../../../../raw/current/scripts/map/startlocations.lua#L33-L39) [读取参数](../../../../raw/current/scripts/map/forest_map.lua#L402-L411)
+1. `GetStartLocation` 按起点 ID 返回副本。生成器未指定起点时回退到 `default`，表型 `start_setpeice` 和 `start_node` 分别随机取一项。`darkness` 的布局固定，节点从 `DeepForest`、`Forest` 中取。[查起点](../../../../raw/current/scripts/map/startlocations.lua#L33-L39) [读取参数](../../../../raw/current/scripts/map/forest_map.lua#L412-L421)
 2. `START` 节点使用该布局。`DarknessStart` 的 `treasurechest` 带 `chest_totaldarkness_start`，实体成功写出并加载后，场景的 `OnCreate` 把包含草、燧石、树枝、原木、金块和斧头的表交给 `AddChestItems`。[起点节点](../../../../raw/current/scripts/map/storygen.lua#L967-L973) [箱子属性](../../../../raw/current/scripts/map/static_layouts/total_darkness_start.lua#L76-L84) [发放请求](../../../../raw/current/scripts/scenarios/chest_totaldarkness_start.lua#L4-L33)
 3. 查旧存档预设时，`COMPLETE_DARKNESS` 的世界生成和设置各复制对应 `LIGHTS_OUT` 数据，且各自隐藏前端入口。新建起点的公开接口见 [[reference/api/worldgen/add-start-location|AddStartLocation]]。[旧 ID](../../../../raw/current/scripts/map/levels/forest.lua#L473-L481)
 
@@ -98,5 +98,6 @@ status: active
 - 源码审阅覆盖 2026-12-12 的 Steam buildid 26797476，核对布局字段、预设、起点、房间与场景绑定。
 - “仅查到登记”和“未见有效登记”限于本版 Lua 的模块路径、动态加载、注册键、起点、房间、任务集、预设和图生成引用，未覆盖外部模组与未挂载对象的可实例化性。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/worldgen/index|世界生成与场景脚本]]。

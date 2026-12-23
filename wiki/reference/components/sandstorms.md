@@ -1,12 +1,12 @@
 ---
 title: "sandstorms"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "沙尘暴世界状态：按季节与湿度开关沙尘暴，结合区域拓扑与绿洲算出实体的沙尘暴强度。"
 aliases: ["沙尘暴管理", "sandstorms", "沙暴等级"]
 tags: [component, data]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/sandstorms.lua", "prefabs/forest.lua", "components/stormwatcher.lua", "components/sandstormwatcher.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在 TheWorld（[安装](../../../raw/current/scripts/prefabs/forest.lua#L674)），仅 master sim（[断言](../../../raw/current/scripts/components/sandstorms.lua#L7)）；夏天且无降水时沙尘暴开启（[条件](../../../raw/current/scripts/components/sandstorms.lua#L26-L28)），等级查询全走 `areaaware` 区域拓扑。
+- 职责与适用：挂在 TheWorld（[安装](../../../raw/current/scripts/prefabs/forest.lua#L677)），仅 master sim（[断言](../../../raw/current/scripts/components/sandstorms.lua#L7)）；夏天且无降水时沙尘暴开启（[条件](../../../raw/current/scripts/components/sandstorms.lua#L26-L28)），等级查询全走 `areaaware` 区域拓扑。
 - 优先使用：玩家风暴表现已由 [[reference/components/stormwatcher]] 消费；自定义 UI 或逻辑直接读 `GetSandstormLevel`/`IsInSandstorm`。
 - 重要副作用：开关时推 `ms_stormchanged`（`stormtype=STORM_TYPES.SANDSTORM`，[推送](../../../raw/current/scripts/components/sandstorms.lua#L30-L35)）。
 - 修改边界：查询端要求实体有 [[reference/components/areaaware]]，否则等级恒 0（[待办](../../../raw/current/scripts/components/sandstorms.lua#L141)）。
@@ -56,7 +56,7 @@ TheWorld:ListenForEvent("ms_stormchanged", function(world, data)
 end)
 ```
 
-- 调整与验证：归一化深度以 `TUNING.SANDSTORM_FULLY_ENTERED_DEPTH`（20）为单位（[常量](../../../raw/current/scripts/tuning.lua#L3330)）；深入区域中心约 1。
+- 调整与验证：归一化深度以 `TUNING.SANDSTORM_FULLY_ENTERED_DEPTH`（20）为单位（[常量](../../../raw/current/scripts/tuning.lua#L3340)）；深入区域中心约 1。
 
 ## 常见陷阱与限制
 
@@ -69,3 +69,4 @@ end)
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "布谷鸟转盘（carnivalgame_wheelspin_station）"
 created: "2026-11-18"
-updated: "2026-11-18"
+updated: "2026-12-20"
 type: prefab
 summary: "原版嘉年华小游戏部署包：投 carnival_gametoken 启动双指针转盘，双层指针减速落格按 8 格奖值抽分，结束按分逐张发 carnival_prizeticket。"
 aliases: ["carnivalgame_wheelspin_station", "carnivalgame_wheelspin_hand_inner", "carnivalgame_wheelspin_hand_outer", "carnivalgame_wheelspin_kit", "carnivalgame_wheelspin_kit_placer", "布谷鸟转盘", "转盘小游戏"]
 tags: [prefab, building]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/carnivalgame_wheelspin.lua", "prefabs/carnivalgame_common.lua", "brains/carnival_crowkidbrain.lua", "recipes.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -34,7 +34,7 @@ status: active
 
 `station_common_postinit` 建两个 `net_float end_angle` 与一个 `net_bool _game_playing`；非专用服端生成两指针并跟随 `spinner_root` 骨骼，监听三个 dirty 事件驱动客户端表现。[carnivalgame_wheelspin.lua:311-334](../../../raw/current/scripts/prefabs/carnivalgame_wheelspin.lua#L311-L334)
 
-`TUNING.CARNIVALGAME_WHEELSPIN_ARENA_RADIUS = 6`，围观／参与／观战半径按此 +6／+6／+0／+1／+3 设定；`_turnon_time=0.75`。本页在 `station_master_postinit` 写 `inst.components.minigame._spectator_rewards_score = 15`，这是写在 minigame **组件**上的设置值：当前消费者小乌鸦脑 `OnEndOfGame` 拿到的是**站体实体**，读的是实体字段 `minigame._spectator_rewards_score`（该字段缺失时取 16），并在命中后排 0.5–1 秒延时抛奖票。scripts 下该字段仅三处匹配（本页写入、落球写入、消费者读取），故 15 未被当前消费者读取，原版生效阈值仍是 16；此外还有 `score > 5` 且随机命中参与者幸运概率的独立抛票路径。消费者经实体读 `_minigame_score` 与 `minigame.components.minigame.participator_dist`，可确认其手中的 `minigame` 是站体实体而非组件。[carnivalgame_wheelspin.lua:346-359](../../../raw/current/scripts/prefabs/carnivalgame_wheelspin.lua#L346-L359) [carnival_crowkidbrain.lua:182-213](../../../raw/current/scripts/brains/carnival_crowkidbrain.lua#L182-L213) [tuning.lua:5968-5969](../../../raw/current/scripts/tuning.lua#L5968-L5969)
+`TUNING.CARNIVALGAME_WHEELSPIN_ARENA_RADIUS = 6`，围观／参与／观战半径按此 +6／+6／+0／+1／+3 设定；`_turnon_time=0.75`。本页在 `station_master_postinit` 写 `inst.components.minigame._spectator_rewards_score = 15`，这是写在 minigame **组件**上的设置值：当前消费者小乌鸦脑 `OnEndOfGame` 拿到的是**站体实体**，读的是实体字段 `minigame._spectator_rewards_score`（该字段缺失时取 16），并在命中后排 0.5–1 秒延时抛奖票。scripts 下该字段仅三处匹配（本页写入、落球写入、消费者读取），故 15 未被当前消费者读取，原版生效阈值仍是 16；此外还有 `score > 5` 且随机命中参与者幸运概率的独立抛票路径。消费者经实体读 `_minigame_score` 与 `minigame.components.minigame.participator_dist`，可确认其手中的 `minigame` 是站体实体而非组件。[carnivalgame_wheelspin.lua:346-359](../../../raw/current/scripts/prefabs/carnivalgame_wheelspin.lua#L346-L359) [carnival_crowkidbrain.lua:182-213](../../../raw/current/scripts/brains/carnival_crowkidbrain.lua#L182-L213) [tuning.lua:5986-5987](../../../raw/current/scripts/tuning.lua#L5986-L5987)
 
 ## 关联机制导航
 
@@ -50,7 +50,7 @@ status: active
 
 > 与另两款共用 `carnivalgame_common.lua` 生命周期（`Activate` → `OnActivateGame` → `_turnon_time` 后 `OnStartPlaying` → `UpdateGameFn` → `FlagGameComplete` → `SpawnRewards` → `Deactivate`），详见 [[reference/prefabs/carnivalgame-puckdrop#得分判定与结算]]。本页 `OnUpdateGame` 仅 `RecordExcitement()`。[carnivalgame_wheelspin.lua:168-170](../../../raw/current/scripts/prefabs/carnivalgame_wheelspin.lua#L168-L170)
 
-1. **启动与超时停转**：`OnStartPlaying` 设 `_game_playing=true`、播双圈旋转循环音，并设 `_inactive_timeout = CARNIVALGAME_WHEELSPIN_INACTIVE_TIMEOUT`(4 秒) 后 `StartSlowdown`。玩家按站台（`station_OnPress`）也调 `StartSlowdown`。[carnivalgame_wheelspin.lua:158-166](../../../raw/current/scripts/prefabs/carnivalgame_wheelspin.lua#L158-L166) [carnivalgame_wheelspin.lua:242-248](../../../raw/current/scripts/prefabs/carnivalgame_wheelspin.lua#L242-L248) [tuning.lua:5969](../../../raw/current/scripts/tuning.lua#L5969)
+1. **启动与超时停转**：`OnStartPlaying` 设 `_game_playing=true`、播双圈旋转循环音，并设 `_inactive_timeout = CARNIVALGAME_WHEELSPIN_INACTIVE_TIMEOUT`(4 秒) 后 `StartSlowdown`。玩家按站台（`station_OnPress`）也调 `StartSlowdown`。[carnivalgame_wheelspin.lua:158-166](../../../raw/current/scripts/prefabs/carnivalgame_wheelspin.lua#L158-L166) [carnivalgame_wheelspin.lua:242-248](../../../raw/current/scripts/prefabs/carnivalgame_wheelspin.lua#L242-L248) [tuning.lua:5987](../../../raw/current/scripts/tuning.lua#L5987)
 2. **双层抽取**（`StartSlowdown`）：仅当 `_inactive_timeout` 存在时执行；取消该任务后，内外指针各自延迟 `0.75 + random()×1.5` 秒，服务器定时回调里先 `end_angle:set(3 + random())`（即 3~4 圈后停的目标角）再立即把 `calc_score(end_angle)` 累加到 `_minigame_score`，播放减速音、停循环音——**加分发生在写角的同一回调，早于端上动画停格**。随后重算 `minigame_endtime = GetTime() + SLOWDOWN_TIME(3.2) + max(两延迟) + 0.5`。[carnivalgame_wheelspin.lua:122-156](../../../raw/current/scripts/prefabs/carnivalgame_wheelspin.lua#L122-L156)
 3. **分格算法**：`prizes = {14, 1, 4, 2, 6, 2, 4, 1}` 共 8 格。`calc_score` 先取 `angle - floor(angle)` 的小数部分（因 `end_angle = 3+random()`，等价于 `random()`），再按 `cell = floor((angle + 0.5/8) × 8) + 1`，越界回第 1 格。故落在首格（angle ≈ 0 或 ≈ 1）得 14，其余按表取值。[carnivalgame_wheelspin.lua:24-25](../../../raw/current/scripts/prefabs/carnivalgame_wheelspin.lua#L24-L25) [carnivalgame_wheelspin.lua:108-120](../../../raw/current/scripts/prefabs/carnivalgame_wheelspin.lua#L108-L120)
 4. **客户端缓动**：`end_angle` dirty 时 `client_update_hand` 暂停指针动画，用 `easing.outQuad` 在 `SLOWDOWN_TIME` 内把动画时间从当前推进到 `end_angle × 动画长度`；`_game_playing` 增减则 `Resume`／`Pause` 双指针。[carnivalgame_wheelspin.lua:268-295](../../../raw/current/scripts/prefabs/carnivalgame_wheelspin.lua#L268-L295)
@@ -71,5 +71,6 @@ status: active
 - 源码审阅：2026-11-18，`steam-buildid:26474873`：核验五注册、共享工厂装配、双层指针同步与缓动、8 格分格算法、抽分与奖励时序、拆除返还与燃烧分族引用主章节。
 - 未覆盖项：`easing.outQuad` 曲线与动画帧对应、小乌鸦幸运聚合公式未实测、实际游玩停格分布未逐帧复现；观众奖励字段读写位置已按源码核对（见[注册与构造](#注册与构造)末段）。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/carnival-event-index|嘉年华设施索引]]、[[index/reference/prefabs/index|原版 Prefab 索引]]。

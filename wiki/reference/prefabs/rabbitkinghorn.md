@@ -1,12 +1,12 @@
 ---
 title: "挖洞兔号角、便携式巢穴与共享储藏"
 created: "2026-11-17"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: prefab
 summary: "rabbitkinghorn 以 PLAY 动作在玩家旁生成临时的 rabbitkinghorn_chest，后者只是每个 shard（地表／洞穴）各一份的 12 格口袋维度容器 rabbitkinghorn_container 的代理界面；记录配方与耐久扣减的真实条件、范围 12 的农场照料副作用、150 秒到期与开启暂停、按 shard 隔离的共享容器与存读档接线。"
 aliases: ["rabbitkinghorn", "rabbitkinghorn_chest", "rabbitkinghorn_container", "挖洞兔号角", "便携式巢穴", "兔王号角", "兔子王号角", "巢穴共享储藏"]
 tags: [prefab, item]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/rabbitkinghorn.lua", "prefabs/rabbitkinghorn_chest.lua", "prefabs/pocketdimensioncontainers.lua", "prefabs/pocketdimensioncontainer_defs.lua", "prefabs/weed_plants.lua", "containers.lua", "widgets/containerwidget.lua", "components/container_proxy.lua", "components/container.lua", "components/perishable.lua", "components/timer.lua", "components/instrument.lua", "components/finiteuses.lua", "components/farmplanttendable.lua", "actions.lua", "bufferedaction.lua", "worldentities.lua", "worldgen_main.lua", "gamelogic.lua", "prefabs/world.lua", "recipes.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -32,22 +32,22 @@ status: active
 
 ### 名称核验
 
-`STRINGS.NAMES.RABBITKINGHORN`＝挖洞兔号角（Burrowing Horn）、`STRINGS.NAMES.RABBITKINGHORN_CHEST`＝便携式巢穴（Portable Den）；注册名与名称键同名，均全大写。[号角](../../../raw/current/scripts/languages/chinese_s.po#L348520-L348522)、[巢穴](../../../raw/current/scripts/languages/chinese_s.po#L348525-L348527)
+`STRINGS.NAMES.RABBITKINGHORN`＝挖洞兔号角（Burrowing Horn）、`STRINGS.NAMES.RABBITKINGHORN_CHEST`＝便携式巢穴（Portable Den）；注册名与名称键同名，均全大写。[号角](../../../raw/current/scripts/languages/chinese_s.po#L351225-L351227)、[巢穴](../../../raw/current/scripts/languages/chinese_s.po#L351230-L351232)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 组件：`instrument` | `ACTIONS.PLAY` 的实现体：先调 `onplayed(self.inst, musician)`，再对施术者位置半径 12 内、无 `FX`／`DECOR`／`INLIMBO` 的实体逐个调 `onheard(listener, musician, self.inst)` | 仅主模拟；`onplayed`／`onheard` 都是号角自己的 `instrument` 遍历范围后逐个回调，听众不需要挂 `instrument`、也不自行监听；号角这一侧只对带 `farmplanttendable` 的听众尝试照料 | [播放顺序](../../../raw/current/scripts/components/instrument.lua#L34-L51)、[接线](../../../raw/current/scripts/prefabs/rabbitkinghorn.lua#L117-L121) |
-| 组件：`farmplanttendable`（听众侧） | `OnHeard` 只要听众身上有该组件就调 `TendTo(musician)`，然后**无条件**把号角的「本次应扣耐久」标志置真——`TendTo` 的返回值没有被读取 | 能否真的照料取决于 `tendable`／`ontendtofn`（已照料过的植株、非可照料阶段、杂草等都会返回 nil），但这些情形照样置标志；它是「置标志」的判定点，不负责扣耐久 | [照料回调](../../../raw/current/scripts/prefabs/rabbitkinghorn.lua#L56-L61)、[TendTo 返回值](../../../raw/current/scripts/components/farmplanttendable.lua#L26-L33)、[杂草同挂](../../../raw/current/scripts/prefabs/weed_plants.lua#L554-L555) |
+| 组件：`farmplanttendable`（听众侧） | `OnHeard` 只要听众身上有该组件就调 `TendTo(musician)`，然后**无条件**把号角的「本次应扣耐久」标志置真——`TendTo` 的返回值没有被读取 | 能否真的照料取决于 `tendable`／`ontendtofn`（已照料过的植株、非可照料阶段、杂草等都会返回 nil），但这些情形照样置标志；它是「置标志」的判定点，不负责扣耐久 | [照料回调](../../../raw/current/scripts/prefabs/rabbitkinghorn.lua#L56-L61)、[TendTo 返回值](../../../raw/current/scripts/components/farmplanttendable.lua#L21-L28)、[杂草同挂](../../../raw/current/scripts/prefabs/weed_plants.lua#L554-L555) |
 | 组件：`finiteuses` | 3 次；`UseModifier` 返回 `uses`（＝1）才扣，否则返回 0 | 扣减发生在 `BufferedAction:Do()` 里动作函数**成功之后**，所以同一次吹号里先由 `OnPlayed`／`OnHeard` 置标志、再结算；有效地面必扣、无效地面视有无 `farmplanttendable` 听众而定 | [Hook](../../../raw/current/scripts/components/finiteuses.lua#L101-L114)、[调用点](../../../raw/current/scripts/bufferedaction.lua#L22-L32) |
-| 组件：`tool`／`inventoryitem`／`hauntable` | 号角：`tool:SetAction(ACTIONS.PLAY)`、可漂浮、作祟弹飞；巢穴：作祟值 `HAUNT_TINY` | `ACTIONS.PLAY.fn` 只认 `invobject.components.instrument` | [PLAY](../../../raw/current/scripts/actions.lua#L2857-L2861) |
+| 组件：`tool`／`inventoryitem`／`hauntable` | 号角：`tool:SetAction(ACTIONS.PLAY)`、可漂浮、作祟弹飞；巢穴：作祟值 `HAUNT_TINY` | `ACTIONS.PLAY.fn` 只认 `invobject.components.instrument` | [PLAY](../../../raw/current/scripts/actions.lua#L2858-L2862) |
 | 组件：`container_proxy`（巢穴） | 把世界容器设为 master，转发 `Open`／`Close`／`OnUpdate`；`onopenother` 时关闭自己这一侧 | 主模拟侧才有 `openlist`；客户端只保留 `container_opener` | [[reference/components/container-proxy]]；[代理实现](../../../raw/current/scripts/components/container_proxy.lua#L83-L175) |
 | 组件：`container`（世界容器） | 12 格（3 列×4 行；由 `params.shadowchester.widget.slotpos` 的 `for y = 2.5, -0.5, -1` × `for x = 0, 2` 双循环逐项插入得出，`widgets/containerwidget.lua` 按 `ipairs(slotpos)` 建槽——`containers.lua` 这一段与 `pocketdimensioncontainer_defs.lua` 的该条目里都没有字面量 `12`）、`skipopensnd`／`skipclosesnd`／`skipautoclose`、多开时改用全局网络目标；格位过滤 `itemtestfn` 拒绝带 `irreplaceable` 的物品 | 该实体 `CLASSIFIED`、隐藏、不可睡眠，每个 shard 各一份 | [容器本体](../../../raw/current/scripts/prefabs/pocketdimensioncontainers.lua#L34-L67)、[格位](../../../raw/current/scripts/containers.lua#L110-L130)、[建槽](../../../raw/current/scripts/widgets/containerwidget.lua#L134-L135) |
 | 组件：`timer`（巢穴） | 只跑一个 `despawn` 计时：开箱 `PauseTimer`、关箱 `ResumeTimer`、到点播 `despawn` 后 `Remove` | `timerdone` 监听在工厂里绑定 | [计时器](../../../raw/current/scripts/prefabs/rabbitkinghorn_chest.lua#L113-L115)、[开关](../../../raw/current/scripts/prefabs/rabbitkinghorn_chest.lua#L33-L57) |
-| API／数据：`TUNING.RABBITKINGHORN_RANGE`／`_USES`／`_DURATION` | 12 格、3 次、`day_time × 0.5`＝150 秒 | 三个值都在工厂构造时读一次（号角取距离与次数、巢穴取时长），改表只影响新生成的实例；`day_time`＝10 段×30 秒＝300 秒 | [常量](../../../raw/current/scripts/tuning.lua#L8509-L8511)、[基准](../../../raw/current/scripts/tuning.lua#L19-L29) |
+| API／数据：`TUNING.RABBITKINGHORN_RANGE`／`_USES`／`_DURATION` | 12 格、3 次、`day_time × 0.5`＝150 秒 | 三个值都在工厂构造时读一次（号角取距离与次数、巢穴取时长），改表只影响新生成的实例；`day_time`＝10 段×30 秒＝300 秒 | [常量](../../../raw/current/scripts/tuning.lua#L8541-L8543)、[基准](../../../raw/current/scripts/tuning.lua#L19-L29) |
 | Prefab：`rabbitkinghorn_container` | 巢穴代理访问的世界主实体，库存和存档由主实体持有 | 用当前分片的 `rabbitkinghorn` 键读取 | [巢穴的共享储藏](#巢穴的共享储藏) |
-| 关联 Prefab：`rabbitking_passive` | 三张 `RABBITKINGSHOP` 配方之一（号角＝胡萝卜 4＋采下的芦苇 1，即 `Ingredient("cutreeds", 1)`），拆解返还同材料 | 需要站在和善兔王旁（`PROTOTYPER_TREES.RABBITKINGSHOP`） | [[reference/prefabs/rabbitking]]；[配方](../../../raw/current/scripts/recipes.lua#L992-L992)、[拆解](../../../raw/current/scripts/recipes.lua#L1616-L1616)、[CUTREEDS 译名](../../../raw/current/scripts/languages/chinese_s.po#L342045-L342047) |
+| 关联 Prefab：`rabbitking_passive` | 三张 `RABBITKINGSHOP` 配方之一（号角＝胡萝卜 4＋采下的芦苇 1，即 `Ingredient("cutreeds", 1)`），拆解返还同材料 | 需要站在和善兔王旁（`PROTOTYPER_TREES.RABBITKINGSHOP`） | [[reference/prefabs/rabbitking]]；[配方](../../../raw/current/scripts/recipes.lua#L993)、[拆解](../../../raw/current/scripts/recipes.lua#L1628)、[CUTREEDS 译名](../../../raw/current/scripts/languages/chinese_s.po#L344710-L344712) |
 | 资源：`anim/rabbitkinghorn.zip`、`anim/rabbitkinghorn_chest.zip`、容器 UI `anim/ui_portal_rabbitkinghorn_3x4.zip`、`sound/rifts4.fsb` | 号角与巢穴的 bank／build；容器界面沿用 `shadowchester` 的格位布局换 bank／build | 原版资源，不随页分发 | [号角资产](../../../raw/current/scripts/prefabs/rabbitkinghorn.lua#L1-L4)、[巢穴资产](../../../raw/current/scripts/prefabs/rabbitkinghorn_chest.lua#L1-L4)、[UI 定义](../../../raw/current/scripts/prefabs/pocketdimensioncontainer_defs.lua#L10-L14) |
 
 ## 关键流程
@@ -80,7 +80,7 @@ status: active
 ### 巢穴的共享储藏
 
 - 建世界保存和主模拟读档构造实体前，各自调用 `AddWorldEntities`。若存档里该注册的记录为空，就在原点补一条。主实体构造时登记为 `TheWorld` 的 `rabbitkinghorn` 值，正常每分片各一份。运行时新吹出的巢穴在 `POPULATING` 为假时立即绑定，随世界实体载入的巢穴经 `OnLoadPostPass` 绑定。[补入存档](../../../raw/current/scripts/worldentities.lua#L1-L14)、[建世界](../../../raw/current/scripts/worldgen_main.lua#L494-L497)、[主模拟读档](../../../raw/current/scripts/gamelogic.lua#L517-L524)、[世界索引](../../../raw/current/scripts/prefabs/world.lua#L387-L392)、[巢穴绑定](../../../raw/current/scripts/prefabs/rabbitkinghorn_chest.lua#L73-L75) [绑定阶段](../../../raw/current/scripts/prefabs/rabbitkinghorn_chest.lua#L113-L121)
-- 主实体按格保存有效且可持久化的物品并在载入后尝试放回。巢穴到期时移除访问入口，下次吹出的巢穴仍查本分片的主实体。12 格布局由 `shadow_container` 复制，继承拒收 `irreplaceable` 的规则，更换界面资源并清掉 `animloop`。库存物品以世界温度结算腐败，这个主容器的定义没有暗影储藏的 `spoiler` 标签。[库存存读](../../../raw/current/scripts/components/container.lua#L979-L1003)、[巢穴到期](../../../raw/current/scripts/prefabs/rabbitkinghorn_chest.lua#L59-L75)、[格子与过滤](../../../raw/current/scripts/containers.lua#L110-L131)、[两个容器定义](../../../raw/current/scripts/prefabs/pocketdimensioncontainer_defs.lua#L1-L15)、[腐败读取](../../../raw/current/scripts/components/perishable.lua#L68-L95)
+- 主实体按格保存有效且可持久化的物品并在载入后尝试放回。巢穴到期时移除访问入口，下次吹出的巢穴仍查本分片的主实体。12 格布局由 `shadow_container` 复制，继承拒收 `irreplaceable` 的规则，更换界面资源并清掉 `animloop`。库存物品以世界温度结算腐败，这个主容器的定义没有暗影储藏的 `spoiler` 标签。[库存存读](../../../raw/current/scripts/components/container.lua#L979-L1003)、[巢穴到期](../../../raw/current/scripts/prefabs/rabbitkinghorn_chest.lua#L59-L75)、[格子与过滤](../../../raw/current/scripts/containers.lua#L110-L131)、[两个容器定义](../../../raw/current/scripts/prefabs/pocketdimensioncontainer_defs.lua#L1-L15)、[腐败读取](../../../raw/current/scripts/components/perishable.lua#L157-L164)
 - 客户端同步跟随主容器的打开人数，和 [[reference/prefabs/magician_chest#暗影共享储藏|暗影共享储藏]] 使用同一个工厂。两种储藏用不同的世界键。[同步回调](../../../raw/current/scripts/prefabs/pocketdimensioncontainers.lua#L3-L22)、[初始化](../../../raw/current/scripts/prefabs/pocketdimensioncontainers.lua#L57-L67)
 
 ## 典型接入
@@ -123,6 +123,7 @@ end)
 - 源码审阅：Steam build `26797476` 复核口袋储藏注册、世界注入、代理绑定、物品存档、布局和腐败。号角与巢穴旧结论沿用旧版核验，经比对旧版 Lua 来源和实用简中锚点一致。
 - 未覆盖：容器 UI 控件的实际布局渲染、`SetAssetOverrides` 在客户端播放时的资源替换细节、`container` 组件自身的全部接口（见 [[reference/components/container]]）。
 - 游戏运行：未运行；以上均为该快照的源码静态审阅，耐久扣减与到期时序未在游戏内复现。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 ## 相关链接
 

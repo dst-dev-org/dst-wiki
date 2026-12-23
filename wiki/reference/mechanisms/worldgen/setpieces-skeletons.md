@@ -1,12 +1,12 @@
 ---
 title: 骷髅奇遇、补给点与静态布局解析
 created: 2026-12-12
-updated: 2026-12-12
+updated: "2026-12-20"
 type: mechanism
 summary: 从 poi 与 boons 的抽取追到任务筛选、地皮采样和区域展开，排查冬季骷髅缺席、同名覆盖及物品损耗。
 aliases: [骷髅奇遇, 骨架奇遇, 静态布局地皮, skeleton_mushjack, small_boon, pointsofinterest, AddSingleSetPeice]
 tags: [mechanism, worldgen, data]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources:
   - worldgen_main.lua
   - map/pointsofinterest.lua
@@ -136,5 +136,6 @@ status: active
 - 源码审阅覆盖 2026-12-12 的 Steam buildid 26797476，逐表核对网格、对象、场景属性、抽取与普通陆地节点消费。
 - 未覆盖每个种子的落点、代理替换后的数量及模组追加的候选。冬季骷髅只核到本版 Lua 定义和导出边界。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 mainfunctions.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 1 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/mechanisms/worldgen/index|世界生成与场景脚本]]。

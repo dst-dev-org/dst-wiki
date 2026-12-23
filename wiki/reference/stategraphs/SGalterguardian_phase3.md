@@ -1,12 +1,12 @@
 ---
 title: "天体英雄第三阶段状态图（SGalterguardian_phase3）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: stategraph
 summary: "召唤圈、启迪陷阱、两式激光和近刺按冷却、在册陷阱及距离竞争。激光第 21 帧锁点，死亡第 65 帧掉落，动画结束才留下剧情宝球。"
 aliases: ["SGalterguardian_phase3", "天体英雄三阶段状态图", "天体英雄激光锁点", "天体英雄启迪陷阱", "天体英雄三阶段死亡"]
 tags: [state-machine, event]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["stategraphs/SGalterguardian_phase3.lua", "prefabs/alterguardian_phase3.lua", "components/combat.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - [[reference/prefabs/alterguardian_phase1#注册与构造|普通第三阶段]]主模拟装入本图。[[reference/mechanisms/ai/alterguardian_phase3brain|行为树]]负责请求攻击、回位与闪避，状态图负责招式分流、保存目标位置和真正执行。[装配](../../../raw/current/scripts/prefabs/alterguardian_phase3.lua#L397-L427) [事件](../../../raw/current/scripts/stategraphs/SGalterguardian_phase3.lua#L19-L48)
-- `doattack` 要求存活、未忙碌及有效的事件目标。召唤优先查无召唤冷却且到目标的距离平方小于 364。让位后，只有陷阱冷却已结束、在册陷阱不多于 4、且 `geyser` 未登记或本体到记录点的距离平方小于 72 才选陷阱。其后距离严格大于 3.5 时随机选三束或横扫激光，否则近刺。[分支](../../../raw/current/scripts/stategraphs/SGalterguardian_phase3.lua#L5-L48) [默认调值](../../../raw/current/scripts/tuning.lua#L6185-L6209)
+- `doattack` 要求存活、未忙碌及有效的事件目标。召唤优先查无召唤冷却且到目标的距离平方小于 364。让位后，只有陷阱冷却已结束、在册陷阱不多于 4、且 `geyser` 未登记或本体到记录点的距离平方小于 72 才选陷阱。其后距离严格大于 3.5 时随机选三束或横扫激光，否则近刺。[分支](../../../raw/current/scripts/stategraphs/SGalterguardian_phase3.lua#L5-L48) [默认调值](../../../raw/current/scripts/tuning.lua#L6203-L6227)
 
 ## 关键流程
 
@@ -33,5 +33,6 @@ status: active
 ## 验证记录
 
 - Steam build 26474873 静态核对三阶段装配、选招与执行门禁、激光锁点、死亡到剧情宝球的时序。激光实体的伤害细节与陷阱实际投放场景未运行核验。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/giants-and-bosses-index|巨兽与 Boss 状态图]]。

@@ -1,12 +1,12 @@
 ---
 title: "火炬（torch）"
 created: "2026-11-06"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: prefab
 summary: "原版手持照明装备 torch：HANDS 槽近战武器＋点火工具，点燃由 torchfire 跟随 FX 照明，fueled 随燃烧计时耗尽即毁，支持幸运掷点攻击引燃与右键投掷落地持续照明。"
 aliases: ["torch", "火炬", "火把", "照明武器", "投掷火把", "torch_barber", "torch_carrat", "torch_carrat_alt", "torch_cawnival", "torch_nautical", "torch_pillar", "torch_pillar_alt", "torch_pronged", "torch_rag", "torch_shadow", "torch_shadow_alt", "torch_spooky", "torch_spookyp", "torch_tesla", "torch_advent", "拐杖糖火炬"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/torch.lua", "prefabs/torchfire.lua", "prefabs/torchfire_common.lua", "components/weapon.lua", "components/equippable.lua", "components/fueled.lua", "components/lighter.lua", "components/burnable.lua", "actions.lua", "componentactions.lua", "componentutil.lua", "prefabs/player_common.lua", "components/wisecracker.lua", "prefabs/wargshrine.lua", "components/wildfires.lua", "prefabs/charlie_boss_trial.lua", "prefabskin.lua", "standardcomponents.lua", "tuning.lua", "recipes.lua", "constants.lua", "mods.lua", "languages/chinese_s.po", "prefabskins.lua", "prefabs/skinprefabs.lua", "prefabs/torchfire_tesla.lua"]
 reliability: verified
 validation: source-reviewed
@@ -30,29 +30,29 @@ status: active
 
 共同初始化（[torch.lua#L415-L528](../../../raw/current/scripts/prefabs/torch.lua#L415-L528)）：实体组件＋`MakeInventoryPhysics` → bank `torch`＋build `swap_torch`＋`idle` → 公共端标签 `wildfireprotected`／`lighter`／`waterproofer`／`weapon`／`projectile`／`complexprojectile`／`special_action_toss`／`keep_equip_toss`／`torch` → `MakeInventoryFloatable("med", nil, 0.68)` → `SetPristine`（非主模拟返回）→ 主模拟依次 weapon → lighter → inventoryitem → equippable → complexprojectile → waterproofer → inspectable → burnable → fueled → 技能监听与雨监听 → `MakeHauntableLaunch` → OnSave／OnLoad／OnRemoveEntity。装备槽用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)、[EQUIPSLOTS.HANDS](../../../raw/current/scripts/constants.lua#L656)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.TORCH`＝火炬（Torch）；通用检视语＝“驱赶黑暗的东西。”。[.po 名称](../../../raw/current/scripts/languages/chinese_s.po#L350569-L350572)、[.po 检视语](../../../raw/current/scripts/languages/chinese_s.po#L20840-L20842)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.TORCH`＝火炬（Torch）；通用检视语＝“驱赶黑暗的东西。”。[.po 名称](../../../raw/current/scripts/languages/chinese_s.po#L353284-L353287)、[.po 检视语](../../../raw/current/scripts/languages/chinese_s.po#L20940-L20942)
 
 数值（tuning 键＋实际值；`wilson_attack`＝34×倍率 1、`night_time`＝30 秒×2 段＝60 秒，[tuning.lua#L19-L37](../../../raw/current/scripts/tuning.lua#L19-L37)）：
 
 | 项 | 键 | 实际值 |
 |---|---|---|
 | 武器伤害 | `TUNING.TORCH_DAMAGE`＝`wilson_attack`×.5 | 17 生命值（源码推导，[tuning.lua#L361](../../../raw/current/scripts/tuning.lua#L361)） |
-| 燃料总量 | `TUNING.TORCH_FUEL`＝`night_time`×1.25 | 75 燃料单位＝rate 1 下燃烧 75 秒（[tuning.lua#L1714](../../../raw/current/scripts/tuning.lua#L1714)） |
-| 雨中消耗增速 | `TUNING.TORCH_RAIN_RATE` | 1.5×降水率，rate 变为 `1+该值`，满雨 2.5（[tuning.lua#L1713](../../../raw/current/scripts/tuning.lua#L1713)、[雨衰接线](../../../raw/current/scripts/prefabs/torch.lua#L212-L218)） |
-| 照明半径／衰减 | `TUNING.TORCH_RADIUS[1]`／`TUNING.TORCH_FALLOFF[1]` | 2／0.5（技能档可升至半径 3~5，[tuning.lua#L7044-L7056](../../../raw/current/scripts/tuning.lua#L7044-L7056)） |
+| 燃料总量 | `TUNING.TORCH_FUEL`＝`night_time`×1.25 | 75 燃料单位＝rate 1 下燃烧 75 秒（[tuning.lua#L1724](../../../raw/current/scripts/tuning.lua#L1724)） |
+| 雨中消耗增速 | `TUNING.TORCH_RAIN_RATE` | 1.5×降水率，rate 变为 `1+该值`，满雨 2.5（[tuning.lua#L1723](../../../raw/current/scripts/tuning.lua#L1723)、[雨衰接线](../../../raw/current/scripts/prefabs/torch.lua#L212-L218)） |
+| 照明半径／衰减 | `TUNING.TORCH_RADIUS[1]`／`TUNING.TORCH_FALLOFF[1]` | 2／0.5（技能档可升至半径 3~5，[tuning.lua#L7062-L7074](../../../raw/current/scripts/tuning.lua#L7062-L7074)） |
 | 光强／颜色 | torchfire_common 硬编码 | 0.75；(180,195,150)/255（[CreateLight](../../../raw/current/scripts/prefabs/torchfire_common.lua#L14-L17)） |
 | 攻击点燃概率 | `TUNING.TORCH_ATTACK_IGNITE_PERCENT` | 1 ×目标 `burnable.flammability`，经幸运公式 `LighterIgniteOnAttack` 修正（[tuning.lua#L421](../../../raw/current/scripts/tuning.lua#L421)、[公式](../../../raw/current/scripts/componentutil.lua#L2150)） |
-| 点燃后首扣时长 | `TUNING.TURNON_FUELED_CONSUMPTION`／`TURNON_FULL_FUELED_CONSUMPTION` | 0.5 秒量／满燃料 1/60 秒量（[tuning.lua#L1668-L1669](../../../raw/current/scripts/tuning.lua#L1668-L1669)） |
-| 防水效果 | `TUNING.WATERPROOFNESS_SMALL` | 0.2（[tuning.lua#L2949](../../../raw/current/scripts/tuning.lua#L2949)） |
+| 点燃后首扣时长 | `TUNING.TURNON_FUELED_CONSUMPTION`／`TURNON_FULL_FUELED_CONSUMPTION` | 0.5 秒量／满燃料 1/60 秒量（[tuning.lua#L1678-L1679](../../../raw/current/scripts/tuning.lua#L1678-L1679)） |
+| 防水效果 | `TUNING.WATERPROOFNESS_SMALL` | 0.2（[tuning.lua#L2959](../../../raw/current/scripts/tuning.lua#L2959)） |
 | 投掷参数 | complexprojectile 配置 | speed 15、gravity −35、出手偏移 (0.25, 1, 0)（[挂载](../../../raw/current/scripts/prefabs/torch.lua#L479-L487)、[偏移](../../../raw/current/scripts/prefabs/torch.lua#L325)） |
-| Wilson 技能档 | `TUNING.SKILLS.WILSON_TORCH_1~3`／`_4~6` | 燃料倍率 0.84/0.68/0.5；光档索引 2/3/4（半径 3/4/5，[tuning.lua#L7058-L7067](../../../raw/current/scripts/tuning.lua#L7058-L7067)） |
+| Wilson 技能档 | `TUNING.SKILLS.WILSON_TORCH_1~3`／`_4~6` | 燃料倍率 0.84/0.68/0.5；光档索引 2/3/4（半径 3/4/5，[tuning.lua#L7076-L7085](../../../raw/current/scripts/tuning.lua#L7076-L7085)） |
 
 获取途径与消费端：
 
 | 途径 | 证据 |
 |---|---|
 | 配方：cutgrass 2＋twigs 2，`TECH.NONE`（免科技，[constants.lua#L1241-L1243](../../../raw/current/scripts/constants.lua#L1241-L1243)） | [配方](../../../raw/current/scripts/recipes.lua#L425) |
-| 消费端：wargshrine 神龛火把设 `SetFuelRateMult(TORCH_SHRINE_FUEL_RATE_MULT=.2)`（5 倍慢烧）、取回时恢复 1 | [wargshrine](../../../raw/current/scripts/prefabs/wargshrine.lua#L159-L161)、[tuning](../../../raw/current/scripts/tuning.lua#L1715) |
+| 消费端：wargshrine 神龛火把设 `SetFuelRateMult(TORCH_SHRINE_FUEL_RATE_MULT=.2)`（5 倍慢烧）、取回时恢复 1 | [wargshrine](../../../raw/current/scripts/prefabs/wargshrine.lua#L159-L161)、[tuning](../../../raw/current/scripts/tuning.lua#L1725) |
 | 消费端：charlie_boss_trial 影之手按 `torch` 标签＋燃烧状态寻光目标 | [charlie_boss_trial](../../../raw/current/scripts/prefabs/charlie_boss_trial.lua#L310-L313) |
 
 ## 关联机制导航
@@ -60,20 +60,20 @@ status: active
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 组件：weapon | `SetDamage(TORCH_DAMAGE)`＋`SetOnAttack(onattack)`；无 finiteuses、无磨损、无射程 | 主模拟；onattack 见下“攻击引燃” | [[reference/components/weapon#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/torch.lua#L457-L459)、[OnAttack 调用点](../../../raw/current/scripts/components/weapon.lua#L105-L108) |
-| 组件：lighter | 挂载组件（标签在公共端镜像）；`Light(target, doer)`→目标 `burnable:Ignite` | 服务端动作 `LIGHT`：收集要求目标 `canlight` 标签（[收集](../../../raw/current/scripts/componentactions.lua#L1480-L1484)），手持 lighter 对 `canlight`/`nolight` 目标不给 ATTACK（[抑制](../../../raw/current/scripts/componentactions.lua#L1993)） | [[reference/components/lighter#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/torch.lua#L462)、[Light](../../../raw/current/scripts/components/lighter.lua#L18-L26)、[动作执行](../../../raw/current/scripts/actions.lua#L2689-L2697) |
+| 组件：lighter | 挂载组件（标签在公共端镜像）；`Light(target, doer)`→目标 `burnable:Ignite` | 服务端动作 `LIGHT`：收集要求目标 `canlight` 标签（[收集](../../../raw/current/scripts/componentactions.lua#L1489-L1493)），手持 lighter 对 `canlight`/`nolight` 目标不给 ATTACK（[抑制](../../../raw/current/scripts/componentactions.lua#L2002)） | [[reference/components/lighter#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/torch.lua#L462)、[Light](../../../raw/current/scripts/components/lighter.lua#L18-L26)、[动作执行](../../../raw/current/scripts/actions.lua#L2690-L2698) |
 | 组件：equippable | 全套回调：OnEquip／OnUnequip／OnPocket／OnEquipToModel | 主模拟；槽默认 HANDS；ToPocket 在入袋时触发（[ToPocket](../../../raw/current/scripts/components/equippable.lua#L109-L113)） | [[reference/components/equippable#关键接口]]；[接线](../../../raw/current/scripts/prefabs/torch.lua#L471-L475) |
 | 组件：fueled | `InitializeFuelLevel(TORCH_FUEL)`、耗尽回调 `inst.Remove`、分段回调 onfuelchange；`accepting=false`→不可补燃料，仅燃烧消耗 | 主模拟；Start/Stop 由 burnable Ignite/Extinguish 联动（[启动](../../../raw/current/scripts/components/burnable.lua#L380-L382)、[停止](../../../raw/current/scripts/components/burnable.lua#L486-L488)）；雨衰经 `SetUpdateFn` 改 rate | [[reference/components/fueled#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/torch.lua#L507-L511)、[消耗](../../../raw/current/scripts/components/fueled.lua#L325-L337) |
 | 组件：burnable | 状态管理载体：`canlight=false`（无 `canlight` 标签）、`fxprefab=nil`（Ignite 无自身 FX）、`SetOnExtinguishFn(OnExtinguish)` | 主模拟；外部点火／闪电路径被 canlight 挡住（[闪电压](../../../raw/current/scripts/componentutil.lua#L1080-L1082)）；穿脱时 Ignite/Extinguish | [[reference/components/burnable#关键接口]]；[配置](../../../raw/current/scripts/prefabs/torch.lua#L500-L503) |
 | 组件：complexprojectile | TOSS 投掷：OnLaunch 点燃＋自旋、OnHit 落地、OnDeflect 可偏转且 `SetKeepOnDeflect(true)` | 主模拟；`ismelee weapon` 属性 true；动作见[关联动作](#关联动作) | [[reference/components/complexprojectile#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/torch.lua#L479-L487) |
 | 组件：waterproofer／inspectable／inventoryitem | `SetEffectiveness(0.2)`；检视；入袋灭火回 idle＋`SetOnPickupFn(RemoveThrower)` | 主模拟 | [[reference/components/waterproofer#关键接口]]、[[reference/components/inspectable#关键接口]]、[[reference/components/inventoryitem#关键接口]]；[waterproofer](../../../raw/current/scripts/prefabs/torch.lua#L491-L492)、[inventoryitem](../../../raw/current/scripts/prefabs/torch.lua#L465-L467) |
 | 组件：hauntable | `MakeHauntableLaunch`：作祟弹飞 | 主模拟 | [[reference/components/hauntable#按效果选工厂]]；[调用](../../../raw/current/scripts/prefabs/torch.lua#L521) |
-| 组件：floater | 公共端 `MakeInventoryFloatable("med", nil, 0.68)`：中等浮态、缩放 0.68、无换 bank | 公共端 | [[reference/components/floater#关键接口]]；[调用](../../../raw/current/scripts/prefabs/torch.lua#L449)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1772-L1790) |
+| 组件：floater | 公共端 `MakeInventoryFloatable("med", nil, 0.68)`：中等浮态、缩放 0.68、无换 bank | 公共端 | [[reference/components/floater#关键接口]]；[调用](../../../raw/current/scripts/prefabs/torch.lua#L449)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1565-L1583) |
 | Replica／同步：`torch._lightrange` | torchfire 用 `net_tinybyte` 同步光档，客户端 `lightrangedirty`→`Light:SetRadius/Falloff`；服务端走 `SetLightRange` | 光档索引 1~4 查 TORCH_RADIUS/TORCH_FALLOFF 表 | [[reference/components/fueled#关键接口]]（雨衰驱动方）；[net](../../../raw/current/scripts/prefabs/torchfire_common.lua#L86-L92)、[dirty](../../../raw/current/scripts/prefabs/torchfire_common.lua#L42-L45) |
 | API／事件：`itemranout` | 耗尽（装备态）先 `Remove` 再 `PushEvent`，data 带 `announce="ANNOUNCE_TORCH_OUT"` | 玩家侧监听：自动补装同 prefab 工具（[player_common](../../../raw/current/scripts/prefabs/player_common.lua#L612-L623)）＋wisecracker 播报（[wisecracker](../../../raw/current/scripts/components/wisecracker.lua#L68-L70)） | 源码入口如前；[耗尽块](../../../raw/current/scripts/prefabs/torch.lua#L238-L250) |
 | API／数据：`torch` 标签 | 拾取燃烧物判定豁免；影之手寻光 | 服务端／客户端均可读 | [拾取例外](../../../raw/current/scripts/actions.lua#L904)、[影之手](../../../raw/current/scripts/prefabs/charlie_boss_trial.lua#L310-L313) |
 | API／数据：`wildfireprotected` 标签 | 夏季野火事件排除该实体 | [排除表](../../../raw/current/scripts/components/wildfires.lua#L27) | 源码入口如前 |
 | API／数据：Wilson 技能 | 监听宿主 `onactivateskill_server`／`ondeactivateskill_server` 刷新：燃料倍率进 `fueled.rate_modifiers`，光档进 torchfire `SetLightRange` | 需持有者 skilltreeupdater（[[reference/components/skilltreeupdater#关键接口]]） | [刷新](../../../raw/current/scripts/prefabs/torch.lua#L77-L128)、[监听](../../../raw/current/scripts/prefabs/torch.lua#L118-L128) |
-| 关联 Prefab：`torchfire` | 火焰 FX 实体（见下方简述）；无皮肤时用默认 `{ "torchfire" }`，有皮肤时只取 `SKIN_FX_PREFAB[皮肤名]`，缺键即空表（不生成火焰与照明） | 装备/投掷点燃时 `SpawnPrefab`，卸下/入袋/耗尽 `Remove` | [[reference/components/burnable#关键接口]]（Ignite 联动）；[生成](../../../raw/current/scripts/prefabs/torch.lua#L145-L160)、[皮肤 FX 注册](../../../raw/current/scripts/prefabskin.lua#L4146-L4148) |
+| 关联 Prefab：`torchfire` | 火焰 FX 实体（见下方简述）；无皮肤时用默认 `{ "torchfire" }`，有皮肤时只取 `SKIN_FX_PREFAB[皮肤名]`，缺键即空表（不生成火焰与照明） | 装备/投掷点燃时 `SpawnPrefab`，卸下/入袋/耗尽 `Remove` | [[reference/components/burnable#关键接口]]（Ignite 联动）；[生成](../../../raw/current/scripts/prefabs/torch.lua#L145-L160)、[皮肤 FX 注册](../../../raw/current/scripts/prefabskin.lua#L4153-L4155) |
 | 资源：anim／swap／贴图 | torch.zip（bank `torch`）／swap_torch.zip（build＋持握符号 `swap_object`）／common.fsb；torchfire 粒子贴图 fx/torchfire.tex、fx/smoke.tex | 静态声明；皮肤 build 经 `GetSkinBuild` 覆盖持握符号 | [声明](../../../raw/current/scripts/prefabs/torch.lua#L1-L6)、[torchfire 声明](../../../raw/current/scripts/prefabs/torchfire.lua#L3-L17) |
 | 关联 Prefab：nightstick／lighter | 同为 fueled 计时的手持照明装备对照 | [[reference/prefabs/nightstick]]、[[reference/prefabs/lighter]] | — |
 
@@ -99,12 +99,12 @@ status: active
 | `torch_spooky`、`torch_spookyp` | 神圣灯光 | `torchfire_spooky` |
 | `torch_tesla` | 电中子火炬 | `torchfire_tesla` |
 
-`torch_carrat_alt`、`torch_pillar_alt`、`torch_spookyp` 复用表中对应同名款的 build；`torch_shadow_alt` 单独传入自己的 build，与 `torch_shadow` 共用火焰。电中子火炬的火焰带动画和专用循环音，其 `AssignSkinData` 在装备和投掷生成后用火炬本体 GUID 覆盖 `bolt_b`、`bolt_c`、`torch_overlay`；光源仍由共用工厂创建。火焰的变体细节见 [[reference/prefabs/torchfire-variants|火炬火焰与照明]]。[归属列表](../../../raw/current/scripts/prefabskins.lua#L1979-L1996)、[皮肤注册与 FX 配置](../../../raw/current/scripts/prefabs/skinprefabs.lua#L12900-L13087)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L408025-L408097)、[Tesla FX](../../../raw/current/scripts/prefabs/torchfire_tesla.lua#L9-L31)、[共用工厂](../../../raw/current/scripts/prefabs/torchfire_common.lua#L66-L110)。
+`torch_carrat_alt`、`torch_pillar_alt`、`torch_spookyp` 复用表中对应同名款的 build；`torch_shadow_alt` 单独传入自己的 build，与 `torch_shadow` 共用火焰。电中子火炬的火焰带动画和专用循环音，其 `AssignSkinData` 在装备和投掷生成后用火炬本体 GUID 覆盖 `bolt_b`、`bolt_c`、`torch_overlay`；光源仍由共用工厂创建。火焰的变体细节见 [[reference/prefabs/torchfire-variants|火炬火焰与照明]]。[归属列表](../../../raw/current/scripts/prefabskins.lua#L1992-L2009)、[皮肤注册与 FX 配置](../../../raw/current/scripts/prefabs/skinprefabs.lua#L13047-L13234)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L411380-L411452)、[Tesla FX](../../../raw/current/scripts/prefabs/torchfire_tesla.lua#L9-L31)、[共用工厂](../../../raw/current/scripts/prefabs/torchfire_common.lua#L66-L110)。
 
 ### 关联动作
 
-- `LIGHT`（点火，`Action({ priority=-4 })`）：目标有 `canlight` 且非 `fueldepleted`/`INLIMBO` 时由手持 `lighter` 提供；fn 先发 `onstartedfire` 再调 `Light`，返回 true 不代表目标真的烧起来。[注册](../../../raw/current/scripts/actions.lua#L381)、[fn](../../../raw/current/scripts/actions.lua#L2689-L2697)、机制详见 [[reference/components/lighter#关键接口]]。
-- `TOSS`（投掷，右键、距离 8）：两处通用收集均排除 `special_action_toss` 物品（[L2074](../../../raw/current/scripts/componentactions.lua#L2074)、[L2285](../../../raw/current/scripts/componentactions.lua#L2285)）——火把的 TOSS 仅由 Wilson 技能 `wilson_torch_7` 经 GetPointSpecialActions 给出（[wilson.lua:29-42](../../../raw/current/scripts/prefabs/wilson.lua#L29-L42)、[注册 L64](../../../raw/current/scripts/prefabs/wilson.lua#L64)：HANDS 装备的 `torch`＋`special_action_toss` 物品右键地面；背包内火把无收集路径）；fn 的 `invobject` 兜底也只读 HANDS（[fn](../../../raw/current/scripts/actions.lua#L3953-L3999)）；`keep_equip_toss` 让 TOSS 走 `throw_keep_equip` 状态并抑制通用「先装备再动作」（[playercontroller.lua:4675](../../../raw/current/scripts/components/playercontroller.lua#L4675)、[SGwilson.lua:1429](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1429)）：动作物品不在 HANDS 时状态内先补装备、第 7 帧投出（DropItem＋Launch）后恢复原装备——物品本身仍被抛出。`complexprojectile:Launch` 触发 OnThrown 点燃自旋、落地 OnHit。 [TOSS 定义](../../../raw/current/scripts/actions.lua#L501)
+- `LIGHT`（点火，`Action({ priority=-4 })`）：目标有 `canlight` 且非 `fueldepleted`/`INLIMBO` 时由手持 `lighter` 提供；fn 先发 `onstartedfire` 再调 `Light`，返回 true 不代表目标真的烧起来。[注册](../../../raw/current/scripts/actions.lua#L381)、[fn](../../../raw/current/scripts/actions.lua#L2690-L2698)、机制详见 [[reference/components/lighter#关键接口]]。
+- `TOSS`（投掷，右键、距离 8）：两处通用收集均排除 `special_action_toss` 物品（[L2083](../../../raw/current/scripts/componentactions.lua#L2083)、[L2294](../../../raw/current/scripts/componentactions.lua#L2294)）——火把的 TOSS 仅由 Wilson 技能 `wilson_torch_7` 经 GetPointSpecialActions 给出（[wilson.lua:29-42](../../../raw/current/scripts/prefabs/wilson.lua#L29-L42)、[注册 L64](../../../raw/current/scripts/prefabs/wilson.lua#L64)：HANDS 装备的 `torch`＋`special_action_toss` 物品右键地面；背包内火把无收集路径）；fn 的 `invobject` 兜底也只读 HANDS（[fn](../../../raw/current/scripts/actions.lua#L3954-L4000)）；`keep_equip_toss` 让 TOSS 走 `throw_keep_equip` 状态并抑制通用「先装备再动作」（[playercontroller.lua:4735](../../../raw/current/scripts/components/playercontroller.lua#L4735)、[SGwilson.lua:1435](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1435)）：动作物品不在 HANDS 时状态内先补装备、第 7 帧投出（DropItem＋Launch）后恢复原装备——物品本身仍被抛出。`complexprojectile:Launch` 触发 OnThrown 点燃自旋、落地 OnHit。 [TOSS 定义](../../../raw/current/scripts/actions.lua#L501)
 
 ### 攻击引燃（onattack）
 
@@ -149,3 +149,4 @@ end)
 
 返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]；同族照明对照 [[reference/prefabs/lighter|薇洛的打火机]]、[[reference/prefabs/queen-torch|女王火炬]]（永燃驱影）与 [[reference/prefabs/redlantern|红灯笼]]（一次性燃料）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-12）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

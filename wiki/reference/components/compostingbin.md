@@ -1,12 +1,12 @@
 ---
 title: "compostingbin"
 created: "2026-10-22"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "配置绿料与棕料堆肥周期，连接投料判定、计时和宿主产物回调。"
 aliases: ["堆肥桶", "堆肥速度", "绿料棕料", "compostingbin"]
 tags: [component, building, food, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/compostingbin.lua", "prefabs/compostingbin.lua", "actions.lua", "componentactions.lua", "tuning.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -29,11 +29,11 @@ status: active
 | `AddCompostable(item)` | boolean | 缺 calcmaterialvalue 或其返回假值则 false；成功需返回 `{greens=数值, browns=数值}`，随后消耗一件。拆取规则见 [[reference/components/stackable#关键接口]]。[实现](../../../raw/current/scripts/components/compostingbin.lua#L132-L154) |
 | `AddMaterials(greens?, browns?)` | 默认分别 0 | 直接加计数并 Refresh；不检查容量、accepts_items、负数或整数。有效域由调用方保证。[实现](../../../raw/current/scripts/components/compostingbin.lua#L156-L164) |
 | `GetMaterialTotal()`／`IsFull()` | 总数／boolean | max_materials 默认 6；IsFull 只比较总量，不阻止直接添加；原版判料函数自行拒绝满桶。[接口](../../../raw/current/scripts/components/compostingbin.lua#L91-L97)、[容量判定](../../../raw/current/scripts/prefabs/compostingbin.lua#L191-L194) |
-| `composting_time_min/max` | 秒数，组件默认 6／20 | 等比例材料取 min，纯单色取 max，中间线性插值再乘 calcdurationmultfn；原版用 tuning 覆盖，且按总量 6／4／更少分别乘 0.7／0.85／1。[刷新公式](../../../raw/current/scripts/components/compostingbin.lua#L99-L119)、[宿主倍率](../../../raw/current/scripts/prefabs/compostingbin.lua#L274-L279)、[原厂时间](../../../raw/current/scripts/tuning.lua#L5846-L5847) |
+| `composting_time_min/max` | 秒数，组件默认 6／20 | 等比例材料取 min，纯单色取 max，中间线性插值再乘 calcdurationmultfn；原版用 tuning 覆盖，且按总量 6／4／更少分别乘 0.7／0.85／1。[刷新公式](../../../raw/current/scripts/components/compostingbin.lua#L99-L119)、[宿主倍率](../../../raw/current/scripts/prefabs/compostingbin.lua#L274-L279)、[原厂时间](../../../raw/current/scripts/tuning.lua#L5864-L5865) |
 | `Refresh(cycle_completed?)` | 重算比例与计时 | 少于 2 停止；已有计时按“旧剩余／旧总时长”的**平方**乘新总时长更新，不能描述为保持一次进度比例。[实现](../../../raw/current/scripts/components/compostingbin.lua#L99-L130) |
 | 回调字段 | `(inst)`；onrefreshfn 为 `(inst, cycle_completed)`；onaddcompostable 为 `(inst, item)` | calcdurationmultfn 返回倍率；低于 2 时直接调用 onrefreshfn，独立宿主必须提供它及 timer。原版还配置产物、启停和投料回调。[回调调用](../../../raw/current/scripts/components/compostingbin.lua#L99-L152)、[组装](../../../raw/current/scripts/prefabs/compostingbin.lua#L383-L393) |
 
-原版食物投料排除 ELEMENTAL／GEARS／INSECT／BURNT；forcecompostable 优先决定绿／棕，否则 ROUGHAGE／WOOD 为棕，其余允许食物为绿。动作候选来自 edible／forcecompostable，服务端 `ADDCOMPOSTABLE` 转交 AddCompostable。[分类](../../../raw/current/scripts/prefabs/compostingbin.lua#L16-L22)、[判料](../../../raw/current/scripts/prefabs/compostingbin.lua#L191-L213)、[候选](../../../raw/current/scripts/componentactions.lua#L1210-L1217)、[强制材料候选](../../../raw/current/scripts/componentactions.lua#L1273-L1277)、[动作](../../../raw/current/scripts/actions.lua#L5540-L5544)
+原版食物投料排除 ELEMENTAL／GEARS／INSECT／BURNT；forcecompostable 优先决定绿／棕，否则 ROUGHAGE／WOOD 为棕，其余允许食物为绿。动作候选来自 edible／forcecompostable，服务端 `ADDCOMPOSTABLE` 转交 AddCompostable。[分类](../../../raw/current/scripts/prefabs/compostingbin.lua#L16-L22)、[判料](../../../raw/current/scripts/prefabs/compostingbin.lua#L191-L213)、[候选](../../../raw/current/scripts/componentactions.lua#L1219-L1226)、[强制材料候选](../../../raw/current/scripts/componentactions.lua#L1282-L1286)、[动作](../../../raw/current/scripts/actions.lua#L5548-L5552)
 
 保存仅记录 greens、browns、current_composting_time；OnLoad 恢复计数／比例和总时长，不自行启动计时。剩余时长和取消任务复用 [[reference/components/timer#生命周期]]；原版宿主另保存可收获数量并恢复显示／声音。移除本组件只注销 timerdone，不停止仍在 timer 上的 `composting`，主动拆组件需先 StopTimer。[组件保存与清理](../../../raw/current/scripts/components/compostingbin.lua#L170-L185)、[清理监听](../../../raw/current/scripts/components/compostingbin.lua#L87-L89)、[宿主存取](../../../raw/current/scripts/prefabs/compostingbin.lua#L313-L348)
 
@@ -71,3 +71,4 @@ end)
 - 游戏运行：未运行；追加投料、读档剩余时间、烧毁及多人采收待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

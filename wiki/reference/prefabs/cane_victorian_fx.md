@@ -1,13 +1,13 @@
 ---
 title: "山羊头手杖闪光特效（cane_victorian_fx）"
 created: "2026-10-29"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "山羊头手杖的淡黄色闪光粒子：闪烁包络、加法混合、移动增量发射与跟随载体清理。"
 aliases: ["cane_victorian_fx", "山羊头手杖闪光特效", "手杖闪光粒子", "手杖星光特效", "cane_victorian"]
 tags: [prefab, fx, lifecycle, server-client]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/cane_victorian_fx.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "emitters.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,13 +29,13 @@ status: active
 |---|---|---|
 | `cane_victorian_fx` | fn → Transform／Network／FX → SetPristine → persists=false → 非专服包络／VFX | 单一注册，一个粒子发射器。[初始化](../../../raw/current/scripts/prefabs/cane_victorian_fx.lua#L69-L89)、[注册](../../../raw/current/scripts/prefabs/cane_victorian_fx.lua#L133-L136) |
 
-皮肤键 `STRINGS.SKIN_NAMES.cane_victorian` 为“山羊头手杖”；本次未发现对应 FX 注册名的直接 NAMES 翻译条目；标题中文部分是已核验的效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L394415-L394417)
+皮肤键 `STRINGS.SKIN_NAMES.cane_victorian` 为“山羊头手杖”；本次未发现对应 FX 注册名的直接 NAMES 翻译条目；标题中文部分是已核验的效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L397640-L397642)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 来源：cane_victorian | fx_prefab 第 1 项，主模拟装备时创建并跟随持有者，卸装移除 | Follower 由主体添加，不在本工厂创建 | [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止]]；[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L3035-L3047)、[创建／清理](../../../raw/current/scripts/prefabskin.lua#L3215-L3238) |
+| 来源：cane_victorian | fx_prefab 第 1 项，主模拟装备时创建并跟随持有者，卸装移除 | Follower 由主体添加，不在本工厂创建 | [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止]]；[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L3090-L3102)、[创建／清理](../../../raw/current/scripts/prefabskin.lua#L3215-L3238) |
 | VFXEffect／EnvelopeManager | 淡黄 alpha 周期闪烁；缩放 0.4→0.2，四帧 UV，Additive／Bloom | 非专服；粒子寿命与实体生命周期分开 | 独立机制 Wiki 待建；[包络](../../../raw/current/scripts/prefabs/cane_victorian_fx.lua#L20-L45)、[粒子](../../../raw/current/scripts/prefabs/cane_victorian_fx.lua#L48-L67)、[渲染](../../../raw/current/scripts/prefabs/cane_victorian_fx.lua#L88-L102) |
 | EmitterManager | nil lifetime 注册；onremove 自动移出调度表 | 主体管理实体 Remove；本地调度不另设实体定时退出 | [调用](../../../raw/current/scripts/prefabs/cane_victorian_fx.lua#L117-L131)、[注销机制](../../../raw/current/scripts/emitters.lua#L16-L40) |
 | 资源 | fx/sparkle.tex、shaders/vfx_particle_add.ksh | 仅源码声明／使用已核验 | [资源声明](../../../raw/current/scripts/prefabs/cane_victorian_fx.lua#L1-L12) |
@@ -65,3 +65,4 @@ status: active
 返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

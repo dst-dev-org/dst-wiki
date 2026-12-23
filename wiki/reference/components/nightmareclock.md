@@ -1,12 +1,12 @@
 ---
 title: "nightmareclock：洞穴梦魇周期时钟"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "洞穴世界专属相位时钟：calm/warn/wild/dawn 四相位按段长自动轮转，经网络变量同步全端，驱动世界状态变量与梦魇环境音。"
 aliases: [梦魇时钟, 噩梦周期, nightmareclock, 洞穴相位]
 tags: [component, state-machine, network-sync, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/nightmareclock.lua", "prefabs/cave_network.lua", "components/worldstate.lua", "prefabs/atrium_gate.lua", "components/charliecutscene.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：仅洞穴世界挂载（[cave_network.lua:11](../../../raw/current/scripts/prefabs/cave_network.lua#L11）。四相位 `calm→warn→wild→dawn` 循环，段长默认 `NIGHTMARE_SEGS`（12/3/5/2 段，段=`SEG_TIME` 秒）加 `NIGHTMARE_SEG_VARIATION`(3 段) 随机（[常量](../../../raw/current/scripts/components/nightmareclock.lua#L11-L17)、[调谐](../../../raw/current/scripts/tuning.lua#L2772-L2779)）；每相位结束才同步一次网络值，其余时间各端本地推进（[更新](../../../raw/current/scripts/components/nightmareclock.lua#L225-L252)）。
+- 职责与适用：仅洞穴世界挂载（[cave_network.lua:11](../../../raw/current/scripts/prefabs/cave_network.lua#L11）。四相位 `calm→warn→wild→dawn` 循环，段长默认 `NIGHTMARE_SEGS`（12/3/5/2 段，段=`SEG_TIME` 秒）加 `NIGHTMARE_SEG_VARIATION`(3 段) 随机（[常量](../../../raw/current/scripts/components/nightmareclock.lua#L11-L17)、[调谐](../../../raw/current/scripts/tuning.lua#L2782-L2789)）；每相位结束才同步一次网络值，其余时间各端本地推进（[更新](../../../raw/current/scripts/components/nightmareclock.lua#L225-L252)）。
 - 优先使用：读当前相位与进度 → 监听世界事件 `nightmareclocktick`（每帧推送 `{phase, timeinphase, time}`）或直接读 [worldstate](../../../raw/current/scripts/components/worldstate.lua#L228) 的 `isnightmare*` 变量；控制相位 → `ms_setnightmaresegs`/`ms_setnightmarephase`/`ms_nextnightmarephase`/`ms_nextnightmarecycle`/`ms_locknightmarephase`（[主端事件](../../../raw/current/scripts/components/nightmareclock.lua#L211-L215)）。
 - 重要副作用：相位变更推 `nightmarephasechanged` 并切换梦魇环境音；玩家处于 `Nightmare` 标签区域（areaaware）时才播本地环境音循环（[区域音](../../../raw/current/scripts/components/nightmareclock.lua#L69-L90)）。
 - 修改边界：`_lockedphase` 锁相期间忽略一切推进与切换事件（[锁相](../../../raw/current/scripts/components/nightmareclock.lua#L152-L155)）；原版锁相来自远古大门（atrium_gate.lua:207/237/459）与查理过场（charliecutscene.lua:223/244）。
@@ -67,3 +67,4 @@ end
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

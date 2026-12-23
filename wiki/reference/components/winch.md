@@ -1,12 +1,12 @@
 ---
 title: "winch"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "绞盘起锚机的收放线状态机：按瓦片海洋深度换算目标深度，以可调速度增减 line_length 并在触底/收满时回调与推事件；供 winch prefab 的 SG、UNLOAD_WINCH 动作与打捞流程驱动。"
 aliases: ["winch", "绞盘", "起锚机", "收放线状态机"]
 tags: [component, state-machine, callback, equipment]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/winch.lua", "prefabs/winch.lua", "actions.lua", "stategraphs/SGwinch.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在 winch 实体上的状态机组件；`line_length` 从 0（收满）涨到 `GetCurrentDepth()`（放到底），速度为 `dt * raising_speed`／`dt * lowering_speed`，两个方向各在启动与到位时回调并推事件。[状态字段](../../../raw/current/scripts/components/winch.lua#L13-L35) [推进循环](../../../raw/current/scripts/components/winch.lua#L203-L219)
-- 优先使用：想驱动绞盘 → `StartRaising()`／`StartLowering()`，到位回调与打捞入口用 `SetUnloadFn` 等 setter 注入（原版由 SGwinch 与 UNLOAD_WINCH 动作调用）。[动作消费](../../../raw/current/scripts/actions.lua#L5556-L5559)
+- 优先使用：想驱动绞盘 → `StartRaising()`／`StartLowering()`，到位回调与打捞入口用 `SetUnloadFn` 等 setter 注入（原版由 SGwinch 与 UNLOAD_WINCH 动作调用）。[动作消费](../../../raw/current/scripts/actions.lua#L5564-L5567)
 - 重要副作用：`winch_ready` 字段变更自动同步 `winch_ready` tag（供动作过滤与 SG 使用）；`StartDepthTesting`／`StopDepthTesting` 控制组件更新开停。[tag 同步](../../../raw/current/scripts/components/winch.lua#L1-L11) [深度测试](../../../raw/current/scripts/components/winch.lua#L191-L201)
 - 修改边界：深度来源是所在瓦片的 `ocean_depth` 类别乘 `TUNING.ANCHOR_DEPTH_TIMES`，可用 `SetOverrideGetCurrentDepthFn` 整体接管；组件随宿主存档恢复全部数值字段但**不**恢复回调函数，载入后必须重新 setter。[深度换算](../../../raw/current/scripts/components/winch.lua#L130-L145) [存档](../../../raw/current/scripts/components/winch.lua#L51-L64)
 
@@ -26,12 +26,12 @@ status: active
 
 | 接口／字段 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
-| 构造 | `(inst)` | `winch_ready = true`（tag 监听器）、`line_length = 0`、`is_static = true`、`raising_speed = 1`、`lowering_speed = .5`；原版宿主按是否抓物把 raising_speed 覆写为 1.8/1.1（`BOAT_WINCH.RAISING_SPEED_*`）。([winch.lua:13-35](../../../raw/current/scripts/components/winch.lua#L13-L35) [调谐](../../../raw/current/scripts/tuning.lua#L5493-L5502) |
-| `GetCurrentDepth()` | 返回 number | `overridegetcurrentdepthfn` 优先；否则查瓦片 `GetTileInfo(tile).ocean_depth` × `TUNING.ANCHOR_DEPTH_TIMES`（LAND 0／SHALLOW 2／BASIC 6／DEEP 8／VERY_DEEP 10），无瓦片信息返回 0。([winch.lua:130-145](../../../raw/current/scripts/components/winch.lua#L130-L145) [深度表](../../../raw/current/scripts/tuning.lua#L4599-L4605) |
+| 构造 | `(inst)` | `winch_ready = true`（tag 监听器）、`line_length = 0`、`is_static = true`、`raising_speed = 1`、`lowering_speed = .5`；原版宿主按是否抓物把 raising_speed 覆写为 1.8/1.1（`BOAT_WINCH.RAISING_SPEED_*`）。([winch.lua:13-35](../../../raw/current/scripts/components/winch.lua#L13-L35) [调谐](../../../raw/current/scripts/tuning.lua#L5511-L5520) |
+| `GetCurrentDepth()` | 返回 number | `overridegetcurrentdepthfn` 优先；否则查瓦片 `GetTileInfo(tile).ocean_depth` × `TUNING.ANCHOR_DEPTH_TIMES`（LAND 0／SHALLOW 2／BASIC 6／DEEP 8／VERY_DEEP 10），无瓦片信息返回 0。([winch.lua:130-145](../../../raw/current/scripts/components/winch.lua#L130-L145) [深度表](../../../raw/current/scripts/tuning.lua#L4617-L4623) |
 | `StartRaising(loading_in)`／`StartLowering(loading_in)` | 无参或载入标记 | 置 `is_static = false`、`is_raising` 并 `StartUpdatingComponent`；调 `onstartraisingfn`／`onstartloweringfn`，推 `start_raising_winch`／`start_lowering_winch`。([winch.lua:147-166](../../../raw/current/scripts/components/winch.lua#L147-L166) |
 | `FullyRaised()`／`FullyLowered()` | 无参 | 收满清零线长，放到底把线长锁定为当前深度；各自停更新、调 `onfullyraisedfn`／`onfullyloweredfn`、推 `winch_fully_raised`／`winch_fully_lowered`。([winch.lua:168-189](../../../raw/current/scripts/components/winch.lua#L168-L189) |
 | `OnUpdate(dt)` | 组件更新 | 收线时 `line_length` 递减至 0 触发 FullyRaised；放线时递增至深度触发 FullyLowered。([winch.lua:203-219](../../../raw/current/scripts/components/winch.lua#L203-L219) |
-| `SetOnFullyLoweredFn` 等 6 个 setter | `(fn)` | `onfullyloweredfn`、`onfullyraisedfn`、`onstartraisingfn`、`onstartloweringfn`、`overridegetcurrentdepthfn`、`unloadfn`；`unloadfn` 由 `ACTIONS.UNLOAD_WINCH` 直接调用（打捞 [[reference/components/winchtarget]] 的货物）。([winch.lua:106-128](../../../raw/current/scripts/components/winch.lua#L106-L128) ([actions.lua:5556-5559](../../../raw/current/scripts/actions.lua#L5556-L5559) |
+| `SetOnFullyLoweredFn` 等 6 个 setter | `(fn)` | `onfullyloweredfn`、`onfullyraisedfn`、`onstartraisingfn`、`onstartloweringfn`、`overridegetcurrentdepthfn`、`unloadfn`；`unloadfn` 由 `ACTIONS.UNLOAD_WINCH` 直接调用（打捞 [[reference/components/winchtarget]] 的货物）。([winch.lua:106-128](../../../raw/current/scripts/components/winch.lua#L106-L128) ([actions.lua:5564-5567](../../../raw/current/scripts/actions.lua#L5564-L5567) |
 | `OnSave`／`OnLoad` | 存档钩子 | 持久化 `line_length`、`is_raising`、`is_static`、`winch_ready` 与两个速度；载入只还原数值，不动回调。([winch.lua:51-96](../../../raw/current/scripts/components/winch.lua#L51-L96) |
 
 ## 典型接入
@@ -74,3 +74,4 @@ inst.components.winch:StartRaising()
 相关链接：[[reference/components/winchtarget]]、[[reference/components/mast]]、[[reference/components/hull]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

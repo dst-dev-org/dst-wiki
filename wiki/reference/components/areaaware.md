@@ -1,12 +1,12 @@
 ---
 title: "areaaware"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "区域感知组件：跟踪实体所在的地图拓扑节点（区域 id/类型/tag），区域变化时广播 changearea，并可监视特定地块类型进出事件。"
 aliases: ["区域感知", "changearea", "areaaware"]
 tags: [component, worldgen]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/areaaware.lua", "prefabs/player_common.lua", "prefabs/monkey.lua", "prefabs/powdermonkey.lua", "prefabs/stalker.lua", "prefabs/wx78_possessedbody.lua", "prefabs/wurt.lua", "components/sandstorms.lua", "components/moonstorms.lua", "components/dynamicmusic.lua", "components/playerspawner.lua", "components/nightmareclock.lua"]
 reliability: verified
 validation: source-reviewed
@@ -29,7 +29,7 @@ status: active
 | `UpdatePosition(x, y, z)` | 无返回 | 找到节点索引后与 `current_area` 比对，变化才重建 `current_area_data` 并推 `changearea`；随后处理地块监视表。 OnUpdate 阈值触发时会以 y=0 调用。[L45-L71](../../../raw/current/scripts/components/areaaware.lua#L45-L71) |
 | `current_area_data` | `{id, type, center, poly, tags}` 或 nil | id 取 `TheWorld.topology.ids[node_index]`；tags 是节点拓扑 tag（如 `Nightmare`、`Atrium`）。[L50-L57](../../../raw/current/scripts/components/areaaware.lua#L50-L57) |
 | `CurrentlyInTag(tag)` | 布尔 | `current_area_data.tags` 里 `table.contains` 判断；沙暴、月风暴、梦魇循环等按它判定实体入区。[L89-L91](../../../raw/current/scripts/components/areaaware.lua#L89-L91)、[沙暴](../../../raw/current/scripts/components/sandstorms.lua#L128-L135) |
-| `SetUpdateDist(dist)` | 距离单位 | 每帧移动超过 `dist` 才重查区域；玩家设 0.45（`updatedistsq = dist*dist`）。[L81-L83](../../../raw/current/scripts/components/areaaware.lua#L81-L83)、[玩家配置](../../../raw/current/scripts/prefabs/player_common.lua#L2494-L2495) |
+| `SetUpdateDist(dist)` | 距离单位 | 每帧移动超过 `dist` 才重查区域；玩家设 0.45（`updatedistsq = dist*dist`）。[L81-L83](../../../raw/current/scripts/components/areaaware.lua#L81-L83)、[玩家配置](../../../raw/current/scripts/prefabs/player_common.lua#L2495-L2496) |
 | `StartWatchingTile(tile_id)`／`StopWatchingTile(tile_id)` | 无返回 | 注册目标地块（`WORLD_TILES.*`），进出时推 `on_<INVERTED_WORLD_TILES 名>_tile`；全表清空才撤销更新分支。[L113-L126](../../../raw/current/scripts/components/areaaware.lua#L113-L126) |
 | `lastpt` | Vector3 | 上次检测点；月风暴/沙暴深度公式直接读它算"入区深度"。[L5](../../../raw/current/scripts/components/areaaware.lua#L5)、[moonstorms](../../../raw/current/scripts/components/moonstorms.lua#L77-L78) |
 | `StartCheckingPosition(checkinterval)` | 无返回 | 周期任务版检测；**原版零调用者**（死接口），且未传间隔时 `self.checkinterval` 为 nil 会报错。[L109-L111](../../../raw/current/scripts/components/areaaware.lua#L109-L111) |
@@ -44,8 +44,8 @@ status: active
 
 ### 原版宿主：谁挂它、读什么
 
-- 挂载：玩家（[player_common](../../../raw/current/scripts/prefabs/player_common.lua#L2494-L2495)，并额外监视 RIFT_MOON/LUNAR_MARSH/OCEAN_ICE 三地块（[L2664-L2666](../../../raw/current/scripts/prefabs/player_common.lua#L2664-L2666)））；梦魇猴（[monkey](../../../raw/current/scripts/prefabs/monkey.lua#L484)，按 `CurrentlyInTag("Nightmare")` 变身（[L369](../../../raw/current/scripts/prefabs/monkey.lua#L369)））；粉末猴（[powdermonkey](../../../raw/current/scripts/prefabs/powdermonkey.lua#L318)）、远古织影者（[stalker](../../../raw/current/scripts/prefabs/stalker.lua#L1772)，brain 按 `GetCurrentArea` 找墓地区域）、WX-78 占据体（[wx78_possessedbody](../../../raw/current/scripts/prefabs/wx78_possessedbody.lua#L646-L647)，监视海冰供"滑脚"判定）。
-- 读取面：梦魇循环（[nightmareclock](../../../raw/current/scripts/components/nightmareclock.lua#L70-L71)）、动态音乐（[dynamicmusic](../../../raw/current/scripts/components/dynamicmusic.lua#L271-L277)）、沙暴/月风暴深度（[sandstorms](../../../raw/current/scripts/components/sandstorms.lua#L99-L100)）、出生点重定位（[playerspawner](../../../raw/current/scripts/components/playerspawner.lua#L268-L269)）等。
+- 挂载：玩家（[player_common](../../../raw/current/scripts/prefabs/player_common.lua#L2495-L2496)，并额外监视 RIFT_MOON/LUNAR_MARSH/OCEAN_ICE 三地块（[L2665-L2667](../../../raw/current/scripts/prefabs/player_common.lua#L2665-L2667)））；梦魇猴（[monkey](../../../raw/current/scripts/prefabs/monkey.lua#L484)，按 `CurrentlyInTag("Nightmare")` 变身（[L369](../../../raw/current/scripts/prefabs/monkey.lua#L369)））；粉末猴（[powdermonkey](../../../raw/current/scripts/prefabs/powdermonkey.lua#L320)）、远古织影者（[stalker](../../../raw/current/scripts/prefabs/stalker.lua#L1772)，brain 按 `GetCurrentArea` 找墓地区域）、WX-78 占据体（[wx78_possessedbody](../../../raw/current/scripts/prefabs/wx78_possessedbody.lua#L646-L647)，监视海冰供"滑脚"判定）。
+- 读取面：梦魇循环（[nightmareclock](../../../raw/current/scripts/components/nightmareclock.lua#L70-L71)）、动态音乐（[dynamicmusic](../../../raw/current/scripts/components/dynamicmusic.lua#L277-L283)）、沙暴/月风暴深度（[sandstorms](../../../raw/current/scripts/components/sandstorms.lua#L99-L100)）、出生点重定位（[playerspawner](../../../raw/current/scripts/components/playerspawner.lua#L268-L269)）等。
 - Wurt 技能联动：沼泽抗湿技能按 `StartWatchingTile(WORLD_TILES.SHADOW_MARSH)` + `on_LUNAR_MARSH_tile`/`on_SHADOW_MARSH_tile` 事件启停效果。[wurt](../../../raw/current/scripts/prefabs/wurt.lua#L605-L615)
 
 ### 模组：让 NPC 感知区域
@@ -83,3 +83,4 @@ end)
 
 相关：[[reference/components/charliearenawatcher]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

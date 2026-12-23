@@ -1,12 +1,12 @@
 ---
 title: "teamleader"
 created: "2026-10-23"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "为临时围攻队伍招募成员、排列阵位并按轮次发布预警／攻击命令，管理目标、追击时间与解散。"
 aliases: ["teamleader", "围攻队长", "轮流攻击人数", "队伍攻击间隔", "围攻队伍解散"]
 tags: [component, creature, ai, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/teamleader.lua", "components/teamattacker.lua", "prefabs/teamleader.lua", "prefabs/bat.lua", "prefabs/penguin.lua", "constants.lua", "components/combat.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -76,3 +76,4 @@ AllInState(HOLD) 将 nil 当作就绪；默认 chk_state=true 时，冻结或燃
 
 相关：[[reference/components/teamattacker]] — 成员命令与原版 AI 接入；[[reference/components/combat]] — 真正的目标和攻击结算。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 constants.lua、components/combat.lua、entityscript.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 3 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

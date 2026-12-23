@@ -1,12 +1,12 @@
 ---
 title: "wisecracker"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "玩家自动台词组件：批量监听状态事件经 talker 播报 ANNOUNCE 台词，含吃食评价、明暗切换与大量节流的一次性提示。"
 aliases: ["自动播报", "ANNOUNCE 台词", "wisecracker 组件"]
 tags: [component, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: standard
 sources: ["components/wisecracker.lua", "prefabs/player_common.lua", "components/charlie_tracker.lua"]
 reliability: verified
@@ -44,7 +44,7 @@ status: active
 ### 给玩家新增一条事件播报（复用 talker，不依赖本组件）
 
 - 前提与选择：本组件监听集是写死的；mod 新台词直接监听事件并调 `inst.components.talker:Say(GetString(inst, "..."))`，与组件播报共存（talker 自身排队）。
-- 生效与撤销：挂载点在 player_common.lua:2779（组件随玩家创建）；移除组件即静默全部默认播报。
+- 生效与撤销：挂载点在 player_common.lua:2780（组件随玩家创建）；移除组件即静默全部默认播报。
 - 原版依据：components/wisecracker.lua:10-58（oneat 全链路）。
 
 ```lua
@@ -70,6 +70,7 @@ end)
 - 源码审阅：2026-10-28，steam-buildid:26230496，通读组件全部 580 行；确认 charlie_tracker.lua 消费（:104-106）、quagmire 分支（:540-542）；挂载点与 talker 组件行为按 player_common 与 talker 页核对。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

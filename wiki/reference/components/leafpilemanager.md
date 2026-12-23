@@ -1,12 +1,12 @@
 ---
 title: "leafpilemanager：叶堆世界管理器"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "万圣夜活动期秋季在落叶林瓦片限量生成 leafpile、其余时间逐只衰减的世界宿主组件；提供分区限密登记、生成调度与存档恢复。"
 aliases: [叶堆世界管理器, leafpilemanager, leafpile 生成门控, 万圣夜叶堆生成]
 tags: [component, lifecycle, callback]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/leafpilemanager.lua", "tuning.lua", "components/map.lua", "constants.lua", "prefabs/world.lua", "prefabs/forest.lua", "prefabs/leafpile.lua"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ size_class: standard
 - 职责与适用：挂在 forest 世界实体上的服务端组件，构造即断言 `ismastersim`；万圣夜活动（`SPECIAL_EVENTS.HALLOWED_NIGHTS`）且秋季时按 DataGrid 分区限密生成 `leafpile`（叶堆），活动外或秋外逐只衰减，登记表随世界存档恢复。[构造与状态](../../../raw/current/scripts/components/leafpilemanager.lua#L1-L16) [启用门控](../../../raw/current/scripts/components/leafpilemanager.lua#L136-L142)
 - 优先使用：需要"活动＋季节门控的限量地表生成"参照，或让模组生成的叶堆纳入原版限密与衰减 → `TheWorld.components.leafpilemanager` 的 `SetEnabled`／`TryToCreateLeafpileAtPoint`／`RegisterLeafpile`，调谐覆盖见[典型接入](#典型接入)。
 - 重要副作用：启用期每 `LEAFPILEMANAGER_SECONDS_PER_SPAWN` 秒做一轮"全图随机点＋每玩家近距偏置"尝试生成；禁用期每 0.5s 对一只已登记叶堆调 `Decay()` 并依赖其自删；冬季冻结衰减。[调度循环](../../../raw/current/scripts/components/leafpilemanager.lua#L166-L189)
-- 修改边界：全库检索仅 forest 世界 `master_postinit` 挂载，洞穴无此组件；四个节奏／密度调谐键在构造时捕获为局部量，构造后改 `TUNING` 不生效；客户端构造直接断言失败。[挂载](../../../raw/current/scripts/prefabs/forest.lua#L689) [调谐捕获](../../../raw/current/scripts/components/leafpilemanager.lua#L9-L12)
+- 修改边界：全库检索仅 forest 世界 `master_postinit` 挂载，洞穴无此组件；四个节奏／密度调谐键在构造时捕获为局部量，构造后改 `TUNING` 不生效；客户端构造直接断言失败。[挂载](../../../raw/current/scripts/prefabs/forest.lua#L692) [调谐捕获](../../../raw/current/scripts/components/leafpilemanager.lua#L9-L12)
 
 ## 关键接口
 
@@ -46,12 +46,12 @@ size_class: standard
 
 | 键 | 默认值 | 语义 |
 |---|---|---|
-| `LEAFPILEMANAGER_SPACING` | 10 | 分区边长（瓦），[tuning.lua:9788](../../../raw/current/scripts/tuning.lua#L9788 |
-| `LEAFPILEMANAGER_DENSITY` | 1 | 每分区最多同时存在的登记叶堆数，[tuning.lua:9789](../../../raw/current/scripts/tuning.lua#L9789 |
-| `LEAFPILEMANAGER_SECONDS_PER_SPAWN` | 10 | 启用期生成节奏（秒），[tuning.lua:9790](../../../raw/current/scripts/tuning.lua#L9790 |
-| `LEAFPILEMANAGER_SECONDS_PER_DESPAWN` | 0.5 | 禁用期衰减节奏（秒/只），[tuning.lua:9791](../../../raw/current/scripts/tuning.lua#L9791 |
+| `LEAFPILEMANAGER_SPACING` | 10 | 分区边长（瓦），[tuning.lua:9824](../../../raw/current/scripts/tuning.lua#L9824 |
+| `LEAFPILEMANAGER_DENSITY` | 1 | 每分区最多同时存在的登记叶堆数，[tuning.lua:9825](../../../raw/current/scripts/tuning.lua#L9825 |
+| `LEAFPILEMANAGER_SECONDS_PER_SPAWN` | 10 | 启用期生成节奏（秒），[tuning.lua:9826](../../../raw/current/scripts/tuning.lua#L9826 |
+| `LEAFPILEMANAGER_SECONDS_PER_DESPAWN` | 0.5 | 禁用期衰减节奏（秒/只），[tuning.lua:9827](../../../raw/current/scripts/tuning.lua#L9827 |
 
-同段 `LEAFPILE_*` 键为叶堆自身生长与战利品调谐（([tuning.lua:9792-9798](../../../raw/current/scripts/tuning.lua#L9793-L9799)），由叶堆 prefab 消费，如生长计时 ([leafpile.lua:400-404](../../../raw/current/scripts/prefabs/leafpile.lua#L422-L426)。
+同段 `LEAFPILE_*` 键为叶堆自身生长与战利品调谐（([tuning.lua:9828-9834](../../../raw/current/scripts/tuning.lua#L9828-L9834)），由叶堆 prefab 消费，如生长计时 ([leafpile.lua:400-404](../../../raw/current/scripts/prefabs/leafpile.lua#L422-L426)。
 
 ## 典型接入
 
@@ -67,7 +67,7 @@ TUNING.LEAFPILEMANAGER_SECONDS_PER_SPAWN = 5    -- 启用期生成间隔（秒�
 TUNING.LEAFPILEMANAGER_SECONDS_PER_DESPAWN = 1  -- 禁用期衰减间隔（秒/只）
 ```
 
-生效与撤销：世界加载创建组件时读取新值；删去覆盖即恢复默认。边长单位为瓦，间隔单位为秒。原版依据：([tuning.lua:9788-9791](../../../raw/current/scripts/tuning.lua#L9789-L9792)、[构造捕获](../../../raw/current/scripts/components/leafpilemanager.lua#L9-L12)。
+生效与撤销：世界加载创建组件时读取新值；删去覆盖即恢复默认。边长单位为瓦，间隔单位为秒。原版依据：([tuning.lua:9824-9827](../../../raw/current/scripts/tuning.lua#L9824-L9827)、[构造捕获](../../../raw/current/scripts/components/leafpilemanager.lua#L9-L12)。
 
 ### 服务端生成或登记叶堆（复用门禁、限密与衰减）
 
@@ -91,7 +91,7 @@ end
 - **调谐值构造期捕获**：四个局部量在构造时固化；运行中改 `TUNING.LEAFPILEMANAGER_*` 不影响已存在组件，需新世界／重载生效。([leafpilemanager.lua:9-12](../../../raw/current/scripts/components/leafpilemanager.lua#L9-L12)
 - **冬季冻结衰减**：衰减分支受 `not iswinter` 门禁，冬季叶堆原地保留，春季恢复后按 0.5s/只清理。([leafpilemanager.lua:171-176](../../../raw/current/scripts/components/leafpilemanager.lua#L171-L176)
 - **衰减依赖叶堆自删**：管理器注释明确假设 `leafpile:Decay()` 会自行 `Remove()`；叶堆实现为注销自身、置不存档、动画结束或休眠时移除。自制"叶堆"替换品须实现同名契约。[依赖注释](../../../raw/current/scripts/components/leafpilemanager.lua#L172-L175) [叶堆 Decay](../../../raw/current/scripts/prefabs/leafpile.lua#L348-L362)
-- **叶堆自毁与清扫路径**：叶堆自查所在瓦片，非 DECIDUOUS（含地形改造）即碎裂自毁；被清扫时掉落并移除；这些移除都会经 `onremove` 触发注销。[瓦片检查](../../../raw/current/scripts/prefabs/leafpile.lua#L290-L298) [onterraform](../../../raw/current/scripts/prefabs/leafpile.lua#L557-L563) [清扫结算](../../../raw/current/scripts/prefabs/leafpile.lua#L433-L437)
+- **叶堆自毁与清扫路径**：叶堆自查所在瓦片，非 DECIDUOUS（含地形改造）即碎裂自毁；被清扫时掉落并移除；这些移除都会经 `onremove` 触发注销。[瓦片检查](../../../raw/current/scripts/prefabs/leafpile.lua#L290-L298) [onterraform](../../../raw/current/scripts/prefabs/leafpile.lua#L556-L562) [清扫结算](../../../raw/current/scripts/prefabs/leafpile.lua#L433-L437)
 - **读档即续衰减**：读档后只要有残留登记就重启更新循环（即使当前被门控禁用，用于继续衰减），启用与否随后在 `OnPostInit` 按活动／季节重新判定。[LoadPostPass](../../../raw/current/scripts/components/leafpilemanager.lua#L211-L213)
 
 ## 验证记录
@@ -101,6 +101,7 @@ end
 - 游戏运行：未运行；活动期实际生成节奏、分区密度表现与冬季保留待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-08）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

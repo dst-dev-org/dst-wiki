@@ -1,12 +1,12 @@
 ---
 title: "基底扩展器（wagpunk_floor_kit 族）"
 created: "2026-11-12"
-updated: "2026-11-15"
+updated: "2026-12-20"
 type: prefab
 summary: "瓦格纳竞技场的铺地套件：合成一次给 4 枚，只能在竞技场内的海块上部署，邻接须为永久陆地（码头 MONKEY_DOCK／农田 FARMING_SOIL 豁免临时瓦片限制，且都须是陆格；是否有铺地指示点不参与门禁），部署直接把该格地图瓦片改写为 WAGSTAFF_FLOOR（无建筑实体、无地皮物品），并挪走格上的绞车目标宿主——无海位可挪时尝试打捞，无论打捞成败都移除宿主；本页覆盖 wagpunk_floor_kit.lua 全部 4 个注册与地图写入边界。"
 aliases: ["wagpunk_floor_kit", "基底扩展器", "Substrate Extrapolator", "瓦格纳地板", "Wagstaff 地板", "wagpunk_floor_kit_placer", "wagpunk_floor_marker", "wagpunk_floor_placerindicator"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/wagpunk_floor_kit.lua", "components/wagpunk_floor_helper.lua", "components/wagpunk_arena_manager.lua", "components/map.lua", "components/deployable.lua", "components/deployhelper.lua", "components/placer.lua", "components/winchtarget.lua", "tiledefs.lua", "tilegroups.lua", "recipes.lua", "constants.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：`wagpunk_floor_kit`（官方简中名"基底扩展器"，英文 "Substrate Extrapolator"，[po L351549-L351552](../../../raw/current/scripts/languages/chinese_s.po#L351549-L351552)）是竞技场铺地任务的**地图瓦片改写套件**：部署一次把目标海格直接写成 `WORLD_TILES.WAGSTAFF_FLOOR` 地块（引擎地图层），不生成任何建筑或地皮实体。本页覆盖同文件 4 个注册（套件、placer、marker、放置指示点）与瓦片写入边界；竞技场完成判定归 arena manager 页。
+- 职责与适用：`wagpunk_floor_kit`（官方简中名"基底扩展器"，英文 "Substrate Extrapolator"，[po L354264-L354267](../../../raw/current/scripts/languages/chinese_s.po#L354264-L354267)）是竞技场铺地任务的**地图瓦片改写套件**：部署一次把目标海格直接写成 `WORLD_TILES.WAGSTAFF_FLOOR` 地块（引擎地图层），不生成任何建筑或地皮实体。本页覆盖同文件 4 个注册（套件、placer、marker、放置指示点）与瓦片写入边界；竞技场完成判定归 arena manager 页。
 - 优先使用：查部署条件 → [部署门禁](#注册与构造)；查瓦片语义与地皮口径 → [关联机制导航](#关联机制导航)；查竞技场格子任务 → [[reference/components/wagpunk_arena_manager]]。
 - 重要副作用：部署**消耗 1 枚**（堆叠自动拆 1）并**移除该格中心的铺地指示点**；格上带 `winchtarget` 标签的宿主先尝试挪回海面（推 `teleported`），无海位则 `Salvage` 打捞——拿到物品且成功脱离原容器才原地放置并推 `on_salvaged`，**无论拿到与否都移除宿主**；TURF 态由 arena manager 生成的隐形 marker 决定竞技场原点（`IsPointInWagPunkArena` 的几何基准）。
 - 修改边界：瓦片渲染／行走音效是引擎地块层（本页只写 Lua 侧写入点与 tiledefs 数据）；`CanDeployDockAtPoint` 引擎判定不展开（[[reference/prefabs/dock-kits]] 有同类边界）；未运行游戏。
@@ -26,7 +26,7 @@ status: active
 
 | 注册名／变体 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
-| `wagpunk_floor_kit` | `fn`：InventoryPhysics → bank=build=`wagpunk_floor_kit`、动画 `idle` → 浮水 `("med", 0.2, 0.75)` → pristine：标签 `groundtile`＋`deploykititem`＋`usedeployspacingasoffset`、`_custom_candeploy_fn = CLIENT_CanDeployKit`（[L101-L105](../../../raw/current/scripts/prefabs/wagpunk_floor_kit.lua#L101-L105)）→ 主模拟：`inspectable`→`inventoryitem`→`deployable`（`DEPLOYMODE.CUSTOM`＋`ondeploy`）→`stackable`（`STACK_SIZE_MEDITEM`＝20）（[L113-L125](../../../raw/current/scripts/prefabs/wagpunk_floor_kit.lua#L113-L125)） | 物品；`groundtile` 使 DEPLOY 动作文案走地面铺设分支（[actions.lua L1647](../../../raw/current/scripts/actions.lua#L1647)），但**不走 `DEPLOYMODE.TURF`**——地皮合法性由自定义检查负责。 |
+| `wagpunk_floor_kit` | `fn`：InventoryPhysics → bank=build=`wagpunk_floor_kit`、动画 `idle` → 浮水 `("med", 0.2, 0.75)` → pristine：标签 `groundtile`＋`deploykititem`＋`usedeployspacingasoffset`、`_custom_candeploy_fn = CLIENT_CanDeployKit`（[L101-L105](../../../raw/current/scripts/prefabs/wagpunk_floor_kit.lua#L101-L105)）→ 主模拟：`inspectable`→`inventoryitem`→`deployable`（`DEPLOYMODE.CUSTOM`＋`ondeploy`）→`stackable`（`STACK_SIZE_MEDITEM`＝20）（[L113-L125](../../../raw/current/scripts/prefabs/wagpunk_floor_kit.lua#L113-L125)） | 物品；`groundtile` 使 DEPLOY 动作文案走地面铺设分支（[actions.lua L1648](../../../raw/current/scripts/actions.lua#L1648)），但**不走 `DEPLOYMODE.TURF`**——地皮合法性由自定义检查负责。 |
 | `wagpunk_floor_kit_placer` | `MakePlacer(..., "gridplacer", "gridplacer", "anim", true, ..., PlacerPostinit)`（[L276-L279](../../../raw/current/scripts/prefabs/wagpunk_floor_kit.lua#L276-L279)） | 网格吸附放置预览：`snap_to_tile = true`、`hide_inv_icon = false`、`oncanbuild`/`oncannotbuild` 绿红着色、`deployhelper_key = "wagpunk_floor_kit"`（[L142-L149](../../../raw/current/scripts/prefabs/wagpunk_floor_kit.lua#L142-L149)）。 |
 | `wagpunk_floor_marker` | `fn_marker`：Transform＋`CLASSIFIED` 标签、**非联网实体**；客户端创建即自删（`DoTaskInTime(0, inst.Remove)`）；主模拟 `DoTaskInTime(0, UpdateNetvars)`（[L170-L187](../../../raw/current/scripts/prefabs/wagpunk_floor_kit.lua#L170-L187)） | 隐形竞技场原点标记：`UpdateNetvars` 每帧重试直到 `TheWorld.net.components.wagpunk_floor_helper` 就绪（组件由 forest_network 装配，[L20](../../../raw/current/scripts/prefabs/forest_network.lua#L20)）再 `TryToSetMarker`——首个标记生效、冲突标记被移除（[helper L97-L109](../../../raw/current/scripts/components/wagpunk_floor_helper.lua#L97-L109)）。唯一生成方是 arena manager（TURF 态，[L1119](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1119)）。 |
 | `wagpunk_floor_placerindicator` | `fn_placerindicator`：Transform＋Network、标签 `CLASSIFIED`＋`wagpunk_floor_placerindicator` → 非专用端加 `deployhelper`（keyfilter `wagpunk_floor_kit`、`onenablehelper` 生成 OnGround 半透明地面贴花）→ 主模拟存读旋转角（[L221-L274](../../../raw/current/scripts/prefabs/wagpunk_floor_kit.lua#L221-L274)） | 可见的"待铺格"指示实体：arena manager 按 TILESPOTS 76 格批量生成（[L1120](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1119-L1120)、[坐标表 L4-L81](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L4-L81)），贴花用 `wagpunk_floor_kit_placer` bank 的 `anim` 动画铺在背景层（[L196-L219](../../../raw/current/scripts/prefabs/wagpunk_floor_kit.lua#L196-L219)）。 |
@@ -42,7 +42,7 @@ status: active
 | API／数据：瓦片写入 | `on_deploy`：`map:SetTile(tile_x, tile_y, WORLD_TILES.WAGSTAFF_FLOOR)`（`SetTile` Lua 包装还会推 `onterraform`，[map.lua L3-L8](../../../raw/current/scripts/components/map.lua#L3-L8)）→ 消耗 1 枚 → 移除格心半径 1 内指示点 → 处理 `winchtarget` 实体 → `PushEvent("ms_wagpunk_floor_kit_deployed")` | 主模拟；事件消费＝arena manager `CheckTurfCompletion`（[L1855](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1855)） | [on_deploy](../../../raw/current/scripts/prefabs/wagpunk_floor_kit.lua#L36-L82)、[完成校验](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L796-L807) |
 | 关联 Prefab：`winchtarget` 宿主 | 格上绞车目标宿主先试 `GetNearbyOceanPointFromXZ(半径 10)` 挪走＋`splash_sink`＋推 `teleported`；无海位则 `Salvage()`——返回物品且成功脱离原容器（held 时 `RemoveFromOwner`）才原地放置并推 `on_salvaged`，**无论拿到物品与否都移除原宿主**（注释：永久格下掩埋物将不可获取） | 主模拟 | [[reference/components/winchtarget]]；[处理段](../../../raw/current/scripts/prefabs/wagpunk_floor_kit.lua#L54-L79) |
 | 关联 Prefab：`splash_sink` | 挪移成功时在同点生成的水花 FX | 表现层，FX 归既有页 | [[reference/prefabs/splash_sink]]；[生成点](../../../raw/current/scripts/prefabs/wagpunk_floor_kit.lua#L63-L64) |
-| 资源：ANIM `wagpunk_floor_kit.zip`；配方 | bank＝build＝`wagpunk_floor_kit`、动画 `idle`（物品）与 `anim`（贴花）；图标 `INV_IMAGE` | 配方＝切割石 1＋废料 1 → `numtogive = 4`，`TECH.WAGPUNK_WORKSTATION_TWO`（[recipes.lua L1015](../../../raw/current/scripts/recipes.lua#L1015)）；竞技场 TURF 态由工作台教学（[L1122](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1119-L1123)） | [assets](../../../raw/current/scripts/prefabs/wagpunk_floor_kit.lua#L1-L4) |
+| 资源：ANIM `wagpunk_floor_kit.zip`；配方 | bank＝build＝`wagpunk_floor_kit`、动画 `idle`（物品）与 `anim`（贴花）；图标 `INV_IMAGE` | 配方＝切割石 1＋废料 1 → `numtogive = 4`，`TECH.WAGPUNK_WORKSTATION_TWO`（[recipes.lua L1019](../../../raw/current/scripts/recipes.lua#L1019)）；竞技场 TURF 态由工作台教学（[L1122](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1119-L1123)） | [assets](../../../raw/current/scripts/prefabs/wagpunk_floor_kit.lua#L1-L4) |
 
 ## 典型接入
 
@@ -81,6 +81,7 @@ status: active
 - 否定断言检索：`wagpunk_floor_kit` 无 SpawnPrefab 生成点（只有配方、`recipes_filter.lua` 过滤表、scrapbook 元数据、arena manager 教学）；`wagpunk_floor_marker`／`wagpunk_floor_placerindicator` 生成点仅 arena manager 两处（[L1119](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1119)、[L1120](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1120)）；`map/` 静态布局对本组 0 命中（B15 反例已执行）。负面结论已排除 `prefabs` 依赖表声明与注册清单命中（B17 反例口径）。
 - 名称核验：工具箱 `inspect_prefab_names.py` 查 `chinese_s.po`——`NAMES.WAGPUNK_FLOOR_KIT`＝"基底扩展器"（msgid "Substrate Extrapolator"，锚点见快速判断）。marker 与 placerindicator 无 NAMES 键（内部对象，[名称目录](../../../wiki/assets/prefab-names.csv)同记录）。
 - 未覆盖：`CanDeployDockAtPoint` 与瓦片写入的引擎侧实现（Lua 域只见包装）；竞技场贴花的逐帧表现；瓦格纳竞技场任务线全貌（归 [[reference/components/wagpunk_arena_manager]]）；未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

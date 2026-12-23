@@ -1,12 +1,12 @@
 ---
 title: "herdmember"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "保存成员侧群体引用、搜索标签与延迟建群开关，区分退出、重新建群及群体侧存档登记。"
 aliases: ["草蜥蜴不自动入群", "生物退出群体", "自动创建牛群", "herdmember"]
 tags: [component, creature, ai, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/herdmember.lua", "components/herd.lua", "prefabs/grassgekko.lua", "prefabs/grassgekkoherd.lua", "prefabs/beefalo.lua", "brains/beefalobrain.lua", "entityscript.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -79,3 +79,4 @@ Enable(false) 经旧群 RemoveMember 清集合／计数／herd 坐标与引用�
 - 结构检查：格式、来源、链接／锚点、大小与唯一登记通过；完整禁用例通过已有 Full Moon Lua 5.1 syntax-only，不证明读档退出／实际活动范围。
 - 游戏运行：未运行；原群存档／重连退出、空群删除、初始化多任务、存活／死亡、换群、停用后恢复及其他模组显式登记待实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：entityscript.lua 仅新增 GetAngleToInst，未及本页引用路径；lightninggoatherd 接外部计时（LIGHTNING_GOAT_ENABLED）与 beefaloherd 只清注释均不改 herdmember 的搜索标签、退群、读档登记；链接同行同文。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

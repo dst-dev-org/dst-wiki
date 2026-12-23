@@ -1,12 +1,12 @@
 ---
 title: "回旋镖（boomerang）"
 created: "2026-11-06"
-updated: "2026-12-01"
+updated: "2026-12-20"
 type: prefab
 summary: "原版手持投掷武器 boomerang：武器本体即投射物，攻击脱手飞出追踪命中，命中／脱靶都飞回（仅命中时掷出者为鬼魂才落地）；CATCH 提示需弹体 catchable 与操作者 cancatch，接取后仅在背包开启时自动装备（HANDS 空闲）或入包；伤害 27.2、耐久 10、耗尽不返回原地移除。"
 aliases: ["boomerang", "回旋镖", "Boomerang", "飞去来器", "投掷武器", "boomerang_advent", "槲寄镖", "boomerang_bananarang", "香蕉回旋镖", "boomerang_bandedwood", "残月回旋镖", "boomerang_tiger", "老虎回旋镖"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/boomerang.lua", "components/projectile.lua", "components/weapon.lua", "components/combat.lua", "components/catcher.lua", "components/finiteuses.lua", "components/equippable.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/inventory.lua", "components/wisecracker.lua", "components/builder.lua", "widgets/widgetutil.lua", "prefabs/player_common.lua", "prefabs/charlie_boss.lua", "prefabs/voidcloth_boomerang.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua", "componentactions.lua", "actions.lua", "tuning.lua", "constants.lua", "recipes.lua", "recipes_filter.lua", "prefabs/scienceprototyper.lua", "standardcomponents.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "map/boons.lua", "languages/chinese_s.po", "prefabskins.lua"]
 reliability: verified
 validation: source-reviewed
@@ -30,7 +30,7 @@ status: active
 
 共同初始化（[boomerang.lua#L89-L115](../../../raw/current/scripts/prefabs/boomerang.lua#L89-L115)）：实体组件＋`MakeInventoryPhysics`→`RemovePhysicsColliders`（全程无物理碰撞，飞行只靠 projectile 逐帧距离判定）→bank／build `boomerang`＋`idle`＋`SetRayTestOnBB(true)`→公共端标签 `thrown`／`weapon`／`projectile`（[pristine 镜像注释](../../../raw/current/scripts/prefabs/boomerang.lua#L104-L110)）→`MakeInventoryFloatable("small", 0.18, {0.8, 0.9, 0.8}, true, -6, {sym_build = "swap_boomerang"})`→`SetPristine`（非主模拟返回）→主模拟依次 weapon→finiteuses→inspectable→projectile→inventoryitem→equippable→`MakeHauntableLaunch`。装备槽用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.BOOMERANG`＝回旋镖（Boomerang）。[.po](../../../raw/current/scripts/languages/chinese_s.po#L340034-L340037)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.BOOMERANG`＝回旋镖（Boomerang）。[.po](../../../raw/current/scripts/languages/chinese_s.po#L342684-L342687)
 
 数值（tuning 键＋实际值；`wilson_attack`＝34×倍率 1，[tuning.lua#L31-L38](../../../raw/current/scripts/tuning.lua#L31-L38)）：
 
@@ -46,13 +46,13 @@ status: active
 
 | 途径 | 证据 |
 |---|---|
-| 配方：boards 1＋silk 1＋charcoal 1，`TECH.SCIENCE_TWO`（={SCIENCE=2}）；Science Machine 树 SCIENCE=1、Alchemy Engine 树 SCIENCE=2，配方经 `CanPrototypeRecipe` 比对原型机树→**需炼金引擎档** | [配方](../../../raw/current/scripts/recipes.lua#L489)、[TECH](../../../raw/current/scripts/constants.lua#L1246)、[两原型机树](../../../raw/current/scripts/tuning.lua#L1262-L1270)、[机器注册](../../../raw/current/scripts/prefabs/scienceprototyper.lua#L299-L300)、[比对](../../../raw/current/scripts/widgets/widgetutil.lua#L16)、[门禁](../../../raw/current/scripts/components/builder.lua#L674)、[过滤器](../../../raw/current/scripts/recipes_filter.lua#L1019) |
+| 配方：boards 1＋silk 1＋charcoal 1，`TECH.SCIENCE_TWO`（={SCIENCE=2}）；Science Machine 树 SCIENCE=1、Alchemy Engine 树 SCIENCE=2，配方经 `CanPrototypeRecipe` 比对原型机树→**需炼金引擎档** | [配方](../../../raw/current/scripts/recipes.lua#L489)、[TECH](../../../raw/current/scripts/constants.lua#L1246)、[两原型机树](../../../raw/current/scripts/tuning.lua#L1272-L1280)、[机器注册](../../../raw/current/scripts/prefabs/scienceprototyper.lua#L299-L300)、[比对](../../../raw/current/scripts/widgets/widgetutil.lua#L16)、[门禁](../../../raw/current/scripts/components/builder.lua#L674)、[过滤器](../../../raw/current/scripts/recipes_filter.lua#L1034) |
 | 世界生成：WeaponBoon 恩惠布局 `item_area` 从 4 件武器（含 boomerang）PickSome 1 件；`worldgen_main` 按森林倍率随机抽 3–8 个 Sandbox 布局、登记到对应任务区，故可随世界生成落地（落点与频率未核验） | [boons.lua#L150-L155](../../../raw/current/scripts/map/boons.lua#L150-L155)、[抽取](../../../raw/current/scripts/worldgen_main.lua#L300-L317)、[布点](../../../raw/current/scripts/worldgen_main.lua#L368-L373) |
-| 特殊消费端：Charlie boss 监听弹体 `weapononattack`，对飞行的 boomerang `Deflect`（`SetKeepOnDeflect(true)` 保证实体不被移除）并朝攻击者反弹 | [charlie_boss.lua#L260-L285](../../../raw/current/scripts/prefabs/charlie_boss.lua#L260-L285) |
+| 特殊消费端：Charlie boss 监听弹体 `weapononattack`，对飞行的 boomerang `Deflect`（`SetKeepOnDeflect(true)` 保证实体不被移除）并朝攻击者反弹 | [charlie_boss.lua#L261-L286](../../../raw/current/scripts/prefabs/charlie_boss.lua#L261-L286) |
 
 ### 皮肤
 
-槲寄镖 `boomerang_advent`、香蕉回旋镖 `boomerang_bananarang`、残月回旋镖 `boomerang_bandedwood`、老虎回旋镖 `boomerang_tiger` 共用 `boomerang_init_fn`，设置本体外观与物品栏图标。装备读取 `swap_boomerang`。投出与返航都用同一实体的 `spin_loop`，命中表现沿用 `impact`。[皮肤表](../../../raw/current/scripts/prefabskins.lua#L375-L381) [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2619-L2659) [初始化](../../../raw/current/scripts/prefabskin.lua#L105-L128) [持握](../../../raw/current/scripts/prefabs/boomerang.lua#L12-L22) [飞行与命中](../../../raw/current/scripts/prefabs/boomerang.lua#L39-L78) [简中](../../../raw/current/scripts/languages/chinese_s.po#L394890-L394907)
+槲寄镖 `boomerang_advent`、香蕉回旋镖 `boomerang_bananarang`、残月回旋镖 `boomerang_bandedwood`、老虎回旋镖 `boomerang_tiger` 共用 `boomerang_init_fn`，设置本体外观与物品栏图标。装备读取 `swap_boomerang`。投出与返航都用同一实体的 `spin_loop`，命中表现沿用 `impact`。[皮肤表](../../../raw/current/scripts/prefabskins.lua#L380-L386) [登记](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2674-L2714) [初始化](../../../raw/current/scripts/prefabskin.lua#L105-L128) [持握](../../../raw/current/scripts/prefabs/boomerang.lua#L12-L22) [飞行与命中](../../../raw/current/scripts/prefabs/boomerang.lua#L39-L78) [简中](../../../raw/current/scripts/languages/chinese_s.po#L398120-L398137)
 
 ## 关联机制导航
 
@@ -62,13 +62,13 @@ status: active
 | 组件：projectile | `SetSpeed(10)`＋`SetCanCatch(true)`＋`SetKeepOnDeflect(true)`＋四个回调（OnThrown／OnHit／OnMiss／OnCaught）；homing 默认 true | 主模拟；`Throw` 后 `StartUpdatingComponent` 逐帧追踪 | [[reference/components/projectile#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/boomerang.lua#L134-L141) |
 | 组件：finiteuses | 上限＝当前＝10；耗尽 `OnFinished` 播 `used` 后移除；用途经 OnSave／OnLoad 持久化 | 主模拟 | [[reference/components/finiteuses#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/boomerang.lua#L126-L130) |
 | 组件：equippable／inspectable／inventoryitem | 默认 HANDS 槽；OnEquip 覆盖 `swap_object`＋`ARM_carry`，OnUnequip 复原；`SetOnDroppedFn(OnDropped)` 落地播 `idle` 并推 `on_landed` | 主模拟；皮肤分支推 `equipskinneditem`／`unequipskinneditem`（[OnEquip](../../../raw/current/scripts/prefabs/boomerang.lua#L12-L22)） | [[reference/components/equippable#关键接口]]、[[reference/components/inspectable#关键接口]]、[[reference/components/inventoryitem#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/boomerang.lua#L132-L148) |
-| 组件：catcher（玩家侧） | `Throw` 把目标登记进 catcher：去程目标若有 catcher 即 `StartWatching`，回程再把掷出者登记进来；被登记者都可接取，CATCH 提示需弹体 `catchable`＋其 `cancatch`，真正接取要求其处于 `readytocatch` 且弹体进入 `catchdistance`(2) 内 | 玩家实体挂载（[player_common.lua#L2782](../../../raw/current/scripts/prefabs/player_common.lua#L2782)）；`actiondistance`=12 控制动作提示距离；接取后仅 `inventory.isopen` 时处理，HANDS 空闲 `Equip` 否则 `GiveItem`（[OnCaught](../../../raw/current/scripts/prefabs/boomerang.lua#L47-L56)） | [[reference/components/catcher#关键接口]]；[动作生成](../../../raw/current/scripts/componentactions.lua#L687-L690)、[StartWatching](../../../raw/current/scripts/components/projectile.lua#L189-L191)、[OnUpdate 接取](../../../raw/current/scripts/components/catcher.lua#L70-L93) |
-| SG／Brain：SGwilson（Wiki 待建） | 武器带 `thrown` 标签→攻击进 `throw` 状态（throw_pre＋throw，第 7 帧 `PerformBufferedAction`）；`CATCH`→`catch_pre`（`readytocatch`，超时 3 秒）→`catch` 状态播接取动画＋音效 | 玩家宿主；客户端预测镜像同判 | [动画选择](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1411)、[throw 状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10664-L10695)、[catch_pre](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10734-L10755)、[catch](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10763-L10781)、[客户端](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L684) |
-| API／数据：`catchable`／`cancatch` 标签＋CATCH 动作 | projectile 有 target 且 `cancatch` 时加 `catchable` 标签；componentactions 据此对玩家给 CATCH 动作；`fn` 为空壳，真接取在 catcher:OnUpdate | 公共端标签＋主模拟动作；ActionHandler→`catch_pre` | [oncatchable](../../../raw/current/scripts/components/projectile.lua#L3-L9)、[动作生成](../../../raw/current/scripts/componentactions.lua#L687-L690)、[CATCH 定义](../../../raw/current/scripts/actions.lua#L414)、[空 fn](../../../raw/current/scripts/actions.lua#L1880-L1882)、[Handler](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1444) |
+| 组件：catcher（玩家侧） | `Throw` 把目标登记进 catcher：去程目标若有 catcher 即 `StartWatching`，回程再把掷出者登记进来；被登记者都可接取，CATCH 提示需弹体 `catchable`＋其 `cancatch`，真正接取要求其处于 `readytocatch` 且弹体进入 `catchdistance`(2) 内 | 玩家实体挂载（[player_common.lua#L2783](../../../raw/current/scripts/prefabs/player_common.lua#L2783)）；`actiondistance`=12 控制动作提示距离；接取后仅 `inventory.isopen` 时处理，HANDS 空闲 `Equip` 否则 `GiveItem`（[OnCaught](../../../raw/current/scripts/prefabs/boomerang.lua#L47-L56)） | [[reference/components/catcher#关键接口]]；[动作生成](../../../raw/current/scripts/componentactions.lua#L696-L699)、[StartWatching](../../../raw/current/scripts/components/projectile.lua#L189-L191)、[OnUpdate 接取](../../../raw/current/scripts/components/catcher.lua#L70-L93) |
+| SG／Brain：SGwilson（Wiki 待建） | 武器带 `thrown` 标签→攻击进 `throw` 状态（throw_pre＋throw，第 7 帧 `PerformBufferedAction`）；`CATCH`→`catch_pre`（`readytocatch`，超时 3 秒）→`catch` 状态播接取动画＋音效 | 玩家宿主；客户端预测镜像同判 | [动画选择](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1417)、[throw 状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10677-L10708)、[catch_pre](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10747-L10768)、[catch](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10776-L10794)、[客户端](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L689) |
+| API／数据：`catchable`／`cancatch` 标签＋CATCH 动作 | projectile 有 target 且 `cancatch` 时加 `catchable` 标签；componentactions 据此对玩家给 CATCH 动作；`fn` 为空壳，真接取在 catcher:OnUpdate | 公共端标签＋主模拟动作；ActionHandler→`catch_pre` | [oncatchable](../../../raw/current/scripts/components/projectile.lua#L3-L9)、[动作生成](../../../raw/current/scripts/componentactions.lua#L696-L699)、[CATCH 定义](../../../raw/current/scripts/actions.lua#L414)、[空 fn](../../../raw/current/scripts/actions.lua#L1881-L1883)、[Handler](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1450) |
 | API／数据：`projectile` 标签（武器侧） | `DoAttack` 据此走 DropItem＋Throw 投掷分支；玩家远程攻击豁免虚空断档检查 | 主模拟 | [投掷分支](../../../raw/current/scripts/components/combat.lua#L1168-L1175)、[远程豁免](../../../raw/current/scripts/components/combat.lua#L813-L824) |
-| API／数据：`ANNOUNCE_BOOMERANG` 播报 | 玩家被 `attacked` 且 `data.weapon.prefab == "boomerang"`（回程弹自伤）→talker 播报 | 客户端表现；wisecracker 组件挂玩家 | [wisecracker.lua#L80-L84](../../../raw/current/scripts/components/wisecracker.lua#L80-L84)、[.po 键](../../../raw/current/scripts/languages/chinese_s.po#L5969-L5972) |
+| API／数据：`ANNOUNCE_BOOMERANG` 播报 | 玩家被 `attacked` 且 `data.weapon.prefab == "boomerang"`（回程弹自伤）→talker 播报 | 客户端表现；wisecracker 组件挂玩家 | [wisecracker.lua#L80-L84](../../../raw/current/scripts/components/wisecracker.lua#L80-L84)、[.po 键](../../../raw/current/scripts/languages/chinese_s.po#L5999-L6002) |
 | 关联 Prefab：`impact` | OnHit 命中有效目标时生成，`AddFollower` 跟随目标 `hiteffectsymbol` 做受击特效 | 主模拟；目标无 combat 则不生成 | [[reference/prefabs/impact]]；[OnHit 内](../../../raw/current/scripts/prefabs/boomerang.lua#L71-L78) |
-| 关联 Prefab：`voidcloth_boomerang`（阴郁回旋镖） | 同族另一注册：装备时 `weapon:SetProjectile("voidcloth_boomerang_proj")` 发射代理投射物，而非本体脱手 | 另册注册（[recipes.lua#L870](../../../raw/current/scripts/recipes.lua#L870)）；名称 [po](../../../raw/current/scripts/languages/chinese_s.po#L351439-L351442) | [[reference/prefabs/voidcloth_boomerang]]；[接线对照](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L208-L209) |
+| 关联 Prefab：`voidcloth_boomerang`（阴郁回旋镖） | 同族另一注册：装备时 `weapon:SetProjectile("voidcloth_boomerang_proj")` 发射代理投射物，而非本体脱手 | 另册注册（[recipes.lua#L870](../../../raw/current/scripts/recipes.lua#L870)）；名称 [po](../../../raw/current/scripts/languages/chinese_s.po#L354154-L354157) | [[reference/prefabs/voidcloth_boomerang]]；[接线对照](../../../raw/current/scripts/prefabs/voidcloth_boomerang.lua#L208-L209) |
 | 皮肤 | 四款皮肤共用本体的投掷与返航路径 | 持握、地面及飞行表现 | [皮肤](#皮肤) |
 | 资源：anim／swap 动画包 | boomerang.zip（bank `boomerang`）／swap_boomerang.zip（build＋持握符号） | 静态声明 | [声明](../../../raw/current/scripts/prefabs/boomerang.lua#L1-L5) |
 
@@ -102,7 +102,7 @@ end)
 - **边界：耐久耗尽不返回**：`ReturnToOwner` 判 `finiteuses:GetUses() <= 0` 直接不飞回，最后一击后弹体留在目标位置播 `used`、`animover` 后 Remove——无残骸可捡。[ReturnToOwner](../../../raw/current/scripts/prefabs/boomerang.lua#L58-L63)
 - **边界：命中半径是目标物理半径＋`hitdist`(1)**：每帧先判距离是否小于 `GetPhysicsRadius(0)＋hitdist`，再判本帧位移是否越过目标点（越过也算 Hit）；都不满足时，卡滞 1 秒与离屏 2 秒各自发 Miss。[判定](../../../raw/current/scripts/components/projectile.lua#L396-L416)、[卡滞](../../../raw/current/scripts/components/projectile.lua#L315-L365)、[休眠](../../../raw/current/scripts/components/projectile.lua#L268-L289)
 - **边界：目标失效后的射程兜底有条件**：`CheckTarget` 只查有效／limbo／可见／非 flight·invisible，不查死亡；目标失效或丢失后，仅当持有人 `combat` 与本体 `weapon.attackrange` 都在时，才用 `owner.combat.attackrange＋weapon.attackrange` 判射程，否则直接 Miss。[失效分支](../../../raw/current/scripts/components/projectile.lua#L428-L448)、[CheckTarget](../../../raw/current/scripts/components/projectile.lua#L293-L301)
-- **边界：`SetKeepOnDeflect(true)` 只保证弹反后实体不移除**：本 prefab 未设 `SetOnDeflectFn`，弹反本身无自定义行为；实际反弹由 Charlie boss 端生成新反射投射物完成。[Deflect](../../../raw/current/scripts/components/projectile.lua#L532-L539)、[charlie_boss.lua#L276](../../../raw/current/scripts/prefabs/charlie_boss.lua#L276)
+- **边界：`SetKeepOnDeflect(true)` 只保证弹反后实体不移除**：本 prefab 未设 `SetOnDeflectFn`，弹反本身无自定义行为；实际反弹由 Charlie boss 端生成新反射投射物完成。[Deflect](../../../raw/current/scripts/components/projectile.lua#L532-L539)、[charlie_boss.lua#L277](../../../raw/current/scripts/prefabs/charlie_boss.lua#L277)
 
 ## 验证记录
 
@@ -115,3 +115,4 @@ end)
 
 返回 [[index/reference/prefabs/weapons-combat-index|武器与战斗]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

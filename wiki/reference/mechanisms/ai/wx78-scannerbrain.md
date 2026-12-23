@@ -1,12 +1,12 @@
 ---
 title: 生物扫描分析仪行为树
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 解释 WX-78 扫描仪为何找到目标却返回失败、如何跟随，以及扫描完成后何时返航和打印数据。
 aliases: [wx78_scannerbrain, 扫描仪找目标, 扫描仪返航, TryFindTarget]
 tags: [mechanism, ai, actions, event]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources: [brains/wx78_scannerbrain.lua, prefabs/wx78_scanner.lua, stategraphs/SGwx78_scanner.lua, behaviours/doaction.lua, behaviours/leash.lua, behaviours/faceentity.lua, behaviourtree.lua, components/locomotor.lua, entityscript.lua, brain.lua]
 reliability: verified
 validation: source-reviewed
@@ -36,7 +36,7 @@ status: active
 ### 扫描计时、返航和打印
 
 - 进度由宿主更新。通过有效性与数据资格检查后，距离严格小于扫描距离且目标无 SG、无 `noattack` 或另有 `canwxscan` 时才累加 `dt`。超过对应时长才调成功回调，写完成标志、记录标识并清追踪。[可扫描性](../../../../raw/current/scripts/prefabs/wx78_scanner.lua#L398-L412) · [更新](../../../../raw/current/scripts/prefabs/wx78_scanner.lua#L415-L449) · [成功](../../../../raw/current/scripts/prefabs/wx78_scanner.lua#L574-L591)
-- 返航函数首次取领队为空就直接调用返回成功回调，自己不返回动作。有领队时再次取值选定目的地，尝试添加可走偏移并构造 `WALKTO`。此路径只把返回回调挂在动作成功上，失败没有同样派发。移动组件仍要做起步检查。[返航](../../../../raw/current/scripts/brains/wx78_scannerbrain.lua#L26-L61) · [移动请求](../../../../raw/current/scripts/components/locomotor.lua#L898-L913)
+- 返航函数首次取领队为空就直接调用返回成功回调，自己不返回动作。有领队时再次取值选定目的地，尝试添加可走偏移并构造 `WALKTO`。此路径只把返回回调挂在动作成功上，失败没有同样派发。移动组件仍要做起步检查。[返航](../../../../raw/current/scripts/brains/wx78_scannerbrain.lua#L26-L61) · [移动请求](../../../../raw/current/scripts/components/locomotor.lua#L1018-L1033)
 - 返回回调立即派发 `scan_success`。SG 进带 `scanned` 的成功态，第 21 帧调用 `SpawnData`。主模拟此时重新取领队。若领队有 `dataanalyzer` 且扫描仪保有 `_scanned_id`，就调用 `SpendData`。仅当返回的 `amount` 大于 0 时，才生成 1 个 `scandata` 实体，再用 `SetStackSize(amount)` 设置这一堆的物品数量。动画结束转关机，执行 `DoTurnOff` 时撤脑。[派发](../../../../raw/current/scripts/prefabs/wx78_scanner.lua#L594-L596) · [接收](../../../../raw/current/scripts/stategraphs/SGwx78_scanner.lua#L15-L17) · [成功态](../../../../raw/current/scripts/stategraphs/SGwx78_scanner.lua#L200-L221) · [数据条件](../../../../raw/current/scripts/prefabs/wx78_scanner.lua#L736-L755) · [关机](../../../../raw/current/scripts/stategraphs/SGwx78_scanner.lua#L90-L108) · [撤脑](../../../../raw/current/scripts/prefabs/wx78_scanner.lua#L758-L767)
 
 ## 验证记录
@@ -44,5 +44,6 @@ status: active
 - 已核对候选副作用、节点返回、跟随距离、扫描计时、返航回调和数据生成门禁。
 - 未覆盖全部生物配方、数据额度变化、皮肤或存读档。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/mechanical-creatures-index|机械生物行为树]]。

@@ -1,12 +1,12 @@
 ---
 title: "explosiveresist"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "爆炸受击累积的临时抗性与延迟衰减；输入为护甲前已乘本次抗性的普通爆伤，不是实际掉血。"
 aliases: ["熊獾连续爆炸减伤衰减", "爆炸抗性积累", "explosiveresist"]
 tags: [component, creature, lifecycle, tuning, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/explosiveresist.lua", "components/explosive.lua", "prefabs/bearger.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -26,7 +26,7 @@ status: active
 
 | 接口／字段 | 条件、作用与证据 |
 |---|---|
-| `maxresistdamage`／`decaytime`／`decaydelay` | 原默认 8000／8 秒／2 秒；分别控制累积尺度、每秒衰减 1/decaytime 与延迟。组件直接读字段，不校验正值，避免零／负时间或分母。[构造](../../../raw/current/scripts/components/explosiveresist.lua#L1-L9) [当前调参](../../../raw/current/scripts/tuning.lua#L2358-L2360) |
+| `maxresistdamage`／`decaytime`／`decaydelay` | 原默认 8000／8 秒／2 秒；分别控制累积尺度、每秒衰减 1/decaytime 与延迟。组件直接读字段，不校验正值，避免零／负时间或分母。[构造](../../../raw/current/scripts/components/explosiveresist.lua#L1-L9) [当前调参](../../../raw/current/scripts/tuning.lua#L2368-L2370) |
 | `Enable(boolval)` | 布尔开关 | 禁用后 `OnExplosiveDamage` 不再积累抗性，`GetResistance()` 恒返回 0；enabled 默认 true 且不存档，构造时复位。[实现](../../../raw/current/scripts/components/explosiveresist.lua#L11-L13) |
 | `OnExplosiveDamage(damage,src)` | damage>0 且组件未禁用才重设 delayremaining=decaydelay，再加 damage/maxresistdamage；src 当前未使用。零伤害或禁用时不刷新延迟。[实现](../../../raw/current/scripts/components/explosiveresist.lua#L15-L20) |
 | `GetResistance()`／`DoDelta(delta)` | 读取当前值（禁用时返回 0）／经 setter 增减；delta 是抗性小数，不是伤害点数。[实现](../../../raw/current/scripts/components/explosiveresist.lua#L22-L28) |
@@ -78,3 +78,4 @@ end)
 - 游戏运行：未运行；连续／同帧爆炸、抗性满值、延迟跨帧、护甲／整次挡伤、存读和变体待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

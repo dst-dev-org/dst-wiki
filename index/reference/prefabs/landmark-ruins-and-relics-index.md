@@ -1,7 +1,7 @@
 ---
 title: "遗迹机关、雕像与遗骨"
 created: "2026-11-21"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: index
 tags: [overview]
 ---
@@ -24,8 +24,8 @@ tags: [overview]
 | [[reference/prefabs/statueglommer|格罗姆雕像（statueglommer）]] | 满月夜管理放花、跟随转交和照明，挖尽掉三块大理石，雕像留在原地且仍可放花 | statueglommer、格罗姆雕像、格罗姆雕像怎么挖、格罗姆雕像挖了还有花吗、格罗姆雕像为什么不出花 / active |
 | [[reference/prefabs/ruins-statues|远古雕像（遗迹采掘与刷新）]] | 遗迹中的远古雕像采尽会掉铥矿。原版带宝石型另掉嵌入的宝石，无宝石型另掉噩梦燃料。梦魇狂暴时采尽可能放出梦魇生物，遗迹重置检查时名册为空的刷新宿主会原位补生。 | 远古雕像、遗迹雕像、废墟雕像、远古雕像怎么挖、遗迹雕像掉什么宝石、遗迹雕像怎么刷新、ruins_statue_head、ruins_statue_head_nogem、ruins_statue_mage、ruins_statue_mage_nogem、ruins_statue_head_spawner、ruins_statue_head_nogem_spawner、ruins_statue_mage_spawner、ruins_statue_mage_nogem_spawner、ruins_statue_head_ruinsrespawner_inst、ruins_statue_head_nogem_ruinsrespawner_inst、ruins_statue_mage_ruinsrespawner_inst、ruins_statue_mage_nogem_ruinsrespawner_inst / active |
 | [[reference/prefabs/gargoyle-statues|可疑的月岩（猎犬与疯猪死亡造型）]] | 五种造型实显可疑的月岩，普通挖尽产月岩。月兽活动按剩余工作量还原或换表碎裂，仅死亡造型还原时会击杀月兽 | 可疑的月岩、猎犬月岩石像、疯猪月岩石像、可疑的月岩怎么挖、可疑的月岩复苏、月亮石附近石像、gargoyle_hounddeath、gargoyle_werepigdeath、gargoyle_houndatk、gargoyle_werepigatk、gargoyle_werepighowl / active |
-| [[reference/prefabs/world-skeletons|骷髅、玩家骷髅与易碎骷髅]] | 骷髅和矮坟可锤取骨头碎片，易碎骷髅另掉灰烬。矮坟分旧骷髅读档替代和玩家死亡遗骸。玩家矮坟参与数量清扫，死因和头像取决于生成与存档数据。两种矮坟均可作为温蒂立墓碑的遗骸目标 | 骷髅、生物骷髅、玩家骷髅、易碎骷髅、烧焦骷髅、骷髅怎么敲、骷髅掉骨头碎片、死亡遗骸、玩家骷髅消失、skeleton、skeleton_notplayer、skeleton_player、scorched_skeleton、skeleton_notplayer_1、skeleton_notplayer_2、矮坟、玩家矮坟、敲矮坟、shallow_grave、shallow_grave_player / active |
+| [[reference/prefabs/world-skeletons|骷髅、玩家骷髅与易碎骷髅]] | 骷髅和矮坟可锤取骨头碎片，易碎骷髅另掉灰烬。矮坟分旧骷髅读档替代和玩家死亡遗骸。玩家矮坟参与数量清扫，死因和头像取决于生成与存档数据。两种矮坟均可供温蒂立碑，预览排除平台上的遗骸 | 骷髅、生物骷髅、玩家骷髅、易碎骷髅、烧焦骷髅、骷髅怎么敲、骷髅掉骨头碎片、死亡遗骸、玩家骷髅消失、skeleton、skeleton_notplayer、skeleton_player、scorched_skeleton、skeleton_notplayer_1、skeleton_notplayer_2、矮坟、玩家矮坟、敲矮坟、shallow_grave、shallow_grave_player / active |
 | [[reference/prefabs/corpses|遗体与伏击摆设（corpses）]] | 生物留尸先要求状态图提供可用的 corpse 状态。常规分支通过燃烧检查后，依次判世界保留、裂隙前变异与月裂隙变异。另查遗体虚影的捕获与复苏、玩家遗体、月雹落鸟、秃鹫飞影、考拉象伏击摆设及遗体的外观、掉落、衰败和存档 | corpse_gestalt、遗体、尸体工厂、生物留尸、玩家遗体、考拉象尸体、考拉象伏击诱饵、尸体腐化、尸体月亮变异 / active |
-| [[reference/prefabs/mound|坟墓的坟包（mound）]] | 坟包铲开后保留地标，挖出幽灵时跳过普通掉落，万圣夜另有装饰和蝙蝠。满月夜幽灵由独立子体池放出 | 坟墓、坟包、坟堆、挖坟、挖坟掉落、挖坟出幽灵、满月坟墓幽灵、万圣夜坟墓装饰、mound / active |
+| [[reference/prefabs/mound|坟墓的坟包（mound）]] | 坟包铲开后保留地标，挖出幽灵时跳过普通掉落，万圣夜另有装饰和蝙蝠。启用幽灵时，满月夜由独立子体池放出幽灵 | 坟墓、坟包、坟堆、挖坟、挖坟掉落、挖坟出幽灵、满月坟墓幽灵、万圣夜坟墓装饰、mound / active |
 
 返回 [[index/reference/prefabs/landmark-index|地标与世界物件]]。

@@ -1,12 +1,12 @@
 ---
 title: "forestdaywalkerspawner"
 created: "2026-10-28"
-updated: "2026-11-23"
+updated: "2026-12-20"
 type: component
 summary: "地表拾荒疯猪生成器。周期调度可标记待摇动的大垃圾堆，实际生成由合格的翻找触发，已败实体移除时记录击败。"
 aliases: ["地表挖掘者生成", "forestdaywalkerspawner", "垃圾堆 daywalker"]
 tags: [component, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/forestdaywalkerspawner.lua", "prefabs/forest.lua", "components/wagpunk_manager.lua", "prefabs/junk_pile_big.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在地表 TheWorld（[安装](../../../raw/current/scripts/prefabs/forest.lua#L718)，[断言](../../../raw/current/scripts/components/forestdaywalkerspawner.lua#L2)），与 [[reference/components/shard_daywalkerspawner]] 配合安排地表轮次，负责倒计时与标记垃圾堆。[[reference/prefabs/daywalker#地表翻堆与再埋|拾荒疯猪的埋伏]] 在合格的翻找中生成。
+- 职责与适用：挂在地表 TheWorld（[安装](../../../raw/current/scripts/prefabs/forest.lua#L721)，[断言](../../../raw/current/scripts/components/forestdaywalkerspawner.lua#L2)），与 [[reference/components/shard_daywalkerspawner]] 配合安排地表轮次，负责倒计时与标记垃圾堆。[[reference/prefabs/daywalker#地表翻堆与再埋|拾荒疯猪的埋伏]] 在合格的翻找中生成。
 - 优先使用：查询状态用 `HasDaywalker`/`CanSpawnFromJunk`；埋入与摇动由垃圾堆 prefab 驱动（[消费](../../../raw/current/scripts/prefabs/junk_pile_big.lua#L313-L314)）。
 - 重要副作用：daywalker 被移除时若已击败则强度 +1 并广播跨分片击败（[移除](../../../raw/current/scripts/components/forestdaywalkerspawner.lua#L84-L90)）。
 - 修改边界：`TUNING.SPAWN_DAYWALKER` 控制初始化补跑和世界周期监听。[开关使用](../../../raw/current/scripts/components/forestdaywalkerspawner.lua#L97-L105)
@@ -51,7 +51,7 @@ if sp ~= nil then
 end
 ```
 
-- 调整与验证：重生间隔与开关在 tuning（[调参](../../../raw/current/scripts/tuning.lua#L6914-L6916)），读档天数按当前 tuning 上限截断（[截断](../../../raw/current/scripts/components/forestdaywalkerspawner.lua#L135-L137)）。
+- 调整与验证：重生间隔与开关在 tuning（[调参](../../../raw/current/scripts/tuning.lua#L6932-L6934)），读档天数按当前 tuning 上限截断（[截断](../../../raw/current/scripts/components/forestdaywalkerspawner.lua#L135-L137)）。
 
 ## 常见陷阱与限制
 
@@ -64,6 +64,7 @@ end
 - 源码核验（2026-11-22 至 2026-11-23，Steam buildid 26474873）：地表组件挂载、周期锁堆、翻找放行、在册查询与埋伏读档。
 - 未展开垃圾堆其余掉落或装置演出细节。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

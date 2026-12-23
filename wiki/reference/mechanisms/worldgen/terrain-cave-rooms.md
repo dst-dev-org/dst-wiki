@@ -1,12 +1,12 @@
 ---
 title: 洞穴绿蘑菇林、天坑与毒菌蟾蜍场地
 created: "2026-12-12"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: mechanism
 summary: 按 cave_default 追踪绿蘑菇林、出口配房和场地布局，排查起点覆盖、鱼缸标签与自定义地皮对布点的影响。
 aliases: [GreenForest, GreenMushNoise, GreenMushSinkhole, BGSinkhole, CaveExitTask, SinkholeCopses, ToadstoolArena, Hutch_Fishbowl, 洞穴起点布局]
 tags: [mechanism, worldgen, data]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - map/locations.lua
   - languages/chinese_s.po
@@ -46,7 +46,7 @@ status: active
 ### 出口的配房与玩家起点
 
 1. `CaveExitTask1` 至 `10` 按下标生成。前四项需 `ENTRANCE_INNER`，后六项需 `ENTRANCE_OUTER`。每项请求一个 `CaveExitRoom` 外加一个 `startrooms[i]`，背景用 `BGSinkhole`。下标 5–10 依次是 `SinkholeForest`、`SinkholeCopses`、`SinkholeOasis`、`GrasslandSinkhole`、`GreenMushSinkhole`、`GreenMushRabbits`。实际出口布局 `CaveExit` 在 `CaveExitRoom` 上。[注册循环](../../../../raw/current/scripts/map/tasks/caves.lua#L544-L566) [出口房间](../../../../raw/current/scripts/map/rooms/cave/generic.lua#L15-L22) [布局](../../../../raw/current/scripts/map/layouts.lua#L719-L722)
-2. `caves` 起点从同样十项 `start_node` 候选中抽模板，另从 `valid_start_tasks` 抽任务名，两者不共用下标。省略任务名数组或抽到的名称未匹配图中任务时，改用主区域建图选出的 `mainland.startingTask`。若已匹配，立即在该任务内按权重选节点，排除 `entrance=true` 和 `random_node_entrance_weight` 非正的节点，权重缺省为 1。此时候选为空会在回退检查前触发断言。[起点表](../../../../raw/current/scripts/map/startlocations.lua#L115-L129) [抽模板](../../../../raw/current/scripts/map/forest_map.lua#L405-L408) [主区域起始任务](../../../../raw/current/scripts/map/storygen.lua#L879-L913) [选任务与回退](../../../../raw/current/scripts/map/storygen.lua#L916-L940) [候选与断言](../../../../raw/current/scripts/map/network.lua#L567-L576)
+2. `caves` 起点从同样十项 `start_node` 候选中抽模板，另从 `valid_start_tasks` 抽任务名，两者不共用下标。省略任务名数组或抽到的名称未匹配图中任务时，改用主区域建图选出的 `mainland.startingTask`。若已匹配，立即在该任务内按权重选节点，排除 `entrance=true` 和 `random_node_entrance_weight` 非正的节点，权重缺省为 1。此时候选为空会在回退检查前触发断言。[起点表](../../../../raw/current/scripts/map/startlocations.lua#L115-L129) [抽模板](../../../../raw/current/scripts/map/forest_map.lua#L415-L418) [主区域起始任务](../../../../raw/current/scripts/map/storygen.lua#L879-L913) [选任务与回退](../../../../raw/current/scripts/map/storygen.lua#L916-L940) [候选与断言](../../../../raw/current/scripts/map/network.lua#L567-L576)
 3. `_AddPlayerStartNode` 取模板副本，新加 `START`。`AddStartingSetPiece` 在指定了起点布局时重建 `countstaticlayouts`，再放入 `CaveStart` 一份。例如选中 `SinkholeCopses` 时，起点副本原有的三份 `EvergreenSinkhole` 请求被替换，普通任务中的副本不随之改变。改出生处的布局可查 [[reference/api/worldgen/add-start-location|AddStartLocation]]。[取副本](../../../../raw/current/scripts/map/storygen.lua#L107-L115) [取起点房](../../../../raw/current/scripts/map/storygen.lua#L942-L947) [写入并连边](../../../../raw/current/scripts/map/storygen.lua#L967-L976) [重置](../../../../raw/current/scripts/map/storygen.lua#L653-L659) [起点布局](../../../../raw/current/scripts/map/layouts.lua#L391-L394)
 
 ### 绿蘑菇林和天坑
@@ -86,11 +86,11 @@ status: active
 
 - 四个模板的 `tags` 都为空表。MUD 组 BG 分布 0.12，`pond_cave` 0.2、`cave_fern` 1。场地分布 0.1，`flower_cave` 1、`wormlight_plant` 0.02。[泥地组](../../../../raw/current/scripts/map/rooms/cave/toadstoolarena.lua#L7-L55)
 - CAVE 组 BG 与场地分布分别为 0.12 和 0.1，均有三种高石笋各 0.4、`pond_cave` 0.15、`batcave` 0.01。[岩洞组](../../../../raw/current/scripts/map/rooms/cave/toadstoolarena.lua#L60-L102)
-- 两种非 BG 模板各请求一份 `ToadstoolArena`。按主任务组成合计三次请求，布局居中并禁用变换，物件层写 `toadstool_cap`。不能由请求数推断已有三只活体。[毒菌蟾蜍译名](../../../../raw/current/scripts/languages/chinese_s.po#L350510-L350512) [布局](../../../../raw/current/scripts/map/layouts.lua#L777-L781) [物件](../../../../raw/current/scripts/map/static_layouts/toadstool_arena.lua#L114)
+- 两种非 BG 模板各请求一份 `ToadstoolArena`。按主任务组成合计三次请求，布局居中并禁用变换，物件层写 `toadstool_cap`。不能由请求数推断已有三只活体。[毒菌蟾蜍译名](../../../../raw/current/scripts/languages/chinese_s.po#L353225-L353227) [布局](../../../../raw/current/scripts/map/layouts.lua#L777-L781) [物件](../../../../raw/current/scripts/map/static_layouts/toadstool_arena.lua#L114)
 
 ## 常见陷阱与限制
 
-调 `GreenMushNoise` 普通分布表之前，先看 `custom_tiles`。生成器在节点布点前调用 `SetTilesViaFunction`，完成后置 `populated=true`，普通 `PopulateVoronoi` 随即会在入口跳过此节点。标签处理阶段即使已经给它排入物件，也不能依赖普通队列在这里布点。[保存函数](../../../../raw/current/scripts/map/graphnode.lua#L127-L133) [调用](../../../../raw/current/scripts/map/forest_map.lua#L560-L563) [标记](../../../../raw/current/scripts/map/graphnode.lua#L304-L313) [跳过](../../../../raw/current/scripts/map/graphnode.lua#L330-L334)
+调 `GreenMushNoise` 普通分布表之前，先看 `custom_tiles`。生成器在节点布点前调用 `SetTilesViaFunction`，完成后置 `populated=true`，普通 `PopulateVoronoi` 随即会在入口跳过此节点。标签处理阶段即使已经给它排入物件，也不能依赖普通队列在这里布点。[保存函数](../../../../raw/current/scripts/map/graphnode.lua#L127-L133) [调用](../../../../raw/current/scripts/map/forest_map.lua#L570-L573) [标记](../../../../raw/current/scripts/map/graphnode.lua#L304-L313) [跳过](../../../../raw/current/scripts/map/graphnode.lua#L330-L334)
 
 `RUNCA` 参数是 8 次迭代、随机种子模式、2 个随机点。五行转换表的前三行指定 `FUNGUSGREEN`，后两行指定 `SINKHOLE`，各有 20 的物件额度。Lua 以 `type-1` 作索引并严格检查小于表长，因此索引 5 不进入分支。每次只取 `items[1]`（前者 `mushtree_small`，后者 `evergreen`），调用后减额度。不能把数组当作等概率物件池，也不能把额度当成实际生成量。[参数](../../../../raw/current/scripts/map/rooms/cave/greenmush.lua#L158-L166) [转换与扣减](../../../../raw/current/scripts/map/room_functions.lua#L3-L23)
 
@@ -99,6 +99,7 @@ status: active
 - 源码审阅覆盖洞穴主任务与可选表、循环注册的出口、起点装配、房间表、标签、地皮函数及布局映射。
 - 未覆盖引擎返回的地皮类别分布、布局成功数、特定种子中的鱼缸位置和场地运行时状态。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 
 返回 [[index/reference/mechanisms/worldgen/index|世界生成与场景脚本]]。

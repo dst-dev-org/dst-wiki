@@ -1,12 +1,12 @@
 ---
 title: "spawnfader"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "生成淡入/淡出组件：主模拟设置 net 渐隐状态，双端驱动 AnimState:OverrideMultColour 做 1 秒渐显/渐隐，结束时推 spawnfaderin/spawnfaderout 事件。"
 aliases: ["生成淡入", "出生渐显", "spawnfader"]
 tags: [component, network]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/spawnfader.lua", "prefabs/bunnyman.lua", "components/shadowparasitemanager.lua"]
 reliability: verified
@@ -19,7 +19,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：双端组件——服务器 `FadeIn`/`FadeOut` 设 `_fade`（net_tinybyte）与 `_fadeout`（net_bool）（components/spawnfader.lua:36-68）；客户端监听 `fadedirty` 与 `death`（死亡立即 Cancel）（:23-26）。
-- 优先使用：生成时淡入→`FadeIn()`；即将移除的实体淡出→`FadeOut()`。原版生成者调用方如 hounded（components/hounded.lua:451-452）、moonbeastspawner（components/moonbeastspawner.lua:166）、klaus（prefabs/klaus.lua:305）；兔人等寄生宿主由 shadowparasitemanager 触发（components/shadowparasitemanager.lua:10、:159-160）。
+- 优先使用：生成时淡入→`FadeIn()`；即将移除的实体淡出→`FadeOut()`。原版生成者调用方如 hounded（components/hounded.lua:451-452）、moonbeastspawner（components/moonbeastspawner.lua:169）、klaus（prefabs/klaus.lua:305）；兔人等寄生宿主由 shadowparasitemanager 触发（components/shadowparasitemanager.lua:10、:166-167）。
 - 重要副作用：渐变期间 AddTag `NOCLICK`，淡入结束时移除（:48、:65-66、:106-108）；结束分别推 `"spawnfaderout"`/`"spawnfaderin"`（:104、:109）。
 - 修改边界：约 1 秒完成（fadeval 7 档按 FRAMES 递减，:77-78）；`highlightchildren` 一并染色（:94-98）。
 
@@ -50,6 +50,7 @@ status: active
 - 源码审阅：2026-10-28，steam-buildid:26230496，通读组件全部 114 行，核验挂载点抽样（bunnyman.lua:392、hound.lua:508、klaus.lua:525 等）与 shadowparasitemanager 触发链（:10/:18/:159-160）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

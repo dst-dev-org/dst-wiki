@@ -1,12 +1,12 @@
 ---
 title: "chessunlocks"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "世界级棋子解锁登记：初始锁定各棋子草图与关联饰品，雕像修复等事件按棋子解锁，供战利品与草图掉落过滤。"
 aliases: ["棋子解锁", "chessunlocks"]
 tags: [component, worldgen, loot]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/chessunlocks.lua", "prefabs/trinkets.lua", "prefabs/tumbleweed.lua", "prefabs/forest.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ size_class: simple
 
 ## 快速判断
 
-- 职责与适用：挂在 TheWorld 的主机世界组件（构造断言 [L7](../../../raw/current/scripts/components/chessunlocks.lua#L7)）；维护"棋子 → 草图/饰品"锁定表，监听 `ms_unlockchesspiece` 逐个解锁（forest 与 cave 都注册，[forest](../../../raw/current/scripts/prefabs/forest.lua#L669)）。
+- 职责与适用：挂在 TheWorld 的主机世界组件（构造断言 [L7](../../../raw/current/scripts/components/chessunlocks.lua#L7)）；维护"棋子 → 草图/饰品"锁定表，监听 `ms_unlockchesspiece` 逐个解锁（forest 与 cave 都注册，[forest](../../../raw/current/scripts/prefabs/forest.lua#L672)）。
 - 优先使用：需要"未解锁内容不进掉落池"的过滤逻辑直接查 `IsLocked`；原版消费者是随机饰品（[trinkets](../../../raw/current/scripts/prefabs/trinkets.lua#L3-L14)）与风滚草战利品（[tumbleweed](../../../raw/current/scripts/prefabs/tumbleweed.lua#L204-L210)）。
 - 重要副作用：解锁事件只处理表内棋子（pawn/bishop/rook/knight/muse/formal），bishop/rook/knight 各关联两个 trinket（[L13-L21](../../../raw/current/scripts/components/chessunlocks.lua#L13-L21)）。
 - 修改边界：解锁状态随世界存档持久化（OnSave/OnLoad）；事件由雕像/雕塑等推送（statue_marble.lua:65、sculptures.lua:168、statuemaxwell.lua:48）。
@@ -57,3 +57,4 @@ end
 - 源码审阅：2026-10-28，Steam buildid 26230496；组件全文、trinkets/tumbleweed 过滤点、forest/cave 注册与事件推送方（grep 核验）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

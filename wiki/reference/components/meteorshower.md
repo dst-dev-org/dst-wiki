@@ -1,12 +1,12 @@
 ---
 title: "meteorshower"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "挂在隐形单体 meteorspawner 实体上的流星雨状态机：三级强度循环冷却/爆发，按玩家在场调节频率与流星大小预算。"
 aliases: ["meteorshower", "流星雨", "流星生成器", "meteorspawner 组件"]
 tags: [component, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/meteorshower.lua", "prefabs/meteorspawner.lua", "map/rooms/forest/terrain_rocky.lua", "map/customize.lua", "tuning.lua", "components/worldmeteorshower.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：单个 `meteorspawner` 实体（非网络实体，带 CLASSIFIED 标签）的流星雨组件；世界生成时岩石地带房间放 1～2 个，并有独立的世界生成自定义项。不是全图天气系统，也不直接与 [[reference/components/worldmeteorshower]] 同一组件。[prefab](../../../raw/current/scripts/prefabs/meteorspawner.lua#L4-L9) [房间放置](../../../raw/current/scripts/map/rooms/forest/terrain_rocky.lua#L47) [自定义项](../../../raw/current/scripts/map/customize.lua#L351)
+- 职责与适用：单个 `meteorspawner` 实体（非网络实体，带 CLASSIFIED 标签）的流星雨组件；世界生成时岩石地带房间放 1～2 个，并有独立的世界生成自定义项。不是全图天气系统，也不直接与 [[reference/components/worldmeteorshower]] 同一组件。[prefab](../../../raw/current/scripts/prefabs/meteorspawner.lua#L4-L9) [房间放置](../../../raw/current/scripts/map/rooms/forest/terrain_rocky.lua#L47) [自定义项](../../../raw/current/scripts/map/customize.lua#L368)
 - 优先使用：想让某生成器立刻下雨用 `StartShower(level)`（1～3，缺省随机）；停止/复位用 `StopShower()`；查询状态用 `IsShowering()`/`IsCoolingDown()`。[接口](../../../raw/current/scripts/components/meteorshower.lua#L217-L250) [状态查询](../../../raw/current/scripts/components/meteorshower.lua#L144-L150)
 - 重要副作用：自然节奏只会随机升级流星等级（构造与每轮冷却后都 `RandomizeLevel`），玩家在场与否只改生成频率与大小分配，不改等级；月岩壳流星每轮至多 1 颗且要求落点合法地面。[等级随机](../../../raw/current/scripts/components/meteorshower.lua#L140) [月岩壳](../../../raw/current/scripts/components/meteorshower.lua#L171-L173)
 - 修改边界：有 OnSave/OnLoad（version 2，兼容旧档）与 OnRemoveFromEntity=StopShower；移除组件即取消任务。[存读](../../../raw/current/scripts/components/meteorshower.lua#L278-L321) [移除](../../../raw/current/scripts/components/meteorshower.lua#L330)
@@ -28,7 +28,7 @@ status: active
 |---|---|
 | `StartShower(level?)` | 先 StopShower；从世界组件 `worldmeteorshower:GetRockMoonShellWaveOdds()` 掷月岩壳波次（无该组件时 odds=0）；`level` 缺省随机 1～3；按等级参数随机时长与频率，均有效才开周期任务（`dt=1/rate`）并掷大/中型预算。[实现](../../../raw/current/scripts/components/meteorshower.lua#L217-L236) [月岩壳 odds](../../../raw/current/scripts/components/worldmeteorshower.lua#L14) |
 | `StopShower()` | 取消周期任务并清空全部运行态（dt、预算、重试、月岩壳标记）。[实现](../../../raw/current/scripts/components/meteorshower.lua#L238-L250) |
-| `StartCooldown()` | StopShower 后按当前等级随机冷却（如 1 级 6 天±4 天，见 [常量](../../../raw/current/scripts/tuning.lua#L3119-L3124)），冷却到期起以 `RETRY_INTERVAL`（SEG_TIME/3）轮询；构造时即调用，构造随机等级。[实现](../../../raw/current/scripts/components/meteorshower.lua#L265-L276) [构造](../../../raw/current/scripts/components/meteorshower.lua#L128-L142) |
+| `StartCooldown()` | StopShower 后按当前等级随机冷却（如 1 级 6 天±4 天，见 [常量](../../../raw/current/scripts/tuning.lua#L3129-L3134)），冷却到期起以 `RETRY_INTERVAL`（SEG_TIME/3）轮询；构造时即调用，构造随机等级。[实现](../../../raw/current/scripts/components/meteorshower.lua#L265-L276) [构造](../../../raw/current/scripts/components/meteorshower.lua#L128-L142) |
 | `SpawnMeteor(mod?)` | 在 60 半径内出弦缓动取半径、扇形 30 次试可通行点，生成 `shadowmeteor` 并定大小；`mod` 缩放大/中概率与预算扣费（cost=floor(1/mod+.5)）。外围（半径>50）强制小型；无合法点返回 nil。[实现](../../../raw/current/scripts/components/meteorshower.lua#L152-L198) |
 | `IsShowering()`／`IsCoolingDown()` | 爆发中=`dt~=nil`；冷却中=有任务且 `dt==nil`。组件没有“停止”档的自然入口（冷却轮询最终必开雨）。[实现](../../../raw/current/scripts/components/meteorshower.lua#L144-L150) |
 | `OnSave()`／`OnLoad(data)` | 保存等级、按当档最大时长归一的剩余时间、间隔、大/中预算与重试数，`version=2`；加载兼容无 version 的旧档写法。[实现](../../../raw/current/scripts/components/meteorshower.lua#L278-L321) |
@@ -36,7 +36,7 @@ status: active
 
 ### 三级强度与冷却参数
 
-`SHOWER_LEVELS` 全部取自 `TUNING.METEOR_SHOWER_LVL*`：时长 1/2/3 级为 10～15/15～30/20～50 秒，频率 2～4/3～7/4～10 颗每秒，冷却基数 6/9/12 天加 0～4/0～6/0～8 天浮动（[等级表](../../../raw/current/scripts/components/meteorshower.lua#L7-L110)、[调参](../../../raw/current/scripts/tuning.lua#L3114-L3154)）。大/中型各按 `RandomizeInteger` 掷预算，逐颗扣费；小型不计数。大小概率：`rand<=0.2*mod` 大、`rand<=0.4*mod` 中（[概率](../../../raw/current/scripts/tuning.lua#L3099-L3100)），预算不足自动降级为小。
+`SHOWER_LEVELS` 全部取自 `TUNING.METEOR_SHOWER_LVL*`：时长 1/2/3 级为 10～15/15～30/20～50 秒，频率 2～4/3～7/4～10 颗每秒，冷却基数 6/9/12 天加 0～4/0～6/0～8 天浮动（[等级表](../../../raw/current/scripts/components/meteorshower.lua#L7-L110)、[调参](../../../raw/current/scripts/tuning.lua#L3124-L3164)）。大/中型各按 `RandomizeInteger` 掷预算，逐颗扣费；小型不计数。大小概率：`rand<=0.2*mod` 大、`rand<=0.4*mod` 中（[概率](../../../raw/current/scripts/tuning.lua#L3109-L3110)），预算不足自动降级为小。
 
 ### 冷却轮询与玩家探测
 
@@ -73,3 +73,4 @@ end
 相关：[[reference/components/worldmeteorshower]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

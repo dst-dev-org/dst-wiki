@@ -1,12 +1,12 @@
 ---
 title: "战争瓦器人行为树（wagboss_robotbrain）"
 created: "2026-11-22"
-updated: "2026-11-23"
+updated: "2026-12-20"
 type: mechanism
 summary: "查友好配置的失控计时，以及敌对配置下的优先回中、远距试攻、追击和游荡。实际选招与命中由状态图执行。"
 aliases: ["wagboss_robotbrain", "战争瓦器人 AI", "战争瓦器人怎么失控", "战争瓦器人远距试攻", "战争瓦器人追击", "战争瓦器人复位"]
 tags: [mechanism, ai]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["brains/wagboss_robotbrain.lua", "prefabs/wagboss_robot.lua", "stategraphs/SGwagboss_robot.lua", "entityscript.lua", "brain.lua", "behaviourtree.lua", "behaviours/leash.lua", "behaviours/wander.lua", "behaviours/chaseandattack.lua", "components/combat.lua"]
 reliability: verified
 validation: source-reviewed
@@ -48,5 +48,6 @@ status: active
 
 - 2026-11-22 源码审阅（Steam build 26474873）。核对宿主安装／启停、行为节点的优先级、返回状态和实际 SG 事件。
 - 未测场地绕障、行为唤醒的逐 tick 时序、其他模组改写 BT 的顺序。未运行游戏。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：ChaseAndAttack(self.inst) 不传 walk；chaseandattack.lua 仅第 6 参可函数求值，nil 时旧义保留；引文 84-102 所含改行不影响“使用当前战斗目标移动／试攻”。combat 的改动不在引用 776-840。 共享依据见 [沿用记录](../../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/giants-and-bosses-index|巨兽与 Boss 行为树]]。

@@ -1,12 +1,12 @@
 ---
 title: "锤子（hammer）"
 created: "2026-11-05"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: prefab
 summary: "原版手持拆除工具 hammer：MakeHammer 工厂单注册的 HAMMER 工具兼 HANDS 槽武器，耐久 75、耗尽整个实体移除；可借鉴手持工具的组件组装与 HAMMER 动作接入。"
 aliases: ["hammer", "锤子", "Hammer", "拆除建筑的工具", "拆建筑", "hammer_crowbar", "hammer_forge", "hammer_hammush", "hammer_invisible", "hammer_rw_startingforest"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/hammer.lua", "components/equippable.lua", "components/tool.lua", "components/weapon.lua", "components/finiteuses.lua", "actions.lua", "bufferedaction.lua", "entityscript.lua", "standardcomponents.lua", "tuning.lua", "constants.lua", "recipes.lua", "prefabskin.lua", "prefabs/skinprefabs.lua", "stategraphs/SGmole.lua", "componentactions.lua", "prefabs/pickaxe_lunarplant.lua", "languages/chinese_s.po", "prefabskins.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwx78_possessedbody.lua"]
 reliability: verified
 validation: source-reviewed
@@ -30,7 +30,7 @@ status: active
 
 共同初始化（`fn`，[hammer.lua#L51-L113](../../../raw/current/scripts/prefabs/hammer.lua#L51-L113)）：实体组件与 `MakeInventoryPhysics` → `SetBank("hammer")`＋`SetBuild("swap_hammer")`＋`PlayAnimation("idle")`（build 默认是 `swap_hammer`，与 bank `"hammer"` 不同名，[默认值](../../../raw/current/scripts/prefabs/hammer.lua#L27-L34)）→ 公共端标签 `hammer`、`tool`、`weapon`（后两个是 tool／weapon 组件标签的 pristine 镜像，[源注释](../../../raw/current/scripts/prefabs/hammer.lua#L69-L73)）→ `MakeInventoryFloatable("med", 0.05, {0.7, 0.4, 0.7}, true, -13, swap_data)` → `common_postinit`（本注册为 nil）→ `SetPristine`（非主模拟返回）→ 主模拟依次 `inspectable`、`inventoryitem`、`equippable`（接线 `_OnEquip`／`OnUnequip`）、`weapon`（伤害 `TUNING.HAMMER_DAMAGE`）、`tool`（`SetAction(ACTIONS.HAMMER)`，效率取默认 1）→ `finiteuses`（上限＝当前＝`TUNING.HAMMER_USES`，耗尽 `inst.Remove`，HAMMER 消耗 1）→ `MakeHauntableLaunch` → `master_postinit`（nil）。data 还支持 `nofiniteuses`／`maxfiniteuses`／`onequipfn`／`onunequipfn`／bank／build／swap_build／sym_name／anim／floater_scale 覆盖项，本注册全部未用。装备槽不逐 prefab 设置，用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)、[EQUIPSLOTS.HANDS](../../../raw/current/scripts/constants.lua#L656)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.HAMMER`=锤子（Hammer）。[.po](../../../raw/current/scripts/languages/chinese_s.po#L343789-L343792)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.HAMMER`=锤子（Hammer）。[.po](../../../raw/current/scripts/languages/chinese_s.po#L346454-L346457)
 
 数值（tuning 键＋实际值；`wilson_attack`=34×倍率 1，[tuning.lua#L31-L37](../../../raw/current/scripts/tuning.lua#L31-L37)）：
 
@@ -52,12 +52,12 @@ status: active
 | 组件：equippable | `SetOnEquip(_OnEquip)`／`SetOnUnequip(OnUnequip)`：覆盖持握 swap_object、ARM_carry／ARM_normal 显隐 | 主模拟；皮肤 build 非空时推 `equipskinneditem`／`unequipskinneditem` 并用 `OverrideItemSkinSymbol` | [[reference/components/equippable#关键接口]]；[接线](../../../raw/current/scripts/prefabs/hammer.lua#L88-L90)、[_OnEquip](../../../raw/current/scripts/prefabs/hammer.lua#L37-L47)、[OnUnequip](../../../raw/current/scripts/prefabs/hammer.lua#L15-L22) |
 | 组件：tool | `SetAction(ACTIONS.HAMMER)`：效率 1，加 `HAMMER_tool` 标签 | 主模拟；与公共端手打的 `hammer` 标签是两个标签 | [[reference/components/tool#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/hammer.lua#L95-L96)、[SetAction 加标签](../../../raw/current/scripts/components/tool.lua#L41-L45) |
 | 组件：weapon | 仅 `SetDamage(TUNING.HAMMER_DAMAGE)`，无 onattack／射程设置 | 主模拟；`OnAttack` 每击按 `attackwear or 1` 扣 finiteuses | [[reference/components/weapon#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/hammer.lua#L92-L93)、[OnAttack 磨损](../../../raw/current/scripts/components/weapon.lua#L105-L121) |
-| 组件：finiteuses | 上限＝当前＝`HAMMER_USES`；`SetOnFinished(inst.Remove)`；HAMMER 消耗 1 | 主模拟；经 `BufferedAction:Do` → `OnUsedAsItem` 结算 | [[reference/components/finiteuses#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/hammer.lua#L98-L104)、[消耗链](../../../raw/current/scripts/bufferedaction.lua#L22-L37)、[分发](../../../raw/current/scripts/entityscript.lua#L1811-L1816) |
+| 组件：finiteuses | 上限＝当前＝`HAMMER_USES`；`SetOnFinished(inst.Remove)`；HAMMER 消耗 1 | 主模拟；经 `BufferedAction:Do` → `OnUsedAsItem` 结算 | [[reference/components/finiteuses#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/hammer.lua#L98-L104)、[消耗链](../../../raw/current/scripts/bufferedaction.lua#L22-L37)、[分发](../../../raw/current/scripts/entityscript.lua#L1819-L1824) |
 | 组件：inspectable／inventoryitem | 检视与拾取 | 主模拟 | [[reference/components/inspectable#关键接口]]、[[reference/components/inventoryitem#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/hammer.lua#L85-L86) |
-| 组件：floater | 公共端 `MakeInventoryFloatable("med", 0.05, {0.7, 0.4, 0.7}, true, -13, swap_data)`，浮水换 swap 贴图 | 公共端；invisible 皮肤会关 `do_bank_swap` | [[reference/components/floater#关键接口]]；[调用](../../../raw/current/scripts/prefabs/hammer.lua#L67)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1772-L1790) |
-| 组件：hauntable | `MakeHauntableLaunch`：被作祟按概率弹飞（默认 HAUNT_CHANCE_ALWAYS） | 主模拟 | [[reference/components/hauntable#按效果选工厂]]；[调用](../../../raw/current/scripts/prefabs/hammer.lua#L106)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1053-L1069) |
-| API／数据：HAMMER 动作与消耗链 | `ACTIONS.HAMMER.fn` → `DoToolWork`（tool 效率×worker／workmultiplier）→ `workable:WorkedBy_Internal`；动作成功后 `OnUsedAsItem` 扣耐久 | 服务端动作结算；目标侧 `SetWorkAction` 须为 HAMMER 才可拆 | [[reference/components/workable#关键接口]]；[动作定义](../../../raw/current/scripts/actions.lua#L429)、[DoToolWork](../../../raw/current/scripts/actions.lua#L1693-L1735)、[HAMMER.fn](../../../raw/current/scripts/actions.lua#L1780-L1791) |
-| API／数据：`hammer` 标签消费端 | 对鼹鼠：允许选中攻击，且命中武器带该标签时掉落全部物品并进入眩晕；目标带 `whackable` 时 ATTACK 描述串切 "WHACK" 措辞 | 原版打此标签的有 `hammer`、pickaxe_lunarplant 与 hammer_mjolnir | [鼹鼠可攻击](../../../raw/current/scripts/componentactions.lua#L2553)、[命中眩晕](../../../raw/current/scripts/stategraphs/SGmole.lua#L32-L41)、[WHACK 措辞](../../../raw/current/scripts/actions.lua#L1995-L1996)、[另一打标](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L172) |
+| 组件：floater | 公共端 `MakeInventoryFloatable("med", 0.05, {0.7, 0.4, 0.7}, true, -13, swap_data)`，浮水换 swap 贴图 | 公共端；invisible 皮肤会关 `do_bank_swap` | [[reference/components/floater#关键接口]]；[调用](../../../raw/current/scripts/prefabs/hammer.lua#L67)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1565-L1583) |
+| 组件：hauntable | `MakeHauntableLaunch`：作祟回调直接弹飞物品，不抽概率 | 主模拟 | [[reference/components/hauntable#按效果选工厂]]；[调用](../../../raw/current/scripts/prefabs/hammer.lua#L106)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1064-L1096) |
+| API／数据：HAMMER 动作与消耗链 | `ACTIONS.HAMMER.fn` → `DoToolWork`（tool 效率×worker／workmultiplier）→ `workable:WorkedBy_Internal`；动作成功后 `OnUsedAsItem` 扣耐久 | 服务端动作结算；目标侧 `SetWorkAction` 须为 HAMMER 才可拆 | [[reference/components/workable#关键接口]]；[动作定义](../../../raw/current/scripts/actions.lua#L429)、[DoToolWork](../../../raw/current/scripts/actions.lua#L1694-L1736)、[HAMMER.fn](../../../raw/current/scripts/actions.lua#L1781-L1792) |
+| API／数据：`hammer` 标签消费端 | 对鼹鼠：允许选中攻击，且命中武器带该标签时掉落全部物品并进入眩晕；目标带 `whackable` 时 ATTACK 描述串切 "WHACK" 措辞 | 原版打此标签的有 `hammer`、pickaxe_lunarplant 与 hammer_mjolnir | [鼹鼠可攻击](../../../raw/current/scripts/componentactions.lua#L2562)、[命中眩晕](../../../raw/current/scripts/stategraphs/SGmole.lua#L32-L41)、[WHACK 措辞](../../../raw/current/scripts/actions.lua#L1996-L1997)、[另一打标](../../../raw/current/scripts/prefabs/pickaxe_lunarplant.lua#L172) |
 | 关联 Prefab：fumarolehammer | 同文件同工厂第二注册，走温度机制 | 本页不覆盖，见 [[reference/prefabs/fumarole-tools]] | [注册行](../../../raw/current/scripts/prefabs/hammer.lua#L215-L216) |
 | 资源：anim／swap 动画包 | hammer.zip（bank `hammer`）／swap_hammer.zip（build 与持握符号 `swap_hammer`） | 按 data.bank／build／swap_build 对应 | [资源声明](../../../raw/current/scripts/prefabs/hammer.lua#L1-L5) |
 
@@ -65,11 +65,11 @@ status: active
 
 Steam build `26797476` 的注册与简中名如下。
 
-- `hammer`（5 款）包括 `hammer_crowbar`（铁撬锤）、`hammer_forge`（锻锤）、`hammer_hammush`（蘑菇锤）、`hammer_invisible`（拟真锤子）、`hammer_rw_startingforest`（嫩肉锤）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L997-L1003)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6491-L6544)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L397820-L397842)
+- `hammer`（5 款）包括 `hammer_crowbar`（铁撬锤）、`hammer_forge`（锻锤）、`hammer_hammush`（蘑菇锤）、`hammer_invisible`（拟真锤子）、`hammer_rw_startingforest`（嫩肉锤）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L1006-L1012)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6589-L6642)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L401085-L401107)
 
 `hammer_init_fn` 用 `swap_hammer` 作默认 build，经基础 helper 更新地面外观与物品栏图标。`hammer_invisible` 关闭漂浮 bank 切换，clear 时恢复；持握和穿脱事件走上表的装备回调。[init／clear](../../../raw/current/scripts/prefabskin.lua#L736-L748)、[基础接线](../../../raw/current/scripts/prefabskin.lua#L106-L142)
 
-`hammer_hammush` 的 `skin_sound.hit` 是 `terraria1/skins/hammush`，由 `AddSkinSounds` 写入 `hit_skin_sound`，clear 时清除。威尔逊通用玩家状态图与 WX-78 附身躯体的 `hammer` 状态，在第 7 帧从缓冲动作的 `invobject` 取它，默认播普通锤击声，随后执行缓冲动作。[蘑菇锤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6513-L6523)、[音效读写](../../../raw/current/scripts/prefabskin.lua#L20-L26)、[清除](../../../raw/current/scripts/prefabskin.lua#L52-L55)、[玩家状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L5412-L5426)、[附身躯体状态](../../../raw/current/scripts/stategraphs/SGwx78_possessedbody.lua#L1843-L1858)
+`hammer_hammush` 的 `skin_sound.hit` 是 `terraria1/skins/hammush`，由 `AddSkinSounds` 写入 `hit_skin_sound`，clear 时清除。威尔逊通用玩家状态图与 WX-78 附身躯体的 `hammer` 状态，在第 7 帧从缓冲动作的 `invobject` 取它，默认播普通锤击声，随后执行缓冲动作。[蘑菇锤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6611-L6621)、[音效读写](../../../raw/current/scripts/prefabskin.lua#L20-L26)、[清除](../../../raw/current/scripts/prefabskin.lua#L52-L55)、[玩家状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L5416-L5430)、[附身躯体状态](../../../raw/current/scripts/stategraphs/SGwx78_possessedbody.lua#L1855-L1870)
 
 ## 典型接入
 
@@ -101,6 +101,7 @@ end)
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。MakeHauntableLaunch 只接收 inst，直接注册抛飞回调，不再按概率决定是否调用 Launch。仅静态核对，未实机测试。
 - 源码审阅：2026-11-05，Steam buildid 26335394。核验 prefabs/hammer.lua 全文（MakeHammer 工厂默认值、`hammer` 单注册与 fumarolehammer 注册行、装备／皮肤事件接线、floater 参数）、equippable 默认 HANDS、tool／weapon／finiteuses 关键方法、tuning 两键、`MakeInventoryFloatable`／`MakeHauntableLaunch` helper、配方行、5 种皮肤注册与 init、`hammer` 标签三处消费端、HAMMER 动作 fn→`DoToolWork`→`WorkedBy_Internal` 及 `OnUsedAsItem` 耐久链。名称键以 chinese_s.po `msgctxt` 定向核验（`STRINGS.NAMES.HAMMER`）。
 - 皮肤部分（Steam build `26797476`）核验锤子皮肤注册、简中名、图标和漂浮 bank 门控，以及蘑菇锤音效写入、消费与清除。
 - 游戏运行：未运行。未覆盖：拆解工作量结算的运行时序、皮肤实装外观、鼹鼠交互实机表现；17 伤害为源码推导（wilson_attack=34×0.5），非运行测量。

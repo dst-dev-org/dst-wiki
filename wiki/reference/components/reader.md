@@ -1,12 +1,12 @@
 ---
 title: "reader"
 created: "2026-10-20"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "人物正式阅读／翻阅分派、精神罚值倍率与阅读后回调；角色标签、物品效果和 SG 各有职责。"
 aliases: ["麦斯威尔阅读精神倍率减半", "人物读书能力", "翻阅与正式阅读", "reader"]
 tags: [component, callback, actions, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/reader.lua", "components/book.lua", "actions.lua", "componentactions.lua", "prefabs/waxwell.lua", "prefabs/wurt.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：人物侧 Read(book) 选择 book:OnRead 或 OnPeruse，效果和次数消费由 [[reference/components/book]] 负责；不是给任意物品提供阅读 UI。[分派](../../../raw/current/scripts/components/reader.lua#L46-L60)
 - 优先使用：SetSanityPenaltyMultiplier(mult) 修改正式阅读精神结算；SetAspiringBookworm(true) 改走翻阅；SetOnReadFn 仅用于正式阅读成功后的额外回调。[接口](../../../raw/current/scripts/components/reader.lua#L25-L60)
 - 重要副作用：翻阅直接返回 OnPeruse，不执行 reader.onread；正式阅读先完成书端效果／消费／精神，再调用 onread(player,book)，回调返回值不改 success。[顺序](../../../raw/current/scripts/components/reader.lua#L46-L60) [书端](../../../raw/current/scripts/components/book.lua#L61-L80)
-- 修改边界：构造添加 reader 标签，翻阅属性维护 aspiring_bookworm 标签；客户端 SG 看标签，服务端看组件。只加标签不提供服务端能力，只改一端也不能保证预测匹配。[属性](../../../raw/current/scripts/components/reader.lua#L1-L23) [服务端路由](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1046-L1051) [客户端路由](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L363-L368)
+- 修改边界：构造添加 reader 标签，翻阅属性维护 aspiring_bookworm 标签；客户端 SG 看标签，服务端看组件。只加标签不提供服务端能力，只改一端也不能保证预测匹配。[属性](../../../raw/current/scripts/components/reader.lua#L1-L23) [服务端路由](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1051-L1056) [客户端路由](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L367-L372)
 
 ## 关键接口
 
@@ -54,7 +54,7 @@ end)
 
 - **翻阅也会触发 onread 奖励**：翻阅分支直接返回，且 peruse_sanity 不乘 reader 倍率；需要翻阅效果应在书的对应回调处理。[分支](../../../raw/current/scripts/components/reader.lua#L46-L60) [精神](../../../raw/current/scripts/components/book.lua#L45-L59)
 - **onread 返回 false 能阻止扣书**：书端流程已经执行，人物后回调返回值被忽略；拒绝条件放在实际执行前或书效果回调中，不能事后当事务回滚。[顺序](../../../raw/current/scripts/components/reader.lua#L51-L57)
-- **给新角色只加 reader 标签就够了**：READ 服务端还检查组件，客户端／服务端 SG 又分别用标签／组件判断翻阅；新角色还需完整资源、动画与能力接入。本例不交付全角色读书补丁。[动作](../../../raw/current/scripts/actions.lua#L1328-L1339) [路由](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1046-L1051)
+- **给新角色只加 reader 标签就够了**：READ 服务端还检查组件，客户端／服务端 SG 又分别用标签／组件判断翻阅；新角色还需完整资源、动画与能力接入。本例不交付全角色读书补丁。[动作](../../../raw/current/scripts/actions.lua#L1329-L1340) [路由](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1051-L1056)
 
 ## 验证记录
 
@@ -65,3 +65,4 @@ end)
 - 游戏运行：未运行；角色创建／重载、正式阅读／失败／翻阅、疯狂后回调及其他模组覆盖待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

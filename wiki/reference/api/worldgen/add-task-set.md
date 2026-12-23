@@ -1,12 +1,12 @@
 ---
 title: AddTaskSet 注册并修改世界生成任务集
 created: "2026-12-03"
-updated: "2026-12-03"
+updated: "2026-12-20"
 type: api
 summary: 在 modworldgenmain.lua 注册任务集，由本轮 overrides.task_set 选择，并在任务入列前按 ID 或对当前任务集修改副本。
 aliases: [AddTaskSet, AddTaskSetPreInit, AddTaskSetPreInitAny, task_set, 添加生物群落选项, 修改世界生成任务集]
 tags: [modding, worldgen]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - gamemodes.lua
   - mods.lua
@@ -41,7 +41,7 @@ size_class: simple
 
 - **优先使用**　需要独立可选的一组任务时，在 `modworldgenmain.lua` 用 `AddTaskSet` 登记，再让关卡的 `overrides.task_set` 指向其 ID。只调整原版或模组已有任务集时，按 ID 用 `AddTaskSetPreInit`。需要检查当前所选任务集时，用 `AddTaskSetPreInitAny`。[登记入口](../../../../raw/current/scripts/modutil.lua#L250-L265) [公开包装器](../../../../raw/current/scripts/modutil.lua#L294-L297) [生成选择](../../../../raw/current/scripts/map/level.lua#L89-L110)
 - **重要副作用**　`AddTaskSet` 在传入表上补默认 `location` 并保存该表。真正选择时，按名回调先改本轮取出的深复制表，随后 Any 回调继续改同一张表。回调结束后，任务集的各字段会逐项赋给关卡对象。[登记及默认值](../../../../raw/current/scripts/map/tasksets.lua#L62-L71) [取表与复制](../../../../raw/current/scripts/map/tasksets.lua#L9-L17) [修改并应用](../../../../raw/current/scripts/map/level.lua#L89-L110)
-- **修改边界**　创建服务器时，前端的“生物群落”选项读取登记数据。PreInit 的对象是实际生成所选任务集的副本，修改发生在关卡生成取表阶段。模组入口和重新加载见 [[reference/api/worldgen/add-room#关键流程|世界生成入口与前端加载]]。[世界生成选项](../../../../raw/current/scripts/map/customize.lua#L379-L385) [前端列表](../../../../raw/current/scripts/map/tasksets.lua#L19-L41) [简中标签](../../../../raw/current/scripts/languages/chinese_s.po#L430434-L430437) [生成加载](../../../../raw/current/scripts/worldgen_main.lua#L136-L148) [生成回调](../../../../raw/current/scripts/map/level.lua#L89-L110)
+- **修改边界**　创建服务器时，前端的“生物群落”选项读取登记数据。PreInit 的对象是实际生成所选任务集的副本，修改发生在关卡生成取表阶段。模组入口和重新加载见 [[reference/api/worldgen/add-room#关键流程|世界生成入口与前端加载]]。[世界生成选项](../../../../raw/current/scripts/map/customize.lua#L396-L402) [前端列表](../../../../raw/current/scripts/map/tasksets.lua#L19-L41) [简中标签](../../../../raw/current/scripts/languages/chinese_s.po#L433914-L433917) [生成加载](../../../../raw/current/scripts/worldgen_main.lua#L136-L148) [生成回调](../../../../raw/current/scripts/map/level.lua#L89-L110)
 
 ## 关键接口
 
@@ -55,7 +55,7 @@ size_class: simple
 
 ## 关键流程
 
-1. **前端列候选。** 创建服务器的世界生成菜单经 `Customize.GetWorldGenOptionsWithLocationDefaults` 读取 `task_set` 选项。该选项的描述函数 `GetGenTaskLists(location)` 直接枚举原版和模组登记，把标签与 ID 交给选项控件。以有效地表或洞穴 `location` 查询时，匹配 location 的任务集可入列表，匹配分支不检查 `hideinfrontend`。该函数列表为空时补显示用的 `default` 候选。选中后的值进入菜单 tweak，并在收集生成配置时写入 `overrides.task_set`。[世界生成菜单](../../../../raw/current/scripts/widgets/redux/worldsettings/worldsettingsmenu.lua#L269-L275) [选项定义](../../../../raw/current/scripts/map/customize.lua#L379-L385) [选项展开](../../../../raw/current/scripts/map/customize.lua#L792-L801) [前端候选与显示回退](../../../../raw/current/scripts/map/tasksets.lua#L19-L41) [选项控件](../../../../raw/current/scripts/widgets/redux/worldsettings/settingslist.lua#L278-L310) [选中后写 tweak](../../../../raw/current/scripts/widgets/redux/worldsettings/settingslist.lua#L510-L518) [值优先级](../../../../raw/current/scripts/widgets/redux/worldsettings/worldsettingsmenu.lua#L94-L102) [收集覆盖项](../../../../raw/current/scripts/widgets/redux/worldsettings/worldsettingsmenu.lua#L315-L327)
+1. **前端列候选。** 创建服务器的世界生成菜单经 `Customize.GetWorldGenOptionsWithLocationDefaults` 读取 `task_set` 选项。该选项的描述函数 `GetGenTaskLists(location)` 直接枚举原版和模组登记，把标签与 ID 交给选项控件。以有效地表或洞穴 `location` 查询时，匹配 location 的任务集可入列表，匹配分支不检查 `hideinfrontend`。该函数列表为空时补显示用的 `default` 候选。选中后的值进入菜单 tweak，并在收集生成配置时写入 `overrides.task_set`。[世界生成菜单](../../../../raw/current/scripts/widgets/redux/worldsettings/worldsettingsmenu.lua#L269-L275) [选项定义](../../../../raw/current/scripts/map/customize.lua#L396-L402) [选项展开](../../../../raw/current/scripts/map/customize.lua#L819-L828) [前端候选与显示回退](../../../../raw/current/scripts/map/tasksets.lua#L19-L41) [选项控件](../../../../raw/current/scripts/widgets/redux/worldsettings/settingslist.lua#L278-L310) [选中后写 tweak](../../../../raw/current/scripts/widgets/redux/worldsettings/settingslist.lua#L510-L518) [值优先级](../../../../raw/current/scripts/widgets/redux/worldsettings/worldsettingsmenu.lua#L94-L102) [收集覆盖项](../../../../raw/current/scripts/widgets/redux/worldsettings/worldsettingsmenu.lua#L315-L327)
 
    同一建房界面内若先构建地表选项、再启用模组，前端部分加载可以完成任务集登记。当前游戏模式的选中项位置未变时，`DirtyFromMods` 调用的普通 `Refresh` 重绘现有列表，新增候选要等 `RefreshOptionItems` 重新读取选项。[登记](../../../../raw/current/scripts/map/tasksets.lua#L62-L71) [启用时部分加载](../../../../raw/current/scripts/widgets/redux/modstab.lua#L974-L984) [通知界面](../../../../raw/current/scripts/widgets/redux/modstab.lua#L1010-L1012) [普通刷新入口](../../../../raw/current/scripts/screens/redux/servercreationscreen.lua#L710-L717) [更新模式控件](../../../../raw/current/scripts/widgets/redux/serversettingstab.lua#L361-L365) [模式选中事件](../../../../raw/current/scripts/widgets/spinner.lua#L518-L528) [重绘列表](../../../../raw/current/scripts/widgets/redux/worldsettings/settingslist.lua#L520-L525) [重新取选项](../../../../raw/current/scripts/widgets/redux/worldsettings/settingslist.lua#L417-L425)
 
@@ -104,5 +104,6 @@ end)
 - 源码审阅（2026-12-03，Steam buildid 26797476）覆盖登记、前端候选与选项传值、生成阶段按名与 Any 回调、可选任务消费及示例日志。
 - 未覆盖种子差异、最终地图落点与引擎提交结果。
 - 未运行游戏。标签显示和日志均为 Lua 与译名文件所支持的预期。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/api/worldgen/index|世界生成 API]]。

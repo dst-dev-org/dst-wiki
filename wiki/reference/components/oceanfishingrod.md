@@ -1,12 +1,12 @@
 ---
 title: oceanfishingrod
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "海钓竿的服务端抛竿、目标切换、线长张力、收线与捕获，含 tackle／lure 装配与客户端预测。"
 aliases: ["海钓竿", "海钓", "抛竿", "收线", "鱼线张力", "浮标", "鱼饵"]
 tags: [component, item, equipment, network-sync, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/oceanfishingrod.lua", "components/oceanfishingrod_replica.lua", "components/oceanfishable.lua", "components/oceanfishinghook.lua", "components/oceanfishingtackle.lua", "prefabs/oceanfishingrod.lua", "prefabs/oceanfishingbobber.lua", "prefabs/oceanfishinglure.lua", "prefabs/oceanfish.lua", "actions.lua", "componentactions.lua", "stategraphs/SGwilson.lua", "tuning.lua", "stats.lua", "class.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在 `oceanfishingrod` 物品上的服务端组件，负责抛竿投射物、浮标与鱼目标切换、线长／张力、收线与捕获；装配数据来自容器 slot 1 的 bobber 与 slot 2 的 lure，客户端 replica 只同步目标、张力量化与最大抛距。[oceanfishingrod.lua:12](../../../raw/current/scripts/components/oceanfishingrod.lua#L12)、[prefabs/oceanfishingrod.lua:55](../../../raw/current/scripts/prefabs/oceanfishingrod.lua#L55)、[oceanfishingrod_replica.lua:4](../../../raw/current/scripts/components/oceanfishingrod_replica.lua#L4
-- 优先使用：`OCEAN_FISHING_CAST` → `Cast(fisher, pos)`；`OCEAN_FISHING_REEL` → `Reel()`；`OCEAN_FISHING_CATCH` → `CatchFish()`；中止 → `StopFishing(reason)`；这些方法和字段都在服务端。[actions.lua:1398](../../../raw/current/scripts/actions.lua#L1398)、[actions.lua:1415](../../../raw/current/scripts/actions.lua#L1415)、[actions.lua:1432](../../../raw/current/scripts/actions.lua#L1432
+- 优先使用：`OCEAN_FISHING_CAST` → `Cast(fisher, pos)`；`OCEAN_FISHING_REEL` → `Reel()`；`OCEAN_FISHING_CATCH` → `CatchFish()`；中止 → `StopFishing(reason)`；这些方法和字段都在服务端。[actions.lua:1399](../../../raw/current/scripts/actions.lua#L1399)、[actions.lua:1416](../../../raw/current/scripts/actions.lua#L1416)、[actions.lua:1433](../../../raw/current/scripts/actions.lua#L1433
 - 重要副作用：`SetTarget` 维护目标与 `oceanfishable` 的双向引用；`StopFishing` 向钓鱼者和目标推 `oceanfishing_stoppedfishing` 并触发 `ondonefishing`（可能销毁容器内单次鱼饵）；成功捕获不推 stopped，见常见陷阱。[oceanfishingrod.lua:260](../../../raw/current/scripts/components/oceanfishingrod.lua#L260)、[oceanfishingrod.lua:363](../../../raw/current/scripts/components/oceanfishingrod.lua#L363
 - 修改边界：服务端组件；客户端 `line_tension` 被量化成 `0/1/2`；无存档钩子与移除清理；客户端最大抛距不是精确落点（见抛竿一节）。[oceanfishingrod_replica.lua:18](../../../raw/current/scripts/components/oceanfishingrod_replica.lua#L18)、[oceanfishingrod.lua:153](../../../raw/current/scripts/components/oceanfishingrod.lua#L153
 
@@ -40,7 +40,7 @@ status: active
 
 ### tackle 与 lure 数据
 
-- 装配来源：容器 slot 1 为 bobber、slot 2 为 lure；`itemget`／`itemlose` 只刷新客户端最大抛距。原版 hermitcrab 会自动装入 `oceanfishingbobber_ball` 与一条 lure。[prefabs/oceanfishingrod.lua:192](../../../raw/current/scripts/prefabs/oceanfishingrod.lua#L192)、[prefabs/hermitcrab.lua:1596](../../../raw/current/scripts/prefabs/hermitcrab.lua#L1596
+- 装配来源：容器 slot 1 为 bobber、slot 2 为 lure；`itemget`／`itemlose` 只刷新客户端最大抛距。原版 hermitcrab 会自动装入 `oceanfishingbobber_ball` 与一条 lure。[prefabs/oceanfishingrod.lua:190](../../../raw/current/scripts/prefabs/oceanfishingrod.lua#L190)、[prefabs/hermitcrab.lua:1596](../../../raw/current/scripts/prefabs/hermitcrab.lua#L1596
 - bobber 的 `casting_data`：`dist_max`、`dist_min_accuracy`、`dist_max_accuracy`、`max_angle_offset` 与 `projectile_prefab`；基础值 `5 / 0.70 / 1.30 / 40`，bobber 的数在基础值上相加；原版 lure 数据中与 casting 同名的键只有 `dist_max`。[tuning.lua:263-267](../../../raw/current/scripts/tuning.lua#L263-L267)、[oceanfishingrod.lua:139](../../../raw/current/scripts/components/oceanfishingrod.lua#L139
 - lure 的 `lure_data`：`charm`、`reel_charm`、`radius`、`style`、`timeofday`、`weather`、`dist_max`、`stamina_drain`；`lure_setup` 另带 `build`／`symbol`／`single_use`／`fns.charm_mod_fn`。[tuning.lua:284](../../../raw/current/scripts/tuning.lua#L284)、[oceanfishinghook.lua:31](../../../raw/current/scripts/components/oceanfishinghook.lua#L31)、[oceanfishingtackle.lua:24](../../../raw/current/scripts/components/oceanfishingtackle.lua#L24
 
@@ -49,7 +49,7 @@ status: active
 - 服务端落点：`min(输入距离, dist_max)` 再乘随机精度，最低夹到 `2`；角度在 `max_angle_offset` 内三次方随机偏移；投射物速度 `Lerp(8,16,t)`、重力 `Lerp(-30,-15,t)`，`t` 由 `MAX_CAST_DIST = 16` 归一。[oceanfishingrod.lua:153](../../../raw/current/scripts/components/oceanfishingrod.lua#L153)、[oceanfishingrod.lua:77](../../../raw/current/scripts/components/oceanfishingrod.lua#L77)、[tuning.lua:232](../../../raw/current/scripts/tuning.lua#L232
 - 收线与放线：无 `locomotor` 的目标每次固定减少 `0.75`，有 `locomotor` 的鱼按 `0.75 * (1 - line_tension)` 减少；张力 `>=0.92` 且收线前已高张力则断线。张力 `>=0.70` 时鱼会把线拉长（按 `CalcLineUnreelRate` 的 90%），目标超过 `MAX_HOOK_DIST = 26` 直接停止并丢失 tackle。[oceanfishingrod.lua:230](../../../raw/current/scripts/components/oceanfishingrod.lua#L230)、[oceanfishingrod.lua:311](../../../raw/current/scripts/components/oceanfishingrod.lua#L311)、[oceanfishingrod.lua:318](../../../raw/current/scripts/components/oceanfishingrod.lua#L318
 - 客户端值：replica 的 `_max_cast_dist` 是 `net_smallbyte`，只由“基础 `dist_max` + bobber `dist_max` + lure `dist_max`”取整得到，不含随机精度；服务端实际落点还会乘 `dist_min_accuracy..dist_max_accuracy`，显示半径只能当瞄准上限。[oceanfishingrod_replica.lua:36](../../../raw/current/scripts/components/oceanfishingrod_replica.lua#L36)、[oceanfishingrod.lua:129](../../../raw/current/scripts/components/oceanfishingrod.lua#L129
-- 客户端张力：replica 按 `0.10`／`0.80` 量化成 `0/1/2`，SG 只用它切换动作与音效；精确张力只在服务端。[oceanfishingrod_replica.lua:18](../../../raw/current/scripts/components/oceanfishingrod_replica.lua#L18)、[SGwilson.lua:14055](../../../raw/current/scripts/stategraphs/SGwilson.lua#L14055
+- 客户端张力：replica 按 `0.10`／`0.80` 量化成 `0/1/2`，SG 只用它切换动作与音效；精确张力只在服务端。[oceanfishingrod_replica.lua:18](../../../raw/current/scripts/components/oceanfishingrod_replica.lua#L18)、[SGwilson.lua:14143-14150](../../../raw/current/scripts/stategraphs/SGwilson.lua#L14143-L14150
 - 统计：开始记录 bobber／lure prefab 与 `cast_time`，上钩时记录 phase 与等待时长，结束时补 `result`、目标 prefab、`isafish`、重量与 `catch_time`，由 `Stats.PushMetricsEvent("fishing", ...)` 上报。[oceanfishingrod.lua:45](../../../raw/current/scripts/components/oceanfishingrod.lua#L45)、[oceanfishingrod.lua:61](../../../raw/current/scripts/components/oceanfishingrod.lua#L61)、[stats.lua:298](../../../raw/current/scripts/stats.lua#L298
 
 ## 典型接入
@@ -57,7 +57,7 @@ status: active
 ### 提高原版海钓竿的基础抛距（prefab postinit）
 
 - 前提与选择：写入目标模组 `modmain.lua`，仅服务端执行；复用原版 `oceanfishingrod` prefab、容器、投射物与资源，不新增 prefab。[prefabs/oceanfishingrod.lua:138](../../../raw/current/scripts/prefabs/oceanfishingrod.lua#L138
-- 生效与撤销：新生成及读档重建的海钓竿都会经过 `fn`，postinit 重新 `SetDefaults`；停用模组后恢复基础 `dist_max=5`、精度 `0.70..1.30`，tackle 加成仍按实际 bobber／lure 叠加。[prefabs/oceanfishingrod.lua:182](../../../raw/current/scripts/prefabs/oceanfishingrod.lua#L182
+- 生效与撤销：新生成及读档重建的海钓竿都会经过 `fn`，postinit 重新 `SetDefaults`；停用模组后恢复基础 `dist_max=5`、精度 `0.70..1.30`，tackle 加成仍按实际 bobber／lure 叠加。[prefabs/oceanfishingrod.lua:180](../../../raw/current/scripts/prefabs/oceanfishingrod.lua#L180
 - 原版依据：prefab 用 `OCEANFISHING_TACKLE.BASE` 与 `OCEANFISHING_LURE.HOOK` 调用 `SetDefaults`。[tuning.lua:263-267](../../../raw/current/scripts/tuning.lua#L263-L267)、[oceanfishingrod.lua:108](../../../raw/current/scripts/components/oceanfishingrod.lua#L108
 
 ```lua
@@ -88,7 +88,7 @@ end)
 
 ### 原版接入点与分工
 
-- 程序化捕获：sharkboimanager 对 `oceanfishing_catchable` 且非 `fishinghook` 的目标直接 `CatchFish()`；落点失败时 bobber 投射物调用 `StopFishing("badcast")`。[components/sharkboimanager.lua:405](../../../raw/current/scripts/components/sharkboimanager.lua#L405)、[prefabs/oceanfishingbobber.lua:60](../../../raw/current/scripts/prefabs/oceanfishingbobber.lua#L60
+- 程序化捕获：sharkboimanager 对 `oceanfishing_catchable` 且非 `fishinghook` 的目标直接 `CatchFish()`；落点失败时 bobber 投射物调用 `StopFishing("badcast")`。[components/sharkboimanager.lua:421](../../../raw/current/scripts/components/sharkboimanager.lua#L421)、[prefabs/oceanfishingbobber.lua:60](../../../raw/current/scripts/prefabs/oceanfishingbobber.lua#L60
 - 与池塘钓的分工：池塘钓以 `fishable` 池塘为目标、按鱼量等待；本页以浮标和鱼实体为目标、靠容器 tackle 与线长张力。两者状态机不共享，见 [[reference/components/fishingrod]]；不要把 `target`／`hookedfish` 与 `line_dist`／`line_tension` 混用。
 
 ## 常见陷阱与限制
@@ -113,3 +113,4 @@ end)
 
 相关：[[reference/components/fishingrod|池塘钓竿]]；[[reference/components/complexprojectile|抛射物]]；[[reference/components/reticule|瞄准圈]]；[[reference/components/container|容器槽位]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 0 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

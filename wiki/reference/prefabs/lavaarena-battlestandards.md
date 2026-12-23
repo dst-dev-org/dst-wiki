@@ -1,12 +1,12 @@
 ---
 title: "熔炉战旗与脉冲效果"
 created: "2026-11-28"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: prefab
 summary: "定位熔炉战旗的三种旗帜、对应增益注册，以及脉冲动画的怪物筛选和清理。"
 aliases: ["lavaarena_battlestandard_damager", "lavaarena_battlestandard_damagerbuff", "lavaarena_battlestandard_heal", "lavaarena_battlestandard_healbuff", "lavaarena_battlestandard_shield", "lavaarena_battlestandard_shieldbuff", "战旗", "熔炉战旗", "战旗脉冲", "战旗增益"]
 tags: [prefab, fx, network-sync, server-client]
-dst_build: "Steam buildid 26797476"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lavaarena_battlestandard.lua", "prefablist.lua", "gamelogic.lua", "mainfunctions.lua", "entityscript.lua", "prefabs/lavaarena.lua", "prefabs/lavaarena_boarrior.lua", "prefabs/lavaarena_snapper.lua", "components/lavaarenamobtracker.lua", "componentutil.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -23,7 +23,7 @@ size_class: simple
 
 ## 注册与构造
 
-`PREFABFILES` 列有 `lavaarena_battlestandard` 构造文件，标准加载循环登记下表六项。三种旗帜均设 `SetPrefabNameOverride("lavaarena_battlestandard")`，简中按 `STRINGS.NAMES.LAVAARENA_BATTLESTANDARD` 显示「战旗」。下表的伤害、护盾、治疗是根据工厂参数区分的用途描述。[加载项](../../../raw/current/scripts/prefablist.lua#L630) [加载循环](../../../raw/current/scripts/gamelogic.lua#L300-L302) [登记](../../../raw/current/scripts/mainfunctions.lua#L188-L201) [名称覆盖](../../../raw/current/scripts/prefabs/lavaarena_battlestandard.lua#L80-L84) [名称读取](../../../raw/current/scripts/entityscript.lua#L687-L691) [译名](../../../raw/current/scripts/languages/chinese_s.po#L344605-L344607)
+`PREFABFILES` 列有 `lavaarena_battlestandard` 构造文件，标准加载循环登记下表六项。三种旗帜均设 `SetPrefabNameOverride("lavaarena_battlestandard")`，简中按 `STRINGS.NAMES.LAVAARENA_BATTLESTANDARD` 显示「战旗」。下表的伤害、护盾、治疗是根据工厂参数区分的用途描述。[加载项](../../../raw/current/scripts/prefablist.lua#L633) [加载循环](../../../raw/current/scripts/gamelogic.lua#L300-L302) [登记](../../../raw/current/scripts/mainfunctions.lua#L188-L201) [名称覆盖](../../../raw/current/scripts/prefabs/lavaarena_battlestandard.lua#L80-L84) [名称读取](../../../raw/current/scripts/entityscript.lua#L687-L691) [译名](../../../raw/current/scripts/languages/chinese_s.po#L347290-L347292)
 
 | 旗帜注册 | 公共资源差异 | 对应增益注册与工厂参数 |
 |---|---|---|
@@ -54,5 +54,6 @@ size_class: simple
 - 源码审阅（2026-11-28，Steam buildid 26797476）：核对六项注册、旗帜显示名、公共动画、跟踪集合筛选和附着脉冲清理。
 - 未覆盖：同版活动服务端的战旗生成、周期、实际增益与撤销。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/lavaarena-index|熔炉]]。

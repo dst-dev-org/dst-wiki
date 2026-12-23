@@ -1,12 +1,12 @@
 ---
 title: "yotc_raceprizemanager"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "卡拉特赛跑裁判与奖品池：按起点线登记赛程与检查点，全员完赛发幸运金块，每日限发一次并广播奖品状态。"
 aliases: ["卡拉特赛跑管理", "赛跑奖品", "yotc_raceprizemanager"]
 tags: [component, state-machine]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/yotc_raceprizemanager.lua", "prefabs/cave.lua", "prefabs/forest.lua", "components/yotc_racecompetitor.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在世界实体（地表 [forest](../../../raw/current/scripts/prefabs/forest.lua#L696) 与洞穴 [cave](../../../raw/current/scripts/prefabs/cave.lua#L544) 都装，断言仅主机 [L7](../../../raw/current/scripts/components/yotc_raceprizemanager.lua#L7)），按起点线实体分桶管理多场卡拉特赛：报名、开跑、检查点、名次与奖品。
+- 职责与适用：挂在世界实体（地表 [forest](../../../raw/current/scripts/prefabs/forest.lua#L699) 与洞穴 [cave](../../../raw/current/scripts/prefabs/cave.lua#L544) 都装，断言仅主机 [L7](../../../raw/current/scripts/components/yotc_raceprizemanager.lua#L7)），按起点线实体分桶管理多场卡拉特赛：报名、开跑、检查点、名次与奖品。
 - 优先使用：查奖品可用 `HasPrizeAvailable()`（[L87-L89](../../../raw/current/scripts/components/yotc_raceprizemanager.lua#L87-L89)）；赛程查询用 `GetRaceByRacer`／`GetRaceById`／`IsRaceUnderway`（[L150-L172](../../../raw/current/scripts/components/yotc_raceprizemanager.lua#L150-L172)）。
 - 重要副作用：发奖日推 `yotc_ratraceprizechange` 世界事件（神龛据此刷新，[消费](../../../raw/current/scripts/prefabs/yotc_carratshrine.lua#L206)）；比赛音乐状态写参赛者 `_musicstate` net 变量（[L124-L136](../../../raw/current/scripts/components/yotc_raceprizemanager.lua#L124-L136)）。
 - 修改边界：奖品每世界每天一次（`_prize` 存上次发奖天数，[L38-L59](../../../raw/current/scripts/components/yotc_raceprizemanager.lua#L38-L59)）；存档只存 `prize_date`（[L255-L271](../../../raw/current/scripts/components/yotc_raceprizemanager.lua#L255-L271)）。
@@ -53,3 +53,4 @@ status: active
 
 相关：[[reference/components/yotc_racestart]]（起点开关）、[[reference/components/yotd_raceprizemanager]]（龙舟同名管理器）。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

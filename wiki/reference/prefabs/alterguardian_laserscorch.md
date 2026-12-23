@@ -1,12 +1,12 @@
 ---
 title: "天体英雄激光、灼烧与地面特效（alterguardian_laserscorch 等）"
 created: "2026-11-04"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "天体英雄与天体后裔的八项外围表现注册：激光焦痕／烟尾／命中加色、裂隙与超新星灼烧叠层、三阶段陷阱脉冲地圈、四阶段砸地环与喷发；按工厂、端与三种收尾协议分组核验。"
 aliases: ["alterguardian_laserscorch", "alterguardian_lasertrail", "alterguardian_laserhit", "alterguardian_lunar_fissure_burn_fx", "alterguardian_lunar_supernova_burn_fx", "alterguardian_phase3trapgroundfx", "alterguardian_phase4_lunarrift_slam_fx", "alterguardian_phase4_lunarrift_erupt_fx", "天体英雄激光、灼烧与地面特效", "天体英雄与天体后裔的激光、灼烧与地面特效", "天体英雄激光焦痕", "天体英雄灼烧地面特效", "天体后裔砸地特效"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/alterguardian_laser.lua", "prefabs/alterguardian_lunar_fissures.lua", "prefabs/alterguardian_phase3trap.lua", "prefabs/alterguardian_phase4_lunarrift.lua", "prefabs/alterguardian_phase3.lua", "prefabs/alterguardian_phase3circle.lua", "components/lunarfissureburning.lua", "components/lunarsupernovaburning.lua", "stategraphs/SGalterguardian_phase3.lua", "stategraphs/SGalterguardian_phase4_lunarrift.lua", "stategraphs/SGdaywalker2.lua", "netvars.lua", "entityscript.lua", "languages/chinese_s.po"]
 size_class: complex
 reliability: verified
@@ -55,7 +55,7 @@ status: active
 | `alterguardian_phase4_lunarrift_slam_fx` | `slamfxfn`：Transform＋AnimState＋Network → bank/build `bomb_lunarplant` 播 `used`，`Hide("bomb")`、`OverrideSymbol("sleepcloud_pre","sleepcloud","sleepcloud_pre")`，bloom、MultColour alpha 0.2、AddColour、点采样、缩放 2、LightOverride 0.5 → FX／NOCLICK → 非专服建非联网子实体 `slamfx_CreateGroundFx`（bank/build `wagboss_robot` 播 `atk_ground_projection`，OnGround／背景层、alpha 0.2、缩放 5/3.3）并 SetParent → SetPristine → 客户端把子环动画时间对准主层一次并自摘 → 主模拟 animover Remove、`persists=false`。 | 烟雾主层＋地面投影环；专服不建环；子环不联网，只在本端存在；主层 animover Remove 不显式移除子环，引擎级联未核验。[主工厂](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L1153-L1193)、[子环](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L1119-L1146)、[客户端对时](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L1148-L1151)、[资源](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L14-L19)、[注册](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L1233) |
 | `alterguardian_phase4_lunarrift_erupt_fx` | `eruptfxfn`：Transform＋AnimState＋Network → bank/build `wagboss_lunar_blast` 播 `blast_01`，bloom、MultColour alpha 0.4、LightOverride 0.5 → FX／NOCLICK → SetPristine → 客户端早退 → 主模拟 50% 改播 `blast_02`，animover Remove、`persists=false`。 | 单发喷发、无地面朝向；与灼烧层共用 `wagboss_lunar_blast` 资源。[工厂](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L1197-L1228)、[资源](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L21-L24)、[注册](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L1234) |
 
-八个注册名都没有对应的 `STRINGS.NAMES.*` 键（`languages/chinese_s.po` 全文件定向检索）；标题与表中的“焦痕／烟尾／命中闪光／灼烧叠层／脉冲地圈／砸地环／喷发”均为已核验效果描述，不是官方译名。宿主官方名：三阶段 `ALTERGUARDIAN_PHASE3`＝天体英雄（[po](../../../raw/current/scripts/languages/chinese_s.po#L338644-L338647)），四阶段 `ALTERGUARDIAN_PHASE4_LUNARRIFT`＝天体后裔（[po](../../../raw/current/scripts/languages/chinese_s.po#L338664-L338667)）。
+八个注册名都没有对应的 `STRINGS.NAMES.*` 键（`languages/chinese_s.po` 全文件定向检索）；标题与表中的“焦痕／烟尾／命中闪光／灼烧叠层／脉冲地圈／砸地环／喷发”均为已核验效果描述，不是官方译名。宿主官方名：三阶段 `ALTERGUARDIAN_PHASE3`＝天体英雄（[po](../../../raw/current/scripts/languages/chinese_s.po#L341289-L341292)），四阶段 `ALTERGUARDIAN_PHASE4_LUNARRIFT`＝天体后裔（[po](../../../raw/current/scripts/languages/chinese_s.po#L341309-L341312)）。
 
 ### 端与收尾对照
 
@@ -136,5 +136,6 @@ fx:SetFxSize("med") -- 仅主模拟挂载；small / med / large
 - 分档说明：覆盖 4 个文件、8 个注册、三种收尾协议与联网／非联网／专服差异，需要整体对照保留，故 `size_class: complex`。
 - 游戏运行：未运行。
 - 未覆盖：各动画包的实际帧数与视觉、客户端动画同步细节、`SGdaywalker2` 完整炮击战斗链、三阶段陷阱与四阶段 Boss 的玩法机制（归各自页面）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]。

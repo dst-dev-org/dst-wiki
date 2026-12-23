@@ -1,13 +1,13 @@
 ---
 title: "盛夏夜灯（carnivaldecor_lamp）"
 created: "2026-11-18"
-updated: "2026-11-19"
+updated: "2026-12-20"
 type: prefab
 size_class: standard
 summary: "鸦年华装饰灯柱：一个结构＋一个套装＋一个放置预览共 3 个注册，6 种随机造型；右键点亮 60 秒、投 1 枚代币点亮 480 秒（＝1 个标准日 16 段），点亮期间仍可投币并覆盖式重排剩余时间（那道「非 inactive 就拒绝」的守卫只剩被注释掉的 return，空 if 不生效）；光是引擎 Light 接口（半径 2、强度 0.6），不是灯位、不耗燃料；开关态不存档，锤 1 下返还 1 个套装（套装堆叠 10）。"
 aliases: ["carnivaldecor_lamp", "carnivaldecor_lamp_kit", "carnivaldecor_lamp_kit_placer", "盛夏夜灯", "盛夏夜灯套装", "鸦年华灯柱", "嘉年华灯", "夜灯"]
 tags: [prefab, building, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/carnivaldecor_lamp.lua", "components/activatable.lua", "components/trader.lua", "prefabutil.lua", "components/lootdropper.lua", "entityscript.lua", "mainfunctions.lua", "recipes.lua", "tuning.lua", "constants.lua", "brains/catcoonbrain.lua", "brains/kitcoonbrain.lua", "actions.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -31,22 +31,22 @@ status: active
 | `carnivaldecor_lamp_kit`（盛夏夜灯套装，物品） | `MakeDeployableKitItem("carnivaldecor_lamp_kit", "carnivaldecor_lamp", "carnivaldecor_lamp", "carnivaldecor_lamp", "kit_item", nil, {size="small", scale=1.1}, nil, {fuelvalue=TUNING.SMALL_FUEL}, { deployspacing = DEPLOYSPACING.LESS }, TUNING.STACK_SIZE_LARGEITEM)` | 类别 `item`；**堆叠 10**；带 `deployspacing = LESS`（与结构端 `LESS/2` 对齐），无包侧存读档。[注册](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L168) |
 | `carnivaldecor_lamp_kit_placer` | `MakePlacer("carnivaldecor_lamp_kit_placer", "carnivaldecor_lamp", "carnivaldecor_lamp", "kit_item", …, placer_postinit_fn)` | 仅预览；`deployhelper_key = "carnival_plaza_decor"`。[注册](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L163-L169) |
 
-名称经简中 `.po` 精确键核验：`CARNIVALDECOR_LAMP`＝盛夏夜灯、`CARNIVALDECOR_LAMP_KIT`＝盛夏夜灯套装；结构端无 `displaynamefn`／`nameoverride`，显示名即 prefab 大写键。六种造型不改变名称与数值，只换 `idle<n>_on/off` 与 `place<n>` 动画后缀。[名称键](../../../raw/current/scripts/languages/chinese_s.po#L340329-L340337)、[名字来源](../../../raw/current/scripts/entityscript.lua#L840-L843)
+名称经简中 `.po` 精确键核验：`CARNIVALDECOR_LAMP`＝盛夏夜灯、`CARNIVALDECOR_LAMP_KIT`＝盛夏夜灯套装；结构端无 `displaynamefn`／`nameoverride`，显示名即 prefab 大写键。六种造型不改变名称与数值，只换 `idle<n>_on/off` 与 `place<n>` 动画后缀。[名称键](../../../raw/current/scripts/languages/chinese_s.po#L342979-L342987)、[名字来源](../../../raw/current/scripts/entityscript.lua#L840-L843)
 
 ## 开启方式与时长
 
 | 入口 | 门禁 | 时长常量与实际值 | 证据 |
 |---|---|---|---|
-| 右键激活（`activatable`＋`quickaction`） | **组件门禁**：`activatable.CanActivate` 要求 `inactive` 为真（实体带 `inactive` 标签）→ **只能对熄灭的灯右键** | `CARNIVALDECOR_LAMP_ACTIVATE_TIME = seg_time * 2` ＝ **60 秒＝2 个时间段** | [OnActivate](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L50-L54)、[常量](../../../raw/current/scripts/tuning.lua#L5992) |
-| 投币（`trader`） | **组件门禁**：`AbleToAcceptTest` 里"非 inactive 就拒绝"的守卫**只剩空壳**：`if not inst:HasTag("inactive") then` 分支内唯一一行 `return false` 被注释掉、`if` 本身保留，等于该守卫不产生任何拒绝；函数只比较 `item.prefab == "carnival_gametoken"` → **点亮期间也照样收币**，其余物品回 `CARNIVALGAME_INVALID_ITEM` | `CARNIVALDECOR_LAMP_TOKEN_TIME = total_day_time` ＝ **480 秒＝1 个标准日**（`total_day_time`＝`seg_time*16`＝16 段：白昼 10＋黄昏 4＋夜晚 2 段的基准构型） | [收币](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L61-L70)、[常量](../../../raw/current/scripts/tuning.lua#L5993)、[日基准](../../../raw/current/scripts/tuning.lua#L19-L27) |
-| 玩家动作守卫（右键那一路） | `ACTIONS.ACTIVATE.fn` 在调 `CanActivate` **之前**先排除 `burnable:IsBurning()`／`IsSmoldering()` 的目标——烧着或冒烟的灯柱右键无效；猫的 `CATPLAYAIR` 与投币的 `GIVE` 都不经过这一层 | 与时长无关 | [动作 fn](../../../raw/current/scripts/actions.lua#L3095-L3107) |
+| 右键激活（`activatable`＋`quickaction`） | **组件门禁**：`activatable.CanActivate` 要求 `inactive` 为真（实体带 `inactive` 标签）→ **只能对熄灭的灯右键** | `CARNIVALDECOR_LAMP_ACTIVATE_TIME = seg_time * 2` ＝ **60 秒＝2 个时间段** | [OnActivate](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L50-L54)、[常量](../../../raw/current/scripts/tuning.lua#L6010) |
+| 投币（`trader`） | **组件门禁**：`AbleToAcceptTest` 里"非 inactive 就拒绝"的守卫**只剩空壳**：`if not inst:HasTag("inactive") then` 分支内唯一一行 `return false` 被注释掉、`if` 本身保留，等于该守卫不产生任何拒绝；函数只比较 `item.prefab == "carnival_gametoken"` → **点亮期间也照样收币**，其余物品回 `CARNIVALGAME_INVALID_ITEM` | `CARNIVALDECOR_LAMP_TOKEN_TIME = total_day_time` ＝ **480 秒＝1 个标准日**（`total_day_time`＝`seg_time*16`＝16 段：白昼 10＋黄昏 4＋夜晚 2 段的基准构型） | [收币](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L61-L70)、[常量](../../../raw/current/scripts/tuning.lua#L6011)、[日基准](../../../raw/current/scripts/tuning.lua#L19-L27) |
+| 玩家动作守卫（右键那一路） | `ACTIONS.ACTIVATE.fn` 在调 `CanActivate` **之前**先排除 `burnable:IsBurning()`／`IsSmoldering()` 的目标——烧着或冒烟的灯柱右键无效；猫的 `CATPLAYAIR` 与投币的 `GIVE` 都不经过这一层 | 与时长无关 | [动作 fn](../../../raw/current/scripts/actions.lua#L3096-L3108) |
 
 - **"1 币点亮一天"是对常量名的翻译，不是对季节日长的换算**：`total_day_time` 固定为 16×30＝480 秒，季节变化只改白昼/黄昏/夜晚的段数分配，不改变这个总量；写文档或做 UI 时按 480 秒理解，别按"当前季节一个白天"理解。
 - 计时是**覆盖式重排**：`EnableLight(duration)` 先 `LightOn`，再 `Cancel()` 已有的 `turnofftask` 并重排一个 `DoTaskInTime(duration, LightOff)`；因此点亮中投币不是"叠加剩余时间"，而是"从投币这一刻再计满 480 秒"。[EnableLight](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L40-L48)
 - 熄灭动作：`Light:Enable(false)` → 播 `idle<n>_off` → `activatable.inactive = true`（恢复标签）→ 清 `turnofftask`；点亮动作：`Light:Enable(true)` → 每次点亮都播一次 `summerevent/lamp/turn_on` → 循环 `idle<n>_on` → `inactive = false`。[LightOff](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L18-L28)、[LightOn](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L30-L38)
 - 部署表现：`onbuilt` 播 `place<n>` 再压 `idle<n>_off` 并播 `summerevent/lamp/place<n>`，即**部署完成即熄灭态**。[onbuilt](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L83-L87)
 - 与蛋骑的门禁刚好相反：蛋骑"运转中不收币"，本页"点亮中仍收币"（对比见 [[reference/prefabs/carnivaldecor-eggride#开启方式与时长]]）。
-- **三路入口不在同一层，火状态检查发生的位置不同**：①玩家右键＝`ACTIONS.ACTIVATE.fn` 先排除 `burnable:IsBurning()`／`IsSmoldering()`，再到组件 `CanActivate`，烧着或冒烟的灯柱在这一层就被挡下；②猫＝两种 Brain 挑目标时都排除 `fire`，不会挑中已经燃烧的灯柱。若已派出的 `CATPLAYAIR` 仍能执行并进入可激活分支，要先通过 `CanActivate` 再通过 **25%** 概率判定，才会调用 `DoActivate`。动作层不复查 `fire`，所以目标在派出后才着火，并不自动让这个分支失败；外部直接调 `DoActivate` 不属于猫的选目标和概率判定链；③投币＝`trader.AbleToAcceptTest` 既不查火也不查冒烟，只看物品名（状态守卫已是空壳），烧着时仍会被接受并重置计时。[动作层](../../../raw/current/scripts/actions.lua#L3095-L3107)、[猫分支](../../../raw/current/scripts/actions.lua#L3923-L3925)、[概率](../../../raw/current/scripts/tuning.lua#L2987)、[brain 排除 fire 标签](../../../raw/current/scripts/brains/catcoonbrain.lua#L23-L24)、[小猫同一张表](../../../raw/current/scripts/brains/kitcoonbrain.lua#L196-L197)、[燃烧加 fire 标签](../../../raw/current/scripts/components/burnable.lua#L12-L15)
+- **三路入口不在同一层，火状态检查发生的位置不同**：①玩家右键＝`ACTIONS.ACTIVATE.fn` 先排除 `burnable:IsBurning()`／`IsSmoldering()`，再到组件 `CanActivate`，烧着或冒烟的灯柱在这一层就被挡下；②猫＝两种 Brain 挑目标时都排除 `fire`，不会挑中已经燃烧的灯柱。若已派出的 `CATPLAYAIR` 仍能执行并进入可激活分支，要先通过 `CanActivate` 再通过 **25%** 概率判定，才会调用 `DoActivate`。动作层不复查 `fire`，所以目标在派出后才着火，并不自动让这个分支失败；外部直接调 `DoActivate` 不属于猫的选目标和概率判定链；③投币＝`trader.AbleToAcceptTest` 既不查火也不查冒烟，只看物品名（状态守卫已是空壳），烧着时仍会被接受并重置计时。[动作层](../../../raw/current/scripts/actions.lua#L3096-L3108)、[猫分支](../../../raw/current/scripts/actions.lua#L3924-L3926)、[概率](../../../raw/current/scripts/tuning.lua#L2997)、[brain 排除 fire 标签](../../../raw/current/scripts/brains/catcoonbrain.lua#L23-L24)、[小猫同一张表](../../../raw/current/scripts/brains/kitcoonbrain.lua#L196-L197)、[燃烧加 fire 标签](../../../raw/current/scripts/components/burnable.lua#L12-L15)
 
 ## 光照与燃料边界
 
@@ -56,9 +56,9 @@ status: active
 
 ### 猫的免费开启
 
-`cattoyairborne` 让灯进入浣猫／猫的玩具搜索集合：`catcoonbrain` 的 `PLAY_TAGS` 命中后取 `ACTIONS.CATPLAYAIR`，并在动手时先摘掉该玩具标签、30 秒后恢复；该动作的**第四条分支**正好吃 `activatable`（判定顺序为 cattoy → poppable → combat → activatable）——目标 `CanActivate` 通过且 `math.random() < TUNING.CATCOON_ACTIVATE_CONNECT_CHANCE`（0.25）时直接 `DoActivate`，等价于免费点亮 **60 秒**（`CARNIVALDECOR_LAMP_ACTIVATE_TIME`）。[标签](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L115)、[brain 选目标与摘标签](../../../raw/current/scripts/brains/catcoonbrain.lua#L34-L60)、[动作分支](../../../raw/current/scripts/actions.lua#L3911-L3929)、[概率常量](../../../raw/current/scripts/tuning.lua#L2987)、[另一宿主共用同一动作](../../../raw/current/scripts/brains/kitcoonbrain.lua#L199-L231)
+`cattoyairborne` 让灯进入浣猫／猫的玩具搜索集合：`catcoonbrain` 的 `PLAY_TAGS` 命中后取 `ACTIONS.CATPLAYAIR`，并在动手时先摘掉该玩具标签、30 秒后恢复；该动作的**第四条分支**正好吃 `activatable`（判定顺序为 cattoy → poppable → combat → activatable）——目标 `CanActivate` 通过且 `math.random() < TUNING.CATCOON_ACTIVATE_CONNECT_CHANCE`（0.25）时直接 `DoActivate`，等价于免费点亮 **60 秒**（`CARNIVALDECOR_LAMP_ACTIVATE_TIME`）。[标签](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L115)、[brain 选目标与摘标签](../../../raw/current/scripts/brains/catcoonbrain.lua#L34-L60)、[动作分支](../../../raw/current/scripts/actions.lua#L3912-L3930)、[概率常量](../../../raw/current/scripts/tuning.lua#L2997)、[另一宿主共用同一动作](../../../raw/current/scripts/brains/kitcoonbrain.lua#L199-L231)
 
-`kitcoonbrain` 也挑同一批 `PLAY_TAGS` 并派同一个 `CATPLAYAIR`，但选目标与节流是另一套实现：`catcoonbrain` 用 `CATCOON_TARGET_DIST` 搜索，并给**浣猫自身**加 `last_play_air_time` 的 15 秒冷却（#L34-L60；字段由 `actions.lua#L3926` 的 `act.doer.last_play_air_time = GetTime()` 写入，`catcoonbrain` 读的 `inst` 就是浣猫，与空中玩具无关）；`kitcoonbrain` 用固定半径 4＋巢穴拴绳 `DEN_LEASH_MAX_DIST`，冷却走 `KITCOON_PLAY_DELAY`、没有 15 秒守卫（#L199-L231）。
+`kitcoonbrain` 也挑同一批 `PLAY_TAGS` 并派同一个 `CATPLAYAIR`，但选目标与节流是另一套实现：`catcoonbrain` 用 `CATCOON_TARGET_DIST` 搜索，并给**浣猫自身**加 `last_play_air_time` 的 15 秒冷却（#L34-L60；字段由 `actions.lua#L3927` 的 `act.doer.last_play_air_time = GetTime()` 写入，`catcoonbrain` 读的 `inst` 就是浣猫，与空中玩具无关）；`kitcoonbrain` 用固定半径 4＋巢穴拴绳 `DEN_LEASH_MAX_DIST`，冷却走 `KITCOON_PLAY_DELAY`、没有 15 秒守卫（#L199-L231）。
 
 同一套标签对蛋骑同样成立（时长换成 30 秒），主章节放在本页，蛋骑页只引用。
 
@@ -70,7 +70,7 @@ status: active
 | 组件：`trader` | `SetAbleToAcceptTest(AbleToAcceptTest)`＋`onaccept = OnAcceptItem`；只收 `carnival_gametoken` | 主模拟；点亮中不断收币 | [[reference/components/trader]]；[挂载](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L140-L142) |
 | 组件：`carnivaldecor` | `value = 48`（本批四页里最高的一档），进广场计分器 | 主模拟 | [[reference/components/carnivaldecor]]；[赋值](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L131-L132) |
 | 光源：`inst.Light`（引擎接口，非 Lua 组件） | 构造段 `inst.entity:AddLight()` 后设四项参数（见[光照与燃料边界](#光照与燃料边界)）；开关只切 `Light:Enable` | 两端（Light 联网）；`LightOff` 在 pristine 前执行，客户端也不亮 | [AddLight](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L94)、[参数](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L102-L110) |
-| 组件：`workable`／`lootdropper` | HAMMER 1 下：`collapse_small`(wood) → `DropLoot()` → `Remove()`；返还来自 `DeconstructRecipe("carnivaldecor_lamp", {carnivaldecor_lamp_kit×1})`，按 0.5 档取整为 1 个；**被火烧尽时不返还**——`MakeSmallBurnable` 未传 `structure=true`，走 `DefaultBurntFn`：**地面**才掉 1 个 `ash`（海面不掉），随后实体消失 | 主模拟 | [[reference/prefabs/carnival-decor#部署包共同口径]]；[锤击](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L9-L16)、[返还配方](../../../raw/current/scripts/recipes.lua#L1582)、[烧毁分支](../../../raw/current/scripts/standardcomponents.lua#L18-L44) |
+| 组件：`workable`／`lootdropper` | HAMMER 1 下：`collapse_small`(wood) → `DropLoot()` → `Remove()`；返还来自 `DeconstructRecipe("carnivaldecor_lamp", {carnivaldecor_lamp_kit×1})`，按 0.5 档取整为 1 个；**被火烧尽时不返还**——`MakeSmallBurnable` 未传 `structure=true`，走 `DefaultBurntFn`：**地面**才掉 1 个 `ash`（海面不掉），随后实体消失 | 主模拟 | [[reference/prefabs/carnival-decor#部署包共同口径]]；[锤击](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L9-L16)、[返还配方](../../../raw/current/scripts/recipes.lua#L1594)、[烧毁分支](../../../raw/current/scripts/standardcomponents.lua#L18-L44) |
 | 组件：`burnable`／`propagator` | `MakeSmallBurnable(inst, TUNING.SMALL_BURNTIME)`＋`MakeSmallPropagator` | 主模拟 | [可燃](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L148-L149) |
 | API：`inst.shape`／`NUM_SHAPES` | 主模拟 `math.random(6)`；`OnSave` 只存 `shape`，`OnLoad` 仅在存档值不同时重播 `idle<n>_off`（**不动 Light**） | 造型只影响外观与音效编号 | [造型](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L7)、[选型](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L123-L126)、[存读档](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L72-L81) |
 | API：`deployhelper_key = "carnival_plaza_decor"` | 放置预览侧 key，广场 deployhelper 过滤器放行后显示装饰辅助环 | 仅预览实体 | [prefab 侧](../../../raw/current/scripts/prefabs/carnivaldecor_lamp.lua#L163-L165)、[广场侧](../../../raw/current/scripts/prefabs/carnival_plaza.lua#L383) |
@@ -91,5 +91,6 @@ status: active
 
 - 源码审阅：2026-11-18，Steam buildid 26474873。逐行读 `carnivaldecor_lamp.lua`（169 行）全文；`activatable` 影子标签与 `CanActivate/DoActivate`；`trader` 门禁逐行核对——`AbleToAcceptTest` 的 `if not inst:HasTag("inactive") then` 分支体内只有一行被注释的 `--return false`，`if`／`end` 保留而分支为空（`#L61-L70`），故该守卫不产生拒绝；`Light` 按 `inst.entity:AddLight()` 认定为**引擎接口**而非 Lua 组件（`#L94`）；`DefaultBurntFn` 的 `IsOceanAtPoint` 判定（`standardcomponents.lua#L31-L44`）确认 `ash` 只在陆地生成，且本页显式传 `TUNING.SMALL_BURNTIME`＝7.5 秒（`#L148-L149`）；包工厂 `prefabutil.lua` 第 76–176 行（堆叠参数与 `deployspacing` 接线）；`DeconstructRecipe` 单条与 `lootdropper` 返还结算；`CARNIVALDECOR_LAMP_*` 两条与 `seg_time`／`total_day_time`／`TOTAL_DAY_TIME` 基准；六段名称键；`cattoyairborne` 消费端读 `catcoonbrain` 选目标与 `ACTIONS.CATPLAYAIR` 四条分支、`kitcoonbrain` 的差异实现（固定半径 4＋巢穴拴绳＋`KITCOON_PLAY_DELAY`）、概率常量；门禁分三层另核 `ACTIONS.ACTIVATE.fn` 的燃烧／冒烟排除（`actions.lua#L3095-L3107`）与 `CATPLAYAIR.fn` 通过 `CanActivate` 和 25% 判定后调用 `DoActivate`（`#L3923-L3925`）；`SetPhysicsRadiusOverride` 只写字段的实现；`carnivallamp` 全仓标签反查（2 处命中，见上）。未覆盖：光的实际观感与对理智/温度的影响未测、`Light` 的联网同步细节未展开、`place<n>`／`idle<n>` 动画与音效时长未量测。**未核项**：结构没有 `AddPhysics`，只有 `SetPhysicsRadiusOverride`，引擎拾取是否回退到 AnimState 包围盒未验证；若不能点选，右键／投币链会失效——不据此改写结论。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[reference/prefabs/carnival-decor|微型树与光线捕捉器]]、[[reference/prefabs/carnivaldecor-eggride|迷你游乐设施]]、[[reference/prefabs/carnivaldecor-figure|鸦年华小雕像]]、[[index/reference/prefabs/index|原版 Prefab 索引]]、[[index/reference/prefabs/carnival-event-index|嘉年华设施、布置与营地点缀（暂行索引）]]。

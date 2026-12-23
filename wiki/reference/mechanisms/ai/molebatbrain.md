@@ -1,12 +1,12 @@
 ---
 title: 裸鼹蝠行为树（molebatbrain）
 created: 2026-11-22
-updated: 2026-11-22
+updated: "2026-12-20"
 type: mechanism
 summary: 查裸鼹蝠的追击与冷却撤离、找丘清丘、打盹和地面食物门禁。
 aliases: [molebatbrain, 裸鼹蝠行为树, 裸鼹蝠吃什么, 裸鼹蝠怎么找丘]
 tags: [mechanism, ai]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [prefabs/molebat.lua, brains/molebatbrain.lua, behaviours/chaseandattack.lua, behaviours/runaway.lua, behaviours/faceentity.lua, behaviours/wander.lua, components/eater.lua, simutil.lua]
 reliability: verified
 validation: source-reviewed
@@ -32,5 +32,6 @@ status: active
 
 - 源码审阅：Steam build 26474873 的优先顺序、目标和距离、派发动作及可吃候选。
 - 未覆盖：地图障碍对实际寻路的影响和冰冻、延时等异常的完整交互。游戏运行未执行。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：ChaseAndAttack(self.inst, MAX_CHASE_TIME, MAX_CHASE_DIST) 不传 walk；chaseandattack.lua 的 FunctionOrValue 对 nil 等价，10 秒/20 距离等参数不变。 共享依据见 [沿用记录](../../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/index|生物 AI 与行为树]]。

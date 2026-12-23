@@ -1,12 +1,12 @@
 ---
 title: "农田湿度覆盖层与养分标记（nutrients_overlay、nutrients_overlay_visual）"
 created: "2026-11-28"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: prefab
 summary: "识别农田网络覆盖层和非联网的本地养分标记，核对按格生成、三养分等级、湿度动画、视野样式及读档或移除时的行为。"
 aliases: ["nutrients_overlay", "nutrients_overlay_visual", "农田湿度覆盖层", "农田肥力显示", "土壤养分标记", "农田水分动画", "养分视野"]
 tags: [prefab, fx, network-sync, server-client]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources: [prefabs/nutrients_overlay.lua, components/farming_manager.lua, components/nutrients_visual_manager.lua, prefabs/world.lua, components/map.lua, entityscript.lua, components/playervision.lua, util.lua]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - `nutrients_overlay` 是 `farming_manager` 为农田格创建的网络覆盖层。该实体用地面动画显示湿度百分比，并把三种养分各压成 3 位等级。游戏结算读取世界组件的格数据，修改养分或水分从 [[reference/components/farming-manager#关键接口]] 进入。[地块创建](../../../raw/current/scripts/components/farming_manager.lua#L144-L181)、[读写](../../../raw/current/scripts/components/farming_manager.lua#L368-L407)、[等级与湿度](../../../raw/current/scripts/prefabs/nutrients_overlay.lua#L39-L54)
-- `nutrients_overlay_visual` 是非专服端创建的本地养分标记。覆盖层负责亮出相应等级符号，本地世界组件负责视野样式。地皮离开农田时，管理器移除覆盖层，父实体移除时清理登记的子对象。[子对象接线](../../../raw/current/scripts/prefabs/nutrients_overlay.lua#L57-L82)、[地皮移除](../../../raw/current/scripts/components/farming_manager.lua#L174-L179)、[子对象移除](../../../raw/current/scripts/entityscript.lua#L1779-L1784)
+- `nutrients_overlay_visual` 是非专服端创建的本地养分标记。覆盖层负责亮出相应等级符号，本地世界组件负责视野样式。地皮离开农田时，管理器移除覆盖层，父实体移除时清理登记的子对象。[子对象接线](../../../raw/current/scripts/prefabs/nutrients_overlay.lua#L57-L82)、[地皮移除](../../../raw/current/scripts/components/farming_manager.lua#L174-L179)、[子对象移除](../../../raw/current/scripts/entityscript.lua#L1787-L1792)
 
 ## 注册与构造
 
@@ -42,7 +42,7 @@ status: active
 ## 本地养分标记
 
 - 非专服在覆盖层构造时用 `SpawnChild` 创建标记，监听 `nutrientlevelsdirty` 并主动走一次符号刷新。有画面的主模拟额外监听 `entitysleep`／`entitywake`，休眠移除并清 `inst.visual`，醒来缺标记时再创建并重放当前符号。远端客户端没有这组主模拟休眠监听，专服跳过本地标记、符号 dirty 监听与这组休眠逻辑。[端与休眠分支](../../../raw/current/scripts/prefabs/nutrients_overlay.lua#L106-L128)
-- `SpawnChild` 既通过引擎 `SetParent` 绑父子，也登记到 Lua `children`。删除父覆盖层时 `EntityScript:Remove` 清理这些子对象，删除标记触发自身的 `onremove` 以注销样式登记。[生成与登记](../../../raw/current/scripts/entityscript.lua#L896-L934)、[移除事件](../../../raw/current/scripts/entityscript.lua#L1730-L1746)、[父实体清子对象](../../../raw/current/scripts/entityscript.lua#L1779-L1784)、[标记注销](../../../raw/current/scripts/prefabs/nutrients_overlay.lua#L73-L82)
+- `SpawnChild` 既通过引擎 `SetParent` 绑父子，也登记到 Lua `children`。删除父覆盖层时 `EntityScript:Remove` 清理这些子对象，删除标记触发自身的 `onremove` 以注销样式登记。[生成与登记](../../../raw/current/scripts/entityscript.lua#L896-L934)、[移除事件](../../../raw/current/scripts/entityscript.lua#L1738-L1754)、[父实体清子对象](../../../raw/current/scripts/entityscript.lua#L1787-L1792)、[标记注销](../../../raw/current/scripts/prefabs/nutrients_overlay.lua#L73-L82)
 
 ## 关联机制导航
 
@@ -60,5 +60,6 @@ status: active
 - 源码审阅：2026-11-28，Steam build 26797476。核验两注册、管理器读写与两版读档入口、端分工、等级符号消费、休眠与删除清理。
 - 未覆盖：动画资源中的叠绘效果、引擎对动画百分比的处理及多人网络实显。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/farming-and-planting-index|农业、栽种与地皮（暂行索引）]]。

@@ -1,7 +1,7 @@
 ---
 title: "动物掉落与巢材（暂行索引）"
 created: "2026-11-10"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: index
 tags: [overview]
 ---
@@ -20,7 +20,7 @@ tags: [overview]
 | [[reference/prefabs/furtuft|毛丛（furtuft）]] | 熊獾 45 秒 1 撮、震地 20%×3、到点 25–35 秒进入消失序列；40 叠／45 秒燃料、90 撮换 3 熊皮、尸体仅在 meat_level≥2 且多件表时按剩余肉量折算 | 毛丛、熊毛、Fur Tuft / active |
 | [[reference/prefabs/pigskin|猪皮（pigskin）]] | 猪人／守卫 3:1 抽 1（25%）、疯猪与科学怪猪与月光猪固定出表、猪王与精英猪无掉落、猪头锤击 2、燃烧转灰；玩家不可食却能喂眼面具 | 猪皮、Pig Skin、猪人皮 / active |
 | [[reference/prefabs/bird-feathers|四色鸟羽（feather_crow、feather_robin、feather_robin_winter、feather_canary）]] | 同工厂四注册、属性零差异（40 叠／燃料 7.5 秒／燃烧 7.5 秒／可装饰雪人）、金丝雀 1/11；tradable 无金值故猪王不收；16 条制作＋1 条拆解（按颜色展开 18 行） | 黑色羽毛、红色羽毛、蓝色羽毛、黄色羽毛、鸟羽、金丝雀羽毛、吹箭材料 / active |
-| [[reference/prefabs/goose-feather|麋鹿鹅羽毛（goose_feather）]] | 20 叠／燃料 7.5 秒／燃烧 3 秒、无 tradable。战利品表基准为成年 3＋2×0.33、幼崽 2＋0.33，额外项概率可受幸运，留尸可折减，成年普通燃烧可转灰。克劳斯袋 2/9、弃船宝箱整堆同色 2–5、6 条配方 | 麋鹿鹅羽毛、鹅毛、羽毛扇材料、龙卷风法杖材料 / active |
+| [[reference/prefabs/goose-feather|麋鹿鹅羽毛（goose_feather）]] | 20 叠／燃料 7.5 秒／燃烧 3 秒、无 tradable。战利品表基准为成年 3＋2×0.33、幼崽 2＋0.33，额外项概率可受幸运，留尸可折减，成年普通燃烧可转灰。克劳斯袋新抽 25%，命中给 5 根、弃船宝箱整堆同色 2–5、6 条配方 | 麋鹿鹅羽毛、鹅毛、羽毛扇材料、龙卷风法杖材料 / active |
 | [[reference/prefabs/malbatross-feather|邪天翁羽毛与羽毛帆布（malbatross_feather、malbatross_feathered_weave）]] | 受击、合格撞桅和死亡动画先生成落体，动画结束换出羽毛，弃船宝箱也可出羽毛。死亡态走到第 39 帧按累计落体数补至至少 24。帆布用 6 根羽毛和 1 个丝线制作，每套飞翼风帆用 4 张帆布 | 邪天翁羽毛、羽毛帆布、邪天翁帆材料、malbatross_feather_fall / active |
 | [[reference/prefabs/honeycomb|蜜脾（honeycomb）]] | 默认 20 叠、honeyed 但 edible 被注释：不能吃／不被熊獾吃／却能进炖锅；蜂窝 3 蜜＋1 脾、杀人蜂蜂窝同表、蜂王 1.00 必中＋0.50 先过 GetChance（期望 1.5 为无幸运基准）、蜂王冠拆解按耐久独立向上取整（80% 仍 4、75% 起 3）、长成巢锤击概率＝0.01×本击扣减后工作量/16（仅工作量从 16 起、本击扣 1 时首锤为 0.9375%；归零不给） | 蜜脾、honeycomb、蜂箱材料、蜂王冠拆解 / active |
 | [[reference/prefabs/houndstooth|犬牙（houndstooth）]] | 40 叠＋selfstacker 速度门槛、blowpipeammo 只给嚎弹炮弹舱；七种猎犬与座狼／犬骨／猎犬丘（300 血、不可锤）／宝箱拟态掉率；风滚草约 1%／抽 | 犬牙、houndstooth、嚎弹炮弹药、猎犬掉落 / active |

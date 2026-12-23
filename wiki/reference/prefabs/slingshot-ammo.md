@@ -1,13 +1,13 @@
 ---
 title: "弹弓弹药族（slingshotammo_rock 等 17 种弹药）"
 created: "2026-11-11"
-updated: "2026-11-16"
+updated: "2026-12-20"
 type: prefab
 summary: "沃尔特弹弓的表驱动弹药族：18 条弹药定义产出 35 个注册（17 个物品＋17 个 _proj 弹体＋trinket_1_proj 弹体）；公共链（发射→OnPreHit→OnHit→命中表现→移除、AOE 与仇恨规则、蓄力/法术增幅/虚空套装加成）写主章节，各弹药伤害、位面、命中效果与技能门禁用表对照。"
 aliases: ["slingshotammo_rock", "slingshotammo_gold", "slingshotammo_marble", "slingshotammo_thulecite", "slingshotammo_honey", "slingshotammo_freeze", "slingshotammo_slow", "slingshotammo_poop", "slingshotammo_moonglass", "slingshotammo_dreadstone", "slingshotammo_gunpowder", "slingshotammo_lunarplanthusk", "slingshotammo_purebrilliance", "slingshotammo_horrorfuel", "slingshotammo_gelblob", "slingshotammo_scrapfeather", "slingshotammo_stinger", "trinket_1_proj", "slingshotammo_rock_proj", "slingshotammo_gold_proj", "slingshotammo_marble_proj", "slingshotammo_thulecite_proj", "slingshotammo_honey_proj", "slingshotammo_freeze_proj", "slingshotammo_slow_proj", "slingshotammo_poop_proj", "slingshotammo_moonglass_proj", "slingshotammo_dreadstone_proj", "slingshotammo_gunpowder_proj", "slingshotammo_lunarplanthusk_proj", "slingshotammo_purebrilliance_proj", "slingshotammo_horrorfuel_proj", "slingshotammo_gelblob_proj", "slingshotammo_scrapfeather_proj", "slingshotammo_stinger_proj", "鹅卵石", "黄金弹药", "大理石弹", "诅咒弹药", "黏黏弹", "冰冻弹药", "减速弹药", "便便弹", "月亮弹", "绝望小石", "轰轰弹", "亮茄外壳弹药", "纯粹辉煌弹药", "纯粹恐惧弹药", "恶液弹", "电击废料弹", "针刺弹", "弹弓弹药", "弹弓弹丸", "弹药", "Walter 弹药", "slingshotammo"]
 tags: [prefab, item]
 size_class: complex
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/slingshotammo.lua", "prefabs/slingshotammo_debuffs.lua", "prefabs/trinkets.lua", "prefabs/slingshot.lua", "prefabs/slingshotpart_defs.lua", "componentutil.lua", "components/combat.lua", "components/projectile.lua", "containers.lua", "fx.lua", "recipes.lua", "tuning.lua", "standardcomponents.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -59,7 +59,7 @@ status: active
 | `slingshotammo_stinger` | 针刺弹 Stinger Zingers | 25.5（×0.75） | 落点 AOE 伤害 17、半径 2 | walter_ammo_shattershots |
 | `trinket_1_proj`（仅弹体） | 熔化的弹珠 Melty Marbles（物品为 trinket_1） | 59.5（×1.75） | 无特殊回调；`no_inv_item`，物品本体由 trinkets.lua 注册并打同一套弹弓标签 | 装填判定在 trinkets.lua（非 pebblemaker/技能，物品自带 `slingshotammo`/`reloaditem_ammo` 标签＋reloaditem 组件） |
 
-名称经简中 .po `msgctxt` 逐键核验（[弹药键组](../../../raw/current/scripts/languages/chinese_s.po#L349555-L349647)、[trinket_1](../../../raw/current/scripts/languages/chinese_s.po#L350685-L350687)）；命中表现注册名按 `symbol` 推导（无 symbol 用 rock）。[推导](../../../raw/current/scripts/prefabs/slingshotammo.lua#L1574-L1574)
+名称经简中 .po `msgctxt` 逐键核验（[弹药键组](../../../raw/current/scripts/languages/chinese_s.po#L352270-L352362)、[trinket_1](../../../raw/current/scripts/languages/chinese_s.po#L353400-L353402)）；命中表现注册名按 `symbol` 推导（无 symbol 用 rock）。[推导](../../../raw/current/scripts/prefabs/slingshotammo.lua#L1574-L1574)
 
 ## 公共命中链（所有弹体共用）
 
@@ -69,7 +69,7 @@ status: active
 4. **AOE 结算**：效果型 `DoAOECallback`（增幅圈）/伤害型 `DoAOEDamage` 共用两步筛选——先按 radius＋3 广搜（`AOE_RADIUS_PADDING`，只扩筛不放伤），候选须 `_combat`+`_health`、排除 INLIMBO/noattack/flight/invisible/playerghost/**companion/player/wall**（PVP 世界只去掉后三个）；再逐个验非原目标、可选中、可被打、非盟友，且与圈心距离＜radius＋目标物理半径——广搜外圈不达精筛的不结算。[效果型](../../../raw/current/scripts/prefabs/slingshotammo.lua#L17-L37)、[伤害型](../../../raw/current/scripts/prefabs/slingshotammo.lua#L411-L441)
 5. **弹体加成 setter**（由弹弓在发射时调用）：骑乘 `SetHighProjectile`；蓄力 `SetChargedMultiplier(k²)`（伤害至多 ×2、速度 ×1.25）；`SetMagicAmplified`（仅 5 种 `canmagicamp` 生效）；`SetVoidBonus`（dreadstone/horrorfuel）——弹弓 `voidbonusenabled` 置位才注入，该标记由虚空手柄安装时接线（监听当前持有者 equip/unequip）控制：持有者头部戴 `voidclothhat` 置位、卸下头部或换戴其他头盔清除；达成时武器值 ×1.1、位面＋5，horrorfuel 跳数上限 7→9。[setter](../../../raw/current/scripts/prefabs/slingshotammo.lua#L1138-L1171)、[发射注入](../../../raw/current/scripts/prefabs/slingshot.lua#L370-L371)、[头部监听](../../../raw/current/scripts/prefabs/slingshotpart_defs.lua#L337-L358)、[手柄接线](../../../raw/current/scripts/prefabs/slingshotpart_defs.lua#L371-L389)
 
-**法术增幅**：增幅 AOE 半径统一 3.5（`SLINGSHOT_MAGIC_AMP_RANGE`），效果回调换成 AOE 版并生成对应颜色的 `slingshot_aoe_fx` 色圈（表现归 [[reference/prefabs/slingshot_ice_aoe_fx]]）。增幅只发生在 slingshot2ex 的 CASTAOE 副手特殊射击（槽 2 弹药），普通射击永远不增幅。[增幅圈](../../../raw/current/scripts/prefabs/slingshotammo.lua#L149-L187)、[半径键](../../../raw/current/scripts/tuning.lua#L4914-L4914)
+**法术增幅**：增幅 AOE 半径统一 3.5（`SLINGSHOT_MAGIC_AMP_RANGE`），效果回调换成 AOE 版并生成对应颜色的 `slingshot_aoe_fx` 色圈（表现归 [[reference/prefabs/slingshot_ice_aoe_fx]]）。增幅只发生在 slingshot2ex 的 CASTAOE 副手特殊射击（槽 2 弹药），普通射击永远不增幅。[增幅圈](../../../raw/current/scripts/prefabs/slingshotammo.lua#L149-L187)、[半径键](../../../raw/current/scripts/tuning.lua#L4932)
 
 **弹尾**：`hastail` net_bool 置位（蓄力/增幅）时客户端与服务端各挂尾焰更新，非专服从 `spin_loop` 符号位置生成随机尾迹。[尾焰](../../../raw/current/scripts/prefabs/slingshotammo.lua#L1040-L1093)
 
@@ -78,18 +78,18 @@ status: active
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 组件：weapon／projectile | 弹体承载伤害与飞行：damage 来自定义表（武器基础值，仍以持有者为攻击者进战斗结算）、射程 30/命中距 1.5/速度 25；`has_damage_set` 只决定命中时用弹体自身 weapon 还是投掷实体当武器，不是人物加成豁免 | 主模拟；`onprehit/onhit/onmiss/onthrown` 四回调 | [配置](../../../raw/current/scripts/prefabs/slingshotammo.lua#L1243-L1255)、[Hit 的攻击者选取](../../../raw/current/scripts/components/projectile.lua#L236-L246)、[[reference/components/weapon]]、[[reference/components/projectile]] |
-| 组件：planardamage／damagetypebonus | 位面弹（dreadstone 10／lunarplanthusk 30／purebrilliance 20／horrorfuel 20）与对系加成（lunar/shadow_aligned ×1.1） | 主模拟；定义有 `planar`/`damagetypebonus` 才挂 | [挂载](../../../raw/current/scripts/prefabs/slingshotammo.lua#L1231-L1241)、[键值](../../../raw/current/scripts/tuning.lua#L4885-L4904) |
+| 组件：planardamage／damagetypebonus | 位面弹（dreadstone 10／lunarplanthusk 30／purebrilliance 20／horrorfuel 20）与对系加成（lunar/shadow_aligned ×1.1） | 主模拟；定义有 `planar`/`damagetypebonus` 才挂 | [挂载](../../../raw/current/scripts/prefabs/slingshotammo.lua#L1231-L1241)、[键值](../../../raw/current/scripts/tuning.lua#L4903-L4922) |
 | 组件：edible／bait（元素系 7 种） | rock/gold/marble/thulecite/freeze/slow/dreadstone 可被吃（ELEMENTAL，hunger 1、health 走默认 10）且是鼹鼠饵——蛞蝓龟（食 ELEMENTAL）会捡吃弹药 | 主模拟；物品态沉水 | [edible 分支](../../../raw/current/scripts/prefabs/slingshotammo.lua#L1323-L1327)、[[reference/prefabs/slurtleslime|蛞蝓龟黏液（食性）]] |
-| 组件：fuel（便便弹） | `fuelvalue = MED_FUEL/10`＝4.5 | 主模拟；作燃料时为 1/10 便便值 | [fuel 分支](../../../raw/current/scripts/prefabs/slingshotammo.lua#L1343-L1346)、[键](../../../raw/current/scripts/tuning.lua#L1675-L1675) |
-| 作祟：hauntable | 物品 `MakeHauntableLaunch`——作祟弹飞（helper 无点燃段） | 主模拟；`HAUNT_CHANCE_ALWAYS` | [挂载](../../../raw/current/scripts/prefabs/slingshotammo.lua#L1341-L1341)、[[reference/components/explosive|同类 helper 对照]] |
+| 组件：fuel（便便弹） | `fuelvalue = MED_FUEL/10`＝4.5 | 主模拟；作燃料时为 1/10 便便值 | [fuel 分支](../../../raw/current/scripts/prefabs/slingshotammo.lua#L1343-L1346)、[键](../../../raw/current/scripts/tuning.lua#L1685) |
+| 作祟：hauntable | 物品 `MakeHauntableLaunch`——作祟弹飞（helper 无点燃段） | 主模拟；回调不抽概率 | [挂载](../../../raw/current/scripts/prefabs/slingshotammo.lua#L1341-L1341)、[[reference/components/explosive|同类 helper 对照]] |
 | Debuff 载体：`slingshotammo_purebrilliance_debuff` | purebrilliance 命中 `AddDebuff("ammo_purebrilliance_mark", ...)`：30 秒 mark、受位面攻击反受位面 5（对 shadow ×1.1）、重复命中只刷新 | 主模拟非联网实体；mark/FX 分工与注册细节归 [[reference/prefabs/slingshotammo_purebrilliance_debuff_fx|辉煌闪现 FX 页]] | [挂 mark](../../../raw/current/scripts/prefabs/slingshotammo.lua#L841-L851)、[载体工厂](../../../raw/current/scripts/prefabs/slingshotammo_debuffs.lua#L227-L268) |
-| 关联 Prefab：`shadowtentacle` | thulecite 命中掷运生成（owner=攻击者、`SetTarget` 目标；每次生成尝试先找可行走落点，找不到不生成） | 主模拟；基础 0.5（`SHADOW_TENTACLE_SLINGSHOTAMMO_CHANCE`）；增幅有次级候选时原目标无条件 1 次＋floor(候选数/2) 个名额（0.25 附加掷运只执行一次），候选不放回抽取 | [生成与计数](../../../raw/current/scripts/prefabs/slingshotammo.lua#L115-L187)、[键值](../../../raw/current/scripts/tuning.lua#L9332-L9333)；生物本体 Wiki 待建 |
+| 关联 Prefab：`shadowtentacle` | thulecite 命中掷运生成（owner=攻击者、`SetTarget` 目标；每次生成尝试先找可行走落点，找不到不生成） | 主模拟；基础 0.5（`SHADOW_TENTACLE_SLINGSHOTAMMO_CHANCE`）；增幅有次级候选时原目标无条件 1 次＋floor(候选数/2) 个名额（0.25 附加掷运只执行一次），候选不放回抽取 | [生成与计数](../../../raw/current/scripts/prefabs/slingshotammo.lua#L115-L187)、[键值](../../../raw/current/scripts/tuning.lua#L9367-L9368)；生物本体 Wiki 待建 |
 | 关联 Prefab：`lunarplanttentacle` | lunarplanthusk 计数到点生成（owner=攻击者、quickattack 状态） | 主模拟；6 秒窗口、计数 1–4（重置 3–5） | [生成](../../../raw/current/scripts/prefabs/slingshotammo.lua#L890-L920)；[[reference/prefabs/lunarplant-tools#亮茄触手|亮茄触手]] |
 | 关联 Prefab：`honey_trail`／`gelblob_small_fx`／`ocean_splash_ripple1/2`／`shatter` | honey/gelblob 的地面残留与落水涟漪、freeze 对无 freezable 目标的碎裂 FX | 主模拟生成、表现归各自 FX 页（多数 Wiki 待建） | [honey](../../../raw/current/scripts/prefabs/slingshotammo.lua#L204-L213)、[gelblob](../../../raw/current/scripts/prefabs/slingshotammo.lua#L665-L676)、[freeze 兜底](../../../raw/current/scripts/prefabs/slingshotammo.lua#L287-L289) |
 | 关联 Prefab：`slingshotammo_gunpowder_explode` | gunpowder 暴击 AOE 的爆炸表现 | 主模拟；注册与动画归 [[reference/prefabs/explode_small]] | [spawn](../../../raw/current/scripts/prefabs/slingshotammo.lua#L810-L815)、[FX 注册](../../../raw/current/scripts/prefabs/explode_small.lua#L147-L164) |
 | 关联 Prefab：`electrichitsparks` | scrapfeather 命中电火花 | 主模拟 | [spawn](../../../raw/current/scripts/prefabs/slingshotammo.lua#L763-L765) |
 | 消费者：slingshot（装备侧） | 装弹 `SetProjectile(<名>_proj)`；发射后从弹舱拆 1 发并 `Remove`（拟态皮筋可免扣）；增幅/蓄力/虚空加成经 setter 注入 | 主模拟；装备/改装/技能全链归 [[reference/prefabs/ranged-weapons]] | [扣弹](../../../raw/current/scripts/prefabs/slingshot.lua#L361-L395)、[setter 注入](../../../raw/current/scripts/prefabs/slingshot.lua#L361-L378) |
-| 消费者：trinkets.lua | `EXTRA_DATA[1]` 只有 trinket_1（熔化的弹珠）是弹弓弹药：打 `slingshotammo`/`reloaditem_ammo` 标签＋reloaditem 组件＋声明 `trinket_1_proj` 依赖 | 主模拟判定、公共端标签 | [EXTRA_DATA](../../../raw/current/scripts/prefabs/trinkets.lua#L80-L84)、[标签](../../../raw/current/scripts/prefabs/trinkets.lua#L122-L124) |
+| 消费者：trinkets.lua | `EXTRA_DATA[1]` 只有 trinket_1（熔化的弹珠）是弹弓弹药：打 `slingshotammo`/`reloaditem_ammo` 标签＋reloaditem 组件＋声明 `trinket_1_proj` 依赖 | 主模拟判定、公共端标签 | [EXTRA_DATA](../../../raw/current/scripts/prefabs/trinkets.lua#L80-L84)、[标签](../../../raw/current/scripts/prefabs/trinkets.lua#L121-L123) |
 | 消费者：掷运系统 | thulecite/dreadstone/gunpowder 的概率走 `TryLuckRoll`＋LuckFormulas（幸运为正加成、否则用基础概率） | 主模拟；攻击者幸运值 | [TryLuckRoll](../../../raw/current/scripts/componentutil.lua#L2237-L2249)、[CriticalStrike](../../../raw/current/scripts/componentutil.lua#L2139-L2139)、[ShadowTentacleSpawn](../../../raw/current/scripts/componentutil.lua#L2169-L2169) |
 | 资源：anim | `slingshotammo.zip`（各弹药 idle/spin）＋`slingshot_streaks.zip`（尾迹） | 原版资源静态声明 | [资源声明](../../../raw/current/scripts/prefabs/slingshotammo.lua#L3-L7) |
 
@@ -125,10 +125,11 @@ end)
 - **边界：trinket_1 的"物品"不在本文件**：弹体注册在本文件（no_inv_item），熔化的弹珠物品本体在 trinkets.lua 且无 skill/pebblemaker 门禁——谁都装得进弹弓；新弹药别忘了同步 slingshot.lua 的 SCRAPBOOK_DEPS，否则图鉴缺依赖。[trinket 物品](../../../raw/current/scripts/prefabs/trinkets.lua#L80-L84)、[SCRAPBOOK_DEPS 备注](../../../raw/current/scripts/prefabs/slingshotammo.lua#L1361-L1361)
 - **边界：弹体不回收、不入存档**：命中/Miss 后弹体 Remove，`persists=false`；dreadstone 的"回收弹"是命中时新生成的物品态注册，不是同一弹体飞回来。[OnMiss](../../../raw/current/scripts/prefabs/slingshotammo.lua#L986-L988)、[回收生成](../../../raw/current/scripts/prefabs/slingshotammo.lua#L967-L977)
 - **边界：元素系弹药会被吃**：7 种元素弹可食用（+1 饥饿/+10 血）且 tag `molebait`；蛞蝓龟食 ELEMENTAL、鼹鼠偷拾都适用——放地上会被"回收"。[edible 默认](../../../raw/current/scripts/prefabs/slingshotammo.lua#L1323-L1327)
-- **边界：配方门禁与装填门禁是两层**：配方走 pebblemaker（Walter 专属 tag）或 builder_skill；弹舱 `itemtestfn` 还按 `REQUIRED_SKILL` 校验**开启弹舱者**（containers.lua L1519-1538，slingshot 五变体共用）——主模拟取第一个开舱者、客户端仅在本地玩家打开容器时有 owner；无 owner（读档、换框替换弹弓）时跳过技能判定、仍校验弹药标签。10 种技能弹（honey/scrapfeather、moonglass/stinger、dreadstone/gunpowder、lunarplanthusk/purebrilliance、horrorfuel/gelblob）在有开舱者且技能未激活时装不进弹舱；无装填门禁的仅 pebblemaker 系 7 种（rock/gold/marble/poop/freeze/slow/thulecite）＋trinket_1。18 个 hitfx 表现（17 常规弹体＋trinket_1_proj 杂件弹体）按 symbol 推导、与两层门禁无关。[配方门禁](../../../raw/current/scripts/recipes.lua#L214-L231)、[装填校验](../../../raw/current/scripts/containers.lua#L1519-L1538)、[SHOT_TYPES 18 项](../../../raw/current/scripts/fx.lua#L4081-L4101)
+- **边界：配方门禁与装填门禁是两层**：配方走 pebblemaker（Walter 专属 tag）或 builder_skill；弹舱 `itemtestfn` 还按 `REQUIRED_SKILL` 校验**开启弹舱者**（containers.lua L1519-1538，slingshot 五变体共用）——主模拟取第一个开舱者、客户端仅在本地玩家打开容器时有 owner；无 owner（读档、换框替换弹弓）时跳过技能判定、仍校验弹药标签。10 种技能弹（honey/scrapfeather、moonglass/stinger、dreadstone/gunpowder、lunarplanthusk/purebrilliance、horrorfuel/gelblob）在有开舱者且技能未激活时装不进弹舱；无装填门禁的仅 pebblemaker 系 7 种（rock/gold/marble/poop/freeze/slow/thulecite）＋trinket_1。18 个 hitfx 表现（17 常规弹体＋trinket_1_proj 杂件弹体）按 symbol 推导、与两层门禁无关。[配方门禁](../../../raw/current/scripts/recipes.lua#L214-L231)、[装填校验](../../../raw/current/scripts/containers.lua#L1519-L1538)、[SHOT_TYPES 18 项](../../../raw/current/scripts/fx.lua#L3780-L3800)
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。MakeHauntableLaunch 只接收 inst，直接注册抛飞回调，不再按概率决定是否调用 Launch。仅静态核对，未实机测试。
 - 源码审阅：2026-11-11／2026-11-15 复核，Steam buildid 26474873。逐行实读 slingshotammo.lua 全文（1587 行：18 条定义→35 注册枚举、两工厂分界、17 条效果回调、AOE/仇恨/尾焰/蓄力/增幅接线）；slingshotammo_debuffs.lua 纯辉煌 mark 段对照 [[reference/prefabs/slingshotammo_purebrilliance_debuff_fx]] 既有核验；slingshot.lua 装弹/扣弹/增幅置位段、slingshotpart_defs voidcloth 手柄与头部装备监听、trinkets.lua trinket_1 段；combat CalcDamage 与 projectile:Hit 的伤害结算链（人物倍率仍生效）、containers 装填校验开舱者分支、fx SHOT_TYPES 18 项、weapon SetElectric 湿度加算、thulecite 增幅触手计数、gunpowder 暴击镜头距离门槛（2026-11-15 复核）；recipes 17 条弹药配方与 efficiency 数量；tuning 弹弓全键与 luck 键；componentutil TryLuckRoll/LuckFormulas/GetEntityLuckChance 兜底；standardcomponents MakeHauntableLaunch；.po 17 名称键＋trinket_1。装备侧/射击 SG 复用 [[reference/prefabs/ranged-weapons]] 既有核验不重写。未覆盖：SGwilson `slingshot` 射击状态帧级、slingshot_aoe_fx/honey_trail/gelblob_small_fx 的 FX 内部（表现页）、horrorfuel debuff deflectable 反弹细节、shadowtentacle/lunarplanttentacle 生物本体页、`SLINGSHOT_AMMO_SHADOWTENTACLE_CHANCE`(tuning L4867) 为疑似废弃键（代码实际用 L9332 键）。
 - 游戏运行：未运行。全部数值为源码值（wilson_attack=34 推导值随表列出）。
 - 结构检查：validate_page.py 通过（见交付回报）。

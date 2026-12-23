@@ -1,12 +1,12 @@
 ---
 title: "熔炉地刺与流星表现"
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-12-20
 type: prefab
 summary: "9 项注册。对照大熔炉猪战士依赖的地刺变体、地狱魔杖依赖的流星和溅射主体、地面投影与命中 FX。实际生成、伤害和清理需活动后置。"
 aliases: [lavaarena_groundlift, lavaarena_groundliftembers, lavaarena_groundliftempty, lavaarena_groundliftrocks, lavaarena_groundliftwarning, lavaarena_meteor, lavaarena_meteor_splash, lavaarena_meteor_splashbase, lavaarena_meteor_splashhit, 熔炉地刺, 地刺预警, 流星, 流星溅射, 流星地面投影]
 tags: [prefab, fx, server-client]
-dst_build: "Steam buildid 26797476"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: [prefabs/lavaarena_groundlifts.lua, prefabs/lavaarena_meteor.lua, prefabs/lavaarena_boarrior.lua, prefabs/fireballstaff.lua, prefablist.lua, entityscript.lua, components/parryweapon.lua, languages/chinese_s.po]
 reliability: verified
@@ -24,7 +24,7 @@ status: active
 
 ## 注册与构造
 
-两份文件列入 `PREFABFILES`。五种地刺从 `MakeGroundLift` 返回，公共构造先隐藏，设置 `notarget`、`hostile`、`groundspike`、`object`、`stone`；有动画时用 `lavaarena_boarrior_fx`，否则加 `CLASSIFIED`。端分界后主模拟调用 `master_postinit(inst, radius, hasanim, hassound)`。[加载](../../../raw/current/scripts/prefablist.lua#L645-L649) [公共工厂](../../../raw/current/scripts/prefabs/lavaarena_groundlifts.lua#L6-L52)
+两份文件列入 `PREFABFILES`。五种地刺从 `MakeGroundLift` 返回，公共构造先隐藏，设置 `notarget`、`hostile`、`groundspike`、`object`、`stone`；有动画时用 `lavaarena_boarrior_fx`，否则加 `CLASSIFIED`。端分界后主模拟调用 `master_postinit(inst, radius, hasanim, hassound)`。[加载](../../../raw/current/scripts/prefablist.lua#L648-L652) [公共工厂](../../../raw/current/scripts/prefabs/lavaarena_groundlifts.lua#L6-L52)
 
 | 注册名 | 公共构造差异与活动后置 |
 |---|---|
@@ -38,7 +38,7 @@ status: active
 | `lavaarena_meteor_splashbase` | `splashbasefn` 联网播放 `firestaff_ult_projection`，地面背景层、排序 3。主模拟设置不持久化，公开工厂没有独立自删计时器。[构造](../../../raw/current/scripts/prefabs/lavaarena_meteor.lua#L77-L104) [注册](../../../raw/current/scripts/prefabs/lavaarena_meteor.lua#L136) |
 | `lavaarena_meteor_splashhit` | `splashhitfn` 联网播放 `firestaff_ult_hit`，动画缩放 .5，交 `splashhit_postinit`。[构造](../../../raw/current/scripts/prefabs/lavaarena_meteor.lua#L106-L132) [注册](../../../raw/current/scripts/prefabs/lavaarena_meteor.lua#L137) |
 
-五项地刺把显示名覆盖键设为 `boarrior`，对应简中「大熔炉猪战士」；流星实体用 `STRINGS.NAMES.LAVAARENA_METEOR`，对应「流星」。[地刺覆盖](../../../raw/current/scripts/prefabs/lavaarena_groundlifts.lua#L29-L39) [显示取名](../../../raw/current/scripts/entityscript.lua#L687-L691) [注册名及覆盖](../../../raw/current/scripts/entityscript.lua#L840-L849) [猪战士译名](../../../raw/current/scripts/languages/chinese_s.po#L339685-L339687) [流星译名](../../../raw/current/scripts/languages/chinese_s.po#L344675-L344677)
+五项地刺把显示名覆盖键设为 `boarrior`，对应简中「大熔炉猪战士」；流星实体用 `STRINGS.NAMES.LAVAARENA_METEOR`，对应「流星」。[地刺覆盖](../../../raw/current/scripts/prefabs/lavaarena_groundlifts.lua#L29-L39) [显示取名](../../../raw/current/scripts/entityscript.lua#L687-L691) [注册名及覆盖](../../../raw/current/scripts/entityscript.lua#L840-L849) [猪战士译名](../../../raw/current/scripts/languages/chinese_s.po#L342335-L342337) [流星译名](../../../raw/current/scripts/languages/chinese_s.po#L347360-L347362)
 
 ## 关联机制导航
 
@@ -57,5 +57,6 @@ status: active
 - 源码审阅（2026-11-28，Steam buildid 26797476）覆盖 9 项注册、显示名、公共表现、依赖和格挡组件的标签分支。
 - 未覆盖活动代码的生成、命中、伤害、持续、父挂与清理，也未核验原生动画生命周期。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/lavaarena-index|熔炉]]。

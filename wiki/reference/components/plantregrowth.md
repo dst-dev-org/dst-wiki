@@ -1,12 +1,12 @@
 ---
 title: "plantregrowth"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "按植物种类时钟、原始区域密度与落点条件在母株周边生成后代，区分本株成长和采后恢复。"
 aliases: ["常青树周边再生加快", "树木自然繁殖", "植物周边生成树苗", "plantregrowth"]
 tags: [component, lifecycle, callback, worldgen, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/plantregrowth.lua", "regrowthutil.lua", "prefabs/evergreens.lua", "prefabs/deciduoustrees.lua", "mainfunctions.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：母株周边生态再生，通常另生成树苗；本株阶段成长用 [[reference/components/growable]]，采后恢复用 [[reference/components/pickable]]，批量产物累积用 [[reference/components/harvestable]]。[尝试生成](../../../raw/current/scripts/components/plantregrowth.lua#L208-L236) [常青树配置](../../../raw/current/scripts/prefabs/evergreens.lua#L907-L910)
+- 职责与适用：母株周边生态再生，通常另生成树苗；本株阶段成长用 [[reference/components/growable]]，采后恢复用 [[reference/components/pickable]]，批量产物累积用 [[reference/components/harvestable]]。[尝试生成](../../../raw/current/scripts/components/plantregrowth.lua#L208-L236) [常青树配置](../../../raw/current/scripts/prefabs/evergreens.lua#L910-L913)
 - 优先使用：保留原版母株和世界数据；首次配置 SetRegrowthRate 才登记调度。已有实例调整基础等待时改 regrowthrate，按需 ResetGrowthTime，**不要再次调用 setter 当普通改值**。[登记](../../../raw/current/scripts/components/plantregrowth.lua#L76-L100) [接口](../../../raw/current/scripts/components/plantregrowth.lua#L151-L159)
 - 重要副作用：到期先重置下一次时间，落点／密度失败也等下轮；母株区域缺原始密度时会注销调度。不是到期必生成，也不保证移到合适区域自动恢复。[流程](../../../raw/current/scripts/components/plantregrowth.lua#L208-L236) [区域数据](../../../raw/current/scripts/regrowthutil.lua#L9-L35)
 - 修改边界：服务端母株、种类时间倍率及世界生成密度共同生效；仅 AddComponent 给新 Prefab 不构成完整繁殖方案。该组件的周边生成不负责被砍树原地复活。[种类时钟](../../../raw/current/scripts/components/plantregrowth.lua#L23-L72) [落点](../../../raw/current/scripts/components/plantregrowth.lua#L183-L201)
@@ -45,7 +45,7 @@ OnSave 只存相对种类时钟的剩余量，OnLoad 恢复到期值，配置及
 
 ### 常青树周边再生的基础等待减半，保留原版条件
 
-放目标模组 `modmain.lua`，不新增 Prefab／资源／配方。常青树工厂已登记 plantregrowth，产物为 pinecone_sapling；此处改字段并重置等待，避免第二次注册。evergreen_normal／tall／short 的工厂也将实体规范为 evergreen，实际生成会执行规范名 PostInit；不是只影响随机高度变体。[配置](../../../raw/current/scripts/prefabs/evergreens.lua#L59-L65) [规范名／标签](../../../raw/current/scripts/prefabs/evergreens.lua#L850-L856) [初次登记](../../../raw/current/scripts/prefabs/evergreens.lua#L907-L910) [Hook 调用](../../../raw/current/scripts/mainfunctions.lua#L388-L404) [注册](../../../raw/current/scripts/modutil.lua#L593-L598)
+放目标模组 `modmain.lua`，不新增 Prefab／资源／配方。常青树工厂已登记 plantregrowth，产物为 pinecone_sapling；此处改字段并重置等待，避免第二次注册。evergreen_normal／tall／short 的工厂也将实体规范为 evergreen，实际生成会执行规范名 PostInit；不是只影响随机高度变体。[配置](../../../raw/current/scripts/prefabs/evergreens.lua#L59-L65) [规范名／标签](../../../raw/current/scripts/prefabs/evergreens.lua#L850-L856) [初次登记](../../../raw/current/scripts/prefabs/evergreens.lua#L910-L913) [Hook 调用](../../../raw/current/scripts/mainfunctions.lua#L388-L404) [注册](../../../raw/current/scripts/modutil.lua#L593-L598)
 
 ```lua
 AddPrefabPostInit("evergreen", function(inst)
@@ -59,7 +59,7 @@ end)
 
 `0.5` 缩短内部时钟的基础等待，随机范围仍为新值 ±20%；不改本株阶段速度、季节倍率、落点和密度。新实例本轮即重置；已有存档恢复在 PostInit 之后，会覆盖本轮到期值，后续 Reset 才用新 rate。停用后构造配置恢复原值，但已生成后代与已存剩余量不回滚。[存档恢复顺序](../../../raw/current/scripts/mainfunctions.lua#L485-L503) [组件恢复](../../../raw/current/scripts/components/plantregrowth.lua#L252-L254)
 
-原版阔叶树则配置 acorn_sapling 和 deciduoustree 标签，种类时钟只在春季前进；换母株须同时核验其倍率、原始区域密度与计数标签，不能仅替换示例 Hook 名。即便基础等待减半，冬季停滞、多个桶轮询、空间被占或密度达标仍可阻止生成。[阔叶树配置](../../../raw/current/scripts/prefabs/deciduoustrees.lua#L1358-L1361) [春季条件](../../../raw/current/scripts/components/plantregrowth.lua#L33-L35)
+原版阔叶树则配置 acorn_sapling 和 deciduoustree 标签，种类时钟只在春季前进；换母株须同时核验其倍率、原始区域密度与计数标签，不能仅替换示例 Hook 名。即便基础等待减半，冬季停滞、多个桶轮询、空间被占或密度达标仍可阻止生成。[阔叶树配置](../../../raw/current/scripts/prefabs/deciduoustrees.lua#L1361-L1364) [春季条件](../../../raw/current/scripts/components/plantregrowth.lua#L33-L35)
 
 ## 常见陷阱与限制
 
@@ -81,3 +81,4 @@ end)
 
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

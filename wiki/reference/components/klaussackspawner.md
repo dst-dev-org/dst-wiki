@@ -1,12 +1,12 @@
 ---
 title: "klaussackspawner"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "Klaus 袋冬季生成器：在鹿群繁殖点择优埋 klaus_sack，受 worldsettingstimer 冬季重生成计时与冬日盛宴事件分支控制。"
 aliases: ["克劳斯袋子生成", "Klaus袋生成器", "klaussackspawner"]
 tags: [component, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/klaussackspawner.lua", "prefabs/forest.lua", "prefabs/world.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,8 +17,8 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在地表世界实体（[安装](../../../raw/current/scripts/prefabs/forest.lua#L654)，[断言](../../../raw/current/scripts/components/klaussackspawner.lua#L7)），冬季在 `deerspawningground` 登记的繁殖点里择优生成 `klaus_sack`；对象是 Klaus 入口与冬日盛宴刷袋。
-- 优先使用：查当前袋子用 `GetKlausSack()`（[L116-L120](../../../raw/current/scripts/components/klaussackspawner.lua#L116-L120)）；调节奏改 `TUNING.KLAUSSACK_*`（[常量](../../../raw/current/scripts/tuning.lua#L735-L739)）与总开关 `TUNING.SPAWN_KLAUS`（[L740](../../../raw/current/scripts/tuning.lua#L740)）。
+- 职责与适用：挂在地表世界实体（[安装](../../../raw/current/scripts/prefabs/forest.lua#L657)，[断言](../../../raw/current/scripts/components/klaussackspawner.lua#L7)），冬季在 `deerspawningground` 登记的繁殖点里择优生成 `klaus_sack`；对象是 Klaus 入口与冬日盛宴刷袋。
+- 优先使用：查当前袋子用 `GetKlausSack()`（[L116-L120](../../../raw/current/scripts/components/klaussackspawner.lua#L116-L120)）；调节奏改 `TUNING.KLAUSSACK_*`（[常量](../../../raw/current/scripts/tuning.lua#L736-L740)）与总开关 `TUNING.SPAWN_KLAUS`（[L741](../../../raw/current/scripts/tuning.lua#L741)）。
 - 重要副作用：选中的生成瓦片上 2 半径内的 structure 会被销毁或移除腾位（[L74-L86](../../../raw/current/scripts/components/klaussackspawner.lua#L74-L86)）。
 - 修改边界：计时走 [[reference/components/worldsettingstimer]] 的 `"klaussack_spawntimer"`；`OnPostInit` 由 world 通用分发调用（[分发](../../../raw/current/scripts/prefabs/world.lua#L342-L346)）。
 
@@ -54,3 +54,4 @@ status: active
 相关：[[reference/components/klaussackloot]]（袋子掉落）、[[reference/components/klaussacklock]]（袋锁链）。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

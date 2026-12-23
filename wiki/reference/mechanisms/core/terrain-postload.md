@@ -1,12 +1,12 @@
 ---
 title: 地皮表现、世界生成替换与平台加载补丁
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 区分生成时的噪声地皮与资源替换、运行时的边缘和蛛网图层，追查平台命令补丁与火焰等级表的实际入口。
 aliases: [地皮边缘, 蛛网图层, 噪声地皮, PrefabSwaps, prefabswaps_start, dlcsupport_worldgen, platformpostload, FireLevel]
 tags: [mechanism, worldgen, data, fx, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - dlcsupport_worldgen.lua
   - falloffdefs.lua
@@ -47,7 +47,7 @@ status: active
 
 ## 快速判断
 
-- **职责与适用**　生成器用噪声选实际地皮，世界实例按地皮组和贴图建表现层。若地皮类型正确但边缘异常，先查渲染层及相邻地皮条件。[生成回调](../../../../raw/current/scripts/map/forest_map.lua#L364-L384) [渲染层](../../../../raw/current/scripts/prefabs/world.lua#L500-L525)
+- **职责与适用**　生成器用噪声选实际地皮，世界实例按地皮组和贴图建表现层。若地皮类型正确但边缘异常，先查渲染层及相邻地皮条件。[生成回调](../../../../raw/current/scripts/map/forest_map.lua#L374-L394) [渲染层](../../../../raw/current/scripts/prefabs/world.lua#L500-L525)
 - **优先使用**　布局里明明有对象、生成时却少了一类，先查 `PrefabSwaps` 选中了哪些资源组，再查布局按什么名字过滤。自定义房间的注册另见 [[reference/api/worldgen/add-room|AddRoom]]。[资源选择](../../../../raw/current/scripts/worldgen_main.lua#L391-L394) [布局过滤](../../../../raw/current/scripts/map/static_layout.lua#L75-L81)
 - **重要副作用**　原版生成入口在重试循环前选一次资源组。即使同一轮中重新生成地图，也不会由这段循环重新抽组。[选组](../../../../raw/current/scripts/worldgen_main.lua#L394) [重试](../../../../raw/current/scripts/worldgen_main.lua#L418-L435)
 - **修改边界**　`platformpostload` 接在内置用户命令加载之后。查地图填充后的替换应看 `GlobalPostPopulate`，查 WIN32_RAIL 投票差异才看平台补丁。[命令加载](../../../../raw/current/scripts/gamelogic.lua#L15-L16) [补丁入口](../../../../raw/current/scripts/gamelogic.lua#L1310) [地图处理](../../../../raw/current/scripts/map/network.lua#L770-L776)
@@ -74,7 +74,7 @@ status: active
 
 - `SelectPrefabSwaps` 的第三参数非空时优先按类别匹配有效方案的 `name`，未命中则回退主项。`GenerateNew` 正常调用只传地点和 `level.overrides`。紧随其后的强制多汁浆果示例在块注释内。[覆盖分支](../../../../raw/current/scripts/prefabswaps.lua#L171-L190) [实际调用](../../../../raw/current/scripts/worldgen_main.lua#L394-L402)
 - 未传覆盖表时，`prefabswaps_start` 为 `classic` 就选主项，为 `highly random` 就在合格方案里按随机下标抽取。其余情况把合格项和各自权重交给 `WeightedList`。因此权重 3 与 1 描述的是默认分支的方案抽取，无法推算地图上两类植株的数量比。[选择分支](../../../../raw/current/scripts/prefabswaps.lua#L190-L219) [权重登记](../../../../raw/current/scripts/util/weighted_list.lua#L27-L31) [取项](../../../../raw/current/scripts/util/weighted_list.lua#L41-L49)
-- `GenerateNew` 以 `forest_map.Generate` 的返回值判断是否重试，连续得到空值时第 5 次放弃。每次调用均重新向 `WorldSim` 提交噪声解析与地面校验函数。[重试条件](../../../../raw/current/scripts/worldgen_main.lua#L418-L435) [回调注册](../../../../raw/current/scripts/map/forest_map.lua#L381-L384)
+- `GenerateNew` 以 `forest_map.Generate` 的返回值判断是否重试，连续得到空值时第 5 次放弃。每次调用均重新向 `WorldSim` 提交噪声解析与地面校验函数。[重试条件](../../../../raw/current/scripts/worldgen_main.lua#L418-L435) [回调注册](../../../../raw/current/scripts/map/forest_map.lua#L391-L394)
 
 ### 为什么同一个真实预制物会有多个临时名字
 
@@ -83,13 +83,13 @@ status: active
 | 读静态布局 | `FG_OBJECTS` 对象层先按原始类型过滤，再把 `perma_grass`、`perma_sapling`、`ground_twigs` 分别还原成 `grass`、`sapling`、`twigs`。因此停用 `grass` 不会自动滤掉 `perma_grass`。 | [别名](../../../../raw/current/scripts/prefabswaps.lua#L87-L100) [先后次序](../../../../raw/current/scripts/map/static_layout.lua#L75-L81)。布局选取见 [[reference/mechanisms/worldgen/layouts-encounters|资源守卫与地表聚落]]，坐标转换见 [[reference/mechanisms/worldgen/maze-cells|洞穴迷宫]]。 |
 | 房间分布生成 | 在有 `distributepercent` 和 `distributeprefabs` 的分支，分布表先经过停用过滤与代理还原，再参与随机布点。对平铺权重表，重命名用赋值写回同名键，不能当作权重相加。 | [入口](../../../../raw/current/scripts/map/graphnode.lua#L449-L459) [两轮处理](../../../../raw/current/scripts/map/graphnode.lua#L82-L103) [写回](../../../../raw/current/scripts/map/graphnode.lua#L68-L76) |
 | 填充后合并 | `GlobalPostPopulate` 处理虫洞标记后，先将定制代理如 `lunar_island_rock1` 下的记录追加给 `rock1` 并删代理键，再处理随机代理。 | [定制映射](../../../../raw/current/scripts/prefabswaps.lua#L107-L119) [顺序](../../../../raw/current/scripts/map/network.lua#L770-L776) [合并](../../../../raw/current/scripts/map/network.lua#L936-L951) |
-| 填充后随机替换 | `worldgen_chesspieces` 下每条记录单独抽 `knight`、`bishop` 或 `rook`，随后移除代理键。外层还会按 `GetVisualTileAtPosition` 的结果检查，若判为不可通行则移除记录。 | [抽取表](../../../../raw/current/scripts/prefabswaps.lua#L126-L139) [逐条转移](../../../../raw/current/scripts/map/network.lua#L956-L966) [后续检查](../../../../raw/current/scripts/map/forest_map.lua#L889-L899) |
+| 填充后随机替换 | `worldgen_chesspieces` 下每条记录单独抽 `knight`、`bishop` 或 `rook`，随后移除代理键。外层还会按 `GetVisualTileAtPosition` 的结果检查，若判为不可通行则移除记录。 | [抽取表](../../../../raw/current/scripts/prefabswaps.lua#L126-L139) [逐条转移](../../../../raw/current/scripts/map/network.lua#L956-L966) [后续检查](../../../../raw/current/scripts/map/forest_map.lua#L899-L909) |
 
 ## 关键接口
 
 ### 噪声如何变成地皮
 
-`GetTileForNoiseTile(tile, noise)` 在返回表中按地皮 ID 选函数，找不到才用 `default`，它和 `GROUND_NOISE` 指向同一函数。`ValidateGroundTile` 是独立回调，噪声地皮返回 `DIRT`，其余非陆地返回 `ROCKY`，其余保留原值。不能把这两套回退混为一条固定的执行顺序。[函数表](../../../../raw/current/scripts/noisetilefunctions.lua#L115-L126) [两套回调](../../../../raw/current/scripts/map/forest_map.lua#L362-L384)
+`GetTileForNoiseTile(tile, noise)` 在返回表中按地皮 ID 选函数，找不到才用 `default`，它和 `GROUND_NOISE` 指向同一函数。`ValidateGroundTile` 是独立回调，噪声地皮返回 `DIRT`，其余非陆地返回 `ROCKY`，其余保留原值。不能把这两套回退混为一条固定的执行顺序。[函数表](../../../../raw/current/scripts/noisetilefunctions.lua#L115-L126) [两套回调](../../../../raw/current/scripts/map/forest_map.lua#L372-L394)
 
 | 输入地皮 | 查询数值边界时的例子 |
 |---|---|
@@ -113,7 +113,7 @@ status: active
 - `MONKEY_DOCK` 被排除在默认边缘组之外，另归码头组。世界初始化时还将标记为不可见的地皮加入不可见组并从默认边缘组排除。`Map:AddFalloffTexture` 接收渲染层句柄和表中两组条件。[分组](../../../../raw/current/scripts/tilegroups.lua#L132-L141) [不可见地皮](../../../../raw/current/scripts/prefabs/world.lua#L469-L472) [提交](../../../../raw/current/scripts/prefabs/world.lua#L511-L525)
 - `TileManager.AddFalloffTexture` 检查保护标志，定义文件登记前关闭、完成后恢复。模组环境的 `AddFalloffTexture` 包装也负责切换保护。校验需要名字与噪声纹理。未设置全局 `lfs` 时还检查两组及各自非空的期望值，假值也是合法配置。[保护开关](../../../../raw/current/scripts/falloffdefs.lua#L3) [恢复](../../../../raw/current/scripts/falloffdefs.lua#L53) [包装](../../../../raw/current/scripts/modutil.lua#L406-L410) [校验与插入](../../../../raw/current/scripts/tilemanager.lua#L232-L255)
 - `AddGroundCreep` 取得 `WEBCREEP` 的 `web` 与 `web_noise`，补全贴图和图集，追加素材。`MakeWorld` 逐层调用 `GroundCreep:AddRenderLayer`。这条注册路径负责图层，本身没有设置某个蛛巢的覆盖半径。[定义](../../../../raw/current/scripts/groundcreepdefs.lua#L3-L7) [路径与素材](../../../../raw/current/scripts/tilemanager.lua#L23-L50) [登记](../../../../raw/current/scripts/tilemanager.lua#L269-L284) [世界素材](../../../../raw/current/scripts/prefabs/world.lua#L64-L65) [图层](../../../../raw/current/scripts/prefabs/world.lua#L500-L508)
-- 地表和洞穴都使用 `MakeWorld`。上述两种图层在非专服组件条件和非主模拟提前返回之前装配。这里能确认各端会走到的 Lua 注册路径，不判断专服实际绘图。[地表](../../../../raw/current/scripts/prefabs/forest.lua#L745) [洞穴](../../../../raw/current/scripts/prefabs/cave.lua#L584) [构造](../../../../raw/current/scripts/prefabs/world.lua#L405) [执行域](../../../../raw/current/scripts/prefabs/world.lua#L557-L569)
+- 地表和洞穴都使用 `MakeWorld`。上述两种图层在非专服组件条件和非主模拟提前返回之前装配。这里能确认各端会走到的 Lua 注册路径，不判断专服实际绘图。[地表](../../../../raw/current/scripts/prefabs/forest.lua#L748) [洞穴](../../../../raw/current/scripts/prefabs/cave.lua#L584) [构造](../../../../raw/current/scripts/prefabs/world.lua#L405) [执行域](../../../../raw/current/scripts/prefabs/world.lua#L557-L569)
 
 ## 常见陷阱与限制
 
@@ -134,5 +134,6 @@ status: active
 - 源码审阅　2026-12-12，Steam buildid 26797476。核对生成参数、噪声分段、资源组选择与落点后处理、世界图层、平台命令和火焰表。
 - 未覆盖　原生地形采样分布、最终生成数量与画面、动态加载和模组改写后的命令结算。
 - 游戏运行　未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 声音文件预读时的 DLC 安装检查见 [[reference/mechanisms/core/audio-mixing|声音预加载与混音切换]]。返回 [[index/reference/mechanisms/core/index|核心系统与工具]]。

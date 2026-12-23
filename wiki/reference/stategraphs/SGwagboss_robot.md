@@ -1,12 +1,12 @@
 ---
 title: "战争瓦器人状态图（SGwagboss_robot）"
 created: "2026-11-22"
-updated: "2026-11-23"
+updated: "2026-12-20"
 type: stategraph
 summary: "查开机与失控的切换帧、砸地和导弹的执行、接管无人机与轨道打击的重查门禁，以及死亡第 159 帧的掉落和场地移交。"
 aliases: ["SGwagboss_robot", "战争瓦器人状态图", "战争瓦器人失控帧", "战争瓦器人攻击帧", "战争瓦器人导弹齐射", "战争瓦器人轨道打击", "战争瓦器人死亡帧"]
 tags: [state-machine, event, loot]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["stategraphs/SGwagboss_robot.lua", "prefabs/wagboss_robot.lua", "prefabs/wagboss_missile.lua", "prefabs/wagboss_robot_leg.lua", "components/wagpunk_arena_manager.lua", "stategraphs/SGalterguardian_phase4_lunarrift.lua", "tuning.lua", "simutil.lua", "stategraph.lua"]
 reliability: verified
 validation: source-reviewed
@@ -38,15 +38,15 @@ status: active
 
 | 按序尝试 | 门禁与复查 |
 |---|---|
-| 1. `signal_pre` | 接管资格开放、接管计时不在且没有在册士兵，或者轨道打击资格开放、轨道计时不在且有候选。前摇结束转 `signal_loop`。进入循环时，只要当时允许接管就会重置其 60 秒冷却并尝试接管，此处无需再次满足「无士兵／计时不存在」；再按当时轨道资格、计时、重算落点检查来生成光束。成功才排 24–30 秒轨道冷却，否则如果允许接管，把轨道计时补到至少 8 秒。[选招门禁](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L413-L424) [循环入口](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1870-L1877) [执行门禁](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1888-L1921) [生成光束](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L395-L408) [调值](../../../raw/current/scripts/tuning.lua#L8701-L8702) |
+| 1. `signal_pre` | 接管资格开放、接管计时不在且没有在册士兵，或者轨道打击资格开放、轨道计时不在且有候选。前摇结束转 `signal_loop`。进入循环时，只要当时允许接管就会重置其 60 秒冷却并尝试接管，此处无需再次满足「无士兵／计时不存在」；再按当时轨道资格、计时、重算落点检查来生成光束。成功才排 24–30 秒轨道冷却，否则如果允许接管，把轨道计时补到至少 8 秒。[选招门禁](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L413-L424) [循环入口](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1870-L1877) [执行门禁](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1888-L1921) [生成光束](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L395-L408) [调值](../../../raw/current/scripts/tuning.lua#L8735-L8736) |
 | 2. `missiles_pre` | 允许导弹，且可齐射或导弹冷却不在时选中。选招阶段不预检热目标。发射态入场才取热目标并生成三枚，找不到时照样发射，只改用备用落点并标记 `missiles_target_fail`。[选招](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L425-L431) [一波枚数](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L3-L7) [发射与冷却](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1630-L1678) |
-| 3. 近身与跃击 | 事件目标为空才退回 `combat.target`，无效实体当场清空。依次试远距且冷却就绪的跃击、踢击连段的随机门（0.5 且冷却就绪）、冷却就绪的跃击、距离合格的砸地，最后是只需跃击资格的兜底。后一条在跃击计时仍存在时也可进入；砸地入选距离是 3 加目标物理半径。[近身选招](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L433-L456) [距离值](../../../raw/current/scripts/tuning.lua#L8683) |
+| 3. 近身与跃击 | 事件目标为空才退回 `combat.target`，无效实体当场清空。依次试远距且冷却就绪的跃击、踢击连段的随机门（0.5 且冷却就绪）、冷却就绪的跃击、距离合格的砸地，最后是只需跃击资格的兜底。后一条在跃击计时仍存在时也可进入；砸地入选距离是 3 加目标物理半径。[近身选招](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L433-L456) [距离值](../../../raw/current/scripts/tuning.lua#L8717) |
 
 | 执行状态 | 判定、退出与清理 |
 |---|---|
 | `stomp` 砸地 | 第 27 帧启动踩踏效果、刷新攻击冷却并首次扫描，第 29、30 帧复扫。伤害范围按以机体为中心的 3.3 加受体物理半径复查，而非向请求目标直接结算。伤害和可破坏物共用当次记录，处理可打击单位时排除自己的士兵，但疾跑的螨地爬会走专门的回弹分支。落地同时处理可破坏物及抛物，离态停止踩踏效果。[踩踏帧与退出](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1288-L1349) [碰撞与去重](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L547-L581) [结构清理](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L596-L615) [半径与抛物](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L647-L655) |
 | `leap_pre → leap → leap_pst` 跃击 | 前摇存有效目标和位置，第 41 帧刷新攻击及跃击计时，第 42 帧暂改碰撞并禁止打断。空中更新仍有效的目标位置，落地段的第 4、6、7 帧复用砸地扫描，第 8 帧停止移动覆盖。跳跃打断或落地提前退出时走各段的碰撞、马达或效果清理。[前摇](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1353-L1394) [目标更新](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L663-L703) [空中退出](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1433-L1481) [落地段](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1485-L1558) |
-| `tantrum_loop` 踢击连段 | 前摇完成后循环 2–3 次，每次第 24、25 帧共享受击记录，临时切为 50 普通、10 位面伤害。第 25 帧末以及中途离态都恢复机体常态伤害。第 8 帧禁止打断，第 23 帧先处理死亡或待关机，再解除保护。[循环次数](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1076-L1083) [判伤与打断](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1096-L1130) [恢复](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1164-L1167) [调值](../../../raw/current/scripts/tuning.lua#L8684-L8688) |
+| `tantrum_loop` 踢击连段 | 前摇完成后循环 2–3 次，每次第 24、25 帧共享受击记录，临时切为 50 普通、10 位面伤害。第 25 帧末以及中途离态都恢复机体常态伤害。第 8 帧禁止打断，第 23 帧先处理死亡或待关机，再解除保护。[循环次数](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1076-L1083) [判伤与打断](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1096-L1130) [恢复](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1164-L1167) [调值](../../../raw/current/scripts/tuning.lua#L8718-L8722) |
 | `missiles → missiles_idle` 导弹齐射 | 单波入态启动每秒一次的重锁任务。机体已死或战斗组件已撤时，任务解除仍有效导弹的实体锁定后取消自身。导弹沿保留点飞行和自行爆炸。发射结束时尚有齐射资格才进间歇，按威胁档算等待。到续射时点仍可齐射且保留上一波的无目标标记时，先尝试跳档，再进 `missiles_pst`。只有当前生命比例满足齐射阈值时才应用下一档。间歇收到受击会转其专用反应，携带原定续射时点。[任务取消](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L172-L182) [导弹取消锁定](../../../raw/current/scripts/prefabs/wagboss_missile.lua#L456-L465) [任务启动](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1670-L1677) [发射退出、间歇与打断](../../../raw/current/scripts/stategraphs/SGwagboss_robot.lua#L1697-L1751) [跳档门禁](../../../raw/current/scripts/prefabs/wagboss_robot.lua#L1077-L1088) |
 
 ### 死亡结算与交接
@@ -67,5 +67,6 @@ status: active
 
 - 2026-11-22 源码审阅（Steam build 26474873）。核对宿主安装、事件与招式门禁、范围与帧时序、退场和后继阶段。
 - 未覆盖动画资源帧长的实测、通用受击 helper 的所有分支、派生物最终伤害修正与客户端演出表现。未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/giants-and-bosses-index|巨兽与 Boss 状态图]]。

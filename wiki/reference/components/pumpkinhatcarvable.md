@@ -1,12 +1,12 @@
 ---
 title: "pumpkinhatcarvable"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "南瓜帽雕刻组件：让可装备帽类物品按五官部位（reye/leye/mouth）记录雕刻变体，走弹窗 RPC 校验与雕刻台状态。"
 aliases: ["南瓜帽雕刻", "pumpkinhatcarvable", "雕刻南瓜帽", "脸数据"]
 tags: [component, server-client, callback, state-machine]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/pumpkinhatcarvable.lua", "prefabs/hats.lua", "componentactions.lua", "actions.lua", "popupmanager.lua", "screens/redux/pumpkinhatcarvingscreen.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：可装备帽类（原版 pumpkin_hat 等）的雕刻协议：服务端管理唯一雕刻者（carver）、弹窗生命周期与脸数据落库；客户端有同名组件供建构行动与界面读取。原版安装于 hats.lua 的南瓜帽。[安装](../../../raw/current/scripts/prefabs/hats.lua#L6114-L6115)
-- 优先使用：读当前脸数据用 `GetFaceData()`（走 `collectfacedatafn`）；雕刻入口走 `CARVEPUMPKIN` 行动，不要直接调 BeginCarving 绕过弹窗 RPC。[行动构造](../../../raw/current/scripts/componentactions.lua#L1585-L1596) [行动执行](../../../raw/current/scripts/actions.lua#L6062)
+- 优先使用：读当前脸数据用 `GetFaceData()`（走 `collectfacedatafn`）；雕刻入口走 `CARVEPUMPKIN` 行动，不要直接调 BeginCarving 绕过弹窗 RPC。[行动构造](../../../raw/current/scripts/componentactions.lua#L1594-L1605) [行动执行](../../../raw/current/scripts/actions.lua#L6070)
 - 重要副作用：雕刻期间 `inventoryitem.canbepickedup = false`、玩家进 `pumpkincarving` 状态并开 `POPUPS.PUMPKINHATCARVING` 弹窗；拾起／漂浮会中断，离开 3 距离或失去视野自动收尾。[开始](../../../raw/current/scripts/components/pumpkinhatcarvable.lua#L134-L157) [自动收尾](../../../raw/current/scripts/components/pumpkinhatcarvable.lua#L186-L192)
 - 修改边界：脸数据规则（部位×工具档×全脸或全空）硬编码在本组件并被弹窗 RPC 校验复用；宿主要自己提供外观切换（onchangefacedatafn）与当前数据回读（collectfacedatafn）。[校验复用](../../../raw/current/scripts/popupmanager.lua#L232-L246)
 
@@ -69,3 +69,4 @@ end
 
 相关：[[reference/components/equippable]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

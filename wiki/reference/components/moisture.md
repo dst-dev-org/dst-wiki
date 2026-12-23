@@ -1,12 +1,12 @@
 ---
 title: "moisture"
 created: "2026-10-16"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: "component"
 summary: "服务端修改角色湿度、持续速率、防雨与强制干燥，并保留同步、存档和撤销边界。"
 aliases: ["角色湿度", "加湿", "干燥", "持续湿度", "防雨", "强制干燥", "moisture"]
 tags: ["component", "mechanism", "network-sync", "server-client"]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/moisture.lua", "components/moisture_replica.lua", "components/inventory.lua", "prefabs/player_classified.lua", "prefabs/player_common.lua", "prefabs/player_common_extensions.lua", "util/sourcemodifierlist.lua", "modutil.lua", "mainfunctions.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -17,7 +17,7 @@ status: "active"
 
 ## 快速判断
 
-- 职责与适用：玩家服务端组件维护 `0..maxmoisture` 的湿度、湿润状态和每秒变化速率；默认上限 100、初值 0，原版玩家在 `player_common` 添加该组件。[components/moisture.lua:26](../../../raw/current/scripts/components/moisture.lua#L26 [prefabs/player_common.lua:2737](../../../raw/current/scripts/prefabs/player_common.lua#L2737
+- 职责与适用：玩家服务端组件维护 `0..maxmoisture` 的湿度、湿润状态和每秒变化速率；默认上限 100、初值 0，原版玩家在 `player_common` 添加该组件。[components/moisture.lua:26](../../../raw/current/scripts/components/moisture.lua#L26 [prefabs/player_common.lua:2738](../../../raw/current/scripts/prefabs/player_common.lua#L2738
 - 优先使用：一次性改值用 `DoDelta`；持续效果用带来源的 `AddRateBonus`，在效果撤销时用同一来源／key 移除。不要直接写 `moisture` 字段。[components/moisture.lua:317](../../../raw/current/scripts/components/moisture.lua#L317
 - 重要副作用：`ForceDry(true, source)` 立即归零、停止更新；多个来源可并存，最后一个撤销后才恢复更新。[components/moisture.lua:74](../../../raw/current/scripts/components/moisture.lua#L74
 - 修改边界：组件不在客户端副本上运行；防雨针对雨水速率，波浪等事件应按其自身入口的 `GetWaterproofness()` 规则判断。[[reference/components/waterproofer#常见陷阱与限制]]
@@ -101,3 +101,4 @@ end)
 
 相关：[[reference/components/waterproofer]]；[[reference/components/moistureimmunity]]；[[reference/components/equippable]]；[[reference/components/inventory]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

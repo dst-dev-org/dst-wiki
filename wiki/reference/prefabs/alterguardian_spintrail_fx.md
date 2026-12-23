@@ -1,13 +1,13 @@
 ---
 title: "天体英雄与月脉冲特效（alterguardian_spintrail_fx 等）"
 created: "2026-11-01"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "七个通用表注册覆盖天体英雄轨迹、尖刺、月装置破裂、陷阱消散与月脉冲波纹。月脉冲另有联网投放体与本地控制器。"
 aliases: ["alterguardian_spike_breakfx", "alterguardian_spintrail_fx", "alterguardian_phase1fallfx", "alterguardian_phase3trappst", "moon_geyser_explode", "moonpulse_fx", "moonpulse2_fx", "moonpulse", "moonpulse_spawner", "天体英雄轨迹", "月脉冲特效"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
-sources: ["fx.lua", "simutil.lua", "prefabs/alterguardian_phase2spike.lua", "prefabs/alterguardian_phase3trap.lua", "prefabs/moon_device.lua", "prefabs/moonpulse.lua", "stategraphs/SGalterguardian_phase1.lua", "stategraphs/SGalterguardian_phase2.lua"]
+dst_build: "steam-buildid:27519578"
+sources: ["fx.lua", "simutil.lua", "prefabs/alterguardian_phase2spike.lua", "prefabs/alterguardian_phase3trap.lua", "prefabs/moon_device.lua", "prefabs/moonpulse.lua", "stategraphs/SGalterguardian_phase1.lua", "stategraphs/SGalterguardian_phase2.lua", "prefabs/fx.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -26,13 +26,13 @@ status: active
 
 | 注册名 | bank / build；anim | 差异与证据 |
 |---|---|---|
-| `alterguardian_spike_breakfx` | `alterguardian_spike`；`spike_pst` | 无 sound、fn。[条目](../../../raw/current/scripts/fx.lua#L2386-L2389) |
-| `alterguardian_spintrail_fx` | `alterguardian_sinkhole`；`pre` | 无 sound；`animqueue = true`；fn 设置地面背景层、八向，追加循环 `idle`，60 帧后启动 60 帧侵蚀。[条目](../../../raw/current/scripts/fx.lua#L2392-L2405)、[地面设置](../../../raw/current/scripts/fx.lua#L24-L27) |
-| `alterguardian_phase1fallfx` | `alterguardian_spawn_death`；`fall_pre` | 无 sound、fn。[条目](../../../raw/current/scripts/fx.lua#L2446-L2449) |
-| `moon_geyser_explode` | `moon_altar_geyser` / `moon_geyser`；`explode` | 无 sound、fn。[条目](../../../raw/current/scripts/fx.lua#L2452-L2455) |
-| `moonpulse_fx` | `moon_altar_geyser` / `moon_geyser`；`moonpulse` | 无 sound；fn 设置 `shaders/anim.ksh` 泛光。[条目](../../../raw/current/scripts/fx.lua#L2458-L2464) |
-| `moonpulse2_fx` | 同上；`moonpulse2` | 无 sound；fn 同上。[条目](../../../raw/current/scripts/fx.lua#L2467-L2473) |
-| `alterguardian_phase3trappst` | `alterguardian_meteor`；`meteor_pst` | sound `turnoftides/common/together/moon_glass/mine`，无 fn。[条目](../../../raw/current/scripts/fx.lua#L2476-L2480) |
+| `alterguardian_spike_breakfx` | `alterguardian_spike`；`spike_pst` | 无 sound、fn。[条目](../../../raw/current/scripts/fx.lua#L2034-L2037) |
+| `alterguardian_spintrail_fx` | `alterguardian_sinkhole`；`pre` | 无 sound。`eightfaced = true` 将八向交给代理，`animqueue = true`。`fn` 设置贴地背景层，追加 `idle` 并安排侵蚀。[条目](../../../raw/current/scripts/fx.lua#L2040-L2052)、[代理朝向](../../../raw/current/scripts/prefabs/fx.lua#L189-L199) |
+| `alterguardian_phase1fallfx` | `alterguardian_spawn_death`；`fall_pre` | 无 sound、fn。[条目](../../../raw/current/scripts/fx.lua#L2090-L2093) |
+| `moon_geyser_explode` | `moon_altar_geyser` / `moon_geyser`；`explode` | 无 sound、fn。[条目](../../../raw/current/scripts/fx.lua#L2096-L2099) |
+| `moonpulse_fx` | `moon_altar_geyser` / `moon_geyser`；`moonpulse` | 无 sound、fn。`bloom = true` 由[工厂](../../../raw/current/scripts/prefabs/fx.lua#L153-L157)设置 `shaders/anim.ksh` 泛光。[条目](../../../raw/current/scripts/fx.lua#L2102-L2107) |
+| `moonpulse2_fx` | 同上；`moonpulse2` | 无 sound、fn，`bloom = true`。[条目](../../../raw/current/scripts/fx.lua#L2109-L2114) |
+| `alterguardian_phase3trappst` | `alterguardian_meteor`；`meteor_pst` | sound `turnoftides/common/together/moon_glass/mine`，无 fn。[条目](../../../raw/current/scripts/fx.lua#L2116-L2120) |
 
 ## 关联机制导航
 
@@ -47,13 +47,14 @@ status: active
 
 ## 常见陷阱与限制
 
-- 轨迹的 `idle` 是循环动画，不能把普通一次性动画结束回收当作其唯一寿命：条目 60 帧后调用 `ErodeAway`，helper 随时间侵蚀并移除本地实体。[helper](../../../raw/current/scripts/simutil.lua#L575-L597)；代理与本地实体的区别见 [[reference/mechanisms/generic-fx-factory#常见陷阱与限制]]。
-- `moonpulse_fx`／`moonpulse2_fx` 表项没有音效；wave1／wave2 声音从 `TheFocalPoint` 播放。月脉冲生成点在各非专服的本地控制器，不能概括为全部由主模拟生成。
+- 轨迹的 `PushAnimation("idle")` 已省略[旧版显式循环参数](../../../raw/archive/build-27075228/scripts/fx.lua#L2392-L2406)。[本地回调](../../../raw/current/scripts/fx.lua#L2040-L2052)在 2 秒后启动 2 秒侵蚀，[ErodeAndRecycle](../../../raw/current/scripts/fx.lua#L45-L47) 经 [ErodeCB](../../../raw/current/scripts/simutil.lua#L599-L622) 恢复侵蚀参数，再调用所属池的回收函数。工厂仍监听 [animqueueover](../../../raw/current/scripts/prefabs/fx.lua#L159)，条目未保存延时任务供回池时取消。不能保证轨迹一定持续 4 秒，队列提前结束与复用的先后需实测。主模拟代理约 1 秒[独立回池](../../../raw/current/scripts/prefabs/fx.lua#L201-L203)。
+- `moonpulse_fx`／`moonpulse2_fx` 表项没有音效；wave1／wave2 声音从 `TheFocalPoint` 播放。月脉冲生成点在各非专服的本地控制器，不能概括为全部由主模拟生成。手写的 `moonpulse_spawner` 仍按自己的计时器 `Remove`，与两种通用波纹分开。
 - SG 与尖刺、陷阱、装置各自产生的伤害、掉落和 Boss 不由本页 FX 执行。FX 均按上表落点生成，未设置父挂。
 
 ## 验证记录
 
-- 页头 `dst_build` 的 Steam build `26335394` 对应 2026-11-01 的整页源码审阅。逐项核验表项 bank/build/anim/sound/fn 与轨迹 animqueue。递归检索 `raw/current/scripts` 中七个完整注册名与 `alterguardian_spike`、`alterguardian_spintrail`、`alterguardian_phase1fall`、`alterguardian_phase3trap`、`moon_geyser`、`moonpulse` 前缀，检查动态拼名；命中调用按上表列出，依赖声明不计生成。未检查资源动画帧或游戏演出。
+- 2026-12-20 按 Steam buildid 27519578 核对。轨迹八向改在代理设置，idle 不再显式传 true。队列监听与侵蚀回池并存，月脉冲改用 bloom，手写投放体仍直接删除。仅静态核对，未实机测试。
+- Steam build `26335394` 对应 2026-11-01 的整页源码审阅。逐项核验表项 bank/build/anim/sound/fn 与轨迹 animqueue。递归检索 `raw/current/scripts` 中七个完整注册名与 `alterguardian_spike`、`alterguardian_spintrail`、`alterguardian_phase1fall`、`alterguardian_phase3trap`、`moon_geyser`、`moonpulse` 前缀，检查动态拼名；命中调用按上表列出，依赖声明不计生成。未检查资源动画帧或游戏演出。
 - 定向源码审阅（2026-11-21，Steam build `26474873`）：仅核 `moonpulse_spawner` 与 `moonpulse` 两个注册的分端生成与清理。其他特效断言沿上列核验范围。
 - 游戏运行：未运行。
 

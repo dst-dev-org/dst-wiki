@@ -1,12 +1,12 @@
 ---
 title: 便携热源与照明复合道具
 created: "2026-12-12"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: cookbook
 summary: 用一盏可补燃料的灯实现手持供热与点火、落地供热与烤制，按位置挂接网络光源，收起或耗尽时撤销效果。
 aliases: [便携热源, 复合道具, 手持取暖, 地面烤架, 提灯点火, 入箱熄灯, Light 网络同步, portable-heat-and-composite]
 tags: [cookbook, prefab, item, equipment, energy, actions, network-sync, lifecycle, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - mods.lua
   - modindex.lua
@@ -259,7 +259,7 @@ return Prefab("my_mod_warmlamp", LampFn, assets, { GLOW }),
 | 需求 | 调整与验证 |
 |---|---|
 | 改为装在背包也能取暖 | 先改收纳状态的消耗策略，再设置并在停用时清空 `carriedheat`。角色会分别检查主栏、可用的溢出容器和活动物品，不会据此遍历任意嵌套容器。见 [[reference/components/heater#携带范围与地面热源的分工|供热范围]] 与 [实际遍历](../../raw/current/scripts/components/temperature.lua#L381-L413)。 |
-| 让道具本身也会变冷 | 另接 [[reference/components/temperature#自然温度绝热与容器如何选择|物品自身温度]]，按需用 `heatfn(inst, observer)` 读取自身温度。关灯时同步清掉函数或让它返回 nil 并清空固定值。[附近输出取值顺序](../../raw/current/scripts/components/heater.lua#L53-L55) |
+| 让道具本身也会变冷 | 另接 [[reference/components/temperature#自然温度绝热与容器如何选择|物品自身温度]]，按需用 `heatfn(inst, observer)` 读取自身温度。关灯时同步清掉函数或让它返回 nil 并清空固定值。[附近输出取值顺序](../../raw/current/scripts/components/heater.lua#L54-L56) |
 | 按余量变暗 | 从 [[reference/components/fueled#多档耗能与启停|耗能更新]] 接入。首次生成、周期扣量和补充后都要刷新现有光源；本例同一父实体会直接返回。原版用 `GetPercent()` 调光。[提灯更新](../../raw/current/scripts/prefabs/mininglantern.lua#L34-L39) · [更新回调](../../raw/current/scripts/components/fueled.lua#L325-L336) |
 | 点火或烤制额外扣燃料 | 先决定按尝试次数还是按实际产物扣量。[[reference/components/lighter#关键接口|点火回调]] 在调用 `Ignite` 后执行，目标已经燃烧或免疫时未必新起火。[[reference/components/cooker#关键接口|烤制回调]] 的 `oncookfn(inst, newitem, chef)` 可能收到空产物，之后仍会移除原料。[点火](../../raw/current/scripts/components/lighter.lua#L18-L25) · [起火条件](../../raw/current/scripts/components/burnable.lua#L352-L354) · [产物与移除](../../raw/current/scripts/components/cooker.lua#L25-L48) |
 
@@ -267,22 +267,24 @@ return Prefab("my_mod_warmlamp", LampFn, assets, { GLOW }),
 
 ### 供热、动作与余量分别检查
 
-**体温**。默认只放热。普通角色的 `temperature:OnUpdate` 在装备通道按温差计算，当前体温低于 45 时本例贡献 `45 - 当前体温`。地面通道先搜附近的 `HASHEATER`，对 60 应用距离衰减、截断与湿身修正，折算值高于当前体温才加温差。环境、保温与速率限制仍会影响最终变化。光照边缘不能当作取暖边缘，测试时避开无敌和锁温状态。[输出与倍率](../../raw/current/scripts/components/heater.lua#L3-L11) · [提前返回](../../raw/current/scripts/components/temperature.lua#L311-L319) · [搜索](../../raw/current/scripts/components/temperature.lua#L346-L351) · [装备](../../raw/current/scripts/components/temperature.lua#L367-L379) · [附近](../../raw/current/scripts/components/temperature.lua#L434-L471) · [实际结算](../../raw/current/scripts/components/temperature.lua#L488-L514)
+**体温**。默认只放热。普通角色的 `temperature:OnUpdate` 在装备通道按温差计算，当前体温低于 45 时本例贡献 `45 - 当前体温`。地面通道先搜附近的 `HASHEATER`，对 60 应用距离衰减、截断与湿身修正，折算值高于当前体温才加温差。环境、保温与速率限制仍会影响最终变化。光照边缘不能当作取暖边缘，测试时避开无敌和锁温状态。[输出与倍率](../../raw/current/scripts/components/heater.lua#L3-L12) · [提前返回](../../raw/current/scripts/components/temperature.lua#L311-L319) · [搜索](../../raw/current/scripts/components/temperature.lua#L346-L351) · [装备](../../raw/current/scripts/components/temperature.lua#L367-L379) · [附近](../../raw/current/scripts/components/temperature.lua#L434-L471) · [实际结算](../../raw/current/scripts/components/temperature.lua#L488-L514)
 
-**动作**。两种动作组件只在对应状态装上。增删组件会更新动作列表，组件自己管理 `lighter` 或 `cooker` 标签。不要在初始公共构造里把这两个标签常驻。[组件装卸](../../raw/current/scripts/entityscript.lua#L653-L683) · [动作列表写入](../../raw/current/scripts/componentactions.lua#L3183-L3216) · [客户端监听](../../raw/current/scripts/entityscript.lua#L179-L196) · [点火标签](../../raw/current/scripts/components/lighter.lua#L4-L11) · [烤制标签](../../raw/current/scripts/components/cooker.lua#L4-L9)
+**动作**。两种动作组件只在对应状态装上。增删组件会更新动作列表，组件自己管理 `lighter` 或 `cooker` 标签。不要在初始公共构造里把这两个标签常驻。[组件装卸](../../raw/current/scripts/entityscript.lua#L653-L683) · [动作列表写入](../../raw/current/scripts/componentactions.lua#L3192-L3225) · [客户端监听](../../raw/current/scripts/entityscript.lua#L179-L196) · [点火标签](../../raw/current/scripts/components/lighter.lua#L4-L11) · [烤制标签](../../raw/current/scripts/components/cooker.lua#L4-L9)
 
-- 手持时右键点击带 `canlight` 的合格目标，可收集 `LIGHT`。这里检查的 `fueldepleted` 和 `INLIMBO` 属于**目标**。执行时还要有工具的 `lighter`，因此空灯要撤掉它。动作返回成功也不能据此认定目标已新起火。[候选](../../raw/current/scripts/componentactions.lua#L2384-L2387) · [执行](../../raw/current/scripts/actions.lua#L2689-L2696)
-- 步行时把可烤原料用在地面亮灯上，按目标带 `cooker` 的 `COOK` 分支处理。动作先取出原料，再检查余量、原料燃烧或投掷等条件；检查不通过会尝试还回原料。成功生成的产物交给操作者的库存。没有接多格炖锅配方。[候选](../../raw/current/scripts/componentactions.lua#L1096-L1104) · [检查](../../raw/current/scripts/components/cooker.lua#L12-L18) · [执行](../../raw/current/scripts/actions.lua#L2013-L2040) · [生成产物](../../raw/current/scripts/components/cookable.lua#L18-L35)
-- 可用荧光果补灯。接收端和燃料端都使用 `FUELTYPE.CAVE`。满灯时标签仍可能给出加燃料动作，主模拟的 `CanRefuel` 在实际加量前拒绝。用物品加燃料成功时先加量，消耗提交的燃料物品，再回调 `Refresh`。在箱内或背包内即使补上也保持熄灭。[类型标签](../../raw/current/scripts/components/fueled.lua#L45-L51) · [荧光果燃料](../../raw/current/scripts/prefabs/lightbulb.lua#L56-L58) · [候选](../../raw/current/scripts/componentactions.lua#L1301-L1316) · [执行与退料](../../raw/current/scripts/actions.lua#L2188-L2205) · [接收与回调](../../raw/current/scripts/components/fueled.lua#L197-L228)
+- 手持时右键点击带 `canlight` 的合格目标，可收集 `LIGHT`。这里检查的 `fueldepleted` 和 `INLIMBO` 属于**目标**。执行时还要有工具的 `lighter`，因此空灯要撤掉它。动作返回成功也不能据此认定目标已新起火。[候选](../../raw/current/scripts/componentactions.lua#L2393-L2396) · [执行](../../raw/current/scripts/actions.lua#L2690-L2697)
+- 步行时把可烤原料用在地面亮灯上，按目标带 `cooker` 的 `COOK` 分支处理。动作先取出原料，再检查余量、原料燃烧或投掷等条件；检查不通过会尝试还回原料。成功生成的产物交给操作者的库存。没有接多格炖锅配方。[候选](../../raw/current/scripts/componentactions.lua#L1105-L1113) · [检查](../../raw/current/scripts/components/cooker.lua#L12-L18) · [执行](../../raw/current/scripts/actions.lua#L2014-L2041) · [生成产物](../../raw/current/scripts/components/cookable.lua#L18-L35)
+- 可用荧光果补灯。接收端和燃料端都使用 `FUELTYPE.CAVE`。满灯时标签仍可能给出加燃料动作，主模拟的 `CanRefuel` 在实际加量前拒绝。用物品加燃料成功时先加量，消耗提交的燃料物品，再回调 `Refresh`。在箱内或背包内即使补上也保持熄灭。[类型标签](../../raw/current/scripts/components/fueled.lua#L45-L51) · [荧光果燃料](../../raw/current/scripts/prefabs/lightbulb.lua#L56-L58) · [候选](../../raw/current/scripts/componentactions.lua#L1310-L1325) · [执行与退料](../../raw/current/scripts/actions.lua#L2189-L2206) · [接收与回调](../../raw/current/scripts/components/fueled.lua#L197-L228)
 
 ### 切换、移除与读档
 
 1. **入栏先关，装备再开**。普通装备流程先执行 `OnPutInInventory`，再设已装备并调穿戴函数，最后才写装备表。因此 `Refresh` 读物品的 `IsEquipped()`。箱子接收物品也走入栏回调。卸下时立即关闭并恢复手臂外观，正常丢弃等到清除持有者、重回场景后才按地面状态开启。[入栏](../../raw/current/scripts/components/inventoryitem.lua#L348-L360) · [装备顺序](../../raw/current/scripts/components/inventory.lua#L1364-L1366) · [穿脱](../../raw/current/scripts/components/equippable.lua#L92-L122) · [箱子](../../raw/current/scripts/components/container.lua#L542-L547) · [掉落](../../raw/current/scripts/components/inventoryitem.lua#L369-L392)
-2. **先断开引用，再移除光源**。同一父实体不重复开灯。主动关灯先清引用，光源的 `onremove` 回调就不会递归移除它。光源若单独消失，回调会停掉物品效果，等待下次刷新。物品本身移除也走 `Stop`；原版库存移除仍装备的物品时会强制卸下，恢复持握外观。直接删组件不走这套物品移除流程。[事件参数](../../raw/current/scripts/entityscript.lua#L1312-L1326) · [移除顺序](../../raw/current/scripts/entityscript.lua#L1739-L1750) · [通知库存](../../raw/current/scripts/components/inventoryitem.lua#L485-L488) · [卸装](../../raw/current/scripts/components/inventory.lua#L1424-L1427)
+2. **先断开引用，再移除光源**。同一父实体不重复开灯。主动关灯先清引用，光源的 `onremove` 回调就不会递归移除它。光源若单独消失，回调会停掉物品效果，等待下次刷新。物品本身移除也走 `Stop`；原版库存移除仍装备的物品时会强制卸下，恢复持握外观。直接删组件不走这套物品移除流程。[事件参数](../../raw/current/scripts/entityscript.lua#L1312-L1326) · [移除顺序](../../raw/current/scripts/entityscript.lua#L1747-L1758) · [通知库存](../../raw/current/scripts/components/inventoryitem.lua#L485-L488) · [卸装](../../raw/current/scripts/components/inventory.lua#L1424-L1427)
 3. **读档按现状恢复**。常规扣量跨到零段才触发耗尽回调。余量不同于上限时保存，读档用 `InitializeFuelLevel` 恢复，不走耗尽回调。示例默认熄灭，构造后延迟一次复查，让同步载入的余量和归属先落实；保存的装备还会尝试重新装备。直接生成在地面的灯也能启动。自定义转移若只清持有者、没有走丢弃回调，须在最终落点主动刷新。[耗尽](../../raw/current/scripts/components/fueled.lua#L305-L319) · [余量存取](../../raw/current/scripts/components/fueled.lua#L133-L142) · [初始化](../../raw/current/scripts/components/fueled.lua#L289-L301) · [还原存档](../../raw/current/scripts/mainfunctions.lua#L466-L503) · [重装备](../../raw/current/scripts/components/inventory.lua#L306-L311) · [延迟调度](../../raw/current/scripts/scheduler.lua#L276-L285)
 
 **待执行检查**。隔离世界由管理员在服务端执行 `c_spawn("my_mod_warmlamp")`。让第二位客户端观察初次落地、手持移动、换手、入箱和重新丢弃，有光时再让观察者重连。按表对照两人的体温变化和动作候选，测试烤制、点火、耗尽、用 `lightbulb` 补充，以及空灯与半满灯分别在地面、手上和箱中的读档。移除亮灯后检查原地、角色身上均无残光。[生成命令](../../raw/current/scripts/consolecommands.lua#L208-L215) · [放置](../../raw/current/scripts/util.lua#L20-L27)
 
 验证记录（Steam buildid 26797476）核对了两端加载、资源调用、光源父实体、动作装卸与执行、体温计算、燃料和普通库存存取链。未覆盖皮肤、落水、跨分片迁移与第三方组件改写。未启动游戏，未验证打包资源内容、引擎复制细节、实际显示与联机时序。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/cookbook/index|cookbook 场景导航]]。

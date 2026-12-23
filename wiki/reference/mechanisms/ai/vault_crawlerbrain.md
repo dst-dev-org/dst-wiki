@@ -1,12 +1,12 @@
 ---
 title: "辉光象鼻虫行为树（vault_crawlerbrain）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: mechanism
 summary: "查辉光象鼻虫何时追击或游荡，缩壳和入槽怎样使行为树停止控制。"
 aliases: ["vault_crawlerbrain", "辉光象鼻虫行为树", "辉光象鼻虫怎么追人", "辉光象鼻虫缩壳不动"]
 tags: [mechanism, ai, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/vault_crawler.lua", "brains/vault_crawlerbrain.lua", "stategraphs/SGvault_crawler.lua", "components/knownlocations.lua", "behaviours/chaseandattack.lua", "behaviours/wander.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -29,5 +29,6 @@ size_class: simple
 ## 验证记录
 
 - Steam build 26474873 静态核对整棵行为树、索敌归属、家点和推滚中断的状态门。未实机运行。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：ChaseAndAttack(self.inst) 不传 walk；新 FunctionOrValue 对 nil 等价，原句及引用同行同文。 共享依据见 [沿用记录](../../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/mechanical-creatures-index|机械生物行为树]]。

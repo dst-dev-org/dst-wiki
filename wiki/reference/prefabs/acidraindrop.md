@@ -1,12 +1,12 @@
 ---
 title: "酸雨落点烟与蘑菇树酸烟（acidraindrop）"
 created: "2026-11-02"
-updated: "2026-11-07"
+updated: "2026-12-20"
 type: prefab
 summary: "洞穴酸雨落点池化烟与蘑菇树酸滴循环烟的两个本地 Prefab：重播、显示门禁和回收。"
 aliases: ["acidraindrop", "acidsmoke_endless", "酸雨落点烟", "蘑菇树酸烟"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/acidraindrop.lua", "prefabs/caveacidrain.lua", "components/caveweather.lua", "prefabs/mushtree.lua", "prefabs/mushtree_webbed.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -44,5 +44,6 @@ status: active
 
 - 源码审阅：2026-11-02，Steam buildid 26335394；检查两个工厂、池管理和树上的消费者；在 `raw/current/scripts` 全树检索两个完整注册名、`acidraindrop`／`acidsmoke` 与相关重播方法，区分依赖声明、动态池生成和真实调用。动画资源内部及模组动态调用未核验。
 - 游戏运行：未运行；保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 languages/chinese_s.po 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：页内 0 条指向变更文件的 Markdown 源码链接，正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/prefabs/fx-world-index|天气、地形与生态痕迹]]。

@@ -1,12 +1,12 @@
 ---
 title: "墓碑（gravestone）"
 created: 2026-11-17
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: prefab
 summary: "原版墓碑（gravestone）世界设施：按世界日期与温蒂技能概率绑定小幽灵、可装饰成恶花墓；GRAVEDIG 动作先让挖墓工具存档降阶、再让墓碑播滑落动画并延时销毁，两步都不产出 dug_gravestone（该库存态已核注册与反向部署，常规获得入口全 scripts 未核实）。"
 aliases: ["gravestone", "墓碑", "dug_gravestone", "挖出的墓碑", "dug_gravestone_placer", "小幽灵之家", "装饰墓碑", "恶花墓", "gravestone_fantasy", "gravestone_fantasy2", "gravestone_fantasy3", "gravestone_fantasy4", "gravestone_gothic", "gravestone_gothic2", "gravestone_gothic3", "gravestone_gothic4", "dug_gravestone_fantasy", "dug_gravestone_fantasy2", "dug_gravestone_fantasy3", "dug_gravestone_fantasy4", "dug_gravestone_gothic", "dug_gravestone_gothic2", "dug_gravestone_gothic3", "dug_gravestone_gothic4", "沉睡墓碑", "哥特墓碑"]
 tags: [prefab, building, loot]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/gravestone.lua", "prefabs/graveurn.lua", "actions.lua", "tuning.lua", "map/rooms/forest/graveyard.lua", "languages/chinese_s.po", "prefabs/skinprefabs.lua", "prefabskins.lua", "prefabskin.lua", "entityscript.lua", "skinsutils.lua"]
 reliability: verified
 validation: source-reviewed
@@ -33,11 +33,11 @@ size_class: complex
 | `dug_gravestone` | `dug_fn`：Transform／AnimState／Network → MakeInventoryPhysics、bank／build、`Hide("flower")` → `SetPristine` → 非主模拟早退；主模拟 `SetStoneType`／`SetEpitaph` 方法、`deployable`、`inspectable`、`inventoryitem:SetSinks(true)`、随机墓石与图标、存读档 | 库存形态，可拾取、会沉水、可部署还原 `gravestone`；[L384-L427](../../../raw/current/scripts/prefabs/gravestone.lua#L384-L427)、[注册](../../../raw/current/scripts/prefabs/gravestone.lua#L435) |
 | `dug_gravestone_placer` | `MakePlacer("dug_gravestone_placer", "gravestone", "gravestones", "grave1", ..., dug_placer_postinit)`；`dug_placer_postinit` 仅 `Hide("flower")` | 放置预览，非实体本体；[L430-L439](../../../raw/current/scripts/prefabs/gravestone.lua#L430-L439) |
 
-**名称**：`STRINGS.NAMES.GRAVESTONE`＝"墓碑"（msgid "Headstone"，[po](../../../raw/current/scripts/languages/chinese_s.po#L343499-L343502)）；`STRINGS.NAMES.DUG_GRAVESTONE` 同为"墓碑"（[po](../../../raw/current/scripts/languages/chinese_s.po#L342409-L342412)）。勿与 `graveurn`「灵魂容器」混淆——后者是收纳墓碑的可拾取容器，见 [[reference/prefabs/graveurn]]。本页三个注册名逐字取自首个实参，与文件名一致。
+**名称**：`STRINGS.NAMES.GRAVESTONE`＝"墓碑"（msgid "Headstone"，[po](../../../raw/current/scripts/languages/chinese_s.po#L346164-L346167)）；`STRINGS.NAMES.DUG_GRAVESTONE` 同为"墓碑"（[po](../../../raw/current/scripts/languages/chinese_s.po#L345074-L345077)）。勿与 `graveurn`「灵魂容器」混淆——后者是收纳墓碑的可拾取容器，见 [[reference/prefabs/graveurn]]。本页三个注册名逐字取自首个实参，与文件名一致。
 
 **生成入口**：`gravestone` 由世界生成按房间／静态布局布点（forest 墓地、洞穴遗迹等，如 [graveyard.lua](../../../raw/current/scripts/map/rooms/forest/graveyard.lua#L10) 每房间 4–`4+rand(4)` 座；静态布局 `type = "gravestone"`）；运行期温蒂配方产物 `wendy_recipe_gravestone` 写完墓志铭后在原地生成一座（见 [[reference/prefabs/attune_out_fx]] 的复用条目）。未逐房间统计布点数量，按布局定义处理。
 
-**`dug_gravestone` 获得入口（未核实）**：该库存态已核注册（`dug_fn`／`dug_gravestone_placer`）与反向部署（`OnDugDeployed` 把它还原成 `gravestone`，[L313-L351](../../../raw/current/scripts/prefabs/gravestone.lua#L313-L351)），但**常规挖墓并不产出它**：`ACTIONS.GRAVEDIG.fn` 的顺序是先 `tool.components.gravedigger:OnUsed(doer, target)` 让工具存档＋降阶，再 `target.components.gravediggable:DigUp(tool, doer)` 触发目标 `OnDugUp` 播墓石滑落／土堆侵蚀／延时删除本体（[actions.lua L6231-L6245](../../../raw/current/scripts/actions.lua#L6231-L6245)、[OnDugUp](../../../raw/current/scripts/prefabs/gravestone.lua#L67-L84)）。回收（容器存档）与销毁（本体 `Remove`）是同一动作里**先后**的两步，不是二选一的互斥分支；两步都没有 `SpawnPrefab("dug_gravestone")`。全 `scripts` 检索直接生成、配方产出、皮肤（`dug_gravestone_*` 仅有皮肤条目）与同名依赖线索，均未定位常规获得入口，按缺口处理，不声称存在某种稳定获得方式。
+**`dug_gravestone` 获得入口（未核实）**：该库存态已核注册（`dug_fn`／`dug_gravestone_placer`）与反向部署（`OnDugDeployed` 把它还原成 `gravestone`，[L313-L351](../../../raw/current/scripts/prefabs/gravestone.lua#L313-L351)），但**常规挖墓并不产出它**：`ACTIONS.GRAVEDIG.fn` 的顺序是先 `tool.components.gravedigger:OnUsed(doer, target)` 让工具存档＋降阶，再 `target.components.gravediggable:DigUp(tool, doer)` 触发目标 `OnDugUp` 播墓石滑落／土堆侵蚀／延时删除本体（[actions.lua L6239-L6253](../../../raw/current/scripts/actions.lua#L6239-L6253)、[OnDugUp](../../../raw/current/scripts/prefabs/gravestone.lua#L67-L84)）。回收（容器存档）与销毁（本体 `Remove`）是同一动作里**先后**的两步，不是二选一的互斥分支；两步都没有 `SpawnPrefab("dug_gravestone")`。全 `scripts` 检索直接生成、配方产出、皮肤（`dug_gravestone_*` 仅有皮肤条目）与同名依赖线索，均未定位常规获得入口，按缺口处理，不声称存在某种稳定获得方式。
 
 ### 地上墓碑与库存墓碑的皮肤
 
@@ -46,7 +46,7 @@ size_class: complex
 | 沉睡墓碑 | `gravestone_fantasy`、`gravestone_fantasy2`、`gravestone_fantasy3`、`gravestone_fantasy4` | `dug_gravestone_fantasy`、`dug_gravestone_fantasy2`、`dug_gravestone_fantasy3`、`dug_gravestone_fantasy4` |
 | 哥特墓碑 | `gravestone_gothic`、`gravestone_gothic2`、`gravestone_gothic3`、`gravestone_gothic4` | `dug_gravestone_gothic`、`dug_gravestone_gothic2`、`dug_gravestone_gothic3`、`dug_gravestone_gothic4` |
 
-十六项都是 `type = "item"`，按各自宿主登记。世界态的 `granted_items` 逐项绑定同后缀的库存态皮肤；库存态的 `build_name_override` 正好是对应世界态皮肤键。[世界态声明](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6321-L6414) [库存态声明](../../../raw/current/scripts/prefabs/skinprefabs.lua#L4543-L4635) [宿主名单](../../../raw/current/scripts/prefabskins.lua#L968-L978) [库存态名单](../../../raw/current/scripts/prefabskins.lua#L720-L730) [世界态简中键](../../../raw/current/scripts/languages/chinese_s.po#L397745-L397782) [库存态简中键](../../../raw/current/scripts/languages/chinese_s.po#L395735-L395772)
+十六项都是 `type = "item"`，按各自宿主登记。世界态的 `granted_items` 逐项绑定同后缀的库存态皮肤；库存态的 `build_name_override` 正好是对应世界态皮肤键。[世界态声明](../../../raw/current/scripts/prefabs/skinprefabs.lua#L6398-L6491) [库存态声明](../../../raw/current/scripts/prefabs/skinprefabs.lua#L4598-L4690) [宿主名单](../../../raw/current/scripts/prefabskins.lua#L975-L985) [库存态名单](../../../raw/current/scripts/prefabskins.lua#L725-L735) [世界态简中键](../../../raw/current/scripts/languages/chinese_s.po#L401000-L401037) [库存态简中键](../../../raw/current/scripts/languages/chinese_s.po#L398965-L399002)
 
 世界态初始化在主模拟按 build 尾数播放 `grave1` 至 `grave4`，无数字后缀按 1。库存态部署取 `GetSkinBuild()`，它读取上述 build 覆写。源码调用了 `gsub` 却没接返回值，实际交给 `SpawnPrefab("gravestone", skin_build, inst.skin_id)` 的仍是这个 build。随后按库存实体的 `random_stone_choice` 排落地与常驻动画。[皮肤回调](../../../raw/current/scripts/prefabskin.lua#L1876-L1894) [GetSkinBuild](../../../raw/current/scripts/entityscript.lua#L830-L834) [build 取值](../../../raw/current/scripts/skinsutils.lua#L131-L138) [部署](../../../raw/current/scripts/prefabs/gravestone.lua#L313-L324)
 
@@ -72,8 +72,8 @@ size_class: complex
 ### 小幽灵生成（日期变更门禁）
 
 1. `on_day_change` 由 `cycles` 世界监听驱动。先过两道前置门才进入概率计算：世界里至少一名玩家（`#AllPlayers > 0`）、本墓碑 `inst.ghost` 为空或已失效（`not inst.ghost or not inst.ghost:IsValid()`）——任一不满足即整段跳过，不掷骰（[L23-L25](../../../raw/current/scripts/prefabs/gravestone.lua#L23-L25)）。第二道门意味着绑定一旦失效（如幽灵删除），下一次日期变更可重新生成并绑定。
-2. 概率从 `TUNING.GHOST_GRAVESTONE_CHANCE`＝0.05 起算；每名带 `ghostlyfriend` 的玩家按幸运公式追加一项基础 5%，若该玩家点亮 `wendy_smallghost_1` 再追加一项基础 10%（[数值](../../../raw/current/scripts/tuning.lua#L775)、[技能档](../../../raw/current/scripts/tuning.lua#L8604)）。各项**累加成总概率后统一掷一次** `math.random()`，不是逐项独立判定。
-3. 掷中后再查空位：`TheSim:FindEntities` 以 50 世界距离（`UNIQUE_SMALLGHOST_DISTANCE`）找带 `ghostkid` 的实体，排除 `questing`（正在接任务、跟随他人）的幽灵——**附近只有接任务的幽灵不阻挡生成**；范围内无符合条件的幽灵才生成并 `LinkToHome`（[L36-L44](../../../raw/current/scripts/prefabs/gravestone.lua#L36-L44)、[半径](../../../raw/current/scripts/tuning.lua#L4782)）。
+2. 概率从 `TUNING.GHOST_GRAVESTONE_CHANCE`＝0.05 起算；每名带 `ghostlyfriend` 的玩家按幸运公式追加一项基础 5%，若该玩家点亮 `wendy_smallghost_1` 再追加一项基础 10%（[数值](../../../raw/current/scripts/tuning.lua#L778)、[技能档](../../../raw/current/scripts/tuning.lua#L8638)）。各项**累加成总概率后统一掷一次** `math.random()`，不是逐项独立判定。
+3. 掷中后再查空位：`TheSim:FindEntities` 以 50 世界距离（`UNIQUE_SMALLGHOST_DISTANCE`）找带 `ghostkid` 的实体，排除 `questing`（正在接任务、跟随他人）的幽灵——**附近只有接任务的幽灵不阻挡生成**；范围内无符合条件的幽灵才生成并 `LinkToHome`（[L36-L44](../../../raw/current/scripts/prefabs/gravestone.lua#L36-L44)、[半径](../../../raw/current/scripts/tuning.lua#L4800)）。
 
 ### 装饰态与计时
 
@@ -87,7 +87,7 @@ size_class: complex
 - **边界：`cycles` 监听每次日期变更都触发，不等于"生成一次"。** `on_day_change` 每次都重查前置与概率，已绑定有效 `ghost` 的墓碑会提前返回；不要把它当作一次性事件。[回调](../../../raw/current/scripts/prefabs/gravestone.lua#L23-L46)
 - **边界：`petal_decay` 不是腐坏组件。** 全文无 `perishable`／`fuel`／`cookable`／`stackable` 挂载；花瓣计时是 `timer` 实现的展示状态（B08 反例对照：挂组件不等于开始腐坏，这里连组件都没有）。[组件段](../../../raw/current/scripts/prefabs/gravestone.lua#L255-L278)
 - **时序：读档顺序影响计时恢复。** `initiate_flower_state` 先 `TimerExists` 再决定是否 `StartTimer`，因为实体 `OnLoad` 发生在 `timer` 组件的 `OnLoad` 之后——若计时已由存档恢复，不重复启动（源码注释见 [L107-L113](../../../raw/current/scripts/prefabs/gravestone.lua#L107-L113)）。存读档三段 `OnLoad`／`OnSave`／`OnLoadPostPass` 见 [L150-L210](../../../raw/current/scripts/prefabs/gravestone.lua#L150-L210)；`OnLoadPostPass` 才把 `ghost_id` 解析回实体并重链。
-- **边界：一次 `GRAVEDIG` 同时走"容器存档降阶"和"本体挖除销毁"，是同一动作的先后两步，不是互斥二选一。** 动作先 `tool.components.gravedigger:OnUsed` 让 `graveurn` 存档＋把 `upgradeable` 降回 stage 1、掉回花瓣，再 `target.components.gravediggable:DigUp` 触发 `OnDugUp` 播滑落／侵蚀土堆／延时删本体（[容器存档处理](../../../raw/current/scripts/prefabs/graveurn.lua#L139)、[actions.lua L6231-L6245](../../../raw/current/scripts/actions.lua#L6231-L6245)、[OnDugUp](../../../raw/current/scripts/prefabs/gravestone.lua#L67-L84)）。两步都不产出 `dug_gravestone`；其常规获得入口本版未核实（见"生成入口"）。容器侧见 [[reference/prefabs/graveurn]]。
+- **边界：一次 `GRAVEDIG` 同时走"容器存档降阶"和"本体挖除销毁"，是同一动作的先后两步，不是互斥二选一。** 动作先 `tool.components.gravedigger:OnUsed` 让 `graveurn` 存档＋把 `upgradeable` 降回 stage 1、掉回花瓣，再 `target.components.gravediggable:DigUp` 触发 `OnDugUp` 播滑落／侵蚀土堆／延时删本体（[容器存档处理](../../../raw/current/scripts/prefabs/graveurn.lua#L140)、[actions.lua L6239-L6253](../../../raw/current/scripts/actions.lua#L6239-L6253)、[OnDugUp](../../../raw/current/scripts/prefabs/gravestone.lua#L67-L84)）。两步都不产出 `dug_gravestone`；其常规获得入口本版未核实（见"生成入口"）。容器侧见 [[reference/prefabs/graveurn]]。
 
 ## 验证记录
 
@@ -98,5 +98,6 @@ size_class: complex
 - 源码审阅：2026-11-17，steam-buildid 26474873。`prefabs/gravestone.lua` 全文逐行核对（三注册、fn／dug_fn、全部挂载、小幽灵门禁、装饰计时、存读档三段）；`graveurn.lua` 只核回收对照；`actions.lua` GRAVEDIG 顺序、`tuning.lua` 四处数值、`.po` 两条名称键按精确键命中；世界生成抽查墓地房间与静态布局。外检 R21/R23 轮补核 GRAVEDIG 两步顺序、生成两道门、作祟换铭文前提与恶花统计口径。
 - 未覆盖：`dug_gravestone` 常规获得入口（全 scripts 检索无果，按缺口处理）、`smallghost`／`mound`／`decoratedgrave_ghostmanager` 内部机制、各房间完整布点数量、动画资源帧长、`wendy_recipe_gravestone` 内部。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/cave-ancient-shadow-index|洞穴、远古、祭坛与影界任务物（暂行索引）]]

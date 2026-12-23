@@ -1,12 +1,12 @@
 ---
 title: "shadowthrall_mimics"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "世界级影子裂隙物品拟态生成器：暗影裂隙开启后按玩家周期性把黑暗中的可拟态物品克隆为 itemmimic，并供宝箱/拟态箱判定启用。"
 aliases: ["影子拟态生成", "shadowthrall_mimics", "物品拟态", "宝箱拟态"]
 tags: [component]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/shadowthrall_mimics.lua", "prefabs/itemmimic_data.lua", "prefabs/treasurechest.lua", "stategraphs/SGitemmimic_revealed.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -35,9 +35,9 @@ status: active
 
 ### 洞穴夜晚自动生成拟态
 
-- 前提与选择：原版在 `cave.lua` 挂载（[cave](../../../raw/current/scripts/prefabs/cave.lua#L572)）；`forest.lua` 也挂载但只承接从洞穴带回的拟态重新躲藏，不自动生成（[forest](../../../raw/current/scripts/prefabs/forest.lua#L720-L726)）。生成需同时满足：`ms_riftaddedtopool` 推入暗影亲和裂隙（[监听](../../../raw/current/scripts/components/shadowthrall_mimics.lua#L191)）且 `iscavenight` 为真（[开关](../../../raw/current/scripts/components/shadowthrall_mimics.lua#L109-L120)）。
-- 生效与撤销：每玩家 `DoPeriodicTask(10*(1+math.random()))` 尝试一次（[调度](../../../raw/current/scripts/components/shadowthrall_mimics.lua#L103-L107)）；活跃拟态数达 `TUNING.ITEMMIMIC_CAP`（=10，[数值](../../../raw/current/scripts/tuning.lua#L8521)）即停；搜索半径 15，候选须处于黑暗中或已休眠（[条件](../../../raw/current/scripts/components/shadowthrall_mimics.lua#L76-L92)）；裂隙移出池或白天到来时取消任务。
-- 原版依据：[[reference/prefabs/mimics#暴躁箱子的显形与还原|华丽箱子换拟态箱]]在 `resetruins` 时要求组件存在且 `IsEnabled()`。裂隙入池时要求该组件和 `riftspawner` 存在且来的是暗影裂隙，不查 `IsEnabled()`。两路均以 `CHEST_MIMIC_CHANCE`（默认 0.33）掷点。拟态蠕虫重新伪装时，动画结束经 `SpawnMimicFor` 尝试复制目标，成功才移除活虫。[概率](../../../raw/current/scripts/tuning.lua#L8530) [重置](../../../raw/current/scripts/prefabs/treasurechest.lua#L444-L451) [裂隙入池](../../../raw/current/scripts/prefabs/treasurechest.lua#L477-L497) [复制](../../../raw/current/scripts/stategraphs/SGitemmimic_revealed.lua#L137-L151)。
+- 前提与选择：原版在 `cave.lua` 挂载（[cave](../../../raw/current/scripts/prefabs/cave.lua#L572)）；`forest.lua` 也挂载但只承接从洞穴带回的拟态重新躲藏，不自动生成（[forest](../../../raw/current/scripts/prefabs/forest.lua#L723-L729)）。生成需同时满足：`ms_riftaddedtopool` 推入暗影亲和裂隙（[监听](../../../raw/current/scripts/components/shadowthrall_mimics.lua#L191)）且 `iscavenight` 为真（[开关](../../../raw/current/scripts/components/shadowthrall_mimics.lua#L109-L120)）。
+- 生效与撤销：每玩家 `DoPeriodicTask(10*(1+math.random()))` 尝试一次（[调度](../../../raw/current/scripts/components/shadowthrall_mimics.lua#L103-L107)）；活跃拟态数达 `TUNING.ITEMMIMIC_CAP`（=10，[数值](../../../raw/current/scripts/tuning.lua#L8553)）即停；搜索半径 15，候选须处于黑暗中或已休眠（[条件](../../../raw/current/scripts/components/shadowthrall_mimics.lua#L76-L92)）；裂隙移出池或白天到来时取消任务。
+- 原版依据：[[reference/prefabs/mimics#暴躁箱子的显形与还原|华丽箱子换拟态箱]]在 `resetruins` 时要求组件存在且 `IsEnabled()`。裂隙入池时要求该组件和 `riftspawner` 存在且来的是暗影裂隙，不查 `IsEnabled()`。两路均以 `CHEST_MIMIC_CHANCE`（默认 0.33）掷点。拟态蠕虫重新伪装时，动画结束经 `SpawnMimicFor` 尝试复制目标，成功才移除活虫。[概率](../../../raw/current/scripts/tuning.lua#L8562) [重置](../../../raw/current/scripts/prefabs/treasurechest.lua#L444-L451) [裂隙入池](../../../raw/current/scripts/prefabs/treasurechest.lua#L477-L497) [复制](../../../raw/current/scripts/stategraphs/SGitemmimic_revealed.lua#L137-L151)。
 
 ```lua
 -- 服务端，TheWorld 上已有组件；强制对一个物品做拟态克隆
@@ -51,7 +51,7 @@ end
 
 ## 常见陷阱与限制
 
-- 只有洞穴世界会自动生成：地表 `forest.lua` 挂载组件但注释明确不自动 spawn（[注释](../../../raw/current/scripts/prefabs/forest.lua#L724-L726)），仅响应现形 SG 的主动克隆。
+- 只有洞穴世界会自动生成：地表 `forest.lua` 挂载组件但注释明确不自动 spawn（[注释](../../../raw/current/scripts/prefabs/forest.lua#L727-L729)），仅响应现形 SG 的主动克隆。
 - 克隆在服务端做，但生成点刻意挑黑暗或玩家视野外（[注释](../../../raw/current/scripts/components/shadowthrall_mimics.lua#L84-L85)）；物品小数坐标近 0 时会取整对齐，借几何摆放隐藏拟态（[对齐](../../../raw/current/scripts/components/shadowthrall_mimics.lua#L49-L55)）。
 
 ## 验证记录
@@ -60,3 +60,4 @@ end
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09-rest）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

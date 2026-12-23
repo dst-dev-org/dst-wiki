@@ -1,12 +1,12 @@
 ---
 title: 新增身体护甲
 created: 2026-10-11
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: cookbook
 summary: 注册 BODY 槽护甲，复用原版木甲外观与图标，接入普通伤害吸收、受击耐久和穿脱恢复，可省略人物穿戴外观
 aliases: [身体护甲, 新增护甲, 新护甲骨架, 身体装备, 无穿戴外观护甲, 隐藏装备外观, equipment/body-armor, dstwiki_bodyarmor]
 tags: [cookbook, item, equipment, prefab, modding, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: [prefabs/armor_wood.lua, components/armor.lua, components/equippable.lua, components/inventory.lua, components/inventoryitem.lua, components/inventoryitem_replica.lua, components/combat.lua, entityscript.lua, mods.lua, consolecommands.lua]
 reliability: verified
 validation: source-reviewed
@@ -110,7 +110,7 @@ return Prefab("dstwiki_bodyarmor", fn, assets)
 
 当前安装提供 `anim/armor_wood.zip` 和 `armorwood.tex`，图集由默认查找取得，无需复制资源或硬编码编号；图标接口见 [[reference/components/inventoryitem#关键接口]]。换新标识时统一替换文件名、注册条目、Prefab 名和字符串大写键；换原创外观还须提供实际存在的 ZIP、bank／build／动画／symbol 与 XML／TEX。
 
-**功能与撤销**：共同实体／动画在 `SetPristine` 前，组件在服务端分支。`armor` 负责吸收与耐久，`equippable` 负责槽位／状态；本例穿脱回调仅设置／清除人物外观，不在回调里永久修改人物减伤。正常装备由 inventory 管理；归零的实体删除经 inventoryitem 移出持有者，再经 inventory 卸装清理。[equippable.lua:92](../../../raw/current/scripts/components/equippable.lua#L92)、[inventory.lua:1219](../../../raw/current/scripts/components/inventory.lua#L1219)、[:1424](../../../raw/current/scripts/components/inventory.lua#L1424)、[inventoryitem.lua:485](../../../raw/current/scripts/components/inventoryitem.lua#L485)、[entityscript.lua:1730](../../../raw/current/scripts/entityscript.lua#L1730)
+**功能与撤销**：共同实体／动画在 `SetPristine` 前，组件在服务端分支。`armor` 负责吸收与耐久，`equippable` 负责槽位／状态；本例穿脱回调仅设置／清除人物外观，不在回调里永久修改人物减伤。正常装备由 inventory 管理；归零的实体删除经 inventoryitem 移出持有者，再经 inventory 卸装清理。[equippable.lua:92](../../../raw/current/scripts/components/equippable.lua#L92)、[inventory.lua:1219](../../../raw/current/scripts/components/inventory.lua#L1219)、[:1424](../../../raw/current/scripts/components/inventory.lua#L1424)、[inventoryitem.lua:485](../../../raw/current/scripts/components/inventoryitem.lua#L485)、[entityscript.lua:1738](../../../raw/current/scripts/entityscript.lua#L1738)
 
 ### 省略人物穿戴外观
 
@@ -153,3 +153,4 @@ c_spawn("dstwiki_bodyarmor")
 
 - 版本增量复核：2026-10-25，Steam buildid 26148036；相关调用与示例仍适用，本轮仅重定位证据（锚点 5 处），未运行游戏。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

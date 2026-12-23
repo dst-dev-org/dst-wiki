@@ -1,12 +1,12 @@
 ---
 title: 容器场景的装箱时机与一次性陷阱
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 追踪布局的场景绑定、首次装箱与读档重挂，判断开箱或敲击怎样消耗陷阱、迷宫箱怎样选效果。
 aliases: [容器场景生命周期, 开箱陷阱, chestfunctions, AddChestItems, InitializeChestTrap, OnOpenChestTrap, chest_openfunctions, chest_labyrinth, chest_labyrinth_mimic]
 tags: [mechanism, worldgen, lifecycle, callback, loot]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources:
   - map/static_layout.lua
   - map/object_layout.lua
@@ -56,8 +56,8 @@ status: active
 
 ### 从布局属性到首次执行与读档
 
-1. **布置宿主**。静态布局读取对象的 `properties`，交给放置回调。地面节点的 `AddEntity` 会先检查陆地，传入 `PopulateWorld_AddEntity` 后才把 `prefab_data.scenario` 写成实体记录的顶层 `scenario`。也有直接写记录的路径，如 `Labyrinth` 标签分支在迷宫返回的 `types[idx] == 0` 位置写 `pandoraschest` 和 `chest_labyrinth`。[属性转换](../../../../raw/current/scripts/map/static_layout.lua#L93-L110) · [传参](../../../../raw/current/scripts/map/object_layout.lua#L476-L481) · [节点](../../../../raw/current/scripts/map/graphnode.lua#L238-L244) · [写记录](../../../../raw/current/scripts/map/graphnode.lua#L218-L228) · [迷宫分支](../../../../raw/current/scripts/map/forest_map.lua#L645-L668)
-2. **装配与恢复**。`SpawnSaveRecord` 成功生成有效实体后，看顶层 `saved.scenario` 或 `saved.data.scenariorunner` 补组件。前者直接 `SetScript`，后者经 `SetPersistData` 进入组件 `OnLoad(data)`，可再按存档的 `scriptname` 载入并恢复真值 `hasrunonce`。此时还没执行场景的同名回调。[装配顺序](../../../../raw/current/scripts/mainfunctions.lua#L494-L503) · [组件分派](../../../../raw/current/scripts/entityscript.lua#L1992-L2006) · [组件存取](../../../../raw/current/scripts/components/scenariorunner.lua#L8-L23)
+1. **布置宿主**。静态布局读取对象的 `properties`，交给放置回调。地面节点的 `AddEntity` 会先检查陆地，传入 `PopulateWorld_AddEntity` 后才把 `prefab_data.scenario` 写成实体记录的顶层 `scenario`。也有直接写记录的路径，如 `Labyrinth` 标签分支在迷宫返回的 `types[idx] == 0` 位置写 `pandoraschest` 和 `chest_labyrinth`。[属性转换](../../../../raw/current/scripts/map/static_layout.lua#L93-L110) · [传参](../../../../raw/current/scripts/map/object_layout.lua#L476-L481) · [节点](../../../../raw/current/scripts/map/graphnode.lua#L238-L244) · [写记录](../../../../raw/current/scripts/map/graphnode.lua#L218-L228) · [迷宫分支](../../../../raw/current/scripts/map/forest_map.lua#L655-L678)
+2. **装配与恢复**。`SpawnSaveRecord` 成功生成有效实体后，看顶层 `saved.scenario` 或 `saved.data.scenariorunner` 补组件。前者直接 `SetScript`，后者经 `SetPersistData` 进入组件 `OnLoad(data)`，可再按存档的 `scriptname` 载入并恢复真值 `hasrunonce`。此时还没执行场景的同名回调。[装配顺序](../../../../raw/current/scripts/mainfunctions.lua#L494-L503) · [组件分派](../../../../raw/current/scripts/entityscript.lua#L2000-L2014) · [组件存取](../../../../raw/current/scripts/components/scenariorunner.lua#L8-L23)
 3. **运行脚本**。整图载入在实体和世界 `LoadPostPass` 后遍历 `Ents` 执行 `Run`。运行期的 `SpawnLayout_AddFn` 则对刚生成的实体先做后处理再单独 `Run`。单独调用 `SetScript` 会加载模块，不能据此认定已经装箱。[整图](../../../../raw/current/scripts/gamelogic.lua#L613-L634) · [单体](../../../../raw/current/scripts/maputil.lua#L483-L500) · [加载与执行](../../../../raw/current/scripts/components/scenariorunner.lua#L26-L44)
 4. **区分持久内容和临时监听**。有 `OnCreate` 且尚无已运行标记才调用，正常返回后置标记。随后每次 `Run` 都尝试脚本 `OnLoad(inst, runner)`，缺少它就 `ClearScenario`。容器自己保存有效且可持久化的物品，恢复时按槽位再交给 `GiveItem`。因此读档时别在脚本 `OnLoad` 里无条件补一轮货。[运行分支](../../../../raw/current/scripts/components/scenariorunner.lua#L35-L44) · [容器存取](../../../../raw/current/scripts/components/container.lua#L979-L1001)
 
@@ -87,11 +87,11 @@ status: active
 
 | 抽中的键 | 命中后尝试的效果与限制 |
 |---|---|
-| `sanity`、`hunger`、`health` | 取 `doer or worker`，缺目标或相应组件就返回。理智、饥饿分别传入 −20 至 20 的随机整数，生命传入 0 至 20。数值是 `DoDelta` 入参，组件可重定向或拒绝。[三个回调](../../../../raw/current/scripts/scenarios/chest_openfunctions.lua#L1-L36) · [理智](../../../../raw/current/scripts/components/sanity.lua#L377-L387) · [饥饿](../../../../raw/current/scripts/components/hunger.lua#L128-L143) · [生命](../../../../raw/current/scripts/components/health.lua#L623-L640) |
+| `sanity`、`hunger`、`health` | 取 `doer or worker`，缺目标或相应组件就返回。理智、饥饿分别传入 −20 至 20 的随机整数，生命传入 0 至 20。数值是 `DoDelta` 入参，组件可重定向或拒绝。[三个回调](../../../../raw/current/scripts/scenarios/chest_openfunctions.lua#L1-L36) · [理智](../../../../raw/current/scripts/components/sanity.lua#L377-L387) · [饥饿](../../../../raw/current/scripts/components/hunger.lua#L128-L143) · [生命](../../../../raw/current/scripts/components/health.lua#L624-L641) |
 | `inventory` | 取同一目标的物品栏。按四个等长区间依次对应 `finiteuses`、`perishable`、`armor`、`fueled`，先定类再随机挑一件，空类直接返回。搜索范围含物品槽、装备、鼠标持物及溢出容器。给原比例加约 ±0.2 的随机偏移，再交 `SetPercent`。[选类与修改](../../../../raw/current/scripts/scenarios/chest_openfunctions.lua#L40-L69) · [搜索范围](../../../../raw/current/scripts/components/inventory.lua#L638-L664) · [偏移公式](../../../../raw/current/scripts/util.lua#L547-L548) |
-| `summonmonsters` | 从表中取 `spider_dropper` 及初始化函数。以箱为圆心、半径 4 个世界单位，随机起角，最多试 12 个等分点。只在陆地地皮生成并进入 `dropper_enter`，目标 1–3 只，点位不足可少于目标。[取键和值](../../../../raw/current/scripts/util.lua#L281-L296) · [布点](../../../../raw/current/scripts/scenarios/chest_openfunctions.lua#L75-L110) · [注册](../../../../raw/current/scripts/prefabs/spider.lua#L1091) · [工厂](../../../../raw/current/scripts/prefabs/spider.lua#L878-L882) · [默认状态图](../../../../raw/current/scripts/prefabs/spider.lua#L643) · [入场状态](../../../../raw/current/scripts/stategraphs/SGspider.lua#L561-L572) |
+| `summonmonsters` | 从表中取 `spider_dropper` 及初始化函数。以箱为圆心、半径 4 个世界单位，随机起角，最多试 12 个等分点。只在陆地地皮生成并进入 `dropper_enter`，目标 1–3 只，点位不足可少于目标。[取键和值](../../../../raw/current/scripts/util.lua#L281-L296) · [布点](../../../../raw/current/scripts/scenarios/chest_openfunctions.lua#L75-L110) · [注册](../../../../raw/current/scripts/prefabs/spider.lua#L1189) · [工厂](../../../../raw/current/scripts/prefabs/spider.lua#L880-L884) · [默认状态图](../../../../raw/current/scripts/prefabs/spider.lua#L645) · [入场状态](../../../../raw/current/scripts/stategraphs/SGspider.lua#L561-L572) |
 
-`inventory` 里只有使用次数分支显式取与 1 的较小值。其他三个分支的 `math.min` 只有一个实参。实际限制仍看组件，使用次数从正值降至零可执行耗尽回调，易腐物有腐烂周期时比例限制为 0–1，护甲会跳过不可破坏状态，燃料走差量更新。[次数](../../../../raw/current/scripts/components/finiteuses.lua#L120-L121) · [耗尽](../../../../raw/current/scripts/components/finiteuses.lua#L64-L73) · [易腐](../../../../raw/current/scripts/components/perishable.lua#L223-L227) · [护甲](../../../../raw/current/scripts/components/armor.lua#L89-L99) · [燃料换算](../../../../raw/current/scripts/components/fueled.lua#L255-L257) · [燃料结算](../../../../raw/current/scripts/components/fueled.lua#L305-L318)
+`inventory` 里只有使用次数分支显式取与 1 的较小值。其他三个分支的 `math.min` 只有一个实参。实际限制仍看组件，使用次数从正值降至零可执行耗尽回调，易腐物有腐烂周期时比例限制为 0–1，护甲会跳过不可破坏状态，燃料走差量更新。[次数](../../../../raw/current/scripts/components/finiteuses.lua#L120-L121) · [耗尽](../../../../raw/current/scripts/components/finiteuses.lua#L64-L73) · [易腐](../../../../raw/current/scripts/components/perishable.lua#L282-L286) · [护甲](../../../../raw/current/scripts/components/armor.lua#L89-L99) · [燃料换算](../../../../raw/current/scripts/components/fueled.lua#L255-L257) · [燃料结算](../../../../raw/current/scripts/components/fueled.lua#L305-L318)
 
 ### 判断重置遗迹后是否重新装箱
 
@@ -110,5 +110,7 @@ status: active
 - 游戏运行：未运行。
 
 另见 [[reference/mechanisms/worldgen/containers-loot|宝箱与容器的战利品表和陷阱变体]]。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/worldgen/index|世界生成与场景脚本]]。

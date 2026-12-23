@@ -1,12 +1,12 @@
 ---
 title: "moontrader"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "单向献祭交易组件：校验 canaccept 后收走祭品并触发 onaccept，用于月重掷门这类喂了就没的供品入口。"
 aliases: ["月亮献祭交易", "月重掷供品", "moontrader"]
 tags: [component, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/moontrader.lua", "actions.lua", "componentactions.lua", "prefabs/multiplayer_portal.lua", "prefabs/moonrockidol.lua"]
 reliability: verified
@@ -20,7 +20,7 @@ status: active
 
 - 职责与适用：目标侧的供品接收组件：`AcceptOffering(giver, item)` 校验→取走→回调→移除祭品，返回 true；被拒绝时返回 `false, reason`。原版宿主是多人重掷门 `multiplayer_portal`（月石祭坛）。
 - 优先使用：走原版 GIVE 动作链（玩家手持 `moonrelic` 物品对带 `moontrader` tag 的目标右键）；自定义祭品需要同时实现目标侧组件与物品侧动作注册。
-- 重要副作用：构造即在实体上加 `moontrader` tag，注释建议放进 prefab 的 pristine 段（[L6-L7](../../../raw/current/scripts/components/moontrader.lua#L6-L7)）；`componentactions` 用该 tag 过滤（[L1511](../../../raw/current/scripts/componentactions.lua#L1511)）。
+- 重要副作用：构造即在实体上加 `moontrader` tag，注释建议放进 prefab 的 pristine 段（[L6-L7](../../../raw/current/scripts/components/moontrader.lua#L6-L7)）；`componentactions` 用该 tag 过滤（[L1520](../../../raw/current/scripts/componentactions.lua#L1520)）。
 - 修改边界：纯服务端组件（宿主在 master 分支添加，[multiplayer_portal.lua#L400-L402](../../../raw/current/scripts/prefabs/multiplayer_portal.lua#L400-L402)）；无存读钩子，回调不入存档。
 
 ## 关键接口
@@ -36,7 +36,7 @@ status: active
 ### 原版月重掷门
 
 - 前提与选择：`multiplayer_portal` 加组件并设置两个回调：`moonrock_canaccept` 要求物品带 `moonportalkey` tag、洞穴里拒绝（reason `"NOMOON"`）；`moonrock_onaccept` 推 `ms_playerreroll` 并清空玩家及随从的库存／容器／插槽（[canaccept](../../../raw/current/scripts/prefabs/multiplayer_portal.lua#L355-L362)、[onaccept](../../../raw/current/scripts/prefabs/multiplayer_portal.lua#L364-L385)）。
-- 动作链：GIVE 动作在 USEITEM 分支由物品侧 `moonrelic` 组件注册——目标带 tag 且玩家未骑乘才出现（[componentactions.lua#L1510-L1513](../../../raw/current/scripts/componentactions.lua#L1510-L1513)）；动作执行分流到 `AcceptOffering`（[actions.lua#L2330-L2331](../../../raw/current/scripts/actions.lua#L2330-L2331)）。祭品本体 `moonrockidol` 带 `moonportalkey` tag 与 `moonrelic` 组件（[moonrockidol.lua#L76](../../../raw/current/scripts/prefabs/moonrockidol.lua#L76)、[L89](../../../raw/current/scripts/prefabs/moonrockidol.lua#L89)）。
+- 动作链：GIVE 动作在 USEITEM 分支由物品侧 `moonrelic` 组件注册——目标带 tag 且玩家未骑乘才出现（[componentactions.lua#L1519-L1522](../../../raw/current/scripts/componentactions.lua#L1519-L1522)）；动作执行分流到 `AcceptOffering`（[actions.lua#L2331-L2332](../../../raw/current/scripts/actions.lua#L2331-L2332)）。祭品本体 `moonrockidol` 带 `moonportalkey` tag 与 `moonrelic` 组件（[moonrockidol.lua#L76](../../../raw/current/scripts/prefabs/moonrockidol.lua#L76)、[L89](../../../raw/current/scripts/prefabs/moonrockidol.lua#L89)）。
 
 ## 常见陷阱与限制
 
@@ -50,3 +50,4 @@ status: active
 - 游戏运行：未运行。
 - 结构检查：validate_page.py 通过（0 issue；51 行、4658 字节，simple 档内）；validate_source_links.py --strict 通过（15 处源码引用，0 error／0 warning）；本页无完整 Lua 代码块。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

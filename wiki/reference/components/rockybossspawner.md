@@ -1,12 +1,12 @@
 ---
 title: "rockybossspawner"
 created: "2026-10-26"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: "component"
 summary: "洞穴世界宿主组件：按 worldsettingstimer 计时把满体型且模拟休眠的 rocky 升级为 rocky_boss。换体后原群仍有效才可入群，并跟踪当前 Boss 的死亡/移除，在无群时补生 rocky。"
 aliases: ["岩石Boss生成器", "岩石龙虾Boss升级", "rockybossspawner"]
 tags: ["component", "lifecycle"]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/rockybossspawner.lua", "prefabs/cave.lua", "prefabs/rockyherd.lua", "prefabs/rocky.lua", "tuning.lua", "mainfunctions.lua", "entityscript.lua", "components/herd.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -19,7 +19,7 @@ status: "active"
 
 - 职责与适用：洞穴世界主端组件（`cave.lua` 的 `master_postinit` 添加，构造即断言 `TheWorld.ismastersim`）。用 `worldsettingstimer` 计时器 `rockyboss_timetospawn`，到点从满体型且 `IsAsleep()` 为真的石虾中挑一只升级为岩石大师。这里检查实体的模拟休眠。无群时补生石虾，生成后跟踪当前大师。两者的行为见[[reference/prefabs/rocky|石虾与岩石大师]]。[组件装配](../../../raw/current/scripts/components/rockybossspawner.lua#L8) [世界挂载](../../../raw/current/scripts/prefabs/cave.lua#L578) [自动升级门禁](../../../raw/current/scripts/components/rockybossspawner.lua#L138-L167)
 - 优先使用：外部只读用 `GetRockyBoss()`；主动升级用 `UpgradeRockyToBoss(rocky)`（须给 rocky 实体）；生成节奏由 `OnPostInit` 注册的计时器驱动，不要自行 StartTimer 重名计时器。
-- 重要副作用：`UpgradeRockyToBoss` 用 `ReplacePrefab(rocky, "rocky_boss")` 在旧位置生成大师，再移除石虾。随后若有原群引用，就尝试加回。移除最后一名旧成员会删除空群，因此原群仍有效才可入群。组件为新大师挂死亡和移除监听，死亡后计时器自动重启。[登记与换体](../../../raw/current/scripts/components/rockybossspawner.lua#L48-L77) [替换顺序](../../../raw/current/scripts/mainfunctions.lua#L439-L448) [移除事件](../../../raw/current/scripts/entityscript.lua#L1730-L1752) [成员移除监听](../../../raw/current/scripts/components/herd.lua#L5-L13) [清空成员](../../../raw/current/scripts/components/herd.lua#L127-L149) [空群删除](../../../raw/current/scripts/prefabs/rockyherd.lua#L55-L60)
+- 重要副作用：`UpgradeRockyToBoss` 用 `ReplacePrefab(rocky, "rocky_boss")` 在旧位置生成大师，再移除石虾。随后若有原群引用，就尝试加回。移除最后一名旧成员会删除空群，因此原群仍有效才可入群。组件为新大师挂死亡和移除监听，死亡后计时器自动重启。[登记与换体](../../../raw/current/scripts/components/rockybossspawner.lua#L48-L77) [替换顺序](../../../raw/current/scripts/mainfunctions.lua#L439-L448) [移除事件](../../../raw/current/scripts/entityscript.lua#L1738-L1760) [成员移除监听](../../../raw/current/scripts/components/herd.lua#L5-L13) [清空成员](../../../raw/current/scripts/components/herd.lua#L127-L149) [空群删除](../../../raw/current/scripts/prefabs/rockyherd.lua#L55-L60)
 - 修改边界：仅洞穴分片（地上 TheWorld 无此组件）；rocky 侧依赖 `herdmember`（herdprefab "rockyherd"）与导出的 `IsMaxSize`，见下文接口契约。
 
 ## 关键接口
@@ -28,7 +28,7 @@ status: "active"
 |---|---|---|
 | `UpgradeRockyToBoss(rocky)` | rocky 实体 → 无返回 | 取 `rocky.components.herdmember:GetHerd()`（无该组件会报错）→ `ReplacePrefab(rocky, "rocky_boss")` → 有群引用时尝试 `herd.components.herd:AddMember(rocky_boss)`（原群仍有效才可入群）→ 登记为当前 Boss 并监听其 onremove/death。[升级实现](../../../raw/current/scripts/components/rockybossspawner.lua#L70-L77) |
 | `GetRockyBoss()` | 实体\|nil | 当前 Boss；存读档经 GUID 重连。[components/rockybossspawner.lua:79](../../../raw/current/scripts/components/rockybossspawner.lua#L79 |
-| `OnPostInit()` | — | `worldsettingstimer:AddTimer("rockyboss_timetospawn", ROCKY_BOSS_SPAWNDELAY_BASE + ROCKY_BOSS_SPAWNDELAY_RANDOM, TUNING.SPAWN_ROCKY_BOSS, OnRockyBossTimerDone)` 后 `TryBeginningRockyBossSpawns()`。[components/rockybossspawner.lua:180](../../../raw/current/scripts/components/rockybossspawner.lua#L180 [tuning.lua:9639](../../../raw/current/scripts/tuning.lua#L9639 |
+| `OnPostInit()` | — | `worldsettingstimer:AddTimer("rockyboss_timetospawn", ROCKY_BOSS_SPAWNDELAY_BASE + ROCKY_BOSS_SPAWNDELAY_RANDOM, TUNING.SPAWN_ROCKY_BOSS, OnRockyBossTimerDone)` 后 `TryBeginningRockyBossSpawns()`。[components/rockybossspawner.lua:180](../../../raw/current/scripts/components/rockybossspawner.lua#L180 [tuning.lua:9675-9676](../../../raw/current/scripts/tuning.lua#L9675-L9676 |
 | `OnSave()` | {boss=GUID}, ents | Boss 存在时记录 GUID 并列入 ents 供 LoadPostPass 重连。[components/rockybossspawner.lua:189](../../../raw/current/scripts/components/rockybossspawner.lua#L189 |
 | `LoadPostPass(newents, savedata)` | — | 按 `savedata.boss` 从 newents 找回实体并重新 `RegisterRockyBoss`（重挂监听）。[components/rockybossspawner.lua:202](../../../raw/current/scripts/components/rockybossspawner.lua#L202 |
 | `GetDebugString()` | string | `Rocky exists: %s, Spawning in %.2f (%.2f days)`；读计时器剩余时间。[components/rockybossspawner.lua:213](../../../raw/current/scripts/components/rockybossspawner.lua#L213 |
@@ -37,18 +37,18 @@ status: "active"
 
 ## 关键流程
 
-- 计时启动：`TryBeginningRockyBossSpawns` —— 无活动计时且无 Boss 时 `StartTimer(name, GetRandomWithVariance(15 天 ± 5 天))`；计时被暂停则恢复。[components/rockybossspawner.lua:32](../../../raw/current/scripts/components/rockybossspawner.lua#L32 [tuning.lua:9639](../../../raw/current/scripts/tuning.lua#L9639
+- 计时启动：`TryBeginningRockyBossSpawns` —— 无活动计时且无 Boss 时 `StartTimer(name, GetRandomWithVariance(15 天 ± 5 天))`；计时被暂停则恢复。[components/rockybossspawner.lua:32](../../../raw/current/scripts/components/rockybossspawner.lua#L32 [tuning.lua:9675-9676](../../../raw/current/scripts/tuning.lua#L9675-L9676
 - 计时到点 `OnRockyBossTimerDone`：[components/rockybossspawner.lua:138](../../../raw/current/scripts/components/rockybossspawner.lua#L138
   1. `_herds` 为空 → `DoRockyRegrowth()`：在「生成密度含 rocky」的地形随机取点（远离玩家 `PLAYER_CAMERA_SEE_DISTANCE` 之外），在该点附近刷 4 只 rocky 后返回。[components/rockybossspawner.lua:114](../../../raw/current/scripts/components/rockybossspawner.lua#L114
   2. 否则按群 `membercount` 加权抽群，遍历其成员找第一只 `prefab == "rocky"` 且 `IsAsleep()` 且 `IsMaxSize()` 的候选 → `UpgradeRockyToBoss(member)`；该群无候选换下一群。
-  3. 所有权重群都无候选 → 以 `ROCKY_BOSS_SPAWNDELAY_RETRY_BASE/RANDOM`（1.5 天 ± 0.5 天）重开计时静默重试。[tuning.lua:9642](../../../raw/current/scripts/tuning.lua#L9642
+  3. 所有权重群都无候选 → 以 `ROCKY_BOSS_SPAWNDELAY_RETRY_BASE/RANDOM`（1.5 天 ± 0.5 天）重开计时静默重试。[tuning.lua:9678-9679](../../../raw/current/scripts/tuning.lua#L9678-L9679
 - Boss 跟踪：death 回调清 `_boss`、重启计时并注销两组监听；onremove 回调清 `_boss`、重启计时但不注销监听（实体已移除，无后续事件，属可忽略残留）。[components/rockybossspawner.lua:48](../../../raw/current/scripts/components/rockybossspawner.lua#L48
 - 暂停路径 `TryPauseRockyBossSpawns` 在当前源码中定义但从未被调用（死代码）：群全部移除不会暂停计时，到点后改走补生分支。
 
 ### 与 rocky／rockyherd 的接口契约（本页核验范围）
 
 - rocky 导出 `inst.IsMaxSize`（`scaler.scale >= TUNING.ROCKY_MAX_SCALE`），升级筛选直接调它；`herdmember.herdprefab = "rockyherd"` 保证群籍可回查。[prefabs/rocky.lua:403](../../../raw/current/scripts/prefabs/rocky.lua#L403 [prefabs/rocky.lua:589](../../../raw/current/scripts/prefabs/rocky.lua#L589 [prefabs/rocky.lua:509](../../../raw/current/scripts/prefabs/rocky.lua#L509
-- 体型供给链：rocky 的 `grow` 按 `TUNING.ROCKY_GROW_RATE` 增长 scale 至 `ROCKY_MAX_SCALE`；移速键消费者 `TUNING.ROCKY_WALK_SPEED`（walkspeed/runspeed 同键）。当前值 `ROCKY_WALK_SPEED = 2.7`、`ROCKY_GROW_RATE = (1.2-0.75)/(total_day_time*4.8)`（满生长约 4.8 天），与更新报告改值键 ROCKY_WALK_SPEED 2→2.7、ROCKY_GROW_RATE 40→4.8 天一致。[prefabs/rocky.lua:56](../../../raw/current/scripts/prefabs/rocky.lua#L56 [prefabs/rocky.lua:527](../../../raw/current/scripts/prefabs/rocky.lua#L527 [tuning.lua:2394](../../../raw/current/scripts/tuning.lua#L2394 [tuning.lua:2397](../../../raw/current/scripts/tuning.lua#L2397
+- 体型供给链：rocky 的 `grow` 按 `TUNING.ROCKY_GROW_RATE` 增长 scale 至 `ROCKY_MAX_SCALE`；移速键消费者 `TUNING.ROCKY_WALK_SPEED`（walkspeed/runspeed 同键）。当前值 `ROCKY_WALK_SPEED = 2.7`、`ROCKY_GROW_RATE = (1.2-0.75)/(total_day_time*4.8)`（满生长约 4.8 天），与更新报告改值键 ROCKY_WALK_SPEED 2→2.7、ROCKY_GROW_RATE 40→4.8 天一致。[prefabs/rocky.lua:56](../../../raw/current/scripts/prefabs/rocky.lua#L56 [prefabs/rocky.lua:527](../../../raw/current/scripts/prefabs/rocky.lua#L527 [tuning.lua:2404](../../../raw/current/scripts/tuning.lua#L2404 [tuning.lua:2407](../../../raw/current/scripts/tuning.lua#L2407
 - rockyherd 是非网络化实体，构造即向 TheWorld 注册自身并经 periodicspawner 维持 rocky 数量；Boss 计时器的群权重直接读 `herd.membercount`。[prefabs/rockyherd.lua:55](../../../raw/current/scripts/prefabs/rockyherd.lua#L55
 
 ## 典型接入
@@ -90,3 +90,4 @@ end
 相关：[[reference/components/herdmember]]、[[reference/components/herd]]、[[reference/components/timer]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

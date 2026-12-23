@@ -1,12 +1,12 @@
 ---
 title: "pearldecorationscore"
 created: "2026-10-28"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: component
 summary: "蟹后小屋装饰评分组件：按占地网格周期统计 19 类装饰（地板/花卉/蜂箱/奖杯鱼/挂饰等）换算 0~100 分，推世界事件驱动解锁与商店配方。"
 aliases: ["珍珠装饰评分", "蟹后小屋评分", "pearldecorationscore"]
 tags: [component, building]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/pearldecorationscore.lua", "prefabs/hermithouse.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,8 +19,8 @@ status: active
 
 - 职责与适用：挂在每座蟹后小屋（hermithouse）上（[装配](../../../raw/current/scripts/prefabs/hermithouse.lua#L852-L857)），仅在与珍珠 Friendship 解锁并启用后统计周围装饰对总分 0~100 的贡献；默认关闭，`Enable` 后才开始计数。
 - 优先使用：查询得分 `GetScore`／`IsEnabled`（[L199-L201](../../../raw/current/scripts/components/pearldecorationscore.lua#L199-L201)、[L639-L641](../../../raw/current/scripts/components/pearldecorationscore.lua#L639-L641)）；判"实体是否算进这块地"用 `IsPointWithin`／`IsEntityWithin`（[L430-L469](../../../raw/current/scripts/components/pearldecorationscore.lua#L430-L469)，小屋搬家判定也在用，[消费](../../../raw/current/scripts/prefabs/hermithouse.lua#L669)）。
-- 重要副作用：评分更新与启停推世界事件 `pearldecorationscore_updatescore`／`_updatestatus`／`_evaluatescores`；小屋、茶铺、寄居蟹都监听（[hermithouse](../../../raw/current/scripts/prefabs/hermithouse.lua#L299-L300)、[teashop](../../../raw/current/scripts/prefabs/hermitcrab_teashop.lua#L427)、[hermitcrab](../../../raw/current/scripts/prefabs/hermitcrab.lua#L1549)）。
-- 修改边界：组件只读周围世界（FindEntities + 地块查询）不改装饰物；分值表与上限全在 `TUNING.HERMITCRAB_DECOR_*`（[tuning](../../../raw/current/scripts/tuning.lua#L9157-L9230)）。
+- 重要副作用：评分更新与启停推世界事件 `pearldecorationscore_updatescore`／`_updatestatus`／`_evaluatescores`；小屋、茶铺、寄居蟹都监听（[hermithouse](../../../raw/current/scripts/prefabs/hermithouse.lua#L299-L300)、[teashop](../../../raw/current/scripts/prefabs/hermitcrab_teashop.lua#L431)、[hermitcrab](../../../raw/current/scripts/prefabs/hermitcrab.lua#L1549)）。
+- 修改边界：组件只读周围世界（FindEntities + 地块查询）不改装饰物；分值表与上限全在 `TUNING.HERMITCRAB_DECOR_*`（[tuning](../../../raw/current/scripts/tuning.lua#L9192-L9265)）。
 
 ## 关键接口
 
@@ -65,3 +65,4 @@ status: active
 
 相关：[[reference/components/hermitcrab_relocation_manager]]（搬家与钓鱼标记管理）。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

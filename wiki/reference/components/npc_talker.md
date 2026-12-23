@@ -1,12 +1,12 @@
 ---
 title: "npc_talker"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "NPC 台词队列：Say/Chatter 入队文本与声音回调，由宿主（大脑）驱动 DoNextLine 逐行播出，支持覆盖与可被打断语义。"
 aliases: ["NPC说话队列", "npc_talker"]
 tags: [component, callback, ai]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/npc_talker.lua", "prefabs/wagstaff_npc.lua", "brains/hermitcrabbrain.lua"]
 reliability: verified
 validation: source-reviewed
@@ -64,3 +64,4 @@ end
 - 源码审阅：2026-10-28，Steam buildid 26230496；组件全文、wagstaff_npc 挂接参数、hermitcrabbrain 驱动方式；charlie_npc/stalker 消费点经 grep 核验。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 brains/hermitcrabbrain.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 1 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

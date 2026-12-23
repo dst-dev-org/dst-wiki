@@ -1,12 +1,12 @@
 ---
 title: "timer"
 created: "2026-10-12"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "用具名秒数倒计时触发完成事件，支持刷新、暂停与保存，明确取消和离线推进边界。"
 aliases: ["具名倒计时", "定时关闭箱子", "刷新计时器", "计时器暂停", "timer"]
 tags: [component, mechanism, event, lifecycle, post-init, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/timer.lua", "components/container.lua", "prefabs/treasurechest.lua", "prefabs/foodbuffs.lua", "entityscript.lua", "mainfunctions.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：实体上的多个具名倒计时，以秒为单位；到点发宿主 `timerdone`。不自带周期效果、技能资格或 Buff 管理；技能充能用 [[reference/components/rechargeable]]，限时效果组合 [[reference/components/debuff]]。[timer.lua:31](../../../raw/current/scripts/components/timer.lua#L31
 - 优先使用：首次 StartTimer，刷新选 StopTimer → StartTimer；只改现有剩余用 SetTimeLeft，保留原暂停状态。[timer.lua:36](../../../raw/current/scripts/components/timer.lua#L36 [timer.lua:104](../../../raw/current/scripts/components/timer.lua#L104
 - 重要副作用：同名再次 StartTimer 被拒绝；完成时先删计时记录，再发事件，监听器可重启同名计时。[timer.lua:31](../../../raw/current/scripts/components/timer.lua#L31 [timer.lua:37](../../../raw/current/scripts/components/timer.lua#L37
-- 修改边界：本页服务端计时；组件没有网络同步或客户端倒计时展示。只需不保存的单次任务可直接用 DoTaskInTime；有保存需求用本组件并确保读档工厂仍添加它。[timer.lua:122](../../../raw/current/scripts/components/timer.lua#L122 [entityscript.lua:1547](../../../raw/current/scripts/entityscript.lua#L1547
+- 修改边界：本页服务端计时；组件没有网络同步或客户端倒计时展示。只需不保存的单次任务可直接用 DoTaskInTime；有保存需求用本组件并确保读档工厂仍添加它。[timer.lua:122](../../../raw/current/scripts/components/timer.lua#L122 [entityscript.lua:1555](../../../raw/current/scripts/entityscript.lua#L1555
 
 ## 关键接口
 
@@ -37,7 +37,7 @@ status: active
 
 OnSave 记剩余、暂停、初始时长；OnLoad 对保存的同名项 Stop 后重建，不清理保存表之外的工厂预设项。宿主先建工厂／PostInit，再加载组件数据；不要在读档后的其他回调无条件重启全部时长。[timer.lua:122](../../../raw/current/scripts/components/timer.lua#L122 [timer.lua:135](../../../raw/current/scripts/components/timer.lua#L135 [mainfunctions.lua:388](../../../raw/current/scripts/mainfunctions.lua#L388 [mainfunctions.lua:503](../../../raw/current/scripts/mainfunctions.lua#L503
 
-LongUpdate(dt) 对**所有项，包括暂停项**扣 dt，再通过 SetTimeLeft 截断；运行项重排任务，不在该循环同步发完成事件。主动移除 timer 组件会取消任务；宿主 Remove 则取消其待执行任务，不发 timerdone，玩法清理不能只依赖完成事件。[timer.lua:144](../../../raw/current/scripts/components/timer.lua#L144 [timer.lua:6](../../../raw/current/scripts/components/timer.lua#L6 [entityscript.lua:1741](../../../raw/current/scripts/entityscript.lua#L1741
+LongUpdate(dt) 对**所有项，包括暂停项**扣 dt，再通过 SetTimeLeft 截断；运行项重排任务，不在该循环同步发完成事件。主动移除 timer 组件会取消任务；宿主 Remove 则取消其待执行任务，不发 timerdone，玩法清理不能只依赖完成事件。[timer.lua:144](../../../raw/current/scripts/components/timer.lua#L144 [timer.lua:6](../../../raw/current/scripts/components/timer.lua#L6 [entityscript.lua:1749-1754](../../../raw/current/scripts/entityscript.lua#L1749-L1754
 
 ## 典型接入
 
@@ -98,3 +98,4 @@ Close() 无 doer 时遍历所有开箱者，沿用正常界面／回调／事件
 
 相关：[[reference/components/container#关键接口]]；[[reference/components/debuffable#保存恢复与移除]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

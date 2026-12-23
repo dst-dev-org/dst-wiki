@@ -1,12 +1,12 @@
 ---
 title: AddRoom 注册世界生成房间
 created: "2026-12-03"
-updated: "2026-12-03"
+updated: "2026-12-20"
 type: api
 summary: 在 modworldgenmain.lua 注册命名房间模板，由本轮选中的任务按名称引用后参与新世界的节点生成。
 aliases: [AddRoom, 添加世界生成房间, 自定义地皮房间, 房间注册了不生成, room_choices, modworldgenmain]
 tags: [modding, worldgen]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - modutil.lua
   - mods.lua
@@ -51,7 +51,7 @@ size_class: simple
 ## 关键流程
 
 1. **加载模组入口。** `AddRoom` 由 `CreateEnvironment` 注入，位于 `isworldgen` 提前返回之前。普通加载也有该接口，并先执行 `modworldgenmain.lua` 再执行 `modmain.lua`。前端部分加载用两份独立的临时脚本环境，依次执行 `modservercreationmain.lua` 和 `modworldgenmain.lua`。两个入口调用 `AddRoom` 都写入同一 Lua 状态的 `map/rooms` 注册表。一个入口登记成功后，另一个入口的同名登记会被拒绝。发起实际生成时传入模组索引，生成脚本恢复索引并用 `LoadMods(true)` 重新执行 `modworldgenmain.lua`。加载细节见 [[reference/api/loading/modimport#关键流程|三个入口的加载路径]]。[注入调用](../../../../raw/current/scripts/mods.lua#L298-L319) [注入门禁](../../../../raw/current/scripts/modutil.lua#L430-L438) [普通加载](../../../../raw/current/scripts/main.lua#L374-L399) [前端环境与入口](../../../../raw/current/scripts/mods.lua#L384-L406) [登记包装器](../../../../raw/current/scripts/modutil.lua#L302-L305) [注册表与重名检查](../../../../raw/current/scripts/map/rooms.lua#L5-L37) [生成参数](../../../../raw/current/scripts/screens/worldgenscreen.lua#L105-L115) [生成加载](../../../../raw/current/scripts/worldgen_main.lua#L136-L148) [入口顺序](../../../../raw/current/scripts/mods.lua#L539-L545)
-2. **选任务再取房间。** `Level:ChooseTasks` 按本轮 `task_set` 取任务集并选任务，把结果交给生成图。对任务的 `room_choices`，`Story:GenerateNodesFromTask` 按名取房间。房间读取先找模组定义，再找原版定义，取到后复制模板、写入 `name`、补默认 `type` 并应用该名称的房间修改回调。随后处理房间内容，构造节点。[选任务](../../../../raw/current/scripts/map/level.lua#L89-L109) [任务入列](../../../../raw/current/scripts/map/level.lua#L123-L149) [传入生成](../../../../raw/current/scripts/worldgen_main.lua#L402-L422) [构造生成图](../../../../raw/current/scripts/map/forest_map.lua#L493-L499) [查名](../../../../raw/current/scripts/map/rooms.lua#L8-L16) [复制与修改](../../../../raw/current/scripts/map/storygen.lua#L98-L116) [按数量取房间](../../../../raw/current/scripts/map/storygen.lua#L1262-L1282) [节点创建](../../../../raw/current/scripts/map/storygen.lua#L1339-L1350)
+2. **选任务再取房间。** `Level:ChooseTasks` 按本轮 `task_set` 取任务集并选任务，把结果交给生成图。对任务的 `room_choices`，`Story:GenerateNodesFromTask` 按名取房间。房间读取先找模组定义，再找原版定义，取到后复制模板、写入 `name`、补默认 `type` 并应用该名称的房间修改回调。随后处理房间内容，构造节点。[选任务](../../../../raw/current/scripts/map/level.lua#L89-L109) [任务入列](../../../../raw/current/scripts/map/level.lua#L123-L149) [传入生成](../../../../raw/current/scripts/worldgen_main.lua#L402-L422) [构造生成图](../../../../raw/current/scripts/map/forest_map.lua#L503-L509) [查名](../../../../raw/current/scripts/map/rooms.lua#L8-L16) [复制与修改](../../../../raw/current/scripts/map/storygen.lua#L98-L116) [按数量取房间](../../../../raw/current/scripts/map/storygen.lua#L1262-L1282) [节点创建](../../../../raw/current/scripts/map/storygen.lua#L1339-L1350)
 
 ## 典型接入
 
@@ -77,13 +77,13 @@ AddTaskPreInit("Make a pick", function(task)
 end)
 ```
 
-- **核对生成日志**　若本轮 `Make a pick` 保留该引用，预期在生成日志中看到 `[AddRoom demo] Preparing room ` 加实际房间名。这条日志只确认生成流程已取到房间并执行了 `contents.fn` 中的打印。后续仍需创建节点并通过地图提交，才能继续转换成地块地图。如果 `forest_map.Generate` 返回 `nil`，外层生成循环可能重试并再次打印。需要撤销时移除这两处登记，再用新测试世界验证。[生成日志入口](../../../../raw/current/scripts/worldgen_main.lua#L111-L112) [房间处理](../../../../raw/current/scripts/map/storygen.lua#L1262-L1282) [节点创建](../../../../raw/current/scripts/map/storygen.lua#L1318-L1350) [生成图](../../../../raw/current/scripts/map/forest_map.lua#L493-L499) [地图提交与转换](../../../../raw/current/scripts/map/forest_map.lua#L520-L527) [生成重试](../../../../raw/current/scripts/worldgen_main.lua#L418-L435)
+- **核对生成日志**　若本轮 `Make a pick` 保留该引用，预期在生成日志中看到 `[AddRoom demo] Preparing room ` 加实际房间名。这条日志只确认生成流程已取到房间并执行了 `contents.fn` 中的打印。后续仍需创建节点并通过地图提交，才能继续转换成地块地图。如果 `forest_map.Generate` 返回 `nil`，外层生成循环可能重试并再次打印。需要撤销时移除这两处登记，再用新测试世界验证。[生成日志入口](../../../../raw/current/scripts/worldgen_main.lua#L111-L112) [房间处理](../../../../raw/current/scripts/map/storygen.lua#L1262-L1282) [节点创建](../../../../raw/current/scripts/map/storygen.lua#L1318-L1350) [生成图](../../../../raw/current/scripts/map/forest_map.lua#L503-L509) [地图提交与转换](../../../../raw/current/scripts/map/forest_map.lua#L530-L537) [生成重试](../../../../raw/current/scripts/worldgen_main.lua#L418-L435)
 
 ## 常见陷阱与限制
 
 - **已登记但没有节点**　先核对实际生成有无加载模组、本轮任务集是否选入目标任务，以及该任务是否保留同名的正数量引用。把示例数量改为 `0`，本项不会查询房间或打印示例日志。若正数量引用拼错名称且没有同名定义，取房间处会触发 `Couldn't find room with name` 断言。[已选任务](../../../../raw/current/scripts/map/level.lua#L123-L149) [按名查找与断言](../../../../raw/current/scripts/map/storygen.lua#L1262-L1282)
 - **旧教程里的 `GROUND`**　新写房间优先用 `WORLD_TILES`。本版内置 `WORLD_TILES.FOREST` 注册时沿用旧静态编号，和 `GROUND.FOREST` 同为 `7`。没有旧静态编号的普通陆地地块在从 `256` 开始的登记区间分配。生成脚本里的 `IsLandTile` 接受旧陆地与现行陆地编号区间。[旧森林编号](../../../../raw/current/scripts/constants.lua#L685-L695) [陆地编号范围](../../../../raw/current/scripts/constants.lua#L809-L824) [地块区间登记](../../../../raw/current/scripts/tiledefs.lua#L88-L91) [森林地块声明](../../../../raw/current/scripts/tiledefs.lua#L597-L600) [选择编号并登记](../../../../raw/current/scripts/tilemanager.lua#L128-L158) [陆地判定](../../../../raw/current/scripts/tilegroups.lua#L3-L13)
-- **节点存在，但地皮或内容与预期不同**　生成器向 `WorldSim` 注册 `ValidateGroundTile`。引擎调用该回调时，噪声地块返回 `WORLD_TILES.DIRT`，其余判为非陆地的地块返回 `WORLD_TILES.ROCKY`，剩余地块保留传入值。放置实体时，`Node:AddEntity` 另读候选落点的实际地块，判为非陆地便跳过该次放置。[地块校验函数与注册](../../../../raw/current/scripts/map/forest_map.lua#L371-L384) [读取并检查实际落点](../../../../raw/current/scripts/map/graphnode.lua#L238-L245)
+- **节点存在，但地皮或内容与预期不同**　生成器向 `WorldSim` 注册 `ValidateGroundTile`。引擎调用该回调时，噪声地块返回 `WORLD_TILES.DIRT`，其余判为非陆地的地块返回 `WORLD_TILES.ROCKY`，剩余地块保留传入值。放置实体时，`Node:AddEntity` 另读候选落点的实际地块，判为非陆地便跳过该次放置。[地块校验函数与注册](../../../../raw/current/scripts/map/forest_map.lua#L381-L394) [读取并检查实际落点](../../../../raw/current/scripts/map/graphnode.lua#L238-L245)
 - **取房间时回调报错**　生成日志出现 `error calling RoomPreInit: <房间名> in mod ...` 时，沿堆栈查该模组的房间回调。回调在取房间时执行，先于 `contents.fn`。生成端会记录错误并抛出异常，中止当前生成。地图尝试循环的重试分支在 `forest_map.Generate` 正常返回 `nil` 时才进入。通用处理见 [[reference/api/worldgen/add-task#关键流程|PreInit 回调的错误处理]]。[取用房间与回调](../../../../raw/current/scripts/map/storygen.lua#L98-L116) [房间内容处理](../../../../raw/current/scripts/map/storygen.lua#L1262-L1282) [包装时加入类型与键](../../../../raw/current/scripts/mods.lua#L818-L838) [错误日志](../../../../raw/current/scripts/mods.lua#L153-L166) [记录并抛错](../../../../raw/current/scripts/mods.lua#L584-L598) [生成重试](../../../../raw/current/scripts/worldgen_main.lua#L418-L435)
 
 ## 验证记录
@@ -91,5 +91,6 @@ end)
 - 源码审阅（2026-12-03，Steam buildid 26797476）覆盖加载、查名与登记、地表任务及房间消费、地块校验和落点过滤的 Lua 分支，以及回调抛错与生成重试。
 - 未覆盖引擎调用地块校验的具体时机、地形布点、实际地图落点与种子差异。
 - 未运行游戏。示例日志为按 Lua 源码推导的预期，核对范围止于房间内容回调中的打印。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/api/worldgen/index|世界生成 API]]。

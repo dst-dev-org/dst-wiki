@@ -1,13 +1,13 @@
 ---
 title: "preserver"
 created: "2026-10-11"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: "component"
 summary: "按直接持有者控制物品腐败和温度变化倍率，区分减慢、暂停与反向恢复。"
 aliases: ["保鲜背包", "背包放冰箱", "嵌套容器保鲜", "防腐", "反鲜", "暂停腐败", "容器保鲜", "preserver"]
 tags: ["component", "item", "mechanism"]
-dst_build: "steam-buildid:26335394"
-sources: ["components/perishable.lua", "components/preserver.lua", "components/temperature.lua", "modutil.lua", "prefabs/backpack.lua"]
+dst_build: "steam-buildid:27519578"
+sources: ["components/perishable.lua", "components/preserver.lua", "components/temperature.lua", "modutil.lua", "prefabs/backpack.lua", "tuning.lua"]
 reliability: "verified"
 validation: "source-reviewed"
 status: "active"
@@ -17,10 +17,10 @@ status: "active"
 
 ## 快速判断
 
-- 职责与适用：加在直接持有者／容器上，为内部物品提供倍率；不提供格子，也不自动传到任意嵌套层。[components/perishable.lua:68](../../../raw/current/scripts/components/perishable.lua#L68)
+- 职责与适用：加在直接持有者／容器上，为内部物品提供倍率；不提供格子，也不自动传到任意嵌套层。[components/perishable.lua:172-174](../../../raw/current/scripts/components/perishable.lua#L172-L174)
 - 优先使用：SetPerishRateMultiplier 控腐败；SetTemperatureRateMultiplier 控 temperature 更新倍率，两个效果分开。[components/preserver.lua:8](../../../raw/current/scripts/components/preserver.lua#L8) [components/temperature.lua:333](../../../raw/current/scripts/components/temperature.lua#L333)
-- 重要副作用：preserver 比 fridge 标签分支优先；负腐败倍率可以恢复时间，但环境分支仍会参与。[components/perishable.lua:79](../../../raw/current/scripts/components/perishable.lua#L79) [components/perishable.lua:133](../../../raw/current/scripts/components/perishable.lua#L133)
-- 修改边界：倍率 0 不等于所有状态下永久保鲜，frozen 低温分支可能改写倍率；设置温度倍率也不等于把物品恒定到某温度。[components/perishable.lua:112](../../../raw/current/scripts/components/perishable.lua#L112) [components/temperature.lua:514](../../../raw/current/scripts/components/temperature.lua#L514)
+- 重要副作用：preserver 比 fridge 标签分支优先；负腐败倍率可以恢复时间。持有者的吸热器和装备可能触发冰箱制冷，制冷倍率与当前倍率取较小值。[components/perishable.lua:63-116](../../../raw/current/scripts/components/perishable.lua#L63-L116) [components/perishable.lua:192](../../../raw/current/scripts/components/perishable.lua#L192)
+- 修改边界：低温冻结分支保留已有零倍率或负倍率；设置温度倍率也不等于把物品恒定到某温度。[components/perishable.lua:138-144](../../../raw/current/scripts/components/perishable.lua#L138-L144) [components/temperature.lua:514](../../../raw/current/scripts/components/temperature.lua#L514)
 
 ## 关键接口
 
@@ -34,7 +34,7 @@ status: "active"
 
 ### 让原版背包内物品以四分之一基础速率腐败
 
-以下放目标模组 `modmain.lua`，不新增资源，不改背包格子。服务端在 backpack 加 preserver，影响直接存入该包且由 perishable 更新的物品。[prefabs/backpack.lua:277](../../../raw/current/scripts/prefabs/backpack.lua#L277) [components/perishable.lua:79](../../../raw/current/scripts/components/perishable.lua#L79) [modutil.lua:593](../../../raw/current/scripts/modutil.lua#L593)
+以下放目标模组 `modmain.lua`，不新增资源，不改背包格子。服务端在 backpack 加 preserver，影响直接存入该包且由 perishable 更新的物品。[prefabs/backpack.lua:277](../../../raw/current/scripts/prefabs/backpack.lua#L277) [components/perishable.lua:63-89](../../../raw/current/scripts/components/perishable.lua#L63-L89) [modutil.lua:593](../../../raw/current/scripts/modutil.lua#L593)
 
 ```lua
 AddPrefabPostInit("backpack", function(inst)
@@ -48,12 +48,13 @@ end)
 
 ## 常见陷阱与限制
 
-- **背包放进冰箱就能保鲜内部食物**：原版普通 backpack 明确 `cangoincontainer = false`，不能直接放入冰箱等容器。若模组另行允许嵌套，perishable 仍读取食物的直接 owner，不沿 GetGrandOwner 继承外层冰箱的保鲜效果；应给实际持有食物的背包配置 preserver。[背包容器资格](../../../raw/current/scripts/prefabs/backpack.lua#L268-L269)、[直接持有者与倍率](../../../raw/current/scripts/components/perishable.lua#L68-L85)
-- **0 永远不腐败**：低温 frozen 分支可替换倍率；其他消耗／替换逻辑也不由 preserver 禁用。按物品标签与环境核验。[components/perishable.lua:112](../../../raw/current/scripts/components/perishable.lua#L112)
-- **负倍率必定复活／生成新物品**：只将剩余时间向 perishtime 上限恢复；已经 Perish 替换／删除的实体无法靠此恢复。[components/perishable.lua:133](../../../raw/current/scripts/components/perishable.lua#L133) [components/perishable.lua:277](../../../raw/current/scripts/components/perishable.lua#L277)
+- **背包放进冰箱就能保鲜内部食物**：原版普通 backpack 明确 `cangoincontainer = false`，不能直接放入冰箱等容器。若模组另行允许嵌套，perishable 仍读取食物的直接 owner，不沿 GetGrandOwner 继承外层冰箱的保鲜效果；应给实际持有食物的背包配置 preserver。[背包容器资格](../../../raw/current/scripts/prefabs/backpack.lua#L268-L269)、[直接持有者](../../../raw/current/scripts/components/perishable.lua#L157-L164)、[倍率读取](../../../raw/current/scripts/components/perishable.lua#L63-L68)
+- **低温会让负倍率停止恢复**：环境温度低于 0、物品带 `frozen` 且未启用 `frozenfiremult` 时，潮湿修正后的倍率与 `PERISH_COLD_FROZEN_MULT`（原版 0）取较小值。其余低温情形乘冬季倍率。`preserver` 只影响计时，无法阻止其他逻辑消耗或替换物品。[低温判定](../../../raw/current/scripts/components/perishable.lua#L134-L154) [冻结倍率](../../../raw/current/scripts/tuning.lua#L2087)
+- **负倍率必定复活／生成新物品**：只将剩余时间向 perishtime 上限恢复；已经 Perish 替换／删除的实体无法靠此恢复。[components/perishable.lua:192](../../../raw/current/scripts/components/perishable.lua#L192) [components/perishable.lua:336](../../../raw/current/scripts/components/perishable.lua#L336)
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。低温冻结分支在潮湿修正后取较小倍率，已有零或负值保留。制冷也可来自持有者或装备。仅静态核对，未实机测试。
 - 局部增补：2026-10-27，Steam buildid 26148036；核验普通 backpack 的 cangoincontainer=false 与 perishable 的直接 owner 倍率分支，补明原版限制及模组允许嵌套时的条件。未审校全部背包／冰箱过滤或模组 Hook，原倍率／温度及示例覆盖沿用既有记录；未运行游戏。
 - 版本增量复核 26148036（2026-10-25）：锚点重定位 1 处（perishable Perish 定义 -2，显示标签同步）；perishable.lua 本版两处改动（Update 酸雨分支追加 `CanPointHaveAcidRain` 位置门控于 :98、AddTime 移除 updatetask 门控即未启动计时也可加时，C-15）均不在本页引用面，倍率结论逐访问条件保留；preserver／temperature／backpack／modutil 未变。依据：组内共享 perishable diff＋变更清单命中 components/perishable.lua。
 - 源码依据复核：2026-10-17，Steam buildid 25643519；核对范围：直接 owner 消费、正／零／负腐败倍率及 frozen 改写、温度倍率入口与背包示例，依据见上文对应锚点；未覆盖全部环境／嵌套容器组合，不保证固定总保质期。

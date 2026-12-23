@@ -1,12 +1,12 @@
 ---
 title: "poppable"
 created: "2026-10-23"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "为气球类实体提供单次爆破回调入口，分清触发锁、攻击效果、装备清理与持久化的责任。"
 aliases: ["气球爆破", "气球受击爆炸", "气球爆破回调", "一次性爆破", "poppable"]
 tags: [component, item, callback, actions, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/poppable.lua", "prefabs/balloons_common.lua", "prefabs/balloon.lua", "prefabs/balloonvest.lua", "actions.lua", "stategraphs/SGcatcoon.lua", "components/combat.lua"]
 reliability: verified
 validation: source-reviewed
@@ -33,14 +33,14 @@ status: active
 ### 原版触发与效果分工
 
 - **受击致死入口：** 共享构造给气球 health 设最大生命 1、`nofadeout = true` 并监听 `death`；`ondeath` 才调用 Pop。不是 poppable 自己监听 attacked 或自动扣血。[死亡转发](../../../raw/current/scripts/prefabs/balloons_common.lua#L130-L149)
-- **猫玩入口：** CATPLAYGROUND／CATPLAYAIR 优先调用 cattoy，只有没有 cattoy 才进入 poppable 分支。SGcatcoon 的地面拍打、空中扑抓状态在各自时间点执行 BufferedAction；不是通用玩家右键菜单。[动作分支](../../../raw/current/scripts/actions.lua#L3882-L3888) [空中分支](../../../raw/current/scripts/actions.lua#L3911-L3916) [SG 映射](../../../raw/current/scripts/stategraphs/SGcatcoon.lua#L5-L10) [地面执行](../../../raw/current/scripts/stategraphs/SGcatcoon.lua#L342-L364) [空中执行](../../../raw/current/scripts/stategraphs/SGcatcoon.lua#L373-L394)
+- **猫玩入口：** CATPLAYGROUND／CATPLAYAIR 优先调用 cattoy，只有没有 cattoy 才进入 poppable 分支。SGcatcoon 的地面拍打、空中扑抓状态在各自时间点执行 BufferedAction；不是通用玩家右键菜单。[动作分支](../../../raw/current/scripts/actions.lua#L3883-L3889) [空中分支](../../../raw/current/scripts/actions.lua#L3912-L3917) [SG 映射](../../../raw/current/scripts/stategraphs/SGcatcoon.lua#L5-L10) [地面执行](../../../raw/current/scripts/stategraphs/SGcatcoon.lua#L342-L364) [空中执行](../../../raw/current/scripts/stategraphs/SGcatcoon.lua#L373-L394)
 - **气球背心其他入口：** `balloonvest` 的防溺水回调、fueled 耗尽回调都转 Pop；它们共享同一个一次性锁，而非各自再爆一次。[防溺水](../../../raw/current/scripts/prefabs/balloonvest.lua#L40-L42) [服务端配置](../../../raw/current/scripts/prefabs/balloonvest.lua#L67-L87) [耗尽转发](../../../raw/current/scripts/prefabs/balloons_common.lua#L189-L191)
 
 ## 典型接入
 
 ### 爆破前调整普通气球的基础伤害，保留动画、范围攻击与删除
 
-完整代码放入现有模组 `modmain.lua`，无需新增资源，仅作用于 `balloon`。包装原回调以保持原爆破流程；10 是本例选定的战斗基础伤害，不保证最终扣血恰好 10。气球范围攻击继续走 combat 的目标过滤与伤害计算，详见 [[reference/components/combat]]。[伤害 setter](../../../raw/current/scripts/components/combat.lua#L222-L224) [无武器基础伤害](../../../raw/current/scripts/components/combat.lua#L889-L902) [范围攻击](../../../raw/current/scripts/components/combat.lua#L1312-L1339)
+完整代码放入现有模组 `modmain.lua`，无需新增资源，仅作用于 `balloon`。包装原回调以保持原爆破流程；10 是本例选定的战斗基础伤害，不保证最终扣血恰好 10。气球范围攻击继续走 combat 的目标过滤与伤害计算，详见 [[reference/components/combat]]。[伤害 setter](../../../raw/current/scripts/components/combat.lua#L220-L222) [无武器基础伤害](../../../raw/current/scripts/components/combat.lua#L889-L902) [范围攻击](../../../raw/current/scripts/components/combat.lua#L1312-L1339)
 
 ```lua
 AddPrefabPostInit("balloon", function(inst)
@@ -93,3 +93,4 @@ end)
 - 游戏运行：未运行；需实测致死／猫玩／耗尽等入口、基础伤害与实际受伤、延迟攻击／删除、穿戴骑乘与保存读档。
 - 结构检查：页面格式／本地链接、源码引用严格检查及完整 modmain 的 Lua 5.1 语法检查通过。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "sanity"
 created: "2026-10-12"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: component
 summary: "修改精神值与上限、持续精神贡献和启蒙状态，区分主模拟真值与 sanity_replica 同步给客户端的状态和数值。"
 aliases: ["精神值", "精神上限", "回精神", "精神每分钟提升三点", "持续精神恢复", "启蒙", "sanity", "sanity_replica", "精神值同步", "sanitydirty", "GetPercentNetworked"]
 tags: [component, lifecycle, mechanism, server-client, network-sync]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["components/sanity.lua", "components/equippable.lua", "components/health.lua", "prefabs/player_common.lua", "prefabs/wintersfeastbuff.lua", "util/sourcemodifierlist.lua", "modutil.lua", "entityscript.lua", "tuning.lua", "components/sanity_replica.lua", "entityreplica.lua", "prefabs/player_classified.lua", "constants.lua", "widgets/statusdisplays.lua", "widgets/sanitybadge.lua", "mods.lua", "mainfunctions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -37,7 +37,7 @@ status: active
 
 ### 精神值同步与客户端事件
 
-**改数值用主模拟的 `components.sanity`，读显示用 `replica.sanity`。** 玩家工厂在[分端](../../../raw/current/scripts/prefabs/player_common.lua#L2611-L2614)后先[生成并挂接 player_classified](../../../raw/current/scripts/prefabs/player_common.lua#L2645-L2646)，再[添加 sanity](../../../raw/current/scripts/prefabs/player_common.lua#L2771-L2773)。`AddComponent` [先复制再构造](../../../raw/current/scripts/entityscript.lua#L648-L656)。`sanity` 在[复制表](../../../raw/current/scripts/entityreplica.lua#L22)中，主模拟和按标签复制的客户端均通过 [ReplicateComponent](../../../raw/current/scripts/entityreplica.lua#L34-L59) 加载 `components/sanity_replica.lua`。主模拟指定[同步目标](../../../raw/current/scripts/prefabs/player_common.lua#L1014-L1016)，不能假定每个可见玩家的数值都已送到本机。
+**改数值用主模拟的 `components.sanity`，读显示用 `replica.sanity`。** 玩家工厂在[分端](../../../raw/current/scripts/prefabs/player_common.lua#L2612-L2615)后先[生成并挂接 player_classified](../../../raw/current/scripts/prefabs/player_common.lua#L2646-L2647)，再[添加 sanity](../../../raw/current/scripts/prefabs/player_common.lua#L2772-L2774)。`AddComponent` [先复制再构造](../../../raw/current/scripts/entityscript.lua#L648-L656)。`sanity` 在[复制表](../../../raw/current/scripts/entityreplica.lua#L22)中，主模拟和按标签复制的客户端均通过 [ReplicateComponent](../../../raw/current/scripts/entityreplica.lua#L34-L59) 加载 `components/sanity_replica.lua`。主模拟指定[同步目标](../../../raw/current/scripts/prefabs/player_common.lua#L1014-L1016)，不能假定每个可见玩家的数值都已送到本机。
 
 | 数据位置 | 写入与读取 |
 |---|---|
@@ -73,14 +73,14 @@ end)
 
 ### 装备、随身物品与附近光环如何选择
 
-- 装备贡献：Recalc 从 inventory.equipslots 汇总装备贡献，`SANITY_DAPPERNESS = 1`。普通物品栏里有 equippable.dapperness 不生效。卸下即不再汇总，无需自己撤销速率任务。[sanity.lua:510](../../../raw/current/scripts/components/sanity.lua#L510-L523)、[取值](../../../raw/current/scripts/components/equippable.lua#L196-L211)、[系数](../../../raw/current/scripts/tuning.lua#L2183)
+- 装备贡献：Recalc 从 inventory.equipslots 汇总装备贡献，`SANITY_DAPPERNESS = 1`。普通物品栏里有 equippable.dapperness 不生效。卸下即不再汇总，无需自己撤销速率任务。[sanity.lua:510](../../../raw/current/scripts/components/sanity.lua#L510-L523)、[取值](../../../raw/current/scripts/components/equippable.lua#L196-L211)、[系数](../../../raw/current/scripts/tuning.lua#L2193)
 - 仅持有者受益：用 inventoryitem 的实际持有范围决定给哪个人物挂 externalmodifiers，转移／掉落时移除旧人物项；机制链接 [[reference/components/inventoryitem#生命周期]]，来源删除只是兜底清理。
 - 附近实体光环：Recalc 按 sanityaura 标签找周围实体并排除 INLIMBO；不要把入栏物品当稳定世界光环。发送值／范围／去重见 [[reference/components/sanityaura#关键接口]]。[sanity.lua:488](../../../raw/current/scripts/components/sanity.lua#L488)、[:546](../../../raw/current/scripts/components/sanity.lua#L546)
 
 ## 生命周期
 
-- 构造启动组件更新；OnUpdate 在无敌、出生保护、睡眠、传送和`ignore` 且无 `redirect`下暂停速率计算。直接 DoDelta 的限制仅 redirect／ignore，不能把持续更新的限制推广到所有入口。[sanity.lua:122](../../../raw/current/scripts/components/sanity.lua#L122)、[:377](../../../raw/current/scripts/components/sanity.lua#L377)、[:437](../../../raw/current/scripts/components/sanity.lua#L437-L452)、[无敌检查](../../../raw/current/scripts/components/health.lua#L485-L488)
-- OnSave 保存 current／sane／mode，不保存持续修饰列表、上限或强制状态来源；OnLoad 恢复，存档有 current 时调用 DoDelta(0)。组件没有自己的 OnRemoveFromEntity；宿主 RemoveComponent 会停止更新。[sanity.lua:258](../../../raw/current/scripts/components/sanity.lua#L258-L276)、[entityscript.lua:670](../../../raw/current/scripts/entityscript.lua#L670-L682)、[:1928](../../../raw/current/scripts/entityscript.lua#L1928)
+- 构造启动组件更新；OnUpdate 在无敌、出生保护、睡眠、传送和`ignore` 且无 `redirect`下暂停速率计算。直接 DoDelta 的限制仅 redirect／ignore，不能把持续更新的限制推广到所有入口。[sanity.lua:122](../../../raw/current/scripts/components/sanity.lua#L122)、[:377](../../../raw/current/scripts/components/sanity.lua#L377)、[:437](../../../raw/current/scripts/components/sanity.lua#L437-L452)、[无敌检查](../../../raw/current/scripts/components/health.lua#L486-L489)
+- OnSave 保存 current／sane／mode，不保存持续修饰列表、上限或强制状态来源；OnLoad 恢复，存档有 current 时调用 DoDelta(0)。组件没有自己的 OnRemoveFromEntity；宿主 RemoveComponent 会停止更新。[sanity.lua:258](../../../raw/current/scripts/components/sanity.lua#L258-L276)、[entityscript.lua:670](../../../raw/current/scripts/entityscript.lua#L670-L682)、[:1936](../../../raw/current/scripts/entityscript.lua#L1936)
 
 ## 常见陷阱与限制
 
@@ -96,5 +96,7 @@ end)
 - 游戏运行：未运行，分钟贡献、模式切换和重连后的显示待实测。
 
 相关：[[reference/components/hunger]]、[[reference/components/eater]]、[[reference/components/equippable]]。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/components/topics/character|人物状态与外观组件索引]]。

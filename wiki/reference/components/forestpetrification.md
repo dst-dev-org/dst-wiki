@@ -1,12 +1,12 @@
 ---
 title: "forestpetrification：森林石化周期"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "世界级森林石化：冷却若干年后从随机一棵可石化树洪泛搜索相连林区，区内树少于阈值时整体石化，再进入下一轮冷却。"
 aliases: [森林石化, 石化周期, forestpetrification, 树木石化事件]
 tags: [component, worldgen, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/forestpetrification.lua", "components/petrifiable.lua", "prefabs/forest.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,8 +17,8 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：`forest` 世界挂载的服务端组件（[forest.lua:668](../../../raw/current/scripts/prefabs/forest.lua#L668）。世界事件 `ms_registerpetrifiable`（由 [[reference/components/petrifiable]] 组件注册，[petrifiable.lua:16](../../../raw/current/scripts/components/petrifiable.lua#L16）维护全图可石化树清单；冷却到期后 BFS 搜索一片林区，若区内树数低于全图跟踪量的 20% 则整片石化（[石化执行](../../../raw/current/scripts/components/forestpetrification.lua#L152-L166)）。
-- 优先使用：要调周期 → 改 `TUNING.PETRIFICATION_CYCLE.MIN_YEARS/MAX_YEARS`（0.6~0.9 年，[调谐](../../../raw/current/scripts/tuning.lua#L3250-L3254)）；要立即触发一次搜索 → `FindForest()`。
+- 职责与适用：`forest` 世界挂载的服务端组件（[forest.lua:671](../../../raw/current/scripts/prefabs/forest.lua#L671）。世界事件 `ms_registerpetrifiable`（由 [[reference/components/petrifiable]] 组件注册，[petrifiable.lua:16](../../../raw/current/scripts/components/petrifiable.lua#L16）维护全图可石化树清单；冷却到期后 BFS 搜索一片林区，若区内树数低于全图跟踪量的 20% 则整片石化（[石化执行](../../../raw/current/scripts/components/forestpetrification.lua#L152-L166)）。
+- 优先使用：要调周期 → 改 `TUNING.PETRIFICATION_CYCLE.MIN_YEARS/MAX_YEARS`（0.6~0.9 年，[调谐](../../../raw/current/scripts/tuning.lua#L3260-L3264)）；要立即触发一次搜索 → `FindForest()`。
 - 重要副作用：石化后在世界中心点生成 `petrify_announce` 公告实体；石化走 `petrifiable:Petrify(false)`（非玩家凿击来源）（[调用](../../../raw/current/scripts/components/forestpetrification.lua#L160)）。
 - 修改边界：构造断言 [mastersim](../../../raw/current/scripts/components/forestpetrification.lua#L7)；搜索每帧预算 `MAX_WORK`(10) 个区块，洪泛跨度上限 36×36（[常量](../../../raw/current/scripts/components/forestpetrification.lua#L17-L23)）。
 
@@ -62,3 +62,4 @@ inst:AddComponent("petrifiable")  -- 注册进森林石化与石化的世界跟�
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

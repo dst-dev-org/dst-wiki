@@ -1,12 +1,12 @@
 ---
 title: "teleportedoverride"
 created: "2026-10-17"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "向紫法杖传送流程提供目标实体或落点回调，不拦截所有传送方式。"
 aliases: ["传送落点覆盖", "紫法杖目的地", "被传送目标", "teleportedoverride"]
 tags: [component, callback, modding]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/teleportedoverride.lua", "prefabs/staff.lua", "prefabs/staff_common.lua", "prefabs/wagstaff_npc.lua", "prefabs/pigman.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -73,3 +73,4 @@ end)
 - 游戏运行：未运行；猪人命中、洞穴／地表、海上平台、目标消失、多人及其他模组策略冲突待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09-rest）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 prefabs/staff_common.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 10 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

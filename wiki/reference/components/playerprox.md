@@ -1,12 +1,12 @@
 ---
 title: "playerprox"
 created: "2026-10-17"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "按近远两个阈值轮询玩家接近／离开，选择整体开关、逐人或锁定目标模式。"
 aliases: ["玩家靠近触发", "玩家离开范围", "接近检测", "playerprox"]
 tags: [component, callback, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/playerprox.lua", "simutil.lua", "entityscript.lua", "prefabs/wormhole.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -36,7 +36,7 @@ status: active
 | `Schedule(seconds)`／`ForceUpdate()`／`Stop()` | 默认周期 `10 * FRAMES`；Schedule 重排任务，ForceUpdate 仅已有 task 时执行，Stop 不清 isclose 或补发 far。[实现](../../../raw/current/scripts/components/playerprox.lua#L190-L209) |
 | `IsPlayerClose()` | 返回上次检测状态，不是实时空间查询。[实现](../../../raw/current/scripts/components/playerprox.lua#L173-L175) |
 
-Any／All 模式通过 simutil 遍历可见玩家，生死过滤包含鬼魂判断，距离使用 x/z 平面平方值；等于范围边界不算内部。[筛选](../../../raw/current/scripts/simutil.lua#L143-L171)、[平面距离](../../../raw/current/scripts/entityscript.lua#L1435-L1442)
+Any／All 模式通过 simutil 遍历可见玩家，生死过滤包含鬼魂判断，距离使用 x/z 平面平方值；等于范围边界不算内部。[筛选](../../../raw/current/scripts/simutil.lua#L143-L171)、[平面距离](../../../raw/current/scripts/entityscript.lua#L1443-L1450)
 
 ## 典型接入
 
@@ -77,3 +77,4 @@ end)
 - 结构与语法：本批执行格式、登记、链接／源码锚点检查及完整示例 Lua 5.1 语法检查；结果见本批交付报告。
 - 游戏运行：未运行；多人先后进出、死亡／鬼魂、目标离场、离屏与动态切模式待实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

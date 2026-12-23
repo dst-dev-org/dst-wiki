@@ -1,12 +1,12 @@
 ---
 title: "circler：围绕目标移动并缩放盘旋影子"
 created: 2026-10-26
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "直接驱动实体围绕目标的地面圆周位移、朝向与速度相关缩放，原版用于普通秃鹫影子。"
 aliases: [circler, 绕目标盘旋, 秃鹫影子, 圆周移动]
 tags: [component, lifecycle, prefab, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: [components/circler.lua, prefabs/circlingbuzzard.lua, prefabs/buzzardspawner.lua]
 reliability: verified
 validation: source-reviewed
@@ -43,9 +43,9 @@ size_class: simple
 
 ### 普通秃鹫生成器：影子轨道与实际出鸟位置协作
 
-`circlingbuzzard` 的服务端构造添加组件，但不自行指定中心或启动；`buzzardspawner` 的 `SpawnBuzzardShadow` 完成这两步。生成器按 `childspawner.childreninside` 对齐影子数量；醒着且非夜晚、非冬季时才由 `TryUpdateShadows` 尝试更新影子。[circlingbuzzard.lua:140-151](../../../raw/current/scripts/prefabs/circlingbuzzard.lua#L140-L151)、[buzzardspawner.lua:25-44](../../../raw/current/scripts/prefabs/buzzardspawner.lua#L25-L44)、[buzzardspawner.lua:135-142](../../../raw/current/scripts/prefabs/buzzardspawner.lua#L135-L142)
+`circlingbuzzard` 的服务端构造添加组件，但不自行指定中心或启动；`buzzardspawner` 的 `SpawnBuzzardShadow` 完成这两步。生成器按 `childspawner.childreninside` 对齐影子数量；`TUNING.BUZZARDSPAWNER_ENABLED` 开启、生成器醒着且非夜晚、非冬季时才由 `TryUpdateShadows` 尝试更新影子。[circlingbuzzard.lua:140-151](../../../raw/current/scripts/prefabs/circlingbuzzard.lua#L140-L151)、[buzzardspawner.lua:25-44](../../../raw/current/scripts/prefabs/buzzardspawner.lua#L25-L44)、[buzzardspawner.lua:135-161](../../../raw/current/scripts/prefabs/buzzardspawner.lua#L135-L161)
 
-实际子体生成时，宿主 `OnSpawn` 读取一个影子的 `distance`、`angleRad` 作为可行走落点搜索参数，再让子体进入对应下落／滑翔等状态，并撤掉该影子。`RemoveBuzzardShadow` 调用 prefab 的 `KillShadow` 并移除列表项；生成器睡眠则直接移除全部影子。由此运动停止、淡出和删除是不同入口。[buzzardspawner.lua:15-23](../../../raw/current/scripts/prefabs/buzzardspawner.lua#L15-L23)、[buzzardspawner.lua:56-77](../../../raw/current/scripts/prefabs/buzzardspawner.lua#L56-L77)、[buzzardspawner.lua:189-201](../../../raw/current/scripts/prefabs/buzzardspawner.lua#L189-L201)、[circlingbuzzard.lua:87-99](../../../raw/current/scripts/prefabs/circlingbuzzard.lua#L87-L99)
+实际子体生成时，宿主 `OnSpawn` 读取一个影子的 `distance`、`angleRad` 作为可行走落点搜索参数，再让子体进入对应下落／滑翔等状态，并撤掉该影子。`RemoveBuzzardShadow` 调用 prefab 的 `KillShadow` 并移除列表项；生成器睡眠则直接移除全部影子。由此运动停止、淡出和删除是不同入口。[buzzardspawner.lua:15-23](../../../raw/current/scripts/prefabs/buzzardspawner.lua#L15-L23)、[buzzardspawner.lua:56-77](../../../raw/current/scripts/prefabs/buzzardspawner.lua#L56-L77)、[buzzardspawner.lua:193-205](../../../raw/current/scripts/prefabs/buzzardspawner.lua#L193-L205)、[circlingbuzzard.lua:87-99](../../../raw/current/scripts/prefabs/circlingbuzzard.lua#L87-L99)
 
 ## 常见陷阱与限制
 
@@ -54,6 +54,7 @@ size_class: simple
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。普通秃鹫生成器仅在开关开启、醒着且非夜非冬时更新盘旋影子。仅静态核对，未实机测试。
 - 源码审阅：2026-10-26，Steam buildid 26148036；覆盖组件全部实现，以及普通影子服务端配置、生成器设目标／启动、轨道字段消费者和睡眠／影子删除路径。简单档只描述基础绕行与原版影子接入。
 - 游戏运行：未运行；未实测 Transform 运动／缩放、唤醒重随机和目标失效；未审阅 `GetSineVal`、网络 Transform 同步及月亮变体运动实现。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 通过；无新增 Lua 示例，未运行语法探针。

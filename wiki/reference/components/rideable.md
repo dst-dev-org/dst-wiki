@@ -1,12 +1,12 @@
 ---
 title: "rideable"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "管理坐骑侧鞍、骑手、服从测试和被骑事件，区分上鞍资格、上骑动作与完整骑手状态转换。"
 aliases: ["上牛需要七成服从", "上鞍资格", "坐骑骑手", "rideable"]
 tags: [component, creature, equipment, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/rideable.lua", "components/rider.lua", "components/domesticatable.lua", "prefabs/beefalo.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：坐骑侧保存 saddle／rider、上鞍开关、可骑标签和资格测试；原牛配置服从阈值与自定义骑手检查。[构造](../../../raw/current/scripts/components/rideable.lua#L52-L82) [宿主](../../../raw/current/scripts/prefabs/beefalo.lua#L1197-L1200)
-- 优先使用：SetRequiredObedience／SetCustomRiderTest 配资格，SetSaddle 管鞍生命周期；上骑须走动作和骑手转换，不能只 SetRider。[资格](../../../raw/current/scripts/components/rideable.lua#L94-L111) [动作](../../../raw/current/scripts/actions.lua#L4141-L4164)
+- 优先使用：SetRequiredObedience／SetCustomRiderTest 配资格，SetSaddle 管鞍生命周期；上骑须走动作和骑手转换，不能只 SetRider。[资格](../../../raw/current/scripts/components/rideable.lua#L94-L111) [动作](../../../raw/current/scripts/actions.lua#L4142-L4165)
 - 重要副作用：SetSaddle 移除旧鞍、发事件并抛出，再尝试接收新鞍；SetRider 启停每 6 秒的 beingridden 事件和攻击转发。[鞍](../../../raw/current/scripts/components/rideable.lua#L113-L163) [骑手](../../../raw/current/scripts/components/rideable.lua#L174-L190)
 - 修改边界：上鞍与上骑阈值不同；TestObedience 不查全部动作条件，Buck 仅发事件、不保证已下骑。[牛上鞍门禁](../../../raw/current/scripts/prefabs/beefalo.lua#L661-L669) [甩落请求](../../../raw/current/scripts/components/rideable.lua#L201-L205)
 
@@ -53,14 +53,14 @@ AddPrefabPostInit("beefalo", function(inst)
 end)
 ```
 
-`0.7` 是服从比例，不是驯化度；不直接提高上鞍门槛，不主动甩落当前骑手。战斗／死亡／冰冻／被拴／占用等动作限制仍在，不能将 TestObedience=true 当可立即骑乘。[动作条件](../../../raw/current/scripts/actions.lua#L4141-L4164) [上鞍门槛](../../../raw/current/scripts/prefabs/beefalo.lua#L661-L669)
+`0.7` 是服从比例，不是驯化度；不直接提高上鞍门槛，不主动甩落当前骑手。战斗／死亡／冰冻／被拴／占用等动作限制仍在，不能将 TestObedience=true 当可立即骑乘。[动作条件](../../../raw/current/scripts/actions.lua#L4142-L4165) [上鞍门槛](../../../raw/current/scripts/prefabs/beefalo.lua#L661-L669)
 
 每次构造重新应用；阈值没有在本组件的鞍记录内保存，停用重载恢复原配置，当前骑手或存档鞍不由此回滚。原牛 PotentialRiderTest 对物品型 leader 的实际持有者另有检查，本例不替换该回调。[原测试](../../../raw/current/scripts/prefabs/beefalo.lua#L822-L830)
 
 ## 常见陷阱与限制
 
 - **SetRider 即完成骑乘／Buck 即完成下骑**：这两个入口只处理链条的一部分，完整转换还需骑手与 SG；不要手工改引用制造半骑乘状态。[引用转换](../../../raw/current/scripts/components/rideable.lua#L174-L205)
-- **SetSaddle 可以直接传背包里的实体当普通赋值**：SADDLE 动作先从 inventory 移除再交接，组件本身不替调用方解除原库存所有权。[动作交接](../../../raw/current/scripts/actions.lua#L4174-L4186)
+- **SetSaddle 可以直接传背包里的实体当普通赋值**：SADDLE 动作先从 inventory 移除再交接，组件本身不替调用方解除原库存所有权。[动作交接](../../../raw/current/scripts/actions.lua#L4175-L4187)
 - **SetSaddle(nil,nil) 与玩家卸鞍等价**：nil doer 走丢弃后的落地回调，可能影响鞍耐久；用实际调用上下文区分。[丢弃](../../../raw/current/scripts/components/rideable.lua#L44-L49) [移除旧鞍](../../../raw/current/scripts/components/rideable.lua#L113-L134)
 
 ## 验证记录
@@ -71,3 +71,4 @@ end)
 - 结构检查：本批格式、来源、链接／行号、大小和登记通过；完整阈值例通过已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；服从变化、物品持有者限制、自定义骑手、鞍替换／丢弃、死亡／下骑、存读和多模组配置待实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

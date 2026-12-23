@@ -1,12 +1,12 @@
 ---
 title: "klaussacklock"
 created: "2026-10-20"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "克劳斯式目标的用钥匙回调与单件消费；成功、失败原因和是否消费是三个独立返回值。"
 aliases: ["赃物袋服务端玩家检查", "错误钥匙也消耗", "消耗型钥匙目标", "klaussacklock"]
 tags: [component, callback, item, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/klaussacklock.lua", "components/klaussackkey.lua", "prefabs/klaus_sack.lua", "prefabs/fence.lua", "componentactions.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：目标侧把钥匙交给 onusekeyfn，再按第三个返回值消费一件；自身没有 islocked、钥匙匹配表或保存锁状态。原赃物袋和暴食公园门复用此壳，各自决定业务。[完整组件](../../../raw/current/scripts/components/klaussacklock.lua#L1-L38) [袋子](../../../raw/current/scripts/prefabs/klaus_sack.lua#L52-L76) [门](../../../raw/current/scripts/prefabs/fence.lua#L465-L482)
 - 优先使用：SetOnUseKey(fn)，返回 success,fail_msg,consumed；配 [[reference/components/klaussackkey]]。要把实体留在锁中并允许归还，先比较 [[reference/components/lock]]。[接口](../../../raw/current/scripts/components/klaussacklock.lua#L14-L35)
 - 重要副作用：先回调，后消费；consumed 与 success 独立。原普通鹿角对袋子可召唤 boss、产骨片，最终 false,WRONGKEY,true；“失败”不等于无效果或退款。[执行](../../../raw/current/scripts/components/klaussacklock.lua#L23-L35) [错误分支](../../../raw/current/scripts/prefabs/klaus_sack.lua#L78-L125)
-- 修改边界：服务端回调必须自行校验类型、玩家和目标状态；组件只检查钥匙非 nil／有效和回调存在。标签仅产生候选，不替代最终验证。[门禁](../../../raw/current/scripts/components/klaussacklock.lua#L18-L23) [候选](../../../raw/current/scripts/componentactions.lua#L1470-L1476)
+- 修改边界：服务端回调必须自行校验类型、玩家和目标状态；组件只检查钥匙非 nil／有效和回调存在。标签仅产生候选，不替代最终验证。[门禁](../../../raw/current/scripts/components/klaussacklock.lua#L18-L23) [候选](../../../raw/current/scripts/componentactions.lua#L1479-L1485)
 
 ## 关键接口
 
@@ -36,13 +36,13 @@ status: active
 | 宿主 | 决策与效果 |
 |---|---|
 | `klaus_sack` | 无钥匙组件直接拒绝；真钥匙且已有 boss 时 false,KLAUS,false；无 boss 时开袋／掉落、移除锁组件，true,nil,true。普通钥匙走骨片／召唤逻辑，最终 false,WRONGKEY,true。[判断](../../../raw/current/scripts/prefabs/klaus_sack.lua#L52-L84) [召唤与结果](../../../raw/current/scripts/prefabs/klaus_sack.lua#L115-L125) |
-| `quagmire_park_gate` | 钥匙 keytype 匹配目标 ID 才设置双方门的 _isunlocked 并 ToggleDoor，true,nil,true；不匹配返回 false,QUAGMIRE_WRONGKEY,false。门自身处理开关／保存，不用 lock.islocked。[回调](../../../raw/current/scripts/prefabs/fence.lua#L465-L482) [工厂](../../../raw/current/scripts/prefabs/fence.lua#L732-L745) |
+| `quagmire_park_gate` | 钥匙 keytype 匹配目标 ID 才设置双方门的 _isunlocked 并 ToggleDoor，true,nil,true；不匹配返回 false,QUAGMIRE_WRONGKEY,false。门自身处理开关／保存，不用 lock.islocked。[回调](../../../raw/current/scripts/prefabs/fence.lua#L465-L482) [工厂](../../../raw/current/scripts/prefabs/fence.lua#L735-L748) |
 
 ## 典型接入
 
 ### 原赃物袋在执行时要求有效非幽灵玩家
 
-目标模组 `modmain.lua`，沿用原袋子资源／召唤／掉落流程，增加服务端调用资格检查；只包装原目标，不改变全部 klaussacklock。正常钥匙／boss 判断仍交给原回调，不在新包装里复制。[原安装](../../../raw/current/scripts/prefabs/klaus_sack.lua#L197-L212) [动作](../../../raw/current/scripts/actions.lua#L3239-L3246)
+目标模组 `modmain.lua`，沿用原袋子资源／召唤／掉落流程，增加服务端调用资格检查；只包装原目标，不改变全部 klaussacklock。正常钥匙／boss 判断仍交给原回调，不在新包装里复制。[原安装](../../../raw/current/scripts/prefabs/klaus_sack.lua#L197-L212) [动作](../../../raw/current/scripts/actions.lua#L3240-L3247)
 
 ```lua
 AddPrefabPostInit("klaus_sack", function(inst)
@@ -78,3 +78,4 @@ end)
 - 结构检查：本批格式、来源、链接／锚点、大小和登记检查；完整资格包装经已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；真假钥匙／重复使用、幽灵或 nil 调用、消耗、配对门、原动画及模组冲突待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

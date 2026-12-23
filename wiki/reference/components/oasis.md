@@ -1,13 +1,13 @@
 ---
 title: "oasis"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "绿洲范围标记组件：按半径判定实体是否在绿洲内，并给出进入程度的 0~1 接近度，供沙尘暴强度计算消减。"
 aliases: ["绿洲范围", "oasis", "绿洲接近度"]
 tags: [component, mechanism]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/oasis.lua", "prefabs/oasislake.lua", "components/sandstorms.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 职责与适用：挂在世界生成的水塘实体（oasislake）上，作为"绿洲"几何标记；消费方是 sandstorms 组件的沙尘暴强度计算——绿洲内无沙暴、边缘渐弱。[职责](../../../raw/current/scripts/components/oasis.lua#L1-L8)
 - 优先使用：需要"某区域免受沙尘暴"时参照原版，把实体注册为绿洲：设置 `radius` 并 `TheWorld:PushEvent("ms_registeroasis", inst)`。[原版挂载](../../../raw/current/scripts/prefabs/oasislake.lua#L254-L255)
 - 重要副作用：组件无存读、无事件监听，纯被动查询；注册通过 `ms_registeroasis` 事件进入 sandstorms 的 `_oases` 表。[注册监听](../../../raw/current/scripts/components/sandstorms.lua#L69)
-- 修改边界：不修改天气本身；radius 默认 1，需显式覆写为 `TUNING.SANDSTORM_OASIS_RADIUS`（=1）才与原版一致。[取值](../../../raw/current/scripts/tuning.lua#L3329-L3330)
+- 修改边界：不修改天气本身；radius 默认 1，需显式覆写为 `TUNING.SANDSTORM_OASIS_RADIUS`（=1）才与原版一致。[取值](../../../raw/current/scripts/tuning.lua#L3339-L3340)
 
 ## 关键接口
 
@@ -60,3 +60,4 @@ TheWorld:PushEvent("ms_registeroasis", inst)
 - 游戏运行：未运行；注册自定义绿洲对沙暴的实际消减未实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

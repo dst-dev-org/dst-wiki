@@ -1,12 +1,12 @@
 ---
 title: 三维距离、平面碰撞与随机选择
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 区分三维采样和平面命中，核对加权列表的取值区间及木牌随机文本的生成和提交条件。
 aliases: [Vec3Util_DistSq, HitBox, weighted_list, getChoice, signgenerator]
 tags: [mechanism, data, ui]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - vec3util.lua
   - main.lua
@@ -74,7 +74,7 @@ status: active
 ### 木牌题字如何随书写位置变化
 
 1. `homesign`、`arrowsign_post` 和 `arrowsign_panel` 共用编辑配置。打开的编辑界面按中间按钮，调用 `SignGenerator(inst, doer)`，代码里默认文本赋值已注释。[配置与回调](../../../../raw/current/scripts/writeables.lua#L1-L22) · [按 prefab 取配置](../../../../raw/current/scripts/writeables.lua#L76-L80) · [按钮绑定](../../../../raw/current/scripts/widgets/writeablewidget.lua#L142-L143) · [打开检查](../../../../raw/current/scripts/widgets/writeablewidget.lua#L39-L45)
-2. 名词取决于书写者 `doer:GetCurrentTileType()`，该查询根据实体位置估算地皮。对应词表不存在时退到 `DEFAULT_NOUNS`。形容词直接抽取，数量修饰和附加语分别在各自随机数小于 0.4 和 0.2 时抽取，按两项有无选取四种格式之一。[地皮入口](../../../../raw/current/scripts/entityscript.lua#L1867-L1875) · [抽词与拼接](../../../../raw/current/scripts/signgenerator.lua#L3-L35) · [格式表](../../../../raw/current/scripts/strings.lua#L17003-L17006)
+2. 名词取决于书写者 `doer:GetCurrentTileType()`，该查询根据实体位置估算地皮。对应词表不存在时退到 `DEFAULT_NOUNS`。形容词直接抽取，数量修饰和附加语分别在各自随机数小于 0.4 和 0.2 时抽取，按两项有无选取四种格式之一。[地皮入口](../../../../raw/current/scripts/entityscript.lua#L1875-L1883) · [抽词与拼接](../../../../raw/current/scripts/signgenerator.lua#L3-L35) · [格式表](../../../../raw/current/scripts/strings.lua#L17090-L17093)
 3. `OverrideText` 设置输入内容并聚焦。确认时去除首尾空白，空文本留在编辑状态，非空且有 `writeable` 副本才调用 `Write`。后续写入者校验见 [[reference/components/writeable|文本提交与保存]]。[替换文本](../../../../raw/current/scripts/widgets/writeablewidget.lua#L255-L257) · [确认分支](../../../../raw/current/scripts/widgets/writeablewidget.lua#L13-L36)
 
 ## 常见陷阱与限制
@@ -86,5 +86,6 @@ status: active
 - 源码审阅覆盖 Steam build 26797476 的距离采样、形状变换与圆检测、加权区间、替换选择入口和木牌文本编辑。
 - 未覆盖所有几何退化情形、随机数实际分布、引擎搜索结果和题字网络往返。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/mechanisms/core/index|核心系统与工具]]。

@@ -1,12 +1,12 @@
 ---
 title: "quagmire_hangriness"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "暴食活动 Gnaw 饥饿值：主机侧运动学推进与隆隆提醒，网络变量同步给 HUD 渴望状态条与前后端事件。"
 aliases: ["暴食饥饿值", "Gnaw饥饿度", "quagmire_hangriness"]
 tags: [component, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/quagmire_hangriness.lua", "prefabs/quagmire_network.lua", "widgets/statusdisplays_quagmire_cravings.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -54,3 +54,4 @@ status: active
 
 相关：[[reference/components/quagmire_music]]、[[reference/components/quagmire_recipebook]]（同挂 quagmire_network 的活动组件）。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 entityscript.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 1 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

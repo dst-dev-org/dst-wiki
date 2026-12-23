@@ -1,12 +1,12 @@
 ---
 title: "deathloothandler"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "记录生物死亡时的战利品等级与已生成未掉落的战利品表，让尸体化生物读档后还能吐出正确的战利品。"
 aliases: ["死亡战利品记录", "尸体战利品", "deathloothandler"]
 tags: [component, loot, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/deathloothandler.lua", "entityscript.lua", "componentutil.lua", "prefabs/deerclops.lua", "stategraphs/SGbeeguard.lua"]
 reliability: verified
@@ -18,9 +18,9 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：源码头注释"Just handle a value, doesn't actually drop the loot here"（[L1-L2](../../../raw/current/scripts/components/deathloothandler.lua#L1-L2)）：只存 `level` 与 `loot` 表，供"死亡／尸体化状态"在存读档之间保留战利品信息。正规入口是 EntityScript 的四个辅助方法，不需要直接 AddComponent（自动添加，[entityscript.lua#L2165-L2172](../../../raw/current/scripts/entityscript.lua#L2165-L2172)）。
+- 职责与适用：源码头注释"Just handle a value, doesn't actually drop the loot here"（[L1-L2](../../../raw/current/scripts/components/deathloothandler.lua#L1-L2)）：只存 `level` 与 `loot` 表，供"死亡／尸体化状态"在存读档之间保留战利品信息。正规入口是 EntityScript 的四个辅助方法，不需要直接 AddComponent（自动添加，[entityscript.lua#L2173-L2180](../../../raw/current/scripts/entityscript.lua#L2173-L2180)）。
 - 优先使用：`SetDeathLootLevel(n)` 写等级；尸体化时 `DropDeathLoot()` 改为把 `lootdropper:GenerateLoot()` 存进组件；取尸体战利品用 `GetDeathLoot()`。
-- 重要副作用：`OnSave` 只在 `level > 0` 时返回数据，并带 `add_component_if_missing = true` 标记，读档装配时引擎侧据此自动补挂组件（[存](../../../raw/current/scripts/components/deathloothandler.lua#L29-L31)、[装配](../../../raw/current/scripts/entityscript.lua#L1979-L1985)）。
+- 重要副作用：`OnSave` 只在 `level > 0` 时返回数据，并带 `add_component_if_missing = true` 标记，读档装配时引擎侧据此自动补挂组件（[存](../../../raw/current/scripts/components/deathloothandler.lua#L29-L31)、[装配](../../../raw/current/scripts/entityscript.lua#L1987-L1993)）。
 - 修改边界：不掉落、不生成战利品；没有 level 时组件可完全缺省（EntityScript 读法均带 nil 防御）。
 
 ## 关键接口
@@ -36,10 +36,10 @@ status: active
 
 | 方法 | 行为与证据 |
 |---|---|
-| `SetDeathLootLevel(num)` | 组件缺失时自动 AddComponent 再设等级（[L2165-L2172](../../../raw/current/scripts/entityscript.lua#L2165-L2172)） |
-| `GetDeathLootLevel()` | 无组件返回 0（[L2174-L2178](../../../raw/current/scripts/entityscript.lua#L2174-L2178)） |
-| `DropDeathLoot()` | 先 `SetDeathLootLevel(1)`；若 `health.is_corpsing` 则 `StoreLoot(lootdropper:GenerateLoot())`，否则照常 `DropLoot`（[L2181-L2192](../../../raw/current/scripts/entityscript.lua#L2181-L2192)） |
-| `GetDeathLoot()` | 无组件返回 nil（[L2194-L2198](../../../raw/current/scripts/entityscript.lua#L2194-L2198)） |
+| `SetDeathLootLevel(num)` | 组件缺失时自动 AddComponent 再设等级（[L2173-L2180](../../../raw/current/scripts/entityscript.lua#L2173-L2180)） |
+| `GetDeathLootLevel()` | 无组件返回 0（[L2182-L2186](../../../raw/current/scripts/entityscript.lua#L2182-L2186)） |
+| `DropDeathLoot()` | 先 `SetDeathLootLevel(1)`；若 `health.is_corpsing` 则 `StoreLoot(lootdropper:GenerateLoot())`，否则照常 `DropLoot`（[L2189-L2200](../../../raw/current/scripts/entityscript.lua#L2189-L2200)） |
+| `GetDeathLoot()` | 无组件返回 nil（[L2202-L2206](../../../raw/current/scripts/entityscript.lua#L2202-L2206)） |
 
 ## 典型接入
 
@@ -59,3 +59,4 @@ status: active
 - 游戏运行：未运行。
 - 结构检查：validate_page.py 通过（0 issue；60 行、4951 字节，simple 档内）；validate_source_links.py --strict 通过（16 处源码引用，0 error／0 warning）；本页无完整 Lua 代码块。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

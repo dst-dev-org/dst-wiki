@@ -1,12 +1,12 @@
 ---
 title: "战斗圆盾（wathgrithr_shield）"
 created: "2026-11-06"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "原版女武神技能树专属手持盾牌 wathgrithr_shield：装备时 85% 被动吸收＋51 伤害，右键主动招架（178° 扇区、10 秒冷却，传入 1 秒窗口在 pre 后计时）成功免伤并回充冷却；耐久在 armor 组件、耗尽整体移除，可借鉴'主动格挡＋冷却'武器组装。"
 aliases: ["wathgrithr_shield", "战斗圆盾", "Battle Rönd", "盾牌格挡", "女武神盾牌"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/wathgrithr_shield.lua", "components/weapon.lua", "components/armor.lua", "components/rechargeable.lua", "components/parryweapon.lua", "components/aoespell.lua", "components/aoetargeting.lua", "components/equippable.lua", "components/equippable_replica.lua", "components/inventory.lua", "components/combat.lua", "components/inspectable.lua", "components/inventoryitem.lua", "components/builder.lua", "components/playeractionpicker.lua", "stategraphs/SGwilson.lua", "actions.lua", "componentactions.lua", "standardcomponents.lua", "mods.lua", "tuning.lua", "recipes.lua", "recipes_filter.lua", "constants.lua", "prefabs/skilltree_wathgrithr.lua", "prefabs/reticulearc.lua", "scrapbook_prefabs.lua", "screens/redux/scrapbookdata.lua", "strings.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -28,9 +28,9 @@ status: active
 |---|---|---|
 | `wathgrithr_shield` | 无包装工厂：`fn()` 直接构造，无 postinit | 物品＋装备＋施法；快照 `prefabskin.lua`／`skinprefabs.lua` 未注册本 prefab 皮肤（grep 无命中），但装备回调内已预留皮肤接线。[注册](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L220)、[皮肤分支](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L53-L57) |
 
-共同初始化（[wathgrithr_shield.lua#L138-L218](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L138-L218)）：实体组件＋`MakeInventoryPhysics` → bank／build 均为 `wathgrithr_shield`＋`idle` → 公共端标签 `toolpunch`／`battleshield`／`shield`／`parryweapon`／`weapon`／`rechargeable`（pristine 镜像注释）→ `MakeInventoryFloatable(nil, 0.2, {1.1, 0.6, 1.1})`（size 缺省落 `"small"`，[helper](../../../raw/current/scripts/standardcomponents.lua#L1772-L1774)）→ **aoetargeting（挂公共端，`SetPristine` 之前）** → `SetPristine`（非主模拟返回）→ 主模拟依次 inspectable → inventoryitem → weapon → armor → equippable → aoespell → parryweapon → rechargeable → `MakeHauntableLaunch`。装备槽用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)、[EQUIPSLOTS.HANDS](../../../raw/current/scripts/constants.lua#L654-L660)
+共同初始化（[wathgrithr_shield.lua#L138-L218](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L138-L218)）：实体组件＋`MakeInventoryPhysics` → bank／build 均为 `wathgrithr_shield`＋`idle` → 公共端标签 `toolpunch`／`battleshield`／`shield`／`parryweapon`／`weapon`／`rechargeable`（pristine 镜像注释）→ `MakeInventoryFloatable(nil, 0.2, {1.1, 0.6, 1.1})`（size 缺省落 `"small"`，[helper](../../../raw/current/scripts/standardcomponents.lua#L1565-L1567)）→ **aoetargeting（挂公共端，`SetPristine` 之前）** → `SetPristine`（非主模拟返回）→ 主模拟依次 inspectable → inventoryitem → weapon → armor → equippable → aoespell → parryweapon → rechargeable → `MakeHauntableLaunch`。装备槽用组件默认 HANDS。[equippable 默认](../../../raw/current/scripts/components/equippable.lua#L29)、[EQUIPSLOTS.HANDS](../../../raw/current/scripts/constants.lua#L654-L660)
 
-名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.WATHGRITHR_SHIELD`＝战斗圆盾（Battle Rönd）；施放动作 `STRINGS.ACTIONS.CASTAOE.WATHGRITHR_SHIELD`＝格挡（Block）。[.po 名称](../../../raw/current/scripts/languages/chinese_s.po#L351980-L351982)、[.po 动作](../../../raw/current/scripts/languages/chinese_s.po#L464-L467)
+名称键经简中 .po `msgctxt` 核验：`STRINGS.NAMES.WATHGRITHR_SHIELD`＝战斗圆盾（Battle Rönd）；施放动作 `STRINGS.ACTIONS.CASTAOE.WATHGRITHR_SHIELD`＝格挡（Block）。[.po 名称](../../../raw/current/scripts/languages/chinese_s.po#L354695-L354697)、[.po 动作](../../../raw/current/scripts/languages/chinese_s.po#L464-L467)
 
 ### 数值
 
@@ -38,23 +38,23 @@ status: active
 
 | 项 | 键 | 实际值 |
 |---|---|---|
-| 武器伤害 | `TUNING.WATHGRITHR_SHIELD_DAMAGE`＝`wilson_attack`×1.5 | 51 生命值（源码推导，[tuning.lua#L8075](../../../raw/current/scripts/tuning.lua#L8076)） |
-| 护甲吸收 | `TUNING.WATHGRITHR_SHIELD_ABSORPTION`＝0.85×1 | 85%（[tuning.lua#L8076](../../../raw/current/scripts/tuning.lua#L8077)） |
-| 护甲耐久上限 | `TUNING.WATHGRITHR_SHIELD_ARMOR`＝150×4×0.7 | 420 耐久点（[tuning.lua#L8077](../../../raw/current/scripts/tuning.lua#L8078)） |
-| 每次攻击磨损 | `TUNING.WATHGRITHR_SHIELD_USEDAMAGE` | 3 耐久点/次，`armor:TakeDamage`（[tuning.lua#L8078](../../../raw/current/scripts/tuning.lua#L8079)、[OnAttackFn](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L121-L126)） |
-| 招架扇区角 | `TUNING.WATHGRITHR_SHIELD_PARRY_ARC` | 178 度（判定阈 89°，[tuning.lua#L8080](../../../raw/current/scripts/tuning.lua#L8081)） |
-| 施法冷却 | `TUNING.WATHGRITHR_SHIELD_COOLDOWN` | 10 秒（施法 `Discharge`，[tuning.lua#L8082](../../../raw/current/scripts/tuning.lua#L8083)） |
-| 装备冷却下限 | `TUNING.WATHGRITHR_SHIELD_COOLDOWN_ONEQUIP` | 2 秒（[tuning.lua#L8083](../../../raw/current/scripts/tuning.lua#L8084)） |
-| 招架窗口时长 | `TUNING.WATHGRITHR_SHIELD_PARRY_DURATION` | 传入 1 秒（`parry_pre` 结束才交 `parry_idle` 计时）；技能 2 ×2.5＝2.5 秒（[tuning.lua#L8084](../../../raw/current/scripts/tuning.lua#L8085)、[倍率](../../../raw/current/scripts/tuning.lua#L7218)） |
-| 招架成功回充 | `TUNING.WATHGRITHR_SHIELD_COOLDOWN_ONPARRY_REDUCTION` | 0.7：不足 70% 充能时推进到 70%，剩余冷却 3 秒（[tuning.lua#L8085](../../../raw/current/scripts/tuning.lua#L8086)、[OnParry](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L99-L101)） |
-| 招架反击加成 | `SKILLS.WATHGRITHR.SHIELD_PARRY_BONUS_DAMAGE_SCALE`／`..._BONUS_DAMAGE` | clamp(来袭伤害×0.5, 15, 30)，持续 5 秒（[tuning.lua#L7219-L7221](../../../raw/current/scripts/tuning.lua#L7220-L7222)） |
+| 武器伤害 | `TUNING.WATHGRITHR_SHIELD_DAMAGE`＝`wilson_attack`×1.5 | 51 生命值（源码推导，[tuning.lua#L8107](../../../raw/current/scripts/tuning.lua#L8107)） |
+| 护甲吸收 | `TUNING.WATHGRITHR_SHIELD_ABSORPTION`＝0.85×1 | 85%（[tuning.lua#L8108](../../../raw/current/scripts/tuning.lua#L8108)） |
+| 护甲耐久上限 | `TUNING.WATHGRITHR_SHIELD_ARMOR`＝150×4×0.7 | 420 耐久点（[tuning.lua#L8109](../../../raw/current/scripts/tuning.lua#L8109)） |
+| 每次攻击磨损 | `TUNING.WATHGRITHR_SHIELD_USEDAMAGE` | 3 耐久点/次，`armor:TakeDamage`（[tuning.lua#L8110](../../../raw/current/scripts/tuning.lua#L8110)、[OnAttackFn](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L121-L126)） |
+| 招架扇区角 | `TUNING.WATHGRITHR_SHIELD_PARRY_ARC` | 178 度（判定阈 89°，[tuning.lua#L8112](../../../raw/current/scripts/tuning.lua#L8112)） |
+| 施法冷却 | `TUNING.WATHGRITHR_SHIELD_COOLDOWN` | 10 秒（施法 `Discharge`，[tuning.lua#L8114](../../../raw/current/scripts/tuning.lua#L8114)） |
+| 装备冷却下限 | `TUNING.WATHGRITHR_SHIELD_COOLDOWN_ONEQUIP` | 2 秒（[tuning.lua#L8115](../../../raw/current/scripts/tuning.lua#L8115)） |
+| 招架窗口时长 | `TUNING.WATHGRITHR_SHIELD_PARRY_DURATION` | 传入 1 秒（`parry_pre` 结束才交 `parry_idle` 计时）；技能 2 ×2.5＝2.5 秒（[tuning.lua#L8116](../../../raw/current/scripts/tuning.lua#L8116)、[倍率](../../../raw/current/scripts/tuning.lua#L7236)） |
+| 招架成功回充 | `TUNING.WATHGRITHR_SHIELD_COOLDOWN_ONPARRY_REDUCTION` | 0.7：不足 70% 充能时推进到 70%，剩余冷却 3 秒（[tuning.lua#L8117](../../../raw/current/scripts/tuning.lua#L8117)、[OnParry](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L99-L101)） |
+| 招架反击加成 | `SKILLS.WATHGRITHR.SHIELD_PARRY_BONUS_DAMAGE_SCALE`／`..._BONUS_DAMAGE` | clamp(来袭伤害×0.5, 15, 30)，持续 5 秒（[tuning.lua#L7238-L7240](../../../raw/current/scripts/tuning.lua#L7238-L7240)） |
 
 ### 招架流程（施放 → 判定 → 免伤）
 
-1. **施放**：盾装备在 HANDS 时右键点地，动作选择器对装备槽物品收集 POINT 动作并先查 `aoetargeting:IsEnabled()`（[playeractionpicker.lua#L455-L467](../../../raw/current/scripts/components/playeractionpicker.lua#L455-L467)）；`componentactions` 的 `aoespell` 分支再查落点可施放后给 `CASTAOE`（[componentactions.lua#L2026-L2056](../../../raw/current/scripts/componentactions.lua#L2026-L2056)）。充能中 `OnDischarged` 已禁用 aoetargeting（[wathgrithr_shield.lua#L128-L130](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L128-L130)），服务端 `aoespell:CanCast` 亦拒绝（[aoespell.lua#L53-L57](../../../raw/current/scripts/components/aoespell.lua#L53-L57)）。
-2. **入状态与下发窗口**：`CASTAOE` 按武器 `parryweapon` 标签选玩家 SG 状态 `parry_pre`（[SGwilson.lua#L1326](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1326)）；状态内同步执行动作 → `aoespell:CastSpell` → 盾 `SpellFn`：按技能 2 换算时长后 `EnterParryState`（时长先存 SG、前摇结束才交 `parry_idle`）并 `Discharge(10)` 开始冷却（[SpellFn](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L85-L94)、[EnterParryState](../../../raw/current/scripts/components/parryweapon.lua#L35-L37)、[动作执行](../../../raw/current/scripts/actions.lua#L4535-L4542)）。盾动画变体由公共端 `shield` 标签选 `shieldparry_*`（[SGwilson.lua#L5757](../../../raw/current/scripts/stategraphs/SGwilson.lua#L5759)）。
-3. **判定**：`parry_pre` 在监听窗口内给持有者装 `combat.redirectdamagefn` 闭包，每次来袭调 `TryParry`——拒绝非空且非 `"stun"` 的 stimuli 与地刺攻击者（`nil` 普通物攻照常判角度），按 178° 扇区判防御者朝向（失败且攻击者有 locomotor 时再判其对向），成功调 `OnParryFn` 并返回 true（[闭包](../../../raw/current/scripts/stategraphs/SGwilson.lua#L5776-L5786)、[TryParry](../../../raw/current/scripts/components/parryweapon.lua#L39-L67)）。`OnParry` 播镜头震动、回充冷却，技能 3 时记录反击加成（[OnParry](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L96-L111)）。
-4. **免伤**：招架成功时 `combat` 整体跳过护甲吸收与扣血分支（盾自身无 combat 组件，重定向不做二次受击结算），仍推带 `redirected` 的 `attacked` 事件 → SG 转 `parry_hit`；招架失败或窗口外走普通受击，盾作为 HANDS 护甲参与吸收（单盾 85%，多件取最高吸收率并按各件吸收率分摊磨损）（[免伤分支](../../../raw/current/scripts/components/combat.lua#L615-L691)、[事件](../../../raw/current/scripts/components/combat.lua#L716)、[parry_hit](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1896-L1904)、[吸收收集](../../../raw/current/scripts/components/inventory.lua#L419-L424)、[磨损](../../../raw/current/scripts/components/inventory.lua#L494-L497)）。
+1. **施放**：盾装备在 HANDS 时右键点地，动作选择器对装备槽物品收集 POINT 动作并先查 `aoetargeting:IsEnabled()`（[playeractionpicker.lua#L555-L567](../../../raw/current/scripts/components/playeractionpicker.lua#L555-L567)）；`componentactions` 的 `aoespell` 分支再查落点可施放后给 `CASTAOE`（[componentactions.lua#L2035-L2065](../../../raw/current/scripts/componentactions.lua#L2035-L2065)）。充能中 `OnDischarged` 已禁用 aoetargeting（[wathgrithr_shield.lua#L128-L130](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L128-L130)），服务端 `aoespell:CanCast` 亦拒绝（[aoespell.lua#L53-L57](../../../raw/current/scripts/components/aoespell.lua#L53-L57)）。
+2. **入状态与下发窗口**：`CASTAOE` 按武器 `parryweapon` 标签选玩家 SG 状态 `parry_pre`（[SGwilson.lua#L1332](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1332)）；状态内同步执行动作 → `aoespell:CastSpell` → 盾 `SpellFn`：按技能 2 换算时长后 `EnterParryState`（时长先存 SG、前摇结束才交 `parry_idle`）并 `Discharge(10)` 开始冷却（[SpellFn](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L85-L94)、[EnterParryState](../../../raw/current/scripts/components/parryweapon.lua#L35-L37)、[动作执行](../../../raw/current/scripts/actions.lua#L4543-L4550)）。盾动画变体由公共端 `shield` 标签选 `shieldparry_*`（[SGwilson.lua#L5763](../../../raw/current/scripts/stategraphs/SGwilson.lua#L5763)）。
+3. **判定**：`parry_pre` 在监听窗口内给持有者装 `combat.redirectdamagefn` 闭包，每次来袭调 `TryParry`——拒绝非空且非 `"stun"` 的 stimuli 与地刺攻击者（`nil` 普通物攻照常判角度），按 178° 扇区判防御者朝向（失败且攻击者有 locomotor 时再判其对向），成功调 `OnParryFn` 并返回 true（[闭包](../../../raw/current/scripts/stategraphs/SGwilson.lua#L5780-L5790)、[TryParry](../../../raw/current/scripts/components/parryweapon.lua#L39-L67)）。`OnParry` 播镜头震动、回充冷却，技能 3 时记录反击加成（[OnParry](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L96-L111)）。
+4. **免伤**：招架成功时 `combat` 整体跳过护甲吸收与扣血分支（盾自身无 combat 组件，重定向不做二次受击结算），仍推带 `redirected` 的 `attacked` 事件 → SG 转 `parry_hit`；招架失败或窗口外走普通受击，盾作为 HANDS 护甲参与吸收（单盾 85%，多件取最高吸收率并按各件吸收率分摊磨损）（[免伤分支](../../../raw/current/scripts/components/combat.lua#L615-L691)、[事件](../../../raw/current/scripts/components/combat.lua#L716)、[parry_hit](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1902-L1910)、[吸收收集](../../../raw/current/scripts/components/inventory.lua#L419-L424)、[磨损](../../../raw/current/scripts/components/inventory.lua#L494-L497)）。
 5. **收尾**：前摇到点转 `parry_idle` 续窗口，退出链清理 `redirectdamagefn`，详见 [[reference/components/parryweapon#原版动作与清理链]]。
 
 ### 获取与门禁
@@ -62,13 +62,13 @@ status: active
 | 途径 | 内容与证据 |
 |---|---|
 | 配方（唯一获取路径） | 金块 4＋牛毛 3，`TECH.NONE` 无需站台；`builder_skill="wathgrithr_arsenal_shield_1"`，未激活该技能时 `KnowsRecipe`／`CanLearn` 拒绝（[配方](../../../raw/current/scripts/recipes.lua#L196)、[KnowsRecipe 检查](../../../raw/current/scripts/components/builder.lua#L876-L878)、[CanLearn 检查](../../../raw/current/scripts/components/builder.lua#L964-L966)）。全 scripts grep 除配方、图鉴与列表数据外无其他生成点。 |
-| 配方过滤 | crafting 菜单归 CHARACTER（Wathgrithr 分组）、WEAPONS、ARMOUR 三类（[CHARACTER](../../../raw/current/scripts/recipes_filter.lua#L182)、[WEAPONS](../../../raw/current/scripts/recipes_filter.lua#L1019)、[ARMOUR](../../../raw/current/scripts/recipes_filter.lua#L1059)） |
-| 图鉴数据（非生成点） | scrapbook_prefabs 收录；`scrapbookdata` 展示 weapondamage=51／armor=420／absorb 0.85，与 tuning 推导一致（[收录](../../../raw/current/scripts/scrapbook_prefabs.lua#L1677)、[展示](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L1747)） |
+| 配方过滤 | crafting 菜单归 CHARACTER（Wathgrithr 分组）、WEAPONS、ARMOUR 三类（[CHARACTER](../../../raw/current/scripts/recipes_filter.lua#L182)、[WEAPONS](../../../raw/current/scripts/recipes_filter.lua#L1034)、[ARMOUR](../../../raw/current/scripts/recipes_filter.lua#L1074)） |
+| 图鉴数据（非生成点） | scrapbook_prefabs 收录；`scrapbookdata` 展示 weapondamage=51／armor=420／absorb 0.85，与 tuning 推导一致（[收录](../../../raw/current/scripts/scrapbook_prefabs.lua#L1677)、[展示](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L1754)） |
 
 角色限制两层，都落在技能层而非 prefab 硬编码：
 
 - **配方**：`builder_skill` 指向技能树节点 `wathgrithr_arsenal_shield_1`（[节点](../../../raw/current/scripts/prefabs/skilltree_wathgrithr.lua#L307-L318)），经 `skilltreeupdater:IsActivated` 判定（[builder.lua#L876](../../../raw/current/scripts/components/builder.lua#L876)）。
-- **装备**：`equippable.restrictedtag = "wathgrithrshielduser"`（[wathgrithr_shield.lua#L198-L201](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L198-L201)）；服务端 `Inventory:Equip` 调 `Equippable:IsRestricted`，目标无该标签即拒绝（[inventory.lua#L1270](../../../raw/current/scripts/components/inventory.lua#L1270)、[IsRestricted](../../../raw/current/scripts/components/equippable.lua#L147-L157)）；标签由同一技能节点 `onactivate` 添加、`ondeactivate` 移除（[skilltree_wathgrithr.lua#L316-L317](../../../raw/current/scripts/prefabs/skilltree_wathgrithr.lua#L316-L317)）。读档宽容：`IsRestricted_FromLoad` 结合 `SKILLTREE_EQUIPPABLE_RESTRICTED_TAGS` 认女武神存档天然持有该标签（[equippable.lua#L164-L173](../../../raw/current/scripts/components/equippable.lua#L164-L173)、[constants.lua#L2157](../../../raw/current/scripts/constants.lua#L2157)）。
+- **装备**：`equippable.restrictedtag = "wathgrithrshielduser"`（[wathgrithr_shield.lua#L198-L201](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L198-L201)）；服务端 `Inventory:Equip` 调 `Equippable:IsRestricted`，目标无该标签即拒绝（[inventory.lua#L1270](../../../raw/current/scripts/components/inventory.lua#L1270)、[IsRestricted](../../../raw/current/scripts/components/equippable.lua#L147-L157)）；标签由同一技能节点 `onactivate` 添加、`ondeactivate` 移除（[skilltree_wathgrithr.lua#L316-L317](../../../raw/current/scripts/prefabs/skilltree_wathgrithr.lua#L316-L317)）。读档宽容：`IsRestricted_FromLoad` 结合 `SKILLTREE_EQUIPPABLE_RESTRICTED_TAGS` 认女武神存档天然持有该标签（[equippable.lua#L164-L173](../../../raw/current/scripts/components/equippable.lua#L164-L173)、[constants.lua#L2156](../../../raw/current/scripts/constants.lua#L2156)）。
 - **SG 不限定**：`parry_pre`／`parry_hit` 是玩家公共 SG 的 `CASTAOE` 分支，任何角色可用；女武神限定完全由配方与装备门禁承担。
 
 ## 关联机制导航
@@ -82,10 +82,10 @@ status: active
 | 组件：aoespell／aoetargeting | `SetSpellFn(SpellFn)`；aoetargeting 配弧形瞄准环（`reticulearc`，玩家前方 6.5 距离、鼠标跟随） | **aoetargeting 挂公共端**，含 net_bool 开关同步禁用态；aoespell 主模拟 | [[reference/components/aoespell#关键接口]]、[[reference/components/aoetargeting#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L167-L178)、[netvar](../../../raw/current/scripts/components/aoetargeting.lua#L40-L53) |
 | 组件：equippable | `restrictedtag`＋装备/卸装覆盖 `lantern_overlay`／`swap_shield` 符号、ARM 显隐 | 主模拟；槽默认 HANDS；皮肤走 `OverrideItemSkinSymbol`（快照无注册皮肤） | [[reference/components/equippable#关键接口]]；[接线](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L198-L201)、[OnEquip](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L47-L66) |
 | 组件：inspectable／inventoryitem | 检视与拾取，无定制 | 主模拟 | [[reference/components/inspectable#关键接口]]、[[reference/components/inventoryitem#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L188-L189) |
-| 组件：floater／hauntable | `MakeInventoryFloatable`（"small"）；`MakeHauntableLaunch` 作祟弹飞 | 公共端／主模拟 | [[reference/components/floater#关键接口]]、[[reference/components/hauntable#按效果选工厂]]；[floater](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L165)、[hauntable helper](../../../raw/current/scripts/standardcomponents.lua#L1053) |
-| API／数据：`combat.redirectdamagefn` | parry_pre 监听期间安装的招架闭包，是免伤的真正执行者 | 持有者 combat 的单槽回调；状态退出链负责清理 | [[reference/components/parryweapon#原版动作与清理链]]、[[reference/components/combat#关键接口]]；[安装](../../../raw/current/scripts/stategraphs/SGwilson.lua#L5776-L5786)、[消费](../../../raw/current/scripts/components/combat.lua#L585) |
-| API／数据：技能树节点 | `wathgrithr_arsenal_shield_1`（配方＋装备标签）、`_2`（窗口×2.5）、`_3`（反击加成） | 女武神技能树 arsenal 组；经 `skilltreeupdater` 查询 | [[reference/components/skilltreeupdater#关键接口]]；[节点](../../../raw/current/scripts/prefabs/skilltree_wathgrithr.lua#L307-L330)、[倍率](../../../raw/current/scripts/tuning.lua#L7218-L7222) |
-| API／数据：`toolpunch` 标签 | 装备态攻击播 `toolpunch` 拳击动画（与 shieldofterror 同标签） | 攻击状态时读取 | [SGwilson.lua#L10845-L10855](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10845-L10855) |
+| 组件：floater／hauntable | `MakeInventoryFloatable`（"small"）；`MakeHauntableLaunch` 作祟弹飞 | 公共端／主模拟 | [[reference/components/floater#关键接口]]、[[reference/components/hauntable#按效果选工厂]]；[floater](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L165)、[hauntable helper](../../../raw/current/scripts/standardcomponents.lua#L1092-L1096)、[OnHauntLaunch](../../../raw/current/scripts/standardcomponents.lua#L1064-L1072) |
+| API／数据：`combat.redirectdamagefn` | parry_pre 监听期间安装的招架闭包，是免伤的真正执行者 | 持有者 combat 的单槽回调；状态退出链负责清理 | [[reference/components/parryweapon#原版动作与清理链]]、[[reference/components/combat#关键接口]]；[安装](../../../raw/current/scripts/stategraphs/SGwilson.lua#L5780-L5790)、[消费](../../../raw/current/scripts/components/combat.lua#L585) |
+| API／数据：技能树节点 | `wathgrithr_arsenal_shield_1`（配方＋装备标签）、`_2`（窗口×2.5）、`_3`（反击加成） | 女武神技能树 arsenal 组；经 `skilltreeupdater` 查询 | [[reference/components/skilltreeupdater#关键接口]]；[节点](../../../raw/current/scripts/prefabs/skilltree_wathgrithr.lua#L307-L330)、[倍率](../../../raw/current/scripts/tuning.lua#L7236-L7240) |
+| API／数据：`toolpunch` 标签 | 装备态攻击播 `toolpunch` 拳击动画（与 shieldofterror 同标签） | 攻击状态时读取 | [SGwilson.lua#L10858-L10868](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10858-L10868) |
 | API／数据：`battleshield` 标签 | 公共端添加；快照全 scripts grep 无消费者 | — | [添加](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L153) |
 | 关联 Prefab：reticulearc／reticulearcping | aoetargeting 的瞄准环与落点 ping | 客户端表现；同文件注册两个 prefab | [声明](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L7-L11)、[注册](../../../raw/current/scripts/prefabs/reticulearc.lua#L65-L66) |
 | 资源：anim／swap 动画包 | `wathgrithr_shield.zip`（bank＋build）／`swap_wathgrithr_shield.zip`（持握符号 `swap_shield`） | 静态声明 | [声明](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L1-L5)、[符号覆盖](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L59-L61) |
@@ -122,7 +122,7 @@ TUNING.WATHGRITHR_SHIELD_PARRY_DURATION = 1.5
 - **边界：招架要主动施放且有窗口**：不是装备即自动格挡；10 秒冷却＋前摇后 1 秒窗口（技能 2.5 秒），窗口内还要求 178° 朝向；非空且非 `"stun"` 的 stimuli 与地刺攻击不可招架（`nil` 普通物攻可招架）。[TryParry](../../../raw/current/scripts/components/parryweapon.lua#L39-L67)
 - **边界：女武神限定在配方与装备层**：SG 招架状态全角色通用；未激活技能的女武神就算拿到盾也装备不上。模组反向接法：给角色 `AddTag("wathgrithrshielduser")` 即可绕过装备门禁，但配方门禁独立于该标签，需另处理（`no_builder_skill` 无对应豁免，需改 recipe 或放行 builder）。[IsRestricted](../../../raw/current/scripts/components/equippable.lua#L147-L157)
 - **边界：反击加成只覆盖下一次攻击，且需技能 3**：激活 `wathgrithr_arsenal_shield_3` 时招架才记录 `_lastparrytime` 与 `_bonusdamage`，5 秒内用盾攻击附加 clamp(0.5×该次招架所受伤害, 15, 30)；清空发生在 weapon 的 onattack 回调（`OnAttackFn`），不叠加。[OnAttackFn](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L121-L126)
-- **边界：`battleshield` 标签无消费者**：快照全 scripts grep 仅自身添加行，勿据此推断有专属机制；`shield` 标签的可见消费只有 SG 招架动画变体选择。[battleshield](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L153)、[shield 变体](../../../raw/current/scripts/stategraphs/SGwilson.lua#L5759)
+- **边界：`battleshield` 标签无消费者**：快照全 scripts grep 仅自身添加行，勿据此推断有专属机制；`shield` 标签的可见消费只有 SG 招架动画变体选择。[battleshield](../../../raw/current/scripts/prefabs/wathgrithr_shield.lua#L153)、[shield 变体](../../../raw/current/scripts/stategraphs/SGwilson.lua#L5763)
 - **边界：冷却进度随存档保存**：冷却中途存档时 `rechargeable` 存 `chargetime`＋`charge`，读档继续冷却；而装备门禁在读档时走 `IsRestricted_FromLoad` 宽容路径。[OnSave](../../../raw/current/scripts/components/rechargeable.lua#L150-L164)
 
 ## 验证记录
@@ -133,3 +133,4 @@ TUNING.WATHGRITHR_SHIELD_PARRY_DURATION = 1.5
 
 返回 [[index/reference/prefabs/weapons-combat-index|武器与战斗]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 13 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-12）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "trap"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "捕捉陷阱的就绪、SG 触发、战利品记录／重建、诱饵与饥饿计时；不同于伤害型地雷。"
 aliases: ["普通捕捉陷阱搜索范围改为二", "兔子陷阱捕获流程", "陷阱收获", "trap"]
 tags: [component, callback, lifecycle, loot, state-machine, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/trap.lua", "prefabs/trap.lua", "prefabs/birdtrap.lua", "stategraphs/SGtrap.lua", "actions.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：捕捉后记录产物名／有限 lootdata，移除原目标；收获重新 Spawn 实体并推进腐败时间，不是把完整活体放进隐藏容器。伤害型触发见 [[reference/components/mine]]。[捕获](../../../raw/current/scripts/components/trap.lua#L270-L304) [收获](../../../raw/current/scripts/components/trap.lua#L350-L376)
 - 优先使用：Set 就绪，DoTriggerOn 通知 SG，再由 SG 调 DoSpring；扩展捕获效果用 onspring，收获用 onharvest，诱饵协作见 [[reference/components/bait]]。[触发](../../../raw/current/scripts/components/trap.lua#L189-L199) [SG](../../../raw/current/scripts/stategraphs/SGtrap.lua#L18) [回调设置](../../../raw/current/scripts/components/trap.lua#L71-L76)
 - 重要副作用：Set／Reset 会清战利品、目标、诱饵关联和 foodspoil 计时，不适合用来“刷新有货陷阱”；Harvest 先发事件／调宿主，可能先耗尽并删除陷阱，再发放缓存位置的战利品。[重置](../../../raw/current/scripts/components/trap.lua#L126-L146) [收获警告](../../../raw/current/scripts/components/trap.lua#L350-L376)
-- 修改边界：服务端；候选标签、目标可捕捉字段、SG 和资源需协作。仅 AddComponent 不构成完整捕捉物品；CHECKTRAP 动作返回 true 不证明获得战利品。[动作](../../../raw/current/scripts/actions.lua#L1686-L1690) [原宿主](../../../raw/current/scripts/prefabs/trap.lua#L67-L88)
+- 修改边界：服务端；候选标签、目标可捕捉字段、SG 和资源需协作。仅 AddComponent 不构成完整捕捉物品；CHECKTRAP 动作返回 true 不证明获得战利品。[动作](../../../raw/current/scripts/actions.lua#L1687-L1691) [原宿主](../../../raw/current/scripts/prefabs/trap.lua#L67-L88)
 
 ## 关键接口
 
@@ -64,7 +64,7 @@ end)
 - **Reset 是无损撤防**：它会清 lootprefabs／lootdata 和饥饿记录；已有捕获应先按真实业务收获或转存，不清字段冒充放生活体。[方法](../../../raw/current/scripts/components/trap.lua#L126-L146)
 - **有 targettag 就必捕获**：inventoryitem／lootdropper 的 trappable 才决定保留目标；否则走安全拆陷阱事件。onspring 也只是回调，不是验证授权。[资格](../../../raw/current/scripts/components/trap.lua#L184-L199)
 - **onharvest 后还可自由使用 inst**：原回调可能扣最后一次并删实体；源码明确 WARNING。追加逻辑缓存必要数据并查有效性，勿重复发原战利品。[收获](../../../raw/current/scripts/components/trap.lua#L350-L376)
-- **onharvest 自带玩家／CHECKTRAP true 就有产物**：玩家只在事件中，Harvest 也可能未处于 sprung 而什么都不做。[事件](../../../raw/current/scripts/components/trap.lua#L350-L358) [动作](../../../raw/current/scripts/actions.lua#L1686-L1690)
+- **onharvest 自带玩家／CHECKTRAP true 就有产物**：玩家只在事件中，Harvest 也可能未处于 sprung 而什么都不做。[事件](../../../raw/current/scripts/components/trap.lua#L350-L358) [动作](../../../raw/current/scripts/actions.lua#L1687-L1691)
 
 ## 验证记录
 
@@ -75,3 +75,4 @@ end)
 - 游戏运行：未运行；安全拆除、最后一次耐久、诱饵被吃／偷、离屏捕获、饥饿／腐败和保存重建待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 3 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09-rest）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

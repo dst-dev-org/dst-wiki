@@ -1,12 +1,12 @@
 ---
 title: "constructionsite"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "在世界实体上记录分阶段建造的材料进度、当前建造者与完工回调。"
 aliases: ["建造站点", "分阶段建造", "材料进度", "施工完成回调", "constructionsite"]
 tags: [component, lifecycle, callback, building, network-sync, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/constructionsite.lua", "components/constructionsite_replica.lua", "prefabs/constructionsite_classified.lua", "components/constructionbuilder.lua", "components/constructionplans.lua", "components/builder.lua", "components/deployable.lua", "prefabs/mermthrone.lua", "prefabs/collapsedchest.lua", "prefabs/charlie_hand.lua", "prefabs/multiplayer_portal.lua", "containers.lua", "recipes.lua", "standardcomponents.lua"]
 reliability: verified
 validation: source-reviewed
@@ -55,7 +55,7 @@ status: active
 ### 原版参照：mermthrone_construction 从放置到替换
 
 - 目标与入口：配方 `mermthrone_construction`（boards 5／rope 5，带 placer、`TECH.SCIENCE_ONE`、`merm_builder`）由 [[reference/components/builder]] 放置，产物注册名 `mermthrone_construction`；随后由玩家在站点上分次投入 plan 材料。[recipes.lua:108](../../../raw/current/scripts/recipes.lua#L108 [注册名](../../../raw/current/scripts/prefabs/mermthrone.lua#L252-L253)
-- 站点配置：宿主在 pristine 阶段预加 `constructionsite` 标签，服务端 `AddComponent` 后设 `construction_container` 与 `OnConstructed`；plan 为 kelp 20／pigskin 10／beefalowool 15。[宿主](../../../raw/current/scripts/prefabs/mermthrone.lua#L111-L126) [plan](../../../raw/current/scripts/recipes.lua#L1520-L1523)
+- 站点配置：宿主在 pristine 阶段预加 `constructionsite` 标签，服务端 `AddComponent` 后设 `construction_container` 与 `OnConstructed`；plan 为 kelp 20／pigskin 10／beefalowool 15。[宿主](../../../raw/current/scripts/prefabs/mermthrone.lua#L111-L126) [plan](../../../raw/current/scripts/recipes.lua#L1532-L1535)
 - 资源、端与单位：容器 UI 使用 `ui_construction_4x1` 四槽，单槽材料数按 plan 件数计；动画与音效由站点 prefab 提供，全部结算在服务端，客户端只看 replica。[容器](../../../raw/current/scripts/containers.lua#L491-L541)
 - 生效与撤销：材料存满后回调 `ReplacePrefab(inst, "mermthrone")` 并发 `onthronebuilt`；施工中锤击会 `ForceStopConstruction`，拆除前宿主显式 `DropAllMaterials`。[完工回调](../../../raw/current/scripts/prefabs/mermthrone.lua#L17-L28) [中断与拆除](../../../raw/current/scripts/prefabs/mermthrone.lua#L51-L73)
 - 变体：`collapsed_treasurechest` 换用 `construction_rebuild_container` 与 `rebuildconstructionsite` 标签，在拾取／下沉前 `DropAllMaterials`；charlie_hand 用 `offerconstructionsite` 加自定义容器。[collapsedchest](../../../raw/current/scripts/prefabs/collapsedchest.lua#L7-L47) [charlie_hand](../../../raw/current/scripts/prefabs/charlie_hand.lua#L269-L270)
@@ -67,8 +67,8 @@ status: active
 
 ### 与 builder、deployable 的边界
 
-- `builder` 在放置时结算配方材料（如 mermthrone 的 boards 5／rope 5），站点 plan 是第二笔、可分批投入的材料；两者各自记账，站点不读 `builder`。[配方](../../../raw/current/scripts/recipes.lua#L108) [plan](../../../raw/current/scripts/recipes.lua#L1523) [builder 扣料](../../../raw/current/scripts/components/builder.lua#L1131-L1180)
-- `deployable` 是物品的一次性 DEPLOY：动作取出一件、由 `ondeploy` 生成实体，没有站点、容器或后续进度；需要“已放置实体继续投料”才用站点。[deployable](../../../raw/current/scripts/components/deployable.lua#L124-L146) [DEPLOY 动作](../../../raw/current/scripts/actions.lua#L1622-L1631)
+- `builder` 在放置时结算配方材料（如 mermthrone 的 boards 5／rope 5），站点 plan 是第二笔、可分批投入的材料；两者各自记账，站点不读 `builder`。[配方](../../../raw/current/scripts/recipes.lua#L108) [plan](../../../raw/current/scripts/recipes.lua#L1535) [builder 扣料](../../../raw/current/scripts/components/builder.lua#L1131-L1180)
+- `deployable` 是物品的一次性 DEPLOY：动作取出一件、由 `ondeploy` 生成实体，没有站点、容器或后续进度；需要“已放置实体继续投料”才用站点。[deployable](../../../raw/current/scripts/components/deployable.lua#L124-L146) [DEPLOY 动作](../../../raw/current/scripts/actions.lua#L1623-L1632)
 
 ## 常见陷阱与限制
 
@@ -89,3 +89,4 @@ status: active
 
 相关：[[reference/components/constructionbuilder]]；[[reference/components/builder]]；[[reference/components/deployable]]；[[reference/components/container]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

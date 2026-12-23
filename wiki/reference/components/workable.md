@@ -1,12 +1,12 @@
 ---
 title: "workable"
 created: "2026-10-12"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "让目标响应砍、挖矿或锤等工作动作，管理剩余工作量、反弹与完成回调。"
 aliases: ["可挖矿目标", "采集工作量", "锤拆建筑", "禁用工作动作", "workable"]
 tags: [component, mechanism, callback, loot, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/workable.lua", "actions.lua", "prefabs/rocks.lua", "prefabs/treasurechest.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,10 +17,10 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：工作目标的动作、剩余工作量及完成通知；工具动作／效率归 [[reference/components/tool]]，耐久归 [[reference/components/finiteuses]]。[actions.lua:1693](../../../raw/current/scripts/actions.lua#L1693
+- 职责与适用：工作目标的动作、剩余工作量及完成通知；工具动作／效率归 [[reference/components/tool]]，耐久归 [[reference/components/finiteuses]]。[actions.lua:1694](../../../raw/current/scripts/actions.lua#L1694
 - 优先使用：`SetWorkAction` 匹配动作，`SetWorkLeft` 改工作量；禁用用 `SetWorkable(false)`，完成后掉落／移除由原版回调或自己的回调负责。[workable.lua:65](../../../raw/current/scripts/components/workable.lua#L65 [workable.lua:79](../../../raw/current/scripts/components/workable.lua#L79 [rocks.lua:168](../../../raw/current/scripts/prefabs/rocks.lua#L168
 - 重要副作用：SetWorkLeft 会重新启用，且至少设 1；工作过程中先 onwork，再判断是否完成，onwork 可改变结果。[workable.lua:83](../../../raw/current/scripts/components/workable.lua#L83 [workable.lua:151](../../../raw/current/scripts/components/workable.lua#L151
-- 修改边界：服务端配置；“工作量”不等于鼠标次数，工具效率、人物倍率、目标倍率和反弹都参与。[actions.lua:1703](../../../raw/current/scripts/actions.lua#L1703 [workable.lua:189](../../../raw/current/scripts/components/workable.lua#L189
+- 修改边界：服务端配置；“工作量”不等于鼠标次数，工具效率、人物倍率、目标倍率和反弹都参与。[actions.lua:1704-1713](../../../raw/current/scripts/actions.lua#L1704-L1713 [workable.lua:189](../../../raw/current/scripts/components/workable.lua#L189
 
 ## 关键接口
 
@@ -62,7 +62,7 @@ end)
 
 - **SetWorkLeft(0) 禁用或立即拆除**：它至少设 1 且启用；禁用用 SetWorkable(false)，实际销毁走有 worker 的工作／目标原版完成链。[workable.lua:83](../../../raw/current/scripts/components/workable.lua#L83
 - **覆盖回调后原版清理仍会执行**：两个 setter 都替换单槽。先保留原函数，确认是否已掉落／删实体，再设计包装；容器内容物不由 workable 自动处理。[workable.lua:173](../../../raw/current/scripts/components/workable.lua#L173 [treasurechest.lua:53](../../../raw/current/scripts/prefabs/treasurechest.lua#L53
-- **加组件就等于新目标已能交互**：仍需匹配工具动作、双端可见标签及原版动作条件。本页修改已可交互目标，不提供完整新 Prefab 工厂。[actions.lua:1693](../../../raw/current/scripts/actions.lua#L1693
+- **加组件就等于新目标已能交互**：仍需匹配工具动作、双端可见标签及原版动作条件。本页修改已可交互目标，不提供完整新 Prefab 工厂。[actions.lua:1694](../../../raw/current/scripts/actions.lua#L1694
 
 ## 验证记录
 
@@ -74,3 +74,4 @@ end)
 
 相关：[[reference/components/tool#关键接口]]；[[reference/components/lootdropper#典型接入]]；[[reference/components/burnable#常见陷阱与限制]]；[[reference/components/pickable#关键接口|采收与再生]]；[[reference/components/growable#关键接口|阶段变化]]；[[reference/components/workmultiplier#关键流程|执行者基础量、倍率与反弹顺序]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

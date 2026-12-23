@@ -1,12 +1,12 @@
 ---
 title: "petleash"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "主人侧管理宠物集合、两套容量、生成／接管及嵌套存读；解除登记与跟随／销毁分开。"
 aliases: ["威尔逊普通宠物容量改为二", "宠物生成与接管", "petleash"]
 tags: [component, creature, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/petleash.lua", "prefabs/player_common.lua", "prefabs/critters.lua", "actions.lua", "prefabs/walter.lua"]
 reliability: verified
 validation: source-reviewed
@@ -52,14 +52,14 @@ AddPrefabPostInit("wilson", function(inst)
 end)
 ```
 
-影响后续普通生成／接管，不自动产生宠物或修复所有配方／客户端提示。原玩家配置普通上限 1、独立 gestalt_guard_evolved 限额及生成／删除回调；原小宠物领养代理调用 SpawnPetAt。[玩家配置](../../../raw/current/scripts/prefabs/player_common.lua#L2806-L2810) [回调](../../../raw/current/scripts/prefabs/player_common.lua#L1514-L1527) [领养代理](../../../raw/current/scripts/prefabs/critters.lua#L296-L301)
+影响后续普通生成／接管，不自动产生宠物或修复所有配方／客户端提示。原玩家配置普通上限 1、独立 gestalt_guard_evolved 限额及生成／删除回调；原小宠物领养代理调用 SpawnPetAt。[玩家配置](../../../raw/current/scripts/prefabs/player_common.lua#L2807-L2811) [回调](../../../raw/current/scripts/prefabs/player_common.lua#L1514-L1527) [领养代理](../../../raw/current/scripts/prefabs/critters.lua#L296-L301)
 
 配置每次构造应用，停用并重载恢复上限；已存的多只宠物仍可被 OnLoad 恢复，不自动删超额。跟随关系复用 [[reference/components/leader]]／[[reference/components/follower]]，不在此重复完整 AI 方案。
 
 ## 常见陷阱与限制
 
 - **DespawnPet 一调用就释放名额**：自定义 ondespawnfn 可以延迟删除；计数通常等待宠物 onremove。不要同时手改数量和调用删除。[退场](../../../raw/current/scripts/components/petleash.lua#L242-L249) [删除监听](../../../raw/current/scripts/components/petleash.lua#L15-L27)
-- **DetachPet＋AttachPet 等于所有权完整迁移**：还需原随从关系、宿主事件、失败回滚等政策。原转交寄居蟹动作另有目标容量、接管结果、抚摸／adopted_critter 和失败回接。[原动作](../../../raw/current/scripts/actions.lua#L6661-L6681)
+- **DetachPet＋AttachPet 等于所有权完整迁移**：还需原随从关系、宿主事件、失败回滚等政策。原转交寄居蟹动作另有目标容量、接管结果、抚摸／adopted_critter 和失败回接。[原动作](../../../raw/current/scripts/actions.lua#L6669-L6689)
 - **降低 maxpets 会改读档数量／全部专用宠物**：两个容量池分开，恢复不检查容量；保留明确迁移策略，不借一次赋值声称完成存档清理。[分类](../../../raw/current/scripts/components/petleash.lua#L160-L173) [恢复](../../../raw/current/scripts/components/petleash.lua#L287-L307)
 
 ## 验证记录
@@ -70,3 +70,4 @@ end)
 - 结构检查：本批格式、来源、链接／行号、大小及登记通过；完整容量例通过已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；第二只领养、独立限额、超额存读、延迟退场、转交失败与多模组覆盖待实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

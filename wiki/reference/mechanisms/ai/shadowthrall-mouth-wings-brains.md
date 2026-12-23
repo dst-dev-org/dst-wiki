@@ -1,12 +1,12 @@
 ---
 title: "墨荒巨口与双翼行为树"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: mechanism
 summary: "查巨口何时请求潜伏，双翼如何让手角先攻、向队形位移动及补发出手请求。"
 aliases: ["shadowthrall_mouth_brain", "shadowthrall_wings_brain", "墨荒巨口行为树", "墨荒双翼行为树", "墨荒巨口何时潜伏", "墨荒双翼轮流攻击"]
 tags: [mechanism, ai, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/shadowthrall_mouth.lua", "prefabs/shadowthrall_wings.lua", "brains/shadowthrall_mouth_brain.lua", "brains/shadowthrall_wings_brain.lua", "stategraphs/SGshadowthrall_mouth.lua", "stategraphs/SGshadowthrall_wings.lua", "components/combat.lua", "behaviours/chaseandattack.lua", "behaviours/leash.lua", "behaviours/faceentity.lua", "behaviourtree.lua"]
 reliability: verified
 validation: source-reviewed
@@ -33,5 +33,6 @@ status: active
 ## 验证记录
 
 Steam 26474873 静态核对实装树、轮次时钟、动画门及宿主卸脑。未运行游戏或测多个同伴同时结束攻击时的调度。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 components/combat.lua、behaviours/chaseandattack.lua、behaviours/faceentity.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 4 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/shadow-creatures-index|梦魇与暗影生物行为树]]。

@@ -1,12 +1,12 @@
 ---
 title: "绳桥与藤桥的桥面表现（rope_bridge_fx、vine_bridge_fx、vine_bridge_decor_fx）"
 created: "2026-11-05"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: prefab
 summary: "两条桥面表现链：绳桥（洞穴玩家套件搭建，双绳本地子实体＋netvar 位编码同步，地震可打坏）与藤桥（温妮玫瑰眼镜的临时桥，主桥＋装饰子实体，创建即排定约 18 秒警告与约 20⅓ 秒真正拆除）；可通行面是地图瓦片，FX 实体只是视觉层，均由世界管理器生成与销毁。"
 aliases: ["rope_bridge_fx", "vine_bridge_fx", "vine_bridge_decor_fx", "绳桥", "藤桥", "桥面贴片", "绳桥 FX", "藤桥装饰"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/rope_bridge.lua", "prefabs/vine_bridge.lua", "components/ropebridgemanager.lua", "components/vinebridgemanager.lua", "componentutil.lua", "components/roseinspectableuser.lua", "prefabs/winona.lua", "prefabs/cave.lua", "prefabs/world.lua", "prefabs/dock_damage.lua", "tuning.lua", "languages/chinese_s.po", "datagrid.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：本页收拢 **3 个桥面表现注册**，分属两个工厂：`rope_bridge_fx` 是洞穴绳桥的桥面＋双绳表现（玩家用 `rope_bridge_kit` 搭建、可被地震打坏）；`vine_bridge_fx`＋`vine_bridge_decor_fx` 是地表藤桥的桥面＋散落藤叶装饰（温妮玫瑰眼镜的临时桥，创建时就排定警告与拆除时点）。可通行面都不是 FX 实体——管理器先把地图瓦片改成 `WORLD_TILES.ROPE_BRIDGE`／`CHARLIE_VINE`，FX 只是瓦片上的视觉层。[绳桥注册](../../../raw/current/scripts/prefabs/rope_bridge.lua#L583)、[藤桥注册](../../../raw/current/scripts/prefabs/vine_bridge.lua#L160-L161)
 - 重要副作用：两座桥的 FX 实体都 `persists=false`。存档保留管理器的格子数据，读档用表格式记录重铺桥面，绳桥的纯数值旧记录只走损伤贴片恢复。绳桥的双绳、藤桥的装饰都是**非专用端本地或宿主子实体**，跨端同步只靠宿主身上的小 netvar。
 - 修改边界：只覆盖 3 个注册的工厂、生成点、父挂与清理；瓦片寻路属性（`IsValidTileForRopeBridgeAtPoint` 等）、地震系统与玫瑰眼镜技能树不展开。
-- 名称：套件有官方名 `STRINGS.NAMES.ROPE_BRIDGE_KIT`＝"洞穴探险者的桥梁套件"（[po](../../../raw/current/scripts/languages/chinese_s.po#L348879-L348882)）；`ROPE_BRIDGE_FX`／`VINE_BRIDGE_FX`／`VINE_BRIDGE_DECOR_FX` 无 `STRINGS.NAMES.*` 键，标题中的"绳桥""藤桥""藤叶装饰"是已核验的效果描述，**非官方译名**。
+- 名称：套件有官方名 `STRINGS.NAMES.ROPE_BRIDGE_KIT`＝"洞穴探险者的桥梁套件"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351584-L351587)）；`ROPE_BRIDGE_FX`／`VINE_BRIDGE_FX`／`VINE_BRIDGE_DECOR_FX` 无 `STRINGS.NAMES.*` 键，标题中的"绳桥""藤桥""藤叶装饰"是已核验的效果描述，**非官方译名**。
 
 ## 注册与构造
 
@@ -89,7 +89,7 @@ end
 - **边界：藤桥表现同步靠引擎动画复制，没有变体 netvar。** 变体、镜像缩放、随机起始帧都是主模拟写入、引擎同步；客户端 `SkipPre`（POPULATING 分支）只发生在主模拟。与绳桥"本地重建"是两种相反的同步策略。[藤桥工厂](../../../raw/current/scripts/prefabs/vine_bridge.lua#L96-L112)、[绳桥位码](../../../raw/current/scripts/prefabs/rope_bridge.lua#L92-L95)
 - **边界：藤桥装饰表存放两种对象。** `inst.decor` 在生成前是 `DoTaskInTime` 句柄、生成后是实体；遍历时必须先 `is_a(EntityScript)` 判断，直接调 `AnimState` 会在任务槽位上炸。[判断](../../../raw/current/scripts/prefabs/vine_bridge.lua#L25-L32)
 - **边界：藤桥的损伤显示被禁用。** `SpawnDamagePrefab` 的生成段整块注释掉，`VINEBRIDGE_HEALTH=200` 只在内存记账、血量归零即排定拆除；可见的"损伤贴片"只有绳桥有（`dock_damage`）。[注释段](../../../raw/current/scripts/components/vinebridgemanager.lua#L236-L242)、[绳桥损伤层](../../../raw/current/scripts/components/ropebridgemanager.lua#L294-L300)
-- **误区：藤桥会一直存在。** 温妮玫瑰点在 `QueueCreate` 的同时就为每格排了 `QueueDestroyForVineBridgeAtPoint`：`fxtime`＝18 秒＋0.25 秒×i 时警告，`destroytime`＝警告后 70 帧（相对该格生成约 20⅓ 秒）真正销毁；管理器 API 本身不限制存在时长，限时是调用方约定。[排定](../../../raw/current/scripts/componentutil.lua#L665-L681)、[时长](../../../raw/current/scripts/tuning.lua#L3748-L3749)
+- **误区：藤桥会一直存在。** 温妮玫瑰点在 `QueueCreate` 的同时就为每格排了 `QueueDestroyForVineBridgeAtPoint`：`fxtime`＝18 秒＋0.25 秒×i 时警告，`destroytime`＝警告后 70 帧（相对该格生成约 20⅓ 秒）真正销毁；管理器 API 本身不限制存在时长，限时是调用方约定。[排定](../../../raw/current/scripts/componentutil.lua#L665-L681)、[时长](../../../raw/current/scripts/tuning.lua#L3766-L3767)
 - **边界：KillFX 的睡眠直删是共性，`killed` 防重入只属绳桥。** 两座桥都在实体睡眠时直接 `Remove`，醒着播退场动画并设 `OnEntitySleep=Remove`。绳桥另有 `killed` 标志，重复 `KillFX` 被拦下；藤桥的 `KillFX` 与 `ShakeIt` 都没有该检查，重复调用会重播退场或覆盖当前动画，不能概括成同一协议。[绳桥](../../../raw/current/scripts/prefabs/rope_bridge.lua#L151-L168)、[藤桥](../../../raw/current/scripts/prefabs/vine_bridge.lua#L40-L73)
 
 ## 验证记录
@@ -100,6 +100,7 @@ end
 - 分档说明：`size_class: standard`（3 注册、两座管理器驱动的桥、本地重建与引擎同步两种策略、多条清理路径，单页可承载），实测行数与字节见结构检查。
 - 未覆盖：瓦片寻路与 `IsValidTileFor*` 地图函数；地震系统全貌与 `quake_blocker` 保护；玫瑰眼镜技能树与查理残留玩法；绳索／装饰动画包内容与观感；读档重铺时 POPULATING 分支的完整时序。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录（0 error 0 warning 后入库）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

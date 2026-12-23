@@ -1,12 +1,12 @@
 ---
 title: "distancetracker"
 created: "2026-10-26"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "说明玩家位置采样占位组件：每次更新只计算并丢弃相邻样本的三维位移，不累计里程或输出统计。"
 aliases: ["玩家距离采样", "移动距离没有累计", "distancetracker"]
 tags: [component, lifecycle, data]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/distancetracker.lua", "prefabs/player_common.lua", "entityscript.lua", "update.lua", "util.lua"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ size_class: simple
 - 职责与适用：每次组件更新采样宿主世界位置，并计算相邻两点的直线距离；现版本只保留 previous_pos，distance 是局部变量，**不能直接当作可用里程计**。[distancetracker.lua:1](../../../raw/current/scripts/components/distancetracker.lua#L1
 - 优先使用：排查已有玩家组件时识别其占位边界；没有公开读取距离、累计、重置或完成阈值回调接口，不能仅添加组件便得到行走统计。[distancetracker.lua:7](../../../raw/current/scripts/components/distancetracker.lua#L7
 - 重要副作用：构造立即注册组件更新；每次 OnUpdate 都用新位置覆盖 previous_pos。首次没有旧样本，局部距离保持 0。[distancetracker.lua:1](../../../raw/current/scripts/components/distancetracker.lua#L1
-- 修改边界：原版在 player_common 主模拟构造中安装；统计发送语句及单位转换均已注释，不发送 furlongs_travelled，不提供网络同步字段。[player_common.lua:2613](../../../raw/current/scripts/prefabs/player_common.lua#L2613 [player_common.lua:2780](../../../raw/current/scripts/prefabs/player_common.lua#L2780 [distancetracker.lua:15](../../../raw/current/scripts/components/distancetracker.lua#L15
+- 修改边界：原版在 player_common 主模拟构造中安装；统计发送语句及单位转换均已注释，不发送 furlongs_travelled，不提供网络同步字段。[player_common.lua:2614-2618](../../../raw/current/scripts/prefabs/player_common.lua#L2614-L2618 [player_common.lua:2781](../../../raw/current/scripts/prefabs/player_common.lua#L2781 [distancetracker.lua:15](../../../raw/current/scripts/components/distancetracker.lua#L15
 
 ## 关键接口
 
@@ -43,7 +43,7 @@ size_class: simple
 
 ### 原版玩家：存在组件不等于存在里程输出
 
-MakePlayerCharacter 的构造路径在客户端提前返回后，直接 AddComponent("distancetracker")，没有给它配置消费者或累计字段。保留原版接线参照即可；本页不提供以该组件读取里程的 demo，因为原实现没有相应数据接口。[player_common.lua:1968](../../../raw/current/scripts/prefabs/player_common.lua#L1968 [player_common.lua:2613](../../../raw/current/scripts/prefabs/player_common.lua#L2613 [player_common.lua:2780](../../../raw/current/scripts/prefabs/player_common.lua#L2780
+MakePlayerCharacter 的构造路径在客户端提前返回后，直接 AddComponent("distancetracker")，没有给它配置消费者或累计字段。保留原版接线参照即可；本页不提供以该组件读取里程的 demo，因为原实现没有相应数据接口。[player_common.lua:1968](../../../raw/current/scripts/prefabs/player_common.lua#L1968 [player_common.lua:2614-2618](../../../raw/current/scripts/prefabs/player_common.lua#L2614-L2618 [player_common.lua:2781](../../../raw/current/scripts/prefabs/player_common.lua#L2781
 
 ## 常见陷阱与限制
 
@@ -58,3 +58,4 @@ MakePlayerCharacter 的构造路径在客户端提前返回后，直接 AddCompo
 
 相关：移动速度与目的地控制见 [[reference/components/locomotor]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "保卫鸟巢（carnivalgame_shooting_station）"
 created: "2026-11-18"
-updated: "2026-11-18"
+updated: "2026-12-20"
 type: prefab
 summary: "原版嘉年华小游戏部署包：投 carnival_gametoken 启动射击台，按瞄准表选角发射弹丸，命中敌靶加分、误击友靶本轮判负，结束按分逐张发 carnival_prizeticket。"
 aliases: ["carnivalgame_shooting_station", "carnivalgame_shooting_target", "carnivalgame_shooting_projectile", "carnivalgame_shooting_button", "carnivalgame_shooting_kit", "carnivalgame_shooting_kit_placer", "保卫鸟巢", "射击小游戏"]
 tags: [prefab, building]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/carnivalgame_shooting.lua", "prefabs/carnivalgame_common.lua", "components/carnivalgameshooter.lua", "entityscript.lua", "stategraphs/SGcarnivalgame_shooting_target.lua", "stategraphs/SGcarnivalgame_shooting_button.lua", "recipes.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -33,7 +33,7 @@ status: active
 | `carnivalgame_shooting_kit` | `MakeDeployableKitItem` | 套装；`fuelvalue=TUNING.LARGE_FUEL`（另两款为 `MED_FUEL`），仍不堆叠。[carnivalgame_shooting.lua:879](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L879) |
 | `carnivalgame_shooting_kit_placer` | `MakePlacer`，旋转 180、`"eight"`、`placerdecor` | 预览含 7 靶位、站台地板、靶区地板与按钮。[carnivalgame_shooting.lua:880](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L880) [carnivalgame_shooting.lua:638-669](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L638-L669) |
 
-`TUNING.CARNIVALGAME_SHOOTING_ARENA_RADIUS = 11`，围观／参与／观战半径按此 +8／+3／+0／+3／+6 设定，均大于另两款（半径 6）。[carnivalgame_shooting.lua:556-560](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L556-L560) [tuning.lua:5961](../../../raw/current/scripts/tuning.lua#L5961)
+`TUNING.CARNIVALGAME_SHOOTING_ARENA_RADIUS = 11`，围观／参与／观战半径按此 +8／+3／+0／+3／+6 设定，均大于另两款（半径 6）。[carnivalgame_shooting.lua:556-560](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L556-L560) [tuning.lua:5979](../../../raw/current/scripts/tuning.lua#L5979)
 
 开台延迟 `_turnon_time=1` 秒（指 `OnActivateGame` 到 `StartPlayingGame` 的间隔），在 `master_postinit` 覆写 `carnivalgame_common.lua` 的默认值 1.5；本组另两款中落球未覆写、沿用 1.5，转盘覆写为 0.75。[carnivalgame_shooting.lua:592](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L592)
 
@@ -52,7 +52,7 @@ status: active
 
 > 与另两款共用 `carnivalgame_common.lua` 生命周期（`Activate` → `OnActivateGame` → `_turnon_time`（本页 1 秒，common 默认 1.5 秒）后 `OnStartPlaying` → **每 0.1 秒** `UpdateGameFn`（`DoPeriodicTask(0.1, ...)`，不是每帧）→ `FlagGameComplete` → `SpawnRewards` → `Deactivate`），详见 [[reference/prefabs/carnivalgame-puckdrop#得分判定与结算]]。本页 `OnUpdateGame` 为空；瞄准另走 `updatelooper` 的 `AddOnWallUpdateFn`／`RemoveOnWallUpdateFn`，服务端 `Server_OnUpdateAiming`、客户端 `Client_OnUpdateAiming` 按墙钟每帧驱动箭头，与 0.1 秒游戏任务不是同一时钟。[carnivalgame_common.lua:71-88](../../../raw/current/scripts/prefabs/carnivalgame_common.lua#L71-L88) [carnivalgame_shooting.lua:319-345](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L319-L345) [carnivalgame_shooting.lua:592](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L592)
 
-1. **布靶与开局**：`TARGET_POINTS` 是 7 个局部向量 `(ARC_R×cos(5.5°·i), 0, ARC_R×ARC_X×sin(5.5°·i))`，即 `(10×cos(5.5°·i), 0, 25×sin(5.5°·i))`（i=-3..3，`ARC_R=10`、`ARC_X=2.5`；横向偏移是弧半径 10 乘 `ARC_X` 2.5 再乘 sin，不是只乘 2.5）。`OnBuilt` 用 `VecUtil_RotateDir(v.x, v.z, -rot×DEGREES)` 把这组点按站台朝向旋转后平移到世界坐标，生成 7 靶并 `GoToState("place")`；这与瞄准组件 `Shoot()` 把发射角按同一 `Vector3(r×cos, 0, r×ARC_X×sin)` 映射、再随站台旋转到场地坐标的写法一致。`OnActivateGame` 让各靶错峰 0~0.5 秒 `carnivalgame_turnon`，复位 `carnivalgameshooter:Initialize()`，箭头归中。[carnivalgame_shooting.lua:42-54](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L42-L54) [carnivalgame_shooting.lua:205-224](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L205-L224) [carnivalgameshooter.lua:36-48](../../../raw/current/scripts/components/carnivalgameshooter.lua#L36-L48) [tuning.lua:5962-5963](../../../raw/current/scripts/tuning.lua#L5962-L5963)
+1. **布靶与开局**：`TARGET_POINTS` 是 7 个局部向量 `(ARC_R×cos(5.5°·i), 0, ARC_R×ARC_X×sin(5.5°·i))`，即 `(10×cos(5.5°·i), 0, 25×sin(5.5°·i))`（i=-3..3，`ARC_R=10`、`ARC_X=2.5`；横向偏移是弧半径 10 乘 `ARC_X` 2.5 再乘 sin，不是只乘 2.5）。`OnBuilt` 用 `VecUtil_RotateDir(v.x, v.z, -rot×DEGREES)` 把这组点按站台朝向旋转后平移到世界坐标，生成 7 靶并 `GoToState("place")`；这与瞄准组件 `Shoot()` 把发射角按同一 `Vector3(r×cos, 0, r×ARC_X×sin)` 映射、再随站台旋转到场地坐标的写法一致。`OnActivateGame` 让各靶错峰 0~0.5 秒 `carnivalgame_turnon`，复位 `carnivalgameshooter:Initialize()`，箭头归中。[carnivalgame_shooting.lua:42-54](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L42-L54) [carnivalgame_shooting.lua:205-224](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L205-L224) [carnivalgameshooter.lua:36-48](../../../raw/current/scripts/components/carnivalgameshooter.lua#L36-L48) [tuning.lua:5980-5981](../../../raw/current/scripts/tuning.lua#L5980-L5981)
 2. **回合选靶**（`DoNextRound`）：第 1、2 轮从 7 靶打乱后取 `ceil(7/2)=4` 个为敌靶；第 3 轮起随机选 1 个友靶，只给该友靶和索引不相邻的敌靶推 `carnivalgame_target_startround`（相邻靶不推开轮事件、也不进本轮集合），其余为敌靶。友靶落在两端（索引 1 或 7）时只有一侧邻位可排除，敌靶为 5 个，落在中间时排除两侧、敌靶为 4 个。只有本轮入选的靶才收到 `{isactivated, isfriendlytarget}`（前两轮即入选的 4 个敌靶；第 3 轮起即该友靶与入选的不相邻敌靶），相邻未入选的靶既不收事件也不进本轮集合。[carnivalgame_shooting.lua:256-286](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L256-L286)
 3. **发射与命中链**：按按钮 → `carnivalgame_shooting_shoot`（仅 `_round_delay==nil` 且 `GetIsPlaying()` 时 `Shoot()`，否则只播按钮音）→ 弹丸 `OnHit` 向 `shooter` 推 `onshothit` → 站台 `OnShotHit` 用 `TheSim:FindEntities(落点, 2, {"carnivalgame_target"})` 取候选，逐个在当时 `_picked_enemies`／`_picked_friendlies` 复查，命中者推 `carnivalgame_shooting_target_hit` → `station_NewObject` 的 `on_target_hit` 结算。`PushEvent` 先同步跑普通监听、再给 SG 排队，因此同批候选顺序即时处理：前序命中一旦在当次回调里结束当前回合并清空候选集合，后序候选复查失败而跳过；下一轮是依胜负 1／3 秒后的延时任务，不在这批候选的处理当帧发生。[carnivalgame_shooting.lua:573-586](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L573-L586) [carnivalgame_shooting.lua:451-482](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L451-L482) [carnivalgame_shooting.lua:805-812](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L805-L812) [entityscript.lua:1312-1336](../../../raw/current/scripts/entityscript.lua#L1312-L1336)
 4. **判定与奖励**：命中敌靶 → `ScorePoints()`（+1）并把该靶从敌靶集合移除，敌靶集合空了才 `DoEndOfRound(true)`（延时 1 秒进下一轮）；命中友靶 → `DoEndOfRound(false)`（延时 3 秒、播 6 次 caw 与 `hit_wrong_target`，**不扣分**）。`DoEndOfRound` 清空的是 `_picked_enemies`／`_picked_friendlies` 两个候选集合，不是 `_minigame_score`；同批里先打中的敌靶分在判负后仍保留。`OnStopPlaying` 返回 1 秒延时，`SpawnRewards` 按分每张隔 0.25 秒发 1 个 `carnival_prizeticket`。[carnivalgame_shooting.lua:463-478](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L463-L478) [carnivalgame_shooting.lua:288-317](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L288-L317) [carnivalgame_shooting.lua:356-366](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L356-L366) [carnivalgame_shooting.lua:403](../../../raw/current/scripts/prefabs/carnivalgame_shooting.lua#L403)
@@ -72,5 +72,6 @@ status: active
 - 源码审阅：2026-11-18，`steam-buildid:26474873`：核验六注册、`CarnivalStationFn` 装配、靶／按钮各自的状态图（台体与弹丸无 SG）、组件宿主接入、回合选靶与命中判定、拆除返还与燃烧分族引用主章节。
 - 未覆盖项：`carnivalgameshooter` 内部弹道换算（见组件页）、`carnivalgame_shooting_projectile_fx` 定义、`minigame` 观众奖励消费者、实际游玩回合未逐帧复现。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/carnival-event-index|嘉年华设施索引]]、[[index/reference/prefabs/index|原版 Prefab 索引]]。

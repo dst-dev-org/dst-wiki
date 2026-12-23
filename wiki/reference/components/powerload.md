@@ -1,12 +1,12 @@
 ---
 title: "powerload"
 created: "2026-10-23"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "向薇诺娜工程电源报告负载与待机标志，供宿主结算耗能；不负责储电或供电。"
 aliases: ["薇诺娜机器功率", "工程设备待机耗电", "修改负载不生效", "powerload"]
 tags: [component, energy, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/powerload.lua", "prefabs/winona_battery_low.lua", "prefabs/winona_battery_high.lua", "prefabs/winona_spotlight.lua", "prefabs/winona_catapult.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -34,7 +34,7 @@ status: active
 
 低／高电源逻辑一致：仅在自身 fueled.consuming 时遍历连接设备；没有 powerload 的节点按负载 1，有组件则先检查免待机条件，再读取负载，`<=0` 跳过该设备。有效负载除以该设备相邻且正在消耗燃料的电源数后累加，避免每个供电源各算一份完整负载。[低电源](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L116-L138) [高电源](../../../raw/current/scripts/prefabs/winona_battery_high.lua#L355-L377)
 
-最终 rate 在免待机模式为 total_load，否则为 `max(total_load, WINONA_BATTERY_MIN_LOAD)`；所以所有设备负载为 0 也不保证电源零消耗。当前最小值 0.1，聚光灯开／关负载为 0.5／0.05；这些数是此快照的调参输入，不是通用物理单位。[公式](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L138-L140) [灯配置](../../../raw/current/scripts/tuning.lua#L3701-L3702) [最低负载](../../../raw/current/scripts/tuning.lua#L3740)
+最终 rate 在免待机模式为 total_load，否则为 `max(total_load, WINONA_BATTERY_MIN_LOAD)`；所以所有设备负载为 0 也不保证电源零消耗。当前最小值 0.1，聚光灯开／关负载为 0.5／0.05；这些数是此快照的调参输入，不是通用物理单位。[公式](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L138-L140) [灯配置](../../../raw/current/scripts/tuning.lua#L3719-L3720) [最低负载](../../../raw/current/scripts/tuning.lua#L3758)
 
 重算入口 OnCircuitChanged 安排零秒任务合并通知，监听对象是电源实体；向设备自身推事件能否转发，取决于该宿主是否装了对应监听。不可假设任意新设备都自带此链路。[电源调度](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L145-L147) [电源监听](../../../raw/current/scripts/prefabs/winona_battery_low.lua#L948-L949) [灯监听](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L1147-L1148)
 
@@ -71,3 +71,4 @@ status: active
 - 游戏运行：未运行；多电源分摊、免待机技能、状态重入、存读恢复与断电时序待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "epicscare"
 created: "2026-10-22"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "筛选周围实体并发送 epicscare 事件，由目标的脑行为决定恐慌、失去追随或其他反应。"
 aliases: ["epicscare", "群体恐吓", "Boss恐惧", "恐慌范围", "吓跑随从"]
 tags: [component, event, ai, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/epicscare.lua", "prefabs/beequeen.lua", "stategraphs/SGbeequeen.lua", "brains/braincommon.lua", "brains/pigbrain.lua", "behaviours/panic.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：以宿主世界坐标为中心查找实体，向合格目标发送 `epicscare`；组件本身不强制进入恐惧状态。[完整实现](../../../raw/current/scripts/components/epicscare.lua#L1-L32)
-- 优先使用：已有恐惧接收脑的生物周围范围恐吓；猪人脑确实使用 `BrainCommon.PanicWhenScared`，不能把任意 combat／locomotor 实体当作必定逃跑。[猪人接入](../../../raw/current/scripts/brains/pigbrain.lua#L382-L388)、[接收端](../../../raw/current/scripts/brains/braincommon.lua#L126-L179)
+- 优先使用：已有恐惧接收脑的生物周围范围恐吓；猪人脑确实使用 `BrainCommon.PanicWhenScared`，不能把任意 combat／locomotor 实体当作必定逃跑。[猪人接入](../../../raw/current/scripts/brains/pigbrain.lua#L390-L396)、[接收端](../../../raw/current/scripts/brains/braincommon.lua#L126-L179)
 - 重要副作用：通用接收节点在恐惧开始／结束切换时清空 combat.target；传入丢忠诚概率时，每三秒尝试使追随者脱离领袖。[接收分支](../../../raw/current/scripts/brains/braincommon.lua#L139-L169)
 - 修改边界：遵循原版服务端挂载；蜂后 prefab 配置组件，由服务端 SG 在时间轴显式调用，不是自动光环。[服务端门禁](../../../raw/current/scripts/prefabs/beequeen.lua#L404-L408)、[挂载与SG](../../../raw/current/scripts/prefabs/beequeen.lua#L455-L469)、[时间轴](../../../raw/current/scripts/stategraphs/SGbeequeen.lua#L432-L448)
 
@@ -58,7 +58,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **查到目标就必定恐惧**：默认过滤使 epic／INLIMBO 不进入发送；不可见／已死实体也跳过。通过筛选仍只发事件，目标必须有生效中的接收行为；此组件没有统一的其他恐惧免疫判定。[发送门禁](../../../raw/current/scripts/components/epicscare.lua#L1-L30)、[实际猪人接收](../../../raw/current/scripts/brains/pigbrain.lua#L382-L388)
+- **查到目标就必定恐惧**：默认过滤使 epic／INLIMBO 不进入发送；不可见／已死实体也跳过。通过筛选仍只发事件，目标必须有生效中的接收行为；此组件没有统一的其他恐惧免疫判定。[发送门禁](../../../raw/current/scripts/components/epicscare.lua#L1-L30)、[实际猪人接收](../../../raw/current/scripts/brains/pigbrain.lua#L390-L396)
 - **指定五秒就精确五秒结束**：通用脑会添加随机延时，并与旧结束时间取最大值；重复发送可延长，不能缩短既有期限，节点执行还受脑调度影响。[接收](../../../raw/current/scripts/brains/braincommon.lua#L126-L169)
 - **移除发射组件会清除目标恐惧**：目标独立保存局部结束时间，发射端无撤销接口；不应通过停止整个目标脑强行清除。[两端实现](../../../raw/current/scripts/components/epicscare.lua#L18-L32)、[目标清理](../../../raw/current/scripts/brains/braincommon.lua#L156-L179)
 
@@ -72,3 +72,4 @@ end)
 
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

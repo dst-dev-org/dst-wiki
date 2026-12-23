@@ -1,12 +1,12 @@
 ---
 title: "虚布回旋镖与皮弗娄牛复活雷光（voidcloth_boomerang_launch_fx 等）"
 created: "2026-11-01"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "虚布回旋镖发射与命中、皮弗娄牛复活雷光的三个通用表特效及各自生成入口。"
 aliases: ["voidcloth_boomerang_launch_fx", "voidcloth_boomerang_impact_fx", "beefalo_reviving_lightning_fx", "虚布回旋镖特效", "牛复活雷光"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["fx.lua", "prefabs/voidcloth_boomerang.lua", "prefabs/beef_bell.lua", "prefabs/beefalo.lua", "stategraphs/SGBeefalo.lua"]
 reliability: verified
 validation: source-reviewed
@@ -24,9 +24,9 @@ status: active
 
 | 注册名 | bank／build；anim | 其他字段及证据 |
 |---|---|---|
-| `voidcloth_boomerang_launch_fx` | `boomerang_voidcloth`／同左；`launch_fx` | tintalpha 0.85；fn 设置贴地、GROUND 层、排序 1、FinalOffset 1；无 sound。[条目](../../../raw/current/scripts/fx.lua#L3657-L3667) |
-| `voidcloth_boomerang_impact_fx` | `boomerang_voidcloth`／同左；`impact_fx` | 1.3 倍三轴 transform、tintalpha 0.85、fn=FinalOffset1；无 sound。[条目](../../../raw/current/scripts/fx.lua#L3670-L3676)、[helper](../../../raw/current/scripts/fx.lua#L1-L3) |
-| `beefalo_reviving_lightning_fx` | `beefalo`／`beefalo_revive`；`revive_lightning` | bloom；fn 设置 LightOverride 0.7 与 FinalOffset 1；无 sound。[条目](../../../raw/current/scripts/fx.lua#L3679-L3688) |
+| `voidcloth_boomerang_launch_fx` | `boomerang_voidcloth`／同左；`launch_fx` | tintalpha 0.85；fn 设置贴地、GROUND 层、排序 1、FinalOffset 1；无 sound。[条目](../../../raw/current/scripts/fx.lua#L3275-L3285) |
+| `voidcloth_boomerang_impact_fx` | `boomerang_voidcloth`／同左；`impact_fx` | 1.3 倍三轴 transform、tintalpha 0.85、fn=FinalOffset1；无 sound。[条目](../../../raw/current/scripts/fx.lua#L3288-L3295)、[helper](../../../raw/current/scripts/fx.lua#L22) |
+| `beefalo_reviving_lightning_fx` | `beefalo`／`beefalo_revive`；`revive_lightning` | bloom；fn 设置 LightOverride 0.7 与 FinalOffset 1；无 sound。[条目](../../../raw/current/scripts/fx.lua#L3297-L3306) |
 
 ## 关联机制导航
 
@@ -48,3 +48,4 @@ status: active
 
 返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

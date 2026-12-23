@@ -1,12 +1,12 @@
 ---
 title: "绝望石（dreadstone）"
 created: "2026-11-10"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "绝望石的单一定义：从裂隙矿苗、梦魇疯猪柱子与几类暗影怪物获取；作为材料进入裂隙装备与建造计划（单次最多 40 块）；作为修理材料向绝望石墙请求回复 80 生命（按上限截断），并带一组被 health 分支短路的 work 修理值。页面说明它不是燃料、只有 repairer 生成的两个材质标签，以及堆叠 40 与漂浮参数。"
 aliases: ["dreadstone", "绝望石", "恐惧石", "绝望石矿苗", "dreadstone_stack", "暗影石"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/dreadstone.lua", "prefabs/nightmarefissure.lua", "prefabs/daywalker_pillar.lua", "prefabs/shadowthrall_centipede.lua", "prefabs/shrouden.lua", "prefabs/walls.lua", "components/lootdropper.lua", "components/floater.lua", "components/repairer.lua", "components/repairable.lua", "components/health.lua", "componentutil.lua", "components/tradable.lua", "components/shadowthrallmanager.lua", "componentactions.lua", "standardcomponents.lua", "stategraphs/SGshrouden.lua", "recipes.lua", "tuning.lua", "constants.lua", "languages/chinese_s.po", "screens/redux/scrapbookdata.lua"]
 reliability: verified
 validation: source-reviewed
@@ -31,14 +31,14 @@ size_class: simple
 
 构造细节（按执行顺序）：
 
-- **表现与漂浮**：bank/build 都是 `dreadstone`、播单帧 `idle`、`pickupsound = "rock"`；`MakeInventoryFloatable(inst, "med", .145, { .77, .75, .77 })` 的第 4 参是**三轴缩放**（0.77／0.75／0.77），不是染色，helper 不加额外标签。[表现](../../../raw/current/scripts/prefabs/dreadstone.lua#L15-L21)、[缩放语义](../../../raw/current/scripts/components/floater.lua#L68-L78)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1772-L1791)
-- **堆叠**：`TUNING.STACK_SIZE_SMALLITEM`＝40，采集册同值。[赋值](../../../raw/current/scripts/prefabs/dreadstone.lua#L31-L32)、[常量](../../../raw/current/scripts/tuning.lua#L83)、[采集册](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L424)
-- **作祟**：`MakeHauntableLaunchAndSmash` 的砸碎分支被 `#HAUNTFIX` 注释掉，实际只有抛飞。[接线](../../../raw/current/scripts/prefabs/dreadstone.lua#L43)、[实现](../../../raw/current/scripts/standardcomponents.lua#L1071-L1096)
-- **修理值**：`repairmaterial = MATERIALS.DREADSTONE`（`"dreadstone"`）、`healthrepairvalue = TUNING.REPAIR_DREADSTONE_HEALTH`＝80、`workrepairvalue = TUNING.REPAIR_DREADSTONE_WORK`＝4。[赋值](../../../raw/current/scripts/prefabs/dreadstone.lua#L38-L41)、[常量](../../../raw/current/scripts/tuning.lua#L2131-L2132)、[材质](../../../raw/current/scripts/constants.lua#L1957)
+- **表现与漂浮**：bank/build 都是 `dreadstone`、播单帧 `idle`、`pickupsound = "rock"`；`MakeInventoryFloatable(inst, "med", .145, { .77, .75, .77 })` 的第 4 参是**三轴缩放**（0.77／0.75／0.77），不是染色，helper 不加额外标签。[表现](../../../raw/current/scripts/prefabs/dreadstone.lua#L15-L21)、[缩放语义](../../../raw/current/scripts/components/floater.lua#L98-L108)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1565-L1584)
+- **堆叠**：`TUNING.STACK_SIZE_SMALLITEM`＝40，采集册同值。[赋值](../../../raw/current/scripts/prefabs/dreadstone.lua#L31-L32)、[常量](../../../raw/current/scripts/tuning.lua#L83)、[采集册](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L426)
+- **作祟**：`MakeHauntableLaunchAndSmash` 注册的回调只抛飞，不砸碎，返回 true。[接线](../../../raw/current/scripts/prefabs/dreadstone.lua#L43)、[实现](../../../raw/current/scripts/standardcomponents.lua#L1064-L1102)
+- **修理值**：`repairmaterial = MATERIALS.DREADSTONE`（`"dreadstone"`）、`healthrepairvalue = TUNING.REPAIR_DREADSTONE_HEALTH`＝80、`workrepairvalue = TUNING.REPAIR_DREADSTONE_WORK`＝4。[赋值](../../../raw/current/scripts/prefabs/dreadstone.lua#L38-L41)、[常量](../../../raw/current/scripts/tuning.lua#L2141-L2142)、[材质](../../../raw/current/scripts/constants.lua#L1956)
 
 ### 名称
 
-显示名取名字键，无 `nameoverride`：`NAMES.DREADSTONE`＝**绝望石**；矿苗的显示名是另一条键 `NAMES.DREADSTONE_STACK`＝**绝望石矿苗**。[物品名](../../../raw/current/scripts/languages/chinese_s.po#L342345-L342347)、[矿苗名](../../../raw/current/scripts/languages/chinese_s.po#L342354-L342357)
+显示名取名字键，无 `nameoverride`：`NAMES.DREADSTONE`＝**绝望石**；矿苗的显示名是另一条键 `NAMES.DREADSTONE_STACK`＝**绝望石矿苗**。[物品名](../../../raw/current/scripts/languages/chinese_s.po#L345010-L345012)、[矿苗名](../../../raw/current/scripts/languages/chinese_s.po#L345019-L345022)
 
 ## 获取
 
@@ -46,13 +46,13 @@ size_class: simple
 
 | 来源 | 产出绝望石 | 条件与证据 |
 |---|---|---|
-| 裂隙矿苗（`fissure`／`fissure_lower` 上的 `dreadstone_stack` 显示态） | 挖完固定 3 个 | `MINE`、`FISSURE_DREADSTONE_WORK`＝6 点、`SetRequiresToughWork(true)`，完成后循环 3 次 `SpawnLootPrefab("dreadstone")`；480 秒是 `shadowthrallmanager` 的**管理器冷却**（`FISSURE_DREADSTONE_COOLDOWN`）；480 秒后回调执行时读当时的 `_fissure`，那时仍受控才放回（R13）。[挖完](../../../raw/current/scripts/prefabs/nightmarefissure.lua#L341-L358)、[工作量](../../../raw/current/scripts/prefabs/nightmarefissure.lua#L540-L552)、[管理器](../../../raw/current/scripts/components/shadowthrallmanager.lua#L470-L490) |
+| 裂隙矿苗（`fissure`／`fissure_lower` 上的 `dreadstone_stack` 显示态） | 挖完固定 3 个 | `MINE`、`FISSURE_DREADSTONE_WORK`＝6 点、`SetRequiresToughWork(true)`，完成后循环 3 次 `SpawnLootPrefab("dreadstone")`；480 秒是 `shadowthrallmanager` 的**管理器冷却**（`FISSURE_DREADSTONE_COOLDOWN`）；480 秒后回调执行时读当时的 `_fissure`，那时仍受控才放回（R13）。[挖完](../../../raw/current/scripts/prefabs/nightmarefissure.lua#L341-L358)、[工作量](../../../raw/current/scripts/prefabs/nightmarefissure.lua#L540-L552)、[管理器](../../../raw/current/scripts/components/shadowthrallmanager.lua#L474-L494) |
 | 梦魇疯猪留下的柱子 `daywalker_pillar` | 1.00＋1.00＋1.00＋0.50 | `MINE`、`DAYWALKER_PILLAR_MINE`＝10 点；同表还有 0.50 大理石。[表](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L20-L27)、[可挖](../../../raw/current/scripts/prefabs/daywalker_pillar.lua#L710-L719) |
 | 地下裂影蜈蚣 `shadowthrall_centipede_head` | 1.00＋0.66＋0.34 | 同表另掉纯粹恐惧 1.00＋1.00＋0.25、噩梦燃料 1.00＋1.00＋0.50＋0.25＋0.25。[表](../../../raw/current/scripts/prefabs/shadowthrall_centipede.lua#L23-L37) |
-| 暗影憎恶 `shrouden` 的 `shrouden2` 表 | 1.00×4＋0.75＋0.50 | 同表另掉暗影碎布与一张素描。[表](../../../raw/current/scripts/prefabs/shrouden.lua#L46-L63)、[接线](../../../raw/current/scripts/stategraphs/SGshrouden.lua#L982-L986) |
+| 暗影憎恶 `shrouden` 的 `shrouden2` 表 | 1.00×4＋0.75＋0.50 | 同表另掉暗影碎布与一张素描。[表](../../../raw/current/scripts/prefabs/shrouden.lua#L47-L64)、[接线](../../../raw/current/scripts/stategraphs/SGshrouden.lua#L982-L987) |
 | 绝望石墙被锤掉 | `max(1, floor(2 × 当前生命比例))`，即 1–2 块 | 墙体 `loot = "dreadstone"`、`maxloots = 2`，按锤落时的血量比例结算；这是**墙体回收**，与配方拆解 `DeconstructRecipe` 不是一回事。[公式](../../../raw/current/scripts/prefabs/walls.lua#L167-L173)、[数据行](../../../raw/current/scripts/prefabs/walls.lua#L406-L413) |
 
-- **嬗变**：`Recipe2("transmute_horrorfuel", {Ingredient("dreadstone", 1)})` 用 1 块绝望石换 2 个纯粹恐惧；反向 `transmute_dreadstone` 是 3 个纯粹恐惧换 1 块。两者都需要威尔逊 `wilson_allegiance_shadow` 技能、`TECH.NONE`。[配方](../../../raw/current/scripts/recipes.lua#L1495-L1496)
+- **嬗变**：`Recipe2("transmute_horrorfuel", {Ingredient("dreadstone", 1)})` 用 1 块绝望石换 2 个纯粹恐惧；反向 `transmute_dreadstone` 是 3 个纯粹恐惧换 1 块。两者都需要威尔逊 `wilson_allegiance_shadow` 技能、`TECH.NONE`。[配方](../../../raw/current/scripts/recipes.lua#L1505-L1506)
 
 ## 作为材料
 
@@ -68,17 +68,17 @@ size_class: simple
 | `gelblob_storage_kit` | 5 | ＋凝胶瓶 3，暗影术基座 | [配方](../../../raw/current/scripts/recipes.lua#L876) |
 | `shadow_battleaxe`／`saddle_shadow`／`shadow_beef_bell` | 3／8／4 | 均需注入暗影之心＋纯粹恐惧＋暗影碎布 | [配方](../../../raw/current/scripts/recipes.lua#L873-L875) |
 | `shadow_forge_kit` | 2 | ＋噩梦燃料 5＋纯粹恐惧 1 | [配方](../../../raw/current/scripts/recipes.lua#L811) |
-| 建造计划 `CONSTRUCTION_PLANS` | 40／5 | `support_pillar_dreadstone` 40 块（映射到脚手架键）、`charlie_hand` 5 块；与 `Recipe2` 那套是两张表 | [40](../../../raw/current/scripts/recipes.lua#L1537)、[映射](../../../raw/current/scripts/recipes.lua#L1553-L1554)、[5](../../../raw/current/scripts/recipes.lua#L1533) · [[reference/prefabs/support_pillar#绝望石支柱脚手架|支柱施工与成品]] |
-| 拆解 `shadow_forge`／`gelblob_storage` | 2／5 | 拆解回收建造成本，不是新配方 | [拆解](../../../raw/current/scripts/recipes.lua#L1661-L1664) |
+| 建造计划 `CONSTRUCTION_PLANS` | 40／5 | `support_pillar_dreadstone` 40 块（映射到脚手架键）、`charlie_hand` 5 块；与 `Recipe2` 那套是两张表 | [40](../../../raw/current/scripts/recipes.lua#L1549)、[映射](../../../raw/current/scripts/recipes.lua#L1565-L1566)、[5](../../../raw/current/scripts/recipes.lua#L1545) · [[reference/prefabs/support_pillar#绝望石支柱脚手架|支柱施工与成品]] |
+| 拆解 `shadow_forge`／`gelblob_storage` | 2／5 | 拆解回收建造成本，不是新配方 | [拆解](../../../raw/current/scripts/recipes.lua#L1673-L1676) |
 
 装备与建筑侧机制不在本页展开：护甲归 [[reference/prefabs/armor-rift|裂隙三护甲族]]、帽子归 [[reference/prefabs/hats-armor|防护与战斗帽族]]、墙体与柱子归各自页面。
 
 ## 作为修理材料
 
-`repairer` 只在数值大于 0 时打标签，所以绝望石同时带 `health_dreadstone` 与 `work_dreadstone`；动作候选要求目标带 `repairable_dreadstone`，再按 `healthrepairable`／`workrepairable` 分支给 `REPAIR`。[标签](../../../raw/current/scripts/components/repairer.lua#L8-L24)、[候选](../../../raw/current/scripts/componentactions.lua#L1688-L1697)
+`repairer` 只在数值大于 0 时打标签，所以绝望石同时带 `health_dreadstone` 与 `work_dreadstone`；动作候选要求目标带 `repairable_dreadstone`，再按 `healthrepairable`／`workrepairable` 分支给 `REPAIR`。[标签](../../../raw/current/scripts/components/repairer.lua#L8-L24)、[候选](../../../raw/current/scripts/componentactions.lua#L1697-L1706)
 
 - 全库唯一带 `repairable_dreadstone` 的是绝望石墙：墙体的 `repairmaterial` 直接取 `data.name`，该行 `name = MATERIALS.DREADSTONE`；墙的建造件 `wall_dreadstone_item` 自己也是同材质的修理件，`healthrepairvalue = REPAIR_DREADSTONE_HEALTH * 4`＝320。[墙赋值](../../../raw/current/scripts/prefabs/walls.lua#L324-L327)、[数据行](../../../raw/current/scripts/prefabs/walls.lua#L406-L413)、[建造件修理值](../../../raw/current/scripts/prefabs/walls.lua#L223-L225)
-- 结算顺序是“先 health 后 work”：目标有 `health` 且修理件 `healthrepairvalue > 0` 时走 `health:DoDelta(80)` 并直接返回。80 是**请求值**，`Health:SetVal` 按上限截断，残血墙只补到满；`800 ÷ 80`＝10 只是“每次都完整加 80”的算术，不是保底块数（R08）。[结算](../../../raw/current/scripts/components/repairable.lua#L106-L124)、[截断](../../../raw/current/scripts/components/health.lua#L565-L574)、[墙血量](../../../raw/current/scripts/tuning.lua#L2159)
+- 结算顺序是“先 health 后 work”：目标有 `health` 且修理件 `healthrepairvalue > 0` 时走 `health:DoDelta(80)` 并直接返回。80 是**请求值**，`Health:SetVal` 按上限截断，残血墙只补到满；`800 ÷ 80`＝10 只是“每次都完整加 80”的算术，不是保底块数（R08）。[结算](../../../raw/current/scripts/components/repairable.lua#L106-L124)、[截断](../../../raw/current/scripts/components/health.lua#L566-L575)、[墙血量](../../../raw/current/scripts/tuning.lua#L2169)
 - 因此 `workrepairvalue`＝4 在这一材质上没有生效路径：墙虽然也挂 `HAMMER` 的 `workable`，但 health 分支先返回，`work_dreadstone` 标签不会命中。[workable](../../../raw/current/scripts/prefabs/walls.lua#L364-L368)
 - 消耗方式：成功一次扣 1 块（走 `stackable:Get():Remove()`），满耐久直接返回 false 不扣。[消耗](../../../raw/current/scripts/components/repairable.lua#L164-L176)
 
@@ -96,7 +96,7 @@ size_class: simple
 
 ## 常见陷阱与限制
 
-- **误区：绝望石是暗影燃料。** 它没有 `fuel` 组件，采集册行也没有 `fueltype`／`fuelvalue`；燃料侧只有噩梦燃料与纯粹恐惧。[组件段](../../../raw/current/scripts/prefabs/dreadstone.lua#L29-L43)、[采集册](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L424)
+- **误区：绝望石是暗影燃料。** 它没有 `fuel` 组件，采集册行也没有 `fueltype`／`fuelvalue`；燃料侧只有噩梦燃料与纯粹恐惧。[组件段](../../../raw/current/scripts/prefabs/dreadstone.lua#L29-L43)、[采集册](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L426)
 - **边界：矿苗不是独立 prefab。** 它是裂隙在 `OnDreadstoneMineCooldown` 里把显示名改成矿苗键、并显示 `stack_*` 符号换出来的外观，实体始终是裂隙；挖完再清掉名字覆盖收起。[改名](../../../raw/current/scripts/prefabs/nightmarefissure.lua#L360-L368)、[收起](../../../raw/current/scripts/prefabs/nightmarefissure.lua#L341-L348)
 - **边界：矿苗初始不可挖。** `workable:SetWorkable(false)` 是构造时的状态，只有 `OnDreadstoneMineCooldown`（再生到点、读档、或被 corruption 命中）才打开；`OnReleasedFromControl` 会播 `shadowrock_down`、隐藏矿苗并再次关掉。[构造](../../../raw/current/scripts/prefabs/nightmarefissure.lua#L540-L552)、[收起](../../../raw/current/scripts/prefabs/nightmarefissure.lua#L411-L433)
 - **边界：`tradable` 不等于能卖。** 构造时挂了 `tradable` 但没设 `goldvalue`，取组件默认 0；别把“有 tradable 组件”当成有交易价值。[挂载](../../../raw/current/scripts/prefabs/dreadstone.lua#L29)、[默认](../../../raw/current/scripts/components/tradable.lua#L3)
@@ -104,6 +104,7 @@ size_class: simple
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。MakeHauntableLaunchAndSmash 使用共享抛飞回调，返回真且不砸碎物品。仅静态核对，未实机测试。
 - 源码审阅：2026-11-10，Steam buildid 26474873。通读 `prefabs/dreadstone.lua`；核 `prefabs/nightmarefissure.lua` 的 `AllowShadowThralls`、矿苗三段与 `Make` 工厂，`components/shadowthrallmanager.lua` 的冷却回调，`prefabs/daywalker_pillar.lua`／`shadowthrall_centipede.lua`／`shrouden.lua`／`stategraphs/SGshrouden.lua` 的掉落，`prefabs/walls.lua` 的墙体数据与锤拆公式，`components/repairer.lua`／`repairable.lua`／`health.lua`／`componentactions.lua` 的修理链，`recipes.lua` 全部相关行，`tuning.lua`／`constants.lua` 的常量；名称取 `chinese_s.po`，堆叠用 `scrapbookdata.lua` 核对。
   未覆盖：墙体完整耐久流程、建造计划与拆解的触发时序、模组注入。
 - 定向源码审阅（2026-11-21，Steam build `26474873`）。核对绝望石支柱脚手架配方与成品施工投料，并接入支柱页。

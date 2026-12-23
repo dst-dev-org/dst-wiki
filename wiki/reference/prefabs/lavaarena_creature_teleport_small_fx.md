@@ -1,12 +1,12 @@
 ---
 title: "熔炉生物传送出生特效（lavaarena_creature_teleport_small_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: prefab
 summary: "熔炉（Forge）生物登场传送与场地刷怪桩的表现层：联网代理壳＋非专服本地动画实体，音量按同帧实例数衰减；同文件 6 个注册名（teleport small/medium＋spawnerdecor 4 种）；生成调用在 lavaarena 事件数据包，脚本树内仅依赖声明。"
 aliases: ["lavaarena_creature_teleport_small_fx", "lavaarena_creature_teleport_medium_fx", "lavaarena_spawnerdecor_fx_small", "lavaarena_spawnerdecor_fx_1", "lavaarena_spawnerdecor_fx_2", "lavaarena_spawnerdecor_fx_3", "lavaarena_creature_spawn_fx", "熔炉传送特效", "熔炉出生特效"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lavaarena_creature_spawn_fx.lua", "fx.lua", "prefabs/lavaarena_boarrior.lua", "prefabs/lavaarena_spawner.lua", "prefablist.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -31,14 +31,14 @@ status: active
 | `lavaarena_spawnerdecor_fx_small` | makespawndecorfx(2, name, {spark_small_pre, spark_small_loop, spark_small_loop, spark_small_pst})：同壳非专服 PlayDecor（bank/build `lavaarena_wrestling_sparks`、DECOR＋NOCLICK 标签、可随父级、首段 PlayAnimation 其余 PushAnimation 显式 false、animqueueover 自删）＋RegisterInstance 页 2 → 主模拟 persists=false＋1 秒自清 | 无出生烟、无 spawn 声（用 `spawner_decor` 声）。[工厂](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L151-L182)、[PlayDecor](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L113-L149)、[注册](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L188) |
 | `lavaarena_spawnerdecor_fx_1`／`_2`／`_3` | 同工厂（实例页 3），anims `{spark_N_pre, spark_N_pst}`（N＝1/2/3） | 三种火花样式。[注册](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L189-L191) |
 
-页名取首个注册名。六个注册名均无 NAMES 条目，标题中文为已核验效果描述，非官方译名。注意 prefablist 登记的 "lavaarena_creature_spawn_fx"（[L638](../../../raw/current/scripts/prefablist.lua#L638)）是文件名条目，不是注册名。
+页名取首个注册名。六个注册名均无 NAMES 条目，标题中文为已核验效果描述，非官方译名。注意 prefablist 登记的 "lavaarena_creature_spawn_fx"（[L641](../../../raw/current/scripts/prefablist.lua#L641)）是文件名条目，不是注册名。
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 实例计数与音量 | 文件局部 `instance_count[3]`（按 instance_page 分页）；RegisterInstance 计数、0.1 秒后自动减一（OnRemoveEntity 提前减）；ScaleVolume：count≥max→0.5，否则 1−(count/max)²×0.5 | 只在非专服分支计数（各模拟进程各自维护）；teleport max 10、decor max 18 | [计数](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L20-L32)、[ScaleVolume](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L36-L42)、[max 实参](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L67) |
-| 出生烟 | 主模拟 0-0.2 秒随机延迟 SpawnSmokeFx → smoke_fx_1..3 随机一个 | smoke fx 是 fx.lua MakeFx 通用表条目（bank/build `lavaarena_creature_teleport_smoke_fx`、anim smoke_N），非本文件注册 | [SpawnSmokeFx](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L72-L74)、[调度](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L100)、[fx.lua 注册](../../../raw/current/scripts/fx.lua#L908-L922) |
+| 出生烟 | 主模拟 0-0.2 秒随机延迟 SpawnSmokeFx → smoke_fx_1..3 随机一个 | smoke fx 是 fx.lua MakeFx 通用表条目（bank/build `lavaarena_creature_teleport_smoke_fx`、anim smoke_N），非本文件注册 | [SpawnSmokeFx](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L72-L74)、[调度](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L100)、[fx.lua 注册](../../../raw/current/scripts/fx.lua#L889-L903) |
 | 代理-本地实体模式 | 网络壳＋非专服0 延迟任务中 playfx（SetFromProxy 定位）播动画与声音；专服只有壳（1 秒自清），注释明言 dedicated 无需本地 fx | 与 collapse 系同构 | [makespawnfx](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L76-L109)、[PlayAnim](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L46-L70) |
 | 消费者（事件数据） | 9 个熔炉 prefab 依赖声明：boarrior/beetletaur/peghook/trails 用 medium，boaron/turtillus/snapper/rhinodrill 用 small，spawner 用 spawnerdecor 4 种；事件数据包内的实际 SpawnPrefab 调用不可见，不能据依赖声明断定其全部生成点 | master_postinit 经 `event_server_data("lavaarena", ...)` 接线 | [boarrior 依赖](../../../raw/current/scripts/prefabs/lavaarena_boarrior.lua#L17)、[spawner 依赖](../../../raw/current/scripts/prefabs/lavaarena_spawner.lua#L9-L12)、[事件接线](../../../raw/current/scripts/prefabs/lavaarena_boarrior.lua#L65)、[加载实现](../../../raw/current/scripts/entityscript.lua#L77-L87) |
 | 资源 | anim/lavaarena_creature_teleport.zip、anim/lavaarena_wrestling_sparks.zip；音效 `dontstarve/common/lava_arena/spawn` 与 `/spawner_decor` | 声明与使用已核验，包内容未解包 | [声明](../../../raw/current/scripts/prefabs/lavaarena_creature_spawn_fx.lua#L1-L9) |
@@ -73,3 +73,4 @@ fx.Transform:SetPosition(x, y, z)
 
 返回 [[index/reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

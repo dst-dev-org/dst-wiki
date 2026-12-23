@@ -1,12 +1,12 @@
 ---
 title: "暗影传送、孢子咳出与宝盒玩家特效（shadow_teleport_in 族）"
 created: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: prefab
 summary: "暗影生物海陆交换的进出传送、蘑菇地精咳孢子与远古宝盒玩家特效的四个通用表注册。"
 aliases: ["shadow_teleport_in", "shadow_teleport_out", "spore_moon_coughout", "archive_lockbox_player_fx", "暗影传送", "孢子咳出特效", "宝盒玩家特效"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["fx.lua", "prefabs/fx.lua", "prefabs/shadowcreature.lua", "prefabs/oceanshadowcreature.lua", "stategraphs/SGshadowcreature.lua", "stategraphs/SGoceanshadowcreature.lua", "stategraphs/SGmushgnome.lua", "prefabs/archive_lockbox.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 四个动画 FX 分属三条生成链：暗影生物交换、蘑菇地精攻击和远古宝盒授予配方；游戏行为由各生成者处理。通用工厂的端与清理见 [[reference/mechanisms/generic-fx-factory#关键流程|通用 FX 工厂流程]]。
-- 传送进、出为贴地背景层；宝盒特效父挂玩家；咳出特效落在攻击开始时记录的位置。各条目无 `sound` 字段。[条目](../../../raw/current/scripts/fx.lua#L2273-L2297)
+- 传送进、出为贴地背景层；宝盒特效父挂玩家；咳出特效落在攻击开始时记录的位置。各条目无 `sound` 字段。[条目](../../../raw/current/scripts/fx.lua#L1929-L1954)
 
 ## 注册与构造
 
@@ -26,10 +26,10 @@ status: active
 
 | 注册名 | bank / build / anim | fn 与证据 |
 |---|---|---|
-| `shadow_teleport_in` | `shadow_teleport` / `shadow_teleport` / `portal_in` | `GroundOrientation`：贴地、背景层。[条目](../../../raw/current/scripts/fx.lua#L2273-L2277)、[函数](../../../raw/current/scripts/fx.lua#L24-L27) |
-| `shadow_teleport_out` | `shadow_teleport` / `shadow_teleport` / `portal_out` | 同上。[条目](../../../raw/current/scripts/fx.lua#L2280-L2284) |
-| `spore_moon_coughout` | `spore_moon` / `mushroom_spore_moon` / `pre_cough_out` | 无 fn。[条目](../../../raw/current/scripts/fx.lua#L2287-L2290) |
-| `archive_lockbox_player_fx` | `archive_lockbox_player_fx` / 同 bank / `activation` | `FinalOffset1`。[条目](../../../raw/current/scripts/fx.lua#L2293-L2297)、[函数](../../../raw/current/scripts/fx.lua#L1-L3) |
+| `shadow_teleport_in` | `shadow_teleport` / `shadow_teleport` / `portal_in` | `GroundOrientation`：贴地、背景层。[条目](../../../raw/current/scripts/fx.lua#L1929-L1934)、[函数](../../../raw/current/scripts/fx.lua#L29-L32) |
+| `shadow_teleport_out` | `shadow_teleport` / `shadow_teleport` / `portal_out` | 同上。[条目](../../../raw/current/scripts/fx.lua#L1936-L1941) |
+| `spore_moon_coughout` | `spore_moon` / `mushroom_spore_moon` / `pre_cough_out` | 无 fn。[条目](../../../raw/current/scripts/fx.lua#L1943-L1946) |
+| `archive_lockbox_player_fx` | `archive_lockbox_player_fx` / 同 bank / `activation` | `FinalOffset1`。[条目](../../../raw/current/scripts/fx.lua#L1949-L1954)、[函数](../../../raw/current/scripts/fx.lua#L22) |
 
 在简中 `.po` 中定向检索注册名未命中显示名键；标题及别名中文是效果描述，非官方译名。
 
@@ -51,5 +51,6 @@ status: active
 
 - 源码审阅：2026-11-01，Steam buildid 26335394；核对四条注册、工厂及上述生成链；scripts 下按完整注册名、`shadow_teleport`、`spore_moon`、`archive_lockbox_player_fx` 检索，依赖声明不作为生成。第 7 轮复核明确交换搜索的 30 是循环变量上限而非实际搜索半径，宝盒计时从开始播放 `activation` 起算。未核验动画资源内部及其他模组动态生成。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]。

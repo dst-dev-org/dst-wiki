@@ -1,7 +1,7 @@
 ---
 title: "机械机关、试炼与战斗派生物"
 created: "2026-11-21"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: index
 tags: [overview]
 ---
@@ -14,7 +14,7 @@ tags: [overview]
 | [[reference/prefabs/wagpunk-cage-controls|动能场扩展器与杠杆选择器（wagpunk_cagewall、wagpunk_lever）]] | 竞技场建造完成后伸出杠杆选择器，拉动通知管理器开启首领阶段。动能场扩展器呈现围栏升降，实际阻挡由独立屏障承担，主屏障生成时筛查清理边界带，首领结算时移除仍有效的屏障 | 动能场扩展器、杠杆选择器、竞技场拉杆、杠杆选择器怎么触发、竞技场围栏、竞技场屏障怎么解除、wagpunk_cagewall、wagpunk_lever、wagpunk_arena_collision、wagpunk_arena_collision_oneway / active |
 | [[reference/prefabs/vault-decon-and-exit|内殿屏障、圣殿净化器与宝库裂口]] | 净化房主杠杆封门、喷雾并换侧放行，两侧复位杠杆请求固定门态。大厅裂口通往档案馆封印门，系绳后可攀回。钥石试炼裂口随锻台显形开启，通往远古小合奏机 | 内殿屏障、圣殿净化器、净化房杠杆、裂口、宝库大厅裂口、钥石试炼裂口、大厅回程吊绳、宝库净化房怎么过、圣殿净化器有什么用、宝库大厅怎么回档案馆、宝库大厅裂口怎么系绳、锻台出现后怎么离开宝库、vault_decon_door、vault_decon_door_collision、vault_decon_mister、vault_decon_switch、vault_decon_switch_reset、vault_decon_switch_reset2、vault_lobby_exit、vault_key_exit、ceiling_rope / active |
 | [[reference/prefabs/vault-fixtures-and-socket|圣殿华灯、谜之火焰与辉光插槽]] | 落地圣殿华灯是布景障碍。谜之火焰参与灯阵，损坏态仍可由相邻格联动。辉光插槽收到试炼开槽请求后，附近无可见 `epic` 实体才开槽，滚动的辉光象鼻虫可占槽并计入钥石试炼进度 | 圣殿华灯、谜之火焰、辉光插槽、落地圣殿华灯、谜之火焰怎么开关、宝库点灯谜题、辉光插槽怎么打开、辉光象鼻虫怎么进插槽、vault_chandelier_broken、vault_torch、vault_crawler_socket、vault_chandelier_decor / active |
-| [[reference/prefabs/vault-key-trial|钥石试炼（vault_key_trial）]] | 四座基座得电后排程唤塔、请求开槽和伸出放虫杠杆。四份送电和四个已占插槽达标且共用任务槽空闲时可显现圣匣或锻台。末位在册戍卫的草图另行结算 | vault_key_trial、钥石试炼、宝库钥石房、钥石试炼怎么启动、钥石试炼进度、钥石房怎么离开 / active |
+| [[reference/prefabs/vault-key-trial|钥石试炼（vault_key_trial）]] | 四座基座得电后排程唤塔、请求开槽和伸出放虫杠杆。四份送电和四个已占插槽达标且共用任务槽空闲时可显现圣匣或锻台。末位在册戍卫另结算草图和冬季盛宴专属挂饰 | vault_key_trial、钥石试炼、宝库钥石房、钥石试炼怎么启动、钥石试炼进度、钥石房怎么离开 / active |
 | [[reference/prefabs/abysspillar-trial|深渊石柱试炼（石柱、杠杆与追随者）]] | 深渊石柱可预约、占位和坍塌。圣殿拉杠杆可撤柱并重建同题或换阵，参试者的移动驱动追随者。熄灯试炼复用柱身作窄桥 | abysspillar、abysspillar_trial、abysspillar_minion、深渊石柱、杠杆、追随者、深渊石柱试炼、圣殿柱阵、柱阵杠杆怎么用、追随者怎么移动、圣殿雕像追随者 / active |
 | [[reference/prefabs/lightsout-trial|熄灯试炼（lightsout_trial）]] | 正常火炬开关联动横竖相邻格。九灯全亮后补出三向石柱桥，失解时撤桥，复进房间按已保存的灯态重算 | lightsout_trial、熄灯试炼、圣殿点灯试炼、宝库灯阵怎么联动、宝库灯阵怎么架桥、宝库灯阵暗影之手 / active |
 | [[reference/prefabs/daywalker-pillar|开裂的柱子（daywalker_pillar）]] | 梦魇疯猪囚禁柱，挖掘降档出大理石。已在最低档的柱子受硬质击打后，本次扣量结算到 1 点可共振，附近仍连接的柱子全震后可挣脱。梦魇疯猪塌陷清空工作量后结算绝望石 | 开裂的柱子、梦魇疯猪柱子、震动柱子、梦魇疯猪怎么解锁、柱子掉绝望石、daywalker_pillar、开裂的柱子怎么挖 / active |

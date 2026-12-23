@@ -1,12 +1,12 @@
 ---
 title: "saddler"
 created: "2026-10-19"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "为鞍物品提供骑乘速度、攻击、防御及外观参数，区分人物装备和鞍丢弃耐久。"
 aliases: ["普通牛鞍速度倍率", "鞍附加伤害", "鞍减伤", "saddler"]
 tags: [component, equipment, network, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/saddler.lua", "prefabs/saddle.lua", "components/locomotor.lua", "components/combat.lua", "components/rideable.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,14 +20,14 @@ status: active
 - 职责与适用：鞍物品侧存加速／攻击／防御与替换符号；上鞍／坐骑保存交给 [[reference/components/rideable]]，人物装备交给 [[reference/components/equippable]]。[配置](../../../raw/current/scripts/components/saddler.lua#L13-L59)
 - 优先使用：SetBonusSpeedMult、SetBonusDamage、SetAbsorption 分别配置；默认读取速度 1、伤害 0、吸收 0，不需要给鞍补 equippable。[取值](../../../raw/current/scripts/components/saddler.lua#L45-L55)
 - 重要副作用：速度属性通过 inventoryitem replica 的 WalkSpeedMult 通道同步；源码明确同一 Prefab 不得同时有 saddler 与 equippable，两者共享此通道。[同步约束](../../../raw/current/scripts/components/saddler.lua#L5-L10)
-- 修改边界：加速由实际骑乘移动消费者读取，普通收纳不生效；防御处理不自动扣鞍耐久，丢弃回调由宿主配置。[移动消费](../../../raw/current/scripts/components/locomotor.lua#L178-L185) [原鞍丢弃](../../../raw/current/scripts/prefabs/saddle.lua#L2-L8)
+- 修改边界：加速由实际骑乘移动消费者读取，普通收纳不生效；防御处理不自动扣鞍耐久，丢弃回调由宿主配置。[移动消费](../../../raw/current/scripts/components/locomotor.lua#L179-L186) [原鞍丢弃](../../../raw/current/scripts/prefabs/saddle.lua#L2-L8)
 
 ## 关键接口
 
 | 接口 | 条件、作用与证据 |
 |---|---|
 | `SetSwaps(build, symbol, skin_guid)` | 记录符号／皮肤参数，上鞍与人物骑乘消费；不创建资源或替代原鞍工厂。[设置](../../../raw/current/scripts/components/saddler.lua#L27-L31) [坐骑显示](../../../raw/current/scripts/components/rideable.lua#L136-L153) |
-| `SetBonusSpeedMult(mult)`／`GetBonusSpeedMult()` | 完整乘数，1.4 表示乘 1.4，不是额外加 1.4；属性回调同步库存 replica，getter 缺省 1。[方法](../../../raw/current/scripts/components/saddler.lua#L37-L50) [移动消费](../../../raw/current/scripts/components/locomotor.lua#L178-L185) |
+| `SetBonusSpeedMult(mult)`／`GetBonusSpeedMult()` | 完整乘数，1.4 表示乘 1.4，不是额外加 1.4；属性回调同步库存 replica，getter 缺省 1。[方法](../../../raw/current/scripts/components/saddler.lua#L37-L50) [移动消费](../../../raw/current/scripts/components/locomotor.lua#L179-L186) |
 | `SetBonusDamage(damage)`／`GetBonusDamage(target)` | getter 返回常数或 0，当前实现不使用 target；骑乘战斗消费将其加至 basedamage，不承诺所有远程／特殊伤害分支等价。[方法](../../../raw/current/scripts/components/saddler.lua#L33-L46) [消费者](../../../raw/current/scripts/components/combat.lua#L922-L928) |
 | `SetAbsorption(percent)`／`ApplyDamage(damage, attacker, weapon, spdamage)` | setter 不限幅，正常配置用 0～1；先按鞍 damagetyperesist 调整普通伤害，再按吸收计算剩余。特殊伤害逐类型扣防御并原地改输入表，返回剩余普通／特殊伤害；不是直接扣生命，也不自动 Use 耐久。[实现](../../../raw/current/scripts/components/saddler.lua#L61-L89) [坐骑受击消费](../../../raw/current/scripts/components/combat.lua#L635-L642) |
 | `SetDiscardedCallback(cb)` | cb(saddle)；rideable 在无 doer 丢弃旧鞍时监听落地触发，原鞍回调扣 finiteuses。不同于所有卸鞍、受击或每秒骑乘都扣耐久。[设置](../../../raw/current/scripts/components/saddler.lua#L57-L59) [触发](../../../raw/current/scripts/components/rideable.lua#L44-L49) [监听条件](../../../raw/current/scripts/components/rideable.lua#L113-L133) |
@@ -69,3 +69,4 @@ end)
 - 游戏运行：未运行；实际速度／预测、上下鞍、受击／丢弃、存读与其他模组参数覆盖待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09-rest）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

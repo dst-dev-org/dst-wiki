@@ -1,13 +1,13 @@
 ---
 title: "宿主附着与跟随的外围 FX 族（gestalt_trail 等）"
 created: "2026-11-04"
-updated: "2026-11-04"
+updated: "2026-12-20"
 type: prefab
 size_class: complex
 summary: "六个宿主 prefab／状态图侧生成的外围表现注册：虚影走路拖尾、拾荒疯猪埋地垃圾层、幻灵捕获机换装跟随层、恶液背层、暗影切斯特开箱旋涡与雪球发射器光晕；差异集中在端、父挂与 Follower、朝向和清理，均不挂玩法组件。"
 aliases: ["gestalt_trail", "daywalker2_buried_fx", "gestalt_cage_swap_fx", "gelblob_back_fx", "shadow_chester_swirl_fx", "firesuppressor_glow", "外围 FX 族", "附着与跟随 FX", "虚影拖尾", "埋地垃圾层", "换装跟随特效", "恶液背层", "暗影切斯特旋涡", "雪球发射器光晕"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/gestalt.lua", "prefabs/gestalt_cage.lua", "prefabs/daywalker2.lua", "prefabs/gelblob.lua", "prefabs/chester.lua", "prefabs/firesuppressor.lua", "prefabs/gestalt_guard.lua", "prefabs/corpse_gestalt.lua", "prefabs/lunarthrall_plant_gestalt.lua", "prefabs/junk_pile_big.lua", "stategraphs/SGbrightmare_gestalt.lua", "stategraphs/SGbrightmare_invader.lua", "stategraphs/SGlunarthrall_plant_gestalt.lua", "stategraphs/SGchester.lua", "stategraphs/SGgelblob.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -36,7 +36,7 @@ status: active
 | `shadow_chester_swirl_fx`（`prefabs/chester.lua`） | `swirl_fn`：Transform／AnimState／Network → `NOCLICK`＋`CLASSIFIED`（注释说明故意不加 `FX`，否则父挂后仍会被鼠标悬停）→ `SetFourFaced` → bank `chester`、build `tophat_fx`、`swirl_pre` → `SetFinalOffset(1)` → Pristine → 客户端早退 → 主模拟 Push `swirl_loop` 循环、`persists=false`、导出 `ReleaseSwirl` | 生成后只 `SetParent`，不设 Follower；`ReleaseSwirl` 解父、写回世界位置与旋转、播 `swirl_pst`，再靠 `animover` 自删。[工厂](../../../raw/current/scripts/prefabs/chester.lua#L725-L755)、[收尾](../../../raw/current/scripts/prefabs/chester.lua#L715-L722)、[注册](../../../raw/current/scripts/prefabs/chester.lua#L760-L761) |
 | `firesuppressor_glow`（`prefabs/firesuppressor.lua`） | `glow_fn`：Transform／AnimState／Follower／Network → `FX`＋`NOCLICK` → bank／build `firefighter_glow`、`green` 循环 → `SetLightOverride(1)`、`SetFinalOffset(3)`、alpha 0 → `net_bool("firesuppressor_glow._ison", "onisondirty")` → `DoTaskInTime(0, oninitglow)` → Pristine → 主模拟 `persists=false` | 无父挂；宿主 `oninit` 调 `FollowSymbol(inst.GUID, "swap_glow", 0, 0, 0)`。`_ison` 由宿主按预警等级设置，`onfade` 周期任务按它淡入／淡出。[工厂](../../../raw/current/scripts/prefabs/firesuppressor.lua#L425-L456)、[宿主接线](../../../raw/current/scripts/prefabs/firesuppressor.lua#L230-L231)、[注册](../../../raw/current/scripts/prefabs/firesuppressor.lua#L488-L489) |
 
-名称：六个注册名在简中 `.po` 均无 `STRINGS.NAMES.*` 键，标题中的中文是已核验的效果描述，不是官方译名。定位宿主时命中官方名：虚影（`GESTALT`，[L343254-L343257](../../../raw/current/scripts/languages/chinese_s.po#L343254-L343257)）、大虚影（`GESTALT_GUARD`，[L343269-L343272](../../../raw/current/scripts/languages/chinese_s.po#L343269-L343272)）、拾荒疯猪（`DAYWALKER2`，[L342069-L342072](../../../raw/current/scripts/languages/chinese_s.po#L342069-L342072)）、幻灵捕获机（`GESTALT_CAGE`，[L343264-L343267](../../../raw/current/scripts/languages/chinese_s.po#L343264-L343267)）、恶液（`GELBLOB`，[L343229-L343232](../../../raw/current/scripts/languages/chinese_s.po#L343229-L343232)）、切斯特（`CHESTER`，[L341624-L341627](../../../raw/current/scripts/languages/chinese_s.po#L341624-L341627)）、雪球发射器（`FIRESUPPRESSOR`，[L342904-L342907](../../../raw/current/scripts/languages/chinese_s.po#L342904-L342907)）。这些名称只用于定位宿主，不把宿主名当作 FX 的官方名。
+名称：六个注册名在简中 `.po` 均无 `STRINGS.NAMES.*` 键，标题中的中文是已核验的效果描述，不是官方译名。定位宿主时命中官方名：虚影（`GESTALT`，[L345919-L345922](../../../raw/current/scripts/languages/chinese_s.po#L345919-L345922)）、大虚影（`GESTALT_GUARD`，[L345934-L345937](../../../raw/current/scripts/languages/chinese_s.po#L345934-L345937)）、拾荒疯猪（`DAYWALKER2`，[L344734-L344737](../../../raw/current/scripts/languages/chinese_s.po#L344734-L344737)）、幻灵捕获机（`GESTALT_CAGE`，[L345929-L345932](../../../raw/current/scripts/languages/chinese_s.po#L345929-L345932)）、恶液（`GELBLOB`，[L345894-L345897](../../../raw/current/scripts/languages/chinese_s.po#L345894-L345897)）、切斯特（`CHESTER`，[L344289-L344292](../../../raw/current/scripts/languages/chinese_s.po#L344289-L344292)）、雪球发射器（`FIRESUPPRESSOR`，[L345569-L345572](../../../raw/current/scripts/languages/chinese_s.po#L345569-L345572)）。这些名称只用于定位宿主，不把宿主名当作 FX 的官方名。
 
 ## 关联机制导航
 
@@ -145,6 +145,7 @@ end
 - 游戏运行：未运行；未验证动画包实际帧数、循环标记、贴地层效果、淡入淡出观感与多人端时序。
 - 结构检查：`validate_page.py` 通过（0 issue；158 行、28785 字节，低于 complex 档 400 行／32 KiB）；`validate_source_links.py --strict` 通过（errors 0、warnings 0；93 处源码引用、66 个唯一目标、15 个源文件）；两段 Lua 示例均经 `parser_probe.exe --syntax-only` 通过（只查语法，不执行）。
 - 未覆盖：各宿主 prefab 的玩法本体、`gestalt_cage_swap_fx` 在存档恢复时的重挂路径、`gelblob_back_fx` 与 `gestalt_trail` 的引擎级回收、`SGbrightmare_invader` 是否在未包含的资源或动态路径中使用。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

@@ -1,12 +1,12 @@
 ---
 title: "damagereflect"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "配置宿主或已装备物品的反射伤害，理解 combat 的预计算、攻击后结算与反伤事件。"
 aliases: ["damagereflect", "伤害反射", "装备反伤", "onreflectdamage"]
 tags: [component, callback, equipment, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/damagereflect.lua", "components/combat.lua", "prefabs/armor_lunarplant.lua", "prefabs/hutch.lua"]
 reliability: verified
 validation: source-reviewed
@@ -79,3 +79,4 @@ end)
 
 相关：[[reference/components/combat]]；[[reference/components/weapon]]；[[reference/components/armor]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 components/combat.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 22 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

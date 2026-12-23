@@ -1,12 +1,12 @@
 ---
 title: 盐池、月岛与猴岛补图
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 区分盐池预填、海岸房间和月岛任务，追踪旧档修补的尺寸回退与猴岛动态选名。
 aliases: ["BrinePool2","BullkelpFarmSmall","MoonFissures","retrofit_moonisland_small","monkeyisland_retrofitlarge_01","海岛补图","BrinePool3","AbandonedWarf2","AbandonedWarf3","MoonAltarRockGlass","MoonAltarRockIdol","MoonAltarRockSeed","moontrees_1","retrofit_brinepool_tiny","retrofit_moonisland_medium","monkeyisland_retrofitlarge_02","monkeyisland_retrofitsmall_02"]
 tags: [mechanism, worldgen, data]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources:
   - map/static_layouts/brinepool2.lua
   - map/layouts.lua
@@ -47,7 +47,7 @@ status: active
 ## 快速判断
 
 - **职责与适用**　普通森林任务集分别用 `set_pieces` 放月岛地标、`ocean_prefill_setpieces` 预填盐池、`ocean_population` 交给海面房间布置海带。[任务集](../../../../raw/current/scripts/map/tasksets/forest.lua#L50-L73) [合入关卡](../../../../raw/current/scripts/map/level.lua#L92-L109)
-- **优先使用**　排查新图看 `has_ocean` 下的预填、海水转换和填充顺序。排查旧档先查主模拟载图时的 `DoRetrofitting` 和升级标记。[新图](../../../../raw/current/scripts/map/forest_map.lua#L873-L887) [旧档](../../../../raw/current/scripts/gamelogic.lua#L514-L523)
+- **优先使用**　排查新图看 `has_ocean` 下的预填、海水转换和填充顺序。排查旧档先查主模拟载图时的 `DoRetrofitting` 和升级标记。[新图](../../../../raw/current/scripts/map/forest_map.lua#L883-L897) [旧档](../../../../raw/current/scripts/gamelogic.lua#L514-L523)
 - **重要副作用**　旧档盐池修补有先清空三组实体再找落点的分支。猴岛补图会移除选中区域里的部分已有记录。[盐池](../../../../raw/current/scripts/map/retrofit_savedata.lua#L102-L112) [猴岛](../../../../raw/current/scripts/map/ocean_retrofit_island.lua#L525-L540)
 - **修改边界**　以下文件均用 64 像素网格，未见对象绑定 `scenario`。17、18、20 分别对应 `OCEAN_COASTAL_SHORE`、`OCEAN_COASTAL`、`OCEAN_BRINEPOOL`，33、34 为 `PEBBLEBEACH`、`METEOR`，45、46 为 `MONKEY_DOCK`、`MONKEY_GROUND`。[映射](../../../../raw/current/scripts/map/static_layout.lua#L33-L36) 详见 [[reference/mechanisms/worldgen/layouts-starts#从网格到生成记录|采样与对象层]]、[[reference/mechanisms/worldgen/layouts-starts#判读引用|引用范围]]。
 
@@ -55,7 +55,7 @@ status: active
 
 ### 新图的海面预填与房间填充
 
-有海洋时，`Ocean_PlaceSetPieces` 先以 `IMPASSABLE` 为目标处理预填项，转水后 `PopulateOcean` 再逐房间按水域类型填充。`OceanCoastal` 的 `countstaticlayouts` 里小型海带场请求 6 次，另有 `distributeprefabs.bullkelp_plant`，两者要分开排查。[调用顺序](../../../../raw/current/scripts/map/forest_map.lua#L874-L887) [逐房间](../../../../raw/current/scripts/map/ocean_gen.lua#L784-L789) [计数入口](../../../../raw/current/scripts/map/ocean_gen.lua#L719-L726) [海岸房](../../../../raw/current/scripts/map/rooms/forest/terrain_ocean.lua#L15-L31)
+有海洋时，`Ocean_PlaceSetPieces` 先以 `IMPASSABLE` 为目标处理预填项，转水后 `PopulateOcean` 再逐房间按水域类型填充。`OceanCoastal` 的 `countstaticlayouts` 里小型海带场请求 6 次，另有 `distributeprefabs.bullkelp_plant`，两者要分开排查。[调用顺序](../../../../raw/current/scripts/map/forest_map.lua#L884-L897) [逐房间](../../../../raw/current/scripts/map/ocean_gen.lua#L784-L789) [计数入口](../../../../raw/current/scripts/map/ocean_gen.lua#L719-L726) [海岸房](../../../../raw/current/scripts/map/rooms/forest/terrain_ocean.lua#L15-L31)
 
 | 布局文件 | 网格 · 采样地皮编号 | 注册键 | 核心对象、属性与选用条件 |
 |---|---|---|---|
@@ -113,5 +113,6 @@ status: active
 - 源码审阅　2026-12-12，Steam build 26797476。核对海面布局、月岛任务、旧档升级标记、数量判断、补图顺序与动态键。
 - 未覆盖　引擎选址、具体存档的升级路径、最终拓扑及生成密度。
 - 游戏运行　未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/worldgen/index|世界生成与场景脚本]]。

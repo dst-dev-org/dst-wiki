@@ -1,12 +1,12 @@
 ---
 title: "gestaltcapturable"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "可被织影牢笼捕获的目标标记组件：以 gestaltcapturable tag 暴露可用态，维护瞄准者集合与等级/位面数据，捕获流程由 gestaltcage 驱动并回调宿主。"
 aliases: ["gestalt 捕获目标", "可捕获标记", "gestaltcapturable"]
 tags: [component, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/gestaltcapturable.lua", "components/gestaltcage.lua", "prefabs/alterguardian_phase1.lua", "stategraphs/SGalterguardian_phase1.lua", "components/playercontroller.lua", "componentactions.lua"]
 reliability: verified
@@ -21,7 +21,7 @@ status: active
 - 职责与适用：给实体打 `gestaltcapturable` tag（enabled 属性自动同步，components/gestaltcapturable.lua:1-4）；OnTargeted/OnUntargeted/OnCaptured 均注明 "called by gestaltcage component"（:67、:83、:98）。
 - 优先使用：让自定实体可捕获→挂组件、`SetLevel(n)`（决定生成 `gestalt_cage_filled<n>`，components/gestaltcage.lua:29）、按需 `SetIsPlanar` 与 `SetOnCapturedFn`。
 - 重要副作用：首个瞄准者出现推 `"gestaltcapturable_targeted"`、全部离开推 `"gestaltcapturable_untargeted"`（:78、:93）；OnCaptured 向 doer 推 `"gestaltcaptured"`（:100-102）。
-- 修改边界：OnRemoveFromEntity 移除 tag（:23-25）；瞄准者 onremove 自动解除（:16、:72）；操作入口是手持牢笼的 POUNCECAPTURE（componentactions.lua:2349、components/playercontroller.lua:2096、:2173）。
+- 修改边界：OnRemoveFromEntity 移除 tag（:23-25）；瞄准者 onremove 自动解除（:16、:72）；操作入口是手持牢笼的 POUNCECAPTURE（componentactions.lua:2358、components/playercontroller.lua:2103、:2184）。
 
 ## 关键接口
 
@@ -42,7 +42,7 @@ status: active
 
 ## 常见陷阱与限制
 
-- 只加 tag 不挂组件：playercontroller 的搜索仍会选中（playercontroller.lua:2173 只看 tag），但 Capture 判 `IsEnabled` 前会因组件缺失走 MISSED 分支（gestaltcage.lua:15-19）。
+- 只加 tag 不挂组件：playercontroller 的搜索仍会选中（playercontroller.lua:2184 只看 tag），但 Capture 判 `IsEnabled` 前会因组件缺失走 MISSED 分支（gestaltcage.lua:15-19）。
 - SetEnabled(false) 不清 targeters；已处于 targeted 状态的实体被禁用后，targeted/untargeted 事件时序需宿主自行处理。
 
 ## 验证记录
@@ -50,6 +50,7 @@ status: active
 - 源码审阅：2026-10-28，steam-buildid:26230496，通读组件全部 109 行，核验 gestaltcage 完整 Capture/OnTarget 链路、6 处原版挂载（gestalt.lua:205、gestalt_guard.lua:274、corpse_gestalt.lua:117、lunar_grazer.lua:468、lunarthrall_plant_gestalt.lua:80、alterguardian_phase1.lua:739）与动作/控制入口。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

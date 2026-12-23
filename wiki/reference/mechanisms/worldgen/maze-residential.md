@@ -1,12 +1,12 @@
 ---
 title: 遗迹住宅的背景节点、走廊与房间
 created: 2026-12-12
-updated: 2026-12-12
+updated: "2026-12-20"
 type: mechanism
 summary: 从 Residential 的背景节点和 Residential2 的显式房间追到住宅网格，区分空走廊、家具与猴桶来源。
 aliases: [RuinedCity, Residential2, hallway_residential, room_residential, 住宅走廊, 住宅猴桶]
 tags: [mechanism, worldgen, data]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources:
   - map/tasks/ruins.lua
   - map/maze_layouts.lua
@@ -60,8 +60,8 @@ status: active
 `cave_default` 把 `Residential` 放入主列表，另两项在可选列表。主任务的显式组合是三个 `Vacant`、两个 `PitRoom`，前者带 `Nightmare`，后者是不可通行地皮的独立房间。它们都不提供 `Maze` 标签。[任务分组](../../../../raw/current/scripts/map/tasksets/caves.lua#L38-L68)、[显式房间与背景](../../../../raw/current/scripts/map/tasks/ruins.lua#L44-L53)、[Vacant](../../../../raw/current/scripts/map/rooms/cave/ruins.lua#L208-L219)、[PitRoom](../../../../raw/current/scripts/map/rooms/cave/generic.lua#L7-L12)
 
 1. `Story` 先生成任务节点，再按关卡范围补背景。背景取任务模板，在非入口节点上按随机个数复制，并给副本写入当前任务 ID，调用 `GetExtrasForRoom`。默认范围为 0 到 2，关卡可以覆盖，不能据此断言总有固定数量的住宅格。[顺序与默认范围](../../../../raw/current/scripts/map/storygen.lua#L86-L92)、[取模板](../../../../raw/current/scripts/map/storygen.lua#L986-L989)、[复制并处理标签](../../../../raw/current/scripts/map/storygen.lua#L1007-L1025)
-2. `RuinedCity` 带 `Maze`，`RuinedCityEntrance` 带 `MazeEntrance`。背景副本和显式房间都经标签处理，任务下确有迷宫节点且引擎返回非空点集才进入拼装。可选的 `Residential2` 直接在 `room_choices` 配两个 `RuinedCity`，背景改成 `BGWilds`。[入口和迷宫](../../../../raw/current/scripts/map/rooms/cave/ruins.lua#L164-L183)、[显式房间处理](../../../../raw/current/scripts/map/storygen.lua#L1311-L1316)、[全局登记](../../../../raw/current/scripts/map/storygen.lua#L1196-L1204)、[第二任务](../../../../raw/current/scripts/map/tasks/ruins.lua#L192-L201)、[引擎取点](../../../../raw/current/scripts/map/forest_map.lua#L695-L704)
-3. 两项均进普通分支。先改最近点为正值四通，正值从下表四族中抽一个，负值只用 `room_residential`。即使同一出口形状也可能没有家具。[主任务候选](../../../../raw/current/scripts/map/tasks/ruins.lua#L52)、[可选任务候选](../../../../raw/current/scripts/map/tasks/ruins.lua#L200)、[正负分流](../../../../raw/current/scripts/map/forest_map.lua#L806-L811)。方向见[[reference/mechanisms/worldgen/maze-cells#出口编号和模板选择|出口与模板选择]]。
+2. `RuinedCity` 带 `Maze`，`RuinedCityEntrance` 带 `MazeEntrance`。背景副本和显式房间都经标签处理，任务下确有迷宫节点且引擎返回非空点集才进入拼装。可选的 `Residential2` 直接在 `room_choices` 配两个 `RuinedCity`，背景改成 `BGWilds`。[入口和迷宫](../../../../raw/current/scripts/map/rooms/cave/ruins.lua#L164-L183)、[显式房间处理](../../../../raw/current/scripts/map/storygen.lua#L1311-L1316)、[全局登记](../../../../raw/current/scripts/map/storygen.lua#L1196-L1204)、[第二任务](../../../../raw/current/scripts/map/tasks/ruins.lua#L192-L201)、[引擎取点](../../../../raw/current/scripts/map/forest_map.lua#L705-L714)
+3. 两项均进普通分支。先改最近点为正值四通，正值从下表四族中抽一个，负值只用 `room_residential`。即使同一出口形状也可能没有家具。[主任务候选](../../../../raw/current/scripts/map/tasks/ruins.lua#L52)、[可选任务候选](../../../../raw/current/scripts/map/tasks/ruins.lua#L200)、[正负分流](../../../../raw/current/scripts/map/forest_map.lua#L816-L821)。方向见[[reference/mechanisms/worldgen/maze-cells#出口编号和模板选择|出口与模板选择]]。
 
 ## 住宅布局对照
 
@@ -105,12 +105,13 @@ status: active
 
 要调整网格里的猴桶，先查第一套房间的单出口、直道、三通和四通。弯道 `two` 只有家具及植物，第二套和两套走廊也未写 `monkeybarrel_spawner`。如果改完这些点仍见桶，查 `RuinedCity`、`Vacant` 和 `BGWilds` 的散布候选。[城市散布](../../../../raw/current/scripts/map/rooms/cave/ruins.lua#L190-L202)、[空屋散布](../../../../raw/current/scripts/map/rooms/cave/ruins.lua#L220-L232)、[荒野背景散布](../../../../raw/current/scripts/map/rooms/cave/ruins.lua#L134-L146)
 
-`monkey` 世界生成选项映射到 `monkeybarrel_spawner`，翻译时用刷新器的倍率函数。若最终数值倍率小于 1，后处理按同类记录总数乘倍率向下取整，结果为零时清空该类，否则洗牌删减，并不按每个房型独立留桶。[选项](../../../../raw/current/scripts/map/forest_map.lua#L219-L220)、[倍率接线](../../../../raw/current/scripts/map/forest_map.lua#L155)、[调整公式](../../../../raw/current/scripts/map/forest_map.lua#L130-L138)、[翻译](../../../../raw/current/scripts/map/forest_map.lua#L275-L294)、[总量筛选](../../../../raw/current/scripts/map/forest_map.lua#L904-L916)
+`monkey` 世界生成选项映射到 `monkeybarrel_spawner`，非默认档直接取 `MULTIPLY` 倍率（如 `rare` 为 0.5），不套用刷新器的额外调整。若最终数值倍率小于 1，后处理按同类记录总数乘倍率向下取整，结果为零时清空该类，否则洗牌删减，并不按每个房型独立留桶。[选项](../../../../raw/current/scripts/map/forest_map.lua#L227-L228)、[特例表](../../../../raw/current/scripts/map/forest_map.lua#L166-L174)、[普通倍率](../../../../raw/current/scripts/map/forest_map.lua#L86-L94)、[翻译](../../../../raw/current/scripts/map/forest_map.lua#L285-L304)、[总量筛选](../../../../raw/current/scripts/map/forest_map.lua#L914-L926)
 
 留下的 `monkeybarrel_spawner` 是 `RuinsRespawner.WorldGen("monkeybarrel", …)` 的注册入口。实例改名和触发条件见[[reference/mechanisms/worldgen/maze-military#刷新器与最终实体|刷新器与最终实体]]。[桶和刷新器工厂](../../../../raw/current/scripts/prefabs/monkeybarrel.lua#L258-L259)、[首次生成安排](../../../../raw/current/scripts/prefabs/ruinsrespawner.lua#L88-L100)
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。猴桶生成点采用 monkey 选项的普通倍率，低于 1 时仍按同类记录总数删减。仅静态核对，未实机测试。
 - 源码审阅覆盖住宅任务的显式与背景房间、四族模板、猴桶布局和散布入口、倍率筛选。
 - 未覆盖各随机种子的实际节点数量、最终可达性或具体存档的桶分布。
 - 未运行游戏。

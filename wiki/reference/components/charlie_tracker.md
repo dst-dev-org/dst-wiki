@@ -1,12 +1,12 @@
 ---
 title: "charlie_tracker"
 created: "2026-10-24"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: "component"
 summary: "世界实体上的服务端读取门面：IsCharlieDefeated 统一转发 shard_charlieinfo 的净变量，并在主分片负责击败状态的存档与读档重同步。"
 aliases: ["查理是否被击败", "查理击败状态查询", "charlie_tracker"]
 tags: ["component", "network-sync"]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/charlie_tracker.lua", "components/shard_charlieinfo.lua", "prefabs/world.lua", "prefabs/shard_network.lua", "shardnetworking.lua", "prefabs/charlie_boss_trial.lua", "components/combat.lua", "components/wisecracker.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -71,3 +71,4 @@ end)
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 相关：[[reference/components/shard_charlieinfo]]、[[reference/components/atriumritualorgantracker]]（同源 ms_defeated_shrouden 链消费者）。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 components/combat.lua、components/wisecracker.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 2 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

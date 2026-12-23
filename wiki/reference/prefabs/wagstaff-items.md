@@ -1,12 +1,12 @@
 ---
 title: "瓦格斯塔夫随身物品（wagstaff_item_1／wagstaff_item_2）"
 created: "2026-11-16"
-updated: "2026-11-16"
+updated: "2026-12-20"
 type: prefab
 summary: "瓦格斯塔夫个人物品族的两个库存物：手套与剪贴板，共用 wagstaff_personal_items 动画与 MakeItem 工厂；装饰变体额外带 hermithouse_ornament 标签并暴露 CloneAsFx，与月风暴实验工具（wagstaff_tool_1～5）是不同工厂、不同生成链。"
 aliases: ["wagstaff_items", "wagstaff_item_1", "wagstaff_item_2", "手套", "剪贴板", "Glove", "Clipboard", "瓦格斯塔夫个人物品"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/wagstaff_items.lua", "prefabs/alterguardian_phase4_lunarrift.lua", "prefablist.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ size_class: simple
 ## 快速判断
 
 - 职责与适用：两个纯库存物，分别是手套（`wagstaff_item_1`）与剪贴板（`wagstaff_item_2`），共用 `wagstaff_personal_items` 动画 bank/build；前者带 `hermithouse_ornament` 标签并暴露 `CloneAsFx` 供装饰系统克隆 FX，后者是普通库存物。[工厂与两注册](../../../raw/current/scripts/prefabs/wagstaff_items.lua#L13-L61)
-- 优先使用：要还原这两件个人掉落物，按注册名 `wagstaff_item_1`／`wagstaff_item_2` 取；不要按文件名 `wagstaff_items` 找注册——后者是工厂文件名与 `PREFABFILES` 加载项，不是注册名。[注册](../../../raw/current/scripts/prefabs/wagstaff_items.lua#L57-L61)、[加载项](../../../raw/current/scripts/prefablist.lua#L1383)
+- 优先使用：要还原这两件个人掉落物，按注册名 `wagstaff_item_1`／`wagstaff_item_2` 取；不要按文件名 `wagstaff_items` 找注册——后者是工厂文件名与 `PREFABFILES` 加载项，不是注册名。[注册](../../../raw/current/scripts/prefabs/wagstaff_items.lua#L57-L61)、[加载项](../../../raw/current/scripts/prefablist.lua#L1389)
 - 重要副作用：`MakeItem` 在服务端只为装饰变体挂 `CloneAsFx`，克隆 `hermithouse_ornament_fx` 并把 bank/build 改写为 `wagstaff_personal_items`；两件都只加 `inspectable`／`inventoryitem` 与 `MakeHauntableLaunch`，没有装备、耐久或使用逻辑。[FX 克隆](../../../raw/current/scripts/prefabs/wagstaff_items.lua#L6-L11)、[组件段](../../../raw/current/scripts/prefabs/wagstaff_items.lua#L45-L52)
 - 修改边界：本页只覆盖这一个工厂展开的 2 个注册与装饰 FX 声明。生成端在 `alterguardian_phase4_lunarrift.lua` 分两处：prefabs 依赖数组（L34-L35）只是加载依赖声明；`WAGSTAFF_LOOT` 表（L71-L75）才是真实掉落池，且由 `LootSetupFn`（L811-L814）在 `sg.statemem.wagstaff` 为真时才 `SetLoot(WAGSTAFF_LOOT)`、否则 `SetLoot(nil)`。工具族的月风暴撒落与上交归 `wagstaff-tools.md`；战斗时序（wagstaff 标记何时置位、回收）不在本页展开。[依赖数组](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L34-L35)、[掉落池](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L71-L75)、[消费者](../../../raw/current/scripts/prefabs/alterguardian_phase4_lunarrift.lua#L811-L814)
 
@@ -56,8 +56,9 @@ size_class: simple
 
 ## 验证记录
 
-- 源码审阅：build 26474873，核验 `prefabs/wagstaff_items.lua` 全文（两注册工厂、端分界、装饰分支与 FX 声明）、`alterguardian_phase4_lunarrift.lua` 的 prefabs 依赖数组、`WAGSTAFF_LOOT` 掉落池与 `LootSetupFn` 中 `sg.statemem.wagstaff` 的条件接线、以及 `prefablist.lua` 的加载项；简中名按 `chinese_s.po` 精确键 `STRINGS.NAMES.WAGSTAFF_ITEM_1`（手套）、`STRINGS.NAMES.WAGSTAFF_ITEM_2`（剪贴板）核验。[po 键](../../../raw/current/scripts/languages/chinese_s.po#L351580-L351587)
+- 源码审阅：build 26474873，核验 `prefabs/wagstaff_items.lua` 全文（两注册工厂、端分界、装饰分支与 FX 声明）、`alterguardian_phase4_lunarrift.lua` 的 prefabs 依赖数组、`WAGSTAFF_LOOT` 掉落池与 `LootSetupFn` 中 `sg.statemem.wagstaff` 的条件接线、以及 `prefablist.lua` 的加载项；简中名按 `chinese_s.po` 精确键 `STRINGS.NAMES.WAGSTAFF_ITEM_1`（手套）、`STRINGS.NAMES.WAGSTAFF_ITEM_2`（剪贴板）核验。[po 键](../../../raw/current/scripts/languages/chinese_s.po#L354295-L354302)
 - 未覆盖项：`hermithouse_ornament_fx` 内部实现、两件物品在裂隙中的具体掉落条件与回收、皮肤差异未核验；`prefablist.lua` 其余条目未逐项核对。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/machinery-automation-index|机械、自动化与角色装备边界（暂行索引）]]、[[index/reference/prefabs/index|Prefab 索引]]。

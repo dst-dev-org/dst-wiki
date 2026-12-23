@@ -1,12 +1,12 @@
 ---
 title: "城堡手杖棋子拖尾（cane_chess_fx）"
 created: "2026-10-29"
-updated: "2026-11-15"
+updated: "2026-12-20"
 type: prefab
 summary: "城堡手杖的黑白棋子拖尾：十三个注册、阵营选色、持有者追踪、最短存续与动画退场回收。"
 aliases: ["cane_chess_fx", "城堡手杖棋子特效", "手杖棋子拖尾", "黑白棋子特效", "棋子拖尾消失", "cane_chess", "cane_chess_fx_bishop_b", "cane_chess_fx_king_b", "cane_chess_fx_knight_b", "cane_chess_fx_pawn_b", "cane_chess_fx_queen_b", "cane_chess_fx_rook_b", "cane_chess_fx_bishop_w", "cane_chess_fx_king_w", "cane_chess_fx_knight_w", "cane_chess_fx_pawn_w", "cane_chess_fx_queen_w", "cane_chess_fx_rook_w", "城堡手杖棋子拖尾"]
 tags: [prefab, fx, lifecycle, server-client, network-sync]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/cane_chess_fx.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,13 +29,13 @@ status: active
 | `cane_chess_fx` | MakeChessFX(name,nil,prefabs) → 公共 netvar／监听 → SetPristine → 主模拟接口、任务与随机值 | 通用入口，初始从 12 种组合随机；不是生成编号子实体的包装器。[工厂](../../../raw/current/scripts/prefabs/cane_chess_fx.lua#L159-L209)、[注册](../../../raw/current/scripts/prefabs/cane_chess_fx.lua#L212-L225) |
 | `cane_chess_fx_{shape}_{colour}` | colour=b／w；shape=bishop／king／knight／pawn／queen／rook，共 12 个实际注册 | 固定初始 shape netvar，仍可由 SetOwnerAffinity 重选；注册循环覆盖两色全部形状。[形状与排序](../../../raw/current/scripts/prefabs/cane_chess_fx.lua#L10-L31)、[循环注册](../../../raw/current/scripts/prefabs/cane_chess_fx.lua#L214-L224) |
 
-皮肤 `STRINGS.SKIN_NAMES.cane_chess` 为“城堡手杖”；本次未发现对应 FX 注册名的直接 NAMES 翻译条目；标题中文部分是已核验的效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L394395-L394397)
+皮肤 `STRINGS.SKIN_NAMES.cane_chess` 为“城堡手杖”；本次未发现对应 FX 注册名的直接 NAMES 翻译条目；标题中文部分是已核验的效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L397620-L397622)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 来源：cane_chess | fx_prefab 第 2 项，由主模拟在合法地面落点生成，再按可用接口传阵营与 owner／cane | 卸装停止后续生成；现存棋子自身追踪退场 | [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止]]；[定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2980-L2992)、[生成后调用](../../../raw/current/scripts/prefabskin.lua#L3186-L3211) |
+| 来源：cane_chess | fx_prefab 第 2 项，由主模拟在合法地面落点生成，再按可用接口传阵营与 owner／cane | 卸装停止后续生成；现存棋子自身追踪退场 | [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止]]；[定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L3035-L3047)、[生成后调用](../../../raw/current/scripts/prefabskin.lua#L3186-L3211) |
 | netvar／dirty／net_event | shape、flipped 决定首次本地动画；fadeout 事件切换 chess_pst | 只在无 vfx／无待执行创建任务时创建；已有 vfx 不随 shape dirty 重建 | 独立机制 Wiki 待建；[本地消费](../../../raw/current/scripts/prefabs/cane_chess_fx.lua#L62-L76)、[声明](../../../raw/current/scripts/prefabs/cane_chess_fx.lua#L169-L185) |
 | 外部组件：equippable／inventoryitem／rider | 追踪读取手杖装备状态、直接 owner 及持有者骑乘状态；不是给 FX 挂这些组件 | 主模拟每 0.5 秒检查；owner 必须有效、可见且仍为手杖持有者 | [[reference/components/equippable#关键接口]]；[[reference/components/inventoryitem#关键接口]]；[[reference/components/rider#关键接口]]；[消费者](../../../raw/current/scripts/prefabs/cane_chess_fx.lua#L123-L157) |
 | 外部技能／SetOwnerAffinity | 主体检查 lunar_favor／shadow_favor，分别调用 LUNAR／SHADOW；FX 选择白／黑色组合 | 主模拟生成后调用；技能标签不直接装到 FX | [[reference/components/skilltreeupdater#关键接口]]；[主体分派](../../../raw/current/scripts/prefabskin.lua#L3189-L3207)、[FX 消费](../../../raw/current/scripts/prefabs/cane_chess_fx.lua#L78-L98) |
@@ -73,3 +73,4 @@ OnAnimDirty 只在没有本地 vfx 且没有待创建任务时安排创建；已
 返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

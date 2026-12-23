@@ -1,13 +1,13 @@
 ---
 title: "蘑菇树焦壳与绽放焦壳（mushtree_tall_burntfx 等 7 注册）"
 created: "2026-11-05"
-updated: "2026-11-07"
+updated: "2026-12-20"
 type: prefab
 summary: "mushtree.lua 三种季节蘑菇树与 mushtree_moon.lua 月亮蘑菇树的 7 个动态拼名焦壳 FX：树烧尽回调按本体注册名拼接 _burntfx／_bloom_burntfx，原 build 播 chop_burnt 塌落动画后自删；工厂共用、无玩法组件，读档焦树走同一回调。"
 aliases: ["mushtree_tall_burntfx", "mushtree_medium_burntfx", "mushtree_small_burntfx", "mushtree_tall_bloom_burntfx", "mushtree_medium_bloom_burntfx", "mushtree_small_bloom_burntfx", "mushtree_moon_burntfx", "mushtree_burntfx", "蘑菇树焦壳", "菌树烧尽", "焦蘑菇树", "bloom_burntfx", "蘑菇树燃烧余烬"]
 tags: [prefab, fx, server-client]
 size_class: standard
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/mushtree.lua", "prefabs/mushtree_moon.lua", "prefabs/mushtree_webbed.lua", "components/burnable.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -92,13 +92,14 @@ end
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/mushtree.lua`（treeset／makeburntfx／tree_burnt／onload／growable 缩放段）与 `prefabs/mushtree_moon.lua` 全文；按需读取 `components/burnable.lua` 的 `SetOnBurntFn` 接线与 `onburnt` 消费点（确认回调由燃烧完成触发）、`prefabs/mushtree_webbed.lua` 的注册行（区分归属）。
 - 穷举复核：7 个注册名逐一全域 `grep -rn "注册名" --include=*.lua` 反查——除 `prefabs/mushtree.lua`／`prefabs/mushtree_moon.lua`（声明＋拼名生成＋注册）与 `prefablist.lua` 文件清单外零命中；动态拼名输入经核对仅有 `inst.prefab`（`mushtree_tall/medium/small/moon` 与各自 `_stump` 变体），stump 变体烧尽走 `stump_burnt` 不生成 FX。另核 `mushtree_tall_webbed_burntfx`（批 I 页覆盖）注册于 mushtree_webbed.lua，不与本页 7 注册混叠。
-- 名称核验：`languages/chinese_s.po` 定向检索——`MUSHTREE_TALL`＝"蓝蘑菇树"、`MUSHTREE_MEDIUM`＝"红蘑菇树"、`MUSHTREE_SMALL`＝"绿蘑菇树"、`MUSHTREE_MOON`＝"月亮蘑菇树"（[po 四键连续段 L346119-L346137](../../../raw/current/scripts/languages/chinese_s.po#L346119-L346137)）；`MUSHTREE_TALL_BURNTFX`／`MUSHTREE_MOON_BURNTFX` 等 7 个 FX 名均无 `STRINGS.NAMES.*` 键。
+- 名称核验：`languages/chinese_s.po` 定向检索——`MUSHTREE_TALL`＝"蓝蘑菇树"、`MUSHTREE_MEDIUM`＝"红蘑菇树"、`MUSHTREE_SMALL`＝"绿蘑菇树"、`MUSHTREE_MOON`＝"月亮蘑菇树"（[po 四键连续段 L348824-L348842](../../../raw/current/scripts/languages/chinese_s.po#L348824-L348842)）；`MUSHTREE_TALL_BURNTFX`／`MUSHTREE_MOON_BURNTFX` 等 7 个 FX 名均无 `STRINGS.NAMES.*` 键。
 - 分档说明：`size_class: standard`——7 注册共享一个工厂、一种清理模式，动态拼名用一张表即可完整展开；生成点单一（`tree_burnt` 两条触发），无端差异（纯联网壳），未选 complex 因不存在多状态机或需整体保留的协作链。
 - 未覆盖：蘑菇树季节绽放／酸雨／孢子／再生的完整玩法链；`acidsmoke_endless` 挂树烟（归 acidraindrop 页）；燃烧中焰层（burnable FXLevel 5 的 fire FX，归 fire 族页）；蛛网树焦壳（归 mushtree_tall_webbed_burntfx 页）；`small_puff` 与 stump 腐烂链；动画包内容与观感。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
 
 - 第 15 轮补正（2026-11-07）：补 `prefabs/mushtree_webbed.lua` 来源、读档焦壳对应保存时仍在燃烧的树、删除 1～2 秒估计；同步维护日期。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

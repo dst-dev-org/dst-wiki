@@ -1,13 +1,13 @@
 ---
 title: "光源实体（cavelight_small、cavelightmoon、chesterlight、booklight、spawnlight_multiplayer、atrium_light）"
 created: "2026-11-04"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "六个工厂、十三个注册的光源实体：洞穴相位光、月光与鼹鼠蝠巢、切斯特变身光柱、读书光、出生光与中庭供电灯的参数、生成点和清理边界。"
 aliases: ["cavelight", "cavelight_small", "cavelight_tiny", "cavelight_atrium", "cavelightmoon", "cavelightmoon_small", "cavelightmoon_tiny", "chesterlight", "booklight", "spawnlight_multiplayer", "atrium_light", "atrium_light_back", "atrium_light_light", "远古灯柱", "洞穴光源", "洞穴出口光", "中庭灯"]
 tags: [prefab, fx, worldgen, server-client]
 size_class: complex
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/cavelight.lua", "prefabs/cavelightmoon.lua", "prefabs/chesterlight.lua", "prefabs/booklight.lua", "prefabs/spawnlight_multiplayer.lua", "prefabs/atrium_light.lua", "components/hideout.lua", "components/playerspawner.lua", "components/temperature.lua", "components/worldstate.lua", "prefabs/books.lua", "prefabs/chester.lua", "stategraphs/SGchester.lua", "prefabs/atrium_gate.lua", "map/static_layouts/rooms/atrium_end/atrium_end.lua", "map/static_layouts/cave_start.lua", "map/rooms/cave/rabbits.lua", "map/rooms/cave/bluemush.lua", "map/layouts.lua", "map/object_layout.lua", "prefablist.lua", "prefabs/cave.lua", "prefabs/world.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -32,7 +32,7 @@ status: active
 | `chesterlight` | 独立 `fn`；Light 半径 0、强度 `.9`、衰减 `.3`、色 (180,195,150)；`net_tinybyte _lightframe` 与 `net_bool _islighton` 共用 `lightdirty`。 | TurnOn 播 `on`→`idle_loop`；TurnOff 播 `off` 并在 `animover` 移除。[工厂](../../../raw/current/scripts/prefabs/chesterlight.lua#L53-L91)、[曲线](../../../raw/current/scripts/prefabs/chesterlight.lua#L6-L51) |
 | `booklight` | 独立 `fn`；固定 Light 3／.85／.3／(180,195,150)，无 netvar；主模拟 `SetDuration` 排 `FadeOut`，`OnSave`／`OnLoad` 以 `time_remaining` 续时；`FadeOut` 设 `persists=false`。 | 淡出每帧降半径／强度、升衰减，播 `off` 后移除；睡眠中 `IsAsleep()` 直接 `Remove`；客户端不跑淡出。[工厂](../../../raw/current/scripts/prefabs/booklight.lua#L54-L98)、[淡出](../../../raw/current/scripts/prefabs/booklight.lua#L15-L52) |
 | `spawnlight_multiplayer` | 独立 `fn`，只有 Transform／Light／Network，无 AnimState；`net_float _pulsetime` 带 `pulsetimedirty`；两端每 .1 秒脉动，主模拟每 30 秒同步。 | `cycles` 变化触发淡出（负 `_pulsetime`）；`persists=false`；洞穴内 10 秒后检查查理竞技场。[工厂](../../../raw/current/scripts/prefabs/spawnlight_multiplayer.lua#L79-L123)、[脉动](../../../raw/current/scripts/prefabs/spawnlight_multiplayer.lua#L1-L70) |
-| `atrium_light`、`atrium_light_back`、`atrium_light_light` | `fn` 建 Transform／AnimState／Light／MiniMap／Network 并 `MakeObstaclePhysics(.45)`；主模拟生成 `_back`／`_light` 并 `SetParent`，客户端 `OnEntityReplicated` 加入 `highlightchildren`。官方名「远古灯柱」（`STRINGS.NAMES.ATRIUM_LIGHT`）。 | 本体 Light 8／.65／.9／(200,140,140)，初始关闭；子实体无 Light（`_light` 仅动画）、`persists=false`。[工厂](../../../raw/current/scripts/prefabs/atrium_light.lua#L16-L90)、[子实体](../../../raw/current/scripts/prefabs/atrium_light.lua#L99-L157)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L339014-L339017) |
+| `atrium_light`、`atrium_light_back`、`atrium_light_light` | `fn` 建 Transform／AnimState／Light／MiniMap／Network 并 `MakeObstaclePhysics(.45)`；主模拟生成 `_back`／`_light` 并 `SetParent`，客户端 `OnEntityReplicated` 加入 `highlightchildren`。官方名「远古灯柱」（`STRINGS.NAMES.ATRIUM_LIGHT`）。 | 本体 Light 8／.65／.9／(200,140,140)，初始关闭；子实体无 Light（`_light` 仅动画）、`persists=false`。[工厂](../../../raw/current/scripts/prefabs/atrium_light.lua#L16-L90)、[子实体](../../../raw/current/scripts/prefabs/atrium_light.lua#L99-L157)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L341664-L341667) |
 
 ### 光照参数与曲线
 
@@ -71,7 +71,7 @@ status: active
 | `booklight` | `book_light` 与 `book_light_upgraded` 在读者位置生成，时长 `TOTAL_DAY_TIME/2` 与 `TOTAL_DAY_TIME*2`。 | 实际生成；`deps` 只是依赖声明。 | [普通版](../../../raw/current/scripts/prefabs/books.lua#L757-L769) |
 | `spawnlight_multiplayer` | 出生落点不是白天且 4 距离内无 `spawnlight` 标签实体时生成；温度系统另把它当保温源。 | 实际生成；由 playerspawner 触发。 | [生成](../../../raw/current/scripts/components/playerspawner.lua#L273-L274) |
 | `atrium_light` | 中庭终点等布局放置；门 `OnKeyGiven` 推 `atriumpowered(true)`、`OnKeyTaken` 推 false；读档 `OnLoadPostPass` 在已供能时重走 `OnKeyGiven`。 | 实际生成；灯本体是世界设施，`back`／`light` 为子实体。 | [布局](../../../raw/current/scripts/map/static_layouts/rooms/atrium_end/atrium_end.lua#L118-L129)、[供能](../../../raw/current/scripts/prefabs/atrium_gate.lua#L188-L236)、[读档](../../../raw/current/scripts/prefabs/atrium_gate.lua#L583-L605) |
-| 预载／依赖（非生成） | `prefablist.lua` 列注册；`cave.lua` 列洞穴世界依赖；`world.lua` 列森林依赖。 | 只保证可用，不生成。 | [总表](../../../raw/current/scripts/prefablist.lua#L263-L264)、[洞穴](../../../raw/current/scripts/prefabs/cave.lua#L12-L15)、[森林](../../../raw/current/scripts/prefabs/world.lua#L197-L197) |
+| 预载／依赖（非生成） | `prefablist.lua` 列注册；`cave.lua` 列洞穴世界依赖；`world.lua` 列森林依赖。 | 只保证可用，不生成。 | [总表](../../../raw/current/scripts/prefablist.lua#L264-L265)、[洞穴](../../../raw/current/scripts/prefabs/cave.lua#L12-L15)、[森林](../../../raw/current/scripts/prefabs/world.lua#L197-L197) |
 
 ## 常见陷阱与限制
 
@@ -84,9 +84,10 @@ status: active
 ## 验证记录
 
 - 源码审阅：2026-11-04，Steam buildid 26335394；完整读取六个工厂文件，核对十三个注册、Light 参数、netvar、父子挂与清理；全文反查生成点与依赖。
-- 名称：`STRINGS.NAMES.ATRIUM_LIGHT` 为官方名「远古灯柱」／Ancient Beacon（[po](../../../raw/current/scripts/languages/chinese_s.po#L339014-L339017)）；其余 12 个注册名在简中 po 的 `STRINGS.NAMES` 均未命中，标题与别名按已核验效果描述＋注册名处理，非官方译名。
+- 名称：`STRINGS.NAMES.ATRIUM_LIGHT` 为官方名「远古灯柱」／Ancient Beacon（[po](../../../raw/current/scripts/languages/chinese_s.po#L341664-L341667)）；其余 12 个注册名在简中 po 的 `STRINGS.NAMES` 均未命中，标题与别名按已核验效果描述＋注册名处理，非官方译名。
 - 分档说明：六工厂、十三注册、世界生成三类入口与两套相位状态机需在一页内对照，按 `complex` 记录；实测 90 行／约 16.6 KiB，在 400 行／32 KiB 内。
 - 未覆盖：未解包动画资源，未运行游戏验证光色、客户端插值与中庭灯客户端可见性；满月档不可达、读档初值、读书光客户端淡出均为源码推导，未运行复现。无 Lua 片段。
 
 返回 [[index/reference/prefabs/fx-light-index|灯光、火焰与音效代理]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

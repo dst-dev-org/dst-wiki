@@ -1,7 +1,7 @@
 ---
 title: "worldtemperature"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "世界环境温度源：按季节曲线＋昼夜相位＋噪声逐帧计算气温并推 temperaturetick，供 weather 等消费，支持洞穴倍率偏置。"
 aliases: ["世界温度", "环境温度源", "worldtemperature"]
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在所有世界的网络实体上（[安装](../../../raw/current/scripts/prefabs/world_network.lua#L58)），每帧算一次"世界气温"并推 `temperaturetick`；对象是 weather／caveweather 等世界系统，不是玩家体温（体温见 [[reference/components/temperature]]）。
-- 优先使用：调全局气温用唯一公开方法 `SetTemperatureMod(multiplier, locus)`（[L194-L198](../../../raw/current/scripts/components/worldtemperature.lua#L194-L198)）；洞穴装配即用它套 `CAVES_TEMP_MULT 0.6`（[装配](../../../raw/current/scripts/prefabs/cave_network.lua#L14)、[常量](../../../raw/current/scripts/tuning.lua#L2297-L2298)）。
+- 优先使用：调全局气温用唯一公开方法 `SetTemperatureMod(multiplier, locus)`（[L194-L198](../../../raw/current/scripts/components/worldtemperature.lua#L194-L198)）；洞穴装配即用它套 `CAVES_TEMP_MULT 0.6`（[装配](../../../raw/current/scripts/prefabs/cave_network.lua#L14)、[常量](../../../raw/current/scripts/tuning.lua#L2307-L2308)）。
 - 重要副作用：每帧推 `temperaturetick`（weather 消费写入世界状态，[监听](../../../raw/current/scripts/components/weather.lua#L784)）；夏季白昼另推 `overridecolourmodifier` 泛光值（colourcube 消费）（[L157-L160](../../../raw/current/scripts/components/worldtemperature.lua#L157-L160)）。
 - 修改边界：客户端也跑同一公式本地预测，噪声时间经周期同步对齐（[注释](../../../raw/current/scripts/components/worldtemperature.lua#L227-L232)）；存读仅主机（[L248-L267](../../../raw/current/scripts/components/worldtemperature.lua#L248-L267)）。
 

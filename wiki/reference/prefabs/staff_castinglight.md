@@ -1,13 +1,13 @@
 ---
 title: "施法光源（staff_castinglight、staff_castinglight_small）"
 created: "2026-11-04"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "施法、复活护符与怀表状态使用的联网光效实体：按五次幂包络扩半径、降强度，结束时关灯并短期移除。"
 aliases: ["staff_castinglight", "staff_castinglight_small", "施法光源", "施法光效", "复活护符光"]
 tags: [prefab, fx, server-client]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/staff_castinglight.lua", "stategraphs/SGwilson.lua", "stategraphs/SGklaus.lua", "prefabs/player_common.lua", "prefabs/klaus.lua", "prefablist.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -35,14 +35,14 @@ status: active
 
 | 调用状态／宿主 | 用法与参数 | 证据 |
 |---|---|---|
-| 玩家 `castspell` | 生成普通版，放到玩家世界位置，颜色取手持物 `fxcolour`，时长 1.9、延迟 0.33。 | [施法光源](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16194-L16196) |
-| 玩家 `cointosscastspell` | 生成普通版，颜色取抛币物品，时长 1.2、延迟 0.33。 | [抛币光源](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16387-L16391) |
-| 玩家动态法术状态 | 按 `lightcolour` 生成普通版，时长 1.2、延迟 0.33；同状态的实体特效按骑乘拼 `_mount` 名。 | [法术光源](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16955-L16966) |
-| 玩家 `pocketwatch_cast` | 只在怀表施法特效已生成时生成小号版，颜色取 `castfxcolour`，时长 0.75、无延迟。 | [怀表光源](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20489-L20494) |
-| 玩家复活护符 | 生成普通版，固定红色 `{150/255, 46/255, 46/255}`，时长 1.7、延迟 1。 | [护符光源](../../../raw/current/scripts/stategraphs/SGwilson.lua#L15243-L15247) |
+| 玩家 `castspell` | 生成普通版，放到玩家世界位置，颜色取手持物 `fxcolour`，时长 1.9、延迟 0.33。 | [施法光源](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16270-L16272) |
+| 玩家 `cointosscastspell` | 生成普通版，颜色取抛币物品，时长 1.2、延迟 0.33。 | [抛币光源](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16463-L16467) |
+| 玩家动态法术状态 | 按 `lightcolour` 生成普通版，时长 1.2、延迟 0.33；同状态的实体特效按骑乘拼 `_mount` 名。 | [法术光源](../../../raw/current/scripts/stategraphs/SGwilson.lua#L17031-L17042) |
+| 玩家 `pocketwatch_cast` | 只在怀表施法特效已生成时生成小号版，颜色取 `castfxcolour`，时长 0.75、无延迟。 | [怀表光源](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20577-L20582) |
+| 玩家复活护符 | 生成普通版，固定红色 `{150/255, 46/255, 46/255}`，时长 1.7、延迟 1。 | [护符光源](../../../raw/current/scripts/stategraphs/SGwilson.lua#L15331-L15335) |
 | Klaus `resurrect` | 生成普通版，同一红色，时长 1、延迟 20 帧。 | [Klaus 光源](../../../raw/current/scripts/stategraphs/SGklaus.lua#L369-L373) |
 
-`prefablist.lua`、`player_common` 与 `klaus.lua` 的 `prefabs` 表只是预载声明，不构成生成点。[预载清单](../../../raw/current/scripts/prefabs/player_common.lua#L2206-L2207)、[Klaus 预载](../../../raw/current/scripts/prefabs/klaus.lua#L15-L15)
+`prefablist.lua`、`player_common` 与 `klaus.lua` 的 `prefabs` 表只是预载声明，不构成生成点。[预载清单](../../../raw/current/scripts/prefabs/player_common.lua#L2207-L2208)、[Klaus 预载](../../../raw/current/scripts/prefabs/klaus.lua#L15-L15)
 
 ## 常见陷阱与限制
 
@@ -57,3 +57,4 @@ status: active
 
 返回 [[index/reference/prefabs/fx-character-index|角色技能、施法与读书]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "crop"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "管理旧式作物的连续成长进度、成熟／枯萎与收获，区分旧农场及现代 farm_plant 阶段系统。"
 aliases: ["旧作物生长时间减半", "旧农场收获", "连续成长进度", "crop"]
 tags: [component, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/crop.lua", "components/grower.lua", "prefabs/plant_normal.lua", "prefabs/veggies.lua", "actions.lua", "componentactions.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -35,7 +35,7 @@ status: active
 | `SetOnMatureFn`／`SetOnWitheredFn`／`SetOnHarvestFn` | `(crop_entity)`／`(crop_entity)`／`(crop_entity,product,harvester)` | 宿主负责外观及附加逻辑；Harvest 回调在产物发放和作物清理之前。[setter](../../../raw/current/scripts/components/crop.lua#L35-L45) [调用](../../../raw/current/scripts/components/crop.lua#L218-L244) |
 | `Harvest(harvester?)` | 可收获时 true,product；否则无显式返回 | 接受 matured **或** withered 标签；燃烧路径尝试生成熟产物，没有 cookable 则 seeds_cooked。harvester 非 nil 时要求其 inventory，nil 则地面掉落。[实现](../../../raw/current/scripts/components/crop.lua#L205-L249) |
 
-正常 HARVEST 候选允许 readyforharvest／withered 且执行者有 inventory replica，动作再调用组件；因此 IsReadyForHarvest=false 不等于枯萎作物不能清理。收获成功后重置内部产物／进度，再由旧 [[reference/components/grower]] RemoveCrop 或移除自身。[候选](../../../raw/current/scripts/componentactions.lua#L343-L347) [动作](../../../raw/current/scripts/actions.lua#L2651-L2656) [清理](../../../raw/current/scripts/components/crop.lua#L236-L247)
+正常 HARVEST 候选允许 readyforharvest／withered 且执行者有 inventory replica，动作再调用组件；因此 IsReadyForHarvest=false 不等于枯萎作物不能清理。收获成功后重置内部产物／进度，再由旧 [[reference/components/grower]] RemoveCrop 或移除自身。[候选](../../../raw/current/scripts/componentactions.lua#L352-L356) [动作](../../../raw/current/scripts/actions.lua#L2652-L2657) [清理](../../../raw/current/scripts/components/crop.lua#L236-L247)
 
 存读保存产物、进度、rate 和 matured，不保存 grower 引用；旧农场读档另恢复归属并 Resume，独立作物在 LoadPostPass 才自行 Resume。LongUpdate 直接 DoGrow(dt)。移除组件的钩子只清标签，没有显式取消 task；动态卸载不能据此假定成长任务已停。[存读](../../../raw/current/scripts/components/crop.lua#L47-L82) [农场恢复](../../../raw/current/scripts/components/grower.lua#L87-L108) [移除](../../../raw/current/scripts/components/crop.lua#L30-L33) [长更新](../../../raw/current/scripts/components/crop.lua#L286-L288)
 
@@ -73,3 +73,4 @@ end)
 - 结构检查：格式、来源、链接／行号、大小与登记通过；完整示例通过已有 Full Moon Lua 5.1 syntax-only，不证明游戏成长、收获或旧对象可制作。
 - 游戏运行：未运行；黑暗／低温、枯萎／燃烧收获、存读恢复、旧农场取得与其他模组倍率叠加待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "邪天翁行为树（malbatrossbrain）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: mechanism
 summary: "查邪天翁在飞离、低血量俯冲或潜水、对峙、追击与觅食之间如何选择，以及满载海洋拖网触发俯冲请求或锤击的条件。"
 aliases: ["malbatrossbrain", "邪天翁 AI", "邪天翁行为树", "邪天翁对峙", "邪天翁潜水条件", "邪天翁吃鱼", "邪天翁攻击拖网"]
 tags: [mechanism, ai, event]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["brains/malbatrossbrain.lua", "prefabs/malbatross.lua", "prefabs/ocean_trawler.lua", "brain.lua", "entityscript.lua", "behaviourtree.lua", "bufferedaction.lua", "behaviours/chaseandattack.lua", "behaviours/faceentity.lua", "behaviours/runaway.lua", "behaviours/doaction.lua", "behaviours/wander.lua", "stategraphs/SGmalbatross.lua", "components/combat.lua", "components/malbatrossspawner.lua", "simutil.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -44,8 +44,8 @@ status: active
 
 ### 对峙与追击
 
-- `combatdive_pst` 退出时置 `staredown`。选朝向对象要求已有战斗目标、仍在对峙，且本体离 `home` 未严格超过默认 40（最大追离距离 50 减 10），目标没有 `notarget`。续留时若有可见、存活玩家严格在 5 单位内，回调先尝试把战斗目标改为此人、清对峙并让位；否则再检查距离、有效性和玩家鬼魂等标签。`FaceEntity` 在待机时可先进入 `alert`，随后 `alert` 才自己选择是否拍浪。被攻击或丢失目标会清对峙。[出水状态](../../../../raw/current/scripts/stategraphs/SGmalbatross.lua#L693-L714) [朝向条件](../../../../raw/current/scripts/brains/malbatrossbrain.lua#L45-L94) [距离常量](../../../../raw/current/scripts/tuning.lua#L5065-L5070) [近人查找](../../../../raw/current/scripts/simutil.lua#L64-L89) [节点顺序](../../../../raw/current/scripts/behaviours/faceentity.lua#L33-L54) [警戒择招](../../../../raw/current/scripts/stategraphs/SGmalbatross.lua#L751-L766) [本体清标志](../../../../raw/current/scripts/prefabs/malbatross.lua#L133-L136) [丢目标](../../../../raw/current/scripts/prefabs/malbatross.lua#L175-L186)
-- `ChaseAndAttack` 未传搜新目标函数。节点对已有目标试攻，超过 20 秒或目标距离达到 32 单位时会调用 `GiveUp`。命中尝试产生的 `onattackother` 或 `onmissother` 都重置节点的计时起点，20 秒是节点的放弃条件，并非一次遭遇的总时长。`longattack` 时暂停该节点的移动／试攻更新，SG 自己继续出手。[参数](../../../../raw/current/scripts/brains/malbatrossbrain.lua#L12-L13) [挂节点](../../../../raw/current/scripts/brains/malbatrossbrain.lua#L266-L269) [计时重置](../../../../raw/current/scripts/behaviours/chaseandattack.lua#L12-L34) [节点执行](../../../../raw/current/scripts/behaviours/chaseandattack.lua#L36-L118) [丢目标](../../../../raw/current/scripts/components/combat.lua#L521-L535)
+- `combatdive_pst` 退出时置 `staredown`。选朝向对象要求已有战斗目标、仍在对峙，且本体离 `home` 未严格超过默认 40（最大追离距离 50 减 10），目标没有 `notarget`。续留时若有可见、存活玩家严格在 5 单位内，回调先尝试把战斗目标改为此人、清对峙并让位；否则再检查距离、有效性和玩家鬼魂等标签。`FaceEntity` 在待机时可先进入 `alert`，随后 `alert` 才自己选择是否拍浪。被攻击或丢失目标会清对峙。[出水状态](../../../../raw/current/scripts/stategraphs/SGmalbatross.lua#L693-L714) [朝向条件](../../../../raw/current/scripts/brains/malbatrossbrain.lua#L45-L94) [距离常量](../../../../raw/current/scripts/tuning.lua#L5083-L5088) [近人查找](../../../../raw/current/scripts/simutil.lua#L64-L89) [节点顺序](../../../../raw/current/scripts/behaviours/faceentity.lua#L33-L54) [警戒择招](../../../../raw/current/scripts/stategraphs/SGmalbatross.lua#L751-L766) [本体清标志](../../../../raw/current/scripts/prefabs/malbatross.lua#L133-L136) [丢目标](../../../../raw/current/scripts/prefabs/malbatross.lua#L175-L186)
+- `ChaseAndAttack` 未传搜新目标函数。节点对已有目标试攻，超过 20 秒或目标距离达到 32 单位时会调用 `GiveUp`。命中尝试产生的 `onattackother` 或 `onmissother` 都重置节点的计时起点，20 秒是节点的放弃条件，并非一次遭遇的总时长。`longattack` 时暂停该节点的移动／试攻更新，SG 自己继续出手。[参数](../../../../raw/current/scripts/brains/malbatrossbrain.lua#L12-L13) [挂节点](../../../../raw/current/scripts/brains/malbatrossbrain.lua#L266-L269) [计时重置](../../../../raw/current/scripts/behaviours/chaseandattack.lua#L12-L34) [节点执行](../../../../raw/current/scripts/behaviours/chaseandattack.lua#L36-L118) [丢目标](../../../../raw/current/scripts/components/combat.lua#L519-L533)
 
 ### 捕鱼与攻击拖网
 
@@ -62,5 +62,6 @@ status: active
 - 源码审阅：2026-11-22，Steam buildid 26474873。核对活体安装与初始化、行为树重评、退避副作用与 SG 门禁、追击和对峙、两类觅食候选及执行接口。
 - 未覆盖：导航与寻路的引擎结果、改动过的拖网及海鱼匹配条件、所有节点调度的实机相位。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/giants-and-bosses-index|巨兽与 Boss 行为树]]。

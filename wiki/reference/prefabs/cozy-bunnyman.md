@@ -1,12 +1,12 @@
 ---
 title: "舒适的兔人（cozy_bunnyman）"
 created: "2026-11-20"
-updated: "2026-11-20"
+updated: "2026-12-20"
 type: prefab
 summary: "兔年神龛供奉胡萝卜后安排舒适的兔人出土。交挑战手套会选择最近的已登记擂台，取枕与抵达由 Brain 和状态图后续处理。"
 aliases: ["cozy_bunnyman", "舒适的兔人", "Cozy Bunnyman", "兔年神龛出兔", "挑战手套邀请兔人", "兔人枕头大战"]
 tags: [prefab, creature, ai]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/cozy_bunnyman.lua", "prefabs/yotr_rabbitshrine.lua", "prefabs/yotr_fightring.lua", "brains/cozy_bunnymanbrain.lua", "stategraphs/SGcozy_bunnyman.lua", "components/trader.lua", "components/inventory.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -24,12 +24,12 @@ status: active
 
 | 注册名 | 工厂与初始化分界 | 名称与行为 |
 | --- | --- | --- |
-| `cozy_bunnyman` | `fn` 公共段建有网络的兔人实体，挂外观、标签和对话组件；`SetPristine` 后主模拟安装库存、食性、战斗、交易、睡眠、归家与事件监听，最后安装 `cozy_bunnymanbrain` 和 `SGcozy_bunnyman` | 独立生物注册。简中名称键 `STRINGS.NAMES.COZY_BUNNYMAN` 为「舒适的兔人」；主模拟另用 `BUNNYMANNAMES` 为实例抽取名字。[公共段](../../../raw/current/scripts/prefabs/cozy_bunnyman.lua#L439-L495)、[主模拟](../../../raw/current/scripts/prefabs/cozy_bunnyman.lua#L497-L639)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L341860-L341862) |
+| `cozy_bunnyman` | `fn` 公共段建有网络的兔人实体，挂外观、标签和对话组件；`SetPristine` 后主模拟安装库存、食性、战斗、交易、睡眠、归家与事件监听，最后安装 `cozy_bunnymanbrain` 和 `SGcozy_bunnyman` | 独立生物注册。简中名称键 `STRINGS.NAMES.COZY_BUNNYMAN` 为「舒适的兔人」；主模拟另用 `BUNNYMANNAMES` 为实例抽取名字。[公共段](../../../raw/current/scripts/prefabs/cozy_bunnyman.lua#L439-L495)、[主模拟](../../../raw/current/scripts/prefabs/cozy_bunnyman.lua#L497-L639)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L344525-L344527) |
 
 ## 神龛供奉与生成
 
-- 兔人神龛的供奉检测匹配 `carrot`。放上供奉后安排约 3 秒后的生成检查并开启制作科技；有供奉的非焦壳神龛载入时也走 `SetOffering`。生成检查要求兔年活动开启，位置从绕神龛的 9 个归家点分别寻找可行走偏移，再为尚未追踪兔人的序号排随机 0–5 秒的生成任务。任务执行时有对应落点才生成，9 是槽位数。[供奉](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L216-L249)、[载入](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L332-L348)、[生成检查](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L96-L110)、[缺位与落点](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L146-L171)、[槽位数](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L31)、[配置](../../../raw/current/scripts/tuning.lua#L6900)
-- 生成函数直接调用 `SpawnPrefab("cozy_bunnyman")` 并进入 `spawn_pre`，神龛和兔人分别追踪对方。生成时记录归家枕头点，发一件身体枕、一件装备在手上的手持枕和一顶睡帽。[发放与定位](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L102-L131)、[睡帽译名](../../../raw/current/scripts/languages/chinese_s.po#L346220-L346222)、[出土状态](../../../raw/current/scripts/stategraphs/SGcozy_bunnyman.lua#L534-L544)
+- 兔人神龛的供奉检测匹配 `carrot`。放上供奉后安排约 3 秒后的生成检查并开启制作科技；有供奉的非焦壳神龛载入时也走 `SetOffering`。生成检查要求兔年活动开启，位置从绕神龛的 9 个归家点分别寻找可行走偏移，再为尚未追踪兔人的序号排随机 0–5 秒的生成任务。任务执行时有对应落点才生成，9 是槽位数。[供奉](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L216-L249)、[载入](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L332-L348)、[生成检查](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L96-L110)、[缺位与落点](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L146-L171)、[槽位数](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L31)、[配置](../../../raw/current/scripts/tuning.lua#L6918)
+- 生成函数直接调用 `SpawnPrefab("cozy_bunnyman")` 并进入 `spawn_pre`，神龛和兔人分别追踪对方。生成时记录归家枕头点，发一件身体枕、一件装备在手上的手持枕和一顶睡帽。[发放与定位](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L102-L131)、[睡帽译名](../../../raw/current/scripts/languages/chinese_s.po#L348925-L348927)、[出土状态](../../../raw/current/scripts/stategraphs/SGcozy_bunnyman.lua#L534-L544)
 
 ## 挑战手套与抵达
 
@@ -56,5 +56,6 @@ status: active
 - 源码审阅：核验真注册、神龛生成门槛、挑战手套接收和返还、Brain 到场／返家、枕头恢复及发奖入口。
 - 未覆盖：完整胡萝卜小游戏、擂台判胜与奖励表、客户端出土时序和跨档续局实测。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/capture-and-companions-index|捕获、养殖与伙伴物品]]、[[index/reference/prefabs/index|原版 Prefab 索引]]。

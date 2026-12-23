@@ -1,12 +1,12 @@
 ---
 title: "hudindicatorwatcher"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "本地玩家的屏外目标 HUD 标记器：扫描世界可追踪实体，增删屏幕边缘指示图标。"
 aliases: ["HUD 标记监视器", "屏外图标", "hudindicatorwatcher"]
 tags: [component, ui]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/hudindicatorwatcher.lua", "components/hudindicatable.lua", "prefabs/player_common.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ size_class: simple
 
 - 职责与适用：装在 `ThePlayer` 活跃组件组（[安装](../../../raw/current/scripts/prefabs/player_common.lua#L722-L730)），逐帧对照世界 `hudindicatablemanager` 登记表与玩家 HUD，给应追踪的屏外目标加 `AddTargetIndicator`（[扫描](../../../raw/current/scripts/components/hudindicatorwatcher.lua#L64-L105)）。
 - 优先使用：想让自定义实体显示屏外图标：给实体加 `hudindicatable` 组件并设 `shouldtrackfn` 即可，本组件自动发现。
-- 重要副作用：依赖 `inst.HUD`（PlayerHud 的 [接口](../../../raw/current/scripts/screens/playerhud.lua#L1729)），HUD 未激活时 OnUpdate 直接返回（[守卫](../../../raw/current/scripts/components/hudindicatorwatcher.lua#L65-L67)）。
+- 重要副作用：依赖 `inst.HUD`（PlayerHud 的 [接口](../../../raw/current/scripts/screens/playerhud.lua#L1731)），HUD 未激活时 OnUpdate 直接返回（[守卫](../../../raw/current/scripts/components/hudindicatorwatcher.lua#L65-L67)）。
 - 修改边界：监听世界的 `playerexited`/`unregister_hudindicatable` 事件即时移除标记（[监听](../../../raw/current/scripts/components/hudindicatorwatcher.lua#L28-L29)）；组件移除时清空全部标记（[清理](../../../raw/current/scripts/components/hudindicatorwatcher.lua#L34-L53)）。
 
 ## 关键接口
@@ -44,7 +44,7 @@ size_class: simple
 
 - 前提与选择：实体常见 master_postinit（服务器）+ 客户端都要有 `hudindicatable`；`shouldtrackfn` 自定义可见条件。
 - 生效与撤销：标记随 ShouldTrack 实时增删；实体移除走事件兜底。
-- 原版依据：月风暴静态装置、Wagstaff 与玩家自身都可成为标记目标（[月风暴](../../../raw/current/scripts/prefabs/moonstorm_static.lua#L508)、[玩家](../../../raw/current/scripts/prefabs/player_common.lua#L2587-L2589)）。
+- 原版依据：月风暴静态装置、Wagstaff 与玩家自身都可成为标记目标（[月风暴](../../../raw/current/scripts/prefabs/moonstorm_static.lua#L508)、[玩家](../../../raw/current/scripts/prefabs/player_common.lua#L2588-L2590)）。
 
 ```lua
 -- 目标实体 common_postinit（双端）
@@ -68,3 +68,4 @@ end)
 
 相关：[playertargetindicator](playertargetindicator.md)
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

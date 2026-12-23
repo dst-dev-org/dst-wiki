@@ -1,12 +1,12 @@
 ---
 title: "mine"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "地雷式陷阱的搜索、阵营过滤、重置与触发状态；伤害、消耗和表现由宿主回调负责。"
 aliases: ["犬牙陷阱触发范围改为二", "地雷式触发", "犬牙陷阱重置", "mine"]
 tags: [component, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/mine.lua", "prefabs/trap_teeth.lua", "componentactions.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：主动搜索附近目标、记录 inactive／issprung 并通知宿主；犬牙陷阱用 onexplode 打伤害并扣次数。本组件不内置范围爆炸，捕捉小动物另见 [[reference/components/trap]]。[搜索](../../../raw/current/scripts/components/mine.lua#L11) [宿主效果](../../../raw/current/scripts/prefabs/trap_teeth.lua#L37-L45)
 - 优先使用：调半径用 SetRadius；布置／重新就绪用 Reset，停用用 Deactivate；恢复“已触发”显示用 Spring，不能当作再次攻击。[重置](../../../raw/current/scripts/components/mine.lua#L139-L156) [停用与显示](../../../raw/current/scripts/components/mine.lua#L181-L196)
 - 重要副作用：Explode 先停搜索、记 target／触发状态，再调 onexplode；直接调用不检阵营、半径、inactive 或已触发状态，也无成功返回。[实现](../../../raw/current/scripts/components/mine.lua#L203-L211)
-- 修改边界：服务端；SetReusable 只维护动作标签，不拦 Reset。玩家重置候选与动作执行分开，不能据按钮不可见推断服务端禁止重置。[标签](../../../raw/current/scripts/components/mine.lua#L122) [候选](../../../raw/current/scripts/componentactions.lua#L618-L620) [动作](../../../raw/current/scripts/actions.lua#L3088-L3091)
+- 修改边界：服务端；SetReusable 只维护动作标签，不拦 Reset。玩家重置候选与动作执行分开，不能据按钮不可见推断服务端禁止重置。[标签](../../../raw/current/scripts/components/mine.lua#L122) [候选](../../../raw/current/scripts/componentactions.lua#L627-L629) [动作](../../../raw/current/scripts/actions.lua#L3089-L3092)
 
 ## 关键接口
 
@@ -60,7 +60,7 @@ end)
 
 - **Explode 自动做爆炸／Spring 也会扣次数**：只有 onexplode 的宿主效果；Spring 走另一回调，存档恢复正用它还原显示。[实现](../../../raw/current/scripts/components/mine.lua#L190-L228)
 - **自定义搜索标签仍保证目标有 combat**：分支切换后默认 _combat／存活测试可能不再应用；原犬牙回调直接访问 target.components.combat，自定义前必须补足前提。[搜索](../../../raw/current/scripts/components/mine.lua#L23-L29) [消费者](../../../raw/current/scripts/prefabs/trap_teeth.lua#L37-L45)
-- **不可复用标签能阻止任意重置**：仅候选排除，RESETMINE 执行和 Reset 本身不重检；自定义控制入口要另设最终门禁。[候选](../../../raw/current/scripts/componentactions.lua#L618-L620) [执行](../../../raw/current/scripts/actions.lua#L3088-L3091)
+- **不可复用标签能阻止任意重置**：仅候选排除，RESETMINE 执行和 Reset 本身不重检；自定义控制入口要另设最终门禁。[候选](../../../raw/current/scripts/componentactions.lua#L627-L629) [执行](../../../raw/current/scripts/actions.lua#L3089-L3092)
 
 ## 验证记录
 
@@ -72,3 +72,4 @@ end)
 - 游戏运行：未运行；半径边界、阵营／飞行／死亡、重置、入栏／传送、离屏及次数耗尽待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09-rest）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

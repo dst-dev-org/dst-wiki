@@ -1,12 +1,12 @@
 ---
 title: "cookable"
 created: "2026-10-17"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "配置食材直接烤制的产物与烤前回调，区分锅中料理和晾晒。"
 aliases: ["烤熟产物", "烤肉变肉干", "直接烤食物", "cookable"]
 tags: [component, item, food, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/cookable.lua", "components/cooker.lua", "actions.lua", "prefabs/meats.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：挂在食材上，决定直接烤制产物；处理设备用 [[reference/components/cooker]]，锅中配方料理用 [[reference/components/stewer]]，晾晒用 [[reference/components/dryable]]。[Cook](../../../raw/current/scripts/components/cookable.lua#L18)
 - 优先使用：`product` 指定已有 Prefab 或选择函数；`SetOnCookedFn` 处理烤前副作用。[产物选择](../../../raw/current/scripts/components/cookable.lua#L22)
 - 重要副作用：先回调、后生成产物；符合条件时新鲜度恢复一半已损失比例。本组件不删除原料、不发放产物。[生成与新鲜度](../../../raw/current/scripts/components/cookable.lua#L18-L35)
-- 修改边界：服务端修改已有组件；新增食材需在共同初始化、`SetPristine` 前声明 `cookable` 标签，原版肉类服务端再装组件。[工厂分界](../../../raw/current/scripts/prefabs/meats.lua#L169-L180)
+- 修改边界：服务端修改已有组件；新增食材需在共同初始化、`SetPristine` 前声明 `cookable` 标签，原版肉类服务端再装组件。[工厂分界](../../../raw/current/scripts/prefabs/meats.lua#L173-L184)
 
 ## 关键接口
 
@@ -34,7 +34,7 @@ status: active
 
 ### 让大肉直接烤出肉干
 
-目标模组 `modmain.lua`；复用原版 `meat` 及其已声明的 `meat_dried` 依赖，不增加资源或新物品。修改食材产物，保留原版动作／炉具／消费；不经过晾晒计时。[肉类依赖](../../../raw/current/scripts/prefabs/meats.lua#L32-L37)／[原版配置](../../../raw/current/scripts/prefabs/meats.lua#L384)／[PostInit](../../../raw/current/scripts/modutil.lua#L593)
+目标模组 `modmain.lua`；复用原版 `meat` 及其已声明的 `meat_dried` 依赖，不增加资源或新物品。修改食材产物，保留原版动作／炉具／消费；不经过晾晒计时。[肉类依赖](../../../raw/current/scripts/prefabs/meats.lua#L32-L37)／[原版配置](../../../raw/current/scripts/prefabs/meats.lua#L388)／[PostInit](../../../raw/current/scripts/modutil.lua#L593)
 
 ```lua
 AddPrefabPostInit("meat", function(inst)
@@ -49,7 +49,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **直接调用 Cook 当成完整烹饪动作：** 它只生成产物，原料仍在。原版 COOK 动作负责拆分／转移，cooker 删除交给它的原料，动作再发放产物；不要自行多删一件或把整堆直接交给 CookItem。[动作](../../../raw/current/scripts/actions.lua#L2013-L2035)／[另一拆堆路径](../../../raw/current/scripts/actions.lua#L2067-L2092)／[删除](../../../raw/current/scripts/components/cooker.lua#L47)
+- **直接调用 Cook 当成完整烹饪动作：** 它只生成产物，原料仍在。原版 COOK 动作负责拆分／转移，cooker 删除交给它的原料，动作再发放产物；不要自行多删一件或把整堆直接交给 CookItem。[动作](../../../raw/current/scripts/actions.lua#L2014-L2036)／[另一拆堆路径](../../../raw/current/scripts/actions.lua#L2068-L2093)／[删除](../../../raw/current/scripts/components/cooker.lua#L47)
 - **oncooked 等于成功通知：** 回调发生在 SpawnPrefab 前；即使没有产物也可能已发生副作用。需要访问生成结果时在 cooker 的完成回调处理。[先后顺序](../../../raw/current/scripts/components/cookable.lua#L18-L27)／[结果回调](../../../raw/current/scripts/components/cooker.lua#L43-L48)
 - **所有加工都保留相同新鲜度：** 本页公式只适用 Cook 的所述条件；不适用于小生物、晾晒或所有厨锅。新鲜度消费者另见 [[reference/components/perishable]]。[排除条件](../../../raw/current/scripts/components/cookable.lua#L29-L33)
 
@@ -61,3 +61,4 @@ end)
 - 结构／示例检查：本批格式、来源文件、链接／行锚点、导航登记与完整示例 Lua 5.1 语法检查通过；详见工程检视，不代表 API 或效果运行通过。
 - 游戏运行：未运行；多人烹饪、堆叠消费、读档与其他模组覆盖仍需验证。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

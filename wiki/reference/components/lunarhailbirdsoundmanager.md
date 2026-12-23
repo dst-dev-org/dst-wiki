@@ -1,12 +1,12 @@
 ---
 title: "lunarhailbirdsoundmanager"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "月雹鸟事件声效档位的世界网络组件：服务端 SetLevel 经 net_tinybyte 同步，客户端驱动环境音切换。"
 aliases: ["月雹鸟音效管理", "雹鸟声档位", "lunarhailbirdsoundmanager"]
 tags: [component, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/lunarhailbirdsoundmanager.lua", "prefabs/forest_network.lua", "components/birdspawner.lua", "components/ambientsound.lua"]
 reliability: verified
 validation: source-reviewed
@@ -28,7 +28,7 @@ size_class: simple
 | 接口／字段 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
 | `SetLevel(level)` | `level: number`（0-3） | 服务端写 `sound_level` 与 `birds_dropping_param`；非 dedicated 时本地同步播放。[实现](../../../raw/current/scripts/components/lunarhailbirdsoundmanager.lua#L66-L73) |
-| `GetIsBirdlessAmbience()` | → `boolean` | `sound_level > 0`，ambientsound 用它判"鸟声已灭"混音（[消费](../../../raw/current/scripts/components/ambientsound.lua#L166-L170)）。[实现](../../../raw/current/scripts/components/lunarhailbirdsoundmanager.lua#L60-L62) |
+| `GetIsBirdlessAmbience()` | → `boolean` | `sound_level > 0`，ambientsound 用它判"鸟声已灭"混音（[消费](../../../raw/current/scripts/components/ambientsound.lua#L168-L172)）。[实现](../../../raw/current/scripts/components/lunarhailbirdsoundmanager.lua#L60-L62) |
 | `HAIL_SOUND_LEVELS` | 常量表 `NONE=0／SCUFFLES=1／CORPSES=2／NO_AMBIENCE=3` | 档位语义；`self.HAIL_SOUND_LEVELS` 对外暴露。[定义](../../../raw/current/scripts/components/lunarhailbirdsoundmanager.lua#L29-L35) |
 | `birds_dropping_param` | `net_tinybyte`，dirty 事件 `hailbirddirty` | 双端同步通道；客户端监听后按 value 复现声效。[构造](../../../raw/current/scripts/components/lunarhailbirdsoundmanager.lua#L15-L16) [监听](../../../raw/current/scripts/components/lunarhailbirdsoundmanager.lua#L56-L58) |
 | `sound_level` | `number`，默认 0 | 本地缓存的当前档位。 |
@@ -67,3 +67,4 @@ SetHailBirdLevel(TheWorld.net.components.lunarhailbirdsoundmanager.HAIL_SOUND_LE
 - 源码审阅：2026-10-28，steam-buildid:26230496，覆盖全部接口与 forest_network／birdspawner／ambientsound 消费链；未运行游戏。
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

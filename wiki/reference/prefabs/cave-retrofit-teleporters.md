@@ -1,12 +1,12 @@
 ---
 title: "洞穴旧档补建虫洞"
 created: "2026-11-28"
-updated: "2026-11-28"
+updated: "2026-12-20"
 type: prefab
 summary: "旧洞穴档案馆和喷气孔区域先补地图与标记记录，再由主模拟尝试用标记建一对免理智消耗的普通虫洞。补地失败不会留下标记，有标记但另一端落点未找到时可由管理员指定。"
 aliases: ["retrofit_archiveteleporter", "retrofit_fumaroleteleporter", "洞穴旧档补建虫洞", "档案馆补建虫洞", "喷气孔补建虫洞", "洞穴迁移虫洞没有生成"]
 tags: [prefab, worldgen, lifecycle]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/retrofit_archiveteleporter.lua", "prefabs/retrofit_fumaroleteleporter.lua", "prefabs/cave.lua", "savefileupgrades.lua", "gamelogic.lua", "map/retrofit_savedata.lua", "map/caves_retrofit_land.lua", "map/layouts.lua", "map/object_layout.lua", "map/static_layouts/retrofit_moonmush.lua", "map/static_layouts/retrofit_fumarole.lua", "map/tasks.lua", "map/tasks/caves.lua", "map/tasksets/caves.lua", "worldgen_main.lua", "prefabs/world.lua", "components/retrofitcavemap_anr.lua", "mainfunctions.lua", "entityscript.lua", "consolecommands.lua", "prefabs/wormhole.lua", "components/teleporter.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 
 ## 快速判断
 
-- 这两个注册是旧洞穴扩建的内部位置标记。档案馆迁移连接补建的月亮蘑菇区与蓝蘑菇森林，喷气孔迁移连接补建区与符合洞穴四阶钥匙条件的节点。成功后玩家实际使用的是两端互指的「虫洞」。[档案馆选点与配对](../../../raw/current/scripts/prefabs/retrofit_archiveteleporter.lua#L19-L72) · [喷气孔选点与配对](../../../raw/current/scripts/prefabs/retrofit_fumaroleteleporter.lua#L18-L85) · [虫洞译名](../../../raw/current/scripts/languages/chinese_s.po#L352520-L352522)
+- 这两个注册是旧洞穴扩建的内部位置标记。档案馆迁移连接补建的月亮蘑菇区与蓝蘑菇森林，喷气孔迁移连接补建区与符合洞穴四阶钥匙条件的节点。成功后玩家实际使用的是两端互指的「虫洞」。[档案馆选点与配对](../../../raw/current/scripts/prefabs/retrofit_archiveteleporter.lua#L19-L72) · [喷气孔选点与配对](../../../raw/current/scripts/prefabs/retrofit_fumaroleteleporter.lua#L18-L85) · [虫洞译名](../../../raw/current/scripts/languages/chinese_s.po#L355275-L355277)
 - 查缺失的通路时先确认地图补地是否留下标记，再查同一洞穴初始化时的另一端选点。如果补地成功、只是另一端选点失败，标记会留存，可由管理员指定另一端的位置。[地图空间与失败](../../../raw/current/scripts/map/caves_retrofit_land.lua#L172-L203) · [尝试与报错](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L776-L793) · [强制位置路径](../../../raw/current/scripts/prefabs/retrofit_archiveteleporter.lua#L48-L72)
 
 ## 注册与构造
@@ -29,7 +29,7 @@ status: active
 | `retrofit_archiveteleporter` | 来自 `retrofit_moonmush` 的单个静态标记。[布局布点](../../../raw/current/scripts/map/static_layouts/retrofit_moonmush.lua#L83-L91) | `fn` 安装 `DoRetrofitting`，由档案馆迁移标记控制初始化调用。[工厂与注册](../../../raw/current/scripts/prefabs/retrofit_archiveteleporter.lua#L77-L98) · [调用](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L776-L793) |
 | `retrofit_fumaroleteleporter` | 来自 `retrofit_fumarole` 的单个静态标记。[布局布点](../../../raw/current/scripts/map/static_layouts/retrofit_fumarole.lua#L1784-L1792) | `fn` 安装 `DoRetrofitting`，由喷气孔迁移标记控制初始化调用。[工厂与注册](../../../raw/current/scripts/prefabs/retrofit_fumaroleteleporter.lua#L90-L111) · [调用](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L934-L951) |
 
-两个工厂都建立非联网 Transform 实体，标记为 `CLASSIFIED`、`NOCLICK`、`NOBLOCK`，声明 `wormhole` 为生成依赖。标记在简中语言文件的精确 `STRINGS.NAMES` 键中无条目，页面用职责描述标记，实际生成的普通虫洞有简中名。[档案馆载体](../../../raw/current/scripts/prefabs/retrofit_archiveteleporter.lua#L77-L98) · [喷气孔载体](../../../raw/current/scripts/prefabs/retrofit_fumaroleteleporter.lua#L90-L111) · [虫洞译名](../../../raw/current/scripts/languages/chinese_s.po#L352520-L352522) [喷气孔译名来源](../../../raw/current/scripts/languages/chinese_s.po#L340855-L340857)
+两个工厂都建立非联网 Transform 实体，标记为 `CLASSIFIED`、`NOCLICK`、`NOBLOCK`，声明 `wormhole` 为生成依赖。标记在简中语言文件的精确 `STRINGS.NAMES` 键中无条目，页面用职责描述标记，实际生成的普通虫洞有简中名。[档案馆载体](../../../raw/current/scripts/prefabs/retrofit_archiveteleporter.lua#L77-L98) · [喷气孔载体](../../../raw/current/scripts/prefabs/retrofit_fumaroleteleporter.lua#L90-L111) · [虫洞译名](../../../raw/current/scripts/languages/chinese_s.po#L355275-L355277) [喷气孔译名来源](../../../raw/current/scripts/languages/chinese_s.po#L343505-L343507)
 
 ## 旧档门槛与地图记录
 
@@ -49,11 +49,11 @@ status: active
 1. 世界载入组件标记，并用 `SpawnSaveRecord` 将实体记录构造成实例和设置坐标。游戏填充完成后，洞穴的 `retrofitcavemap_anr:OnPostInit()` 根据组件标记遍历 `Ents`，找到相应注册名的首个实体就调用其 `DoRetrofitting()` 并结束搜索。[洞穴组件](../../../raw/current/scripts/prefabs/cave.lua#L551-L565) · [组件读档](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L1103-L1128) · [世界数据和实体载入](../../../raw/current/scripts/gamelogic.lua#L579-L629) · [实体坐标恢复](../../../raw/current/scripts/mainfunctions.lua#L464-L474) · [初始化调用顺序](../../../raw/current/scripts/gamelogic.lua#L933-L959) · [世界调组件](../../../raw/current/scripts/prefabs/world.lua#L335-L346) · [两组消费分支](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L776-L793) [喷气孔分支](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L934-L951)
 2. 档案馆只收集拓扑 ID 以 `BlueForest` 开头的节点。喷气孔先取 `keys_given` 同时含 `KEYS.TIER4`、`KEYS.CAVE` 的任务，再收集 ID 从任务名起始匹配的节点。两者都打乱候选节点，按多边形取随机样点（传入参数 15）。首个中心及四个相距 0.5 的轴向位置都通过 `IsAboveGroundAtPoint`，且中心半径 0.5 的 `FindEntities` 查不到实体的点，成为旧洞穴一端的落点。[档案馆筛选](../../../raw/current/scripts/prefabs/retrofit_archiveteleporter.lua#L6-L46) · [喷气孔筛选](../../../raw/current/scripts/prefabs/retrofit_fumaroleteleporter.lua#L5-L59) [任务表来源](../../../raw/current/scripts/map/tasks.lua#L15-L42)
 3. 找到另一端后，标记原位也生成一个 `wormhole`。两个虫洞的 `teleporter:Target` 互相指向，分别设置 `disable_sanity_drain`，随后移除标记并返回 `true`。玩家使用时由普通虫洞的回调读取免扣理智标志。[档案馆替换](../../../raw/current/scripts/prefabs/retrofit_archiveteleporter.lua#L53-L72) · [喷气孔替换](../../../raw/current/scripts/prefabs/retrofit_fumaroleteleporter.lua#L66-L85) · [互指含义](../../../raw/current/scripts/components/teleporter.lua#L349-L351) · [玩家理智结算](../../../raw/current/scripts/prefabs/wormhole.lua#L32-L47)
-4. 组件找不到标记，或者找到标记但 `DoRetrofitting()` 没有找到落点，都会记录建虫洞失败。后一种情况下 `DoRetrofitting()` 返回 `false` 并保留标记。服务端管理员可先确认标记及目标位置存在，再把位置向量交给标记的 `DoRetrofitting(force_pt)`。该分支要求参数有 x、y、z，并用其 `Get()` 直接落点，跳过自动筛选。原版日志所用的 `c_findnext` 在省略半径时查全体 `Ents`，查无目标会返回空值。[档案馆强制位置](../../../raw/current/scripts/prefabs/retrofit_archiveteleporter.lua#L48-L72) · [喷气孔强制位置](../../../raw/current/scripts/prefabs/retrofit_fumaroleteleporter.lua#L61-L85) · [原版日志提示](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L786-L792) [喷气孔提示](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L944-L950) · [命令查询](../../../raw/current/scripts/consolecommands.lua#L731-L790)
+4. 组件找不到标记，或者找到标记但 `DoRetrofitting()` 没有找到落点，都会记录建虫洞失败。后一种情况下 `DoRetrofitting()` 返回 `false` 并保留标记。服务端管理员可先确认标记及目标位置存在，再把位置向量交给标记的 `DoRetrofitting(force_pt)`。该分支要求参数有 x、y、z，并用其 `Get()` 直接落点，跳过自动筛选。原版日志所用的 `c_findnext` 在省略半径时查全体 `Ents`（本版起跳过调试池对象 `dbg_IsInPool`），查无目标会返回空值。[档案馆强制位置](../../../raw/current/scripts/prefabs/retrofit_archiveteleporter.lua#L48-L72) · [喷气孔强制位置](../../../raw/current/scripts/prefabs/retrofit_fumaroleteleporter.lua#L61-L85) · [原版日志提示](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L786-L792) [喷气孔提示](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L944-L950) · [命令查询](../../../raw/current/scripts/consolecommands.lua#L731-L791)
 
 ## 保存与再次载入
 
-- **迁移标记。** 地图阶段清顶层标记，洞穴组件保存时只返回空表。保存会沿用已经推进的存档版本，因此再读取迁移后的存档时不会自动重试本次补地或配对。有效且未被消费的标记采用实体默认持久化，后续可在主模拟中找回。重读一份仍低于门槛的旧快照则重新执行升级。[标记消费](../../../raw/current/scripts/map/retrofit_savedata.lua#L202-L206) [喷气孔消费](../../../raw/current/scripts/map/retrofit_savedata.lua#L239-L245) · [组件保存](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L1103-L1109) · [实体默认与保存条件](../../../raw/current/scripts/entityscript.lua#L215-L224) [实体保存](../../../raw/current/scripts/mainfunctions.lua#L1108-L1128) · [元数据传递](../../../raw/current/scripts/gamelogic.lua#L542-L548) [保存元数据](../../../raw/current/scripts/mainfunctions.lua#L1150-L1158) [迁移版本比较](../../../raw/current/scripts/gamelogic.lua#L1022-L1031)
+- **迁移标记。** 地图阶段清顶层标记，洞穴组件保存时只返回空表。保存会沿用已经推进的存档版本，因此再读取迁移后的存档时不会自动重试本次补地或配对。有效且未被消费的标记采用实体默认持久化，后续可在主模拟中找回。重读一份仍低于门槛的旧快照则重新执行升级。[标记消费](../../../raw/current/scripts/map/retrofit_savedata.lua#L202-L206) [喷气孔消费](../../../raw/current/scripts/map/retrofit_savedata.lua#L239-L245) · [组件保存](../../../raw/current/scripts/components/retrofitcavemap_anr.lua#L1103-L1109) · [实体默认与保存条件](../../../raw/current/scripts/entityscript.lua#L215-L224) [实体保存](../../../raw/current/scripts/mainfunctions.lua#L1112-L1132) · [元数据传递](../../../raw/current/scripts/gamelogic.lua#L542-L548) [保存元数据](../../../raw/current/scripts/mainfunctions.lua#L1154-L1162) [迁移版本比较](../../../raw/current/scripts/gamelogic.lua#L1022-L1031)
 - **成品回接。** 每端虫洞的 Prefab 保存和恢复自己的 `disable_sanity_drain`。普通虫洞挂载的 `teleporter` 默认保存目标 GUID，实体恢复后由组件的 `LoadPostPass` 通过 `newents` 回接可用的对端组件。只剩一端时，这次回接查不到目标。[虫洞回调](../../../raw/current/scripts/prefabs/wormhole.lua#L95-L105) [挂载和接线](../../../raw/current/scripts/prefabs/wormhole.lua#L163-L182) · [目标保存开关](../../../raw/current/scripts/components/teleporter.lua#L15-L18) · [保存目标与回接](../../../raw/current/scripts/components/teleporter.lua#L373-L417) · [读档后处理](../../../raw/current/scripts/gamelogic.lua#L613-L629)
 
 ## 关联机制导航
@@ -68,3 +68,4 @@ status: active
 
 - Steam build 26797476 源码审阅覆盖两注册、洞穴升级门槛、地图记录、世界载入与配对、失败保留、虫洞保存回接。两内部标记的简中精确名称键无命中。
 - 随机点采样的引擎实现、具体存档地图可用空间和人工指定位置的通行结果未核验。未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)更新来源行号与显示位置；`c_findnext` 遍历 `Ents` 时新增 `dbg_IsInPool` 过滤，已同步命令查询叙述，其余原结论沿用。未运行游戏。

@@ -1,7 +1,7 @@
 ---
 title: "playerhearing"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "玩家音频滤波组件：按装备标签或外部开关向世界 DSP 系统推 push/popdsp 滤波表，实现闷音效果。"
 aliases: ["玩家听觉", "闷音滤波", "DSP muffle", "playerhearing"]
@@ -20,7 +20,7 @@ size_class: simple
 
 - 职责与适用：给活跃玩家安装（[安装](../../../raw/current/scripts/prefabs/player_common.lua#L722-L730)），维护两组 DSP 滤波预设：戴 `mufflehat` 标签装备的闷音、被蠕虫吞噬的 `wormdigestionmuffle`（[预设](../../../raw/current/scripts/components/playerhearing.lua#L3-L36)）。
 - 优先使用：要给玩家加全局闷音效果时，新增预设表项并用 `OverrideDSPEnabled` 开关。
-- 重要副作用：滤波表通过玩家上的 `pushdsp`/`popdsp` 事件交给世界 `dsp` 组件实时生效（[消费](../../../raw/current/scripts/components/dsp.lua#L242-L243)；dsp 挂于 cave/forest 世界实体，[例](../../../raw/current/scripts/prefabs/forest.lua#L629)）。
+- 重要副作用：滤波表通过玩家上的 `pushdsp`/`popdsp` 事件交给世界 `dsp` 组件实时生效（[消费](../../../raw/current/scripts/components/dsp.lua#L242-L243)；dsp 挂于 cave/forest 世界实体，[例](../../../raw/current/scripts/prefabs/forest.lua#L632)）。
 - 修改边界：装备监听 equip/unequip 双端注册、`inventoryclosed` 仅客户端补扫（[初始化](../../../raw/current/scripts/components/playerhearing.lua#L58-L68)）；`duration` 0.5 秒用于 dsp 平滑。
 
 ## 关键接口

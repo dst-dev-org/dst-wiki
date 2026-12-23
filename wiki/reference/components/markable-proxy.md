@@ -1,12 +1,12 @@
 ---
 title: "markable_proxy"
 created: "2026-10-20"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "牛侧把标记转交评选柱，复用同一份 marks；代理绑定、候选开关与目标资格并非自动同步。"
 aliases: ["牛侧标记执行复查代理状态", "点击牛给评选柱投票", "标记代理", "markable_proxy"]
 tags: [component, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/markable_proxy.lua", "components/markable.lua", "components/yotb_stager.lua", "prefabs/beefalo.lua", "actions.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -30,7 +30,7 @@ status: active
 | `Mark(doer)` | 有 proxy 且其有 markable 就完整透传 Mark 的结果；否则 false。仍会走目标重复标记取消／资格／编号逻辑，代理不另存票。[实现](../../../raw/current/scripts/components/markable_proxy.lua#L18-L22) |
 | `SetMarkable(bool)` | 目标有效组件存在才改目标，再把其 canbemarked 复制本地；若先清 proxy，再调 false，**旧代理标签不会被该方法清除**。[实现](../../../raw/current/scripts/components/markable_proxy.lua#L25-L28) |
 | `canbemarked` | 属性只维护本实体 markable_proxy 标签；直接赋值不会同步目标。多个代理共享目标时，各自旧标签也不会自动跟随。[属性](../../../raw/current/scripts/components/markable_proxy.lua#L1-L15) |
-| `HasMarked(doer)` | 转发到目标；未命中或无目标可为 nil。动作 UNMARK 文案目前只查直接 markable，未调用代理此方法。[转发](../../../raw/current/scripts/components/markable_proxy.lua#L32-L34) [文案](../../../raw/current/scripts/actions.lua#L2767-L2770) |
+| `HasMarked(doer)` | 转发到目标；未命中或无目标可为 nil。动作 UNMARK 文案目前只查直接 markable，未调用代理此方法。[转发](../../../raw/current/scripts/components/markable_proxy.lua#L32-L34) [文案](../../../raw/current/scripts/actions.lua#L2768-L2771) |
 
 ### 原赛程的绑定与清理顺序
 
@@ -62,9 +62,9 @@ AddPrefabPostInit("beefalo", function(inst)
 end)
 ```
 
-开启期间保留目标原参与者检查、已有标记取消和失败原因；关闭期间拒绝新增及取消，不改目标的 marks 或可用标签。MARK 动作若同时有直接 markable 会先尝试它，本例只保护牛侧代理分支，不声称封锁所有标记入口或提供权限系统。[动作分派](../../../raw/current/scripts/actions.lua#L2773-L2787)
+开启期间保留目标原参与者检查、已有标记取消和失败原因；关闭期间拒绝新增及取消，不改目标的 marks 或可用标签。MARK 动作若同时有直接 markable 会先尝试它，本例只保护牛侧代理分支，不声称封锁所有标记入口或提供权限系统。[动作分派](../../../raw/current/scripts/actions.lua#L2774-L2788)
 
-不新增持久状态，停用并重载恢复原方法；赛程仍负责先关闭再清引用。已有票不会因拒绝旧动作自动清掉，需保留原统一收尾。示例不保证客户端立即隐藏按钮，候选仍按本地 markable_proxy 标签筛选。[候选](../../../raw/current/scripts/componentactions.lua#L584-L587)
+不新增持久状态，停用并重载恢复原方法；赛程仍负责先关闭再清引用。已有票不会因拒绝旧动作自动清掉，需保留原统一收尾。示例不保证客户端立即隐藏按钮，候选仍按本地 markable_proxy 标签筛选。[候选](../../../raw/current/scripts/componentactions.lua#L593-L596)
 
 ## 常见陷阱与限制
 
@@ -80,3 +80,4 @@ end)
 - 结构检查：本批格式、来源、链接／锚点、大小与登记；完整执行门禁例经已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；评选开始／结束、旧动作、目标删除、取消／转投、断线重连与其他模组方法包装待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

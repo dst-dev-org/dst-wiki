@@ -1,12 +1,12 @@
 ---
 title: "colouraddersync"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "附加色网络同步：把 RGBA 附加色打包进 net_uint 从主机同步到客户端，双端回调统一应用，供特效类实体着色。"
 aliases: ["附加颜色同步", "colouraddersync", "染色同步"]
 tags: [component, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/colouraddersync.lua", "components/colouradder.lua", "prefabs/bat_boss.lua", "prefabs/hats.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ size_class: simple
 ## 快速判断
 
 - 职责与适用：挂在使用附加色（AddColour）着色的实体或特效上；主机端 `SyncColour` 写网络变量并本地应用，客户端解包后经回调应用，解决 AnimState 颜色不跨端的问题（[组件全文](../../../raw/current/scripts/components/colouraddersync.lua#L1-L23)）。
-- 优先使用：由 colouradder 组件驱动的实体自动同步（colouradder 调 `SyncColour`，[驱动](../../../raw/current/scripts/components/colouradder.lua#L33-L34)）；无 colouradder 的特效（蝙蝠首领阴影、帽子跟随特效）直接调 `SyncColour`（[蝙蝠](../../../raw/current/scripts/prefabs/bat_boss.lua#L649)、[帽子](../../../raw/current/scripts/prefabs/hats.lua#L7808)）。
+- 优先使用：由 colouradder 组件驱动的实体自动同步（colouradder 调 `SyncColour`，[驱动](../../../raw/current/scripts/components/colouradder.lua#L33-L34)）；无 colouradder 的特效（蝙蝠首领阴影、帽子跟随特效）直接调 `SyncColour`（[蝙蝠](../../../raw/current/scripts/prefabs/bat_boss.lua#L650)、[帽子](../../../raw/current/scripts/prefabs/hats.lua#L8248)）。
 - 重要副作用：`SetColourChangedFn` 设置回调后立即用当前值回调一次，保证晚加入客户端也应用现有颜色（[回调](../../../raw/current/scripts/components/colouraddersync.lua#L25-L28)）。
 - 修改边界：打包量化到每通道 8 位（0-255），高精度颜色会损失；net 变量名 `colouraddersync.colour`，dirty 事件 `colourdirty`（[网络变量](../../../raw/current/scripts/components/colouraddersync.lua#L17)）。
 
@@ -36,7 +36,7 @@ size_class: simple
 
 ### 让特效实体的附加色跨端一致
 
-- 前提与选择：特效实体主机端加组件；主机驱动写色、双端设回调，客户端应用由回调完成（原版帽子跟随特效即此结构，[挂接](../../../raw/current/scripts/prefabs/hats.lua#L7808)、[回调接线](../../../raw/current/scripts/prefabs/hats.lua#L7768)）。
+- 前提与选择：特效实体主机端加组件；主机驱动写色、双端设回调，客户端应用由回调完成（原版帽子跟随特效即此结构，[挂接](../../../raw/current/scripts/prefabs/hats.lua#L8248)、[回调接线](../../../raw/current/scripts/prefabs/hats.lua#L8208)）。
 - 生效与撤销：主机调 `SyncColour` 后客户端经 `colourdirty` 自动应用；组件移除无特殊清理，颜色残留需宿主自行复位。
 
 ```lua
@@ -62,3 +62,4 @@ end)
 - 结构检查：本批 validate_page、validate_source_links 及示例 lua 语法探测（见批级记录）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

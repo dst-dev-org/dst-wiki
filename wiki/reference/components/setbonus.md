@@ -1,12 +1,12 @@
 ---
 title: "setbonus"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "原版头部与身体同名套装匹配、逐件启停回调；扩展套装效果须成对施加和撤销。"
 aliases: ["同套头盔护甲触发额外效果", "套装加成与卸装撤销", "setbonus"]
 tags: [component, equipment, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/setbonus.lua", "components/inventory.lua", "constants.lua", "prefabs/armor_lunarplant.lua"]
 reliability: verified
 validation: source-reviewed
@@ -26,7 +26,7 @@ status: active
 
 | 接口／字段 | 条件、作用与证据 |
 |---|---|
-| `SetSetName(name)` | 断言 EQUIPMENTSETNAMES[string.upper(name)] 存在，再原样存 name；比较时区分大小写，优先用常量值。默认空字符串不代表已注册套装。[方法](../../../raw/current/scripts/components/setbonus.lua#L25-L41) [常量](../../../raw/current/scripts/constants.lua#L2205-L2212) |
+| `SetSetName(name)` | 断言 EQUIPMENTSETNAMES[string.upper(name)] 存在，再原样存 name；比较时区分大小写，优先用常量值。默认空字符串不代表已注册套装。[方法](../../../raw/current/scripts/components/setbonus.lua#L25-L41) [常量](../../../raw/current/scripts/constants.lua#L2204-L2211) |
 | `SetOnEnabledFn(fn)`／`SetOnDisabledFn(fn)` | 设置 fn(item)，不传 owner；原月亮植物甲启停各自增删 damagetyperesist 的 setbonus 键。[setter](../../../raw/current/scripts/components/setbonus.lua#L44-L50) [原效果](../../../raw/current/scripts/prefabs/armor_lunarplant.lua#L49-L55) |
 | `UpdateSetBonus(inventory,isequipping)` | 头身匹配则逐装备启用同名且尚未启用者；不匹配则逐装备禁用。isequipping=false 还单独禁用已离槽的自身。[实现](../../../raw/current/scripts/components/setbonus.lua#L52-L75) |
 | `IsEnabled(setname?)` | 返回当前启用且可选名字匹配；传名字时同样检查常量，不会重算库存。[实现](../../../raw/current/scripts/components/setbonus.lua#L79-L85) |
@@ -76,3 +76,4 @@ end)
 - 结构检查：本批格式、来源、链接／锚点、大小与登记；完整回调配对例经已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；换装顺序、破损／修复、存读、删除套装件和第三方装备栏待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

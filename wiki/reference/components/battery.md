@@ -1,12 +1,12 @@
 ---
 title: "battery"
 created: "2026-10-22"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "为取电动作提供电源可用性、部分充电倍率与成功后的消费回调；不自行保存或输送电量。"
 aliases: ["取电源", "避雷针取电", "电源消费回调", "battery"]
 tags: [component, callback, energy, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/battery.lua", "components/batteryuser.lua", "prefabs/lightningrod.lua", "prefabs/winona_battery_low.lua", "actions.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -26,12 +26,12 @@ status: active
 
 | 接口／字段 | 签名与约束 | 条件、作用与证据 |
 |---|---|---|
-| `SetCanBeUsedFn(fn)` | `fn(source,user,mult) → success,reason` | `CanBeUsed(user,mult)` 原样返回回调结果；未设置时返回 true。`user` 是实际接收实体，可能是物品。[实现](../../../raw/current/scripts/components/battery.lua#L16-L18) [检查](../../../raw/current/scripts/components/battery.lua#L35-L41) [动作选取](../../../raw/current/scripts/actions.lua#L5858-L5874) |
+| `SetCanBeUsedFn(fn)` | `fn(source,user,mult) → success,reason` | `CanBeUsed(user,mult)` 原样返回回调结果；未设置时返回 true。`user` 是实际接收实体，可能是物品。[实现](../../../raw/current/scripts/components/battery.lua#L16-L18) [检查](../../../raw/current/scripts/components/battery.lua#L35-L41) [动作选取](../../../raw/current/scripts/actions.lua#L5866-L5882) |
 | `SetOnUsedFn(fn)` | `fn(source,user,mult)` | `OnUsed(user,mult)` 调用它；返回值被忽略，不可用它拒绝已完成的充电。[实现](../../../raw/current/scripts/components/battery.lua#L20-L22) [消费](../../../raw/current/scripts/components/battery.lua#L43-L47) |
 | `SetResolvePartialChargeMultFn(fn)` | `fn(source,user,mult) → mult` | 接收者给出倍率且允许部分充电时才调用；应返回数值，未设置／返回 nil 或 false 时沿用传入倍率。[实现](../../../raw/current/scripts/components/battery.lua#L24-L33) [条件](../../../raw/current/scripts/components/batteryuser.lua#L31-L36) |
 | `OnRemoveFromEntity()` | 移除组件时 | 只删 `battery` 标签；宿主的燃料、任务、光效和存读由宿主维护。[实现](../../../raw/current/scripts/components/battery.lua#L12-L14) |
 
-`mult` 是协议倍率，不是统一的秒数或电量格数；nil 与数值走宿主不同分支，Lua 的 0 仍为真。动作服务端先验证 target 的 `battery`，优先选择库存物品的 `batteryuser`，否则选择执行者。[动作](../../../raw/current/scripts/actions.lua#L5858-L5874) [完整协议](../../../raw/current/scripts/components/batteryuser.lua#L31-L48)
+`mult` 是协议倍率，不是统一的秒数或电量格数；nil 与数值走宿主不同分支，Lua 的 0 仍为真。动作服务端先验证 target 的 `battery`，优先选择库存物品的 `batteryuser`，否则选择执行者。[动作](../../../raw/current/scripts/actions.lua#L5866-L5882) [完整协议](../../../raw/current/scripts/components/batteryuser.lua#L31-L48)
 
 ### 原版宿主与消费边界
 
@@ -42,7 +42,7 @@ status: active
 
 ### 仅禁止夜棍从避雷针取电，保留其他接收者与原放电逻辑
 
-目标为模组根 `modmain.lua`，由模组入口加载；不增加资源，沿用真实宿主 `lightning_rod`。只包装服务端可用性检查，原 `onused` 和部分倍率处理保留；物品取电时 `user` 就是夜棍，不能当作持有者。[原挂载](../../../raw/current/scripts/prefabs/lightningrod.lua#L191-L194) [动作选取](../../../raw/current/scripts/actions.lua#L5863-L5873)
+目标为模组根 `modmain.lua`，由模组入口加载；不增加资源，沿用真实宿主 `lightning_rod`。只包装服务端可用性检查，原 `onused` 和部分倍率处理保留；物品取电时 `user` 就是夜棍，不能当作持有者。[原挂载](../../../raw/current/scripts/prefabs/lightningrod.lua#L191-L194) [动作选取](../../../raw/current/scripts/actions.lua#L5871-L5881)
 
 ```lua
 AddPrefabPostInit("lightning_rod", function(inst)
@@ -77,3 +77,4 @@ end)
 - 结构检查：本页格式、文件大小、来源与本地源码锚点；本页完整 `modmain.lua` 示例经 Full Moon Lua 5.1 syntax-only 检查。
 - 游戏运行：未运行；需实测夜棍拒绝、WX-78 正常取电、无电失败、提示与多模组回调组合。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

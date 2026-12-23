@@ -1,12 +1,12 @@
 ---
 title: "harvestable"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "管理蜂箱／蘑菇农场式产物累积、分次增长与整批收获，区分计时、宿主回调和采收门禁。"
 aliases: ["蘑菇农场生长间隔减半", "蜂箱产蜜", "产物累积收获", "harvestable"]
 tags: [component, lifecycle, callback, actions, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/harvestable.lua", "prefabs/mushroom_farm.lua", "prefabs/beebox.lua", "componentactions.lua", "actions.lua", "standardcomponents.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -36,7 +36,7 @@ status: active
 | `SetOnGrowFn(fn)`／`SetOnHarvestFn(fn)` | fn(inst,produce)／fn(inst,picker,原数量) | 收获回调时组件 produce 已为 0；之后使用当时的 product 生成原数量，不能把回调理解为只通知完成。[setter](../../../raw/current/scripts/components/harvestable.lua#L61-L66) [调用](../../../raw/current/scripts/components/harvestable.lua#L185-L206) |
 | `SetDoMagicGrowthFn`／`DoMagicGrowth(doer)` | fn(inst,doer) | 只委托宿主；不转发回调返回值，具体次数／禁用由宿主决定。[实现](../../../raw/current/scripts/components/harvestable.lua#L47-L57) [农场连续催长](../../../raw/current/scripts/prefabs/mushroom_farm.lua#L315-L322) |
 
-HARVEST 候选按 harvestable 标签加入动作，实际执行再调用 Harvest。收获有 inventory 的 picker 会收到 harvestsomething 事件并 GiveItem；其他情况向地面 LaunchAt。无有效 product 或生成失败也不回滚已清掉的 produce。[候选](../../../raw/current/scripts/componentactions.lua#L404-L406) [动作](../../../raw/current/scripts/actions.lua#L2655-L2656) [发放](../../../raw/current/scripts/components/harvestable.lua#L194-L214)
+HARVEST 候选按 harvestable 标签加入动作，实际执行再调用 Harvest。收获有 inventory 的 picker 会收到 harvestsomething 事件并 GiveItem；其他情况向地面 LaunchAt。无有效 product 或生成失败也不回滚已清掉的 produce。[候选](../../../raw/current/scripts/componentactions.lua#L413-L415) [动作](../../../raw/current/scripts/actions.lua#L2656-L2657) [发放](../../../raw/current/scripts/components/harvestable.lua#L194-L214)
 
 ### 保存与卸载
 
@@ -81,3 +81,4 @@ end)
 - 结构检查：格式、来源、链接／行号、大小与登记通过；完整 modmain 例通过已有 Full Moon Lua 5.1 syntax-only，不证明增长或收获的游戏效果。
 - 游戏运行：未运行；新投料／旧存档、积雪清空、催长连发、蜂箱睡醒和其他模组包装叠加待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

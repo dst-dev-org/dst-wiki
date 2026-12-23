@@ -1,12 +1,12 @@
 ---
 title: "focalpoint"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "客户端相机焦点组件：按优先级与距离在多个焦点源间选择并偏移跟随相机，供过场与特写镜头使用。"
 aliases: ["相机焦点", "镜头聚焦", "特写镜头", "focalpoint"]
 tags: [component, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: standard
 sources: ["components/focalpoint.lua", "prefabs/focalpoint.lua", "cameras/followcamera.lua", "components/charliecutscene.lua"]
 reliability: verified
@@ -66,3 +66,4 @@ end
 - 源码审阅：2026-10-28，steam-buildid:26230496，通读组件全部 167 行与 prefabs/focalpoint.lua；核验驱动点（followcamera.lua:431-432）、单例创建（main.lua:330）与 updater 消费例（charliecutscene.lua:42、:70-72）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：StartFocusSource 的 offset 现可为函数：默认 UpdateFocus 用 FunctionOrValue(params.offset, dt, params, parent, dist_sq)，省略时仍 y+1.5。原文只列可选参数与既有 updater 协议，未限定 offset 类型，原结论仍成立。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

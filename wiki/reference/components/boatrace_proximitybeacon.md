@@ -1,12 +1,12 @@
 ---
 title: "boatrace_proximitybeacon"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "船赛检查点上的接近信标：带 tag 供 checker 搜索，并转发 boatrace_start／boatrace_finish 事件给宿主回调。"
 aliases: ["船赛接近信标", "船赛检查点信标", "boatrace_proximitybeacon"]
 tags: [component, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/boatrace_proximitybeacon.lua", "components/boatrace_proximitychecker.lua", "prefabs/boatrace_checkpoint_indicator.lua", "prefabs/boatrace_start.lua", "prefabs/boatrace_primemate.lua"]
 reliability: verified
@@ -29,7 +29,7 @@ status: active
 |---|---|---|
 | `SetBoatraceStartedFn(fn)` | `fn(inst, data)` 或 nil | 宿主实体收到 `boatrace_start` 事件时调用，data 为发起比赛的起点实体。[L32-L34](../../../raw/current/scripts/components/boatrace_proximitybeacon.lua#L32-L34)、[推事件](../../../raw/current/scripts/prefabs/boatrace_start.lua#L445) |
 | `SetBoatraceFinishedFn(fn)` | `fn(inst, data)` 或 nil | 收到 `boatrace_finish` 时调用；组件取 `data.start`／`data.winner` 传入回调。[L36-L38](../../../raw/current/scripts/components/boatrace_proximitybeacon.lua#L36-L38)、[L17-L22](../../../raw/current/scripts/components/boatrace_proximitybeacon.lua#L17-L22)、[finish 数据](../../../raw/current/scripts/prefabs/boatrace_start.lua#L141-L149) |
-| （tag）`boatrace_proximitybeacon` | 构造添加 | checker 与 primemate 的实体搜索 musttags。[checker](../../../raw/current/scripts/components/boatrace_proximitychecker.lua#L8)、[primemate](../../../raw/current/scripts/prefabs/boatrace_primemate.lua#L67) |
+| （tag）`boatrace_proximitybeacon` | 构造添加 | checker 与 primemate 的实体搜索 musttags。[checker](../../../raw/current/scripts/components/boatrace_proximitychecker.lua#L8)、[primemate](../../../raw/current/scripts/prefabs/boatrace_primemate.lua#L63) |
 
 ## 典型接入
 
@@ -49,3 +49,4 @@ status: active
 - 游戏运行：未运行。
 - 结构检查：validate_page.py 通过（0 issue；50 行、5100 字节，simple 档内）；validate_source_links.py --strict 通过（17 处源码引用，0 error／0 warning）；本页无完整 Lua 代码块。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

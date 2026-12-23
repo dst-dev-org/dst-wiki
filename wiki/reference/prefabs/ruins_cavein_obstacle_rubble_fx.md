@@ -1,12 +1,12 @@
 ---
 title: "废墟落石碎屑与炼金打印舱皮肤 FX（ruins_cavein_obstacle_rubble_fx、researchlab2_pod_fx）"
 created: "2026-11-04"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "两个宿主专属的纯表现注册：遗迹落石障碍采完后在原地生成的碎屑（联网、以自身为声源播碎裂声、animover 自删），以及炼金引擎「炼金打印舱」皮肤挂在宿主下的待机装饰层（DECOR/NOCLICK、0 组件、由皮肤清除函数移除）。"
 aliases: ["ruins_cavein_obstacle_rubble_fx", "researchlab2_pod_fx", "废墟落石碎屑", "落石碎屑特效", "炼金打印舱特效", "实验室吊舱皮肤特效", "遗迹落石碎屑"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/ruins_cavein_obstacle.lua", "prefabs/minotaur.lua", "prefabs/scienceprototyper.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "components/highlight.lua", "skin_assets.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,7 +29,7 @@ status: active
 | `ruins_cavein_obstacle_rubble_fx` | `rubblefn(bank, build, anim, icon, tag, multcolour)`：CreateEntity → Transform → AnimState → Network → SoundEmitter → `FX` 标签 → bank／build `rock_ruins`、anim `break_small` → `animover`→`inst.Remove` → SetPristine → 客户端返回 → 主模拟 `persists=false` | 单注册、无 assets；形参被硬编码值忽略。工厂不设颜色、不播声、不建定时器，颜色与声音由生成方补，删除只走 animover。[工厂](../../../raw/current/scripts/prefabs/ruins_cavein_obstacle.lua#L335-L358)、[注册](../../../raw/current/scripts/prefabs/ruins_cavein_obstacle.lua#L360-L361) |
 | `researchlab2_pod_fx` | `fxfn`：Transform＋AnimState＋Network（无 SoundEmitter）→ bank `researchlab2_pod_fx`、build `researchlab2`、`idle`（未显式传 loop）→ `SetFinalOffset(1)` → bloom `shaders/anim.ksh` → `DECOR`＋`NOCLICK` → SetPristine → 客户端装 `OnEntityReplicated` 后返回 → 主模拟 `persists=false` | 0 组件、无 assets／prefabs 参数；未加 `FX`，源码注释说明 `FX` 会触发 mouseover。客户端回调只做高亮登记。[工厂](../../../raw/current/scripts/prefabs/scienceprototyper.lua#L268-L295)、[注册](../../../raw/current/scripts/prefabs/scienceprototyper.lua#L298-L304) |
 
-名称：`ruins_cavein_obstacle` 命中 `STRINGS.NAMES.RUINS_CAVEIN_OBSTACLE`＝「块状废墟」，`researchlab2` 命中 `STRINGS.NAMES.RESEARCHLAB2`＝「炼金引擎」；皮肤 `researchlab2_pod` 命中 `STRINGS.SKIN_NAMES.researchlab2_pod`＝「炼金打印舱」（皮肤名，不是 NAMES）。两个 FX 注册名在简中 `STRINGS.NAMES` 段（338465–353135）都没有键，标题与别名中的中文是已核验效果描述，非官方译名。[块状废墟](../../../raw/current/scripts/languages/chinese_s.po#L348949-L348952)、[炼金引擎](../../../raw/current/scripts/languages/chinese_s.po#L348684-L348687)、[炼金打印舱](../../../raw/current/scripts/languages/chinese_s.po#L406874-L406877)
+名称：`ruins_cavein_obstacle` 命中 `STRINGS.NAMES.RUINS_CAVEIN_OBSTACLE`＝「块状废墟」，`researchlab2` 命中 `STRINGS.NAMES.RESEARCHLAB2`＝「炼金引擎」；皮肤 `researchlab2_pod` 命中 `STRINGS.SKIN_NAMES.researchlab2_pod`＝「炼金打印舱」（皮肤名，不是 NAMES）。两个 FX 注册名在简中 `STRINGS.NAMES` 段（341195–355982）都没有键，标题与别名中的中文是已核验效果描述，非官方译名。[块状废墟](../../../raw/current/scripts/languages/chinese_s.po#L351654-L351657)、[炼金引擎](../../../raw/current/scripts/languages/chinese_s.po#L351389-L351392)、[炼金打印舱](../../../raw/current/scripts/languages/chinese_s.po#L410224-L410227)
 
 ## 关联机制导航
 
@@ -40,12 +40,12 @@ status: active
 | 宿主来源：`minotaur:startobstacledrop` | `startobstacledrop` 需 `spawnlocation` 存在且 Boss 距出生点平方距离 <25²；外层随机 3～4 次尝试，每次最多采样 8 个候选点，除可通行还检查附近 `PILLAR_MUST_TAGS`（quake_on_charge）实体；找到有效点才排延迟生成，故不保证最终落下 3～4 个障碍。生成时先把宿主放到出生点、再调 `obstacle.fall(obstacle, 落点)`；碎屑要等玩家开采才出现。 | 主模拟；全树唯一 `SpawnPrefab("ruins_cavein_obstacle")`。 | [L344-L378](../../../raw/current/scripts/prefabs/minotaur.lua#L344-L378)、[调用](../../../raw/current/scripts/prefabs/minotaur.lua#L207-L210) |
 | 关联 Prefab：`warningshadow` | 宿主下落时在落点生成并随高度缩放（`Lerp(1.5, 4.5, height/35)`），宿主移除时一并清；与碎屑没有生成关系，分工见 [[reference/prefabs/houndwarning_lvl1|houndwarning_lvl1]]。 | 主模拟生成、联网显示。 | [L219-L238](../../../raw/current/scripts/prefabs/ruins_cavein_obstacle.lua#L219-L238) |
 | 关联 Prefab：`ground_chunks_breaking` | 宿主落到洞口时由 `_BreakDebris` 生成；碎屑不走这条分支，两者是不同宿主事件下的两种碎块表现，覆盖见 [[reference/prefabs/groundpoundring_fx|groundpoundring_fx]]。 | 主模拟；洞口分支。 | [L66-L71](../../../raw/current/scripts/prefabs/ruins_cavein_obstacle.lua#L66-L71)、[洞口判断](../../../raw/current/scripts/prefabs/ruins_cavein_obstacle.lua#L190-L191) |
-| 皮肤来源：`researchlab2_pod` | 皮肤条目同时声明 `prefabs`（预载，L10102）与 `fx_prefab = { "researchlab2_pod_fx" }`（L10105）；`CreatePrefabSkin` 把 `fx_prefab` 存进 `SKIN_FX_PREFAB`，挂载由宿主 init_fn 消费。 | 皮肤生效即生成，无季节／事件门控；init_fn 的调用点在引擎侧，脚本内只有赋值。 | [皮肤](../../../raw/current/scripts/prefabs/skinprefabs.lua#L10346-L10357)、[映射](../../../raw/current/scripts/prefabskin.lua#L4146-L4147) |
+| 皮肤来源：`researchlab2_pod` | 皮肤条目同时声明 `prefabs`（预载，L10486）与 `fx_prefab = { "researchlab2_pod_fx" }`（L10489）；`CreatePrefabSkin` 把 `fx_prefab` 存进 `SKIN_FX_PREFAB`，挂载由宿主 init_fn 消费。 | 皮肤生效即生成，无季节／事件门控；init_fn 的调用点在引擎侧，脚本内只有赋值。 | [皮肤](../../../raw/current/scripts/prefabs/skinprefabs.lua#L10481-L10492)、[映射](../../../raw/current/scripts/prefabskin.lua#L4153-L4154) |
 | 宿主挂载：`researchlab2_init_fn` | placer 只设皮肤外观，客户端直接返回；主模拟 `SetSkin`＋两个 `OverrideSymbol` 后按 `SKIN_FX_PREFAB[build_name]` 生成，`SetParent(inst.entity)`，再对 4 个 `newfx1`～`newfx4` 做 `OverrideItemSkinSymbol`，把 FX 记入 `highlightchildren` 并接管 `_PlayAnimation`／`_PushAnimation`。 | 主模拟生成并父挂；父挂随复制保留，客户端能读到父实体。 | [L3676-L3709](../../../raw/current/scripts/prefabskin.lua#L3676-L3709) |
 | 动画镜像：`researchlab2_playanimation`／`pushanimation` | 宿主每次换动画都同步给 `highlightchildren[1]`；`push` 另负责 proximity 循环的闪烁排程，`applyflash` 同时给宿主和 FX 设 `LightOverride`。 | 主模拟；FX 被动跟随，不自行决定动画。 | [L3657-L3674](../../../raw/current/scripts/prefabskin.lua#L3657-L3674)、[闪烁](../../../raw/current/scripts/prefabskin.lua#L3602-L3607) |
 | 客户端复制：`OnFXReplicated` | 客户端收到 FX 后若父实体是 `researchlab2`，就补进父的 `highlightchildren`；`Highlight:ApplyColour` 会遍历该表给子实体加同色高亮。 | 仅客户端分支；`NOCLICK` 让 FX 不抢鼠标。 | [回调](../../../raw/current/scripts/prefabs/scienceprototyper.lua#L257-L266)、[高亮消费](../../../raw/current/scripts/components/highlight.lua#L84-L92) |
 | 清理：`researchlab2_clear_fn` | 换肤时先 `SetBuild`＋清两个符号覆盖，再 `Remove` 所有 `highlightchildren`（即该 FX），复位动画覆盖并清空表。 | 皮肤清除入口；FX 本身没有定时器。 | [L3710-L3725](../../../raw/current/scripts/prefabskin.lua#L3710-L3725) |
-| 资源 | 碎屑用 bank／build `rock_ruins`，动画包 `anim/rock_ruins.zip` 由同文件的宿主注册声明（碎屑注册自身无 assets）；皮肤 FX 用 bank `researchlab2_pod_fx`、build `researchlab2`，皮肤外观来自动态包 `anim/dynamic/researchlab2_pod.zip`／`.dyn`。 | 声明与路径已核；包内容与动画时长未解包。 | [素材](../../../raw/current/scripts/prefabs/ruins_cavein_obstacle.lua#L1-L5)、[动态包](../../../raw/current/scripts/skin_assets.lua#L5160-L5161) |
+| 资源 | 碎屑用 bank／build `rock_ruins`，动画包 `anim/rock_ruins.zip` 由同文件的宿主注册声明（碎屑注册自身无 assets）；皮肤 FX 用 bank `researchlab2_pod_fx`、build `researchlab2`，皮肤外观来自动态包 `anim/dynamic/researchlab2_pod.zip`／`.dyn`。 | 声明与路径已核；包内容与动画时长未解包。 | [素材](../../../raw/current/scripts/prefabs/ruins_cavein_obstacle.lua#L1-L5)、[动态包](../../../raw/current/scripts/skin_assets.lua#L5218-L5219) |
 
 ## 典型接入
 
@@ -75,7 +75,7 @@ end
 - **边界：碎屑动画不跟宿主的 `break_big`／`break_small` 分支**：1／3 版落石播 `break_big`，碎屑固定播 `break_small`，两种大小的落石碎屑外观相同。[宿主分支](../../../raw/current/scripts/prefabs/ruins_cavein_obstacle.lua#L32-L36)、[碎屑动画](../../../raw/current/scripts/prefabs/ruins_cavein_obstacle.lua#L345-L347)
 - **边界：颜色只在生成时抄一次**：工厂不设 `MultColour`，`SetMultColour` 由生成方在服务端调用；客户端副本是否同色（AnimState 颜色是否随网络复制）未运行核验。[生成方设色](../../../raw/current/scripts/prefabs/ruins_cavein_obstacle.lua#L29)
 - **边界：碎屑只带 `FX` 标签**：没有 `NOCLICK`／`DECOR`／`NOBLOCK`，按标签筛选时与常带 `NOCLICK` 的皮肤层、提灯类 FX 不同。[标签](../../../raw/current/scripts/prefabs/ruins_cavein_obstacle.lua#L343)
-- **边界：皮肤 FX 是数据挂载，不是独立生成点**：全树只有 `fx_prefab` 这一处来源，`prefabs` 表只是预载；宿主 fn 里没有 `SpawnPrefab("researchlab2_pod_fx")`。[皮肤条目](../../../raw/current/scripts/prefabs/skinprefabs.lua#L10346-L10357)
+- **边界：皮肤 FX 是数据挂载，不是独立生成点**：全树只有 `fx_prefab` 这一处来源，`prefabs` 表只是预载；宿主 fn 里没有 `SpawnPrefab("researchlab2_pod_fx")`。[皮肤条目](../../../raw/current/scripts/prefabs/skinprefabs.lua#L10481-L10492)
 - **边界：皮肤 FX 不自删**：宿主被锤掉或被烧掉时，脚本里没有对子 FX 的显式 `Remove`，只靠引擎父子关系，是否需要手动清理未核验。[清除函数](../../../raw/current/scripts/prefabskin.lua#L3710-L3725)
 - **边界：`highlightchildren[1]` 被直接索引**：`_PlayAnimation` 与 `applyflash` 都没有空值保护；皮肤激活期间若单独移除 FX，后续换动画或闪烁会访问失效对象。原版只在 `clear_fn` 里成批移除并立即置空，复用时照这个顺序。[镜像动画](../../../raw/current/scripts/prefabskin.lua#L3657-L3660)、[闪烁](../../../raw/current/scripts/prefabskin.lua#L3602-L3607)
 - **分工**：`warningshadow`（落点阴影）与 `ground_chunks_breaking`（洞口碎块）分别由 [[reference/prefabs/houndwarning_lvl1|houndwarning_lvl1]] 与 [[reference/prefabs/groundpoundring_fx|groundpoundring_fx]] 维护；「皮肤常驻装饰」的另一种写法见 [[reference/prefabs/rabbithouse_yule_glow_fx|rabbithouse_yule_glow_fx]]。
@@ -91,3 +91,4 @@ end
 
 返回 [[index/reference/prefabs/fx-structure-index|建筑、装置与遗迹演出]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

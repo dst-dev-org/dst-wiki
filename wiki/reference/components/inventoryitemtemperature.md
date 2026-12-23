@@ -1,12 +1,12 @@
 ---
 title: "inventoryitemtemperature"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "启用物品专用温度、目标偏移与绝热，明确容器冷却、湿度惩罚、事件编码和人物体温的区别。"
 aliases: ["物品专用温度", "物品温度偏移", "物品温度事件", "吸湿器温度", "inventoryitemtemperature"]
 tags: [component, item, lifecycle, network-sync, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/inventoryitemtemperature.lua", "components/inventoryitem.lua", "components/inventoryitem_replica.lua", "components/stackable.lua", "prefabs/inventoryitem_classified.lua", "prefabs/desiccant.lua", "tuning.lua", "entityscript.lua", "mainfunctions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -26,12 +26,12 @@ status: active
 
 | 接口／字段 | 参数／约定 | 条件、副作用与证据 |
 |---|---|---|
-| `inventoryitem:EnableTemperature(enable)` | false 移除；其余值在缺失时启用并绑定 replica | 初值35、min=-20、max=90、冬夏绝热0；构造加同名标签。直接 AddComponent 未绑定 replica 不能安全写温度。[inventoryitem.lua:191](../../../raw/current/scripts/components/inventoryitem.lua#L191)、[inventoryitemtemperature.lua:37](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L37)、[:61](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L61)、[tuning.lua:2300](../../../raw/current/scripts/tuning.lua#L2300 |
-| 宿主 `GetTemperature()`／`SetTemperature(temp)` | 数值；未启用 getter 返回 nil | setter 钳制 min/max 后发物品事件 `{last,new,mintemp,maxtemp}`，即使值不变也发；不锁定自然更新。[inventoryitem.lua:202](../../../raw/current/scripts/components/inventoryitem.lua#L202)、[inventoryitemtemperature.lua:132](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L132 |
-| 宿主 `AddTemperature(delta)` | 相对温度变化，转交扩展 DoDelta | 正值受夏季、非正值受冬季绝热缩减后赋温；无 skipinsulation 参数。[inventoryitem.lua:260](../../../raw/current/scripts/components/inventoryitem.lua#L260)、[inventoryitemtemperature.lua:120](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L120 |
-| 宿主 `SetTemperatureModifier(name, value)`／`RemoveTemperatureModifier(name)` | 独立键与目标温度偏移；0／nil删除 | 普通 keyed 表，无来源实体自动清理；撤销见[案例](#典型接入)。[inventoryitemtemperature.lua:168](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L168 |
+| `inventoryitem:EnableTemperature(enable)` | false 移除；其余值在缺失时启用并绑定 replica | 初值35、min=-20、max=90、冬夏绝热0；构造加同名标签。直接 AddComponent 未绑定 replica 不能安全写温度。[inventoryitem.lua:191](../../../raw/current/scripts/components/inventoryitem.lua#L191)、[inventoryitemtemperature.lua:37](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L37)、[:61](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L61)、[tuning.lua:2310](../../../raw/current/scripts/tuning.lua#L2310) |
+| 宿主 `GetTemperature()`／`SetTemperature(temp)` | 数值；未启用 getter 返回 nil | setter 钳制 min/max 后发物品事件 `{last,new,mintemp,maxtemp}`，即使值不变也发；不锁定自然更新。[inventoryitem.lua:202](../../../raw/current/scripts/components/inventoryitem.lua#L202)、[inventoryitemtemperature.lua:132](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L132) |
+| 宿主 `AddTemperature(delta)` | 相对温度变化，转交扩展 DoDelta | 正值受夏季、非正值受冬季绝热缩减后赋温；无 skipinsulation 参数。[inventoryitem.lua:260](../../../raw/current/scripts/components/inventoryitem.lua#L260)、[inventoryitemtemperature.lua:120](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L120) |
+| 宿主 `SetTemperatureModifier(name, value)`／`RemoveTemperatureModifier(name)` | 独立键与目标温度偏移；0／nil删除 | 普通 keyed 表，无来源实体自动清理；撤销见[案例](#典型接入)。[inventoryitemtemperature.lua:168](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L168) |
 | 扩展 `inherentinsulation`／`inherentsummerinsulation` | 冬／夏绝热，参与 `SEG_TIME/(SEG_TIME+绝热)` | 各封底0，分别减缓降温／升温；冰箱独立限速。[inventoryitemtemperature.lua:201](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L201)、[:297](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L297) |
-| 宿主 `SetMinTemperature`／`SetMaxTemperature`／`SetSaveMinAndMaxTemperature` | 边界数值／保存开关 | 改边界只发事件，不重钳当前值；须保证 min≤max。存档边界见下节。[inventoryitem.lua:224](../../../raw/current/scripts/components/inventoryitem.lua#L224)、[inventoryitemtemperature.lua:139](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L139 |
+| 宿主 `SetMinTemperature`／`SetMaxTemperature`／`SetSaveMinAndMaxTemperature` | 边界数值／保存开关 | 改边界只发事件，不重钳当前值；须保证 min≤max。存档边界见下节。[inventoryitem.lua:224](../../../raw/current/scripts/components/inventoryitem.lua#L224)、[inventoryitemtemperature.lua:139](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L139) |
 
 ### 自然换热与容器分支
 
@@ -44,12 +44,12 @@ status: active
 | 自身 floater 正漂浮 | 从目标差再扣 `当前温度 + OCEAN_AMBIENT_TEMPERATURE_PENALTY`，不是赋固定海水温度。 |
 | 附近热源 | 10单位内查 HASHEATER，排除 heatrock／INLIMBO；调用 `heater:GetHeat(self.inst)` 并处理方向／衰减／半径，无人物装备／携带热源枚举。 |
 
-宿主 `SetTemperatureMaxMoisturePenalty(0)` 去掉湿度比例造成的目标降温（默认最大30）；`SetNoWetTemperaturePenalty(true)` 只去掉已湿时附近热源因子的惩罚，**不关闭前一项**。desiccant 同时设置两项。[inventoryitemtemperature.lua:149](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L149)、[:207](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L207)、[:255](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L255)、[desiccant.lua:147](../../../raw/current/scripts/prefabs/desiccant.lua#L147
+宿主 `SetTemperatureMaxMoisturePenalty(0)` 去掉湿度比例造成的目标降温（默认最大30）；`SetNoWetTemperaturePenalty(true)` 只去掉已湿时附近热源因子的惩罚，**不关闭前一项**。desiccant 同时设置两项。[inventoryitemtemperature.lua:149](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L149)、[:207](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L207)、[:255](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L255)、[desiccant.lua:147](../../../raw/current/scripts/prefabs/desiccant.lua#L147)
 
 ### 更新、保存与网络读取
 
-- OnEntityWake 启动周期任务：变化时1秒、稳定时3秒，首次随机延迟；睡眠记录剩余任务时间并取消，醒来按当前环境补算。运行中给已醒实体启用时不会自动补 wake；本例复用构造期已启用的对象。[inventoryitemtemperature.lua:22](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L22)、[:85](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L85)、[entityscript.lua:632](../../../raw/current/scripts/entityscript.lua#L632)、[mainfunctions.lua:751](../../../raw/current/scripts/mainfunctions.lua#L751
-- OnSave 存 temperature，save_min_and_max_temp 为真才存边界；OnLoad 先恢复边界再 SetTemperature 并发事件。modifier、绝热、湿度策略与任务不保存，须初始化重建。移组件写温度0、删标签、取消任务；移除 inventoryitem 连带移除扩展。[inventoryitemtemperature.lua:327](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L327)、[:75](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L75)、[inventoryitem.lua:106](../../../raw/current/scripts/components/inventoryitem.lua#L106)、[entityscript.lua:2005](../../../raw/current/scripts/entityscript.lua#L2005
+- OnEntityWake 启动周期任务：变化时1秒、稳定时3秒，首次随机延迟；睡眠记录剩余任务时间并取消，醒来按当前环境补算。运行中给已醒实体启用时不会自动补 wake；本例复用构造期已启用的对象。[inventoryitemtemperature.lua:22](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L22)、[:85](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L85)、[entityscript.lua:632](../../../raw/current/scripts/entityscript.lua#L632)、[mainfunctions.lua:751](../../../raw/current/scripts/mainfunctions.lua#L751)
+- OnSave 存 temperature，save_min_and_max_temp 为真才存边界；OnLoad 先恢复边界再 SetTemperature 并发事件。modifier、绝热、湿度策略与任务不保存，须初始化重建。移组件写温度0、删标签、取消任务；移除 inventoryitem 连带移除扩展。[inventoryitemtemperature.lua:327](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L327)、[:75](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L75)、[inventoryitem.lua:106](../../../raw/current/scripts/components/inventoryitem.lua#L106)、[entityscript.lua:2013-2017](../../../raw/current/scripts/entityscript.lua#L2013-L2017)
 - 服务端真实温度经 replica 序列化到 classified net_byte：-11至6附近步长0.25，外侧步长1，属于有损编码。客户端 DeserializeTemperature 解码后只发 `{new=温度}` 的 `temperaturedelta`，不含服务端的 last／边界。[inventoryitem_classified.lua:131](../../../raw/current/scripts/prefabs/inventoryitem_classified.lua#L131)、[:150](../../../raw/current/scripts/prefabs/inventoryitem_classified.lua#L150)
 - **该 build 客户端 `replica.inventoryitem:GetTemperature()` 无本地扩展时直接返回 net_byte 原码**，不能与服务端温度阈值比较。无 classified 时返回0，不证明启用或真实0度。远端显示须使用解码值并处理初始同步、owner／容器打开者限定的可见性。[inventoryitem_replica.lua:498](../../../raw/current/scripts/components/inventoryitem_replica.lua#L498)、[:516](../../../raw/current/scripts/components/inventoryitem_replica.lua#L516)、[:171](../../../raw/current/scripts/components/inventoryitem_replica.lua#L171)
 
@@ -82,7 +82,7 @@ end)
 
 - **照搬 temperature:SetTemp／SetInsulationModifier**：本扩展没有这些接口；赋温、偏移和边界的区别见[接口](#关键接口)，不构成恒温方案。
 - **跨组件／端假定相同 temperaturedelta**：根据[同步约定](#更新保存与网络读取)检查 payload，不能要求客户端也有 last／边界。
-- **堆叠精确保留每件温度**：拆堆调用宿主 SetTemperature，合堆按件数加权；未启用时 setter 无效。新堆叠宿主须保证两侧温度均为数值。[stackable.lua:141](../../../raw/current/scripts/components/stackable.lua#L141)、[:175](../../../raw/current/scripts/components/stackable.lua#L175)、[inventoryitemtemperature.lua:113](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L113
+- **堆叠精确保留每件温度**：拆堆调用宿主 SetTemperature，合堆按件数加权；未启用时 setter 无效。新堆叠宿主须保证两侧温度均为数值。[stackable.lua:141](../../../raw/current/scripts/components/stackable.lua#L141)、[:175](../../../raw/current/scripts/components/stackable.lua#L175)、[inventoryitemtemperature.lua:113](../../../raw/current/scripts/components/inventoryitemtemperature.lua#L113)
 
 ## 验证记录
 
@@ -94,3 +94,4 @@ end)
 相关：[[reference/components/inventoryitem]]；[[reference/components/inventoryitemmoisture]]；[[reference/components/temperature]]；[[reference/components/heater]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

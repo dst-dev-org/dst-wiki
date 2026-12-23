@@ -1,12 +1,12 @@
 ---
 title: "书本挂载特效族（fx_tentacles_under_book 等 12 注册名）"
 created: "2026-11-04"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "books.lua 的 MakeFX 按书目 def 的 fx_over／fx_under 生成的 12 个书本上／下层 FX：6 个效果键各注册步行／骑乘两版，SGwilson book2 把实例挂到读者并跟随书本符号，动画结束自删或状态退出兜底，不判定读书成败。"
 aliases: ["fx_tentacles_under_book", "fx_tentacles_under_book_mount", "fx_lightning_over_book", "fx_lightning_over_book_mount", "fx_plants_small_under_book", "fx_plants_small_under_book_mount", "fx_plants_big_under_book", "fx_plants_big_under_book_mount", "fx_roots_under_book", "fx_roots_under_book_mount", "fx_fish_under_book", "fx_fish_under_book_mount", "fx_book_mount", "书页挂载特效", "书本前后层特效", "书本挂载特效"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/books.lua", "stategraphs/SGwilson.lua"]
 reliability: verified
 validation: source-reviewed
@@ -48,13 +48,13 @@ status: active
 
 ## 生成、父挂与清理
 
-1. **状态入口。** `book2` 的 `onenter` 从 `bufferedaction` 取书本实体；书本在上一状态已 `ReturnActiveActionItem` 回背包，因此这里的父挂对象不是书本物品（[取书](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10046-L10048)、[book2 入口](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10105-L10132)）。
-2. **选名。** `suffix = rider:IsRiding() and "_mount" or ""`；`book.def` 存在时按 `fx_over_prefab`／`fx_under_prefab` 分别 `SpawnPrefab(名..suffix)`，结果写入 `statemem.fx_over`／`fx_under`（[L10130-L10143](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10130-L10143)）。两个字段互不依赖，原版不会同时有值。
-3. **父挂。** 生成后立即 `entity:SetParent(inst.entity)` 挂到读者；`Follower:FollowSymbol` 跟随读者读书动画的 `swap_book_fx_over`／`swap_book_fx_under` 符号，而不是书本实体（[父挂与符号](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10135-L10142)）。朝向按步行／骑乘设四／六向。
-4. **帧对齐。** `frameskip` 默认 0；`repeatcast` 时 `book2` 以 6 帧跳过开头，书页层也 `SetFrame(6)`（[帧跳过](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10117-L10125)、[over](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10137)、[under](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10143)）。首次读书从第 0 帧开始。
+1. **状态入口。** `book2` 的 `onenter` 从 `bufferedaction` 取书本实体；书本在上一状态已 `ReturnActiveActionItem` 回背包，因此这里的父挂对象不是书本物品（[取书](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10059-L10061)、[book2 入口](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10118-L10145)）。
+2. **选名。** `suffix = rider:IsRiding() and "_mount" or ""`；`book.def` 存在时按 `fx_over_prefab`／`fx_under_prefab` 分别 `SpawnPrefab(名..suffix)`，结果写入 `statemem.fx_over`／`fx_under`（[L10143-L10156](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10143-L10156)）。两个字段互不依赖，原版不会同时有值。
+3. **父挂。** 生成后立即 `entity:SetParent(inst.entity)` 挂到读者；`Follower:FollowSymbol` 跟随读者读书动画的 `swap_book_fx_over`／`swap_book_fx_under` 符号，而不是书本实体（[父挂与符号](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10148-L10155)）。朝向按步行／骑乘设四／六向。
+4. **帧对齐。** `frameskip` 默认 0；`repeatcast` 时 `book2` 以 6 帧跳过开头，书页层也 `SetFrame(6)`（[帧跳过](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10130-L10138)、[over](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10150)、[under](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10156)）。首次读书从第 0 帧开始。
 5. **端。** `inst.def` 只在书本 prefab 的主模拟分支赋值（[books.lua L1013-L1019](../../../raw/current/scripts/prefabs/books.lua#L1014-L1020)），客户端构造时 `book.def` 为 nil，因此生成段只在主模拟执行。FX 实体带 Network；客户端通过复制获得实体，工厂在 `SetPristine` 后对非主模拟直接返回，不注册 `animover` 监听（[端分界](../../../raw/current/scripts/prefabs/books.lua#L1080-L1087)），客户端移除依赖服务端复制。
-6. **清理。** 主模拟在 `animover` 时 `inst.Remove` 自删，并 `persists = false` 不存档（[L1085-L1086](../../../raw/current/scripts/prefabs/books.lua#L1086-L1087)）；`book2` 的 `onexit` 对两者做 `IsValid` 检查后 Remove，覆盖打断与动画未先结束（[L10360-L10365](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10360-L10365)）。
-7. **与结算的先后。** 书本结算 `PerformBufferedAction` 在 `book2` 时间线的后段（第 44／50 帧；`earlycast` 类更早），书页层在进入状态时已生成（[结算时间线](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10267-L10312)、[早期施法](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10197-L10223)）。书本 `fn` 返回失败时书页层仍会出现并持续到动画结束或状态退出；成功后才生成的法术演出属于另一族。
+6. **清理。** 主模拟在 `animover` 时 `inst.Remove` 自删，并 `persists = false` 不存档（[L1085-L1086](../../../raw/current/scripts/prefabs/books.lua#L1086-L1087)）；`book2` 的 `onexit` 对两者做 `IsValid` 检查后 Remove，覆盖打断与动画未先结束（[L10373-L10378](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10373-L10378)）。
+7. **与结算的先后。** 书本结算 `PerformBufferedAction` 在 `book2` 时间线的后段（第 44／50 帧；`earlycast` 类更早），书页层在进入状态时已生成（[结算时间线](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10280-L10325)、[早期施法](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10210-L10236)）。书本 `fn` 返回失败时书页层仍会出现并持续到动画结束或状态退出；成功后才生成的法术演出属于另一族。
 
 ## 关联机制导航
 
@@ -63,21 +63,21 @@ status: active
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 工厂：`MakeFX` | 12 个注册共用；四／六向、`FX` 标签、不存档、`animover` 自删 | 主模拟创建并清理；客户端由 Network 复制 | [工厂](../../../raw/current/scripts/prefabs/books.lua#L1054-L1093) |
-| 组件：`Follower` | `AddFollower` 后由 SG 调 `FollowSymbol` | `FollowSymbol` 在主模拟 | [L1064](../../../raw/current/scripts/prefabs/books.lua#L1065)、[L10136](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10136) |
+| 组件：`Follower` | `AddFollower` 后由 SG 调 `FollowSymbol` | `FollowSymbol` 在主模拟 | [L1064](../../../raw/current/scripts/prefabs/books.lua#L1065)、[L10149](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10149) |
 | 数据：`book_defs`／`MakeBook` | `fx_over`／`fx_under` 字段；注册循环写回 `fx_*_prefab`；`MakeBook` 把基名与 `_mount` 名并入 deps | deps 只声明不生成；字段只在原版书目上自动出现 | [deps](../../../raw/current/scripts/prefabs/books.lua#L979-L990)、[注册循环](../../../raw/current/scripts/prefabs/books.lua#L1098-L1106) |
-| 消费者：SGwilson `book2` | 进入状态时按 def 字段生成、`SetParent`、`FollowSymbol`、可选的 6 帧跳过；`onexit` 兜底 Remove | 主模拟状态；骑乘追加 `_mount`；打断由 `onexit` 清理 | [生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10128-L10144)、[清理](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10349-L10375) |
+| 消费者：SGwilson `book2` | 进入状态时按 def 字段生成、`SetParent`、`FollowSymbol`、可选的 6 帧跳过；`onexit` 兜底 Remove | 主模拟状态；骑乘追加 `_mount`；打断由 `onexit` 清理 | [生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10141-L10157)、[清理](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10362-L10388) |
 | 宿主：书本 prefab 的 `def` | `inst.def = def` 只在主模拟；SG 读取 `fx_over_prefab`／`fx_under_prefab` | 客户端 `book.def` 为 nil；无公开设置接口 | [books.lua L1013-L1019](../../../raw/current/scripts/prefabs/books.lua#L1014-L1020) |
-| 关联 Prefab：`book_fx` 族 | 读书动作中挂在读者身上的手持书本动画，由 `book` 状态生成 | 独立工厂与注册；与本族分层并存 | [[reference/prefabs/book_fx]]、[生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10061-L10070) |
+| 关联 Prefab：`book_fx` 族 | 读书动作中挂在读者身上的手持书本动画，由 `book` 状态生成 | 独立工厂与注册；与本族分层并存 | [[reference/prefabs/book_fx]]、[生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10074-L10083) |
 | 关联 Prefab：`fx_book_*` 18 名 | 读书成功结算后生成的法术演出（含 `fx_book_light` 等） | 独立工厂与生成路径，详见该页 | [[reference/prefabs/fx_book_moon]] |
 | 关联：`booklight` | `book_light`／`book_light_upgraded` 的读书光实体；两本没有 `fx_over`／`fx_under`，只有 `fx` 与 `deps = { "booklight" }` | 光源实体；不是本族 12 名 | [[reference/prefabs/cavelight_small]]、[book_light](../../../raw/current/scripts/prefabs/books.lua#L757-L762)、[upgraded](../../../raw/current/scripts/prefabs/books.lua#L783-L788) |
 | 资源：`anim/fx_books.zip` | 12 名共用的资产声明与 bank／build／动画来源 | 包内容未解包；动画是否存在、帧长未验证 | [资产](../../../raw/current/scripts/prefabs/books.lua#L7-L10)、[使用](../../../raw/current/scripts/prefabs/books.lua#L1076-L1078) |
-| 数据：`layer_sound` | `book2` 在读者 SoundEmitter 上播放的书本层音效；不属于本族 FX | 仅部分书目有；帧位置各自不同 | [消费](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10146-L10160)、[tentacles](../../../raw/current/scripts/prefabs/books.lua#L211)、[upgraded](../../../raw/current/scripts/prefabs/books.lua#L498)、[silviculture](../../../raw/current/scripts/prefabs/books.lua#L520) |
+| 数据：`layer_sound` | `book2` 在读者 SoundEmitter 上播放的书本层音效；不属于本族 FX | 仅部分书目有；帧位置各自不同 | [消费](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10159-L10173)、[tentacles](../../../raw/current/scripts/prefabs/books.lua#L211)、[upgraded](../../../raw/current/scripts/prefabs/books.lua#L498)、[silviculture](../../../raw/current/scripts/prefabs/books.lua#L520) |
 
 ## 常见陷阱与限制
 
 - **误区：12 名是 `fx_book_*`**。实际名字是 `fx_<效果键>_over_book`／`_under_book`（骑乘再加 `_mount`）；页面文件名 `fx_book_mount` 是主题名，不是注册名。[命名](../../../raw/current/scripts/prefabs/books.lua#L1099-L1106)
-- **误区：`MakeBook` 的 `prefabs`／deps 会生成书页层**。它只把名字加入依赖声明，唯一 `SpawnPrefab` 在 SGwilson `book2`；不要把 deps 数当生成数。[deps](../../../raw/current/scripts/prefabs/books.lua#L979-L990)、[生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10133-L10143)
-- **边界：书页层不等待读书成功**。`book2` 进入时已生成，结算在更晚帧；`fn` 失败时仍会出现。成功后的 `fx_book_*` 走另一条路径，不能用本族的时序推断它。[时间线](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10267-L10312)
+- **误区：`MakeBook` 的 `prefabs`／deps 会生成书页层**。它只把名字加入依赖声明，唯一 `SpawnPrefab` 在 SGwilson `book2`；不要把 deps 数当生成数。[deps](../../../raw/current/scripts/prefabs/books.lua#L979-L990)、[生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10146-L10156)
+- **边界：书页层不等待读书成功**。`book2` 进入时已生成，结算在更晚帧；`fn` 失败时仍会出现。成功后的 `fx_book_*` 走另一条路径，不能用本族的时序推断它。[时间线](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10280-L10325)
 - **边界：只有主模拟能生成**。`book.def` 在客户端为 nil，客户端只收到复制实体；不要把它当客户端预测 FX 的范例。[端分界](../../../raw/current/scripts/prefabs/books.lua#L1014-L1020)
 - **边界：原版一次最多一层**。6 本各只有一个 `fx_over`／`fx_under`；只有模组同时设两个字段才会 over＋under 同现（SG 两段都支持）。[字段](../../../raw/current/scripts/prefabs/books.lua#L206-L210)
 - **边界：动画与资源强耦合**。12 名共用 bank／build `fx_books`，动画名等于效果键，`_mount` 同时改两名；不能套用 `fx_book_*` 的 bank／build 或任意动画名。zip 内容未解包验证。[资源](../../../raw/current/scripts/prefabs/books.lua#L1076-L1078)
@@ -92,3 +92,4 @@ status: active
 
 返回 [[index/reference/prefabs/fx-character-index|角色技能、施法与读书]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 22 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-10）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

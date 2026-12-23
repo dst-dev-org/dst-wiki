@@ -1,12 +1,12 @@
 ---
 title: "skeletonsweeper"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "世界玩家骷髅上限管理组件：监听 ms_skeletonspawn 收集骷髅，超过 TUNING.MAX_PLAYER_SKELETONS 时按生成时间从旧到新清除或腐坏。"
 aliases: ["玩家骷髅上限", "骷髅清理", "skeletonsweeper"]
 tags: [component, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/skeletonsweeper.lua", "prefabs/world.lua", "prefabs/skeleton.lua", "prefabs/shallow_grave.lua", "tuning.lua"]
 reliability: verified
@@ -27,7 +27,7 @@ status: active
 
 | 接口/字段 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
-| `Sweep` | `(max_to_keep\|nil, no_decay\|nil) -> nil` | 默认上限 `TUNING.MAX_PLAYER_SKELETONS`（100，tuning.lua:3224）；按 `skeletonspawntime` 升序从最旧移除，`no_decay` 或无 `Decay` 方法直接 Remove，否则调 `todecay:Decay()`。:85-104 |
+| `Sweep` | `(max_to_keep\|nil, no_decay\|nil) -> nil` | 默认上限 `TUNING.MAX_PLAYER_SKELETONS`（100，tuning.lua:3234）；按 `skeletonspawntime` 升序从最旧移除，`no_decay` 或无 `Decay` 方法直接 Remove，否则调 `todecay:Decay()`。:85-104 |
 | `OnPostInit` | 世界加载后调用 | 解锁清扫并立即执行一次 `Sweep(nil, true)`（首扫不腐坏直接移除）。:73-79 |
 | `_enabled` | 内部布尔 | false 时 Sweep 直接返回；`ms_enableskeletonsweeper` 事件切换。:17、:52-60、:85-88 |
 
@@ -50,3 +50,4 @@ status: active
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

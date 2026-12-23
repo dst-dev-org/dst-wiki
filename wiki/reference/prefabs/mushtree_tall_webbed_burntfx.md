@@ -1,12 +1,12 @@
 ---
 title: "生物残骸与植物／菌类次级表现（mushtree_tall_webbed_burntfx 等 6 注册）"
 created: "2026-11-04"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: prefab
 summary: "牧者残骸、致命亮茄藤蔓节、蛛网蓝蘑菇树焦壳、尖刺灌木侵蚀壳、梦魇城墙地裂与远古守护者大血滴六个外围注册的工厂、生成点、父挂与清理边界。"
 aliases: ["mushtree_tall_webbed_burntfx", "lunar_grazer_debris", "lunarthrall_plant_vine", "burnt_marsh_bush_erode", "nightmaregrowth_crack", "minotaur_blood_big", "牧者残骸", "藤蔓节", "菌树焦壳", "焦灌木侵蚀", "梦魇城墙地裂", "远古守护者大血滴", "生物残骸与植物次级表现"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lunar_grazer.lua", "prefabs/lunarthrall_plant.lua", "prefabs/mushtree_webbed.lua", "prefabs/marsh_bush.lua", "prefabs/nightmaregrowth.lua", "prefabs/minotaur.lua", "prefabs/bigshadowtentacle.lua", "stategraphs/SGlunar_grazer.lua", "stategraphs/SGlunarthrall_plant_vine.lua", "stategraphs/SGbigshadowtentacle.lua", "components/burnable.lua", "components/colouradder.lua", "components/freezable.lua", "simutil.lua", "standardcomponents.lua", "entityscript.lua", "constants.lua", "tuning.lua", "languages/chinese_s.po"]
 size_class: complex
 reliability: verified
@@ -36,9 +36,9 @@ status: active
 | `nightmaregrowth_crack` | `crackfn`：Transform＋AnimState＋Network → bank/build `nightmaregrowth`、`crack_idle` 非循环、SortOrder 3、OnGround、`LAYER_BACKGROUND` → FX／NOCLICK／DECOR → SetPristine → 客户端早退 → 主模拟 `persists=false`、随机旋转 0-360；注册不带 assets。 | 地面裂隙装饰；无自删；宿主持有 `_crack` 并在移除时清理。[工厂](../../../raw/current/scripts/prefabs/nightmaregrowth.lua#L162-L192)、[注册](../../../raw/current/scripts/prefabs/nightmaregrowth.lua#L262-L263) |
 | `minotaur_blood_big` | `bloodfn`：Transform＋AnimState＋SoundEmitter＋Network → EightFaced、bank/build `rook_rhino_blood_big_fx`、`blood_drop`、α0.5 → FX → SetPristine → 客户端早退 → 主模拟 `SpawnTentacle` 字段、`persists=false`、0 帧 `blood_splurt_large`、21×FRAMES 生成触手、`animover` Remove；注册带 `bloodassets`（`anim/rook_rhino_blood_big_fx.zip`）。 | 混合项：血滴本身无 combat／health；伤害与存在感在生成的 `bigshadowtentacle`。[工厂](../../../raw/current/scripts/prefabs/minotaur.lua#L693-L727)、[注册](../../../raw/current/scripts/prefabs/minotaur.lua#L731-L733) |
 
-六个注册名均未命中 `languages/chinese_s.po` 的 `STRINGS.NAMES` 键（按 `LUNAR_GRAZER_DEBRIS` 等六个精确键检索）；标题与别名中的“残骸／藤蔓节／焦壳／侵蚀／地裂／大血滴”均为已核验效果描述，不是官方译名。`lunarthrall_plant_vine` 的工厂把显示名覆盖到 `_END`，该键命中“钻地藤蔓”，但覆盖只改 name／description，不改 `inst.prefab`，且本实体没有 inspectable，不能据此把本注册当官方命名。[po `_END`](../../../raw/current/scripts/languages/chinese_s.po#L344994-L344997)、[覆盖实现](../../../raw/current/scripts/entityscript.lua#L846-L850)
+六个注册名均未命中 `languages/chinese_s.po` 的 `STRINGS.NAMES` 键（按 `LUNAR_GRAZER_DEBRIS` 等六个精确键检索）；标题与别名中的“残骸／藤蔓节／焦壳／侵蚀／地裂／大血滴”均为已核验效果描述，不是官方译名。`lunarthrall_plant_vine` 的工厂把显示名覆盖到 `_END`，该键命中“钻地藤蔓”，但覆盖只改 name／description，不改 `inst.prefab`，且本实体没有 inspectable，不能据此把本注册当官方命名。[po `_END`](../../../raw/current/scripts/languages/chinese_s.po#L347679-L347682)、[覆盖实现](../../../raw/current/scripts/entityscript.lua#L846-L850)
 
-宿主官方名只用于正文指认，不是本页注册名：牧者（`lunar_grazer`）、蛛网蓝蘑菇树（`mushtree_tall_webbed`）、尖刺灌木（`burnt_marsh_bush`）、梦魇城墙（`nightmaregrowth`）、远古守护者（`minotaur`）、守护者暗影触手（`bigshadowtentacle`）。[牧者](../../../raw/current/scripts/languages/chinese_s.po#L345009-L345012)、[菌树](../../../raw/current/scripts/languages/chinese_s.po#L346139-L346142)、[焦灌木](../../../raw/current/scripts/languages/chinese_s.po#L340094-L340097)、[城墙](../../../raw/current/scripts/languages/chinese_s.po#L346239-L346242)、[守护者](../../../raw/current/scripts/languages/chinese_s.po#L345559-L345562)、[触手](../../../raw/current/scripts/languages/chinese_s.po#L339529-L339532)
+宿主官方名只用于正文指认，不是本页注册名：牧者（`lunar_grazer`）、蛛网蓝蘑菇树（`mushtree_tall_webbed`）、尖刺灌木（`burnt_marsh_bush`）、梦魇城墙（`nightmaregrowth`）、远古守护者（`minotaur`）、守护者暗影触手（`bigshadowtentacle`）。[牧者](../../../raw/current/scripts/languages/chinese_s.po#L347694-L347697)、[菌树](../../../raw/current/scripts/languages/chinese_s.po#L348844-L348847)、[焦灌木](../../../raw/current/scripts/languages/chinese_s.po#L342744-L342747)、[城墙](../../../raw/current/scripts/languages/chinese_s.po#L348944-L348947)、[守护者](../../../raw/current/scripts/languages/chinese_s.po#L348264-L348267)、[触手](../../../raw/current/scripts/languages/chinese_s.po#L342179-L342182)
 
 ## 生成点、挂接与清理
 
@@ -56,7 +56,7 @@ status: active
 ### 混合项：大血滴的伤害与生成归属
 
 - **血滴本身无伤害**：`bloodfn` 只加 `FX` 标签、动画、声效与计时器，没有 combat／health；唯一玩法产物是 21 帧回调里的 `SpawnTentacle`。[工厂](../../../raw/current/scripts/prefabs/minotaur.lua#L693-L727)
-- **伤害在触手**：`bigshadowtentacle` 的 combat 默认伤害为 `TUNING.BIG_TENTACLE_DAMAGE=60`，攻击距离 4、攻击周期 2 秒；触手在 30 秒后尝试 `leave`，播完 `breach_pst` 再 Remove。[伤害](../../../raw/current/scripts/prefabs/bigshadowtentacle.lua#L80-L84)、[数值](../../../raw/current/scripts/tuning.lua#L1181-L1182)、[伤害值](../../../raw/current/scripts/tuning.lua#L1196)
+- **伤害在触手**：`bigshadowtentacle` 的 combat 默认伤害为 `TUNING.BIG_TENTACLE_DAMAGE=60`，攻击距离 4、攻击周期 2 秒；触手在 30 秒后尝试 `leave`，播完 `breach_pst` 再 Remove。[伤害](../../../raw/current/scripts/prefabs/bigshadowtentacle.lua#L80-L84)、[数值](../../../raw/current/scripts/tuning.lua#L1187-L1188)、[伤害值](../../../raw/current/scripts/tuning.lua#L1202)
 - **生成上限只数已存在触手**：`SpawnBigBloodDrop` 用 `TheSim:FindEntities` 在半径 5 内数 `bigshadowtentacle`，少于 5 才落血滴；血滴要 21 帧（0.7 秒，`FRAMES=1/30`）后才变触手，因此快速连续检查可以在触手出现前排队多枚血滴。[计数](../../../raw/current/scripts/prefabs/minotaur.lua#L309-L317)、[帧长](../../../raw/current/scripts/prefabs/minotaur.lua#L723)、[FRAMES](../../../raw/current/scripts/constants.lua#L16)
 
 ## 关联机制导航
@@ -66,8 +66,8 @@ status: active
 | 组件：colouradder | 藤蔓节作为头端／宿主植物的加色子项；子项移除时自动摘除 | 主模拟；`AttachChild` 监听子项 `onremove` | [[reference/components/colouradder]]；[接线](../../../raw/current/scripts/stategraphs/SGlunarthrall_plant_vine.lua#L68-L69)、[实现](../../../raw/current/scripts/components/colouradder.lua#L24-L48) |
 | 组件：freezable | 藤蔓节挂 freezable，但冷量经 `SetRedirectFn` 转给头端；头端冻结时只把带 health 的 weak 节切 `sync_frozen` | 主模拟；普通节不进入冻结态 | [[reference/components/freezable]]；[重定向](../../../raw/current/scripts/stategraphs/SGlunarthrall_plant_vine.lua#L3-L9)、[SetRedirectFn](../../../raw/current/scripts/components/freezable.lua#L133-L140)、[同步](../../../raw/current/scripts/stategraphs/SGlunarthrall_plant_vine.lua#L499-L560) |
 | 组件：burnable | 藤蔓节挂 burnable，燃烧 8×`PLANTMOB_BURNTIME_MULT`；工厂没有 `SetOnBurntFn`，烧完不自删 | 主模拟；清理仍由头端 `removetail` 驱动 | [[reference/components/burnable]]；[挂载](../../../raw/current/scripts/prefabs/lunarthrall_plant.lua#L618-L619)、[完成回调](../../../raw/current/scripts/components/burnable.lua#L291-L312) |
-| 组件：propagator | `MakeMediumBurnableCharacter` 除 burnable 外还调用 `MakeSmallPropagator`，并把 `acceptsheat=false`；藤蔓节因此带传播组件 | 主模拟；随角色燃烧 helper 安装，不单独由工厂挂载 | [[reference/components/propagator]]；[helper](../../../raw/current/scripts/standardcomponents.lua#L258-L268) |
-| 组件：health／combat／planarentity | 仅 weak 形态由 `makeweak` 追加；health 200，伤害经 `health.redirect` 转给头端 | 主模拟；头端带 `weakvine` 时 | [[reference/components/health]]、[[reference/components/combat]]、[[reference/components/planarentity]]；[makeweak](../../../raw/current/scripts/prefabs/lunarthrall_plant.lua#L535-L575)、[血量](../../../raw/current/scripts/tuning.lua#L7654) |
+| 组件：propagator | `MakeMediumBurnableCharacter` 除 burnable 外还调用 `MakeSmallPropagator`，并把 `acceptsheat=false`；藤蔓节因此带传播组件 | 主模拟；随角色燃烧 helper 安装，不单独由工厂挂载 | [[reference/components/propagator]]；[helper](../../../raw/current/scripts/standardcomponents.lua#L264-L274) |
+| 组件：health／combat／planarentity | 仅 weak 形态由 `makeweak` 追加；health 200，伤害经 `health.redirect` 转给头端 | 主模拟；头端带 `weakvine` 时 | [[reference/components/health]]、[[reference/components/combat]]、[[reference/components/planarentity]]；[makeweak](../../../raw/current/scripts/prefabs/lunarthrall_plant.lua#L535-L575)、[血量](../../../raw/current/scripts/tuning.lua#L7672) |
 | SG：SGlunar_grazer | 残骸的显示／散开／抛掷／掉落全部由宿主 SG 的 debris 状态驱动；离开 debris 状态时隐藏 | 主模拟；宿主 SG，客户端不执行这些方法 | [[reference/stategraphs/SGlunar_grazer|牧者状态图]]；[消散](../../../raw/current/scripts/stategraphs/SGlunar_grazer.lua#L150-L207)、[生成](../../../raw/current/scripts/stategraphs/SGlunar_grazer.lua#L209-L275)、[抛掷](../../../raw/current/scripts/stategraphs/SGlunar_grazer.lua#L377-L386) |
 | SG：SGlunarthrall_plant_vine | 节进入 `nub_idle`；头端移动时由 `onmovetailtask` 切 `nub_forward`／`nub_reverse`；`nub_spawn`／`nub_retract` 是头端状态 | 主模拟；头端与节共用同一 SG | Wiki 待建；[状态驱动](../../../raw/current/scripts/stategraphs/SGlunarthrall_plant_vine.lua#L12-L15)、[nub_idle](../../../raw/current/scripts/stategraphs/SGlunarthrall_plant_vine.lua#L409-L430) |
 | SG：SGbigshadowtentacle | 血滴生成的触手用 `arrive`／`idle`／`leave`；30 秒 `testremove` 后离场 | 主模拟；独立实体 | Wiki 待建；[leave](../../../raw/current/scripts/stategraphs/SGbigshadowtentacle.lua#L32-L45) |
@@ -106,7 +106,7 @@ end
 - **边界：菌树焦壳的双清理**：`animover` 与“动画长度＋1 帧”兜底同时存在，后者在构造时取当前动画长度；复用到更长动画时不能只依赖 `animover`，否则离屏睡眠可能留下实体。[兜底](../../../raw/current/scripts/prefabs/mushtree_webbed.lua#L244-L247)
 - **边界：地裂注册不带 assets**：bank/build 依赖宿主 `nightmaregrowth` 的 `anim/nightmaregrowth.zip`；自定义加载路径要显式声明该资源。`OnGround`＋`LAYER_BACKGROUND`＋SortOrder 3 也假定它贴地。[注册](../../../raw/current/scripts/prefabs/nightmaregrowth.lua#L262-L263)、[宿主资源](../../../raw/current/scripts/prefabs/nightmaregrowth.lua#L1-L4)、[层次](../../../raw/current/scripts/prefabs/nightmaregrowth.lua#L173-L175)
 - **边界：牧者残骸的变体号不是 netvar**：`variation` 只在主模拟赋值，客户端工厂在 `SetPristine` 后早退，不持有该字段；客户端看到的是联网实体同步后的动画，不要在客户端读 `inst.variation` 做逻辑。[赋值](../../../raw/current/scripts/prefabs/lunar_grazer.lua#L578-L581)
-- **边界：`MakeInventoryPhysics` 不是 inventoryitem**：残骸只获得物理体（COLLISION.ITEMS），没有 inventoryitem 组件，不能当可拾取物。[物理](../../../raw/current/scripts/standardcomponents.lua#L371-L390)
+- **边界：`MakeInventoryPhysics` 不是 inventoryitem**：残骸只获得物理体（COLLISION.ITEMS），没有 inventoryitem 组件，不能当可拾取物。[物理](../../../raw/current/scripts/standardcomponents.lua#L379-L398)
 
 ## 验证记录
 
@@ -115,6 +115,7 @@ end
 - 游戏运行：未运行。
 - 结构检查：validate_page 通过（0 issue；123 行、27942 字节，complex 档 400 行／32768 字节内）；validate_source_links --strict 通过（111 处行引用、0 error／0 warning）；Lua 示例另存临时文件经 `parser_probe.exe --syntax-only` 通过（只查语法，未执行，临时文件已删）。
 - 未覆盖：各动画包的实际帧数与视觉、客户端动画同步细节、专服实际表现、宿主本体战斗链与掉落、`minotaur_blood_big` 21 帧回调与 `animover` 的实际先后、多客户端晚加入表现。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

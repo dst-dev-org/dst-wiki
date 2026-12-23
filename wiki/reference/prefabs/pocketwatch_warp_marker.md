@@ -1,13 +1,13 @@
 ---
 title: "怀表与传送门附属表现 FX 族（pocketwatch_warp_marker 等 5 注册）"
 created: "2026-11-04"
-updated: "2026-11-15"
+updated: "2026-12-20"
 type: prefab
 summary: "两个宿主文件里的五个 FX 子注册：倒走表历史标记与溯源表标记，以及时间裂缝入口的前／地下叠层和到达落地表现；逐项核验工厂、端分界、全部生成点、父挂与清理。"
 aliases: ["pocketwatch_warp_marker", "pocketwatch_recall_marker", "pocketwatch_portal_entrance_overlay", "pocketwatch_portal_entrance_underlay", "pocketwatch_portal_exit_fx", "怀表与传送门附属表现", "时间裂缝传送门表现", "怀表标记特效", "传送门落地特效"]
 tags: [prefab, fx, network-sync, server-client]
 size_class: complex
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/pocketwatch.lua", "prefabs/pocketwatch_portal.lua", "prefabs/pocketwatch_common.lua", "prefabs/wanda.lua", "components/positionalwarp.lua", "components/teleporter.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilsonghost.lua", "entityscript.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -23,7 +23,7 @@ status: active
 - 重要副作用：两个 marker 用 `Network:SetClassifiedTarget` 只复制给目标玩家，并在本地主机用 alpha 0 隐藏；overlay／underlay 用 `SetParent` 挂到 entrance（未 `AddChild`，引擎级联未核验）；exit_fx 自带 Light 与两个 netvar，没有父挂。五个注册都不结算伤害、不执行传送。
 - 修改边界：物品与传送门玩法（施法、冷却、分片迁移、入口 10 秒计时）不在本页；本页只到工厂、端分界、生成点、父挂与清理。怀表主体见 [[reference/components/pocketwatch|pocketwatch]]、[[reference/components/recallmark#关键接口|recallmark]]，传送见 [[reference/components/teleporter#生命周期|teleporter]]。
 
-名称核验：五个注册名在 `languages/chinese_s.po` 的 `STRINGS.NAMES` 中均无键，标题与别名是已核验效果描述。可作定位的只有宿主名：`pocketwatch_portal_entrance` 与 `pocketwatch_portal_exit` 同译“时间裂缝”、`pocketwatch_recall`“溯源表”、`pocketwatch_warp`“倒走表”（[L347149-L347177](../../../raw/current/scripts/languages/chinese_s.po#L347149-L347177)）。`pocketwatch_portal_exit_fx` 在工厂里 `SetPrefabNameOverride("pocketwatch_portal_exit")`（[L484](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L484)），显示名解析会命中宿主键；这不是该 FX 注册自己的官方名（[解析顺序](../../../raw/current/scripts/entityscript.lua#L687-L691)）。
+名称核验：五个注册名在 `languages/chinese_s.po` 的 `STRINGS.NAMES` 中均无键，标题与别名是已核验效果描述。可作定位的只有宿主名：`pocketwatch_portal_entrance` 与 `pocketwatch_portal_exit` 同译“时间裂缝”、`pocketwatch_recall`“溯源表”、`pocketwatch_warp`“倒走表”（[L349854-L349882](../../../raw/current/scripts/languages/chinese_s.po#L349854-L349882)）。`pocketwatch_portal_exit_fx` 在工厂里 `SetPrefabNameOverride("pocketwatch_portal_exit")`（[L484](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L484)），显示名解析会命中宿主键；这不是该 FX 注册自己的官方名（[解析顺序](../../../raw/current/scripts/entityscript.lua#L687-L691)）。
 
 ## 注册与构造
 
@@ -49,7 +49,7 @@ status: active
 | `pocketwatch_recall_marker` | 仅 `recallmarker_create` 的 `SpawnPrefab`（[pocketwatch_common L121](../../../raw/current/scripts/prefabs/pocketwatch_common.lua#L121)）；`MakeRecallMarkable` 在标记写入、放入背包、主人复活与 0 秒初始化时调用它（[L143-L158](../../../raw/current/scripts/prefabs/pocketwatch_common.lua#L143-L158)），`pocketwatch_recall` 与 `pocketwatch_portal` 都通过 helper 安装（[pocketwatch L303](../../../raw/current/scripts/prefabs/pocketwatch.lua#L303)、[portal L120](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L120)）。 | 无。位置取同分片标记坐标并随机旋转（[L119-L124](../../../raw/current/scripts/prefabs/pocketwatch_common.lua#L119-L124)）。 | `RemoveMarker`：醒着播 `idle_pst`→`off` 后 0.5 秒 Remove，睡眠直接 Remove（[pocketwatch L177-L185](../../../raw/current/scripts/prefabs/pocketwatch.lua#L177-L185)）；掉落、主人死亡、怀表移除触发（[common L97-L111](../../../raw/current/scripts/prefabs/pocketwatch_common.lua#L97-L111)、[L126](../../../raw/current/scripts/prefabs/pocketwatch_common.lua#L126)）。 |
 | `pocketwatch_portal_entrance_overlay` | 仅 entrance 主模拟：生成后 `SetParent(inst.entity)` 并写 `inst.highlightchildren`（[portal L297-L299](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L297-L299)）。全 scripts 无其他生成点。 | 是：父挂 `pocketwatch_portal_entrance` 实体。 | 无自身清理；仅 `SetParent`（未 `AddChild`，`EntityScript.children` 循环覆盖不到，引擎级联未核验）；关闭路径先给两层播 `portal_entrance_pst` 再移除入口（[portal L166-L188](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L166-L188)）。 |
 | `pocketwatch_portal_entrance_underlay` | 同一主模拟段生成并 `SetParent`（[portal L300-L301](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L300-L301)）。全 scripts 无其他生成点。 | 是：父挂 entrance。 | 同上；自身只有 `persists=false`，没有 timer／`animover`。 |
-| `pocketwatch_portal_exit_fx` | 仅三处，均由玩家到达态生成并写 `(x, 4, z)`：SGwilson `pocketwatch_portal_land`（[L20813-L20830](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20813-L20830)）、SGwilson `pocketwatch_portal_fallout`（[L20878-L20891](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20878-L20891)）、SGwilsonghost `pocketwatch_portal_land`（[L554-L563](../../../raw/current/scripts/stategraphs/SGwilsonghost.lua#L554-L563)）。 | 无。 | `animqueueover`→`portal_fx_close`：播 `portal_exit_pst`、`KillSound("loop")`、灯灭、1 秒 Remove（[L437-L448](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L437-L448)、[L495](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L495)）；没有 `persists=false`。 |
+| `pocketwatch_portal_exit_fx` | 仅三处，均由玩家到达态生成并写 `(x, 4, z)`：SGwilson `pocketwatch_portal_land`（[L20901-L20918](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20901-L20918)）、SGwilson `pocketwatch_portal_fallout`（[L20966-L20979](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20966-L20979)）、SGwilsonghost `pocketwatch_portal_land`（[L554-L563](../../../raw/current/scripts/stategraphs/SGwilsonghost.lua#L554-L563)）。 | 无。 | `animqueueover`→`portal_fx_close`：播 `portal_exit_pst`、`KillSound("loop")`、灯灭、1 秒 Remove（[L437-L448](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L437-L448)、[L495](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L495)）；没有 `persists=false`。 |
 
 ## 关联机制导航
 
@@ -73,7 +73,7 @@ status: active
 
 - 前提与选择：目标端在主模拟、只需一次落地表现；选 `pocketwatch_portal_exit_fx` 而不是把 `pocketwatch_portal_exit` teleporter 搬来，因为前者自带灯光、音效与自删，后者只负责传送配对。
 - 生效与撤销：主模拟 `SpawnPrefab` 后把位置设为 `(x, 4, z)`；y=4 是原版的绝对高度，不是「玩家 y+4」。生成后不父挂，动画队列结束自动 `portal_exit_pst`＋1 秒 Remove；不要手动长期保留。
-- 原版依据：[SGwilson 的 land／fallout](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20813-L20891) 与 [SGwilsonghost 的 land](../../../raw/current/scripts/stategraphs/SGwilsonghost.lua#L554-L563) 都是「到达 → 在玩家位置生成」；[teleporter 的到达覆写](../../../raw/current/scripts/components/teleporter.lua#L311-L323) 是这条链的入口。
+- 原版依据：[SGwilson 的 land／fallout](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20901-L20979) 与 [SGwilsonghost 的 land](../../../raw/current/scripts/stategraphs/SGwilsonghost.lua#L554-L563) 都是「到达 → 在玩家位置生成」；[teleporter 的到达覆写](../../../raw/current/scripts/components/teleporter.lua#L311-L323) 是这条链的入口。
 
 ```lua
 -- 服务端：自定义传送到达点补一次时间裂缝出口表现
@@ -96,12 +96,12 @@ end
 
 - **误区：两个 marker 可以互换给 `positionalwarp:SetMarker`**：warp marker 有 `SetMarkerViewer`／`ShowMarker()`／`HideMarker`，recall marker 只有 `ShowMarker(viewer)`／`RemoveMarker`；`UpdateMarker` 会调无参 `ShowMarker`／`HideMarker`，换用 recall marker 会因缺少 `HideMarker` 报错。[协议](../../../raw/current/scripts/components/positionalwarp.lua#L57-L58)、[调用](../../../raw/current/scripts/components/positionalwarp.lua#L81-L93)、[两组接口](../../../raw/current/scripts/prefabs/pocketwatch.lua#L317-L332)
 - **边界：`SetClassifiedTarget` 不是删除**：两个 marker 仍以联网实体存在，只是复制目标受限；本机主机再用 `OverrideMultColour(...,0)` 做视觉隐藏，客户端实际访问与删除语义不同。[warp](../../../raw/current/scripts/prefabs/pocketwatch.lua#L309-L315)、[recall](../../../raw/current/scripts/prefabs/pocketwatch.lua#L169-L175)
-- **边界：overlay／underlay 没有自己的回收**：它们没有 timer／`animover`，生命周期挂在 entrance 上；但两层只 `SetParent`（未 `AddChild`），`EntityScript:Remove` 的 children 循环覆盖不到，引擎级联未核验；关闭路径会先播 `portal_entrance_pst`，非关闭路径移除父实体时是否补播退场未运行核验。[递归删除](../../../raw/current/scripts/entityscript.lua#L1779-L1784)、[关闭路径](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L166-L188)
+- **边界：overlay／underlay 没有自己的回收**：它们没有 timer／`animover`，生命周期挂在 entrance 上；但两层只 `SetParent`（未 `AddChild`），`EntityScript:Remove` 的 children 循环覆盖不到，引擎级联未核验；关闭路径会先播 `portal_entrance_pst`，非关闭路径移除父实体时是否补播退场未运行核验。[递归删除](../../../raw/current/scripts/entityscript.lua#L1787-L1792)、[关闭路径](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L166-L188)
 - **边界：exit_fx 不是 portal 生成的**：`pocketwatch_portal_entrance` 只生成 `pocketwatch_portal_exit` teleporter；`exit_fx` 由玩家 SG 的 `pocketwatch_portal_land`／`pocketwatch_portal_fallout` 生成，触点是 teleporter 的 `overrideteleportarrivestate`。[SpawnExit](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L205-L220)、[到达态](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L425-L429)
-- **边界：exit_fx 是五者中唯一没有 `persists=false` 的**：它靠 `animqueueover` 后 1 秒 Remove，`Remove` 才会把 `persists` 置 false；播放期间存档或休眠后的恢复未核验。[默认持久化](../../../raw/current/scripts/entityscript.lua#L222)、[移除置 false](../../../raw/current/scripts/entityscript.lua#L1793-L1797)、[工厂未设置](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L450-L505)
+- **边界：exit_fx 是五者中唯一没有 `persists=false` 的**：它靠 `animqueueover` 后 1 秒 Remove，`Remove` 才会把 `persists` 置 false；播放期间存档或休眠后的恢复未核验。[默认持久化](../../../raw/current/scripts/entityscript.lua#L222)、[移除置 false](../../../raw/current/scripts/entityscript.lua#L1801-L1805)、[工厂未设置](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L450-L505)
 - **边界：exit_fx 的灯在客户端靠 `lightdirty` 启动**：工厂初始 `_islighton=true`，但渐亮任务只在 dirty 回调里建立；专用服务器客户端能否在首次复制时收到该 dirty，未运行核验。[netvar](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L477-L482)、[客户端监听](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L486-L492)
 - **误区：用 `prefabs` 依赖表反推生成点**：warp marker 被怀表依赖表声明却只由旺达的 positionalwarp 生成；recall marker 与 exit_fx 都不在对应文件的依赖表里，仍分别由怀表 helper 与玩家 SG 生成。[依赖声明](../../../raw/current/scripts/prefabs/pocketwatch.lua#L13-L24)、[portal 依赖](../../../raw/current/scripts/prefabs/pocketwatch_portal.lua#L22-L27)
-- **名称边界**：五个注册名都没有 `STRINGS.NAMES` 键；`exit_fx` 的显示名经 `SetPrefabNameOverride` 借宿主 `pocketwatch_portal_exit` 的“时间裂缝”，不能把它当成本注册的官方名。[po](../../../raw/current/scripts/languages/chinese_s.po#L347149-L347177)
+- **名称边界**：五个注册名都没有 `STRINGS.NAMES` 键；`exit_fx` 的显示名经 `SetPrefabNameOverride` 借宿主 `pocketwatch_portal_exit` 的“时间裂缝”，不能把它当成本注册的官方名。[po](../../../raw/current/scripts/languages/chinese_s.po#L349854-L349882)
 
 ## 验证记录
 
@@ -114,3 +114,4 @@ end
 
 返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

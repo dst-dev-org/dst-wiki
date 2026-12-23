@@ -1,12 +1,12 @@
 ---
 title: "灵魂罐（wortox_souljar）"
 created: "2026-11-16"
-updated: "2026-11-16"
+updated: "2026-12-20"
 type: prefab
 summary: "沃拓克斯的单格灵魂容器：只收带 soul 且无 nosouljar 标签的灵魂，容量按内容堆叠上限求和并借 finiteuses 只做百分比显示；被无技能者携带或丢在地上会按 30 秒节奏漏魂，只有带 wortox_souljar_1 技能的持有者能开罐且不漏。"
 aliases: ["wortox_souljar", "灵魂罐", "魂罐", "灵魂瓶", "装灵魂的罐子", "灵魂容器"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/wortox_souljar.lua", "containers.lua", "components/container.lua", "components/waterproofer.lua", "components/inventory.lua", "actions.lua", "prefabs/wortox.lua", "prefabs/wortox_nabbag.lua", "prefabs/skilltree_wortox.lua", "recipes.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：单一注册 `wortox_souljar`（[注册](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L238)），沃拓克斯存放灵魂的单格容器。收纳范围由共享容器配置的 `itemtestfn` 决定：**带 `soul` 标签且不带 `nosouljar` 标签**（[收纳测试](../../../raw/current/scripts/containers.lua#L2011-L2013)）。
-- 名称：`STRINGS.NAMES.WORTOX_SOULJAR`＝灵魂罐（msgid `Soul Jar`，[po](../../../raw/current/scripts/languages/chinese_s.po#L352605-L352607)）。
+- 名称：`STRINGS.NAMES.WORTOX_SOULJAR`＝灵魂罐（msgid `Soul Jar`，[po](../../../raw/current/scripts/languages/chinese_s.po#L355360-L355362)）。
 - 优先使用：查灵魂物品本身、灵魂跳与治疗链读 [[reference/prefabs/wortox-soul]]；查食魂／灵魂标记读 [[reference/components/soul]]、[[reference/components/souleater]]；查纳袋如何读取罐内灵魂数读 [[reference/prefabs/wortox-nabbag]]；本页只写罐的容量、泄漏、开合、破坏与技能门禁。
 - 重要副作用：**丢在地上就会漏魂**——泄漏判据里"有主人且主人带 `wortox_souljar_1` 技能"只是免除条件之一，无主人时照漏；罐被打开时暂停泄漏，关闭后重新计时。
 - 修改边界：`wortox_soul` 是**另一条注册**（投掷投射物、地面治疗），与本罐不合并；沃拓克斯侧的携带超载口径、超载基数 20 与每罐 +5 的加算在角色侧（本库暂无人物页，源码入口 `prefabs/wortox.lua`），本页只记接口字段 `soulcount`。
@@ -38,7 +38,7 @@ status: active
 |---|---|---|---|
 | 组件：`container` | 单格储物；`itemtestfn` 决定能收什么，开放状态影响泄漏与图像 | 双端（widget 经 `widgetsetup` 复制到客户端 container replica） | [收纳测试](../../../raw/current/scripts/containers.lua#L2011-L2013) |
 | 组件：`inventoryitem` | `canonlygoinpocket = true`：不能进背包溢出栏，只进口袋格 | 主模拟设置；溢出校验读该字段 | [设置](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L196-L197)、[溢出校验](../../../raw/current/scripts/components/inventory.lua#L801-L810) |
-| 组件：`waterproofer` | pristine 加标签、主模拟挂组件并把效果设为 0：罐自身不积湿，也不给携带者贡献防水 | 双端标签；效果 0 见库存防水求和 | [实现](../../../raw/current/scripts/components/waterproofer.lua#L1-L28)、[求和](../../../raw/current/scripts/components/inventory.lua#L2714-L2738) |
+| 组件：`waterproofer` | pristine 加标签、主模拟挂组件并把效果设为 0：罐自身不积湿，也不给携带者贡献防水 | 双端标签；效果 0 见库存防水求和 | [实现](../../../raw/current/scripts/components/waterproofer.lua#L1-L28)、[求和](../../../raw/current/scripts/components/inventory.lua#L2740-L2764) |
 | 组件：`finiteuses` | `SetUses(0)`＋`SetDoesNotStartFull(true)`，仅把"内容占比"画成耐久条 | 主模拟；被 `UpdatePercent` 写百分比 | [装配](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L208-L210)、[写入](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L61-L67) |
 | 组件：`workable` | 锤子 3 下：每下漏 4–6 枚并播受击动画；最后一下掉落内容物、生成 `collapse_small` 并移除罐 | 主模拟 | [工作](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L144-L153)、[收尾](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L130-L142) |
 | 组件：`lootdropper` | 破坏收尾时先 `DropLoot`（罐本身没有战利品表），再把容器内容全部掉出 | 主模拟 | [收尾](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L130-L142) |
@@ -63,7 +63,7 @@ status: active
 | 判定 | 结论 | 证据 |
 |---|---|---|
 | 什么时候漏 | 罐内有魂、且"无主人／主人没有技能树组件／主人未激活 `wortox_souljar_1`"三者任一成立，并且罐**没被打开** | [判据](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L69-L81) |
-| 漏的节奏 | `DoPeriodicTask(TUNING.SKILLS.WORTOX.SOULJAR_LEAK_TIME, LeakSouls, 首次延迟)`；周期 30 秒，首次延迟是 15–30 秒随机（`(0.5~1.0)×30`） | [排程](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L71-L75)、[调值](../../../raw/current/scripts/tuning.lua#L7442-L7443) |
+| 漏的节奏 | `DoPeriodicTask(TUNING.SKILLS.WORTOX.SOULJAR_LEAK_TIME, LeakSouls, 首次延迟)`；周期 30 秒，首次延迟是 15–30 秒随机（`(0.5~1.0)×30`） | [排程](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L71-L75)、[调值](../../../raw/current/scripts/tuning.lua#L7460-L7461) |
 | 漏多少 | 每次 `LeakSouls` 从容器里找第一叠满足 `IsSoul` 的物品，按数量逐枚取出（`DropItemAt` 内部非整叠取出），每次 1 枚；`IsSoul` 只看 `prefab == "wortox_soul"`，所以别的 `soul` 标签物品能被收纳、能被计数，却永远漏不出来 | [漏出](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L14-L39)、[取单枚](../../../raw/current/scripts/components/container.lua#L1009-L1053)、[丢出](../../../raw/current/scripts/components/container.lua#L247-L267) |
 | 漏出表现 | 非锤击路径下给小形态（`MakeSmallVisual`）；若罐无主人且没打开，再播 `rattle` 动画与漏气音 | [表现](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L24-L38) |
 | 什么时候停 | 罐被打开、被清空、或主人带技能时取消任务并记录当前占比；实体移除时置 `leaksoulstaskstopper` 阻止当帧重建 | [停止](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L71-L81)、[移除](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L155-L161) |
@@ -72,7 +72,7 @@ status: active
 
 - 打开：背包图换成 `wortox_souljar_open`；不在手上时播 `lidoff`→`lidoff_idle`、播开盖音并重算占比，在手上时只切 `lidoff_idle`（[Open](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L103-L116)）。关闭对称：换回默认图、`lidon`→`idle`、关盖音，再重算（[Close](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L118-L128)）。
 - 开罐门禁：目标带 `souljar` 标签时，打开者必须激活 `wortox_souljar_1`，否则返回 `NOTSOULJARHANDLER`（[门禁](../../../raw/current/scripts/actions.lua#L1024-L1033)）。
-- 灵魂跳结算（尝试）：打开罐子时若打开者身上还有未结算的免费跳计时（`finishportalhoptask` 存在），立即调用 `TryToPortalHop(1, true)` **尝试**结算这一跳；往罐里放灵魂的同一分支也要求背包内同种灵魂**超过 1 枚**才尝试。该分支顺序是——先过容器限制（`RESTRICTED`）、角色权限（如 `NOTSOULJARHANDLER`）与 `INUSE` 等前置门禁，**再尝试**结算未完成的灵魂跳，之后才做入槽校验与实际 `GiveItem`。调用方忽略返回值：`TryToPortalHop` 会复查原版 `wortox_soul` 数量，少于 1 即返回 false、不执行 `FinishPortalHop`，这一跳并未结清（放入带 `soul` 标签的自定义物品时，同类数量门槛与原版魂余量检查可能得出不同结果）；结算成功后的入槽失败（`NOTALLOWED`）或 `GiveItem` 失败不会回滚（[开罐结算](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L113-L115)、[放入顺序](../../../raw/current/scripts/actions.lua#L2512-L2587)、[复查与完成](../../../raw/current/scripts/prefabs/wortox.lua#L170-L172)）。
+- 灵魂跳结算（尝试）：打开罐子时若打开者身上还有未结算的免费跳计时（`finishportalhoptask` 存在），立即调用 `TryToPortalHop(1, true)` **尝试**结算这一跳；往罐里放灵魂的同一分支也要求背包内同种灵魂**超过 1 枚**才尝试。该分支顺序是——先过容器限制（`RESTRICTED`）、角色权限（如 `NOTSOULJARHANDLER`）与 `INUSE` 等前置门禁，**再尝试**结算未完成的灵魂跳，之后才做入槽校验与实际 `GiveItem`。调用方忽略返回值：`TryToPortalHop` 会复查原版 `wortox_soul` 数量，少于 1 即返回 false、不执行 `FinishPortalHop`，这一跳并未结清（放入带 `soul` 标签的自定义物品时，同类数量门槛与原版魂余量检查可能得出不同结果）；结算成功后的入槽失败（`NOTALLOWED`）或 `GiveItem` 失败不会回滚（[开罐结算](../../../raw/current/scripts/prefabs/wortox_souljar.lua#L113-L115)、[放入顺序](../../../raw/current/scripts/actions.lua#L2513-L2588)、[复查与完成](../../../raw/current/scripts/prefabs/wortox.lua#L170-L172)）。
 - 技能开关时：激活 `wortox_souljar_1` 会对背包内每只罐调 `UpdatePercent`（停漏）；撤销时先把罐关掉再重算（[技能回调](../../../raw/current/scripts/prefabs/skilltree_wortox.lua#L657-L676)、[helper](../../../raw/current/scripts/prefabs/skilltree_wortox.lua#L51-L64)）。
 
 ## 破坏
@@ -119,6 +119,7 @@ end)
 - 源码审阅：2026-11-16，Steam buildid 26474873。核验单一注册 `wortox_souljar` 的工厂分段、容器参数与收纳测试、容量求和与显示、泄漏判据／节奏／落点、开合与灵魂跳结算、锤击三段、技能 1/2 的回调接线、纳袋与角色的 `soulcount` 消费；名称核验 `STRINGS.NAMES.WORTOX_SOULJAR`＝灵魂罐。
 - 未覆盖：`wortox_souljar_3` 的魂矛伤害链、沃拓克斯超载结算全链、`ui_wortox_souljar_1x1` 界面动画内容、客户端 container replica 的收纳提示时序。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

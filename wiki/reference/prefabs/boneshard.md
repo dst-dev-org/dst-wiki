@@ -1,12 +1,12 @@
 ---
 title: 骨头碎片（boneshard）
 created: "2026-11-10"
-updated: "2026-11-20"
+updated: "2026-12-20"
 type: prefab
 summary: 单文件注册的可堆叠骨材：堆叠走组件默认 20、可当雪人装饰（表内 canflip）、作祟只弹飞；没有 edible／fuel／tradable／bait 接线。本页列清骨堆、骷髅、骨鱼与石化树的实掉条件，以及配方消费和"能进锅但只算 inedible 权重"的烹饪门禁。
 aliases: ["boneshard", "骨头碎片", "Bone Shards", "骨片", "骨材"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/boneshard.lua", "components/stackable.lua", "components/snowmandecoratable.lua", "components/edible.lua", "standardcomponents.lua", "prefabs/houndbone.lua", "prefabs/houndmound.lua", "prefabs/shallow_grave.lua", "prefabs/skeleton.lua", "prefabs/scorched_skeleton.lua", "prefabs/dead_sea_bones.lua", "prefabs/klaus_sack.lua", "prefabs/catcoon.lua", "prefabs/tumbleweed.lua", "prefabs/tree_rock_data.lua", "prefabs/tree_rocks.lua", "prefabs/spoiledfood.lua", "cooking.lua", "preparedfoods.lua", "containers.lua", "components/cooker.lua", "components/stewer.lua", "recipes.lua", "componentactions.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -30,17 +30,17 @@ status: active
 
 ### 名称与实显
 
-简中 `.po` 键 `NAMES.BONESHARD`＝骨头碎片（英文 `Bone Shards`，复数不体现在中文）。[BONESHARD](../../../raw/current/scripts/languages/chinese_s.po#L339915-L339917)
+简中 `.po` 键 `NAMES.BONESHARD`＝骨头碎片（英文 `Bone Shards`，复数不体现在中文）。[BONESHARD](../../../raw/current/scripts/languages/chinese_s.po#L342565-L342567)
 
 ## 数值与参数
 
 | 项 | 实际值 | 证据 |
 |---|---|---|
 | 堆叠上限 | 20（`stackable` 构造默认 `TUNING.STACK_SIZE_MEDITEM`；本文件未显式设） | [默认值](../../../raw/current/scripts/components/stackable.lua#L23-L34)、[tuning](../../../raw/current/scripts/tuning.lua#L81-L83) |
-| 浮水 | 尺寸 `small`、垂直偏移 0.15、缩放 0.8 | [调用](../../../raw/current/scripts/prefabs/boneshard.lua#L21)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1772-L1791) |
+| 浮水 | 尺寸 `small`、垂直偏移 0.15、缩放 0.8 | [调用](../../../raw/current/scripts/prefabs/boneshard.lua#L21)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1565-L1584) |
 | 拾取音 | `rock` | [L19](../../../raw/current/scripts/prefabs/boneshard.lua#L19) |
 | 雪人装饰 | 表内有项，`canflip=true`（可翻转）；bank／build 都是 `bone_shards` | [表项](../../../raw/current/scripts/components/snowmandecoratable.lua#L12) |
-| 作祟 | `MakeHauntableLaunch`：只弹飞，不改堆叠、不破坏 | [调用](../../../raw/current/scripts/prefabs/boneshard.lua#L36)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1053-L1069) |
+| 作祟 | `MakeHauntableLaunch`：只弹飞，不改堆叠、不破坏 | [调用](../../../raw/current/scripts/prefabs/boneshard.lua#L36)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1064-L1096) |
 
 ## 关联机制导航
 
@@ -48,7 +48,7 @@ status: active
 |---|---|---|---|
 | `组件：stackable` | 承载 20 上限的合并栈；`SetStackSize` 会推 `stacksizechange` | 主模拟；上限未显式设，改数值要写 `maxsize` 到 `STACK_SIZE_*` | [[reference/components/stackable#关键接口]]；[组件默认](../../../raw/current/scripts/components/stackable.lua#L23-L34) |
 | `组件：snowmandecor` | 允许被装饰到雪人上；具体渲染数据按注册名 hash 查 `ITEM_DATA` | 主模拟挂组件；客户端拖动时 `GetItemData(hash(prefab))` 命中才画得出 | Wiki 待建；[挂载](../../../raw/current/scripts/prefabs/boneshard.lua#L34)、[表项](../../../raw/current/scripts/components/snowmandecoratable.lua#L12)、[取表](../../../raw/current/scripts/components/snowmandecoratable.lua#L147-L149) |
-| `组件：hauntable` | `MakeHauntableLaunch`（无参：必弹飞、默认冷却与 `HAUNT_TINY`） | 主模拟；弹飞会把 `inventoryitem.is_landed` 置 false | [[reference/components/hauntable#按效果选工厂]]；[Launch](../../../raw/current/scripts/standardcomponents.lua#L1053-L1069) |
+| `组件：hauntable` | `MakeHauntableLaunch`（无参：必弹飞、默认冷却与 `HAUNT_TINY`） | 主模拟；弹飞会把 `inventoryitem.is_landed` 置 false | [[reference/components/hauntable#按效果选工厂]]；[Launch](../../../raw/current/scripts/standardcomponents.lua#L1064-L1096) |
 | `API／数据：cooking.ingredients` | `AddIngredientValues({"boneshard"}, {inedible=1})` 把骨头碎片登记成锅料，只带 `inedible` 权重 1 | 模块加载期注册；`IsCookingIngredient` 据此放行进锅 | [[reference/components/edible#关键接口]]；[登记](../../../raw/current/scripts/cooking.lua#L151)、[判定](../../../raw/current/scripts/cooking.lua#L185-L187)、[锅的 itemtestfn](../../../raw/current/scripts/containers.lua#L373-L375) |
 | `缺失组件（否定断言）` | 无 `edible`／`cookable`／`fuel`／`burnable`／`tradable`／`bait`／`repairer` | 由 `prefabs/boneshard.lua` 全文（41 行）确认；对照同批 ash／charcoal 有 `edible` | [全文](../../../raw/current/scripts/prefabs/boneshard.lua#L6-L38) |
 
@@ -68,12 +68,12 @@ status: active
 | 滚草（`tumbleweed`） | 概率件（权重 0.1，约 0.1%，整株抽 3 次） | `MakeLoot` 的权重表里与其他杂物同池 | [权重](../../../raw/current/scripts/prefabs/tumbleweed.lua#L175-L183)、[抽取](../../../raw/current/scripts/prefabs/tumbleweed.lua#L213-L245) |
 | 石化树（`tree_rocks`） | 按区域权重，抽 5 次 | 沙漠区 `boneshard` 与 `rocks` 同为 10；月码头区 5（总 33）；洞穴区 5（总 69.5） | [权重表](../../../raw/current/scripts/prefabs/tree_rock_data.lua#L55-L58)、[抽取 5 次](../../../raw/current/scripts/prefabs/tree_rocks.lua#L126-L127) |
 | 腐烂的小鱼（`spoiledfood` 的 fish_small） | 与腐烂食物二选一（各权重 1，只抽 1 件） | 锤碎尸体时 `DropLoot` | [掉落设置](../../../raw/current/scripts/prefabs/spoiledfood.lua#L247-L253) |
-| 炼金转化（Wilson 炼金天赋，`transmute_boneshard`） | 1 个 | 消耗 2 个犬牙；`builder_skill=wilson_alchemy_10`，属制造而非掉落 | [配方](../../../raw/current/scripts/recipes.lua#L1491) |
+| 炼金转化（Wilson 炼金天赋，`transmute_boneshard`） | 1 个 | 消耗 2 个犬牙；`builder_skill=wilson_alchemy_10`，属制造而非掉落 | [配方](../../../raw/current/scripts/recipes.lua#L1501) |
 
 ## 用途与配方
 
-- **配方**（`recipes.lua` 实际登记）：弹弓骨框 `slingshot_frame_bone`×2、复活怀表 `pocketwatch_revive`×4（另需钟表匠）、钓具台 `tacklestation`×1、肥料 `fertilizer`×2、雨帽 `rainhat`×1、雨衣 `raincoat`×2、眼球伞帽 `eyebrellahat`×4、鞍角 `saddlehorn`×2、沙漠地皮 `turf_desertdirt`×1、冬宴肉汁 `wintercooking_gravy`×1、炼金转化两向：`transmute_houndstooth` 消耗骨头碎片×2 产出犬牙（本页的消耗端）、`transmute_boneshard` 消耗犬牙×2 产出骨头碎片（本页的获得端）；拆解回收：墓碑×2、骷髅护甲×10、骷髅帽×10。[slingshot_frame_bone](../../../raw/current/scripts/recipes.lua#L237)、[pocketwatch_revive](../../../raw/current/scripts/recipes.lua#L365)、[tacklestation](../../../raw/current/scripts/recipes.lua#L385)、[fertilizer](../../../raw/current/scripts/recipes.lua#L444)、[拆解](../../../raw/current/scripts/recipes.lua#L1666-L1676)
-- **烹饪的三层门禁。** ①**入锅**。骨头碎片通过 `AddIngredientValues({"boneshard"}, {inedible=1})` 登记为食材，可放入未烧毁锅具的四个原料格。②**候选配方**。`tags.inedible` 按件累加，要求 `not tags.inedible` 的配方会失配。[[reference/prefabs/crockpot-wet-goop#锅具候选与产出|潮湿黏糊]]（`wetgoop`）恒真，优先级 −10，有更高优先级的匹配就会被筛掉。四块骨头碎片满足 [[reference/prefabs/crockpot-beefalo-feed-and-treat#配方与基础收益|蒸树枝]]（`beefalofeed`，−5），两土豆＋一树枝＋一块骨头碎片满足花式回旋块茎（`potatotornado`，10）。树枝与骨头碎片各计 1 点，合用会超过炸鱼排的不可食值上限 1。③**直接火烤**。骨头碎片没有 `cookable`，`Cooker:CanCook` 拒绝。[登记](../../../raw/current/scripts/cooking.lua#L151)、[入锅过滤](../../../raw/current/scripts/containers.lua#L373-L375)、[候选筛选](../../../raw/current/scripts/cooking.lua#L238-L262)、[beefalofeed](../../../raw/current/scripts/preparedfoods.lua#L1034-L1049)、[potatotornado](../../../raw/current/scripts/preparedfoods.lua#L480-L490)、[fishsticks](../../../raw/current/scripts/preparedfoods.lua#L79-L83)、[wetgoop](../../../raw/current/scripts/preparedfoods.lua#L352-L362)
+- **配方**（`recipes.lua` 实际登记）：弹弓骨框 `slingshot_frame_bone`×2、复活怀表 `pocketwatch_revive`×4（另需钟表匠）、钓具台 `tacklestation`×1、肥料 `fertilizer`×2、雨帽 `rainhat`×1、雨衣 `raincoat`×2、眼球伞帽 `eyebrellahat`×4、鞍角 `saddlehorn`×2、沙漠地皮 `turf_desertdirt`×1、冬宴肉汁 `wintercooking_gravy`×1、炼金转化两向：`transmute_houndstooth` 消耗骨头碎片×2 产出犬牙（本页的消耗端）、`transmute_boneshard` 消耗犬牙×2 产出骨头碎片（本页的获得端）；拆解回收：墓碑×2、骷髅护甲×10、骷髅帽×10。[slingshot_frame_bone](../../../raw/current/scripts/recipes.lua#L237)、[pocketwatch_revive](../../../raw/current/scripts/recipes.lua#L365)、[tacklestation](../../../raw/current/scripts/recipes.lua#L385)、[fertilizer](../../../raw/current/scripts/recipes.lua#L444)、[拆解](../../../raw/current/scripts/recipes.lua#L1678-L1688)
+- **烹饪的三层门禁。** ①**入锅**。骨头碎片通过 `AddIngredientValues({"boneshard"}, {inedible=1})` 登记为食材，可放入未烧毁锅具的四个原料格。②**候选配方**。`tags.inedible` 按件累加，要求 `not tags.inedible` 的配方会失配。[[reference/prefabs/crockpot-wet-goop#锅具候选与产出|潮湿黏糊]]（`wetgoop`）恒真，优先级 −10，有更高优先级的匹配就会被筛掉。四块骨头碎片满足 [[reference/prefabs/crockpot-beefalo-feed-and-treat#配方与基础收益|蒸树枝]]（`beefalofeed`，−5），两土豆＋一树枝＋一块骨头碎片满足花式回旋块茎（`potatotornado`，10）。树枝与骨头碎片各计 1 点，合用会超过炸鱼排的不可食值上限 1。③**直接火烤**。骨头碎片没有 `cookable`，`Cooker:CanCook` 拒绝。[登记](../../../raw/current/scripts/cooking.lua#L151)、[入锅过滤](../../../raw/current/scripts/containers.lua#L373-L375)、[候选筛选](../../../raw/current/scripts/cooking.lua#L238-L262)、[beefalofeed](../../../raw/current/scripts/preparedfoods.lua#L1035-L1050)、[potatotornado](../../../raw/current/scripts/preparedfoods.lua#L480-L490)、[fishsticks](../../../raw/current/scripts/preparedfoods.lua#L79-L83)、[wetgoop](../../../raw/current/scripts/preparedfoods.lua#L352-L362)
 - **装饰与作祟**：可做雪人装饰（可翻转）；作祟只弹飞。[装饰表项](../../../raw/current/scripts/components/snowmandecoratable.lua#L12)
 
 ## 典型接入
@@ -97,11 +97,11 @@ end)
 ## 常见陷阱与限制
 
 - **锅具投料和篝火烤制各有门禁。** 骨头碎片已登记，未烧毁的烹饪锅允许入槽。`Cooker:CanCook` 要求物品带 `cookable`，因此篝火拒绝直接烤制骨头碎片。[登记](../../../raw/current/scripts/cooking.lua#L151)、[锅的过滤](../../../raw/current/scripts/containers.lua#L373-L375)、[篝火烤制门禁](../../../raw/current/scripts/components/cooker.lua#L12-L17)
-- **配方读取累计的不可食值。** 每块骨头碎片加 1，`GetIngredientValues` 按件累加。带 `not tags.inedible` 的配方失配后，仍会筛选同锅匹配的候选。[[reference/prefabs/crockpot-beefalo-feed-and-treat#配方与基础收益|蒸树枝]]以 −5 淘汰 −10 的[[reference/prefabs/crockpot-wet-goop#锅具候选与产出|潮湿黏糊]]。其他例子见[烹饪的三层门禁](#用途与配方)。[标签累加](../../../raw/current/scripts/cooking.lua#L217-L227)、[候选筛选](../../../raw/current/scripts/cooking.lua#L238-L262)、[beefalofeed](../../../raw/current/scripts/preparedfoods.lua#L1034-L1049)、[wetgoop](../../../raw/current/scripts/preparedfoods.lua#L352-L362)
+- **配方读取累计的不可食值。** 每块骨头碎片加 1，`GetIngredientValues` 按件累加。带 `not tags.inedible` 的配方失配后，仍会筛选同锅匹配的候选。[[reference/prefabs/crockpot-beefalo-feed-and-treat#配方与基础收益|蒸树枝]]以 −5 淘汰 −10 的[[reference/prefabs/crockpot-wet-goop#锅具候选与产出|潮湿黏糊]]。其他例子见[烹饪的三层门禁](#用途与配方)。[标签累加](../../../raw/current/scripts/cooking.lua#L217-L227)、[候选筛选](../../../raw/current/scripts/cooking.lua#L238-L262)、[beefalofeed](../../../raw/current/scripts/preparedfoods.lua#L1035-L1050)、[wetgoop](../../../raw/current/scripts/preparedfoods.lua#L352-L362)
 - 便携锅投料例见[[reference/prefabs/crockpot-bone-soup-and-moqueca#配料门槛与候选|骨头汤的碎片数量与不可食值条件]]。
 - **边界：堆叠 20 不是本文件写的**——`boneshard.lua` 只 `AddComponent("stackable")`，20 来自组件构造函数默认 `STACK_SIZE_MEDITEM`；要改请显式设 `maxsize`，别以为源码里写了 20。[默认值](../../../raw/current/scripts/components/stackable.lua#L23-L34)
 - **边界：雪人装饰要"组件＋表项"两件套**——物品侧要有 `snowmandecor`，渲染数据还要在 `snowmandecoratable.ITEM_DATA[hash(注册名)]` 里有项；缺表项时客户端 `GetItemData` 取不到、拖到雪人上画不出来。骨头碎片两者齐备且 `canflip=true`。[表项](../../../raw/current/scripts/components/snowmandecoratable.lua#L12)
-- **边界：作祟只弹飞**——`MakeHauntableLaunch` 不含砸碎或点燃段；不要照 `LaunchAndSmash`／`LaunchAndIgnite` 的命名推断它会破坏或起火。[helper](../../../raw/current/scripts/standardcomponents.lua#L1053-L1069)
+- **边界：作祟只弹飞**——`MakeHauntableLaunch` 不含砸碎或点燃段；不要照 `LaunchAndSmash`／`LaunchAndIgnite` 的命名推断它会破坏或起火。[helper](../../../raw/current/scripts/standardcomponents.lua#L1064-L1096)
 - **误区：有 `bait` 才可能被鼹鼠偷／进陷阱**——本注册没有 `bait` 也没有 `molebait`，两条都不成立；需要诱饵时用 ash／charcoal／gears 等带 `bait` 的物品。[全文](../../../raw/current/scripts/prefabs/boneshard.lua#L6-L38)
 
 ## 验证记录
@@ -111,5 +111,7 @@ end)
 - 结构检查：`validate_page.py` 与 `validate_source_links.py` 见交付回报。
 
 相关：[[reference/prefabs/clockwork-parts]]（同批机械零件）、[[reference/prefabs/fishmeat]]（鱼肉腐坏为变质鱼）、[[reference/prefabs/pond-fish]]（池塘鱼／鳗鱼腐坏链）、[[reference/prefabs/spoiled-food]]（锤碎变质鱼取骨片）。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/crafting-materials-index|通用材料与加工中间件（暂行索引）]]、[[index/reference/prefabs/index|Prefab 索引]]。

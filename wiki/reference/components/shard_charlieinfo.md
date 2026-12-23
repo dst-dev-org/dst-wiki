@@ -1,12 +1,12 @@
 ---
 title: "shard_charlieinfo"
 created: "2026-10-24"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: "component"
 summary: "shard_network 实体上的分片同步组件：持有查理击败状态的净变量，主分片消费更新事件、从分片收同步后转发世界事件并补发客户端成就 RPC。"
 aliases: ["查理状态跨分片同步", "shard_charlieinfo"]
 tags: ["component", "network-sync"]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/shard_charlieinfo.lua", "prefabs/shard_network.lua", "shardnetworking.lua", "networkclientrpc.lua", "prefabs/charlie_boss_trial.lua", "components/charlie_tracker.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -20,7 +20,7 @@ size_class: "simple"
 
 - 职责与适用：挂在 shard_network 实体（`TheWorld.shard`，服务端）上，持有净变量 `"shard_charlieinfo._isdefeated"`（dirty 事件 `ischarliedefeateddirty`）；查理击败状态的跨分片同步都在这里完成。[prefabs/shard_network.lua:42](../../../raw/current/scripts/prefabs/shard_network.lua#L42 [components/shard_charlieinfo.lua:21](../../../raw/current/scripts/components/shard_charlieinfo.lua#L21
 - 优先使用：world 侧读状态走 [[reference/components/charlie_tracker]] 门面；从分片玩法代码监听世界事件 `secondary_charlieinfoupdate`（净变量 dirty 时推送）。[components/shard_charlieinfo.lua:41](../../../raw/current/scripts/components/shard_charlieinfo.lua#L41
-- 重要副作用：置为已击败时分片各自向本分片全体客户端发 RPC `UpdateAccomplishment("charlie_defeated")`（客户端写 TheGenericKV 持久键）。[components/shard_charlieinfo.lua:30](../../../raw/current/scripts/components/shard_charlieinfo.lua#L30 [networkclientrpc.lua:1469](../../../raw/current/scripts/networkclientrpc.lua#L1469
+- 重要副作用：置为已击败时分片各自向本分片全体客户端发 RPC `UpdateAccomplishment("charlie_defeated")`（客户端写 TheGenericKV 持久键）。[components/shard_charlieinfo.lua:30](../../../raw/current/scripts/components/shard_charlieinfo.lua#L30 [networkclientrpc.lua:1500](../../../raw/current/scripts/networkclientrpc.lua#L1500
 - 修改边界：仅 master sim（构造 assert；shard_network 本身只在服务端创建）；设定状态不要直接 `set()` 净变量，走 `Shard_SyncCharlieDefeated` 链路。[components/shard_charlieinfo.lua:7](../../../raw/current/scripts/components/shard_charlieinfo.lua#L7 [shardnetworking.lua:309](../../../raw/current/scripts/shardnetworking.lua#L309
 
 ## 关键接口
@@ -29,7 +29,7 @@ size_class: "simple"
 |---|---|---|
 | `_isdefeated` | net_bool，dirty 事件 `ischarliedefeateddirty` | 主分片 set、从分片经网络同步；本组件的唯一状态。[components/shard_charlieinfo.lua:21](../../../raw/current/scripts/components/shard_charlieinfo.lua#L21 |
 | `IsCharlieDefeated()` | boolean | 读 `_isdefeated:value()`；charlie_tracker 的转发目标。[components/shard_charlieinfo.lua:23](../../../raw/current/scripts/components/shard_charlieinfo.lua#L23 |
-| `master_charlieinfoupdate`（世界事件，主分片监听） | data.isdefeated | 主分片上的更新入口：置净变量，已击败时补发成就 RPC。`Shard_SyncCharlieDefeated` 在主分片直接推此事件，从分片则经 SHARD_RPC 转到主分片再推。[components/shard_charlieinfo.lua:34](../../../raw/current/scripts/components/shard_charlieinfo.lua#L34 [shardnetworking.lua:309](../../../raw/current/scripts/shardnetworking.lua#L309 [networkclientrpc.lua:1620](../../../raw/current/scripts/networkclientrpc.lua#L1620 |
+| `master_charlieinfoupdate`（世界事件，主分片监听） | data.isdefeated | 主分片上的更新入口：置净变量，已击败时补发成就 RPC。`Shard_SyncCharlieDefeated` 在主分片直接推此事件，从分片则经 SHARD_RPC 转到主分片再推。[components/shard_charlieinfo.lua:34](../../../raw/current/scripts/components/shard_charlieinfo.lua#L34 [shardnetworking.lua:309](../../../raw/current/scripts/shardnetworking.lua#L309 [networkclientrpc.lua:1651](../../../raw/current/scripts/networkclientrpc.lua#L1651 |
 | `secondary_charlieinfoupdate`（世界事件，从分片推送） | data.isdefeated | 从分片净变量 dirty 时推送；当前快照无原版监听者，属预留/模组接入点。[components/shard_charlieinfo.lua:41](../../../raw/current/scripts/components/shard_charlieinfo.lua#L41 |
 
 同步时机（关键流程）：
@@ -73,3 +73,4 @@ end)
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 相关：[[reference/components/charlie_tracker]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

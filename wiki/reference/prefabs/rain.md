@@ -1,12 +1,12 @@
 ---
 title: "天气降水表现特效（rain／snow／pollen／lunarhail／caverain／caveacidrain）"
 created: "2026-11-04"
-updated: "2026-11-04"
+updated: "2026-12-20"
 type: prefab
 summary: "七个非联网天气 FX 的工厂、资源、驱动、跟随与池回收：地表雨雪花粉月雹、洞穴雨与酸雨，以及月雹落点。"
 aliases: ["rain", "snow", "pollen", "lunarhail", "lunarhaildrop", "caverain", "caveacidrain", "降水粒子", "天气粒子", "月雹落点"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/rain.lua", "prefabs/caverain.lua", "prefabs/caveacidrain.lua", "prefabs/snow.lua", "prefabs/pollen.lua", "prefabs/lunarhail.lua", "prefabs/lunarhaildrop.lua", "prefabs/raindrop.lua", "emitters.lua", "components/weather.lua", "components/caveweather.lua", "components/raindome.lua", "componentutil.lua", "components/map.lua", "components/acidlevel.lua", "components/worldstate.lua", "prefabs/forest_network.lua", "prefabs/cave_network.lua", "gamelogic.lua", "prefablist.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：`rain`／`snow`／`pollen`／`lunarhail`／`caverain`／`caveacidrain` 是六个“降水表现管理层”本地实体，各持一台 VFX 发射器，按天气组件写入的每 tick 粒子数发射；`lunarhaildrop` 是 `lunarhail` 单独池化的落点动画。七者都只有 `FX` 标签，不结算伤害、湿身或积雪。[rain](../../../raw/current/scripts/prefabs/rain.lua#L87-L112)、[lunarhaildrop](../../../raw/current/scripts/prefabs/lunarhaildrop.lua#L40-L59)
 - 优先使用：复现表现时看 `weather`／`caveweather` 如何写 `particles_per_tick` 与 `splashes_per_tick`；链路是“组件每帧写速率 → 实体累计发射/喷溅预算 → 池化落点”。[地表驱动](../../../raw/current/scripts/components/weather.lua#L1005-L1048)、[洞穴驱动](../../../raw/current/scripts/components/caveweather.lua#L651-L718)
 - 重要副作用：全部 `persists = false`、`SetCanSleep(false)`、无 `AddNetwork()`，只在非专用服生成；激活玩家时 `SetParent(player.entity)` 跟随，失活解绑，组件移除或喷溅速率归零时清池。[生成开关](../../../raw/current/scripts/components/weather.lua#L211-L216)、[跟随](../../../raw/current/scripts/components/weather.lua#L542-L563)
-- 修改边界：酸雨伤害由 `acidlevel` 结算，`caveacidrain` 只做表现；`lunarhaildrop` 也无伤害组件。七个注册名都无可用官方简中名（`STRINGS.NAMES.RAIN` 为 “Short Circuit／短路”，另有 `STRINGS.NAMES.ACIDRAIN`＝酸雨但不对应 `CAVEACIDRAIN`），标题与别名用效果描述＋注册名，非官方。[po](../../../raw/current/scripts/languages/chinese_s.po#L348554-L348557)
+- 修改边界：酸雨伤害由 `acidlevel` 结算，`caveacidrain` 只做表现；`lunarhaildrop` 也无伤害组件。七个注册名都无可用官方简中名（`STRINGS.NAMES.RAIN` 为 “Short Circuit／短路”，另有 `STRINGS.NAMES.ACIDRAIN`＝酸雨但不对应 `CAVEACIDRAIN`），标题与别名用效果描述＋注册名，非官方。[po](../../../raw/current/scripts/languages/chinese_s.po#L351259-L351262)
 
 ## 注册与构造
 
@@ -58,7 +58,7 @@ status: active
 
 - `rain`／`caverain`／`caveacidrain` 的 `SpawnPrefab(prefab)` 不做动态拼名：本地 `GetPooledFx(prefab, pool)` 只被 `SpawnRaindropAtXZ` 调用，实参是字面量 `"raindrop"` 或 `"acidraindrop"`；无字符串连接、无表查名。[rain 池与落点](../../../raw/current/scripts/prefabs/rain.lua#L53-L78)、[caverain](../../../raw/current/scripts/prefabs/caverain.lua#L54-L79)、[caveacidrain](../../../raw/current/scripts/prefabs/caveacidrain.lua#L54-L79)
 - `lunarhail` 同样只在两个字面量间选择：`TheWorld.Map:IsOceanAtPoint` 为真取 `"raindrop"`，否则取 `"lunarhaildrop"`；`lunarhaildrop` 自身以 `"lunarhaildrop"` 注册，并在父级 `prefabs` 依赖表中声明。[海陆选择](../../../raw/current/scripts/prefabs/lunarhail.lua#L76-L88)、[依赖表](../../../raw/current/scripts/prefabs/lunarhail.lua#L14-L18)
-- 检索范围：在 `raw/current/scripts` 全树对全部 `.lua` 运行 `SpawnPrefab("<七个注册名>")` 与字面注册名检索；`SpawnPrefab` 命中仅有 `weather.lua` 四行与 `caveweather.lua` 两行，`map/`、`worldgen/` 零命中，其余字面量还出现在 `prefablist.lua` 清单、`worldstate.lua` 类型名和 `lunarhail.lua` 子实体名等处。全链路唯一的动态名是世界网络 prefab 的 `savedata.map.prefab.."_network"`，与落点无关。[清单](../../../raw/current/scripts/prefablist.lua#L261-L265)、[类型名](../../../raw/current/scripts/components/worldstate.lua#L152-L157)
+- 检索范围：在 `raw/current/scripts` 全树对全部 `.lua` 运行 `SpawnPrefab("<七个注册名>")` 与字面注册名检索；`SpawnPrefab` 命中仅有 `weather.lua` 四行与 `caveweather.lua` 两行，`map/`、`worldgen/` 零命中，其余字面量还出现在 `prefablist.lua` 清单、`worldstate.lua` 类型名和 `lunarhail.lua` 子实体名等处。全链路唯一的动态名是世界网络 prefab 的 `savedata.map.prefab.."_network"`，与落点无关。[清单](../../../raw/current/scripts/prefablist.lua#L262-L266)、[类型名](../../../raw/current/scripts/components/worldstate.lua#L152-L157)
 
 ### 跟随与清理
 
@@ -91,6 +91,7 @@ status: active
 - 源码审阅：2026-11-04，steam-buildid:26335394。逐文件全读七个 prefab；核验 weather/caveweather 构造、驱动、跟随与清理，forest_network/cave_network 装配与 gamelogic 世界网络生成，raindome/componentutil 全局 helper，map 雨门禁，acidlevel 酸雨结算，worldstate 聚合，prefablist 清单，以及 chinese_s.po 名称键。`SpawnPrefab` 反查覆盖 `raw/current/scripts` 全树，`map/`、`worldgen/` 零命中。
 - 游戏运行：未运行；动画/贴图外观、音效和 `lunarhaildrop` 延迟复用表现未做运行验证。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 均通过（0 错 0 警）；无 Lua 示例，未跑 `parser_probe.exe`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

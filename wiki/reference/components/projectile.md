@@ -1,12 +1,12 @@
 ---
 title: "projectile"
 created: "2026-10-17"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "实体目标型投射物的追踪、命中与伤害归属，区分自身投掷和独立弹体。"
 aliases: ["projectile", "追踪弹", "吹箭速度", "远程弹体", "投射物命中"]
 tags: [component, item, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/projectile.lua", "components/weapon.lua", "components/combat.lua", "prefabs/blowdart.lua"]
 reliability: verified
 validation: source-reviewed
@@ -80,3 +80,4 @@ end)
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 相关：[[reference/components/complexprojectile]]；[[reference/components/weapon]]；[[reference/components/combat]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 components/combat.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 4 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

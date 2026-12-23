@@ -1,12 +1,12 @@
 ---
 title: "mood"
 created: "2026-10-19"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "控制群体发情的天数循环、季节校准与进入／退出回调，区分成员表现、实际繁殖和保存归一化。"
 aliases: ["延长牛群非发情等待", "牛群发情周期", "春季发情", "mood"]
 tags: [component, creature, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/mood.lua", "prefabs/beefaloherd.lua", "prefabs/beefalo.lua", "prefabs/penguinherd.lua", "prefabs/penguin.lua", "tuning.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：宿主侧管理 isinmood、以游戏天数计的切换计数、季节列表与进入／退出回调；原牛的 mood 在 beefaloherd 上，成员通过群体查询，不是每只牛自带该组件。[组件构造](../../../raw/current/scripts/components/mood.lua#L8-L27) [牛群安装](../../../raw/current/scripts/prefabs/beefaloherd.lua#L125-L139) [成员读取](../../../raw/current/scripts/prefabs/beefalo.lua#L246-L255)
+- 职责与适用：宿主侧管理 isinmood、以游戏天数计的切换计数、季节列表与进入／退出回调；原牛的 mood 在 beefaloherd 上，成员通过群体查询，不是每只牛自带该组件。[组件构造](../../../raw/current/scripts/components/mood.lua#L8-L27) [牛群安装](../../../raw/current/scripts/prefabs/beefaloherd.lua#L120-L134) [成员读取](../../../raw/current/scripts/prefabs/beefalo.lua#L246-L255)
 - 优先使用：首次配置 SetMoodTimeInDays，再设回调／季节；状态切换用 SetIsInMood，当前季节校准用 ValidateMood。只改后续等待见下文，避免重配方法直接重置当前状态。
 - 重要副作用：真正切换时执行宿主回调；原牛群启停 periodicspawner 并向成员发 entermood／leavemood，成员另改标签／外观。单独改 isinmood 会绕开协作。[切换](../../../raw/current/scripts/components/mood.lua#L114-L143) [牛群回调](../../../raw/current/scripts/prefabs/beefaloherd.lua#L28-L55) [成员消费者](../../../raw/current/scripts/prefabs/beefalo.lua#L292-L310)
 - 修改边界：enabled 与 worldsettingsenabled 分工不同；Enable(false) 退出状态但不暂停 cycles 扣天，进入状态仍受两个开关限制。发情只是繁殖条件之一，亲本、群体容量、密度和离屏另查 [[reference/components/herd]]／[[reference/components/periodicspawner]]。[扣天](../../../raw/current/scripts/components/mood.lua#L1-L5) [开关](../../../raw/current/scripts/components/mood.lua#L33-L49) [进入门禁](../../../raw/current/scripts/components/mood.lua#L114-L128)
@@ -38,7 +38,7 @@ status: active
 
 ### 季节、保存与宿主顺序
 
-普通循环到期可切换发情／等待，季节回调在匹配时按整季模式进入，离开匹配季节时只重置 seasonmood。原牛群注册春季、先 CheckForMoodChange，再排零延迟 ValidateMood 校准初始季节；不要每次查询或每帧调用 ValidateMood，否则可重复启动回调和覆盖剩余计数。[季节逻辑](../../../raw/current/scripts/components/mood.lua#L51-L89) [牛群初始化](../../../raw/current/scripts/prefabs/beefaloherd.lua#L98-L100) [配置顺序](../../../raw/current/scripts/prefabs/beefaloherd.lua#L125-L139)
+普通循环到期可切换发情／等待，季节回调在匹配时按整季模式进入，离开匹配季节时只重置 seasonmood。原牛群注册春季、先 CheckForMoodChange，再排零延迟 ValidateMood 校准初始季节；不要每次查询或每帧调用 ValidateMood，否则可重复启动回调和覆盖剩余计数。[季节逻辑](../../../raw/current/scripts/components/mood.lua#L51-L89) [牛群初始化](../../../raw/current/scripts/prefabs/beefaloherd.lua#L94-L96) [配置顺序](../../../raw/current/scripts/prefabs/beefaloherd.lua#L120-L134)
 
 OnSave 按当前状态选 in/out multiplier，用剩余天数除以该倍率存 daysleft，并保存季节数组、inmood、version=2；这些倍率是保存／恢复的归一化尺度，不是每天扣天速度。OnLoad 恢复季节列表，先将 isinmood 设为保存值的反值，再 SetIsInMood 尝试恢复并触发相应回调；v2 用当前对应倍率乘 daysleft 并 RoundBiasedUp，无 version 的旧分支用 math.min。enabled、forcemood、length／wait 和世界开关仍由工厂配置。[保存／恢复](../../../raw/current/scripts/components/mood.lua#L149-L175)
 
@@ -48,7 +48,7 @@ OnSave 按当前状态选 in/out multiplier，用剩余天数除以该倍率存 
 
 ### 延长牛群后续非发情等待，不直接重置当前计数
 
-放目标模组 `modmain.lua`，无新资源，只处理 beefaloherd。原工厂已配置 length／wait；仅把后续使用的 wait 乘 2，保留当前 daystomoodchange、状态、季节列表、回调和保存倍率，避免再次 SetMoodTimeInDays 无回调地写 isinmood=false。[原配置](../../../raw/current/scripts/prefabs/beefaloherd.lua#L125-L131) [参数消费](../../../raw/current/scripts/components/mood.lua#L99-L143) [重配副作用](../../../raw/current/scripts/components/mood.lua#L38-L49) [Hook](../../../raw/current/scripts/modutil.lua#L593-L599)
+放目标模组 `modmain.lua`，无新资源，只处理 beefaloherd。原工厂已配置 length／wait；仅把后续使用的 wait 乘 2，保留当前 daystomoodchange、状态、季节列表、回调和保存倍率，避免再次 SetMoodTimeInDays 无回调地写 isinmood=false。[原配置](../../../raw/current/scripts/prefabs/beefaloherd.lua#L120-L126) [参数消费](../../../raw/current/scripts/components/mood.lua#L99-L143) [重配副作用](../../../raw/current/scripts/components/mood.lua#L38-L49) [Hook](../../../raw/current/scripts/modutil.lua#L593-L599)
 
 ```lua
 AddPrefabPostInit("beefaloherd", function(inst)
@@ -60,7 +60,7 @@ AddPrefabPostInit("beefaloherd", function(inst)
 end)
 ```
 
-`2` 为后续等待倍率，单位是游戏天；快照默认 wait=20 时，后续普通退出或季节重置将使用 40，当前初始／已保存等待不因本行立即加倍。春季进入、forcemood 和世界禁用仍走原逻辑，原工厂的 ValidateMood 仍可能校准季节计数。本例不改普通发情 length，也不保证“所有发情间隔精确翻倍”。[默认值](../../../raw/current/scripts/tuning.lua#L879-L884) [重置](../../../raw/current/scripts/components/mood.lua#L99-L108) [切换](../../../raw/current/scripts/components/mood.lua#L114-L143)
+`2` 为后续等待倍率，单位是游戏天；快照默认 wait=20 时，后续普通退出或季节重置将使用 40，当前初始／已保存等待不因本行立即加倍。春季进入、forcemood 和世界禁用仍走原逻辑，原工厂的 ValidateMood 仍可能校准季节计数。本例不改普通发情 length，也不保证“所有发情间隔精确翻倍”。[默认值](../../../raw/current/scripts/tuning.lua#L885-L890) [重置](../../../raw/current/scripts/components/mood.lua#L99-L108) [切换](../../../raw/current/scripts/components/mood.lua#L114-L143)
 
 本例不改 multiplier，原计数仍按原归一化尺度存读，不把缩放后的 wait 再当当前剩余天数。新建／重载重新应用参数，停用并重载恢复后续工厂 wait，已存剩余天数仍按原规则处理；不是对既有存档计数的回滚或迁移。[存读](../../../raw/current/scripts/components/mood.lua#L149-L175)
 
@@ -71,7 +71,7 @@ end)
 - **给 beefalo 单独 AddComponent("mood") 就能控制发情**：实际成员从 herdmember 指向的群体取 mood，回调另管理 scarytoprey 与外观；新挂一个组件不接通这些消费者。[成员查询](../../../raw/current/scripts/prefabs/beefalo.lua#L246-L271) [表现回调](../../../raw/current/scripts/prefabs/beefalo.lua#L292-L310)
 - **Enable(false) 暂停剩余天数／forcemood 绕过世界禁用**：cycles 只看 worldsettingsenabled 和计数，进入仍要求两个开关；长期禁用与暂停剩余天数是不同需求。[扣天](../../../raw/current/scripts/components/mood.lua#L1-L5) [门禁](../../../raw/current/scripts/components/mood.lua#L114-L128)
 - **重配／ResetMood／ValidateMood 都是安全无副作用的统一重置**：重配直接改状态且不调退出，Reset 只处理 seasonmood，Validate 可重复整季进入；按目标选择，不让生成器与成员表现留在旧状态。[配置](../../../raw/current/scripts/components/mood.lua#L38-L49) [季节处理](../../../raw/current/scripts/components/mood.lua#L51-L83) [重置](../../../raw/current/scripts/components/mood.lua#L99-L108)
-- **改 mood 就决定全部产仔／攻击行为**：回调只接通部分路径，产仔仍有亲本／容量／密度与离屏门禁；牛成员读取 mood 还影响外观和其他消费者，本页未全面审校所有战斗／骑乘行为。[产仔资格](../../../raw/current/scripts/prefabs/beefaloherd.lua#L57-L81) [生成配置](../../../raw/current/scripts/prefabs/beefaloherd.lua#L133-L139)
+- **改 mood 就决定全部产仔／攻击行为**：回调只接通部分路径，产仔仍有亲本／容量／密度与离屏门禁；牛成员读取 mood 还影响外观和其他消费者，本页未全面审校所有战斗／骑乘行为。[产仔资格](../../../raw/current/scripts/prefabs/beefaloherd.lua#L57-L81) [生成配置](../../../raw/current/scripts/prefabs/beefaloherd.lua#L128-L134)
 
 ## 验证记录
 
@@ -85,3 +85,4 @@ end)
 - 游戏运行：未运行；初始春季／换季、普通循环／强制发情、禁用／重启、零等待回调重入、存读归一化／零延迟校准与多模组参数叠加待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

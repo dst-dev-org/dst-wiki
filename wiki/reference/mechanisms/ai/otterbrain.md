@@ -1,12 +1,12 @@
 ---
 title: "水獭掠夺者行为树（otterbrain）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: mechanism
 summary: "查水獭逃险、偷食、回窝储物和捕鱼的优先级，以及不同候选和提交冷却的门禁。"
 aliases: ["otterbrain", "水獭行为树", "水獭偷食", "水獭偷箱子", "水獭为什么不回窝"]
 tags: [mechanism, ai, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/otter.lua", "brains/otterbrain.lua", "components/inventory.lua", "components/thief.lua", "components/timer.lua", "bufferedaction.lua", "actions.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 
 ## 食物、偷窃与冷却
 
-- 没有 `ate_recently` 时先尝试吃地面肉，其次放下库存里可吃的食物，再找容器或角色库存。地面进食及普通拾取都在 20 内找存在至少 1 秒、非曼德拉草且有 `edible` 和库存件组件的物品。有家坐标时要求离家严格大于 3，执行时还要求物品未被持有。直接吃另要求是可吃的肉类，成功后设 60 秒饱食计时。普通拾取的食性检查只需要 `edible`，因此也可为储物拾起自己吃不了的食物。拾取、进食、把食物放下和采海带都在动作成功回调启动共用 3 至不足 7 秒的互动冷却。 [放食](../../../../raw/current/scripts/brains/otterbrain.lua#L28-L48) · [家坐标](../../../../raw/current/scripts/brains/otterbrain.lua#L12-L15) · [地面候选](../../../../raw/current/scripts/brains/otterbrain.lua#L50-L82) · [地面进食](../../../../raw/current/scripts/brains/otterbrain.lua#L84-L117) · [海带采摘](../../../../raw/current/scripts/brains/otterbrain.lua#L223-L243) · [草筏半径参数](../../../../raw/current/scripts/tuning.lua#L4169-L4171) · [饱食计时](../../../../raw/current/scripts/tuning.lua#L8229-L8233) · [段长](../../../../raw/current/scripts/tuning.lua#L19-L20)
+- 没有 `ate_recently` 时先尝试吃地面肉，其次放下库存里可吃的食物，再找容器或角色库存。地面进食及普通拾取都在 20 内找存在至少 1 秒、非曼德拉草且有 `edible` 和库存件组件的物品。有家坐标时要求离家严格大于 3，执行时还要求物品未被持有。直接吃另要求是可吃的肉类，成功后设 60 秒饱食计时。普通拾取的食性检查只需要 `edible`，因此也可为储物拾起自己吃不了的食物。拾取、进食、把食物放下和采海带都在动作成功回调启动共用 3 至不足 7 秒的互动冷却。 [放食](../../../../raw/current/scripts/brains/otterbrain.lua#L28-L48) · [家坐标](../../../../raw/current/scripts/brains/otterbrain.lua#L12-L15) · [地面候选](../../../../raw/current/scripts/brains/otterbrain.lua#L50-L82) · [地面进食](../../../../raw/current/scripts/brains/otterbrain.lua#L84-L117) · [海带采摘](../../../../raw/current/scripts/brains/otterbrain.lua#L223-L243) · [草筏半径参数](../../../../raw/current/scripts/tuning.lua#L4187-L4189) · [饱食计时](../../../../raw/current/scripts/tuning.lua#L8260-L8264) · [段长](../../../../raw/current/scripts/tuning.lua#L19-L20)
 - 两条偷窃候选都检查非 busy 及各自共用的偷窃冷却。容器分支查 20 内可开且未开的容器，合并可吃的槽位物品随机取一，累计超过 20 时在查完整个当前容器后才停止遍历。执行还查当前持有者没有被拿起或燃烧，容器仍可开且未开。角色分支查 10 内可通行点上的角色，从首个找到可吃物的角色库存中随机取一；自定义执行门要求目标仍被持有。两路缓冲都会复核原持有者，通用动作还要求距目标物严格小于 4。 [箱候选](../../../../raw/current/scripts/brains/otterbrain.lua#L119-L172) · [角色候选](../../../../raw/current/scripts/brains/otterbrain.lua#L175-L221) · [原持有者](../../../../raw/current/scripts/bufferedaction.lua#L39-L46) · [执行距离](../../../../raw/current/scripts/actions.lua#L812-L829)
 - 偷窃缓冲的成功和失败回调都尝试开 3 至不足 7 秒的同名计时。候选动作没有设置 `attack`，过通用防偷门才尝试从持有者放落选中的物品。找到候选、动作返回成功与物品真正离开容器是分开的阶段。 [两条冷却接线](../../../../raw/current/scripts/brains/otterbrain.lua#L155-L172) · [角色成功或失败](../../../../raw/current/scripts/brains/otterbrain.lua#L204-L216) · [通用动作](../../../../raw/current/scripts/actions.lua#L812-L829) · [防偷和结果](../../../../raw/current/scripts/components/thief.lua#L15-L58)
 
@@ -33,5 +33,6 @@ status: active
 ## 验证记录
 
 - Steam build 26474873 静态核对行为树优先级、饥饿和储物门、两条偷窃执行链及捕鱼接入。未运行跨平台追击、背包组合和容器实机测试。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/marine-index|海洋生物行为树]]。

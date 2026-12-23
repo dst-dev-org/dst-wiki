@@ -1,12 +1,12 @@
 ---
 title: "terraformerremoveable"
 created: "2026-10-22"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "给目标提供草叉移除入口，由回调负责返还物品、删除实体和宿主清理。"
 aliases: ["terraformerremoveable", "草叉移除目标", "拆除高尔夫球场", "可铲除实体"]
 tags: [component, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/terraformerremoveable.lua", "componentactions.lua", "actions.lua", "prefabs/carnivalgame_golfgame.lua", "prefabs/carnivalgame_common.lua", "prefabs/pitchfork.lua", "components/finiteuses.lua", "bufferedaction.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在被草叉移除的**目标**上，构造添加同名标签、接受移除回调；不负责地图铲地。`removeable` 是原版拼写，组件名、标签、API 都保持此写法。[完整组件](../../../raw/current/scripts/components/terraformerremoveable.lua#L1-L24)。
-- 优先使用：有明确拆卸与返还逻辑的目标用 `SetOnRemovedFn`；工具仍需 [[reference/components/terraformer]]。原版高尔夫球场用它拆卸并返还套件。[动作执行](../../../raw/current/scripts/actions.lua#L7105-L7111)、[球场移除回调](../../../raw/current/scripts/prefabs/carnivalgame_golfgame.lua#L619-L654)。
+- 优先使用：有明确拆卸与返还逻辑的目标用 `SetOnRemovedFn`；工具仍需 [[reference/components/terraformer]]。原版高尔夫球场用它拆卸并返还套件。[动作执行](../../../raw/current/scripts/actions.lua#L7113-L7119)、[球场移除回调](../../../raw/current/scripts/prefabs/carnivalgame_golfgame.lua#L619-L654)。
 - 重要副作用：`TryToRemove` 只调用可选回调并始终返回 true；删除实体、掉落和清理都由回调／宿主完成。[调用实现](../../../raw/current/scripts/components/terraformerremoveable.lua#L16-L22)。
 - 修改边界：原版目标在 pristine 之前预加标签，服务端再添加组件；运行中移除组件会清除标签。不要只改客户端标签来模拟服务端资格。[球场构造](../../../raw/current/scripts/prefabs/carnivalgame_golfgame.lua#L782-L829)、[组件移除钩子](../../../raw/current/scripts/components/terraformerremoveable.lua#L8-L10)。
 
@@ -32,11 +32,11 @@ status: active
 
 ### 从工具右键到目标回调
 
-装备工具的 `terraformer` 动作收集器在右键、目标有 `terraformerremoveable` 标签时加入 `TERRAFORM_REMOVE`；服务端动作还要求工具有 terraformer 且其 `plow` 字段不为真、目标确实有本组件，才调用目标 `TryToRemove(doer)`。[动作收集](../../../raw/current/scripts/componentactions.lua#L2501-L2505)、[动作执行](../../../raw/current/scripts/actions.lua#L7105-L7111)。候选提示使用标签，最终执行使用组件，不能把“显示按钮”当成必定成功。
+装备工具的 `terraformer` 动作收集器在右键、目标有 `terraformerremoveable` 标签时加入 `TERRAFORM_REMOVE`；服务端动作还要求工具有 terraformer 且其 `plow` 字段不为真、目标确实有本组件，才调用目标 `TryToRemove(doer)`。[动作收集](../../../raw/current/scripts/componentactions.lua#L2510-L2514)、[动作执行](../../../raw/current/scripts/actions.lua#L7113-L7119)。候选提示使用标签，最终执行使用组件，不能把“显示按钮”当成必定成功。
 
 动作的自定义到达判定在目标提供 `IsInGolfArea` 时检查执行者是否进入球场区域；没有此方法时返回 true。它是此动作专有逻辑，不是组件内的一般距离检查。[到达判定](../../../raw/current/scripts/actions.lua#L132-L139)、[动作定义](../../../raw/current/scripts/actions.lua#L740)。
 
-成功的 BufferedAction 才调用工具 `OnUsedAsItem`；草叉将 TERRAFORM 配置为 `.125`，finiteuses 同步映射 TERRAFORM_REMOVE，所以“移除目标”也可能耗耐久。直接 `TryToRemove` 不经过这个动作消费入口。[成功动作](../../../raw/current/scripts/bufferedaction.lua#L22-L37)、[草叉配置](../../../raw/current/scripts/prefabs/pitchfork.lua#L63-L79)、[映射](../../../raw/current/scripts/components/finiteuses.lua#L27-L34)。
+成功的 BufferedAction 才调用工具 `OnUsedAsItem`；草叉将 TERRAFORM 配置为 `.125`，finiteuses 同步映射 TERRAFORM_REMOVE，所以“移除目标”也可能耗耐久。直接 `TryToRemove` 不经过这个动作消费入口。[成功动作](../../../raw/current/scripts/bufferedaction.lua#L22-L37)、[草叉配置](../../../raw/current/scripts/prefabs/pitchfork.lua#L61-L77)、[映射](../../../raw/current/scripts/components/finiteuses.lua#L27-L34)。
 
 ## 典型接入
 
@@ -53,7 +53,7 @@ status: active
 
 ## 常见陷阱与限制
 
-- **加标签就能拆**：只满足动作提示，服务端还要求目标组件与非 plow 的工具组件；为实际目标同时准备端边界、回调和资源。[动作两阶段](../../../raw/current/scripts/componentactions.lua#L2501-L2505)、[服务端检查](../../../raw/current/scripts/actions.lua#L7105-L7111)。
+- **加标签就能拆**：只满足动作提示，服务端还要求目标组件与非 plow 的工具组件；为实际目标同时准备端边界、回调和资源。[动作两阶段](../../../raw/current/scripts/componentactions.lua#L2510-L2514)、[服务端检查](../../../raw/current/scripts/actions.lua#L7113-L7119)。
 - **回调返回 false 阻止拆卸／扣耐久**：返回值被忽略，TryToRemove 恒 true；无回调也会报动作成功。需在不允许拆卸的阶段移除组件，并在允许阶段恢复正确回调。[组件实现](../../../raw/current/scripts/components/terraformerremoveable.lua#L12-L22)、[原版阶段切换](../../../raw/current/scripts/prefabs/carnivalgame_golfgame.lua#L302-L325)。
 - **RemoveComponent 等于删除目标**：它只执行组件移除清理，不调用 `onremovedfn`；删除实体要由移除回调明确负责，附属物清理另交宿主。[宿主移除组件](../../../raw/current/scripts/entityscript.lua#L670-L684)、[原版删除](../../../raw/current/scripts/prefabs/carnivalgame_golfgame.lua#L647-L658)。
 - **把它用于铲掉地图地皮**：本动作只委派目标回调，未调用 Terraform 或 SetTile。地图地块与土堆坍塌的说明见 [[reference/components/terraformer]]；本组件也没有通用战利品或权限判断。
@@ -68,3 +68,4 @@ status: active
 
 相关：[[reference/components/terraformer]]；[[reference/components/finiteuses]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

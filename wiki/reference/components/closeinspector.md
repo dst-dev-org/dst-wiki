@@ -1,12 +1,12 @@
 ---
 title: closeinspector：装备驱动的近距离检查分派
 created: 2026-10-23
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: 将玩家的实体／地点近距离检查交给装备回调；以玫瑰眼镜为例核对技能启用、卸装清理和动作返回。
 aliases: [closeinspector, 近距离检查, 玫瑰眼镜检查, 装备检查回调]
 tags: [component, equipment, actions, callback, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [components/closeinspector.lua, componentutil.lua, actions.lua, prefabs/hats.lua, components/roseinspectableuser.lua, stategraphs/SGwilson.lua, stategraphs/SGwilson_client.lua]
 reliability: verified
 validation: source-reviewed
@@ -33,13 +33,13 @@ status: active
 
 `CLOSEINSPECTORUTIL.CanCloseInspect` 要求玩家装备中有该标签且未骑乘；实体目标还排除有非零质量物理、移动组件／标签、物品栏组件／副本或 `character` 标签的对象。地点走 `ROSEPOINT_CONFIGURATIONS` 的检查，不是任意地面都可触发。[实体资格](../../../raw/current/scripts/componentutil.lua#L699-L715) [地点资格](../../../raw/current/scripts/componentutil.lua#L717-L738) [公共门禁](../../../raw/current/scripts/componentutil.lua#L740-L763)
 
-`LOOKAT` 在 `invobject == nil` 时尝试近距离检查，按 `pairs(EQUIPSLOTS)` 找到首个有该组件的已装备物品，调用后立即返回；失败会按 `reason` 说失败台词，**不会继续试另一装备或退回普通检查**。多个检查装备没有稳定的槽位优先约定。[分派全分支](../../../raw/current/scripts/actions.lua#L1226-L1268) [普通检查后备](../../../raw/current/scripts/actions.lua#L1271-L1283)
+`LOOKAT` 在 `invobject == nil` 时尝试近距离检查，按 `pairs(EQUIPSLOTS)` 找到首个有该组件的已装备物品，调用后立即返回；失败会按 `reason` 说失败台词，**不会继续试另一装备或退回普通检查**。多个检查装备没有稳定的槽位优先约定。[分派全分支](../../../raw/current/scripts/actions.lua#L1227-L1269) [普通检查后备](../../../raw/current/scripts/actions.lua#L1272-L1284)
 
 ## 典型接入
 
 ### 修改玫瑰眼镜效果时保留技能与卸装边界
 
-原版注册链：`MakeHat("roseglasses")` 以 `name.."hat"` 命名，选择 `fns.roseglasses`，最终注册 **`roseglasseshat`**；不要把工厂局部名误当 Prefab 名。[命名](../../../raw/current/scripts/prefabs/hats.lua#L16-L19) [工厂选择](../../../raw/current/scripts/prefabs/hats.lua#L6949-L6950) [返回 Prefab](../../../raw/current/scripts/prefabs/hats.lua#L6986) [调用](../../../raw/current/scripts/prefabs/hats.lua#L7941)
+原版注册链：`MakeHat("roseglasses")` 以 `name.."hat"` 命名，选择 `fns.roseglasses`，最终注册 **`roseglasseshat`**；不要把工厂局部名误当 Prefab 名。[命名](../../../raw/current/scripts/prefabs/hats.lua#L16-L19) [工厂选择](../../../raw/current/scripts/prefabs/hats.lua#L7230-L7231) [返回 Prefab](../../../raw/current/scripts/prefabs/hats.lua#L7282) [调用](../../../raw/current/scripts/prefabs/hats.lua#L8381)
 
 服务端工厂安装装备／卸装回调与技能刷新闭包；装备时先接收装备者技能变化，再按 `winona_charlie_1` 决定是否添加组件并设置两类检查函数。卸装会取消装备者的技能事件监听并移除组件。不要在 PrefabPostInit 里无条件补回组件，否则会破坏技能及卸装边界。[工厂](../../../raw/current/scripts/prefabs/hats.lua#L5157-L5177) [技能条件](../../../raw/current/scripts/prefabs/hats.lua#L5099-L5110) [监听及装备生命周期](../../../raw/current/scripts/prefabs/hats.lua#L5114-L5137)
 
@@ -51,10 +51,10 @@ status: active
 
 ## 常见陷阱与限制
 
-- **把组件加在玩家上**：动作扫描的是已装备物品，不会从玩家的 `components.closeinspector` 取回调。[动作查找](../../../raw/current/scripts/actions.lua#L1226-L1244)
+- **把组件加在玩家上**：动作扫描的是已装备物品，不会从玩家的 `components.closeinspector` 取回调。[动作查找](../../../raw/current/scripts/actions.lua#L1227-L1245)
 - **只配置实体回调却假定地点成功**：无地点回调时返回 `nil`；动作仍命中该装备并结束，见[关键接口](#关键接口)。
-- **用标签代替服务端组件**：标签用于资格判断，实际动作仍要求装备有组件；反过来组件回调也不替代目标门禁。[门禁](../../../raw/current/scripts/componentutil.lua#L740-L763) [实际查找](../../../raw/current/scripts/actions.lua#L1231-L1243)
-- **有检查动画就认定执行成功**：客户端 `closeinspect` 会先执行预览动作；服务端还可能由带 `closeinspect` 参数的失败台词进入相同动画，骑乘／重物／引导施法另有状态限制。[客户端](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L7342-L7368) [服务端台词处理](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2176-L2192)
+- **用标签代替服务端组件**：标签用于资格判断，实际动作仍要求装备有组件；反过来组件回调也不替代目标门禁。[门禁](../../../raw/current/scripts/componentutil.lua#L740-L763) [实际查找](../../../raw/current/scripts/actions.lua#L1232-L1244)
+- **有检查动画就认定执行成功**：客户端 `closeinspect` 会先执行预览动作；服务端还可能由带 `closeinspect` 参数的失败台词进入相同动画，骑乘／重物／引导施法另有状态限制。[客户端](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L7387-L7413) [服务端台词处理](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2182-L2198)
 - **无条件常驻添加组件**：会越过原版技能切换与卸装移除；技能监听属于宿主维护，移除组件本身只清标签。[宿主清理](../../../raw/current/scripts/prefabs/hats.lua#L5099-L5138) [组件清理](../../../raw/current/scripts/components/closeinspector.lua#L10-L12)
 
 ## 验证记录
@@ -66,3 +66,4 @@ status: active
 - 游戏运行：未运行；技能切换、卸装、不同检查目标／地点、多人同步和多个检查装备冲突待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

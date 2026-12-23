@@ -1,12 +1,12 @@
 ---
 title: "蚁头凤尾鱼与鱼群（antchovies、antchovies_group）"
 created: "2026-11-09"
-updated: "2026-11-09"
+updated: "2026-12-20"
 type: prefab
 summary: "prefabs/antchovies.lua 与 antchovies_group.lua 的两个注册：每个鱼群被围网收成 0–3 条可食物品（单群上限 3，一网可同时波及多群），当前新世界未检出自然生成入口，旧档迁移仍可生成。"
 aliases: ["antchovies", "antchovies_group", "蚁头凤尾鱼", "蚁头凤尾鱼群", "鱼群", "围网捕鱼"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/antchovies.lua", "prefabs/antchovies_group.lua", "prefabs/forest.lua", "prefabs/fishingnetvisualizer.lua", "components/fishschool.lua", "components/fishingnetvisualizer.lua", "components/fishingnet.lua", "components/retrofitforestmap_anr.lua", "stategraphs/SGantchovies.lua", "prefablist.lua", "scrapbook_prefabs.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -31,11 +31,11 @@ status: active
 
 两个文件都把状态机注释掉了——`antchovies.lua#L37` 与 `antchovies_group.lua#L34` 都是 `--inst:SetStateGraph("SGantchovies")`，因此 `stategraphs/SGantchovies.lua`（负责 `caught_in_net` 等三个状态）虽然存在，却没有任何实体挂载它。[SG](../../../raw/current/scripts/stategraphs/SGantchovies.lua#L6-L46)
 
-数值来源：`CALORIES_TINY = calories_per_day/8`＝75/8＝**9.375**；堆叠 `STACK_SIZE_SMALLITEM`＝40。[热量档](../../../raw/current/scripts/tuning.lua#L2058-L2058)、[堆叠](../../../raw/current/scripts/tuning.lua#L83-L83)
+数值来源：`CALORIES_TINY = calories_per_day/8`＝75/8＝**9.375**；堆叠 `STACK_SIZE_SMALLITEM`＝40。[热量档](../../../raw/current/scripts/tuning.lua#L2068)、[堆叠](../../../raw/current/scripts/tuning.lua#L83-L83)
 
 ### 名称核验
 
-`NAMES.ANTCHOVIES`＝**蚁头凤尾鱼**（Ant-Chovy）；**没有** `NAMES.ANTCHOVIES_GROUP` 这个键，鱼群也没有 `inspectable`，所以它不显示名字。物品同样没有 `inspectable`，名字只出现在界面（背包／掉落）里。[名称](../../../raw/current/scripts/languages/chinese_s.po#L338769-L338772)、[采集册里被注释](../../../raw/current/scripts/scrapbook_prefabs.lua#L252-L252)
+`NAMES.ANTCHOVIES`＝**蚁头凤尾鱼**（Ant-Chovy）；**没有** `NAMES.ANTCHOVIES_GROUP` 这个键，鱼群也没有 `inspectable`，所以它不显示名字。物品同样没有 `inspectable`，名字只出现在界面（背包／掉落）里。[名称](../../../raw/current/scripts/languages/chinese_s.po#L341414-L341417)、[采集册里被注释](../../../raw/current/scripts/scrapbook_prefabs.lua#L252-L252)
 
 ## 生成入口盘点
 
@@ -59,7 +59,7 @@ status: active
 | 步骤 | 结算 | 证据 |
 |---|---|---|
 | 1. 鱼群初始 | `fishschool` 构造时 `fish_level = max_fish_level`＝3，并播 `group_pre`→`group_loop1` | [构造](../../../raw/current/scripts/components/fishschool.lua#L1-L12) |
-| 2. 收网触发 | `fishingnetvisualizer:BeginOpening` 对 `collect_radius + MAX_FISH_SCHOOL_SIZE`＝2+2＝4 格内**所有**实体推 `on_pre_net`（以开网位置为圆心、世界坐标单位） | [推事件](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L100-L105)、[半径常量](../../../raw/current/scripts/tuning.lua#L4042-L4042) |
+| 2. 收网触发 | `fishingnetvisualizer:BeginOpening` 对 `collect_radius + MAX_FISH_SCHOOL_SIZE`＝2+2＝4 格内**所有**实体推 `on_pre_net`（以开网位置为圆心、世界坐标单位） | [推事件](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L100-L105)、[半径常量](../../../raw/current/scripts/tuning.lua#L4060) |
 | 3. 鱼群吐出 | `OnPreNet` 按**自己**的 `fish_level` 次 `SpawnPrefab("antchovies")`（每群独立结算，单群 0–3 条），位置取**网**的坐标，再给每条推 `on_caught_in_net`；随后 `fish_level = 0` 并播 `group_pst` | [吐出](../../../raw/current/scripts/components/fishschool.lua#L29-L45) |
 | 4. 收进网 | 同一帧第二次 `FindEntities`（半径 2）把带 `inventoryitem` 的掉落物登记为捕获物 | [捕获](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L107-L113) |
 | 5. 落地 | `BeginFinalPickup` 逐条 `DropItem`：`ReturnToScene`、推 `on_release_from_net`、按 0.25 秒间隔抛到投掷者脚边 | [投放](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L116-L184) |
@@ -78,7 +78,7 @@ status: active
 | 组件：`fishingnetvisualizer` | 抛出—张开—回收的时序宿主，`BeginOpening` 是鱼群唯一的外部触发 | 由 `fishingnet` 生成，挂在 `fishingnetvisualizer` 实体上 | [[reference/components/fishingnetvisualizer]]、[[reference/components/fishingnet]]；[推事件](../../../raw/current/scripts/components/fishingnetvisualizer.lua#L100-L105) |
 | SG：`SGantchovies` | 三个状态（`idle`／`caught_in_net`／`released_from_net`）都在，但没有实体挂载 | 死代码，见上 | [SG](../../../raw/current/scripts/stategraphs/SGantchovies.lua#L6-L46) |
 | 标签：`ignorewalkableplatforms` | 让鱼群不被当作可行走平台的一部分 | 仅鱼群、pristine | [加标签](../../../raw/current/scripts/prefabs/antchovies_group.lua#L20-L20) |
-| 数据：`TUNING.MAX_FISH_SCHOOL_SIZE` | 只用于把"找鱼群"的半径从 2 撑到 4 | 与 `collect_radius` 相加 | [常量](../../../raw/current/scripts/tuning.lua#L4042-L4042) |
+| 数据：`TUNING.MAX_FISH_SCHOOL_SIZE` | 只用于把"找鱼群"的半径从 2 撑到 4 | 与 `collect_radius` 相加 | [常量](../../../raw/current/scripts/tuning.lua#L4060) |
 | 关联 Prefab：`fishschool` 的吐出品 | `antchovies` 是唯一产物 | `SetNettedPrefab("antchovies")` 写死 | [写死](../../../raw/current/scripts/prefabs/antchovies_group.lua#L36-L36) |
 | 资源：`anim/antchovy.zip`（`PKGREF`）／`anim/water_antchovies.zip` | 物品与鱼群各一套 bank／build | 原版资源，不随页分发 | [物品 assets](../../../raw/current/scripts/prefabs/antchovies.lua#L2-L5)、[鱼群 assets](../../../raw/current/scripts/prefabs/antchovies_group.lua#L1-L4) |
 
@@ -127,6 +127,7 @@ return inst
 - 未覆盖：`components/fishingnet.lua` 的完整投网动作与消耗、`speech_webber.lua` 里那句 `--unimplemented` 台词的触发条件。
 - 游戏运行：未运行。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 见交付回报。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

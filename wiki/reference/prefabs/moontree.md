@@ -1,13 +1,13 @@
 ---
 title: "月树与月树苗（moon_tree、moon_tree_short、moon_tree_normal、moon_tree_tall）"
 created: "2026-11-09"
-updated: "2026-11-20"
+updated: "2026-12-20"
 type: prefab
 size_class: complex
 summary: "prefabs/moontree.lua 一个工厂注册四次、对应三个尺寸（通用入口随机）：三阶 growable（可循环回矮树）、8／12／16 次砍伐与三张 loot 表（木头＋月树花＋活体月蛾）、砍倒成树桩／被烧成木炭树、30 天腐烂计时清理地面掉落，以及 plantregrowth 产月树苗、desolationspawner 与月岛 worldgen 的再生链。"
 aliases: ["moon_tree", "moon_tree_short", "moon_tree_normal", "moon_tree_tall", "月树", "砍月树", "月树掉落", "月亮树", "moonbutterfly_sapling", "月树苗", "月蛾种的月树苗", "baby_moon_tree", "月树桩"]
 tags: [prefab]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/moontree.lua", "prefabs/planted_tree.lua", "prefabs/moonbutterfly.lua", "prefabs/waxed_plants.lua", "prefabs/waxed_plant_common.lua", "components/growable.lua", "components/plantregrowth.lua", "components/simplemagicgrower.lua", "components/timer.lua", "components/lootdropper.lua", "components/waxable.lua", "components/desolationspawner.lua", "standardcomponents.lua", "simutil.lua", "regrowthutil.lua", "worldsettings_overrides.lua", "map/rooms/forest/terrain_moonisland.lua", "map/static_layouts/moontrees_2.lua", "map/layouts.lua", "mainfunctions.lua", "prefabs/flower.lua", "fx.lua", "tuning.lua", "languages/chinese_s.po", "screens/redux/scrapbookdata.lua"]
 reliability: verified
 validation: source-reviewed
@@ -28,15 +28,15 @@ status: active
 | 注册名／变体 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
 | `moon_tree` | `moon_tree("moon_tree", 0)`：`fn` 直构 → Transform／AnimState／音效／小地图／网络 → `MakeObstaclePhysics(inst, .5)`＋部署半径 → 标签 `plant`／`tree`／`shelter` → bank／build `moon_tree` → `SetPrefabName("moon_tree")`＋标签 `moon_tree` → 采集册字段 → `MakeSnowCoveredPristine` → `SetPristine` → 非主模拟返回 | `stage = 0`：主模拟里 `growable:SetStage(math.random(1, 3))`，**每次生成随机矮／中／高** | [主体](../../../raw/current/scripts/prefabs/moontree.lua#L596-L630)、[注册](../../../raw/current/scripts/prefabs/moontree.lua#L669-L669) |
-| `moon_tree_short` | 同 `fn`，`stage = 1` | 矮月树：8 次砍（`MOON_TREE_CHOPS_SMALL`）、`moontree_small` 表、小号可燃与蔓延 | [砍数](../../../raw/current/scripts/prefabs/moontree.lua#L299-L308)、[常量](../../../raw/current/scripts/tuning.lua#L3868-L3868) |
-| `moon_tree_normal` | 同 `fn`，`stage = 2` | 中月树：12 次砍、`moontree_normal` 表 | [设置](../../../raw/current/scripts/prefabs/moontree.lua#L342-L351)、[常量](../../../raw/current/scripts/tuning.lua#L3869-L3869) |
+| `moon_tree_short` | 同 `fn`，`stage = 1` | 矮月树：8 次砍（`MOON_TREE_CHOPS_SMALL`）、`moontree_small` 表、小号可燃与蔓延 | [砍数](../../../raw/current/scripts/prefabs/moontree.lua#L299-L308)、[常量](../../../raw/current/scripts/tuning.lua#L3886) |
+| `moon_tree_normal` | 同 `fn`，`stage = 2` | 中月树：12 次砍、`moontree_normal` 表 | [设置](../../../raw/current/scripts/prefabs/moontree.lua#L342-L351)、[常量](../../../raw/current/scripts/tuning.lua#L3887) |
 | `moon_tree_tall` | 同 `fn`，`stage = 3` | 高月树：16 次砍、`moontree_tall` 表、大号可燃（`SetFXLevel(5)`、燃烧时长 ×1.5） | [设置](../../../raw/current/scripts/prefabs/moontree.lua#L385-L394)、[可燃](../../../raw/current/scripts/prefabs/moontree.lua#L360-L383) |
 
 四个注册共有的固定项（都在 `fn` 里，不分尺寸）：随机染色 `SetMultColour(0.75–1.0)`、小地图图标 `moon_tree.png`（优先级 −1）、`scrapbook_specialinfo = "TREE"` 与 `scrapbook_proxy = "moon_tree_tall"`、`OnSave`／`OnLoad`、`OnEntitySleep`／`OnEntityWake`、`MakeHauntableWorkAndIgnite`、`MakeWaxablePlant`、`MakeSnowCovered`。[固定项](../../../raw/current/scripts/prefabs/moontree.lua#L555-L664)
 
 ### 名称核验
 
-`NAMES.MOON_TREE`＝**月树**（英文 Lune Tree）。`moon_tree` 这个通用入口与 `moon_tree_short`／`moon_tree_normal`／`moon_tree_tall` 三个尺寸注册**都**靠 `inst:SetPrefabName("moon_tree")` 取该键；三个尺寸没有独立的 `NAMES` 键，所以检视、采集册与配方里看到的都是同一个名字，看不出尺寸。[改名](../../../raw/current/scripts/prefabs/moontree.lua#L577-L577)、[MOON_TREE](../../../raw/current/scripts/languages/chinese_s.po#L345955-L345957)
+`NAMES.MOON_TREE`＝**月树**（英文 Lune Tree）。`moon_tree` 这个通用入口与 `moon_tree_short`／`moon_tree_normal`／`moon_tree_tall` 三个尺寸注册**都**靠 `inst:SetPrefabName("moon_tree")` 取该键；三个尺寸没有独立的 `NAMES` 键，所以检视、采集册与配方里看到的都是同一个名字，看不出尺寸。[改名](../../../raw/current/scripts/prefabs/moontree.lua#L577-L577)、[MOON_TREE](../../../raw/current/scripts/languages/chinese_s.po#L348660-L348662)
 
 ### 改名带来的两个后果
 
@@ -49,15 +49,15 @@ status: active
 
 | 阶段 | 推进到下一阶的时长 | 进入该阶时执行 | 证据 |
 |---|---|---|---|
-| 1 矮（short） | `1.5 天 ± 0.5`（=1–2 天） | `set_short`：工作量 8、`moontree_small` 表、加 `shelter` 标签、摇摆 | [阶段表](../../../raw/current/scripts/prefabs/moontree.lua#L403-L411)、[常量](../../../raw/current/scripts/tuning.lua#L3864-L3864) |
-| 2 中（normal） | `5 天 ± 2`（=3–7 天） | `set_normal`：工作量 12、`moontree_normal` 表 | [阶段表](../../../raw/current/scripts/prefabs/moontree.lua#L413-L419)、[常量](../../../raw/current/scripts/tuning.lua#L3865-L3865) |
-| 3 高（tall） | `5 天 ± 2`（=3–7 天） | `set_tall`：工作量 16、`moontree_tall` 表 | [阶段表](../../../raw/current/scripts/prefabs/moontree.lua#L421-L427)、[常量](../../../raw/current/scripts/tuning.lua#L3866-L3866) |
+| 1 矮（short） | `1.5 天 ± 0.5`（=1–2 天） | `set_short`：工作量 8、`moontree_small` 表、加 `shelter` 标签、摇摆 | [阶段表](../../../raw/current/scripts/prefabs/moontree.lua#L403-L411)、[常量](../../../raw/current/scripts/tuning.lua#L3882) |
+| 2 中（normal） | `5 天 ± 2`（=3–7 天） | `set_normal`：工作量 12、`moontree_normal` 表 | [阶段表](../../../raw/current/scripts/prefabs/moontree.lua#L413-L419)、[常量](../../../raw/current/scripts/tuning.lua#L3883) |
+| 3 高（tall） | `5 天 ± 2`（=3–7 天） | `set_tall`：工作量 16、`moontree_tall` 表 | [阶段表](../../../raw/current/scripts/prefabs/moontree.lua#L421-L427)、[常量](../../../raw/current/scripts/tuning.lua#L3884) |
 
 关键点在最后一行之后：`loopstages = true` 让 `GetNextStage` 在最高阶之后回到第 1 阶，于是**高月树到期会长回矮树**——播放的是 `grow_tall_to_short`，`growfn` 只换燃烧参数与摇摆，尺寸由 `growable:SetStage` 里的 `set_short` 改回。[循环规则](../../../raw/current/scripts/components/growable.lua#L93-L101)、[推进逻辑](../../../raw/current/scripts/components/growable.lua#L121-L151)、[缩回动画](../../../raw/current/scripts/prefabs/moontree.lua#L310-L315)
 
 其它生长开关：
 
-- `springgrowth = true`：春季把时长乘 `SPRING_GROWTH_MODIFIER`＝0.75（更快）。[开关](../../../raw/current/scripts/prefabs/moontree.lua#L628-L628)、[修正函数](../../../raw/current/scripts/simutil.lua#L563-L565)、[常量](../../../raw/current/scripts/tuning.lua#L2284-L2284)
+- `springgrowth = true`：春季把时长乘 `SPRING_GROWTH_MODIFIER`＝0.75（更快）。[开关](../../../raw/current/scripts/prefabs/moontree.lua#L628-L628)、[修正函数](../../../raw/current/scripts/simutil.lua#L563-L565)、[常量](../../../raw/current/scripts/tuning.lua#L2294)
 - `magicgrowable = true` ＋ `simplemagicgrower:SetLastStage(3)`：魔法催长一次可连跳到第 3 阶，用完清 `magicgrowth` 标签。[接线](../../../raw/current/scripts/prefabs/moontree.lua#L633-L634)、[组件](../../../raw/current/scripts/components/simplemagicgrower.lua#L9-L27)
 - `growfromseed`：只做"种子长成矮树"的入场——`SetStage(1)`、播 `grow_seed_to_short`、补摇摆；它不动 `growable` 已有的计时任务（`SetStage` 只换阶段与外观）。[实现](../../../raw/current/scripts/prefabs/moontree.lua#L430-L435)
 - 砍倒时 `make_stump` 会 `growable:StopGrowing()`，所以树桩不会再长回去。[停长](../../../raw/current/scripts/prefabs/moontree.lua#L214-L216)
@@ -65,7 +65,7 @@ status: active
 ## 砍伐与战利品
 
 - **工具与动作**：`workable` 绑 `ACTIONS.CHOP`，`OnWorkCallback = on_chop_tree`（每次砍播 `chop_<size>` 再摇摆、在头顶生成 `tree_petal_fx_chop`、按体型调高度与缩放），`OnFinishCallback = on_chop_tree_down`。[工作区](../../../raw/current/scripts/prefabs/moontree.lua#L614-L618)、[每次砍](../../../raw/current/scripts/prefabs/moontree.lua#L145-L176)
-- **刀数**：矮 8／中 12／高 16，由 `set_*` 写入；`moon_tree` 随机尺寸时按摇到的阶段取。[砍数](../../../raw/current/scripts/tuning.lua#L3868-L3870)
+- **刀数**：矮 8／中 12／高 16，由 `set_*` 写入；`moon_tree` 随机尺寸时按摇到的阶段取。[砍数](../../../raw/current/scripts/tuning.lua#L3886-L3888)
 - **掉落时机**：只在**砍倒那一下**结算，不是每刀掉；`on_chop_tree_down` 按砍伐者相对镜头右向的位置决定向哪侧倒，并把 `DropLoot` 的落点偏到那一侧，随后 `make_stump`。[倒树](../../../raw/current/scripts/prefabs/moontree.lua#L231-L262)
 
 | 表 | 条目（权重／概率） | 期望 |
@@ -87,13 +87,13 @@ status: active
 | 树桩（stump） | 砍倒时 `make_stump` | 摘 `burnable`／`propagator`／`workable`／`hauntable` 与 `shelter` 标签，按体型重挂可燃（小／中／大）＋中号蔓延＋`MakeHauntableIgnite`；去碰撞、加 `stump` 标签、`growable:StopGrowing`、小地图换 `moon_tree_stump.png`；重新挂 `workable` 为 `ACTIONS.DIG`、工作量 1 → `dig_up_stump` 掉木头后自删（矮 1 根、中／高 2 根） | [make_stump](../../../raw/current/scripts/prefabs/moontree.lua#L199-L229)、[挖桩](../../../raw/current/scripts/prefabs/moontree.lua#L178-L186) |
 | 站立树被烧毁（burnt） | `burnable` 的 `SetOnBurntFn`＝`on_moon_tree_burnt` | **烧尽回调里立即**：播 `burnt_<size>` 循环、小地图换 `moon_tree_burnt.png`、加 `burnt` 标签。**从烧尽回调起 0.5 秒后**（不是点火后）才 `burnt_changes`：熄灭并摘 `burnable`／`propagator`／`growable`，改挂 `MakeHauntableWork`；摘 `shelter`；掉落表切 `moontree_burnt`（只有 `charcoal` 1.0）；`workable` 保留（动作仍是 `CHOP`）但改成 1 次、完成回调换成 `chop_down_burnt_moon_tree`。**这 0.5 秒内若原砍伐回调先完成**（树先被砍倒），仍按**原树表**结算并变成树桩——但因为 `burnt` 标签已经加上，通用 `GenerateLoot` 的 40% 追加仍可能多给 1 块木炭 | [立即段](../../../raw/current/scripts/prefabs/moontree.lua#L124-L133)、[延时入口](../../../raw/current/scripts/prefabs/moontree.lua#L117-L137)、[burned_changes](../../../raw/current/scripts/prefabs/moontree.lua#L95-L115)、[40% 追加](../../../raw/current/scripts/components/lootdropper.lua#L252-L254) |
 | 烧毁站立树再砍一下 | `chop_down_burnt_moon_tree` | 1 次 `CHOP`：摘 `workable`、播 `chop_burnt_<size>`、去碰撞、`animover` 时 `Remove`，先 `DropLoot`——`moontree_burnt` 保底 1 块木炭，通用 `GenerateLoot` 又对带 `burnt` 标签的实体按 40% 追加 1 块，所以是 **1–2 块** | [砍烧树](../../../raw/current/scripts/prefabs/moontree.lua#L78-L93)、[表](../../../raw/current/scripts/prefabs/moontree.lua#L72-L75)、[40% 追加](../../../raw/current/scripts/components/lootdropper.lua#L252-L254) |
-| 树桩被烧毁 | `make_stump_burnable` 重挂的 `MakeSmall/Medium/LargeBurnable` | 它们的 `OnBurntFn` 是 **`DefaultBurntFn`**（不是 `on_moon_tree_burnt`）：在脚下生成 1 个 `ash` 并 `Remove` 本体，**不会**留下可挖出木炭的烧焦树桩，也不进 `burnt_changes`。唯一例外是上面那条 0.5 秒竞态——先被砍成树桩、随后延时任务仍套上来时，那棵树桩才会带 `chop_down_burnt_moon_tree` 回调（动作已是 `DIG`） | [树桩可燃](../../../raw/current/scripts/prefabs/moontree.lua#L188-L197)、[DefaultBurntFn](../../../raw/current/scripts/standardcomponents.lua#L18-L44)、[小／中／大 Burnable 都接它](../../../raw/current/scripts/standardcomponents.lua#L164-L198) |
+| 树桩被烧毁 | `make_stump_burnable` 重挂的 `MakeSmall/Medium/LargeBurnable` | 它们的 `OnBurntFn` 是 **`DefaultBurntFn`**（不是 `on_moon_tree_burnt`）：在脚下生成 1 个 `ash` 并 `Remove` 本体，**不会**留下可挖出木炭的烧焦树桩，也不进 `burnt_changes`。唯一例外是上面那条 0.5 秒竞态——先被砍成树桩、随后延时任务仍套上来时，那棵树桩才会带 `chop_down_burnt_moon_tree` 回调（动作已是 `DIG`） | [树桩可燃](../../../raw/current/scripts/prefabs/moontree.lua#L188-L197)、[DefaultBurntFn](../../../raw/current/scripts/standardcomponents.lua#L18-L44)、[小／中／大 Burnable 都接它](../../../raw/current/scripts/standardcomponents.lua#L166-L200) |
 
-`decay` 计时（30 天 ± 50%，即 15–45 天）在"第一次变成树桩或烧毁"时启动，已存在就不重起；到点时先在自身 6 格内**留下一个** `log`／`charcoal`、其余同类全部删除，再 `inst:Remove()`——这是原版控制地面物品总数的清理逻辑。[起表](../../../raw/current/scripts/prefabs/moontree.lua#L130-L132)、[树桩起表](../../../raw/current/scripts/prefabs/moontree.lua#L226-L228)、[到点清理](../../../raw/current/scripts/prefabs/moontree.lua#L437-L462)、[常量](../../../raw/current/scripts/tuning.lua#L3856-L3860)
+`decay` 计时（30 天 ± 50%，即 15–45 天）在"第一次变成树桩或烧毁"时启动，已存在就不重起；到点时先在自身 6 格内**留下一个** `log`／`charcoal`、其余同类全部删除，再 `inst:Remove()`——这是原版控制地面物品总数的清理逻辑。[起表](../../../raw/current/scripts/prefabs/moontree.lua#L130-L132)、[树桩起表](../../../raw/current/scripts/prefabs/moontree.lua#L226-L228)、[到点清理](../../../raw/current/scripts/prefabs/moontree.lua#L437-L462)、[常量](../../../raw/current/scripts/tuning.lua#L3874-L3878)
 
 其它与尺寸／状态相关的行为：
 
-- **可燃参数按尺寸**：矮用 `TREE_BURN_TIME / 2`、中 `TREE_BURN_TIME`、高 `TREE_BURN_TIME × 1.5`，FX 级别 2／3／5；蔓延半径 5／5／7、热输出 5／5／8.5、伤害半径 2／2／3。[矮](../../../raw/current/scripts/prefabs/moontree.lua#L274-L297)、[中](../../../raw/current/scripts/prefabs/moontree.lua#L317-L351)、[高](../../../raw/current/scripts/prefabs/moontree.lua#L360-L394)、[燃烧时长](../../../raw/current/scripts/tuning.lua#L1685-L1685)
+- **可燃参数按尺寸**：矮用 `TREE_BURN_TIME / 2`、中 `TREE_BURN_TIME`、高 `TREE_BURN_TIME × 1.5`，FX 级别 2／3／5；蔓延半径 5／5／7、热输出 5／5／8.5、伤害半径 2／2／3。[矮](../../../raw/current/scripts/prefabs/moontree.lua#L274-L297)、[中](../../../raw/current/scripts/prefabs/moontree.lua#L317-L351)、[高](../../../raw/current/scripts/prefabs/moontree.lua#L360-L394)、[燃烧时长](../../../raw/current/scripts/tuning.lua#L1695)
 - **离屏睡眠会临时摘组件**：`on_sleep` 摘 `burnable`／`propagator`／`inspectable`（若在燃烧还会摘 `growable` 并加 `burnt`），`on_wake` 再按尺寸把可燃与蔓延挂回去；树桩醒来时用中号蔓延。[睡](../../../raw/current/scripts/prefabs/moontree.lua#L508-L521)、[醒](../../../raw/current/scripts/prefabs/moontree.lua#L523-L553)
 - **存读**：`OnSave` 写 `burnt`／`stump`／`size`；`OnLoad` 先按尺寸重挂可燃与掉落表，再重建树桩／烧毁态（`instant` 路径不出演出）。[存](../../../raw/current/scripts/prefabs/moontree.lua#L464-L474)、[读](../../../raw/current/scripts/prefabs/moontree.lua#L476-L506)
 - **蜡封**：四个注册都调 `MakeWaxablePlant`，喷蜡后由 `WaxPlant` 换成 `moon_tree_waxed`（映射 key `moon_tree`）；配置与状态保存见 [[reference/prefabs/ancient-trees#蜡封变体|地面蜡封公共工厂]]。[入口](../../../raw/current/scripts/prefabs/moontree.lua#L649-L649)、[替换函数](../../../raw/current/scripts/prefabs/waxed_plant_common.lua#L543-L566)、[映射表](../../../raw/current/scripts/prefabs/waxed_plants.lua#L798-L812)
@@ -105,12 +105,12 @@ status: active
 | 项目 | 值／行为 | 证据 |
 |---|---|---|
 | 外观与标签 | bank／build `baby_moon_tree`、播 `idle`；加 `plant` 与 `moon_tree` 标签（`fireproof` 为空，所以可烧） | [工厂](../../../raw/current/scripts/prefabs/planted_tree.lua#L127-L137)、[参数](../../../raw/current/scripts/prefabs/planted_tree.lua#L188-L188) |
-| 生长 | `timer` 的 `grow` 计时：`growtimes` 未传 → 用 `TUNING.PINECONE_GROWTIME` 的 `0.75 天 ± 0.25`（=0.5–1 天）；到点 `growtree` 生成 `moon_tree_short`、调它的 `growfromseed()` 再删自己 | [起表](../../../raw/current/scripts/prefabs/planted_tree.lua#L86-L93)、[换树](../../../raw/current/scripts/prefabs/planted_tree.lua#L72-L80)、[常量](../../../raw/current/scripts/tuning.lua#L802-L802) |
+| 生长 | `timer` 的 `grow` 计时：`growtimes` 未传 → 用 `TUNING.PINECONE_GROWTIME` 的 `0.75 天 ± 0.25`（=0.5–1 天）；到点 `growtree` 生成 `moon_tree_short`、调它的 `growfromseed()` 再删自己 | [起表](../../../raw/current/scripts/prefabs/planted_tree.lua#L86-L93)、[换树](../../../raw/current/scripts/prefabs/planted_tree.lua#L72-L80)、[常量](../../../raw/current/scripts/tuning.lua#L808) |
 | 挖掘 | `workable` 为 `ACTIONS.DIG`、工作量 1，完成时 `DropLoot`（默认 `{"twigs"}`）后自删 | [挖](../../../raw/current/scripts/prefabs/planted_tree.lua#L156-L162)、[digup](../../../raw/current/scripts/prefabs/planted_tree.lua#L101-L104) |
 | 燃烧 | `MakeSmallBurnable`＋`MakeSmallPropagator`，点火时 `stopgrowing`、熄灭时 `startgrowing`；`MakeHauntableIgnite` | [接线](../../../raw/current/scripts/prefabs/planted_tree.lua#L164-L173) |
-| 来源 | 月蛾放生（`OnDeploy` 生成 1 株）、月树的 `plantregrowth` 产物、月亮药水打在花上（`flower.lua` 的变异目标是它） | [月蛾放生](../../../raw/current/scripts/prefabs/moonbutterfly.lua#L69-L76)、[月树再生](../../../raw/current/scripts/prefabs/moontree.lua#L637-L640)、[花侧](../../../raw/current/scripts/prefabs/flower.lua#L190-L191) |
+| 来源 | 月蛾放生（`OnDeploy` 生成 1 株）、月树的 `plantregrowth` 产物、月亮药水打在花上（`flower.lua` 的变异目标是它） | [月蛾放生](../../../raw/current/scripts/prefabs/moonbutterfly.lua#L69-L76)、[月树再生](../../../raw/current/scripts/prefabs/moontree.lua#L637-L640)、[花侧](../../../raw/current/scripts/prefabs/flower.lua#L193-L194) |
 
-**两个"月树苗"别混**：简中显示名是"月树苗"的只有 `moonbutterfly_sapling`；挖出来的 `dug_sapling_moon` 显示的是"树苗"，两者不是同一实体，后者归 [[reference/prefabs/grass-saplings]]。[月树苗](../../../raw/current/scripts/languages/chinese_s.po#L345705-L345707)、[挖出件](../../../raw/current/scripts/languages/chinese_s.po#L342435-L342437)
+**两个"月树苗"别混**：简中显示名是"月树苗"的只有 `moonbutterfly_sapling`；挖出来的 `dug_sapling_moon` 显示的是"树苗"，两者不是同一实体，后者归 [[reference/prefabs/grass-saplings]]。[月树苗](../../../raw/current/scripts/languages/chinese_s.po#L348410-L348412)、[挖出件](../../../raw/current/scripts/languages/chinese_s.po#L345100-L345102)
 
 ## 世界生成与再生
 
@@ -119,7 +119,7 @@ status: active
 | 月岛地形分布 | `MoonIsland_Forest` 里 `moon_tree` 权重 0.3、`moon_tree_blossom_worldgen` 0.2；`MoonIsland_Baths` 与 `MoonIsland_Meadows` 都是 `moon_tree` 1.0（草甸另有花 0.5） | [森林房](../../../raw/current/scripts/map/rooms/forest/terrain_moonisland.lua#L75-L91)、[浴场房](../../../raw/current/scripts/map/rooms/forest/terrain_moonisland.lua#L116-L139)、[草甸房](../../../raw/current/scripts/map/rooms/forest/terrain_moonisland.lua#L141-L162) |
 | 静态布局 | `moontrees_2` 共 10 个 `tree_area`，每个区 90% 概率被指定为 `moon_tree` 区（10% 则该区不放树）；坐标物件里只有 1 个 `moon_tree_blossom_worldgen`，所以月岛树林来自这些树区而不是逐棵坐标 | [区域生成函数](../../../raw/current/scripts/map/layouts.lua#L1034-L1040)、[布局树区与花坐标](../../../raw/current/scripts/map/static_layouts/moontrees_2.lua#L54-L164) |
 | 树旁再生（plantregrowth） | 每 `MOON_TREE_REGROWTH.OFFSPRING_TIME`＝3 天 ±20% 尝试一次，在自身半径内找候选落点生成 `moonbutterfly_sapling`；**候选落点搜索半径内带 `moon_tree` 标签的实体（含原有月树）已 ≥5 就不再生成**——不是"每块区域上限 5 株"。倍率乘在**计时推进量**上（`InternalTimes = InternalTimes + dt × TimeMultipliers[moon_tree]() × TUNING.REGROWTH_TIME_MULTIPLIER`），所以它决定"长得快慢"而不是"间隔乘数"：`TimeMultipliers[moon_tree]` ＝ `MOONTREE_REGROWTH_TIME_MULT` × 月相表（`new` 0、`quarter` 0.5、`half` 1.0、`threequarter` 1.5、`full` 2.0）——顺序是**先累加、再判 `nextregrowth <= InternalTimes`**；新月倍率 0 只是不再累加，已到期的那次检查仍会执行一次。**前置条件**：母树所在区域必须有该 prefab 的世界密度条目，否则第一次尝试就 `UnregisterUpdate` 放弃 | [速率](../../../raw/current/scripts/prefabs/moontree.lua#L637-L640)、[月相倍率](../../../raw/current/scripts/components/plantregrowth.lua#L14-L21)、[月相挂钩](../../../raw/current/scripts/components/plantregrowth.lua#L45-L47)、[推进量与到期检查](../../../raw/current/scripts/components/plantregrowth.lua#L62-L68)、[尝试点与密度门禁](../../../raw/current/scripts/components/plantregrowth.lua#L208-L242)、[GetFiveRadius](../../../raw/current/scripts/regrowthutil.lua#L9-L36) |
-| 荒漠化重生（desolationspawner） | 该世界组件按类型 `moon_tree` 重生，产物同样是 `moonbutterfly_sapling`；重生间隔取 `EVERGREEN_REGROWTH.DESOLATION_RESPAWN_TIME`（50 天，与未在此文件引用的 `MOON_TREE_REGROWTH.DESOLATION_RESPAWN_TIME` 同值）；计时同样是**先按 `dt × REGROWTH_TIME_MULTIPLIER × prefabtimemult` 累加 `_internaltimes`，再比较 `regrowtime`**，其中 `prefabtimemult` ＝ `MOONTREE_REGROWTH_TIME_MULT` × 月相倍率，新月倍率 0 只暂停累加、已到期的检查仍可能执行一次，且每次 `LongUpdate` 最多补一处 | [重生登记](../../../raw/current/scripts/components/desolationspawner.lua#L192-L202)、[累加与到期](../../../raw/current/scripts/components/desolationspawner.lua#L228-L245)、[常量](../../../raw/current/scripts/tuning.lua#L3191-L3191) |
+| 荒漠化重生（desolationspawner） | 该世界组件按类型 `moon_tree` 重生，产物同样是 `moonbutterfly_sapling`；重生间隔取 `EVERGREEN_REGROWTH.DESOLATION_RESPAWN_TIME`（50 天，与未在此文件引用的 `MOON_TREE_REGROWTH.DESOLATION_RESPAWN_TIME` 同值）；计时同样是**先按 `dt × REGROWTH_TIME_MULTIPLIER × prefabtimemult` 累加 `_internaltimes`，再比较 `regrowtime`**，其中 `prefabtimemult` ＝ `MOONTREE_REGROWTH_TIME_MULT` × 月相倍率，新月倍率 0 只暂停累加、已到期的检查仍可能执行一次，且每次 `LongUpdate` 最多补一处 | [重生登记](../../../raw/current/scripts/components/desolationspawner.lua#L192-L202)、[累加与到期](../../../raw/current/scripts/components/desolationspawner.lua#L228-L245)、[常量](../../../raw/current/scripts/tuning.lua#L3201) |
 
 两处再生都只产**月树苗**，不直接产月树：苗再按 `PINECONE_GROWTIME` 长成 `moon_tree_short`，之后才由 `growable` 走三阶（并可能循环回矮树）。
 
@@ -138,7 +138,7 @@ status: active
 | 关联 Prefab：`moon_tree_blossom` | 三张表的战利品 | 砍倒时结算 | [[reference/prefabs/moontree-blossom]]；[表](../../../raw/current/scripts/prefabs/moontree.lua#L50-L58) |
 | 关联 Prefab：`moonbutterfly` | **中／高两张表**的活体战利品（矮树表没有） | 砍倒时生成 | [[reference/prefabs/moonbutterfly]]；[中表](../../../raw/current/scripts/prefabs/moontree.lua#L50-L58)、[高表](../../../raw/current/scripts/prefabs/moontree.lua#L60-L70) |
 | 关联 Prefab：`moonbutterfly_sapling` | 再生与荒漠化重生的产物；由月蛾放生也可生成 | `planted_tree.lua` 的 sapling 工厂，公共逻辑归 B14 | [注册](../../../raw/current/scripts/prefabs/planted_tree.lua#L188-L188) |
-| 关联 Prefab：`tree_petal_fx_chop` | 每次砍伐在树冠位置生成的碎屑 FX（bank／build `tree_petal_fx`） | 主模拟，纯表现 | [生成](../../../raw/current/scripts/prefabs/moontree.lua#L160-L175)、[注册](../../../raw/current/scripts/fx.lua#L462-L464) |
+| 关联 Prefab：`tree_petal_fx_chop` | 每次砍伐在树冠位置生成的碎屑 FX（bank／build `tree_petal_fx`） | 主模拟，纯表现 | [生成](../../../raw/current/scripts/prefabs/moontree.lua#L160-L175)、[注册](../../../raw/current/scripts/fx.lua#L476-L478) |
 | 关联 Prefab：`moon_tree_waxed` | 蜡封形态，按 `moon_tree` 映射生成 | 喷蜡时替换 | [[reference/prefabs/ancient-trees#蜡封变体|蜡封公共工厂]]；[映射](../../../raw/current/scripts/prefabs/waxed_plants.lua#L798-L812) |
 | 资源：`anim/moon_tree.zip` | bank／build `moon_tree`，含三阶与 stump／burnt 动画；另有 `MINIMAP_IMAGE` `moon_tree`／`moon_tree_burnt`／`moon_tree_stump` | 原版资源，不随页分发 | [assets](../../../raw/current/scripts/prefabs/moontree.lua#L1-L6) |
 | 关联 Prefab：evergreen-trees | 对照见 [[reference/prefabs/evergreen-trees]] | 同层同族；本页只保留自身差异 | [[reference/prefabs/evergreen-trees]] |
@@ -208,7 +208,7 @@ AddPrefabPostInit("my_moon_tree", function(inst)
 end)
 ```
 
-- 调整与验证：`OFFSPRING_TIME`＝3 天是**基准**，实际节奏是 `InternalTimes` **先**按 `dt × 时间倍率 × REGROWTH_TIME_MULTIPLIER` 累加、**再**判是否到期；示例的时间倍率是 `MOONTREE_REGROWTH_TIME_MULT × 月相倍率`——**世界设置倍率和全局倍率均大于 0 时**，满月（2.0）加快计时、等效间隔更短，新月（0）暂停累加，已到期的那次检查仍可能先执行一次；世界设置把月树再生设为禁用（`moon_tree_regrowth = never` → `MOONTREE_REGROWTH_TIME_MULT = 0`）时倍率为 0，满月也不会推进计时。所以验收要与倍率一致，覆盖三件事：① 出苗——砍掉/种下一棵后在地面实际看到 `moonbutterfly_sapling`；② 上限——候选落点搜索半径内带 `moon_tree` 标签的实体（月树苗＋长大的月树＋**原有月树**，不含母树）≥5 后不再冒新苗；③ 月相——在世界设置与全局倍率都大于 0 的前提下，满月档明显更快、新月档基本不动，且日志无 `attempt to call a nil value`；把世界设置改成禁用档应完全不出苗（倍率 0）。密度没写对时的表现是"从不冒苗且不再重试"，不是报错。[禁用档](../../../raw/current/scripts/worldsettings_overrides.lua#L2392-L2397)。示例只做语法检查，未在游戏内执行。
+- 调整与验证：`OFFSPRING_TIME`＝3 天是**基准**，实际节奏是 `InternalTimes` **先**按 `dt × 时间倍率 × REGROWTH_TIME_MULTIPLIER` 累加、**再**判是否到期；示例的时间倍率是 `MOONTREE_REGROWTH_TIME_MULT × 月相倍率`——**世界设置倍率和全局倍率均大于 0 时**，满月（2.0）加快计时、等效间隔更短，新月（0）暂停累加，已到期的那次检查仍可能先执行一次；世界设置把月树再生设为禁用（`moon_tree_regrowth = never` → `MOONTREE_REGROWTH_TIME_MULT = 0`）时倍率为 0，满月也不会推进计时。所以验收要与倍率一致，覆盖三件事：① 出苗——砍掉/种下一棵后在地面实际看到 `moonbutterfly_sapling`；② 上限——候选落点搜索半径内带 `moon_tree` 标签的实体（月树苗＋长大的月树＋**原有月树**，不含母树）≥5 后不再冒新苗；③ 月相——在世界设置与全局倍率都大于 0 的前提下，满月档明显更快、新月档基本不动，且日志无 `attempt to call a nil value`；把世界设置改成禁用档应完全不出苗（倍率 0）。密度没写对时的表现是"从不冒苗且不再重试"，不是报错。[禁用档](../../../raw/current/scripts/worldsettings_overrides.lua#L2642-L2647)。示例只做语法检查，未在游戏内执行。
 
 ## 常见陷阱与限制
 
@@ -217,7 +217,7 @@ end)
 - **边界：烧掉的站立月树出 1–2 块木炭，且不再出花／月蛾。** `burnt_changes` 把掉落表换成只有 `charcoal` 1.0 的 `moontree_burnt`，通用 `GenerateLoot` 再对带 `burnt` 标签的实体按 40% 追加 1 块，所以砍那一下是 1–2 块。[切换](../../../raw/current/scripts/prefabs/moontree.lua#L108-L108)、[表](../../../raw/current/scripts/prefabs/moontree.lua#L72-L75)、[40% 追加](../../../raw/current/scripts/components/lootdropper.lua#L252-L254)
 - **边界：树桩被烧是出灰，不是挖木炭。** `make_stump_burnable` 重挂的是 `MakeSmall/Medium/LargeBurnable`，它们的 `OnBurntFn` 是 `DefaultBurntFn`——烧尽时生成 1 个 `ash` 并移除本体，走不到 `burnt_changes`，所以没有"烧焦树桩"可挖。**例外**：在**烧尽回调后 0.5 秒内**先被砍倒的树（不是"点火后"），`burnt_changes` 的延时任务随后仍会套到那棵树桩上，此时它才带 `chop_down_burnt_moon_tree` 回调、挖一下掉 1–2 块木炭。[树桩可燃](../../../raw/current/scripts/prefabs/moontree.lua#L188-L197)、[DefaultBurntFn](../../../raw/current/scripts/standardcomponents.lua#L18-L44)、[只改回调](../../../raw/current/scripts/prefabs/moontree.lua#L110-L114)
 - **边界：`moon_tree` 的尺寸是随机的。** 世界生成与调试生成都会走到 `math.random(1, 3)`；要固定尺寸就 `SpawnPrefab("moon_tree_tall")` 这类显式注册。[随机](../../../raw/current/scripts/prefabs/moontree.lua#L626-L626)
-- **边界：两个"月树苗"不是一回事。** `moonbutterfly_sapling` 的显示名才是"月树苗"，`dug_sapling_moon` 显示"树苗"（移植件归 [[reference/prefabs/grass-saplings]]）。[名称](../../../raw/current/scripts/languages/chinese_s.po#L345705-L345707)
+- **边界：两个"月树苗"不是一回事。** `moonbutterfly_sapling` 的显示名才是"月树苗"，`dug_sapling_moon` 显示"树苗"（移植件归 [[reference/prefabs/grass-saplings]]）。[名称](../../../raw/current/scripts/languages/chinese_s.po#L348410-L348412)
 - **未核验**：砍伐与掉落概率的实测分布、月树苗的动画衔接、蜡封与月雹（`RemoveLunarHailBuildup`）的实际表现、`desolationspawner` 在月岛的触发频率。
 
 ## 验证记录
@@ -232,6 +232,7 @@ end)
 - 三次定向复检修订（2026-11-09）：两条再生公式补上 `MOONTREE_REGROWTH_TIME_MULT`（世界设置倍率）；"5 棵"改述为"候选落点搜索半径内带 `moon_tree` 标签的实体（含原有月树）≥5 就不生成"，不是区域配额（P2-3）；验收再补"世界设置倍率与全局倍率均 >0 时"的前提与禁用档（`worldsettings_overrides.lua` L2392-L2397）。
 - 游戏运行：未运行；天数与刀数为源码推导（`total_day_time`＝480）。
 - 结构检查：`validate_page.py` 通过（complex 档内）；`validate_source_links.py --strict` 0 错 0 警。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

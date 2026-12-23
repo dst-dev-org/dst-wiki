@@ -1,12 +1,12 @@
 ---
 title: 自定义 HUD 与可拖拽的交互控件
 created: "2026-12-12"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: cookbook
 summary: 在本地玩家的 Controls 下挂一次计数面板，按父节点缩放换算拖拽位移，在松手、隐藏或销毁时释放玩法输入焦点。
 aliases: [自定义 HUD, 可交互 Widget, 拖拽面板, HUD 缩放, 按钮点击穿透, AddClassPostConstruct, ImageButton]
 tags: [cookbook, modding, ui, post-init, lifecycle, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - mods.lua
   - modindex.lua
@@ -61,7 +61,7 @@ client_only_mod = true
 
 ### modmain.lua
 
-放在运行时入口顶层。`AddClassPostConstruct` 当场加载模块并包装构造器，原构造结束后才执行附加函数。目标路径就是 HUD 实际 [导入的模块](../../raw/current/scripts/screens/playerhud.lua#L4)，它 [返回 Controls 类](../../raw/current/scripts/widgets/controls.lua#L1172)。[运行时加载](../../raw/current/scripts/mods.lua#L539-L545) · [环境字段](../../raw/current/scripts/mods.lua#L267-L298) · [注入接口](../../raw/current/scripts/mods.lua#L317) · [Hook 名称](../../raw/current/scripts/modutil.lua#L351-L353) · [构造包装](../../raw/current/scripts/modutil.lua#L153-L164)。
+放在运行时入口顶层。`AddClassPostConstruct` 当场加载模块并包装构造器，原构造结束后才执行附加函数。目标路径就是 HUD 实际 [导入的模块](../../raw/current/scripts/screens/playerhud.lua#L4)，它 [返回 Controls 类](../../raw/current/scripts/widgets/controls.lua#L1210)。[运行时加载](../../raw/current/scripts/mods.lua#L539-L545) · [环境字段](../../raw/current/scripts/mods.lua#L267-L298) · [注入接口](../../raw/current/scripts/mods.lua#L317) · [Hook 名称](../../raw/current/scripts/modutil.lua#L351-L353) · [构造包装](../../raw/current/scripts/modutil.lua#L153-L164)。
 
 ```lua
 if GLOBAL.TheNet:IsDedicated() or GLOBAL.rawget(env, "my_mod_hooked") then
@@ -175,16 +175,16 @@ env.my_mod_hooked = true
 ### 接入时序与拖拽换算
 
 1. 玩家激活时先压入 HUD，再调用 `SetMainCharacter`。该函数先回填 `owner.HUD`，再构造 `Controls(owner)` 并把结果交给 `self.root:AddChild`。所以回调可取 `owner.HUD` 与传入的 `controls`，别在此时经 `hud.controls` 找新对象。环境标记防重复包装，实例字段防同一宿主重复加子树。[激活](../../raw/current/scripts/prefabs/player_common.lua#L740-L751) · [绑定顺序](../../raw/current/scripts/screens/playerhud.lua#L928-L936) · [构造参数](../../raw/current/scripts/widgets/controls.lua#L55-L57) · [挂子节点](../../raw/current/scripts/widgets/widget.lua#L300-L308)。
-2. `top_root` 的外层是顶端居中的比例缩放节点，内层叠加 HUD 缩放。上例向左、向下偏移，按钮和文字都用面板局部坐标。[建根](../../raw/current/scripts/widgets/controls.lua#L493-L500) · [内层与缩放](../../raw/current/scripts/widgets/controls.lua#L544-L562) · [构造期设置](../../raw/current/scripts/widgets/controls.lua#L415) · [分辨率变化时刷新](../../raw/current/scripts/widgets/controls.lua#L606-L610)。
+2. `top_root` 的外层是顶端居中的比例缩放节点，内层叠加 HUD 缩放。上例向左、向下偏移，按钮和文字都用面板局部坐标。[建根](../../raw/current/scripts/widgets/controls.lua#L503-L510) · [内层与缩放](../../raw/current/scripts/widgets/controls.lua#L554-L572) · [构造期设置](../../raw/current/scripts/widgets/controls.lua#L417) · [分辨率变化时刷新](../../raw/current/scripts/widgets/controls.lua#L616-L620)。
 3. `GetScreenPosition()` 读屏幕位置，`GetPosition()` 读局部位置。父链无旋转、拖动中锚点固定时，屏幕位移逐轴除以**面板父节点**世界缩放，再加按下时面板原位置。比如横向缩放为 1.5，右移 90 个屏幕单位就把局部 x 加 60。保留了抓取点偏移。若检测到缩放改变，松开后重新拖。另见 [读鼠标](../../raw/current/scripts/input.lua#L246-L248)、[局部位置与世界缩放](../../raw/current/scripts/widgets/widget.lua#L340-L349)、[写位置](../../raw/current/scripts/widgets/widget.lua#L362-L369) 和 [原版滚动条换算](../../raw/current/scripts/widgets/scrollablelist.lua#L448-L467)。
-4. 只在拖动期间更新面板。移出手柄时 [按钮失焦会重置按下态](../../raw/current/scripts/widgets/button.lua#L125-L132)，松手未必再触发点击。面板仍按 [鼠标左键状态](../../raw/current/scripts/input.lua#L293-L294) 收尾，不依赖手柄保持焦点。前端按节点的 `enabled` 更新，故直接禁用面板时立即停，祖先隐藏或禁用则由下一次更新检查。[可见性](../../raw/current/scripts/widgets/widget.lua#L101-L102) · [启用链](../../raw/current/scripts/widgets/widget.lua#L233-L240) · [前端更新](../../raw/current/scripts/frontend.lua#L888-L896) · [停更与注册](../../raw/current/scripts/widgets/widget.lua#L485-L490)。
+4. 只在拖动期间更新面板。移出手柄时 [按钮失焦会重置按下态](../../raw/current/scripts/widgets/button.lua#L133-L140)，松手未必再触发点击。面板仍按 [鼠标左键状态](../../raw/current/scripts/input.lua#L293-L294) 收尾，不依赖手柄保持焦点。前端按节点的 `enabled` 更新，故直接禁用面板时立即停，祖先隐藏或禁用则由下一次更新检查。[可见性](../../raw/current/scripts/widgets/widget.lua#L101-L102) · [启用链](../../raw/current/scripts/widgets/widget.lua#L233-L240) · [前端更新](../../raw/current/scripts/frontend.lua#L889-L897) · [停更与注册](../../raw/current/scripts/widgets/widget.lua#L485-L490)。
 
 ## 按需求扩展
 
 ### 按钮已响应，为什么还要申请焦点
 
-- **消费这次操作**。前端按悬停目标建立控件焦点，主键进入栈顶时映射成确认。按钮的 `SetControl(GLOBAL.CONTROL_PRIMARY)` 同时要求该输入来自主键。可用且有焦点的 ImageButton 匹配后处理按下／释放并返回真，前端消费后普通控制事件不再发布。裸鼠标事件有独立分发路径，不能靠一个全局鼠标监听的返回值代替。[悬停](../../raw/current/scripts/frontend.lua#L930-L942) · [焦点传递](../../raw/current/scripts/widgets/widget.lua#L632-L655) · [控件分发](../../raw/current/scripts/widgets/widget.lua#L124-L131) · [映射](../../raw/current/scripts/frontend.lua#L430-L455) · [主键限制](../../raw/current/scripts/widgets/button.lua#L47-L53) · [按下和点击](../../raw/current/scripts/widgets/imagebutton.lua#L174-L221) · [两条输入路径](../../raw/current/scripts/input.lua#L163-L182)。
-- **拖动期间限制角色操作**。`SetModHUDFocus` 总是查调用当时的本地 HUD。获得后 `HasInputFocus()` 已为真，别在每帧拿它作为继续拖动的条件。释放时对先前保存的 HUD 按同一模组名和 ID 调 `SetModFocus`，避免切换玩家后误清新 HUD。这个登记影响玩家控制器的门禁，不能保证屏蔽一切按键。详见 [[reference/api/ui/set-mod-hud-focus#关键流程|玩法输入的放行分支]]。[登记包装](../../raw/current/scripts/modutil.lua#L919-L925) · [焦点表](../../raw/current/scripts/screens/playerhud.lua#L1094-L1131) · [控制器判定](../../raw/current/scripts/components/playercontroller.lua#L491-L501) · [消费两个返回值](../../raw/current/scripts/components/playercontroller.lua#L601-L610)。
+- **消费这次操作**。前端按悬停目标建立控件焦点，主键进入栈顶时映射成确认。按钮的 `SetControl(GLOBAL.CONTROL_PRIMARY)` 同时要求该输入来自主键。可用且有焦点的 ImageButton 匹配后处理按下／释放并返回真，前端消费后普通控制事件不再发布。裸鼠标事件有独立分发路径，不能靠一个全局鼠标监听的返回值代替。[悬停](../../raw/current/scripts/frontend.lua#L931-L943) · [焦点传递](../../raw/current/scripts/widgets/widget.lua#L632-L655) · [控件分发](../../raw/current/scripts/widgets/widget.lua#L124-L131) · [映射](../../raw/current/scripts/frontend.lua#L431-L456) · [主键限制](../../raw/current/scripts/widgets/button.lua#L47-L53) · [按下和点击](../../raw/current/scripts/widgets/imagebutton.lua#L174-L221) · [两条输入路径](../../raw/current/scripts/input.lua#L163-L182)。
+- **拖动期间限制角色操作**。`SetModHUDFocus` 总是查调用当时的本地 HUD。获得后 `HasInputFocus()` 已为真，别在每帧拿它作为继续拖动的条件。释放时对先前保存的 HUD 按同一模组名和 ID 调 `SetModFocus`，避免切换玩家后误清新 HUD。这个登记影响玩家控制器的门禁，不能保证屏蔽一切按键。详见 [[reference/api/ui/set-mod-hud-focus#关键流程|玩法输入的放行分支]]。[登记包装](../../raw/current/scripts/modutil.lua#L919-L925) · [焦点表](../../raw/current/scripts/screens/playerhud.lua#L1094-L1131) · [控制器判定](../../raw/current/scripts/components/playercontroller.lua#L494-L504) · [消费两个返回值](../../raw/current/scripts/components/playercontroller.lua#L604-L613)。
 
 ### 改为点击打开独立 Screen
 
@@ -226,12 +226,13 @@ add:SetOnClick(function()
 end)
 ```
 
-Screen 继承 Widget，当前端把新屏压栈，原屏转为非活动状态。新屏在 HUD 之上时已满足 HUD 的输入焦点条件，不再为弹窗多占一个拖拽 ID。`PopScreen(screen)` 找到目标后调用 `OnDestroy`，默认走 `Kill`。屏幕属于前端栈，单独移除 HUD 面板不会顺带关闭它。若要求联动关闭，保留该屏实例并由拥有者显式退栈。[构造与销毁](../../raw/current/scripts/widgets/screen.lua#L4-L21) · [默认焦点](../../raw/current/scripts/widgets/screen.lua#L32-L42) · [压栈](../../raw/current/scripts/frontend.lua#L972-L1001) · [指定实例退栈](../../raw/current/scripts/frontend.lua#L1098-L1116) · [[reference/mechanisms/ui/dialogs-and-subscreens#hud-弹窗的压屏与消息|原版 HUD 弹窗]]。
+Screen 继承 Widget，当前端把新屏压栈，原屏转为非活动状态。新屏在 HUD 之上时已满足 HUD 的输入焦点条件，不再为弹窗多占一个拖拽 ID。`PopScreen(screen)` 找到目标后调用 `OnDestroy`，默认走 `Kill`。屏幕属于前端栈，单独移除 HUD 面板不会顺带关闭它。若要求联动关闭，保留该屏实例并由拥有者显式退栈。[构造与销毁](../../raw/current/scripts/widgets/screen.lua#L4-L21) · [默认焦点](../../raw/current/scripts/widgets/screen.lua#L32-L42) · [压栈](../../raw/current/scripts/frontend.lua#L973-L1002) · [指定实例退栈](../../raw/current/scripts/frontend.lua#L1099-L1117) · [[reference/mechanisms/ui/dialogs-and-subscreens#hud-弹窗的压屏与消息|原版 HUD 弹窗]]。
 
 ## 边界与验证
 
 - 要暂时藏起本面板，调 `panel:Hide()`，保留计数。永久移除调 `panel:Kill()`，保留原销毁链，下一套 Controls 仍会安装。仅从父节点移除不会执行同样的清理。示例不注册全局移动监听。撤掉整个构造包装时停用模组并重新加载，不在运行中覆写别人的构造器。[隐藏](../../raw/current/scripts/widgets/widget.lua#L311-L315) · [禁用](../../raw/current/scripts/widgets/widget.lua#L271-L274) · [移除与递归销毁](../../raw/current/scripts/widgets/widget.lua#L282-L297) · [Kill](../../raw/current/scripts/widgets/widget.lua#L325-L334) · [HUD 销毁](../../raw/current/scripts/screens/playerhud.lua#L248-L257)。
 - 建议在两档 HUD 大小下分别点按、慢拖和快速移出松手，观察计数、抓取偏移及能否恢复行走。拖动时打开别的屏、隐藏面板、重进世界，检查没有遗留焦点或重复按钮。独立屏另测按钮与取消键两条退出路径。
-- 按 Steam build `26797476` 静态核对加载、控件构造、输入和清理链，包括 [文字刷新](../../raw/current/scripts/widgets/text.lua#L114-L116)、[按钮文字](../../raw/current/scripts/widgets/button.lua#L327-L341)、[点击与按下绑定](../../raw/current/scripts/widgets/button.lua#L235-L253)、[清除控件焦点](../../raw/current/scripts/widgets/widget.lua#L615-L628) 及 [左键常量](../../raw/current/scripts/constants.lua#L396)。未运行游戏，未实测引擎缩放、命中区或切屏时序。未处理拖出屏幕后的限位、分屏及手柄导航。
+- 按 Steam build `26797476` 静态核对加载、控件构造、输入和清理链，包括 [文字刷新](../../raw/current/scripts/widgets/text.lua#L114-L116)、[按钮文字](../../raw/current/scripts/widgets/button.lua#L335-L349)、[点击与按下绑定](../../raw/current/scripts/widgets/button.lua#L243-L261)、[清除控件焦点](../../raw/current/scripts/widgets/widget.lua#L615-L628) 及 [左键常量](../../raw/current/scripts/constants.lua#L396)。未运行游戏，未实测引擎缩放、命中区或切屏时序。未处理拖出屏幕后的限位、分屏及手柄导航。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/cookbook/index|cookbook 场景导航]]。

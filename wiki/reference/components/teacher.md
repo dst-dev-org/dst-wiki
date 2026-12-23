@@ -1,12 +1,12 @@
 ---
 title: "teacher"
 created: "2026-10-23"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "让蓝图等一次性载体教会指定配方，保留学习门禁、成功回调和整实体消耗顺序。"
 aliases: ["蓝图学习", "一次性配方教学", "读蓝图奖励", "渔具图纸", "teacher"]
 tags: [component, recipe, callback, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/teacher.lua", "components/builder.lua", "prefabs/blueprint.lua", "prefabs/tacklesketch.lua", "prefabs/wx78_scanner.lua", "actions.lua", "componentactions.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua", "mainfunctions.lua", "entityscript.lua", "modutil.lua", "components/hunger.lua"]
 reliability: verified
 validation: source-reviewed
@@ -31,7 +31,7 @@ status: active
 | `onteach` | 可选 `(carrier, learner)` | 解锁后、删除前执行；不是否决回调，返回值不影响成功。组件自身不发送 `learnrecipe`，原版蓝图回调才向学习者发送该事件。[teacher.lua:21-26](../../../raw/current/scripts/components/teacher.lua#L21-L26)、[blueprint.lua:40-41](../../../raw/current/scripts/prefabs/blueprint.lua#L40-L41) |
 | `KnowsRecipe(recipe, true)`／`CanLearn(name)` | 委托目标 builder | 前者接受配方名或对象，并非只查永久学习列表；后者核验有效配方、角色／技能门禁。[builder.lua:841-848](../../../raw/current/scripts/components/builder.lua#L841-L848)、[:954–969](../../../raw/current/scripts/components/builder.lua#L954-L969) |
 
-物品栏动作和“对自己使用”入口都要求学习者有 builder replica；执行 `TEACH` 时目标为 `act.target or act.doer`，再调用载体 teacher。人物两端 SG 均将 TEACH 映射至长动作，服务端到超时才执行缓冲动作；出现操作提示不等于已经成功学习。[componentactions.lua:1838-1841](../../../raw/current/scripts/componentactions.lua#L1839-L1842)、[:2990–2993](../../../raw/current/scripts/componentactions.lua#L3003-L3006)、[actions.lua:3260-3266](../../../raw/current/scripts/actions.lua#L3260-L3266)、[SGwilson.lua:1214](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1226)、[:8352–8360](../../../raw/current/scripts/stategraphs/SGwilson.lua#L8396-L8404)、[SGwilson_client.lua:522](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L522
+物品栏动作和“对自己使用”入口都要求学习者有 builder replica；执行 `TEACH` 时目标为 `act.target or act.doer`，再调用载体 teacher。人物两端 SG 均将 TEACH 映射至长动作，服务端到超时才执行缓冲动作；出现操作提示不等于已经成功学习。[componentactions.lua:1848-1851](../../../raw/current/scripts/componentactions.lua#L1848-L1851)、[:3012–3015](../../../raw/current/scripts/componentactions.lua#L3012-L3015)、[actions.lua:3261-3267](../../../raw/current/scripts/actions.lua#L3261-L3267)、[SGwilson.lua:1231](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1231)、[:8400–8408](../../../raw/current/scripts/stategraphs/SGwilson.lua#L8400-L8408)、[SGwilson_client.lua:526](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L526
 
 ## 典型接入
 
@@ -84,3 +84,4 @@ end)
 - 游戏运行：未运行；联机提示、实际读蓝图／奖励、重载和其他模组回调联动待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09-rest）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

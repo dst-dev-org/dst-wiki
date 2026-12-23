@@ -1,12 +1,12 @@
 ---
 title: "propagator"
 created: "2026-10-12"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "管理火势累计热、闪点、周围传播及火伤，区分温度输出、直接点燃和防火门禁。"
 aliases: ["火势传播", "火焰蔓延", "燃烧火伤", "闪点", "阻止受热", "propagator"]
 tags: [component, mechanism, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/propagator.lua", "components/burnable.lua", "components/health.lua", "standardcomponents.lua", "prefabs/log.lua", "prefabs/campfire.lua", "prefabs/fire.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,8 +18,8 @@ status: active
 ## 快速判断
 
 - 职责与适用：累计传播热／闪点、向附近对象传播与火伤；`heatoutput` 不是摄氏度，改变人物供热输出应查 [[reference/components/heater]]。[propagator.lua:137](../../../raw/current/scripts/components/propagator.lua#L137 [propagator.lua:174](../../../raw/current/scripts/components/propagator.lua#L174 [fire.lua:69](../../../raw/current/scripts/prefabs/fire.lua#L69
-- 优先使用：接收方配置 acceptsheat／flashpoint／SetOnFlashPoint；燃烧源由 burnable 启停传播，调整范围、输出和 damages，保留原启停链。[standardcomponents.lua:200](../../../raw/current/scripts/standardcomponents.lua#L200 [burnable.lua:384](../../../raw/current/scripts/components/burnable.lua#L384
-- 重要副作用：传播也会解冻、发 firemelt；火伤需目标有 propagator＋health，并受 health 自身防护／限额影响。[propagator.lua:197](../../../raw/current/scripts/components/propagator.lua#L197 [health.lua:190](../../../raw/current/scripts/components/health.lua#L190
+- 优先使用：接收方配置 acceptsheat／flashpoint／SetOnFlashPoint；燃烧源由 burnable 启停传播，调整范围、输出和 damages，保留原启停链。[standardcomponents.lua:202](../../../raw/current/scripts/standardcomponents.lua#L202 [burnable.lua:384](../../../raw/current/scripts/components/burnable.lua#L384
+- 重要副作用：传播也会解冻、发 firemelt；火伤需目标有 propagator＋health，并受 health 自身防护／限额影响。[propagator.lua:197](../../../raw/current/scripts/components/propagator.lua#L197 [health.lua:191](../../../raw/current/scripts/components/health.lua#L191
 - 修改边界：服务端；组件默认 acceptsheat=false、damages=false，helper 会改它们。Delay 只挡传入热量，不阻止已开始的对外传播。[propagator.lua:8](../../../raw/current/scripts/components/propagator.lua#L8 [propagator.lua:73](../../../raw/current/scripts/components/propagator.lua#L73
 
 ## 关键接口
@@ -39,7 +39,7 @@ status: active
 
 ### 降低木头燃烧时的传播输出并关闭本组件火伤
 
-目标模组 `modmain.lua`；log 已由 MakeSmallPropagator 配置接收与闪点回调。只替换三个字段，保留 burnable 的点燃／熄灭启停与原版资源，不手动启动任务。[log.lua:42](../../../raw/current/scripts/prefabs/log.lua#L42 [standardcomponents.lua:200](../../../raw/current/scripts/standardcomponents.lua#L200 [modutil.lua:593](../../../raw/current/scripts/modutil.lua#L593
+目标模组 `modmain.lua`；log 已由 MakeSmallPropagator 配置接收与闪点回调。只替换三个字段，保留 burnable 的点燃／熄灭启停与原版资源，不手动启动任务。[log.lua:42](../../../raw/current/scripts/prefabs/log.lua#L42 [standardcomponents.lua:202](../../../raw/current/scripts/standardcomponents.lua#L202 [modutil.lua:593](../../../raw/current/scripts/modutil.lua#L593
 
 ```lua
 AddPrefabPostInit("log", function(inst)
@@ -76,3 +76,4 @@ end)
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 相关：[[reference/components/burnable#生命周期]]；[[reference/components/heater#快速判断]]；[[reference/components/health#关键接口]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

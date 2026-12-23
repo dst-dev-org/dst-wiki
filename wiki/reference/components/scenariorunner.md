@@ -1,12 +1,12 @@
 ---
 title: "scenariorunner"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "在实体上挂载 scenarios/ 目录脚本并按 OnCreate/OnLoad/OnDestroy 约定执行，用于宝箱陷阱等一次性场景逻辑。"
 aliases: ["场景脚本执行器", "剧情脚本", "scenariorunner"]
 tags: [component, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/scenariorunner.lua", "prefabs/chest_mimic.lua", "gamelogic.lua", "mainfunctions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -77,3 +77,4 @@ sr:Run()
 - 源码审阅：2026-10-28，steam-buildid:26230496，覆盖全部接口与 chest_mimic／treasurechest／gamelogic／mainfunctions 消费链；未运行游戏。
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 mainfunctions.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 1 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

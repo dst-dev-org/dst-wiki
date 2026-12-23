@@ -1,12 +1,12 @@
 ---
 title: "熔炉战猪、大熔炉猪战士、地狱独眼巨猪与普格纳"
 created: "2026-11-28"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "核对战猪、大熔炉猪战士和地狱独眼巨猪的公共构造、巨猪的增益表现与镜头回调，以及场地角色战斗大师普格纳的报幕面板。"
 aliases: ["boaron", "boarrior", "beetletaur", "lavaarena_boarlord", "战猪", "大熔炉猪战士", "地狱独眼巨猪", "战斗大师普格纳", "熔炉报幕", "独眼巨猪镜头"]
 tags: [prefab, creature, event, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lavaarena_boaron.lua", "prefabs/lavaarena_boarrior.lua", "prefabs/lavaarena_beetletaur.lua", "prefabs/lavaarena_boarlord.lua", "prefabs/lavaarena.lua", "prefabs/lavaarena_battlestandard.lua", "prefabs/lavaarena_groundlifts.lua", "components/lavaarenamobtracker.lua", "components/talker.lua", "components/focalpoint.lua", "components/savedrotation.lua", "standardcomponents.lua", "constants.lua", "map/startlocations.lua", "map/storygen.lua", "map/layouts.lua", "map/static_layouts/events/lava_arena.lua", "map/static_layout.lua", "map/object_layout.lua", "map/graphnode.lua", "map/forest_map.lua", "gamelogic.lua", "mainfunctions.lua", "screens/playerhud.lua", "prefablist.lua", "entityscript.lua", "scheduler.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -23,9 +23,9 @@ status: active
 
 ## 注册与构造
 
-四个加载文件列于 `PREFABFILES`。熔炉世界工厂的预载依赖另列 `lavaarena_boarlord` 及九个战斗单位注册，包括本页的 `boaron`、`boarrior` 与 `beetletaur`。[文件清单](../../../raw/current/scripts/prefablist.lua#L631-L636) [普格纳预载](../../../raw/current/scripts/prefabs/lavaarena.lua#L10) [战斗单位预载](../../../raw/current/scripts/prefabs/lavaarena.lua#L28-L36) [世界工厂](../../../raw/current/scripts/prefabs/lavaarena.lua#L158)
+四个加载文件列于 `PREFABFILES`。熔炉世界工厂的预载依赖另列 `lavaarena_boarlord` 及九个战斗单位注册，包括本页的 `boaron`、`boarrior` 与 `beetletaur`。[文件清单](../../../raw/current/scripts/prefablist.lua#L634-L639) [普格纳预载](../../../raw/current/scripts/prefabs/lavaarena.lua#L10) [战斗单位预载](../../../raw/current/scripts/prefabs/lavaarena.lua#L28-L36) [世界工厂](../../../raw/current/scripts/prefabs/lavaarena.lua#L158)
 
-表中斜线分隔 `MakeCharacterPhysics` 的质量与胶囊半径，helper 在实体上组装角色物理。三个战斗单位同时具备 `LA_mob`、`monster`、`hostile` 与预置的 `fossilizable` 标签，并预挂 `fossilized` 动画覆盖 build。[角色物理](../../../raw/current/scripts/standardcomponents.lua#L403-L421)
+表中斜线分隔 `MakeCharacterPhysics` 的质量与胶囊半径，helper 在实体上组装角色物理。三个战斗单位同时具备 `LA_mob`、`monster`、`hostile` 与预置的 `fossilizable` 标签，并预挂 `fossilized` 动画覆盖 build。[角色物理](../../../raw/current/scripts/standardcomponents.lua#L411-L429)
 
 | 注册名／简中名 | 公共初始化差异 | 主模拟接线与注册 |
 |---|---|---|
@@ -34,7 +34,7 @@ status: active
 | `beetletaur` 地狱独眼巨猪 | 四向、缩放 `1.05`、`500 / 1.75`，显式覆盖物理半径，另带 `largecreature`、`epic`。 | 公共代码先注册表现用网络字段与监听，再在主模拟挂 `EnableCameraFocus`，并把 `OnBuffTypeDirty` 一起交给活动后置。[外壳](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L211-L237) [后置](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L247-L258) [注册](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L306) |
 | `lavaarena_boarlord` 战斗大师普格纳 | 两向、缩放 `1.25`，`boarlord` 的 `idle` 循环，带 `king`。`talker` 在主客分界前挂载，关闭跟随文字并设置 `3.5` 秒行时长及两种回调。 | [公共外壳及 talker](../../../raw/current/scripts/prefabs/lavaarena_boarlord.lua#L96-L121) [活动后置与注册](../../../raw/current/scripts/prefabs/lavaarena_boarlord.lua#L127-L132) |
 
-译名按各注册的 `STRINGS.NAMES` 同版简中键核对。[战猪与猪战士](../../../raw/current/scripts/languages/chinese_s.po#L339680-L339687) [独眼巨猪](../../../raw/current/scripts/languages/chinese_s.po#L339455-L339457) [普格纳](../../../raw/current/scripts/languages/chinese_s.po#L344615-L344617)
+译名按各注册的 `STRINGS.NAMES` 同版简中键核对。[战猪与猪战士](../../../raw/current/scripts/languages/chinese_s.po#L342330-L342337) [独眼巨猪](../../../raw/current/scripts/languages/chinese_s.po#L342105-L342107) [普格纳](../../../raw/current/scripts/languages/chinese_s.po#L347300-L347302)
 
 ## 关联机制导航
 
@@ -49,14 +49,14 @@ status: active
 ### 普格纳的放置与报幕
 
 - `lavaarena` 起点将 `LavaArenaLayout` 放入起始节点的 `countstaticlayouts`。布局的 `lavaarena_boarlord` 条目写 `data.savedrotation.rotation = "45"`，静态布局解析为数字 `45`。起始节点通过 `Convert` 路径放置，没有传入 `position`。本布局设 `disable_transform = true`，保留 `flip_x = -1`、`flip_y = 1` 且不交换轴。放置回调得到按这套规则转换后的保存角度 `135°`。[起点](../../../raw/current/scripts/map/startlocations.lua#L133-L137) [起始节点](../../../raw/current/scripts/map/storygen.lua#L653-L656) [布局配置](../../../raw/current/scripts/map/layouts.lua#L979-L985) [对象原始记录](../../../raw/current/scripts/map/static_layouts/events/lava_arena.lua#L263-L271) [类型与属性解析](../../../raw/current/scripts/map/static_layout.lua#L78-L110) [节点调用](../../../raw/current/scripts/map/graphnode.lua#L260-L268) [布局 Convert](../../../raw/current/scripts/map/object_layout.lua#L509-L513) [翻轴条件](../../../raw/current/scripts/map/object_layout.lua#L320-L347) [角度换算常量](../../../raw/current/scripts/constants.lua#L14-L15) [角度计算与放置回调](../../../raw/current/scripts/map/object_layout.lua#L459-L481) [[reference/prefabs/lavaarena-world#固定布局与出生坐标]]
-- `Node:AddEntity` 通过陆地判定后把记录写进世界数据。加载世界时 `SpawnSaveRecord` 按记录生成实体、读取属性，再由世界加载器调用 `LoadPostPass`。实体上已有 `savedrotation` 时，其 `LoadPostPass` 才会将保存的角度交给 `Transform:LoadRotation`。普格纳是否由活动侧挂载该组件及最终实显朝向仍待核。[记录属性](../../../raw/current/scripts/map/graphnode.lua#L204-L228) [放置条件](../../../raw/current/scripts/map/graphnode.lua#L238-L244) [写入世界记录](../../../raw/current/scripts/map/forest_map.lua#L976) [加载循环](../../../raw/current/scripts/gamelogic.lua#L613-L628) [生成](../../../raw/current/scripts/mainfunctions.lua#L464-L474) [读档](../../../raw/current/scripts/mainfunctions.lua#L503) [按已有组件分发](../../../raw/current/scripts/entityscript.lua#L1964-L1969) [角度应用](../../../raw/current/scripts/components/savedrotation.lua#L12-L18)
+- `Node:AddEntity` 通过陆地判定后把记录写进世界数据。加载世界时 `SpawnSaveRecord` 按记录生成实体、读取属性，再由世界加载器调用 `LoadPostPass`。实体上已有 `savedrotation` 时，其 `LoadPostPass` 才会将保存的角度交给 `Transform:LoadRotation`。普格纳是否由活动侧挂载该组件及最终实显朝向仍待核。[记录属性](../../../raw/current/scripts/map/graphnode.lua#L204-L228) [放置条件](../../../raw/current/scripts/map/graphnode.lua#L238-L244) [写入世界记录](../../../raw/current/scripts/map/forest_map.lua#L986) [加载循环](../../../raw/current/scripts/gamelogic.lua#L613-L628) [生成](../../../raw/current/scripts/mainfunctions.lua#L464-L474) [读档](../../../raw/current/scripts/mainfunctions.lua#L503) [按已有组件分发](../../../raw/current/scripts/entityscript.lua#L1972-L1977) [角度应用](../../../raw/current/scripts/components/savedrotation.lua#L12-L18)
 - `talker:MakeChatter` 建立网络变量，非主模拟收到 `chatterdirty` 后解析字符串并交 `Say`。本机存在有效玩家与 HUD 且回调收到消息时，普格纳把报幕容器移动到 `(0, -70)`，建立头像与文字，更新文字会取消待销毁任务。`donetalkingfn` 收到无消息调用时，可安排 `0.5` 秒后销毁面板。面板移除后容器回到 `(0, 0)`，普格纳实体移除也清理面板。实际台词及触发时机由活动侧提供。[Chatter 读取与同步](../../../raw/current/scripts/components/talker.lua#L49-L94) [回调发出](../../../raw/current/scripts/components/talker.lua#L214-L245) [HUD 容器](../../../raw/current/scripts/screens/playerhud.lua#L236-L244) [显示与清理](../../../raw/current/scripts/prefabs/lavaarena_boarlord.lua#L20-L84) [[reference/components/talker#npc-的-chatter-与显示设置]]
 
 ### 地狱独眼巨猪的本地表现
 
 - **增益表现。** 非主模拟监听 `bufftypedirty`，主模拟把同一回调传给后置。非专用服上，`_bufftype` 与当前效果类型不同才切换。`1` 使用防御脉冲，`2` 使用攻击脉冲，其他值不新建脉冲。离开 `1` 时在巨猪位置播放本地碎裂和声音。脉冲挂在本体下，切换时若正等待下次播放就移除，否则标记并在 `animover` 移除；本地碎裂自身在动画结束时移除。这里能核对的是表现，活动侧类型写入与实际增益需要另取证。[碎裂工厂](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L25-L46) [脉冲工厂与清理](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L51-L101) [切换](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L107-L122) [网络接线](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L233-L237) [两端分支](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L249-L258)
 - **镜头。** `EnableCameraFocus` 在值改变时写 `_camerafocus`，非专用服本地执行更新，客户端另监听 dirty。启用时，带 `NOCLICK` 的分支只登记聚焦源，距离参数为 `6/22`。无 `NOCLICK` 的分支登记 `60/60` 聚焦，并把镜头距离设为 `30`、锁定控制。停用时注销聚焦并解锁镜头控制。[镜头分支](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L128-L149) [两端接线](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L247-L258) [[reference/components/focalpoint#关键接口]]
-- **献花。** `beetletaur._spawnflower` 的公共监听从本体水平坐标的高度 `7` 抛出一个非联网花朵。同一次回调并行安排两个任务。一个在 `1.23` 秒后显示影子并播放落地音效，另一个每 `0.5` 秒检查巨猪是否仍有效且在 `end_pose_loop`，条件失效即启动侵蚀。周期任务的初始延时用周期值 `0.5` 秒，首次检查可先于落地演出。何时切镜头或推送献花事件仍需活动侧。[献花事件](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L233-L237) [花朵工厂](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L156-L176) [演出和检查](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L179-L197) [周期任务入口](../../../raw/current/scripts/entityscript.lua#L1537-L1539) [初始延时](../../../raw/current/scripts/scheduler.lua#L295-L297)
+- **献花。** `beetletaur._spawnflower` 的公共监听从本体水平坐标的高度 `7` 抛出一个非联网花朵。同一次回调并行安排两个任务。一个在 `1.23` 秒后显示影子并播放落地音效，另一个每 `0.5` 秒检查巨猪是否仍有效且在 `end_pose_loop`，条件失效即启动侵蚀。周期任务的初始延时用周期值 `0.5` 秒，首次检查可先于落地演出。何时切镜头或推送献花事件仍需活动侧。[献花事件](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L233-L237) [花朵工厂](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L156-L176) [演出和检查](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L179-L197) [周期任务入口](../../../raw/current/scripts/entityscript.lua#L1545-L1547) [初始延时](../../../raw/current/scripts/scheduler.lua#L295-L297)
 
 ## 常见陷阱与限制
 
@@ -66,5 +66,6 @@ status: active
 
 - 源码审阅（2026-11-28，Steam build `26797476`）覆盖四注册、角色物理、怪物跟踪、普格纳布局和 HUD 回调、巨猪的网络表现与已归属 FX。
 - 本快照缺 `lavaarena_event_server/`。实际波次、台词调度、增益生效、SG／Brain、攻击命中与掉落未核。动画包内容及帧长未核，未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/lavaarena-index|熔炉]]。

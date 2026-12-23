@@ -1,12 +1,12 @@
 ---
 title: "boatrotator"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "船上的转向控件：把控件绑定到所在船的 boatring，把方向归一化为 -1／0／1，并用状态机表现旋转与停止。"
 aliases: ["船上的转向控件", "船转向器", "boat_rotator 组件", "boatrotator"]
 tags: [component, lifecycle, state-machine, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/boatrotator.lua", "components/boatring.lua", "components/boatringdata.lua", "stategraphs/SGboatrotator.lua", "prefabs/boat_rotator.lua", "prefabs/boat.lua", "actions.lua", "componentactions.lua", "brains/waveyjoneshandbrain.lua", "recipes.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：`boat_rotator` 建筑上的服务端控件组件；构造后找出所在船并向船的 `boatring` 注册自己，之后把交互方向归一化、转交 `boatring` 并广播事件。它只维护 `boat` 引用与 `sg.mem.direction` 表现，不改船体变换；整船旋转属于 `boatring`，舵向与推进属于 `boatphysics`（见页尾相关链接）。[构造](../../../raw/current/scripts/components/boatrotator.lua#L1-L16)、[转发](../../../raw/current/scripts/components/boatrotator.lua#L31-L42)
-- 优先使用：玩家操控走原版 `ROTATE_BOAT_*` 动作（右键顺时针、左键逆时针、旋转中再点停止）；服务端动作调用 `SetRotationDirection`，程序化控制也用同一入口；AI 侧（waveyjoneshand）则读 `sg.mem.direction` 判断控件是否停转。[动作](../../../raw/current/scripts/actions.lua#L4972-L4994)、[可用动作](../../../raw/current/scripts/componentactions.lua#L215-L226)、[AI](../../../raw/current/scripts/brains/waveyjoneshandbrain.lua#L10-L14)
+- 优先使用：玩家操控走原版 `ROTATE_BOAT_*` 动作（右键顺时针、左键逆时针、旋转中再点停止）；服务端动作调用 `SetRotationDirection`，程序化控制也用同一入口；AI 侧（waveyjoneshand）则读 `sg.mem.direction` 判断控件是否停转。[动作](../../../raw/current/scripts/actions.lua#L4980-L5002)、[可用动作](../../../raw/current/scripts/componentactions.lua#L215-L226)、[AI](../../../raw/current/scripts/brains/waveyjoneshandbrain.lua#L10-L14)
 - 重要副作用：每次设置都会 `boat:PushEvent("rotationdirchanged", dir)`，船上的 `boatring` 监听后把所有 rotator 的状态机切到 `on`／`off`；`SetBoat` 还会把本实体朝向对齐船体并写 `sg.mem.direction`。[事件](../../../raw/current/scripts/components/boatrotator.lua#L40-L41)、[监听](../../../raw/current/scripts/components/boatring.lua#L17-L35)
 - 修改边界：只在服务端；宿主要求平台带 `boat` tag、已有 `boatring`，实体有带 `mem.direction` 的状态机；绑定只在构造后的 0 延迟任务里做一次，运行期换船不会自动重绑。[任务](../../../raw/current/scripts/components/boatrotator.lua#L8-L15)、[宿主](../../../raw/current/scripts/prefabs/boat_rotator.lua#L76-L98)
 
@@ -86,3 +86,4 @@ end)
 
 相关：[[reference/components/boatring]]、[[reference/components/boatringdata]]、[[reference/components/hull]]、[[reference/components/boatphysics]]、[[reference/components/walkableplatform]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "显眼箱子微光与传送塔沙柱（terrariumchest_fx、townportalsandcoffin_fx）"
 created: "2026-11-05"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "两个由玩法宿主管理生命期的联网表现层：显眼箱子在恐怖之眼世界选项开启且带 scenariorunner 时的背／前双层微光（开箱或烧毁即撤，宿主的 fx 引用同时是 SHIMMER 状态标记），以及懒人传送塔传送时包裹玩家的沙柱（进出两侧玩家状态机生成、KillFX 二段收尾）；附 treasurechest.lua 六种组合宝箱的宿主辨析。"
 aliases: ["terrariumchest_fx", "townportalsandcoffin_fx", "显眼箱子微光特效", "宝箱闪烁层", "传送沙柱", "沙棺特效"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/treasurechest.lua", "prefabs/townportal.lua", "stategraphs/SGwilson.lua", "actions.lua", "componentactions.lua", "components/teleporter.lua", "scenarios/chest_terrarium.lua", "map/static_layouts/terrarium_forest_spiders.lua", "components/retrofitforestmap_anr.lua", "mainfunctions.lua", "worldsettings_overrides.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 本体辨析：`treasurechest.lua` 一文件返回 6 个组合宝箱注册（[返回块](../../../raw/current/scripts/prefabs/treasurechest.lua#L766-L773)），**只有 `terrariumchest`（官方名"显眼箱子"）的 master_postinit 生成 `terrariumchest_fx`**，其余五个宿主见[宿主辨析表](#生成点与宿主条件)；`townportal`（官方名"懒人传送塔"）本体是可引导的传送建筑，配对和抵达详见 [[reference/prefabs/townportal#同分片引导与到达|懒人传送塔]]。
 - 重要副作用：`terrariumchest_fx` **无自删路径**，靠宿主 `onburnt`／`onopen` 事件显式移除；宿主实体被删除时是否随引擎父级回收未核验。宿主的 `inst.fx` 引用直接决定审查状态 SHIMMER（[状态读取](../../../raw/current/scripts/prefabs/treasurechest.lua#L562-L566)）；沙柱是本页唯一带碰撞的 FX（`ObstaclePhysics` 半径 0.5，[工厂](../../../raw/current/scripts/prefabs/townportal.lua#L262)）。两者均 `persists=false`。
 - 修改边界：只覆盖 2 注册的工厂、生成点、宿主条件与清理；`terrarium` 物品与恐怖之眼召唤玩法、传送塔频道（channelable）与配对玩法、`chest_labyrinth` 等陷阱宝箱链不展开。
-- 名称：`STRINGS.NAMES.TERRARIUMCHEST`＝"显眼箱子"（[po](../../../raw/current/scripts/languages/chinese_s.po#L350454-L350457)）、`STRINGS.NAMES.TOWNPORTAL`＝"懒人传送塔"（[po](../../../raw/current/scripts/languages/chinese_s.po#L350584-L350587)）；`TERRARIUMCHEST_FX`／`TOWNPORTALSANDCOFFIN_FX` 无 `STRINGS.NAMES.*` 键，标题中"微光""沙柱"为已核验效果描述，**非官方译名**。
+- 名称：`STRINGS.NAMES.TERRARIUMCHEST`＝"显眼箱子"（[po](../../../raw/current/scripts/languages/chinese_s.po#L353169-L353172)）、`STRINGS.NAMES.TOWNPORTAL`＝"懒人传送塔"（[po](../../../raw/current/scripts/languages/chinese_s.po#L353299-L353302)）；`TERRARIUMCHEST_FX`／`TOWNPORTALSANDCOFFIN_FX` 无 `STRINGS.NAMES.*` 键，标题中"微光""沙柱"为已核验效果描述，**非官方译名**。
 
 ## 注册与构造
 
@@ -36,10 +36,10 @@ status: active
 
 | 生成点 | 涉及注册 | 端、条件与调用 | 证据 |
 |---|---|---|---|
-| `terrarium_master_postinit` 的 `DoTaskInTime(0)` | `terrariumchest_fx` | 主模拟；**双重门禁**：`TUNING.SPAWN_EYEOFTERROR`（"Eye For An Eye"世界选项，默认 true，[tuning](../../../raw/current/scripts/tuning.lua#L6369)；世界设置 `eyeofterror=never` 时置 false，[overrides](../../../raw/current/scripts/worldsettings_overrides.lua#L451-L455)）且宝箱带 `scenariorunner` 组件；生成后 `SetParent(宝箱.entity)`、宿主监听 `onburnt`／`onopen`、播 `shimmer_chest_lp` 循环 | [生成](../../../raw/current/scripts/prefabs/treasurechest.lua#L602-L614) |
+| `terrarium_master_postinit` 的 `DoTaskInTime(0)` | `terrariumchest_fx` | 主模拟；**双重门禁**：`TUNING.SPAWN_EYEOFTERROR`（"Eye For An Eye"世界选项，默认 true，[tuning](../../../raw/current/scripts/tuning.lua#L6387)；世界设置 `eyeofterror=never` 时置 false，[overrides](../../../raw/current/scripts/worldsettings_overrides.lua#L451-L455)）且宝箱带 `scenariorunner` 组件；生成后 `SetParent(宝箱.entity)`、宿主监听 `onburnt`／`onopen`、播 `shimmer_chest_lp` 循环 | [生成](../../../raw/current/scripts/prefabs/treasurechest.lua#L602-L614) |
 | 宝箱的 `scenariorunner` 从哪来 | — | 世界生成静态布局自带 `scenario = "chest_terrarium"` 属性（pigs／fire 变体同理）；`SpawnSaveRecord` 按存档 `scenario` 键挂组件并 `SetScript`；ANR 改造路径直接 `SetScript("chest_terrarium")`；该场景 `OnLoad` 留一个 dummy 陷阱函数，防止组件被立刻移除——这正是微光条件检查所依赖的状态 | [布局属性](../../../raw/current/scripts/map/static_layouts/terrarium_forest_spiders.lua#L88)、[scenario 挂载](../../../raw/current/scripts/mainfunctions.lua#L494-L502)、[retrofit](../../../raw/current/scripts/components/retrofitforestmap_anr.lua#L602-L603)、[dummy 保留](../../../raw/current/scripts/scenarios/chest_terrarium.lua#L55-L57) |
-| `SGwilson` `entertownportal` `onenter` | `townportalsandcoffin_fx` | 主模拟（玩家状态机）；生成在玩家当前位置；入口是 `ACTIONS.TELEPORT.fn` 的 `GoToState("entertownportal")`，动作由 componentactions 对 `townportal` 标签实体的右键与 `teleporter` 场景节点提供 | [生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16040-L16043)、[动作入口](../../../raw/current/scripts/actions.lua#L3070-L3086)、[动作提供](../../../raw/current/scripts/componentactions.lua#L884-L885)、[场景节点](../../../raw/current/scripts/componentactions.lua#L3011) |
-| `SGwilson` `exittownportal_pre` `onenter` | `townportalsandcoffin_fx` | 主模拟；以到达时玩家的实际位置生成（随后隐藏玩家并置无敌）；转入方式是 `teleporter` 组件读 `statemem.teleportarrivestate`（进侧状态里写为 `exittownportal_pre`） | [生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16097-L16098)、[目的端偏移搜索](../../../raw/current/scripts/components/teleporter.lua#L174-L212)、[到达状态选择](../../../raw/current/scripts/components/teleporter.lua#L316-L319)、[进侧写入](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16037-L16038) |
+| `SGwilson` `entertownportal` `onenter` | `townportalsandcoffin_fx` | 主模拟（玩家状态机）；生成在玩家当前位置；入口是 `ACTIONS.TELEPORT.fn` 的 `GoToState("entertownportal")`，动作由 componentactions 对 `townportal` 标签实体的右键与 `teleporter` 场景节点提供 | [生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16116-L16119)、[动作入口](../../../raw/current/scripts/actions.lua#L3071-L3087)、[动作提供](../../../raw/current/scripts/componentactions.lua#L893-L894)、[场景节点](../../../raw/current/scripts/componentactions.lua#L3020) |
+| `SGwilson` `exittownportal_pre` `onenter` | `townportalsandcoffin_fx` | 主模拟；以到达时玩家的实际位置生成（随后隐藏玩家并置无敌）；转入方式是 `teleporter` 组件读 `statemem.teleportarrivestate`（进侧状态里写为 `exittownportal_pre`） | [生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16173-L16174)、[目的端偏移搜索](../../../raw/current/scripts/components/teleporter.lua#L174-L212)、[到达状态选择](../../../raw/current/scripts/components/teleporter.lua#L316-L319)、[进侧写入](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16113-L16114) |
 
 `treasurechest` 与 `townportal` 各自的 `prefabs` 依赖表也声明本页注册（[treasurechest.lua:770](../../../raw/current/scripts/prefabs/treasurechest.lua#L770)、[townportal.lua:19](../../../raw/current/scripts/prefabs/townportal.lua#L15-L20)）——声明只作资源预载，不构成生成点。
 
@@ -56,8 +56,8 @@ status: active
 
 ### 沙棺时序（传送全过程）
 
-1. **进侧** `entertownportal`（[状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16028-L16087)）：onenter 生成沙柱于玩家位置并播 `townportal_enter_pre`；时间线帧 8 无敌＋禁用控制器、帧 18 `Hide` 玩家、帧 26 调 `teleporter:Activate(inst)`——成功则 `fx:KillFX()`（沙柱转出柱）并传送，失败转本地 `exittownportal` 退出；onexit **无条件** `KillFX`（[L16071-L16072](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16071-L16072)）。
-2. **出侧** `exittownportal_pre`（[状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16089-L16128)）：按到达时玩家的实际位置再生成一枚沙柱；玩家保持 Hide／无敌 32 帧后转 `exittownportal` 播 `townportal_exit_pst`；onexit `KillFX`（[L16114-L16115](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16114-L16115)）。
+1. **进侧** `entertownportal`（[状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16104-L16163)）：onenter 生成沙柱于玩家位置并播 `townportal_enter_pre`；时间线帧 8 无敌＋禁用控制器、帧 18 `Hide` 玩家、帧 26 调 `teleporter:Activate(inst)`——成功则 `fx:KillFX()`（沙柱转出柱）并传送，失败转本地 `exittownportal` 退出；onexit **无条件** `KillFX`（[L16147-L16148](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16147-L16148)）。
+2. **出侧** `exittownportal_pre`（[状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16165-L16204)）：按到达时玩家的实际位置再生成一枚沙柱；玩家保持 Hide／无敌 32 帧后转 `exittownportal` 播 `townportal_exit_pst`；onexit `KillFX`（[L16190-L16191](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16190-L16191)）。
 3. **收尾**：`KillFX` 幂等（`killtask` 空判），成功路径与 onexit 重复调用不重复播；即使宿主状态异常退出漏调，35 帧兜底任务也会自动转出柱并退场（[L283](../../../raw/current/scripts/prefabs/townportal.lua#L282-L283)）。
 
 ### 清理路径
@@ -104,13 +104,14 @@ end
 
 ## 验证记录
 
-- 本版源码审阅（2026-11-21，Steam build `26474873`）：核对显眼箱子微光与沙柱注册、宿主名称、沙柱进出场时的玩家落点和到达状态选择。[微光注册](../../../raw/current/scripts/prefabs/treasurechest.lua#L766-L773)、[沙柱工厂与注册](../../../raw/current/scripts/prefabs/townportal.lua#L254-L290)、[进场生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16037-L16043)、[到达生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16090-L16098)、[到达选择](../../../raw/current/scripts/components/teleporter.lua#L316-L319)
+- 本版源码审阅（2026-11-21，Steam build `26474873`）：核对显眼箱子微光与沙柱注册、宿主名称、沙柱进出场时的玩家落点和到达状态选择。[微光注册](../../../raw/current/scripts/prefabs/treasurechest.lua#L766-L773)、[沙柱工厂与注册](../../../raw/current/scripts/prefabs/townportal.lua#L254-L290)、[进场生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16113-L16119)、[到达生成](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16166-L16174)、[到达选择](../../../raw/current/scripts/components/teleporter.lua#L316-L319)
 - 历史源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/treasurechest.lua`（MakeChest 工厂、terrarium 段全部函数、六注册返回块）与 `prefabs/townportal.lua` 全文（本体工厂、KillFX、FX 工厂）；按需读取 `stategraphs/SGwilson.lua` 三个 townportal 状态、`actions.lua` TELEPORT 动作、`componentactions.lua` 两处动作提供、`components/teleporter.lua` 到达状态选择、`scenarios/chest_terrarium.lua`、`map/static_layouts/terrarium_forest_spiders.lua`、`components/retrofitforestmap_anr.lua` 场景挂载、`mainfunctions.lua` SpawnSaveRecord 的 scenario 接线、`tuning.lua`／`worldsettings_overrides.lua` 的 SPAWN_EYEOFTERROR。对两个注册名以 `grep -rn "注册名" --include=*.lua` 在 `raw/current/scripts` 全域反查：`terrariumchest_fx` 命中注册（treasurechest.lua:771）、依赖表（:770）、生成点（:605）、工厂内字符串（:625-641）与 scenarios/chest_terrarium.lua:55 注释——**生成点唯一**；`townportalsandcoffin_fx` 命中注册（townportal.lua:290）、依赖表（:19）与 SGwilson.lua:16042／16097 两处生成——**无第三生成点**。`SPAWN_EYEOFTERROR=true`（tuning.lua:6368）、`EYEOFTERROR_SPAWNDELAY`＝15 天已核对。
-- 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.TERRARIUMCHEST`＝"显眼箱子"（[L350454-L350457](../../../raw/current/scripts/languages/chinese_s.po#L350454-L350457)）、`STRINGS.NAMES.TOWNPORTAL`＝"懒人传送塔"（[L350584-L350587](../../../raw/current/scripts/languages/chinese_s.po#L350584-L350587)）、`TERRARIUMCHEST.SHIMMER` 描述＝"那个看起来有点格格不入……"（[L20699-L20702](../../../raw/current/scripts/languages/chinese_s.po#L20699-L20702)）、`ACTIONS.TELEPORT.TOWNPORTAL`＝"触摸"（[L2139-L2142](../../../raw/current/scripts/languages/chinese_s.po#L2139-L2142)）；`TERRARIUMCHEST_FX`／`TOWNPORTALSANDCOFFIN_FX` 无 `STRINGS.NAMES.*` 键，正文"微光／沙柱"为效果描述。
+- 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.TERRARIUMCHEST`＝"显眼箱子"（[L353169-L353172](../../../raw/current/scripts/languages/chinese_s.po#L353169-L353172)）、`STRINGS.NAMES.TOWNPORTAL`＝"懒人传送塔"（[L353299-L353302](../../../raw/current/scripts/languages/chinese_s.po#L353299-L353302)）、`TERRARIUMCHEST.SHIMMER` 描述＝"那个看起来有点格格不入……"（[L20799-L20802](../../../raw/current/scripts/languages/chinese_s.po#L20799-L20802)）、`ACTIONS.TELEPORT.TOWNPORTAL`＝"触摸"（[L2144-L2147](../../../raw/current/scripts/languages/chinese_s.po#L2144-L2147)）；`TERRARIUMCHEST_FX`／`TOWNPORTALSANDCOFFIN_FX` 无 `STRINGS.NAMES.*` 键，正文"微光／沙柱"为效果描述。
 - 分档说明：`size_class: standard`——2 注册同性质（宿主管理生命期），复杂度集中在组合宝箱宿主辨析与沙棺时序两个小节，标准档可承载，不需要整体拆页。
 - 未覆盖：`terrarium` 物品激活与恐怖之眼（Eye of Terror）召唤玩法、`eyeofterror` 其余难度档（rare 等）数值、传送塔 channelable 频道玩法与 `linktownportals` 配对、`chest_terrarium_pigs`／`chest_terrarium_fire` 场景差异（共用 loot 表）、宝箱其余五个宿主的玩法、动画资源内容。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录（0 error 0 warning 后入库）。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

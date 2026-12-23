@@ -1,12 +1,12 @@
 ---
 title: "playerspawner：玩家出生点与上下线调度"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "世界级玩家出生组件：登记出生点与迁移门户，处理新角色落点（fixed/scatter）、读档落地、出生保护、下线淡出与跨分片迁移。"
 aliases: [玩家出生点, 出生管理, playerspawner, 重生点管理]
 tags: [component, server-client, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/playerspawner.lua", "prefabs/world.lua", "networking.lua", "mainfunctions.lua", "simutil.lua", "prefabs/player_common.lua"]
 reliability: verified
 validation: source-reviewed
@@ -32,7 +32,7 @@ status: active
 | `GetAnySpawnPoint` | 等于 `GetNextSpawnPosition` | 无出生点打印并返回原点；fixed 无 master 点回退第一个（[取点](../../../raw/current/scripts/components/playerspawner.lua#L44-L79)）。 |
 | `OnSave/OnLoad` | 存读钩子 | 只存 `_players_spawned`（[存读](../../../raw/current/scripts/components/playerspawner.lua#L313-L321)）。 |
 
-事件接线（[注册段](../../../raw/current/scripts/components/playerspawner.lua#L211-L216)）：`ms_playerdespawn`/`ms_playerdespawnanddelete`/`ms_playerdespawnandmigrate` → 淡出后 `PlayerRemove`（保存或删会话并跨分片续迁，[下线](../../../raw/current/scripts/components/playerspawner.lua#L81-L104)、[淡出](../../../raw/current/scripts/components/playerspawner.lua#L134-L149)）；`ms_setspawnmode` → fixed/scatter；出生点带 `master` 标记者设为主点（[登记](../../../raw/current/scripts/components/playerspawner.lua#L178-L189)）。读档落地由 `mainfunctions.lua` 以 `isloading=true` 调 `SpawnAtLocation`（[读档](../../../raw/current/scripts/mainfunctions.lua#L2120)）。
+事件接线（[注册段](../../../raw/current/scripts/components/playerspawner.lua#L211-L216)）：`ms_playerdespawn`/`ms_playerdespawnanddelete`/`ms_playerdespawnandmigrate` → 淡出后 `PlayerRemove`（保存或删会话并跨分片续迁，[下线](../../../raw/current/scripts/components/playerspawner.lua#L81-L104)、[淡出](../../../raw/current/scripts/components/playerspawner.lua#L134-L149)）；`ms_setspawnmode` → fixed/scatter；出生点带 `master` 标记者设为主点（[登记](../../../raw/current/scripts/components/playerspawner.lua#L178-L189)）。读档落地由 `mainfunctions.lua` 以 `isloading=true` 调 `SpawnAtLocation`（[读档](../../../raw/current/scripts/mainfunctions.lua#L2139)）。
 
 ## 典型接入
 
@@ -64,3 +64,4 @@ end
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 通过；lua 示例通过 parser_probe 语法检查。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

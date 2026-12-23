@@ -1,12 +1,12 @@
 ---
 title: "rainimmunity"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "在目标实体上按来源集合授予雨水免疫，令雨水增湿与若干淋雨消费者视为无雨，并可成对撤销。"
 aliases: ["免雨", "雨水免疫", "雨淋免疫", "防雨组件", "rainimmunity"]
 tags: [component, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/rainimmunity.lua", "components/moisture.lua", "entityscript.lua", "entityreplica.lua", "components/raindome.lua", "components/dryingrack.lua", "components/acidlevel.lua", "components/inventoryitemmoisture.lua", "components/inventoryitem.lua", "components/lunarhailbuildup.lua", "prefabs/alterguardian_phase4_lunarrift.lua"]
 reliability: verified
 validation: source-reviewed
@@ -93,3 +93,4 @@ status: active
 
 相关：[[reference/components/moisture]]；[[reference/components/dryingrack]]；[[reference/components/moistureimmunity]]；[[reference/components/sheltered]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 entityscript.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 6 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

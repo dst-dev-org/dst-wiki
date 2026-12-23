@@ -1,12 +1,12 @@
 ---
 title: "生物扫描分析仪（wx78_scanner 族）"
 created: "2026-11-16"
-updated: "2026-12-01"
+updated: "2026-12-20"
 type: prefab
 summary: "WX-78 的生物扫描分析仪，覆盖库存物、工作实体、待收获态、放置预览和扫描束五个注册。近距提示与工作扫描各自筛选目标，扫描数据在成功动画中按实际扣取量掉落。收获时有配方才尝试教学，教学成功会移除待收获实体，回调随后仍尝试生成库存扫描仪。"
 aliases: ["wx78_scanner", "wx78_scanner_item", "wx78_scanner_succeeded", "wx78_scanner_item_placer", "生物扫描分析仪", "Bio Scanalyzer", "WX-78 扫描仪", "扫描仪", "扫描锥", "wx78_scanner_catcoon", "wx78_scanner_catcoon_item", "wx78_scanner_succeeded_catcoon", "wx78_scanner_fancy", "wx78_scanner_fancy_item", "wx78_scanner_succeeded_fancy", "wx78_scanner_gothic", "wx78_scanner_gothic_item", "wx78_scanner_succeeded_gothic", "wx78_scanner_jewelbox", "wx78_scanner_jewelbox_item", "wx78_scanner_succeeded_jewelbox", "wx78_scanner_junky", "wx78_scanner_junky_item", "wx78_scanner_succeeded_junky"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/wx78_scanner.lua", "wx78_moduledefs.lua", "prefabs/winona_holoitems.lua", "actions.lua", "languages/chinese_s.po", "components/teacher.lua", "stategraphs/SGwx78_scanner.lua", "prefabs/skinprefabs.lua", "prefabskins.lua", "prefabskin.lua", "skins_defs_data.lua", "recipes.lua", "widgets/redux/craftingmenu_skinselector.lua", "item_blacklist.lua", "skinsutils.lua", "components/builder.lua", "prefabs/wx78.lua"]
 reliability: verified
 validation: source-reviewed
@@ -33,7 +33,7 @@ size_class: complex
 | `wx78_scanner_succeeded` | `scannersucceededfn()`：`inspectable`／`teacher`（`onteach=OnTeach`）／`harvestable`／`timer` | 有待教配方时尝试教学，教学成功会移除待收获实体。收获回调仍尝试生成 `wx78_scanner_item`，生成成功才 `GiveItem` 并执行回调自身的 `Remove()`。超时未收获会转回库存物形态。[组件](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L1144-L1158)、[教学](../../../raw/current/scripts/components/teacher.lua#L21-L26)、[收获](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L1023-L1038)、[超时](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L1090-L1102) |
 | `wx78_scanner_fx` | `scanfx_fn()`：bank `scanner`／build `wx_scanner`，动画 `scan_fx_pre`→`scan_fx_loop`，`FX` 标签、`LAYER_BACKGROUND`，服务端暴露 `goAway` | 打在目标身上的扫描束；归属 FX 页 [[reference/prefabs/wx78_big_spark]]。[工厂](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L1191-L1214) |
 
-简中名按 `chinese_s.po` 精确键核验：`STRINGS.NAMES.WX78_SCANNER` 与 `STRINGS.NAMES.WX78_SCANNER_ITEM` 均为"生物扫描分析仪"（Bio Scanalyzer）。[扫描仪 po](../../../raw/current/scripts/languages/chinese_s.po#L352815-L352822)
+简中名按 `chinese_s.po` 精确键核验：`STRINGS.NAMES.WX78_SCANNER` 与 `STRINGS.NAMES.WX78_SCANNER_ITEM` 均为"生物扫描分析仪"（Bio Scanalyzer）。[扫描仪 po](../../../raw/current/scripts/languages/chinese_s.po#L355570-L355577)
 
 ### 扫描仪皮肤与形态转换
 
@@ -45,11 +45,11 @@ size_class: complex
 | 奢华扫描分析仪 | `wx78_scanner_jewelbox_item` | `wx78_scanner_jewelbox` | `wx78_scanner_succeeded_jewelbox` |
 | 实用扫描分析仪 | `wx78_scanner_junky_item` | `wx78_scanner_junky` | `wx78_scanner_succeeded_junky` |
 
-十五项各有注册及对应宿主分表。库存和待收获态用同款工作皮肤的 build，`AddSkinLinkInput` 也配回该工作皮肤；工作态的 `granted_items` 列待收获皮肤。库存和待收获十项在藏品显示黑名单。配方产物为库存态 `wx78_scanner_item`，其 `builder_tag="upgrademoduleowner"` 要求常规制作者有该标签，WX-78 在构造时带此标签。选择制作皮肤时查库存态的 `PREFAB_SKINS` 与拥有状态。待收获态另由 `can_harvest` 检查操作者的同名组件。[库存与工作注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L21336-L21454) · [待收获注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L21456-L21513) · [三组宿主表](../../../raw/current/scripts/prefabskins.lua#L2975-L2998) · [简中皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L411600-L411672) · [配对输入](../../../raw/current/scripts/skins_defs_data.lua#L5078-L5087) · [藏品条目](../../../raw/current/scripts/item_blacklist.lua#L381-L390) · [显示判定](../../../raw/current/scripts/skinsutils.lua#L1399-L1406) · [库存物配方](../../../raw/current/scripts/recipes.lua#L750) · [制作皮肤选择](../../../raw/current/scripts/widgets/redux/craftingmenu_skinselector.lua#L166-L185) · [制作入口](../../../raw/current/scripts/components/builder.lua#L1045-L1054) · [已知配方标签检查](../../../raw/current/scripts/components/builder.lua#L870-L874) · [学习配方标签检查](../../../raw/current/scripts/components/builder.lua#L954-L962) · [WX-78 标签](../../../raw/current/scripts/prefabs/wx78.lua#L691-L696) · [待收获态门禁](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L1040-L1051)
+十五项各有注册及对应宿主分表。库存和待收获态用同款工作皮肤的 build，`AddSkinLinkInput` 也配回该工作皮肤；工作态的 `granted_items` 列待收获皮肤。库存和待收获十项在藏品显示黑名单。配方产物为库存态 `wx78_scanner_item`，其 `builder_tag="upgrademoduleowner"` 要求常规制作者有该标签，WX-78 在构造时带此标签。选择制作皮肤时查库存态的 `PREFAB_SKINS` 与拥有状态。待收获态另由 `can_harvest` 检查操作者的同名组件。[库存与工作注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L21584-L21702) · [待收获注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L21704-L21761) · [三组宿主表](../../../raw/current/scripts/prefabskins.lua#L3001-L3024) · [简中皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L415005-L415077) · [配对输入](../../../raw/current/scripts/skins_defs_data.lua#L5130-L5139) · [藏品条目](../../../raw/current/scripts/item_blacklist.lua#L384-L393) · [显示判定](../../../raw/current/scripts/skinsutils.lua#L1453-L1460) · [库存物配方](../../../raw/current/scripts/recipes.lua#L750) · [制作皮肤选择](../../../raw/current/scripts/widgets/redux/craftingmenu_skinselector.lua#L166-L185) · [制作入口](../../../raw/current/scripts/components/builder.lua#L1045-L1054) · [已知配方标签检查](../../../raw/current/scripts/components/builder.lua#L870-L874) · [学习配方标签检查](../../../raw/current/scripts/components/builder.lua#L954-L962) · [WX-78 标签](../../../raw/current/scripts/prefabs/wx78.lua#L691-L696) · [待收获态门禁](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L1040-L1051)
 
 三形态共用应用与清除函数，应用时把工作 build 存为 `linked_skinname`。库存部署时带 `linked_skinname` 与 `skin_id` 生成工作态、设置跟随部署者。成功动画结束后转 `turn_off`，关机动画结束才带同一对参数生成待收获态。关机动画的 `changetoitem` 分支、收获返还或待收获超时落地亦传这对参数。[公共回调](../../../raw/current/scripts/prefabskin.lua#L1127-L1146) · [部署与跟随](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L222-L235) · [成功切换条件](../../../raw/current/scripts/stategraphs/SGwx78_scanner.lua#L199-L223) · [关机转换](../../../raw/current/scripts/stategraphs/SGwx78_scanner.lua#L133-L157) · [收获返还](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L1023-L1038) · [超时返还](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L1090-L1102)
 
-有库存组件时以工作 build 拼 `_item` 图；有持有者的近距提示再闪切 `_item_on`。浣猫款在库存和工作注册中配置 `locked_on` 与 `deactivate` 两个声音，应用回调在主模拟按当前皮肤读表，工作实体的锁定与关机代码实际读取这两项。[库存提示图](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L239-L255) · [浣猫声音配置](../../../raw/current/scripts/prefabs/skinprefabs.lua#L21336-L21358) · [音效读表](../../../raw/current/scripts/prefabskin.lua#L20-L41) · [锁定](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L457-L459) · [关机](../../../raw/current/scripts/stategraphs/SGwx78_scanner.lua#L111-L114)
+有库存组件时以工作 build 拼 `_item` 图；有持有者的近距提示再闪切 `_item_on`。浣猫款在库存和工作注册中配置 `locked_on` 与 `deactivate` 两个声音，应用回调在主模拟按当前皮肤读表，工作实体的锁定与关机代码实际读取这两项。[库存提示图](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L239-L255) · [浣猫声音配置](../../../raw/current/scripts/prefabs/skinprefabs.lua#L21584-L21606) · [音效读表](../../../raw/current/scripts/prefabskin.lua#L20-L41) · [锁定](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L457-L459) · [关机](../../../raw/current/scripts/stategraphs/SGwx78_scanner.lua#L111-L114)
 
 ## 扫描流程
 
@@ -95,7 +95,7 @@ size_class: complex
 ## 常见陷阱与限制
 
 - **目标死亡时的清理顺序**：必须先 `StopScanFX()` 再 `OnScanFailed()`；`StopScanFX` 只对 FX 调 `goAway()`，不删目标实体，也不级联删 FX 后再调用已删对象的 `goAway`。[失败分支](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L425-L434)、[停止](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L566-L572)
-- **本页没有 `recipescanner` 组件**：`wx78_scanner.lua` 全文未挂 `recipescanner`；配方反查由本文件 `GetCreatureRecipeScan`＋module 族定义表完成，有配方时尝试经 `teacher` 教学。`recipescanner` 组件实际宿主是 `prefabs/winona_holoitems.lua` 的 `recipescanner_master_postinit`，并由 `ACTIONS.TEACH` 读取。[本页拼装](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L104-L110)、[实际宿主](../../../raw/current/scripts/prefabs/winona_holoitems.lua#L253-L254)、[TEACH](../../../raw/current/scripts/actions.lua#L3279-L3280)
+- **本页没有 `recipescanner` 组件**：`wx78_scanner.lua` 全文未挂 `recipescanner`；配方反查由本文件 `GetCreatureRecipeScan`＋module 族定义表完成，有配方时尝试经 `teacher` 教学。`recipescanner` 组件实际宿主是 `prefabs/winona_holoitems.lua` 的 `recipescanner_master_postinit`，并由 `ACTIONS.TEACH` 读取。[本页拼装](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L104-L110)、[实际宿主](../../../raw/current/scripts/prefabs/winona_holoitems.lua#L253-L254)、[TEACH](../../../raw/current/scripts/actions.lua#L3280-L3281)
 - **扫描锥与扫描束不是同一个 FX**：`prox_range` 由本体 `CreateRingFX` 管理并 AddChild 到扫描仪；`wx78_scanner_fx` 才 AddChild 到目标，归 FX 页。[锥体](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L634-L640)、[扫描束](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L558-L559)
 - **收获门禁与返还结果**：`can_harvest` 要求操作者有 `upgrademoduleowner`。待教配方为 `wx78_drone_zap_remote` 且操作者有 `skilltreeupdater` 时，还需激活 `wx78_zapdrone_1`。收获回调需要 `picker` 有 `inventory`。有配方才尝试 `Teach`，组件在解锁后移除待收获实体。回调继续尝试生成库存物，生成成功才调用 `GiveItem` 并执行回调自身的 `Remove()`。[收获与门禁](../../../raw/current/scripts/prefabs/wx78_scanner.lua#L1023-L1051)、[教师组件](../../../raw/current/scripts/components/teacher.lua#L10-L26)
 
@@ -105,5 +105,6 @@ size_class: complex
 - 源码审阅：build 26474873，核验 `wx78_scanner.lua` 全文（五注册工厂、SCAN_CAN/CANT、GetCreatureRecipeScan、proximityscan 提示路径与 TryFindTarget 工作选目标路径、OnUpdateScanCheck 失败/成功分支、StartScanFX/StopScanFX、OnShowRingFXDirty 四态、SpawnData 数据扣取、can_harvest/on_harvested/超时、scanfx_fn）、`SGwx78_scanner.lua` 的 `scan_success` 第 21 帧 `SpawnData` 与转 `changetosuccess`、`components/teacher.lua` 的 Teach 门禁、`wx78_moduledefs.lua` 的 scandata 接口、`winona_holoitems.lua` 与 `actions.lua` 中 `recipescanner` 的实际宿主；简中名按 `chinese_s.po` 精确键 `WX78_SCANNER`／`WX78_SCANNER_ITEM` 核验。
 - 未覆盖项：`SGwx78_scanner` 与 brain 各状态、`can_scan_target` 内部、`wx78_scanner_fx`／`wx78_lightbeam` 的 FX 内部（按归属只核注册）、技能树/无人机链（`wx78_drone_zap_remote` 控制器归 [[reference/prefabs/character-gear-extra]]）、23 条模块的逐项增益未复核。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/machinery-automation-index|机械、自动化与角色装备边界（暂行索引）]]、[[reference/prefabs/wx78-modules|WX-78 模块族]]、[[index/reference/prefabs/index|Prefab 索引]]。

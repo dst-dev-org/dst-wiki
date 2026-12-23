@@ -1,12 +1,12 @@
 ---
 title: "彩虹糖豆与粉末蛋糕（jellybean、powcake）"
 created: "2026-11-20"
-updated: "2026-11-20"
+updated: "2026-12-20"
 type: prefab
 summary: "彩虹糖豆点名蜂王浆，排除不可食值与怪物值，一锅收三颗，无新鲜度，食用后定时回血。粉末蛋糕点名蜂蜜、树枝及玉米、爆米花或两种指定海鱼物品之一，基础保质期为 900 万秒。两道基础菜均登记到三种锅具。"
 aliases: [jellybean, jellybean_spice_garlic, jellybean_spice_sugar, jellybean_spice_chili, jellybean_spice_salt, powcake, powcake_spice_garlic, powcake_spice_sugar, powcake_spice_chili, powcake_spice_salt, 彩虹糖豆, 粉末蛋糕, 蜂王浆料理, 持续回血, 无新鲜度, 长保质期]
 tags: [prefab, item, food, recipe]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [components/debuffable.lua, components/eater.lua, components/edible.lua, components/stewer.lua, cooking.lua, entityscript.lua, languages/chinese_s.po, prefablist.lua, prefabs/healthregenbuff.lua, prefabs/preparedfoods.lua, preparedfoods.lua, spicedfoods.lua, tuning.lua]
 reliability: verified
 validation: source-reviewed
@@ -28,13 +28,13 @@ status: active
 | `jellybean`（彩虹糖豆） | `jellybean_spice_garlic`、`jellybean_spice_sugar`、`jellybean_spice_chili`、`jellybean_spice_salt` |
 | `powcake`（粉末蛋糕） | `powcake_spice_garlic`、`powcake_spice_sugar`、`powcake_spice_chili`、`powcake_spice_salt` |
 
-基础数据以表键赋名，调味生成器按四种香料生成名称并把配方登记到便携香料站，最后共用工厂按 `Prefab(data.name, ...)` 注册。工厂在客户端边界前设置外观与 `preparedfood` 等标签，并在主模拟挂载 `edible`、库存和堆叠等组件。[数据赋名](../../../raw/current/scripts/preparedfoods.lua#L1098-L1104)、[派生](../../../raw/current/scripts/spicedfoods.lua#L17-L45)、[派生入口](../../../raw/current/scripts/spicedfoods.lua#L80-L81)、[香料站登记](../../../raw/current/scripts/cooking.lua#L205-L208)、[加载](../../../raw/current/scripts/prefablist.lua#L956-L956)、[工厂导出](../../../raw/current/scripts/prefabs/preparedfoods.lua#L165-L182)、[分端](../../../raw/current/scripts/prefabs/preparedfoods.lua#L73-L107)、[主模拟](../../../raw/current/scripts/prefabs/preparedfoods.lua#L113-L157)
+基础数据以表键赋名，调味生成器按四种香料生成名称并把配方登记到便携香料站，最后共用工厂按 `Prefab(data.name, ...)` 注册。工厂在客户端边界前设置外观与 `preparedfood` 等标签，并在主模拟挂载 `edible`、库存和堆叠等组件。[数据赋名](../../../raw/current/scripts/preparedfoods.lua#L1099-L1105)、[派生](../../../raw/current/scripts/spicedfoods.lua#L17-L45)、[派生入口](../../../raw/current/scripts/spicedfoods.lua#L80-L81)、[香料站登记](../../../raw/current/scripts/cooking.lua#L205-L208)、[加载](../../../raw/current/scripts/prefablist.lua#L960)、[工厂导出](../../../raw/current/scripts/prefabs/preparedfoods.lua#L165-L182)、[分端](../../../raw/current/scripts/prefabs/preparedfoods.lua#L73-L107)、[主模拟](../../../raw/current/scripts/prefabs/preparedfoods.lua#L113-L157)
 
-基础简中名取 [JELLYBEAN](../../../raw/current/scripts/languages/chinese_s.po#L344245-L344247) 与 [POWCAKE](../../../raw/current/scripts/languages/chinese_s.po#L347355-L347357)。调味的基础显示名由 `displaynamefn` 把对应基础名代入 `SPICE_*_FOOD`。[模板消费](../../../raw/current/scripts/prefabs/preparedfoods.lua#L35-L37)、[回调设置](../../../raw/current/scripts/prefabs/preparedfoods.lua#L83-L88)、[名称读取](../../../raw/current/scripts/entityscript.lua#L687-L691)、[简中模板](../../../raw/current/scripts/languages/chinese_s.po#L349875-L349907)
+基础简中名取 [JELLYBEAN](../../../raw/current/scripts/languages/chinese_s.po#L346930-L346932) 与 [POWCAKE](../../../raw/current/scripts/languages/chinese_s.po#L350060-L350062)。调味的基础显示名由 `displaynamefn` 把对应基础名代入 `SPICE_*_FOOD`。[模板消费](../../../raw/current/scripts/prefabs/preparedfoods.lua#L35-L37)、[回调设置](../../../raw/current/scripts/prefabs/preparedfoods.lua#L83-L88)、[名称读取](../../../raw/current/scripts/entityscript.lua#L687-L691)、[简中模板](../../../raw/current/scripts/languages/chinese_s.po#L352590-L352622)
 
 ## 配料门槛与基础收益
 
-三维按生命／饥饿／理智列 `edible` 基础值，`cooktime` 是烹调时间倍率，实际计时还乘锅具倍率。[挂载食用字段](../../../raw/current/scripts/prefabs/preparedfoods.lua#L113-L123)、[生命与理智常量](../../../raw/current/scripts/tuning.lua#L2021-L2033)、[计时公式](../../../raw/current/scripts/components/stewer.lua#L167-L172)
+三维按生命／饥饿／理智列 `edible` 基础值，`cooktime` 是烹调时间倍率，实际计时还乘锅具倍率。[挂载食用字段](../../../raw/current/scripts/prefabs/preparedfoods.lua#L113-L123)、[生命与理智常量](../../../raw/current/scripts/tuning.lua#L2031-L2043)、[计时公式](../../../raw/current/scripts/components/stewer.lua#L167-L172)
 
 | 成品 | 进入候选的条件 | 优先级 | 食物类型、三维与 `cooktime` |
 |---|---|---|---|
@@ -48,8 +48,8 @@ status: active
 
 - 彩虹糖豆的 `perishtime = nil`。成品不挂 `perishable`，锅不汇总原料新鲜度，也不启动成品留锅的腐败计时。基础食谱的 `stacksize = 3` 由收获接线设置，四种调味食谱清除这个字段，香料站一次收一份；调味浅拷贝仍保留无腐败计时的状态。[基础字段](../../../raw/current/scripts/preparedfoods.lua#L457-L477)、[工厂门槛](../../../raw/current/scripts/prefabs/preparedfoods.lua#L139-L146)、[锅内原料分支](../../../raw/current/scripts/components/stewer.lua#L146-L165)、[煮好计时](../../../raw/current/scripts/components/stewer.lua#L88-L96)、[收获](../../../raw/current/scripts/components/stewer.lua#L282-L305)、[调味浅拷贝与数量](../../../raw/current/scripts/spicedfoods.lua#L25-L45)
 - 粉末蛋糕及其调味版有 `perishable`，基础保质 9,000,000 秒，按默认 480 秒一天折合 18,750 游戏天。实际鲜度受锅内初始比例、留锅时间、收获后的腐败机制影响。[日长](../../../raw/current/scripts/tuning.lua#L19-L20)、[基础字段](../../../raw/current/scripts/preparedfoods.lua#L323-L337)、[调味浅拷贝](../../../raw/current/scripts/spicedfoods.lua#L25-L28)、[鲜度分支](../../../raw/current/scripts/components/stewer.lua#L146-L165)、[收获鲜度](../../../raw/current/scripts/components/stewer.lua#L301-L305)、[[reference/prefabs/crockpot-everyday-meats#锅料理新鲜度与保质|共用保质链]]
-- 彩虹糖豆先按 `edible` 结算即时生命基础值 +2，成功进食再用 `oneatenfn` 请求 `healthregenbuff`。效果挂接后每 2 秒向仍有生命组件、活着且未变鬼魂的食者请求治疗 2 点，默认计时 120 秒。再次施加同名效果时重置 `regenover` 与周期任务。食者死亡、周期检查失败或计时到期均会停止效果。图鉴配置值 122 与当前可恢复的生命量、食用修正及计时结算分开理解。[进食与回调时序](../../../raw/current/scripts/components/eater.lua#L198-L219)、[即时结算](../../../raw/current/scripts/components/eater.lua#L244-L275)、[食物回调](../../../raw/current/scripts/components/edible.lua#L183-L186)、[提交效果](../../../raw/current/scripts/preparedfoods.lua#L470-L476)、[接收门禁](../../../raw/current/scripts/entityscript.lua#L2140-L2153)、[续期入口](../../../raw/current/scripts/components/debuffable.lua#L95-L108)、[回血与停用](../../../raw/current/scripts/prefabs/healthregenbuff.lua#L1-L31)、[到期与移除接线](../../../raw/current/scripts/prefabs/healthregenbuff.lua#L52-L60)、[默认常量](../../../raw/current/scripts/tuning.lua#L194-L196)
-- 彩虹糖豆的蒜香、甜味和辣味版先申请对应香料效果，再走基础回血回调。咸味版保留回血回调，盐味的 25% 作用在 `edible:GetHealth` 的即时值，周期治疗仍由 `healthregenbuff` 取同一个 2。食者会结算负食效且无其他修正时，咸味粉末蛋糕的即时生命变化为 `−3 × 1.25 = −3.75`。[香料定义](../../../raw/current/scripts/spicedfoods.lua#L5-L23)、[回调包装](../../../raw/current/scripts/spicedfoods.lua#L60-L75)、[盐味常量](../../../raw/current/scripts/tuning.lua#L4617-L4621)、[即时计算与例外](../../../raw/current/scripts/components/edible.lua#L121-L142)、[周期治疗](../../../raw/current/scripts/prefabs/healthregenbuff.lua#L1-L8)
+- 彩虹糖豆先按 `edible` 结算即时生命基础值 +2，成功进食再用 `oneatenfn` 请求 `healthregenbuff`。效果挂接后每 2 秒向仍有生命组件、活着且未变鬼魂的食者请求治疗 2 点，默认计时 120 秒。再次施加同名效果时重置 `regenover` 与周期任务。食者死亡、周期检查失败或计时到期均会停止效果。图鉴配置值 122 与当前可恢复的生命量、食用修正及计时结算分开理解。[进食与回调时序](../../../raw/current/scripts/components/eater.lua#L198-L219)、[即时结算](../../../raw/current/scripts/components/eater.lua#L244-L275)、[食物回调](../../../raw/current/scripts/components/edible.lua#L183-L186)、[提交效果](../../../raw/current/scripts/preparedfoods.lua#L470-L476)、[接收门禁](../../../raw/current/scripts/entityscript.lua#L2148-L2161)、[续期入口](../../../raw/current/scripts/components/debuffable.lua#L95-L108)、[回血与停用](../../../raw/current/scripts/prefabs/healthregenbuff.lua#L1-L31)、[到期与移除接线](../../../raw/current/scripts/prefabs/healthregenbuff.lua#L52-L60)、[默认常量](../../../raw/current/scripts/tuning.lua#L194-L196)
+- 彩虹糖豆的蒜香、甜味和辣味版先申请对应香料效果，再走基础回血回调。咸味版保留回血回调，盐味的 25% 作用在 `edible:GetHealth` 的即时值，周期治疗仍由 `healthregenbuff` 取同一个 2。食者会结算负食效且无其他修正时，咸味粉末蛋糕的即时生命变化为 `−3 × 1.25 = −3.75`。[香料定义](../../../raw/current/scripts/spicedfoods.lua#L5-L23)、[回调包装](../../../raw/current/scripts/spicedfoods.lua#L60-L75)、[盐味常量](../../../raw/current/scripts/tuning.lua#L4635-L4639)、[即时计算与例外](../../../raw/current/scripts/components/edible.lua#L121-L142)、[周期治疗](../../../raw/current/scripts/prefabs/healthregenbuff.lua#L1-L8)
 
 ## 关联机制导航
 
@@ -64,5 +64,6 @@ status: active
 
 - 源码审阅 2026-11-20，Steam build 26474873。核对两个基础名与八个调味注册、三锅归属、名称条件与候选竞争、保质分支与产量、即时三维与持续回血。
 - 未枚举所有料格组合、所有食者修正、满生命或到期时刻的可见治疗量和客户端实显。未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/crockpot-foods-index|锅料理与调味变体（暂行索引）]]。

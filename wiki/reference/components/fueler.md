@@ -1,12 +1,12 @@
 ---
 title: "fueler"
 created: "2026-10-22"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "让动作执行者自身提供补充燃料量，沿原版小乌鸦添火路径区分 fueler、燃料物品与人物加成。"
 aliases: ["自身供燃料", "生物添火", "小乌鸦添燃料", "不消耗物品添燃料", "fueler"]
 tags: [component, energy, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/fueler.lua", "components/fuel.lua", "components/fueled.lua", "actions.lua", "componentactions.lua", "prefabs/carnival_crowkid.lua", "brains/carnival_crowkidbrain.lua", "stategraphs/SGcarnival_crowkid.lua", "tuning.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -34,7 +34,7 @@ status: active
 
 ### 实际动作消费与组件分工
 
-`ACTIONS.ADDFUEL.fn` 先处理 `inventory + invobject` 的库存路径；只有未进入该分支且 doer 有 fueler，才调用 `target.components.fueled:TakeFuelItem(nil, doer)`。ADDWETFUEL 复用同一动作函数；直接组件调用仍须给有效来源与目标。[actions.lua:2188-2213](../../../raw/current/scripts/actions.lua#L2188-L2213)
+`ACTIONS.ADDFUEL.fn` 先处理 `inventory + invobject` 的库存路径；只有未进入该分支且 doer 有 fueler，才调用 `target.components.fueled:TakeFuelItem(nil, doer)`。ADDWETFUEL 复用同一动作函数；直接组件调用仍须给有效来源与目标。[actions.lua:2189-2214](../../../raw/current/scripts/actions.lua#L2189-L2214)
 
 fueled 使用 `fuel_obj = item or doer`，从来源优先选 fuel、其次 fueler；检查目标 accepting／类型和自定义接收函数后计算补充量，再 `DoDelta` → 来源 `Taken` → 非 nil item 的取用回调与删除 → 通用取用回调／目标 `takefuel`。在自身供能路径，item 为 nil，接收端不删除 doer，也跳过只针对 item 的回调；自定义接收函数会收到 `(target, nil, doer)`，必须能处理 nil。[fueled.lua:197-228](../../../raw/current/scripts/components/fueled.lua#L197-L228)
 
@@ -58,7 +58,7 @@ end)
 
 2 为无单位倍率，基础量从原版 SMALL_FUEL 翻倍；这是目标燃料单位，不能直接承诺燃烧几秒。最终补充仍受目标与湿度等倍率、上限影响。目标接收和消耗配置可参照 [[reference/components/fuelmaster#典型接入]] 的营火依据。
 
-原版行为入口：夜间寻找 12 单位范围内带 campfire、fire 标签的对象；已有观察目标须仍有效且在燃烧。ActivateDecor 在非小游戏观众且冷却允许时，优先选择观察中燃料比例不高于 .15 的 fueled 目标，并构造无 invobject 的 ADDFUEL。SG 将动作映射到 activate，并在 15 帧执行 BufferedAction；不会因为改大 fuelvalue 就每帧补充。[carnival_crowkidbrain.lua:86-146](../../../raw/current/scripts/brains/carnival_crowkidbrain.lua#L86-L146)、[tuning.lua:5986](../../../raw/current/scripts/tuning.lua#L5986)、[SGcarnival_crowkid.lua:487-501](../../../raw/current/scripts/stategraphs/SGcarnival_crowkid.lua#L487-L501)
+原版行为入口：夜间寻找 12 单位范围内带 campfire、fire 标签的对象；已有观察目标须仍有效且在燃烧。ActivateDecor 在非小游戏观众且冷却允许时，优先选择观察中燃料比例不高于 .15 的 fueled 目标，并构造无 invobject 的 ADDFUEL。SG 将动作映射到 activate，并在 15 帧执行 BufferedAction；不会因为改大 fuelvalue 就每帧补充。[carnival_crowkidbrain.lua:86-146](../../../raw/current/scripts/brains/carnival_crowkidbrain.lua#L86-L146)、[tuning.lua:6004](../../../raw/current/scripts/tuning.lua#L6004)、[SGcarnival_crowkid.lua:487-501](../../../raw/current/scripts/stategraphs/SGcarnival_crowkid.lua#L487-L501)
 
 观察效果需原版小乌鸦实际留场，避免非鸦年华时段或缺家导致飞走；原版构造据事件设置 ShouldFlyAway，Brain 还检查无家和离场条件。本例不调整这些条件。[carnival_crowkid.lua:109](../../../raw/current/scripts/prefabs/carnival_crowkid.lua#L109)、[carnival_crowkidbrain.lua:39-60](../../../raw/current/scripts/brains/carnival_crowkidbrain.lua#L39-L60)
 
@@ -66,7 +66,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **给玩家加 fueler 就出现右键添火**：已核验的物品动作收集是 USEITEM 下的 `fuel` 分支；原版小乌鸦自行构造 BufferedAction。本页不承诺 fueler 自动提供玩家 UI，需要另行设计并核验动作收集与 SG。[componentactions.lua:1301-1320](../../../raw/current/scripts/componentactions.lua#L1301-L1320)
+- **给玩家加 fueler 就出现右键添火**：已核验的物品动作收集是 USEITEM 下的 `fuel` 分支；原版小乌鸦自行构造 BufferedAction。本页不承诺 fueler 自动提供玩家 UI，需要另行设计并核验动作收集与 SG。[componentactions.lua:1310-1329](../../../raw/current/scripts/componentactions.lua#L1310-L1329)
 - **带 fueler 的来源永不删除**：仅 `TakeFuelItem(nil, doer)` 路径不删来源；若把实体作为非 nil item 传入，成功后仍走 item:Remove。纯通知 Taken 也不会自动扣资源或设冷却。[fueled.lua:214-220](../../../raw/current/scripts/components/fueled.lua#L214-L220)
 - **把任意实体交给 CanAcceptFuelItem 探测**：目标 accepting 时直接访问 `fuel.fueltype`；应先确认来源有 fuel 或 fueler。拒绝补充应在目标接收门禁处理，不能等 Taken 回调才取消。[fueled.lua:169-175](../../../raw/current/scripts/components/fueled.lua#L169-L175)、[:197-214](../../../raw/current/scripts/components/fueled.lua#L197-L214)
 
@@ -81,3 +81,4 @@ end)
 相关：[[reference/components/fuel]]；[[reference/components/fueled]]；[[reference/components/fuelmaster]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

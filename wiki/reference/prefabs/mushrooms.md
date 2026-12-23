@@ -1,12 +1,12 @@
 ---
 title: "三色世界蘑菇与八种生熟蘑菇帽"
 created: "2026-11-08"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "红、绿、蓝蘑菇植株的相位开合、下雨原地再生、挖取与世界补生。另查三色及月亮蘑菇的八种生熟帽、三维鲜度、烤制、来源与月亮蘑菇昏睡。"
 aliases: ["red_cap", "red_cap_cooked", "green_cap", "green_cap_cooked", "blue_cap", "blue_cap_cooked", "moon_cap", "moon_cap_cooked", "red_mushroom", "green_mushroom", "blue_mushroom", "红蘑菇", "绿蘑菇", "蓝蘑菇", "蘑菇采摘时间", "蘑菇挖掘", "三色生熟帽", "采摘的红蘑菇", "熟红蘑菇", "采摘的绿蘑菇", "熟绿蘑菇", "采摘的蓝蘑菇", "熟蓝蘑菇", "月亮蘑菇", "熟月亮蘑菇", "蘑菇", "蘑菇族"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/mushrooms.lua", "prefabs/moon_mushroom.lua", "prefabs/mushroom_farm.lua", "prefabs/mushtree.lua", "prefabs/mushtree_moon.lua", "prefabs/mushgnome.lua", "prefabs/molebathill.lua", "prefabs/toadstool.lua", "prefabs/skilltree_wormwood.lua", "components/edible.lua", "components/perishable.lua", "components/stackable.lua", "components/cookable.lua", "components/cooker.lua", "actions.lua", "componentactions.lua", "components/tradable.lua", "components/pickable.lua", "components/worldstate.lua", "components/snowmandecoratable.lua", "components/regrowthmanager.lua", "standardcomponents.lua", "tuning.lua", "constants.lua", "languages/chinese_s.po", "map/customize.lua", "map/forest_map.lua", "map/graphnode.lua", "map/terrain.lua", "map/rooms/forest/DLCrooms.lua", "map/rooms/cave/generic.lua", "map/rooms/cave/fungusnoise.lua", "map/rooms/cave/bluemush.lua"]
 reliability: verified
 validation: source-reviewed
@@ -46,7 +46,7 @@ status: active
 
 时间基准 `seg_time`＝30、`total_day_time`＝480 秒，`perish_warp`＝1；饥饿基准 `calories_per_day`＝75。[时间基准](../../../raw/current/scripts/tuning.lua#L19-L20)、[perish_warp](../../../raw/current/scripts/tuning.lua#L47-L47)、[热量基准](../../../raw/current/scripts/tuning.lua#L41-L41)
 
-八注册的食物类型统一为 `FOODTYPE.VEGGIE`，鲜度统一 `SetPerishTime(TUNING.PERISH_MED)`＝10 天（4800 秒），腐坏替换 `spoiled_food`；堆叠统一 `TUNING.STACK_SIZE_SMALLITEM`＝40。[食性](../../../raw/current/scripts/constants.lua#L2026-L2030)、[生帽鲜度](../../../raw/current/scripts/prefabs/mushrooms.lua#L347-L350)、[熟帽鲜度](../../../raw/current/scripts/prefabs/mushrooms.lua#L409-L412)、[月亮鲜度](../../../raw/current/scripts/prefabs/moon_mushroom.lua#L98-L101)、[堆叠常量](../../../raw/current/scripts/tuning.lua#L81-L83)
+八注册的食物类型统一为 `FOODTYPE.VEGGIE`，鲜度统一 `SetPerishTime(TUNING.PERISH_MED)`＝10 天（4800 秒），腐坏替换 `spoiled_food`；堆叠统一 `TUNING.STACK_SIZE_SMALLITEM`＝40。[食性](../../../raw/current/scripts/constants.lua#L2025-L2029)、[生帽鲜度](../../../raw/current/scripts/prefabs/mushrooms.lua#L347-L350)、[熟帽鲜度](../../../raw/current/scripts/prefabs/mushrooms.lua#L409-L412)、[月亮鲜度](../../../raw/current/scripts/prefabs/moon_mushroom.lua#L98-L101)、[堆叠常量](../../../raw/current/scripts/tuning.lua#L81-L83)
 
 | 注册 | 饥饿／生命／理智 | badfood | 备注与证据 |
 |---|---|---|---|
@@ -64,9 +64,9 @@ status: active
 ### 烤制链
 
 - 四个生帽（三色 + 月亮）都在主模拟挂 `cookable`，`product` 分别指向同名 `_cooked`；熟帽没有 `cookable`，不能二次烤制。[三色](../../../raw/current/scripts/prefabs/mushrooms.lua#L356-L357)、[月亮](../../../raw/current/scripts/prefabs/moon_mushroom.lua#L105-L106)
-- 服务端 `ACTIONS.COOK` 从持有者物品栏取出待烤食材，交给 `Cooker:CookItem` → `Cookable:Cook`：新物品生成后，原料被 `Remove`，产物进入原持有者物品栏。[动作](../../../raw/current/scripts/actions.lua#L2013-L2039)、[锅](../../../raw/current/scripts/components/cooker.lua#L25-L50)
+- 服务端 `ACTIONS.COOK` 从持有者物品栏取出待烤食材，交给 `Cooker:CookItem` → `Cookable:Cook`：新物品生成后，原料被 `Remove`，产物进入原持有者物品栏。[动作](../../../raw/current/scripts/actions.lua#L2014-L2040)、[锅](../../../raw/current/scripts/components/cooker.lua#L25-L50)
 - `Cookable:Cook` 会把「已损失的新鲜度打五折」传给产物：`new_percent = 1 - (1 - raw_percent) * 0.5`。生帽与熟帽都是 10 天，满鲜生帽烤完仍满鲜，陈旧生帽烤后会回到两态之间的一半损失。[结算](../../../raw/current/scripts/components/cookable.lua#L28-L35)
-- 熟帽额外带 `fuel`（`TINY_FUEL`＝7.5）且可燃烧 3 秒；生帽没有 `fuel`。八件的燃烧、熟帽的燃料都只在主模拟。[燃料](../../../raw/current/scripts/prefabs/mushrooms.lua#L392-L394)、[燃烧](../../../raw/current/scripts/prefabs/mushrooms.lua#L336-L337)、[常量](../../../raw/current/scripts/tuning.lua#L1673-L1681)
+- 熟帽额外带 `fuel`（`TINY_FUEL`＝7.5）且可燃烧 3 秒；生帽没有 `fuel`。八件的燃烧、熟帽的燃料都只在主模拟。[燃料](../../../raw/current/scripts/prefabs/mushrooms.lua#L392-L394)、[燃烧](../../../raw/current/scripts/prefabs/mushrooms.lua#L336-L337)、[常量](../../../raw/current/scripts/tuning.lua#L1683-L1691)
 - 可烤目标在客户端靠 `cookable` tag 识别，服务端才检查 `components.cookable`；只给 tag 不给组件不会真的产出熟帽。[cookable 组件](../../../raw/current/scripts/components/cookable.lua#L18-L38)
 
 ### 月亮蘑菇的食用回调
@@ -80,23 +80,23 @@ status: active
 
 | 地面注册 | 开放相位与采摘物 | 证据 |
 |---|---|---|
-| 红蘑菇 `red_mushroom` | `day`，产 `red_cap` | [数据](../../../raw/current/scripts/prefabs/mushrooms.lua#L450-L453)、[译名](../../../raw/current/scripts/languages/chinese_s.po#L348645-L348647) |
-| 绿蘑菇 `green_mushroom` | `dusk`，产 `green_cap` | [数据](../../../raw/current/scripts/prefabs/mushrooms.lua#L463-L466)、[译名](../../../raw/current/scripts/languages/chinese_s.po#L343545-L343547) |
-| 蓝蘑菇 `blue_mushroom` | `night`，产 `blue_cap` | [数据](../../../raw/current/scripts/prefabs/mushrooms.lua#L476-L479)、[译名](../../../raw/current/scripts/languages/chinese_s.po#L339660-L339662) |
+| 红蘑菇 `red_mushroom` | `day`，产 `red_cap` | [数据](../../../raw/current/scripts/prefabs/mushrooms.lua#L450-L453)、[译名](../../../raw/current/scripts/languages/chinese_s.po#L351350-L351352) |
+| 绿蘑菇 `green_mushroom` | `dusk`，产 `green_cap` | [数据](../../../raw/current/scripts/prefabs/mushrooms.lua#L463-L466)、[译名](../../../raw/current/scripts/languages/chinese_s.po#L346210-L346212) |
+| 蓝蘑菇 `blue_mushroom` | `night`，产 `blue_cap` | [数据](../../../raw/current/scripts/prefabs/mushrooms.lua#L476-L479)、[译名](../../../raw/current/scripts/languages/chinese_s.po#L342310-L342312) |
 
-- **采摘门禁**：构造按 `cavephase` 设初始状态。切相且未采空时，开合任务延后约 3～9 秒切换 `caninteractwith`。未采空且能交互才有 `pickable` 标签，普通采摘候选还排除 `fire`／`intense`。实际采摘时组件再查 `canbepicked`、`caninteractwith` 与 `stuck`。[相位与初态](../../../raw/current/scripts/prefabs/mushrooms.lua#L255-L265)、[延迟](../../../raw/current/scripts/prefabs/mushrooms.lua#L56-L72)、[开合回调](../../../raw/current/scripts/prefabs/mushrooms.lua#L197-L216)、[标签](../../../raw/current/scripts/components/pickable.lua#L1-L7)、[候选](../../../raw/current/scripts/componentactions.lua#L656-L660)、[执行](../../../raw/current/scripts/components/pickable.lua#L535-L555)
-- **摘后原地再生**：摘下把 `rain` 设成随机 11～20。构造时已排周期任务，首次约 30～60 秒，之后每 30 秒检查；空株在下雨的检查点减 1，归零直接 `Regen()`。再生回调先收起交互，适相再排开放。冬季 helper 暂停的是 `pickable` 自带计时，雨任务自身照常判断下雨与空株；该株也不挂 `witherable`。[采后与雨检查](../../../raw/current/scripts/prefabs/mushrooms.lua#L16-L48)、[再生相位](../../../raw/current/scripts/prefabs/mushrooms.lua#L74-L83)、[周期](../../../raw/current/scripts/prefabs/mushrooms.lua#L247-L257)、[冬季暂停](../../../raw/current/scripts/standardcomponents.lua#L822-L833)、[Regen](../../../raw/current/scripts/components/pickable.lua#L386-L396)
+- **采摘门禁**：构造按 `cavephase` 设初始状态。切相且未采空时，开合任务延后约 3～9 秒切换 `caninteractwith`。未采空且能交互才有 `pickable` 标签，普通采摘候选还排除 `fire`／`intense`。实际采摘时组件再查 `canbepicked`、`caninteractwith` 与 `stuck`。[相位与初态](../../../raw/current/scripts/prefabs/mushrooms.lua#L255-L265)、[延迟](../../../raw/current/scripts/prefabs/mushrooms.lua#L56-L72)、[开合回调](../../../raw/current/scripts/prefabs/mushrooms.lua#L197-L216)、[标签](../../../raw/current/scripts/components/pickable.lua#L1-L7)、[候选](../../../raw/current/scripts/componentactions.lua#L665-L669)、[执行](../../../raw/current/scripts/components/pickable.lua#L535-L555)
+- **摘后原地再生**：摘下把 `rain` 设成随机 11～20。构造时已排周期任务，首次约 30～60 秒，之后每 30 秒检查；空株在下雨的检查点减 1，归零直接 `Regen()`。再生回调先收起交互，适相再排开放。冬季 helper 暂停的是 `pickable` 自带计时，雨任务自身照常判断下雨与空株；该株也不挂 `witherable`。[采后与雨检查](../../../raw/current/scripts/prefabs/mushrooms.lua#L16-L48)、[再生相位](../../../raw/current/scripts/prefabs/mushrooms.lua#L74-L83)、[周期](../../../raw/current/scripts/prefabs/mushrooms.lua#L247-L257)、[冬季暂停](../../../raw/current/scripts/standardcomponents.lua#L830-L841)、[Regen](../../../raw/current/scripts/components/pickable.lua#L386-L396)
 - **挖取**：1 点 `DIG` 后移除植株。尚未采空掉 2 个同色帽，已采空掉 1 个。判定只读 `canbepicked`，闭合的满株也给 2 个。[挖取回调](../../../raw/current/scripts/prefabs/mushrooms.lua#L228-L239)、[余量判定](../../../raw/current/scripts/components/pickable.lua#L382-L384)
-- **挖除后的世界补生**：`onremove` 推 `beginregrowth`。世界计时基准是 20 游戏日，对应的 `isday`／`isdusk`／`isnight` 期间以 2 倍推进，实际还受轮询、玩家距离和落点条件限制。该倍率读取世界相位标记，株体开合读取 `cavephase`。[挂接](../../../raw/current/scripts/standardcomponents.lua#L1834-L1847)、[落点](../../../raw/current/scripts/components/regrowthmanager.lua#L83-L105)、[倍率](../../../raw/current/scripts/components/regrowthmanager.lua#L198-L212)、[常量](../../../raw/current/scripts/tuning.lua#L3183-L3185)、[相位标记](../../../raw/current/scripts/components/worldstate.lua#L63-L80)
+- **挖除后的世界补生**：`onremove` 推 `beginregrowth`。世界计时基准是 20 游戏日，对应的 `isday`／`isdusk`／`isnight` 期间以 2 倍推进，实际还受轮询、玩家距离和落点条件限制。该倍率读取世界相位标记，株体开合读取 `cavephase`。[挂接](../../../raw/current/scripts/standardcomponents.lua#L1627-L1640)、[落点](../../../raw/current/scripts/components/regrowthmanager.lua#L83-L105)、[倍率](../../../raw/current/scripts/components/regrowthmanager.lua#L198-L212)、[常量](../../../raw/current/scripts/tuning.lua#L3193-L3195)、[相位标记](../../../raw/current/scripts/components/worldstate.lua#L63-L80)
 - **作祟换色**：对世界蘑菇作祟有 `HAUNT_CHANCE_OCCASIONAL`＝25% 概率换成同类型另一颜色，保留可摘／入土状态；否则开放时关回土里。[换色表](../../../raw/current/scripts/prefabs/mushrooms.lua#L101-L115)、[回调](../../../raw/current/scripts/prefabs/mushrooms.lua#L121-L170)
-- **世界生成的地块过滤**：`mushroom` 生成选项用于地表和洞穴，映射到三色注册。房间的分布流程按候选点地皮筛选，`pickspawnprefab` 把命中 `terrain.filter` 的品种从加权池移除。三色显式排除 ROAD／WOODFLOOR／SCALE／CARPET／CHECKER／ROCKY／MARSH／DIRT／DESERT_DIRT／MONKEY_DOCK，公共循环再加 ARCHIVE／VAULT／VAULT_CLEAN。挖除后的运行时补生另查该管理器的落点条件。[设置](../../../raw/current/scripts/map/customize.lua#L359)、[映射](../../../raw/current/scripts/map/forest_map.lua#L198)、[房间布点](../../../raw/current/scripts/map/graphnode.lua#L449-L463)、[先筛后抽](../../../raw/current/scripts/map/forest_map.lua#L21-L48)、[显式排除](../../../raw/current/scripts/map/terrain.lua#L52-L54)、[追加](../../../raw/current/scripts/map/terrain.lua#L149-L154)、[运行时落点](../../../raw/current/scripts/components/regrowthmanager.lua#L59-L105)
+- **世界生成的地块过滤**：`mushroom` 生成选项用于地表和洞穴，映射到三色注册。房间的分布流程按候选点地皮筛选，`pickspawnprefab` 把命中 `terrain.filter` 的品种从加权池移除。三色显式排除 ROAD／WOODFLOOR／SCALE／CARPET／CHECKER／ROCKY／DESERT_DIRT／MONKEY_DOCK，不排除 MARSH 和 DIRT，公共循环再加 ARCHIVE／VAULT／VAULT_CLEAN。挖除后的运行时补生另查该管理器的落点条件。[设置](../../../raw/current/scripts/map/customize.lua#L376)、[映射](../../../raw/current/scripts/map/forest_map.lua#L206)、[房间布点](../../../raw/current/scripts/map/graphnode.lua#L449-L463)、[先筛后抽](../../../raw/current/scripts/map/forest_map.lua#L21-L48)、[显式排除](../../../raw/current/scripts/map/terrain.lua#L52-L54)、[追加](../../../raw/current/scripts/map/terrain.lua#L149-L154)、[运行时落点](../../../raw/current/scripts/components/regrowthmanager.lua#L59-L105)
 - **房间分布权重举例**：地表 `BGDeciduous` 三色各 0.3，洞穴 `CaveExitRoom` 各 0.1。`FungusNoiseForest` 三色各 0.5，`FungusNoiseMeadow` 各 2.5。蓝菇区例子只列蓝菇，`BlueMushForest` 为 0.5，`BlueMushMeadow` 为 2.5。这些权重在候选池中过滤后参与抽取。[落叶林](../../../raw/current/scripts/map/rooms/forest/DLCrooms.lua#L111-L140)、[洞穴出口](../../../raw/current/scripts/map/rooms/cave/generic.lua#L15-L36)、[菌地林](../../../raw/current/scripts/map/rooms/cave/fungusnoise.lua#L9-L23)、[菌地草地](../../../raw/current/scripts/map/rooms/cave/fungusnoise.lua#L35-L49)、[蓝菇林](../../../raw/current/scripts/map/rooms/cave/bluemush.lua#L9-L18)、[蓝菇草地](../../../raw/current/scripts/map/rooms/cave/bluemush.lua#L32-L41)
 
 | 获得路径 | 产出 | 条件与证据 |
 |---|---|---|
 | 世界蘑菇采摘 | `red_cap`／`green_cap`／`blue_cap` | 开放且未采空，在切相延迟后按实际交互状态结算。 |
 | 世界蘑菇挖掘 | 同上 | 判当前采空状态，满株给 2 个，空株给 1 个。 |
-| [[reference/prefabs/mushroom_farm#种植与采收|蘑菇农场（mushroom_farm）]] | 生菇帽或彩色孢子对应的菇帽 | 彩色孢子或沃姆伍德产量升级可把上限从 4 提到 6。种下即长第一份，后续间隔为 3.75 游戏日乘种植者时长倍率再除以上限 `N`，无中断且无催熟时到满产共等 `N−1` 个间隔。每次成功采收扣一次，积雪刷新处理已有可采产物时按份掉 `spoiled_food`，也扣一次。4 次耗尽后用一件 `livinglog` 修复。[生长](../../../raw/current/scripts/prefabs/mushroom_farm.lua#L46-L76) [雪损与采收](../../../raw/current/scripts/prefabs/mushroom_farm.lua#L115-L142) [修复](../../../raw/current/scripts/prefabs/mushroom_farm.lua#L245-L275) [常量](../../../raw/current/scripts/tuning.lua#L1661-L1663) |
+| [[reference/prefabs/mushroom_farm#种植与采收|蘑菇农场（mushroom_farm）]] | 生菇帽或彩色孢子对应的菇帽 | 彩色孢子或沃姆伍德产量升级可把上限从 4 提到 6。种下即长第一份，后续间隔为 3.75 游戏日乘种植者时长倍率再除以上限 `N`，无中断且无催熟时到满产共等 `N−1` 个间隔。每次成功采收扣一次，积雪刷新处理已有可采产物时按份掉 `spoiled_food`，也扣一次。4 次耗尽后用一件 `livinglog` 修复。[生长](../../../raw/current/scripts/prefabs/mushroom_farm.lua#L46-L76) [雪损与采收](../../../raw/current/scripts/prefabs/mushroom_farm.lua#L115-L142) [修复](../../../raw/current/scripts/prefabs/mushroom_farm.lua#L245-L275) [常量](../../../raw/current/scripts/tuning.lua#L1671-L1673) |
 | `mushtree_small`／`mushtree_medium`／`mushtree_tall` | 绿／红／蓝帽 | 砍倒后 `DropLoot` 给固定表：小树 `log`＋`green_cap`、中树 `log`＋`red_cap`、高树 2 `log`＋`blue_cap`；树桩另留。[树数据](../../../raw/current/scripts/prefabs/mushtree.lua#L309-L351)、[掉落](../../../raw/current/scripts/prefabs/mushtree.lua#L626-L633) |
 | `mushtree_moon`（月亮蘑菇树） | `moon_cap` | 砍倒固定掉 2 `log`＋1 `moon_cap`。[数据](../../../raw/current/scripts/prefabs/mushtree_moon.lua#L74-L92)、[掉落](../../../raw/current/scripts/prefabs/mushtree_moon.lua#L222-L230) |
 | `mushgnome`（蘑菇地精） | `moon_cap`×2 | 共享掉落表两条 `moon_cap` 均为 1.0 概率。[掉落](../../../raw/current/scripts/prefabs/mushgnome.lua#L18-L29) |
@@ -127,8 +127,8 @@ status: active
 ### 统一八件蘑菇的堆叠与保质
 
 - 前提与选择：服务端 `modmain.lua`；八件独立注册，须逐件 postinit，不能改本地数据表回灌。工厂在 postinit 之前就挂好 `perishable` 并 `StartPerishing()`（此刻满鲜），用 `SetNewMaxPerishTime` 按当前百分比换算、不会把已入包的食物回鲜。
-- 生效与撤销：postinit 每次构造运行；停用模组恢复工厂原值。读档时 `Perishable:OnLoad` 照抄存档剩余秒数，比例按新上限重算。[SetNewMaxPerishTime](../../../raw/current/scripts/components/perishable.lua#L204-L208)
-- 原版依据：八件的原始值见[生熟数值与鲜度](#生熟数值与鲜度)；工厂在挂完组件后立即 `StartPerishing`，故 postinit 改上限时仍满鲜。[Perishable:OnLoad](../../../raw/current/scripts/components/perishable.lua#L337-L349)
+- 生效与撤销：postinit 每次构造运行；停用模组恢复工厂原值。读档时 `Perishable:OnLoad` 照抄存档剩余秒数，比例按新上限重算。[SetNewMaxPerishTime](../../../raw/current/scripts/components/perishable.lua#L263-L267)
+- 原版依据：八件的原始值见[生熟数值与鲜度](#生熟数值与鲜度)；工厂在挂完组件后立即 `StartPerishing`，故 postinit 改上限时仍满鲜。[Perishable:OnLoad](../../../raw/current/scripts/components/perishable.lua#L396-L408)
 
 ```lua
 -- modmain.lua：八件蘑菇统一堆叠 20、保质 10 天
@@ -165,13 +165,14 @@ end
 - **边界：只有生帽带 `mushroom` tag**：熟帽没有该 tag，不能塞进蘑菇农场；`moon_cap` 还另带 `moonmushroom`，农场只在种植者点了 Wormwood 技能时接受。[生 tag](../../../raw/current/scripts/prefabs/mushrooms.lua#L318-L320)、[准入](../../../raw/current/scripts/prefabs/mushroom_farm.lua#L245-L265)
 - **边界：生帽无 `fuel`、熟帽无 `cookable`**：把熟帽当燃料可以，把熟帽再烤不行；反过来生帽可烤但作燃料无效。[生](../../../raw/current/scripts/prefabs/mushrooms.lua#L336-L350)、[熟](../../../raw/current/scripts/prefabs/mushrooms.lua#L386-L396)
 - **边界：世界蘑菇没有普通再生计时器**：`SetUp(product, nil)` 不启动 `regentime`，只有 `inst.rain` 在雨中递减到 0 才 `Regen`；不下雨就不恢复可摘。[SetUp](../../../raw/current/scripts/components/pickable.lua#L222-L228)、[雨计数](../../../raw/current/scripts/prefabs/mushrooms.lua#L41-L48)
-- **边界：作祟换色先弹飞再换**：帽的 `MakeHauntableLaunchAndPerish` 是主回调，`AddHauntableCustomReaction(..., true, false, true)` 作为副回调后执行；因此 10% 换色与 100% 弹飞叠加，新帽继承堆叠、湿度和新鲜度。[副回调](../../../raw/current/scripts/standardcomponents.lua#L1528-L1552)、[换色](../../../raw/current/scripts/prefabs/mushrooms.lua#L281-L289)
+- **边界：作祟换色先弹飞再换**：帽的 `MakeHauntableLaunchAndPerish` 是主回调，`AddHauntableCustomReaction(..., true, false, true)` 作为副回调后执行；因此 10% 换色与 100% 弹飞叠加，新帽继承堆叠、湿度和新鲜度。[副回调](../../../raw/current/scripts/standardcomponents.lua#L1342-L1366)、[换色](../../../raw/current/scripts/prefabs/mushrooms.lua#L281-L289)
 - **未核验**：农场产量／雪覆盖、月亮蘑菇昏睡与坐骑分支、quagmire 钩子均未运行验证；`event_server_data` 的 quagmire 数据不在本快照 `scripts` 根内。
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。三色蘑菇的生成排除表不再列 MARSH 与 DIRT，运行期补生仍另查落点。仅静态核对，未实机测试。
 - 源码审阅：Steam buildid 26474873。涵盖三色世界蘑菇的注册、显示名、开合、动作门禁、摘后雨计数和挖除补生。物品段核过八件生熟帽、来源、鲜度、作祟及月亮蘑菇食用回调。
-- 名称依据：[生红](../../../raw/current/scripts/languages/chinese_s.po#L348635-L348637)、[熟红](../../../raw/current/scripts/languages/chinese_s.po#L348640-L348642)、[生绿](../../../raw/current/scripts/languages/chinese_s.po#L343535-L343537)、[熟绿](../../../raw/current/scripts/languages/chinese_s.po#L343540-L343542)、[生蓝](../../../raw/current/scripts/languages/chinese_s.po#L339650-L339652)、[熟蓝](../../../raw/current/scripts/languages/chinese_s.po#L339655-L339657)、[生月](../../../raw/current/scripts/languages/chinese_s.po#L345905-L345907)、[熟月](../../../raw/current/scripts/languages/chinese_s.po#L345910-L345912)。
+- 名称依据：[生红](../../../raw/current/scripts/languages/chinese_s.po#L351340-L351342)、[熟红](../../../raw/current/scripts/languages/chinese_s.po#L351345-L351347)、[生绿](../../../raw/current/scripts/languages/chinese_s.po#L346200-L346202)、[熟绿](../../../raw/current/scripts/languages/chinese_s.po#L346205-L346207)、[生蓝](../../../raw/current/scripts/languages/chinese_s.po#L342300-L342302)、[熟蓝](../../../raw/current/scripts/languages/chinese_s.po#L342305-L342307)、[生月](../../../raw/current/scripts/languages/chinese_s.po#L348610-L348612)、[熟月](../../../raw/current/scripts/languages/chinese_s.po#L348615-L348617)。
 - 未覆盖模组注入、全部动态生成点和缺失的 Gorge 事件数据。未运行游戏。
 
 ## 相关链接

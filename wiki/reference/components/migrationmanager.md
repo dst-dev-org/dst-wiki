@@ -1,7 +1,7 @@
 ---
 title: "migrationmanager"
 created: "2026-10-28"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: component
 summary: "世界级种群迁移组件：按拓扑节点建迁移地图，让注册的迁徙生物种群沿节点路径周期移动；变异秃鹫群是唯一原版使用者。"
 aliases: ["种群迁移管理", "生物迁徙", "migrationmanager"]
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：世界级组件（仅主端），装配于地表世界（[forest](../../../raw/current/scripts/prefabs/forest.lua#L741)）；把世界拓扑约简成"迁移节点图"，为各迁移类型维护种群组，按计时器把整组在节点间移动。注意与分片迁移无关（文件头注释声明，[L5-L11](../../../raw/current/scripts/components/migrationmanager.lua#L5-L11)）。
+- 职责与适用：世界级组件（仅主端），装配于地表世界（[forest](../../../raw/current/scripts/prefabs/forest.lua#L744)）；把世界拓扑约简成"迁移节点图"，为各迁移类型维护种群组，按计时器把整组在节点间移动。注意与分片迁移无关（文件头注释声明，[L5-L11](../../../raw/current/scripts/components/migrationmanager.lua#L5-L11)）。
 - 优先使用：注册自己的迁徙生物时调 `CreateMigrationType` 注册类型，再 `EnterMigration(type, ent)` 收编实体（[L254-L257](../../../raw/current/scripts/components/migrationmanager.lua#L254-L257)、[L413-L422](../../../raw/current/scripts/components/migrationmanager.lua#L413-L422)）；原版参照 [mutatedbuzzardmanager 的注册](../../../raw/current/scripts/components/mutatedbuzzardmanager.lua#L309-L349)。
 - 重要副作用：入组实体被 `RemoveFromScene`（不可见、不可交互），出组才 `ReturnToScene`（[L194-L213](../../../raw/current/scripts/components/migrationmanager.lua#L194-L213)）；组件在 `OnPostInit` 后常驻 1/3 秒节拍更新（[L245-L248](../../../raw/current/scripts/components/migrationmanager.lua#L245-L248)、[L510-L525](../../../raw/current/scripts/components/migrationmanager.lua#L510-L525)）。
 - 修改边界：迁移地图只在首次 `OnPostInit` 从 `TheWorld.topology` 构建一次（[L163-L178](../../../raw/current/scripts/components/migrationmanager.lua#L163-L178)）；组件不生成生物本体，何时把实体送进迁移系统由调用方决定。
@@ -53,7 +53,7 @@ OnSave 存各类型种群（uid、实体 GUID 列表、data）与 `lastuid`；Lo
 
 - **`GetEntityFromMigrationNode` 不按节点过滤**：实现遍历该类型所有组取第一个实体并立即出组，`node` 参数未参与筛选（[L311-L318](../../../raw/current/scripts/components/migrationmanager.lua#L311-L318)）；要按节点取实体请自查 `ForEachEntityInMigration`。
 - **无效位置直接删实体**：`EnterMigration` 对定位不到节点的实体执行 `Remove()`（源码 TODO 自认粗糙，[L413-L418](../../../raw/current/scripts/components/migrationmanager.lua#L413-L418)）；先确认实体在有效地形再收编。
-- **迁移中的实体在场景外**：种群移动只改组与节点数据，实体不可见；原版靠 buzzard 的睡眠计时再 `EnterMigration`（[buzzard 消费](../../../raw/current/scripts/prefabs/buzzard.lua#L310-L326)），死亡／出土路径见 [SGbuzzard](../../../raw/current/scripts/stategraphs/SGbuzzard.lua#L95)、[corpses_defs](../../../raw/current/scripts/prefabs/corpses_defs.lua#L312)；类型键为 `MIGRATION_TYPES.MUTATED_BUZZARD_GESTALT`（[constants](../../../raw/current/scripts/constants.lua#L2986-L2989)）。
+- **迁移中的实体在场景外**：种群移动只改组与节点数据，实体不可见；原版靠 buzzard 的睡眠计时再 `EnterMigration`（[buzzard 消费](../../../raw/current/scripts/prefabs/buzzard.lua#L310-L326)），死亡／出土路径见 [SGbuzzard](../../../raw/current/scripts/stategraphs/SGbuzzard.lua#L95)、[corpses_defs](../../../raw/current/scripts/prefabs/corpses_defs.lua#L312)；类型键为 `MIGRATION_TYPES.MUTATED_BUZZARD_GESTALT`（[constants](../../../raw/current/scripts/constants.lua#L2985-L2988)）。
 
 ## 验证记录
 

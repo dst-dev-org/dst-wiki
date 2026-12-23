@@ -1,12 +1,12 @@
 ---
 title: "sleepingbag"
 created: "2026-10-17"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "床具侧占用、睡眠参数与唤醒回调；睡袋和帐篷共用组件，实际恢复由使用者与状态图完成。"
 aliases: ["睡袋","帐篷回血","床具睡眠","午睡凉棚","sleepingbag"]
 tags: [component, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/sleepingbag.lua","components/sleepingbaguser.lua","prefabs/bedroll.lua","prefabs/tent.lua","actions.lua","componentactions.lua","stategraphs/SGwilson.lua","prefabs/player_common.lua","components/moisture.lua","components/temperature.lua","tuning.lua","modutil.lua","entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -28,18 +28,18 @@ status: active
 |---|---|---|
 | `DoSleep(doer)`／`InUse()` | 使用者实体／boolean | 仅检查自己无 sleeper、doer.sleepingbag 为 nil；直接访问 doer.components.sleepingbaguser。无成功返回，不判距离／危险／时段／生命。[sleepingbag.lua:61](../../../raw/current/scripts/components/sleepingbag.lua#L61)、[:88](../../../raw/current/scripts/components/sleepingbag.lua#L88) |
 | `DoWakeUp(nostatechange?)` | boolean? | 仅双向引用匹配时清关联、取消使用者任务，再调用 onwake；true 跳过使用者的 wakeup 状态切换，不跳过回调／耐久。[sleepingbag.lua:74](../../../raw/current/scripts/components/sleepingbag.lua#L74)、[sleepingbaguser.lua:53](../../../raw/current/scripts/components/sleepingbaguser.lua#L53 |
-| `tick_period`、`hunger_tick`、`health_tick`、`sanity_tick` | 周期秒数／每 tick 增量 | 默认 1 秒、-1 饥饿、+1 生命、+1 精神；乘人物各自倍率后使用。改周期会改变同增量的每秒速率，不是四个每秒值。[sleepingbag.lua:29](../../../raw/current/scripts/components/sleepingbag.lua#L29)、[tuning.lua:3073](../../../raw/current/scripts/tuning.lua#L3073)、[sleepingbaguser.lua:79](../../../raw/current/scripts/components/sleepingbaguser.lua#L79 |
+| `tick_period`、`hunger_tick`、`health_tick`、`sanity_tick` | 周期秒数／每 tick 增量 | 默认 1 秒、-1 饥饿、+1 生命、+1 精神；乘人物各自倍率后使用。改周期会改变同增量的每秒速率，不是四个每秒值。[sleepingbag.lua:29](../../../raw/current/scripts/components/sleepingbag.lua#L29)、[tuning.lua:3083](../../../raw/current/scripts/tuning.lua#L3083)、[sleepingbaguser.lua:79](../../../raw/current/scripts/components/sleepingbaguser.lua#L79 |
 | `healthsleep` | 默认 true | 允许非挨饿 tick 治疗；属性回调更新当前人物 player_classified.issleephealing。false 不会停止精神／饥饿结算。[sleepingbag.lua:1](../../../raw/current/scripts/components/sleepingbag.lua#L1)、[:21](../../../raw/current/scripts/components/sleepingbag.lua#L21)、[sleepingbaguser.lua:97](../../../raw/current/scripts/components/sleepingbaguser.lua#L97 |
-| `SetSleepPhase(phase)`／`GetSleepPhase()` | 默认 "night" | 使用者在世界 phase **变化时**对比并醒来；不负责初始动作时段、SG 的 day／siestahut 判断，不据此实现全天睡眠。[sleepingbag.lua:49](../../../raw/current/scripts/components/sleepingbag.lua#L49)、[sleepingbaguser.lua:32](../../../raw/current/scripts/components/sleepingbaguser.lua#L32)、[SGwilson.lua:12516](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12516 |
+| `SetSleepPhase(phase)`／`GetSleepPhase()` | 默认 "night" | 使用者在世界 phase **变化时**对比并醒来；不负责初始动作时段、SG 的 day／siestahut 判断，不据此实现全天睡眠。[sleepingbag.lua:49](../../../raw/current/scripts/components/sleepingbag.lua#L49)、[sleepingbaguser.lua:32](../../../raw/current/scripts/components/sleepingbaguser.lua#L32)、[SGwilson.lua:12579-12588](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12579-L12588 |
 | `onsleep`／`onwake` | `(bed, doer)`／`(bed, doer, nostatechange)` | 单字段回调；前者在建立关系／启动 tick 后，后者在取消任务／清占用后调用。已有回调不可覆盖掉原动画／耗用逻辑。[sleepingbag.lua:61](../../../raw/current/scripts/components/sleepingbag.lua#L61)、[:74](../../../raw/current/scripts/components/sleepingbag.lua#L74) |
 | `SetTemperatureTickFn(fn)` | `(bed, doer)` | 每 SleepTick 由人物端调用，组件不自动消费 sleep_temp_min／max；原版毛皮睡袋的回调才读取上下限。[sleepingbaguser.lua:101](../../../raw/current/scripts/components/sleepingbaguser.lua#L101)、[bedroll.lua:34](../../../raw/current/scripts/prefabs/bedroll.lua#L34 |
 | `dryingrate`／`ambient_temp` | 非负湿度点／秒或 nil；环境温度或 nil | 分别由人物 moisture 的专用速率分支、temperature 的环境计算消费，**不在 SleepTick 里执行**。干燥率设 0 仍选专用分支；详见 [[reference/components/moisture#持续速率的组成]]。[moisture.lua:304](../../../raw/current/scripts/components/moisture.lua#L304)、[:345](../../../raw/current/scripts/components/moisture.lua#L345)、[temperature.lua:341](../../../raw/current/scripts/components/temperature.lua#L341 |
 
 ## 占用与唤醒
 
-SLEEPIN 根据 invobject／target 选床具后调用 DoSleep；组件先写 bed.sleeper、人物 sleepingbag，再调用 sleepingbaguser:DoSleep 启动任务，最后 onsleep。hassleeper 和 issleephealing 随属性变化更新。组件不播放睡眠动画；SGwilson 的 bedroll／tent 动作状态另负责初始门禁、动作帧、隐藏／无敌与睡眠状态标记。[actions.lua:2699](../../../raw/current/scripts/actions.lua#L2699)、[sleepingbag.lua:7](../../../raw/current/scripts/components/sleepingbag.lua#L7)、[:61](../../../raw/current/scripts/components/sleepingbag.lua#L61)、[SGwilson.lua:12403](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12415)、[:12509](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12521)
+SLEEPIN 根据 invobject／target 选床具后调用 DoSleep；组件先写 bed.sleeper、人物 sleepingbag，再调用 sleepingbaguser:DoSleep 启动任务，最后 onsleep。hassleeper 和 issleephealing 随属性变化更新。组件不播放睡眠动画；SGwilson 的 bedroll／tent 动作状态另负责初始门禁、动作帧、隐藏／无敌与睡眠状态标记。[actions.lua:2700](../../../raw/current/scripts/actions.lua#L2700)、[sleepingbag.lua:7](../../../raw/current/scripts/components/sleepingbag.lua#L7)、[:61](../../../raw/current/scripts/components/sleepingbag.lua#L61)、[SGwilson.lua:12466](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12466)、[:12572](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12572)
 
-正常清理从床具 DoWakeUp 进入；人物单独取消 tick 不会完成双向解除。SG 状态中断及人物离开会调 DoWakeUp(true)，床具移组件／删实体也复用唤醒；主动移组件仍应先完成唤醒并检查回调前提：宿主先将 components.sleepingbag 清空才执行移除钩子，原回调若再次读取该组件便不安全；不要手写占用字段跳过退出。[sleepingbag.lua:74](../../../raw/current/scripts/components/sleepingbag.lua#L74)、[:92](../../../raw/current/scripts/components/sleepingbag.lua#L92)、[SGwilson.lua:12492](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12504)、[player_common.lua:1417](../../../raw/current/scripts/prefabs/player_common.lua#L1417)、[tent.lua:93](../../../raw/current/scripts/prefabs/tent.lua#L93)、[entityscript.lua:670](../../../raw/current/scripts/entityscript.lua#L670
+正常清理从床具 DoWakeUp 进入；人物单独取消 tick 不会完成双向解除。SG 状态中断及人物离开会调 DoWakeUp(true)，床具移组件／删实体也复用唤醒；主动移组件仍应先完成唤醒并检查回调前提：宿主先将 components.sleepingbag 清空才执行移除钩子，原回调若再次读取该组件便不安全；不要手写占用字段跳过退出。[sleepingbag.lua:74](../../../raw/current/scripts/components/sleepingbag.lua#L74)、[:92](../../../raw/current/scripts/components/sleepingbag.lua#L92)、[SGwilson.lua:12555](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12555)、[player_common.lua:1417](../../../raw/current/scripts/prefabs/player_common.lua#L1417)、[tent.lua:93](../../../raw/current/scripts/prefabs/tent.lua#L93)、[entityscript.lua:670](../../../raw/current/scripts/entityscript.lua#L670
 
 ## 典型接入
 
@@ -65,7 +65,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **直接 DoSleep 就经过全部校验**：组件只判双向空闲，动作选择还查玩家／insomniac／占用等，SG 再查危险／饥饿／时段。自建入口须明确复用哪条路径，不能把 ACTIONS.SLEEPIN 返回 true 当入睡确认。[componentactions.lua:794](../../../raw/current/scripts/componentactions.lua#L794)、[actions.lua:2699](../../../raw/current/scripts/actions.lua#L2699)、[SGwilson.lua:12410](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12410
+- **直接 DoSleep 就经过全部校验**：组件只判双向空闲，动作选择还查玩家／insomniac／占用等，SG 再查危险／饥饿／时段。自建入口须明确复用哪条路径，不能把 ACTIONS.SLEEPIN 返回 true 当入睡确认。[componentactions.lua:803](../../../raw/current/scripts/componentactions.lua#L803)、[actions.lua:2700](../../../raw/current/scripts/actions.lua#L2700)、[SGwilson.lua:12473-12484](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12473-L12484
 - **DoWakeUp(true) 不消耗耐久**：true 只控制使用者是否转 SG，仍执行 onwake；帐篷依然扣次。见[接口](#关键接口)。
 - **写 sleep_temp_min 自动恒温**：上下限是具体 Prefab 回调的输入，未安装回调不会自动处理；ambient_temp 则由另一条自然换热路径消费。[bedroll.lua:34](../../../raw/current/scripts/prefabs/bedroll.lua#L34)、[:119](../../../raw/current/scripts/prefabs/bedroll.lua#L119)
 - **改 tick_period 立刻重排当前睡眠**：任务在 DoSleep 时创建，之后直接改字段不重建旧周期；每次增量参数则在 SleepTick 当下读取。[sleepingbaguser.lua:40](../../../raw/current/scripts/components/sleepingbaguser.lua#L40)、[:83](../../../raw/current/scripts/components/sleepingbaguser.lua#L83)
@@ -84,3 +84,4 @@ end)
 相关：[[reference/components/sleepingbaguser]]；[[reference/components/finiteuses]]；[[reference/components/health]]；[[reference/components/temperature]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

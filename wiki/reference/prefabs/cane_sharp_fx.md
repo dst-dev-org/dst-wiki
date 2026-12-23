@@ -1,13 +1,13 @@
 ---
 title: "腐败手杖紫烟特效（cane_sharp_fx）"
 created: "2026-10-29"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "腐败手杖的紫色烟雾跟随效果：烟雾包络、固定基准发射、FollowEmitter 与实体清理边界。"
 aliases: ["cane_sharp_fx", "腐败手杖紫色烟雾", "手杖紫烟特效", "手杖烟雾特效", "cane_sharp", "腐败手杖紫烟特效"]
 tags: [prefab, fx, lifecycle, server-client]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/cane_sharp_fx.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "emitters.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,13 +29,13 @@ status: active
 |---|---|---|
 | `cane_sharp_fx` | fn → Transform／Network／FX → SetPristine → persists=false → 非专服 VFX | 仅一个注册、一个发射器。[构造](../../../raw/current/scripts/prefabs/cane_sharp_fx.lua#L65-L85)、[返回](../../../raw/current/scripts/prefabs/cane_sharp_fx.lua#L121-L124) |
 
-皮肤 `STRINGS.SKIN_NAMES.cane_sharp` 的官方中文名是“腐败手杖”；本次未发现对应 FX 注册名的直接 NAMES 翻译条目；标题中文部分是已核验的效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L394410-L394412)
+皮肤 `STRINGS.SKIN_NAMES.cane_sharp` 的官方中文名是“腐败手杖”；本次未发现对应 FX 注册名的直接 NAMES 翻译条目；标题中文部分是已核验的效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L397635-L397637)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 来源：cane_sharp | fx_prefab 第 1 项，由主模拟装备回调生成并添加 Follower；卸装 Remove | 皮肤本体负责持有与释放，本工厂不自建跟随关系 | [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止]]；[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L3021-L3033)、[主体生命周期](../../../raw/current/scripts/prefabskin.lua#L3215-L3238) |
+| 来源：cane_sharp | fx_prefab 第 1 项，由主模拟装备回调生成并添加 Follower；卸装 Remove | 皮肤本体负责持有与释放，本工厂不自建跟随关系 | [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止]]；[皮肤定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L3076-L3088)、[主体生命周期](../../../raw/current/scripts/prefabskin.lua#L3215-L3238) |
 | VFXEffect／EnvelopeManager | AlphaBlended／Bloom；紫色逐渐透明并扩张，粒子跟随发射器 | 非专服；KillOnEntityDeath 只记录调用，不代替运行验证 | 独立机制 Wiki 待建；[包络](../../../raw/current/scripts/prefabs/cane_sharp_fx.lua#L20-L41)、[渲染](../../../raw/current/scripts/prefabs/cane_sharp_fx.lua#L84-L98) |
 | EmitterManager | nil lifetime 注册更新，onremove 注销；使用半径 0.05 的球面 helper | 无移动门禁或位移密度插值 | [调度](../../../raw/current/scripts/prefabs/cane_sharp_fx.lua#L103-L119)、[管理器](../../../raw/current/scripts/emitters.lua#L16-L40)、[球面 helper](../../../raw/current/scripts/emitters.lua#L139-L155) |
 | 资源 | fx/animsmoke.tex、shaders/vfx_particle_reveal.ksh | 只核验声明／使用，不提供原版资源文件 | [资源声明](../../../raw/current/scripts/prefabs/cane_sharp_fx.lua#L1-L12) |
@@ -63,3 +63,4 @@ GLOW_MAX_LIFETIME=2.1，单粒子寿命为 2.1×(0.9+random×0.1)，约 1.89～2
 返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

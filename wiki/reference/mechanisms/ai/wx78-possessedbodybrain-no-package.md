@@ -1,13 +1,13 @@
 ---
 title: 附身底盘简化行为树的挂载边界
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 size_class: simple
 summary: 区分只站定的 wx78_possessedbodybrain_no_package 与附身底盘实际安装的常规行为树。
 aliases: [wx78_possessedbodybrain_no_package, 附身底盘不动, 附身底盘行为树]
 tags: [mechanism, ai]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources: [brains/wx78_possessedbodybrain_no_package.lua, brains/wx78_possessedbodybrain.lua, prefabs/wx78_possessedbody.lua, behaviours/standstill.lua, components/locomotor.lua, behaviourtree.lua, entityscript.lua, brain.lua, modutil.lua]
 reliability: verified
 validation: source-reviewed
@@ -27,7 +27,7 @@ status: active
 
 简化模块加载了多种行为，但 `OnStart` 只把不带开始、维持回调的 `StandStill` 放入根优先级节点，重评周期参数 0.5 秒，`OnStop` 为空。[加载与树](../../../../raw/current/scripts/brains/wx78_possessedbodybrain_no_package.lua#L1-L30)
 
-若安装在具备移动组件的宿主上，站定节点从 `READY` 进入 `RUNNING` 时先调用 `Stop`，随即还会执行运行分支。之后每次运行都再停步并请求休眠 0.5 秒，缺少维持回调时不会主动失败。移动组件会清目的地和移动意图。[站定](../../../../raw/current/scripts/behaviours/standstill.lua#L10-L28) · [停步](../../../../raw/current/scripts/components/locomotor.lua#L1091-L1113) · [续访](../../../../raw/current/scripts/behaviourtree.lua#L626-L632)
+若安装在具备移动组件的宿主上，站定节点从 `READY` 进入 `RUNNING` 时先调用 `Stop`，随即还会执行运行分支。之后每次运行都再停步并请求休眠 0.5 秒，缺少维持回调时不会主动失败。移动组件会清目的地和移动意图。[站定](../../../../raw/current/scripts/behaviours/standstill.lua#L10-L28) · [停步](../../../../raw/current/scripts/components/locomotor.lua#L1211-L1233) · [续访](../../../../raw/current/scripts/behaviourtree.lua#L626-L632)
 
 ### 常规树何时也会站定
 
@@ -38,5 +38,6 @@ status: active
 - 已核对简化树、站定节点和常规树的安装及回退顺序。
 - 未展开常规树所有协作动作，未覆盖外部模组安装。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/mechanical-creatures-index|机械生物行为树]]。

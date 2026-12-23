@@ -1,12 +1,12 @@
 ---
 title: oceanfishinghook
 created: 2026-10-21
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: 海钓浮标上的鱼群吸引力评分与墙钟更新回调，负责"诱鱼"而不负责捕获
 aliases: ["海钓浮标", "诱鱼 charm", "interest 评分", "bobber hook"]
 tags: [component, callback, ai]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/oceanfishinghook.lua", "prefabs/oceanfishingbobber.lua", "brains/oceanfishbrain.lua", "components/oceanfishingrod.lua", "prefabs/oceanfishinglure.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -93,3 +93,4 @@ end
 - 结构检查：validate_page.py 本页 0 error／0 warning（88 行，低于 180 行／14 KiB 上限）；validate_source_links.py --strict 0 error／0 warning，本页源码引用 24 处（唯一目标 21 个，覆盖 7 个源文件）。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 tuning.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 2 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

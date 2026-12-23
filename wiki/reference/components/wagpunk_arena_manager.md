@@ -1,13 +1,13 @@
 ---
 title: "wagpunk_arena_manager"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "瓦冈朋克竞技场任务线组件：以 8 态状态机驱动 Spark Ark→珍珠地图→铺地→组装机器人→拉杆→首领战全流程，战斗时圈人开疯癫并经 net 变量广播屏障。"
 aliases: ["瓦冈朋克竞技场", "wagpunk 竞技场任务线", "wagpunk_arena_manager"]
 tags: [component, lifecycle, state-machine, network-sync]
 size_class: complex
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/wagpunk_arena_manager.lua", "prefabs/forest.lua", "components/wagboss_tracker.lua", "tuning.lua", "prefabs/hermitcrab.lua", "prefabs/beebox.lua", "prefabs/monkeyisland_portal.lua", "prefabs/monkeyqueen.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：地表世界组件（仅主端，[装配](../../../raw/current/scripts/prefabs/forest.lua#L716)、[断言](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L172)）；继承猪王镇/瓦格斯塔夫竞技场的持久任务线，从月裂任务完成到可循环的机器人首领战。范围/屏障几何同步归 [[reference/components/wagpunk_floor_helper]]，击败记录归 [[reference/components/wagboss_tracker]]，垃圾场引导事件归 [[reference/components/wagpunk_manager]]。
+- 职责与适用：地表世界组件（仅主端，[装配](../../../raw/current/scripts/prefabs/forest.lua#L719)、[断言](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L172)）；继承猪王镇/瓦格斯塔夫竞技场的持久任务线，从月裂任务完成到可循环的机器人首领战。范围/屏障几何同步归 [[reference/components/wagpunk_floor_helper]]，击败记录归 [[reference/components/wagboss_tracker]]，垃圾场引导事件归 [[reference/components/wagpunk_manager]]。
 - 优先使用：查进度用 `GetStateString()`（SPARKARK/PEARLMAP/PEARLMOVE/TURF/CONSTRUCT/LEVER/BOSS/BOSSCOOLDOWN，[L208-L220](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L208-L220)）；首领战是否进行中即 `state == mgr.STATES.BOSS`；给竞技场搭布景前必须理解布局锚定（见下）。
 - 重要副作用：按状态生成 `wagpunk_lever`/`wagpunk_workstation`/`wagboss_robot`/`wagpunk_cagewall` 等布景、开关 `sanity:EnableLunacy(true, "wagpunk_arena")`、封锁/解锁玩家、经 `wagpunk_floor_helper.barrier_active` 广播屏障（[L1472-L1488](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1472-L1488)）。
 - 修改边界：布局强依赖 `hermitcrab_01` 静态布景与注册实体，坐标由两对参照实体推角度后八方位变换（见流程）；重复注册参照实体会置 `self.failed` 直接停摆（[L1708-L1711](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1708-L1711)）。
@@ -40,7 +40,7 @@ status: active
 
 ### 布局锚定与八方位变换（一切布景的前提）
 
-1. 构造后监听 `ms_register_hermitcrab_marker`/`ms_register_beebox_hermit`/`ms_register_monkeyqueen`/`ms_register_monkeyisland_portal`（事件源：hermitcrab.lua:2137、beebox.lua:363、monkeyqueen.lua:188、monkeyisland_portal.lua:440）。
+1. 构造后监听 `ms_register_hermitcrab_marker`/`ms_register_beebox_hermit`/`ms_register_monkeyqueen`/`ms_register_monkeyisland_portal`（事件源：hermitcrab.lua:2137、beebox.lua:363、monkeyqueen.lua:194、monkeyisland_portal.lua:448）。
 2. `TryToApplyRotationTransformation` 用 hermitcrab_marker→beebox_hermit 与 monkeyqueen→monkeyportal 两对连线的 `atan2` 角度定锚（[L344-L395](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L344-L395)）；`ApplyRotationTransformation_Pearl` 按角度分 8 档对 TILESPOTS/WALLSPOTS/ARENA_ENTITIES 做轴翻转／旋转（[L222-L268](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L222-L268)）。`ApplyRotationTransformation_Monkey` 已定义但无调用（[L269](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L269)）。
 3. 变换完成前置位 `appliedrotationtransformation`；`QueueCheck` 在此之前会顺延一帧重排（[L191-L206](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L191-L206)）。
 
@@ -52,7 +52,7 @@ status: active
 - **CONSTRUCT**：放无人机插口标记与 `wagboss_robot`（未击败过时）、工作台学习 `gestalt_cage`；`ms_wagpunk_constructrobot` 检查 `CheckConstructCompleted`——没镶满槽先放一次月境守护者（[L810-L836](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L810-L836)）；镶满 → LEVER。
 - **LEVER**：立 `wagpunk_cagewall`、拉杆伸出、撤 NPC 交易；`ms_wagpunk_lever_activated` → BOSS（[L1153-L1166](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1153-L1166)）。
 - **BOSS**：墙伸出、碰撞体入场并清场、`wagboss:PushEvent("activate")`、`LockPlayersIn`；战败结算见下（[L1167-L1236](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1167-L1236)）。
-- **BOSS/COOLDOWN 结算**：boss 死亡时若 [[reference/components/wagboss_tracker]] 已记永久击败 → 学会 4 个击败配方并回 CONSTRUCT 循环刷（[L1085-L1092](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1085-L1092)）；否则 BOSSCOOLDOWN 等 `TUNING.WAGPUNK_ARENA_WAGBOSS_ROBOT_COOLDOWN_DEFEATED_TIME`（20 天，[tuning.lua:8731](../../../raw/current/scripts/tuning.lua#L8731）后回 CONSTRUCT；boss 活着把玩家清场则回 LEVER 重打（[L1167-L1193](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1167-L1193)）。
+- **BOSS/COOLDOWN 结算**：boss 死亡时若 [[reference/components/wagboss_tracker]] 已记永久击败 → 学会 4 个击败配方并回 CONSTRUCT 循环刷（[L1085-L1092](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1085-L1092)）；否则 BOSSCOOLDOWN 等 `TUNING.WAGPUNK_ARENA_WAGBOSS_ROBOT_COOLDOWN_DEFEATED_TIME`（20 天，[tuning.lua:8766](../../../raw/current/scripts/tuning.lua#L8766）后回 CONSTRUCT；boss 活着把玩家清场则回 LEVER 重打（[L1167-L1193](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1167-L1193)）。
 
 ### Wagstaff NPC 调度
 
@@ -86,7 +86,7 @@ end)
 - **布景锚点不跟随世界原点**：全部偏移相对 Pearl（hermitcrab 布景）存储原点；没有那两对参照实体（或重复出现）就 `failed=true`，任务线在该世界无法推进，staging 分支会公告管理员（[L344-L351](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L344-L351)）。
 - **圈人判定是位置节拍而非硬屏障**：OnUpdate 每秒按 `Map:IsPointInWagPunkArena` 修正成员；复活/传送瞬间出入圈属已知行为（源码 FIXME 列出 Wanda 复活、Winona 复活/传送、肉像，[L1450-L1452](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1450-L1452)）。范围几何见 [[reference/components/wagpunk_floor_helper]]。
 - **Boss 冷却读档压缩**：存档 `bosscooldownremaining` 读档时 `math.min(1, ...)` 截到最多 1 秒——旧档长冷却重开后几乎立即结束（[L1622-L1625](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1622-L1625)）。
-- **全员离场 grace period**：圈定玩家全部断线时延迟 `WAGPUNK_ARENA_WAGBOSS_ROBOT_DESPAWN_GRACE_TIME`（5 分钟）才 `doreset`（[L1290-L1302](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1290-L1302)、[tuning.lua:8730](../../../raw/current/scripts/tuning.lua#L8730）；期间 boss 保持。
+- **全员离场 grace period**：圈定玩家全部断线时延迟 `WAGPUNK_ARENA_WAGBOSS_ROBOT_DESPAWN_GRACE_TIME`（5 分钟）才 `doreset`（[L1290-L1302](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1290-L1302)、[tuning.lua:8765](../../../raw/current/scripts/tuning.lua#L8765）；期间 boss 保持。
 - **未击败态的 CONSTRUCT 双产物**：首次走 `wagdrone_spot_marker`+`wagboss_robot`；永久击败后只放 `wagboss_robot_constructionsite_placerindicator`（[L1134-L1146](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1134-L1146)），模组复读该状态机时要区分两条路径。
 - **进行态可存档恢复**：与 yotb 不同，这里 OnSave/OnLoad/LoadPostPass 完整保存状态、GUID 引用与掉线 KU；LoadPostPass 还会在 CONSTRUCT 态重跑完成检查并补发击败配方（[L1498-L1699](../../../raw/current/scripts/components/wagpunk_arena_manager.lua#L1498-L1699)）。
 
@@ -99,3 +99,4 @@ end)
 相关：[[reference/components/wagboss_tracker]]、[[reference/components/wagpunk_manager]]、[[reference/components/wagpunk_floor_helper]]、[[reference/components/reticule]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

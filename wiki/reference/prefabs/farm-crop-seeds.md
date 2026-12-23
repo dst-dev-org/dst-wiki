@@ -1,12 +1,12 @@
 ---
 title: "农田作物专用种子（14 个 <作物>_seeds）"
 created: "2026-11-08"
-updated: "2026-11-09"
+updated: "2026-12-20"
 type: prefab
 summary: "veggies.lua 的 fn_seeds 为 14 个可种作物各产出一件专用种子：共用 farm_plant_seeds 动画与 SEEDS 食性、40 堆叠与 40 天保质、烤制后统一变成通用 seeds_cooked，既是陷阱诱饵也是海钓拟饵，播种经 farmplantable 与 Wormwood 自定义部署两条链。"
 aliases: ["carrot_seeds", "corn_seeds", "pumpkin_seeds", "eggplant_seeds", "durian_seeds", "pomegranate_seeds", "dragonfruit_seeds", "watermelon_seeds", "tomato_seeds", "potato_seeds", "asparagus_seeds", "onion_seeds", "garlic_seeds", "pepper_seeds", "椭圆形种子", "簇状种子", "尖种子", "漩涡种子", "脆籽荚", "风刮来的种子", "球茎状种子", "方形种子", "带刺的种子", "毛茸茸的种子", "筒状种子", "尖形种子", "种子荚", "块状种子", "胡萝卜种子", "玉米种子", "南瓜种子", "茄子种子", "榴莲种子", "石榴种子", "火龙果种子", "西瓜种子", "番茄种子", "土豆种子", "芦笋种子", "洋葱种子", "大蒜种子", "辣椒种子", "农田种子", "作物种子"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/veggies.lua", "prefabs/farm_plant_defs.lua", "prefabs/farm_plants.lua", "prefabs/farm_soil.lua", "prefabs/seeds.lua", "prefabs/birdcage.lua", "prefabs/fruitfly.lua", "prefabs/catcoon.lua", "prefabs/bundle.lua", "prefabs/wormwood.lua", "prefabs/oceanfishingrod.lua", "components/farmplantable.lua", "components/farmtiller.lua", "components/deployable.lua", "components/plantable.lua", "components/grower.lua", "components/cookable.lua", "components/cooker.lua", "components/edible.lua", "components/perishable.lua", "components/stackable.lua", "components/bait.lua", "components/trap.lua", "components/oceanfishingtackle.lua", "components/inventoryitem_replica.lua", "actions.lua", "componentactions.lua", "containers.lua", "standardcomponents.lua", "util.lua", "entityscript.lua", "tuning.lua", "constants.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 
 - 职责与适用：`MakeVeggie(name, has_seeds)` 在 `has_seeds` 为真时额外导出一件 `<name>_seeds`，工厂是独立的 `fn_seeds`。本页覆盖 14 件（名单见[十四注册与名称](#十四注册与名称)）。可借鉴：一件物品兼具播种、烤制、诱饵、拟饵四职。[种子工厂](../../../raw/current/scripts/prefabs/veggies.lua#L453-L537)、[SEEDLESS](../../../raw/current/scripts/prefabs/veggies.lua#L160-L168)
 - 优先使用：改数值看[种子数值与堆叠](#种子数值与堆叠)；改「种下去长成什么」看[播种与种植路径](#播种与种植路径)；烤制与拟饵看[烤制与钓具](#烤制与钓具)。共用工厂的 `MakeVegStats` 位序、导出顺序与端分界见 [[reference/prefabs/farm-crops-staple#共用工厂与生熟两态]]，本页不重复。
-- 重要副作用：14 种种子烤制后都是同一件 `seeds_cooked`，作物身份不保留；`PLANTSOIL` 先移除目标土堆，再生成植株，动作仅在 `Plant` 正常返回失败时尝试交回种子。[烤制](#烤制与钓具)、[Plant](../../../raw/current/scripts/components/farmplantable.lua#L7-L25)、[动作回交](../../../raw/current/scripts/actions.lua#L4727-L4745)
+- 重要副作用：14 种种子烤制后都是同一件 `seeds_cooked`，作物身份不保留；`PLANTSOIL` 先移除目标土堆，再生成植株，动作仅在 `Plant` 正常返回失败时尝试交回种子。[烤制](#烤制与钓具)、[Plant](../../../raw/current/scripts/components/farmplantable.lua#L7-L25)、[动作回交](../../../raw/current/scripts/actions.lua#L4735-L4753)
 - 修改边界：通用种子 `seeds`／`seeds_cooked`／`seeds_placer` 见 [[reference/prefabs/generic-seeds]]；6 个 `SEEDLESS` 作物不产种子；`_oversized` 三件见 [[reference/prefabs/giant-crops]]；田间生长、压力与再生见 [[reference/prefabs/farm-plants]]，机制细节见 [[reference/components/crop]]、[[reference/components/farming-manager]]。本页只讲物品形态与其直接接线。
 
 ## 注册与构造
@@ -32,20 +32,20 @@ status: active
 
 | 注册名 | 简中显示名（未识别 → 识别后） | 播种产物 |
 |---|---|---|
-| `carrot_seeds` | [椭圆形种子](../../../raw/current/scripts/languages/chinese_s.po#L340765-L340767) → 胡萝卜种子 | `farm_plant_carrot` |
-| `corn_seeds` | [簇状种子](../../../raw/current/scripts/languages/chinese_s.po#L341795-L341797) → 玉米种子 | `farm_plant_corn` |
-| `pumpkin_seeds` | [尖种子](../../../raw/current/scripts/languages/chinese_s.po#L347450-L347452) → 南瓜种子 | `farm_plant_pumpkin` |
-| `eggplant_seeds` | [漩涡种子](../../../raw/current/scripts/languages/chinese_s.po#L342555-L342557) → 茄子种子 | `farm_plant_eggplant` |
-| `durian_seeds` | [脆籽荚](../../../raw/current/scripts/languages/chinese_s.po#L342500-L342502) → 榴莲种子 | `farm_plant_durian` |
-| `pomegranate_seeds` | [风刮来的种子](../../../raw/current/scripts/languages/chinese_s.po#L347225-L347227) → 石榴种子 | `farm_plant_pomegranate` |
-| `dragonfruit_seeds` | [球茎状种子](../../../raw/current/scripts/languages/chinese_s.po#L342320-L342322) → 火龙果种子 | `farm_plant_dragonfruit` |
-| `watermelon_seeds` | [方形种子](../../../raw/current/scripts/languages/chinese_s.po#L351920-L351922) → 西瓜种子 | `farm_plant_watermelon` |
-| `tomato_seeds` | [带刺的种子](../../../raw/current/scripts/languages/chinese_s.po#L350555-L350557) → 番茄种子 | `farm_plant_tomato` |
-| `potato_seeds` | [毛茸茸的种子](../../../raw/current/scripts/languages/chinese_s.po#L347345-L347347) → 土豆种子 | `farm_plant_potato` |
-| `asparagus_seeds` | [筒状种子](../../../raw/current/scripts/languages/chinese_s.po#L339000-L339002) → 芦笋种子 | `farm_plant_asparagus` |
-| `onion_seeds` | [尖形种子](../../../raw/current/scripts/languages/chinese_s.po#L346745-L346747) → 洋葱种子 | `farm_plant_onion` |
-| `garlic_seeds` | [种子荚](../../../raw/current/scripts/languages/chinese_s.po#L343215-L343217) → 大蒜种子 | `farm_plant_garlic` |
-| `pepper_seeds` | [块状种子](../../../raw/current/scripts/languages/chinese_s.po#L346880-L346882) → 辣椒种子 | `farm_plant_pepper` |
+| `carrot_seeds` | [椭圆形种子](../../../raw/current/scripts/languages/chinese_s.po#L343415-L343417) → 胡萝卜种子 | `farm_plant_carrot` |
+| `corn_seeds` | [簇状种子](../../../raw/current/scripts/languages/chinese_s.po#L344460-L344462) → 玉米种子 | `farm_plant_corn` |
+| `pumpkin_seeds` | [尖种子](../../../raw/current/scripts/languages/chinese_s.po#L350155-L350157) → 南瓜种子 | `farm_plant_pumpkin` |
+| `eggplant_seeds` | [漩涡种子](../../../raw/current/scripts/languages/chinese_s.po#L345220-L345222) → 茄子种子 | `farm_plant_eggplant` |
+| `durian_seeds` | [脆籽荚](../../../raw/current/scripts/languages/chinese_s.po#L345165-L345167) → 榴莲种子 | `farm_plant_durian` |
+| `pomegranate_seeds` | [风刮来的种子](../../../raw/current/scripts/languages/chinese_s.po#L349930-L349932) → 石榴种子 | `farm_plant_pomegranate` |
+| `dragonfruit_seeds` | [球茎状种子](../../../raw/current/scripts/languages/chinese_s.po#L344985-L344987) → 火龙果种子 | `farm_plant_dragonfruit` |
+| `watermelon_seeds` | [方形种子](../../../raw/current/scripts/languages/chinese_s.po#L354635-L354637) → 西瓜种子 | `farm_plant_watermelon` |
+| `tomato_seeds` | [带刺的种子](../../../raw/current/scripts/languages/chinese_s.po#L353270-L353272) → 番茄种子 | `farm_plant_tomato` |
+| `potato_seeds` | [毛茸茸的种子](../../../raw/current/scripts/languages/chinese_s.po#L350050-L350052) → 土豆种子 | `farm_plant_potato` |
+| `asparagus_seeds` | [筒状种子](../../../raw/current/scripts/languages/chinese_s.po#L341650-L341652) → 芦笋种子 | `farm_plant_asparagus` |
+| `onion_seeds` | [尖形种子](../../../raw/current/scripts/languages/chinese_s.po#L349450-L349452) → 洋葱种子 | `farm_plant_onion` |
+| `garlic_seeds` | [种子荚](../../../raw/current/scripts/languages/chinese_s.po#L345880-L345882) → 大蒜种子 | `farm_plant_garlic` |
+| `pepper_seeds` | [块状种子](../../../raw/current/scripts/languages/chinese_s.po#L349585-L349587) → 辣椒种子 | `farm_plant_pepper` |
 
 ### fn_seeds 的构造顺序
 
@@ -65,20 +65,20 @@ status: active
 
 | 项 | 值 | 来源与说明 |
 |---|---|---|
-| 饥饿 | `CALORIES_TINY`＝`calories_per_day/8`＝75/8＝**9.375** | [常量](../../../raw/current/scripts/tuning.lua#L2058)、[赋值](../../../raw/current/scripts/prefabs/veggies.lua#L502) |
-| 生命 | `HEALING_TINY / 2`＝1/2＝**0.5** | [常量](../../../raw/current/scripts/tuning.lua#L2021)、[赋值](../../../raw/current/scripts/prefabs/veggies.lua#L501) |
+| 饥饿 | `CALORIES_TINY`＝`calories_per_day/8`＝75/8＝**9.375** | [常量](../../../raw/current/scripts/tuning.lua#L2068)、[赋值](../../../raw/current/scripts/prefabs/veggies.lua#L502) |
+| 生命 | `HEALING_TINY / 2`＝1/2＝**0.5** | [常量](../../../raw/current/scripts/tuning.lua#L2031)、[赋值](../../../raw/current/scripts/prefabs/veggies.lua#L501) |
 | 理智 | 未赋值 → `edible` 默认 **0**；健康与理智都非负，不会被 `badfood` 判定命中 | [默认](../../../raw/current/scripts/components/edible.lua#L19-L25)、[判定](../../../raw/current/scripts/components/edible.lua#L1-L7) |
-| 食性 | `FOODTYPE.SEEDS` → `edible_SEEDS` tag | [常量](../../../raw/current/scripts/constants.lua#L2026-L2035)、[赋值](../../../raw/current/scripts/prefabs/veggies.lua#L492)、[hook](../../../raw/current/scripts/components/edible.lua#L9-L17) |
+| 食性 | `FOODTYPE.SEEDS` → `edible_SEEDS` tag | [常量](../../../raw/current/scripts/constants.lua#L2025-L2034)、[赋值](../../../raw/current/scripts/prefabs/veggies.lua#L492)、[hook](../../../raw/current/scripts/components/edible.lua#L9-L17) |
 | 堆叠 | `STACK_SIZE_SMALLITEM`＝**40**（组件默认是 `STACK_SIZE_MEDITEM`＝20） | [档位](../../../raw/current/scripts/tuning.lua#L81-L83)、[赋值](../../../raw/current/scripts/prefabs/veggies.lua#L494-L495)、[默认](../../../raw/current/scripts/components/stackable.lua#L23-L29) |
-| 保质 | `PERISH_SUPERSLOW`＝40×480＝**19200 秒**（40 天） | [常量](../../../raw/current/scripts/tuning.lua#L2051)、[赋值](../../../raw/current/scripts/prefabs/veggies.lua#L505-L506) |
-| 腐坏 | 换成 `spoiled_food`，并按原叠数生成同样的堆（超过上限才 `SetIgnoreMaxSize`） | [Perish](../../../raw/current/scripts/components/perishable.lua#L293-L302) |
+| 保质 | `PERISH_SUPERSLOW`＝40×480＝**19200 秒**（40 天） | [常量](../../../raw/current/scripts/tuning.lua#L2061)、[赋值](../../../raw/current/scripts/prefabs/veggies.lua#L505-L506) |
+| 腐坏 | 换成 `spoiled_food`，并按原叠数生成同样的堆（超过上限才 `SetIgnoreMaxSize`） | [Perish](../../../raw/current/scripts/components/perishable.lua#L352-L361) |
 | 抽取权重 | `seed_weight` 取 `MakeVegStats` 第 1 位（`COMMON` 2.5／`UNCOMMON` 1／`RARE` 0.5），只决定随机种子长成哪种作物，不改本件种子掉落 | [常量](../../../raw/current/scripts/tuning.lua#L97-L102) |
 
 ### 名称与显示
 
 `Seed_GetDisplayName` 用 `plant_def.product`（作物名）作为图鉴键：`ThePlantRegistry:KnowsSeed` 与 `KnowsPlantName` 同时为真时返回 `STRINGS.NAMES["KNOWN_"..upper(prefab)]`，否则返回 `nil`；此时 `GetBasicDisplayName` 回落到实体自带的 `self.name`，而 `self.name` 在 `SetPrefabName` 时已由 `STRINGS.NAMES[upper(prefab)]` 填好。[显示名函数](../../../raw/current/scripts/prefabs/veggies.lua#L266-L272)、[回落](../../../raw/current/scripts/entityscript.lua#L687-L692)、[命名](../../../raw/current/scripts/entityscript.lua#L840-L844)
 
-14 个 `KNOWN_*_SEEDS` 键集中在简中 `.po` 的 `KNOWN_` 段（同段另有 `KNOWN_TURNIP_SEEDS`），值即「作物名＋种子」；植株侧另用 `STRINGS.NAMES.FARM_PLANT_SEED`＝「种下的{seed}」拼名。[KNOWN 段](../../../raw/current/scripts/languages/chinese_s.po#L344430-L344502)、[植株拼名](../../../raw/current/scripts/prefabs/farm_plants.lua#L663-L668)、[FARM_PLANT_SEED](../../../raw/current/scripts/languages/chinese_s.po#L342700-L342702)
+14 个 `KNOWN_*_SEEDS` 键集中在简中 `.po` 的 `KNOWN_` 段（同段另有 `KNOWN_TURNIP_SEEDS`），值即「作物名＋种子」；植株侧另用 `STRINGS.NAMES.FARM_PLANT_SEED`＝「种下的{seed}」拼名。[KNOWN 段](../../../raw/current/scripts/languages/chinese_s.po#L347115-L347187)、[植株拼名](../../../raw/current/scripts/prefabs/farm_plants.lua#L663-L668)、[FARM_PLANT_SEED](../../../raw/current/scripts/languages/chinese_s.po#L345365-L345367)
 
 ### 获得与掉种
 
@@ -98,9 +98,9 @@ status: active
 
 | 链 | 前置与门禁 | 产物 | 证据 |
 |---|---|---|---|
-| `farmplantable`（主路径） | 目标需带 `soil` tag（`farm_soil`，由锄头 `farmtiller:Till` 在 `CanTillSoilAtPoint` 处生成）；`componentactions` 只在 `target:HasTag("soil") and not target:HasTag("NOCLICK")` 时给 `ACTIONS.PLANTSOIL` | `FarmPlantable:Plant` 取 `FunctionOrValue(self.plant)`（[定义](../../../raw/current/scripts/util.lua#L1718-L1724)），**先 `target:Remove()`（耕地被吃掉；`plant_prefab` 为 nil 时不进这一步）**，再 `SpawnPrefab("farm_plant_<name>")`、`PushEvent("on_planted", {doer, seed, in_soil = true})` 并推 `itemplanted` | [Till](../../../raw/current/scripts/components/farmtiller.lua#L5-L16)、[候选](../../../raw/current/scripts/componentactions.lua#L1235-L1239)、[函数](../../../raw/current/scripts/actions.lua#L4727-L4745)、[Plant](../../../raw/current/scripts/components/farmplantable.lua#L7-L30) |
+| `farmplantable`（主路径） | 目标需带 `soil` tag（`farm_soil`，由锄头 `farmtiller:Till` 在 `CanTillSoilAtPoint` 处生成）；`componentactions` 只在 `target:HasTag("soil") and not target:HasTag("NOCLICK")` 时给 `ACTIONS.PLANTSOIL` | `FarmPlantable:Plant` 取 `FunctionOrValue(self.plant)`（[定义](../../../raw/current/scripts/util.lua#L1718-L1724)），**先 `target:Remove()`（耕地被吃掉；`plant_prefab` 为 nil 时不进这一步）**，再 `SpawnPrefab("farm_plant_<name>")`、`PushEvent("on_planted", {doer, seed, in_soil = true})` 并推 `itemplanted` | [Till](../../../raw/current/scripts/components/farmtiller.lua#L5-L16)、[候选](../../../raw/current/scripts/componentactions.lua#L1244-L1248)、[函数](../../../raw/current/scripts/actions.lua#L4735-L4753)、[Plant](../../../raw/current/scripts/components/farmplantable.lua#L7-L30) |
 | Wormwood 部署（`DEPLOY`） | `deployable` 是 `DEPLOYMODE.CUSTOM`，`_custom_candeploy_fn` 只查 `CanTillSoilAtPoint`（**无需预先锄地**，不要求目标已有 `farm_soil`）；`restrictedtag = "plantkin"`，快照内只有 `wormwood` 加该 tag | `OnDeploy` 直接 `SpawnPrefab(farmplantable.plant)`、`PushEvent("on_planted", {in_soil = false})`、`CollapseSoilAtPoint`（把点附近 `soil` 实体推成 `collapsesoil`／`breaksoil`，即处理土堆）、移除种子；`deployedplant` tag 让 `Deployable:Deploy` 追加 `itemplanted` | [接线](../../../raw/current/scripts/prefabs/veggies.lua#L523-L526)、[门禁](../../../raw/current/scripts/components/deployable.lua#L89-L102)、[部署](../../../raw/current/scripts/components/deployable.lua#L132-L147)、[OnDeploy](../../../raw/current/scripts/prefabs/veggies.lua#L187-L202)、[tag](../../../raw/current/scripts/prefabs/wormwood.lua#L754) |
-| 旧农田（`plantable`，已废弃） | `plantable` 只有 `growtime`／`product` 两个字段、没有行为；消费者是旧农田 `slow_farmplot`／`fast_farmplot` 的 `grower:PlantItem` | `crop:StartGrowing(product, growtime×growrate)` 长出 `plant_normal`；`product = name` 是**作物本体名**，不是 `farm_plant_<name>` | [组件](../../../raw/current/scripts/components/plantable.lua#L1-L7)、[赋值](../../../raw/current/scripts/prefabs/veggies.lua#L517-L520)、[消费者](../../../raw/current/scripts/components/grower.lua#L110-L131)、[动作](../../../raw/current/scripts/actions.lua#L2632-L2649) |
+| 旧农田（`plantable`，已废弃） | `plantable` 只有 `growtime`／`product` 两个字段、没有行为；消费者是旧农田 `slow_farmplot`／`fast_farmplot` 的 `grower:PlantItem` | `crop:StartGrowing(product, growtime×growrate)` 长出 `plant_normal`；`product = name` 是**作物本体名**，不是 `farm_plant_<name>` | [组件](../../../raw/current/scripts/components/plantable.lua#L1-L7)、[赋值](../../../raw/current/scripts/prefabs/veggies.lua#L517-L520)、[消费者](../../../raw/current/scripts/components/grower.lua#L110-L131)、[动作](../../../raw/current/scripts/actions.lua#L2633-L2650) |
 
 - 播种成功才移除种子；`ACTIONS.PLANTSOIL.fn` 在 `Plant` 返回假时尝试用 `GiveItem` 交回种子。
 - 植株侧 `on_planted` 只读 `doer`：`doer` 带 `plantkin`（Wormwood）时置 `long_life`，据 `GetSpoilTime` 乘 `FARM_PLANT_LONG_LIFE_MULT` 延长成熟株的保鲜窗口；再生时长由 `GetSelfRegrowTime` 单独计算，不吃该倍率。`in_soil` 字段在农田植株上**没有消费者**，只有 `weed_plants` 用它。[监听](../../../raw/current/scripts/prefabs/farm_plants.lua#L693-L697)、[时长](../../../raw/current/scripts/prefabs/farm_plants.lua#L386-L388)
@@ -108,7 +108,7 @@ status: active
 ## 烤制与钓具
 
 - **烤制**：14 件种子都设 `cookable.product = "seeds_cooked"`，烤出来是同一件通用烤种子，作物身份不保留；`Cook` 在生成熟件后把「已损失的新鲜度打五折」写入（`1 - (1-p)*0.5`，按熟件自己的上限算），客户端只靠公共端 `cookable` tag 识别可烤。[接线](../../../raw/current/scripts/prefabs/veggies.lua#L509-L510)、[Cook](../../../raw/current/scripts/components/cookable.lua#L18-L38)
-- **一次一件**：`ACTIONS.COOK` 对堆叠只取 1 件（`stackable:Get()`），一叠 40 个要点 40 次；`Cooker:CookItem` 成功后移除原件。[取件](../../../raw/current/scripts/actions.lua#L2067-L2073)、[CookItem](../../../raw/current/scripts/components/cooker.lua#L25-L49)
+- **一次一件**：`ACTIONS.COOK` 对堆叠只取 1 件（`stackable:Get()`），一叠 40 个要点 40 次；`Cooker:CookItem` 成功后移除原件。[取件](../../../raw/current/scripts/actions.lua#L2068-L2074)、[CookItem](../../../raw/current/scripts/components/cooker.lua#L25-L49)
 - **陷阱诱饵**：`bait` 无参挂载，`Trap:SetBait` 只要求 `item.components.bait`；陷阱被拿／移除时 `bait.lua` 的 `onremove`／`onpickup` 清掉 `trap` 指针。种子没有额外诱饵标签，适用性由目标吃不吃决定。[挂载](../../../raw/current/scripts/prefabs/veggies.lua#L512)、[SetBait](../../../raw/current/scripts/components/trap.lua#L412-L424)、[清理](../../../raw/current/scripts/components/bait.lua#L1-L36)
 - **海钓拟饵**：`oceanfishingtackle:SetupLure` 写 `lure_data` 与 `lure_setup`；`TUNING.OCEANFISHING_LURE.SEED` 为 `charm` 0.2、`reel_charm` −0.3、`radius` 3.0、`dist_max` 1、`style` `"seed"`。竿的容器只接受带 `oceanfishing_lure` tag 的物品进 2 号槽且 `acceptsstacks = false`（一次一件）；`single_use = true`，勾到东西时该槽对象被 `Remove()`。[SetupLure](../../../raw/current/scripts/prefabs/veggies.lua#L528-L529)、[参数](../../../raw/current/scripts/tuning.lua#L298-L299)、[竿槽](../../../raw/current/scripts/containers.lua#L1342-L1346)、[消耗](../../../raw/current/scripts/prefabs/oceanfishingrod.lua#L118-L136)
 
@@ -124,7 +124,7 @@ status: active
 | 组件：stackable | 显式 40，覆盖组件默认 20 | 14 键一致 | [[reference/components/stackable#关键接口]]；[赋值](../../../raw/current/scripts/prefabs/veggies.lua#L494-L495) |
 | 组件：inventoryitem／inspectable／floater | 入栏与拾取落地；`displaynamefn` 走图鉴；`MakeInventoryFloatable` 无参（size `"small"`） | `pickupsound` 只在公共端设一次 | [[reference/components/inventoryitem#关键接口]]、[[reference/components/inspectable#关键接口]]、[[reference/components/floater#关键接口]]；[接线](../../../raw/current/scripts/prefabs/veggies.lua#L478-L483) |
 | 组件：bait／oceanfishingtackle | 陷阱诱饵与海钓拟饵两用 | 拟饵数据写死，不读 `VEGGIES` 表 | [[reference/components/bait#关键接口]]、[[reference/components/oceanfishingtackle#关键接口]]；[接线](../../../raw/current/scripts/prefabs/veggies.lua#L528-L529) |
-| 组件：burnable／propagator／hauntable | `MakeSmallBurnable`（默认 10 秒）＋`MakeSmallPropagator`＋`MakeHauntableLaunchAndPerish` | 主模拟 | [[reference/components/burnable#关键接口]]、[[reference/components/hauntable#关键接口]]；[helper](../../../raw/current/scripts/standardcomponents.lua#L164-L174) |
+| 组件：burnable／propagator／hauntable | `MakeSmallBurnable`（默认 10 秒）＋`MakeSmallPropagator`＋`MakeHauntableLaunchAndPerish` | 主模拟 | [[reference/components/burnable#关键接口]]、[[reference/components/hauntable#关键接口]]；[helper](../../../raw/current/scripts/standardcomponents.lua#L166-L176) |
 | API／数据：`PLANT_DEFS` | 种子读 `product`（图鉴键）与 `plantregistryinfo`；植株侧由它填 `seed`／`product`／`loot_oversized_rot` | 主模拟 | [填充](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L254-L270) |
 | 关联 Prefab：`farm_plant_<name>` | 播种产物；`MakePlant` 的 `prefabs` 依赖含 `plant_def.seed`，形成种子↔植株互相引用 | 14 键各一 | [依赖](../../../raw/current/scripts/prefabs/farm_plants.lua#L777-L790) |
 | 关联 Prefab：`seeds_cooked` | 烤制产物，14 键共用一个注册 | 见 [[reference/prefabs/generic-seeds]] | [接线](../../../raw/current/scripts/prefabs/veggies.lua#L510) |
@@ -135,7 +135,7 @@ status: active
 ### 统一 14 件种子的堆叠与保质
 
 - 前提与选择：服务端 `modmain.lua`；`fn_seeds` 是单一工厂，改数值要对每个注册分别 `AddPrefabPostInit`，不能只改 `VEGGIES` 表（表里没有种子字段）。postinit 运行时物品满鲜，`SetNewMaxPerishTime` 与 `SetPerishTime` 结果相同；要按比例改已有剩余才必须用前者。
-- 生效与撤销：postinit 在每次构造时运行，旧存档里的种子读档时按存档剩余秒数走 `Perishable:OnLoad`；停用模组即恢复 40 天与 40 堆叠。[OnLoad](../../../raw/current/scripts/components/perishable.lua#L337-L349)
+- 生效与撤销：postinit 在每次构造时运行，旧存档里的种子读档时按存档剩余秒数走 `Perishable:OnLoad`；停用模组即恢复 40 天与 40 堆叠。[OnLoad](../../../raw/current/scripts/components/perishable.lua#L396-L408)
 - 原版依据：`stackable` 显式 40、`perishable` 用 `PERISH_SUPERSLOW`，都在 `SetPristine` 之后的主模拟段。[赋值](../../../raw/current/scripts/prefabs/veggies.lua#L494-L506)
 
 ```lua
@@ -182,6 +182,7 @@ end
   未覆盖：鼹鼠丘／蝙蝠洞、南瓜炸弹等其它生成点只抽查未穷举；`_oversized*` 与打蜡、田间压力与再生、`quagmire` 节日数据、`seeds`／`seeds_cooked` 本体不在本页。
 - 游戏运行：未运行。9.375／0.5／19200 秒与 10 秒燃烧均为 tuning 与组件默认推导（`CALORIES_TINY`＝75/8、`PERISH_SUPERSLOW`＝40×480），非运行测量。
 - 结构检查：`validate_page.py` 通过；`validate_source_links.py --strict` 0 错 0 警；Lua 示例经 `parser_probe --syntax-only` 解析通过。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

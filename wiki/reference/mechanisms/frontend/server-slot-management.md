@@ -1,12 +1,12 @@
 ---
 title: 存档槽、世界预设、回档与封禁管理
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: mechanism
 summary: 定位存档筛选、克隆与云端转换、自定义预设、回档和封禁入口，区分节日云服与云存档。
 aliases: [存档管理, 回档, 查看封禁玩家, 云服, ServerSlotScreen, ManageServerSlotScreen, SnapshotTab, BanTab, CustomPresetManager, ServerPreferences]
 tags: [mechanism, ui, network]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources:
   - screens/redux/serverslotscreen.lua
   - languages/chinese_s.po
@@ -45,7 +45,7 @@ status: active
 
 ## 快速判断
 
-- **职责与适用**　redux 存档屏负责筛选与「查看封禁玩家」，创建屏另挂「回档」页。前者从 `TheNet` 取黑名单，后者按存档槽找 Master 会话。[筛选栏](../../../../raw/current/scripts/screens/redux/serverslotscreen.lua#L49-L51) [封禁按钮](../../../../raw/current/scripts/screens/redux/serverslotscreen.lua#L62-L64) [封禁译名](../../../../raw/current/scripts/languages/chinese_s.po#L441330-L441332) [黑名单](../../../../raw/current/scripts/widgets/redux/bantab.lua#L172-L181) [快照导入](../../../../raw/current/scripts/screens/redux/servercreationscreen.lua#L8-L9) [回档标签](../../../../raw/current/scripts/screens/redux/servercreationscreen.lua#L879) [回档译名](../../../../raw/current/scripts/languages/chinese_s.po#L441255-L441257) [快照来源](../../../../raw/current/scripts/widgets/redux/snapshottab.lua#L276-L286)
+- **职责与适用**　redux 存档屏负责筛选与「查看封禁玩家」，创建屏另挂「回档」页。前者从 `TheNet` 取黑名单，后者按存档槽找 Master 会话。[筛选栏](../../../../raw/current/scripts/screens/redux/serverslotscreen.lua#L49-L51) [封禁按钮](../../../../raw/current/scripts/screens/redux/serverslotscreen.lua#L62-L64) [封禁译名](../../../../raw/current/scripts/languages/chinese_s.po#L444910-L444912) [黑名单](../../../../raw/current/scripts/widgets/redux/bantab.lua#L172-L181) [快照导入](../../../../raw/current/scripts/screens/redux/servercreationscreen.lua#L8-L9) [回档标签](../../../../raw/current/scripts/screens/redux/servercreationscreen.lua#L879) [回档译名](../../../../raw/current/scripts/languages/chinese_s.po#L444835-L444837) [快照来源](../../../../raw/current/scripts/widgets/redux/snapshottab.lua#L276-L286)
 - **优先使用**　查找不到存档，从 `ServerSlotScreen:UpdateSaveFiles` 的有效槽、筛选和排序查起。分片索引的读写边界见 [[reference/mechanisms/core/shard-storage|分片存储]]。[列表数据](../../../../raw/current/scripts/screens/redux/serverslotscreen.lua#L154-L177) [有效槽](../../../../raw/current/scripts/shardsaveindex.lua#L211-L220)
 - **重要副作用**　回档确认里按快照 ID 发出截断调用，再刷新列表和宿主，不等待截断结果。[确认回调](../../../../raw/current/scripts/widgets/redux/snapshottab.lua#L142-L160)
 - **修改边界**　Steam 云存档转换操作槽号。节日云服按活动模式发独立请求，不能借存档转换逻辑追踪。[转换入口](../../../../raw/current/scripts/screens/redux/manageserverslotscreen.lua#L25-L30) [云服参数](../../../../raw/current/scripts/screens/redux/hostcloudserverpopup.lua#L32-L33)
@@ -54,7 +54,7 @@ status: active
 
 ### 存档行刷新与管理
 
-存档屏激活且有有效槽时重启更新任务并刷新筛选。`StartUpdateSaveFiles` 撤旧任务、立即更新，再注册周期任务。失活取消并清空任务字段。每次更新用 `TheSim:GetSaveFiles()` 重填槽表，读有效槽，传槽号和角色给筛选函数。输入搜索词会重建过滤器，服名、角色名或描述可命中，组合时要通过所有过滤函数。[激活](../../../../raw/current/scripts/screens/redux/serverslotscreen.lua#L318-L332) [注册与取消](../../../../raw/current/scripts/screens/redux/serverslotscreen.lua#L125-L139) [失活](../../../../raw/current/scripts/screens/redux/serverslotscreen.lua#L341-L343) [输入与字段](../../../../raw/current/scripts/widgets/redux/savefilterbar.lua#L112-L133) [组合](../../../../raw/current/scripts/widgets/redux/savefilterbar.lua#L172-L183) [应用](../../../../raw/current/scripts/screens/redux/serverslotscreen.lua#L194-L196)
+存档屏激活且有有效槽时重启更新任务并刷新筛选。`StartUpdateSaveFiles` 撤旧任务、立即更新，再注册周期任务。失活取消并清空任务字段。每次更新用 `TheSim:GetSaveFiles()` 重填槽表，读有效槽，传槽号和角色给筛选函数。输入搜索词会重建过滤器，服名、角色名或描述可命中，组合时要通过所有过滤函数。[激活](../../../../raw/current/scripts/screens/redux/serverslotscreen.lua#L318-L332) [注册与取消](../../../../raw/current/scripts/screens/redux/serverslotscreen.lua#L125-L139) [失活](../../../../raw/current/scripts/screens/redux/serverslotscreen.lua#L341-L343) [输入与字段](../../../../raw/current/scripts/widgets/redux/savefilterbar.lua#L94-L115) [组合](../../../../raw/current/scripts/widgets/redux/savefilterbar.lua#L154-L165) [应用](../../../../raw/current/scripts/screens/redux/serverslotscreen.lua#L194-L196)
 
 列表按 Profile 的最近游玩、天数或创建时间模式排序。非强制更新时，比较只看长度和按序的槽号，相同即提前返回。排查改名后仍显示旧文字时，要区分重读文件和重新给滚动列表填数据。[比较](../../../../raw/current/scripts/screens/redux/serverslotscreen.lua#L142-L151) [排序与刷新](../../../../raw/current/scripts/screens/redux/serverslotscreen.lua#L165-L191)
 
@@ -98,5 +98,7 @@ status: active
 - 未运行游戏。
 
 另见 [[reference/mechanisms/frontend/world-creation|创建游戏与世界定制]]、[[reference/mechanisms/frontend/server-browser-connection|浏览游戏与联机等待]]。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/mechanisms/frontend/index|前端界面]]。

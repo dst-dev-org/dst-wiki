@@ -1,12 +1,12 @@
 ---
 title: "sanityauraadjuster"
 created: "2026-10-22"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "理解温蒂技能的周期精神光环调整委托，区分任务停止与已施加来源倍率的撤销。"
 aliases: ["精神光环调整", "温蒂负光环减免", "sanityauraadjuster"]
 tags: [component, callback, lifecycle, aura, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/sanityauraadjuster.lua", "prefabs/wendy.lua", "prefabs/skilltree_wendy.lua", "prefabs/player_common.lua", "components/sanity.lua", "util/sourcemodifierlist.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：仅保存 `adjustmentfn`、上次结果 `players` 并每秒委托回调；本组件不搜索人物、不计算光环，也不直接改精神值。[sanityauraadjuster.lua:1-28](../../../raw/current/scripts/components/sanityauraadjuster.lua#L1-L28)
 - 优先使用：理解／扩展温蒂 `wendy_sisturn_2` 的轮询协作；向附近人物提供精神速率用 [[reference/components/sanityaura]]，人物来源列表用 [[reference/components/sanity]]。
 - 重要副作用：回调返回值直接覆盖 `players`；停止任务保留列表与已施加效果，没有自动撤销。[sanityauraadjuster.lua:7-24](../../../raw/current/scripts/components/sanityauraadjuster.lua#L7-L24)
-- 修改边界：组件自身无主机检查或 netvar；原版在温蒂 `master_postinit` 添加并设置回调，属于服务端逻辑，不应据此在客户端调用精神组件。[wendy.lua:358-374](../../../raw/current/scripts/prefabs/wendy.lua#L358-L374)
+- 修改边界：组件自身无主机检查或 netvar；原版在温蒂 `master_postinit` 添加并设置回调，属于服务端逻辑，不应据此在客户端调用精神组件。[wendy.lua:363-379](../../../raw/current/scripts/prefabs/wendy.lua#L363-L379)
 
 ## 关键接口
 
@@ -35,7 +35,7 @@ status: active
 
 ### 沿用温蒂技能的负精神光环减免链
 
-这是原版专用协作说明，不提供强制启动技能的 modmain。`wendy` 通过 `MakePlayerCharacter` 注册；工厂调用 `master_postinit`，后者添加本组件并设置 `testForSanityAuraBuff`，技能 `wendy_sisturn_2` 的激活／停用分别 StartTask／StopTask。[wendy.lua:425](../../../raw/current/scripts/prefabs/wendy.lua#L425)、[player_common.lua:2924-2926](../../../raw/current/scripts/prefabs/player_common.lua#L2924-L2926)、[player_common.lua:2971](../../../raw/current/scripts/prefabs/player_common.lua#L2971)、[skilltree_wendy.lua:66-74](../../../raw/current/scripts/prefabs/skilltree_wendy.lua#L66-L74)
+这是原版专用协作说明，不提供强制启动技能的 modmain。`wendy` 通过 `MakePlayerCharacter` 注册；工厂调用 `master_postinit`，后者添加本组件并设置 `testForSanityAuraBuff`，技能 `wendy_sisturn_2` 的激活／停用分别 StartTask／StopTask。[wendy.lua:430](../../../raw/current/scripts/prefabs/wendy.lua#L430)、[player_common.lua:2925-2927](../../../raw/current/scripts/prefabs/player_common.lua#L2925-L2927)、[player_common.lua:2972](../../../raw/current/scripts/prefabs/player_common.lua#L2972)、[skilltree_wendy.lua:66-74](../../../raw/current/scripts/prefabs/skilltree_wendy.lua#L66-L74)
 
 回调只有在世界 `sisturnregistry:IsActive()` 时收集温蒂周围 25 单位内人物；否则新列表为空。新增人物获得特效、音效和 `sanity.neg_aura_modifiers:SetModifier(inst, TUNING.WENDYSKILL_SISTURN_SANITY_MODIFYER, "wendyskill"..inst.GUID)`；已不在新列表中的旧人物以相同 source/key RemoveModifier。范围是温蒂周围，并非直接围绕姐妹骨灰坛。[wendy.lua:101-150](../../../raw/current/scripts/prefabs/wendy.lua#L101-L150)
 
@@ -47,7 +47,7 @@ status: active
 
 - 离开范围／骨灰坛注册状态不活跃：任务仍运行时，下一次原回调比较旧新列表并撤销对应 key。[wendy.lua:101-150](../../../raw/current/scripts/prefabs/wendy.lua#L101-L150)
 - 单纯技能停用：已核验入口只 StopTask；最后一轮已施加的倍率不会由组件立即撤销。若自定义需求要求即时结束，需先显式遍历旧列表 RemoveModifier，再清自有状态，不能只停止任务。[skilltree_wendy.lua:69-74](../../../raw/current/scripts/prefabs/skilltree_wendy.lua#L69-L74)
-- 温蒂实体删除：`SourceModifierList` 对实体 source 监听 `onremove`，自动移除该来源；实体清理同时取消宿主 pending tasks。移除组件本身不是删除 source，本组件也没有 `OnRemoveFromEntity` 清理。[sourcemodifierlist.lua:64-99](../../../raw/current/scripts/util/sourcemodifierlist.lua#L64-L99)、[entityscript.lua:1743-1751](../../../raw/current/scripts/entityscript.lua#L1743-L1751)
+- 温蒂实体删除：`SourceModifierList` 对实体 source 监听 `onremove`，自动移除该来源；实体清理同时取消宿主 pending tasks。移除组件本身不是删除 source，本组件也没有 `OnRemoveFromEntity` 清理。[sourcemodifierlist.lua:64-99](../../../raw/current/scripts/util/sourcemodifierlist.lua#L64-L99)、[entityscript.lua:1751-1759](../../../raw/current/scripts/entityscript.lua#L1751-L1759)
 - 组件全文没有 OnSave／OnLoad；回调、players 与任务不是本组件存档数据。重建靠人物工厂和技能恢复入口（技能回调接收 fromload 但不分支）；不将此处审阅扩展为整个技能树存档流程已验证。[sanityauraadjuster.lua:1-30](../../../raw/current/scripts/components/sanityauraadjuster.lua#L1-L30)、[skilltree_wendy.lua:69-74](../../../raw/current/scripts/prefabs/skilltree_wendy.lua#L69-L74)
 
 ## 常见陷阱与限制
@@ -67,3 +67,4 @@ status: active
 - 结构检查：页面格式、链接、大小及源码行锚点检查通过；本页无完整 Lua 示例。
 - 游戏运行：未运行；技能停用后残留时长、读档重新轮询、多人叠加与移出特效待实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

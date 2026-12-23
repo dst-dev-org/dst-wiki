@@ -1,12 +1,12 @@
 ---
 title: "highlightchild"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "让 FX 子实体登记到宿主的高亮列表并随宿主一起被高亮着色，属主可经网络变量同步到客户端。"
 aliases: ["highlightchild", "子实体高亮", "跟随高亮", "高亮属主同步"]
 tags: [component, network]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/highlightchild.lua", "components/highlight.lua", "prefabs/hats.lua", "prefabs/backpack.lua"]
 reliability: verified
@@ -36,7 +36,7 @@ status: active
 
 ### 帽子／背包 FX 随持有者高亮
 
-- 前提与选择：FX prefab 自身装 highlightchild（原版帽子 FX 在 `MakeFX` 里添加）；宿主需有 highlight 组件才有实际着色。[hats.lua:7054](../../../raw/current/scripts/prefabs/hats.lua#L7054
+- 前提与选择：FX prefab 自身装 highlightchild（原版帽子 FX 在 `MakeFX` 里添加）；宿主需有 highlight 组件才有实际着色。[hats.lua:7338-7353](../../../raw/current/scripts/prefabs/hats.lua#L7338-L7353)
 
 ```lua
 local function onequip(inst, owner)
@@ -69,3 +69,4 @@ end
 - 游戏运行：未运行；未核对客户端同步的时序表现。
 - 结构检查：validate_page.py 通过；validate_source_links.py --strict 通过（本批 16 页合并执行）。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

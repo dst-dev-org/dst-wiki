@@ -1,12 +1,12 @@
 ---
 title: "lavaarenamusic"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "熔炉竞技场 BGM 组件：挂世界 net 实体，用 net_tinybyte 关卡号在双端切换背景音乐。"
 aliases: ["熔炉音乐", "竞技场BGM", "lavaarenamusic"]
 tags: [component, network]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/lavaarenamusic.lua", "prefabs/lavaarena_network.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -65,3 +65,4 @@ end
 - 结构检查：本批 validate_page、validate_source_links 及示例 lua 语法探测（见批级记录）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 entityscript.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 2 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

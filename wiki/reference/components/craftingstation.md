@@ -1,12 +1,12 @@
 ---
 title: "craftingstation"
 created: "2026-10-17"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "工作站保存条目与配方对应关系、制作限额，经 prototyper 与 builder 提供临时配方。"
 aliases: ["craftingstation","工作站配方","雕塑台图纸","制作限额"]
 tags: [component, recipe, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/craftingstation.lua","components/prototyper.lua","components/builder.lua","prefabs/sculptingtable.lua","prefabs/sketch.lua","recipes.lua","entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -42,7 +42,7 @@ status: active
 
 ### 雕塑台默认具备战车图纸且读档后仍补齐
 
-目标模组 `modmain.lua`；直接复用已注册图纸与雕塑配方、资源、材料消费／成品逻辑。组件 OnLoad 会替换两数组，故初始化与原实体 OnLoad 之后均执行；保留原回调。宿主先加载组件，再调用实体 OnLoad。[entityscript.lua:1979](../../../raw/current/scripts/entityscript.lua#L1979)、[sculptingtable.lua:242](../../../raw/current/scripts/prefabs/sculptingtable.lua#L242
+目标模组 `modmain.lua`；直接复用已注册图纸与雕塑配方、资源、材料消费／成品逻辑。组件 OnLoad 会替换两数组，故初始化与原实体 OnLoad 之后均执行；保留原回调。宿主先加载组件，再调用实体 OnLoad。[entityscript.lua:1987](../../../raw/current/scripts/entityscript.lua#L1987)、[sculptingtable.lua:242](../../../raw/current/scripts/prefabs/sculptingtable.lua#L242
 
 ```lua
 local function AddRookSketch(inst)
@@ -82,3 +82,4 @@ end)
 
 相关：[[reference/components/prototyper]]；[[reference/components/builder]]；[[reference/components/trader]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "bathingpool"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "泡澡池占用协议组件：管理实体（玩家/寄居蟹等）入池占位、池边定位与离开，配合 SG 状态标记 occupying_bathingpool 生效。"
 aliases: ["泡澡池", "bathingpool", "温泉泡澡", "入池协议"]
 tags: [component, state-machine, callback]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/bathingpool.lua", "prefabs/hermithotspring.lua", "prefabs/hotspring.lua", "actions.lua", "componentactions.lua", "components/moisture.lua", "stategraphs/SGwilson.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,9 +17,9 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：温泉类建筑（hermithotspring 半径 2、hotspring 半径 1.1）的占位协议：服务端维护 occupants 列表，入池走 `ACTIONS.SOAKIN` → `EnterPool`，实体 SG 状态用 `sg.statemem.occupying_bathingpool` 自证。[安装](../../../raw/current/scripts/prefabs/hermithotspring.lua#L394-L399) [行动](../../../raw/current/scripts/actions.lua#L6654-L6657)
+- 职责与适用：温泉类建筑（hermithotspring 半径 2、hotspring 半径 1.1）的占位协议：服务端维护 occupants 列表，入池走 `ACTIONS.SOAKIN` → `EnterPool`，实体 SG 状态用 `sg.statemem.occupying_bathingpool` 自证。[安装](../../../raw/current/scripts/prefabs/hermithotspring.lua#L394-L399) [行动](../../../raw/current/scripts/actions.lua#L6662-L6665)
 - 优先使用：入池只用 `EnterPool(ent)`、离开只用 `LeavePool(ent)`；原版行动过滤器对任何带组件的实体给 SOAKIN 选项。[行动构造](../../../raw/current/scripts/componentactions.lua#L175-L177)
-- 重要副作用：入池/离池用 `PushEventImmediate` 推 `ms_enterbathingpool`（带 dest 坐标）／`ms_leavebathingpool`，由 SGwilson、SGhermitcrab、SGwx78_possessedbody 的状态响应并回填 statemem；组件监听占用者的 onremove/newstate 自动清退。[事件](../../../raw/current/scripts/components/bathingpool.lua#L177-L187) [玩家状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L27127)
+- 重要副作用：入池/离池用 `PushEventImmediate` 推 `ms_enterbathingpool`（带 dest 坐标）／`ms_leavebathingpool`，由 SGwilson、SGhermitcrab、SGwx78_possessedbody 的状态响应并回填 statemem；组件监听占用者的 onremove/newstate 自动清退。[事件](../../../raw/current/scripts/components/bathingpool.lua#L177-L187) [玩家状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L27215)
 - 修改边界：不检查实体能否入水，位置合法性交给 SG 状态；组件移除（OnRemoveFromEntity）会清退全部占用者，但实体级 OnRemoveEntity 别名被注释停用。[清理](../../../raw/current/scripts/components/bathingpool.lua#L15-L28)
 
 ## 关键接口
@@ -71,3 +71,4 @@ end
 相关：[[reference/components/moisture]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

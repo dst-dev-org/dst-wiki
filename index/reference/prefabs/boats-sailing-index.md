@@ -1,7 +1,7 @@
 ---
 title: "船体、航海设施与信号（暂行索引）"
 created: "2026-11-18"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: index
 tags: [overview]
 ---
@@ -25,8 +25,8 @@ tags: [overview]
 | [[reference/prefabs/boat-magnet-beacon|自动航行灯塔（boat_magnet_beacon）]] | 制作即物品，初配先丢到可见场景，由磁铁搜索距离严格小于 24 的最近合格未配对候选。配对后先跟灯塔当前所在船，再取携带者或灯塔自身；同船停拉、信标右键关灯均保留配对，磁铁端可手动解绑，GUID 成功重连会开灯。完好灯塔锤拆返石砖、电子元件、`trinket_6` 各 1，拆解杖按制作配方全量回收 | 自动航行灯塔、磁铁信标 / active |
 | [[reference/prefabs/flotationcushion|个人漂浮装置（flotationcushion）]] | 落水时检索可检索库存（isopen＋物品槽/活动物品/当前 overflow，overflow 受 ignoreoverflow 与 BODY 容器可开启限制）命中后可转漂浮，延时入口还须复查命中（自动装备替换手部、离场丢弃）、漂浮期只能部署 boatbuilder 船件、equippable 运行时动态挂载（读档可过渡重建）。鸦年华漂浮垫 | 个人漂浮装置、漂浮垫、救生垫 / active |
 | [[reference/prefabs/floatinglantern|天灯（floatinglantern）]] | 落地自动点火升空随风漂移的一次性 MAGIC 燃料灯；3 燃料分段↔4 目标高度档 {12,9,6,2}；正常自动放飞链自点火升空起耗料，落地待飞可被外部点燃提前耗料，燃烧中不能手动拾回，未燃待飞入包可取消放飞；耗尽泄气坠落、落地动画后 4 秒启动侵蚀风化；常规上升按高度禁拾或加 NOCLICK，读档续飞立即加 NOCLICK；不可补燃料；雨／月雹加速同受无 rainimmunity 门控，满料、满强度月雹且无雨、界内约 27 秒耗尽；影子／火光注册主归属在 lunarrift_terraformer_visual 与 fire 两既有页 | 天灯、Sky Lantern、放天灯、马年活动照明 / active |
-| [[reference/prefabs/megaflare|敌对信号弹（megaflare）]] | 点燃引爆广播 megaflare_detonated——陆上独眼鹿与海象狩猎队各自掷点、独立排程（鹿延时重查取单目标、海象延时复核多项条件）、海上运气召海盗（仅第一个在船玩家）、秃鹫刷新点与变异绕飞个体共享至多 5 个名额（可能为零）、变异秃鹫迁移 1 天；偏移点逐玩家条件播报（30 秒冷却跨两弹共享）；heatoutput=0 无火情；配方 3 信号弹＋格罗姆黏液；引爆生成三处 15 秒地图标，原版配方和物品没有接入放置预览 | 敌对信号弹、Hostile Flare、大型信号弹、召怪信号弹、`megaflare_minimap`、`megaflare_placer` / active |
-| [[reference/prefabs/miniflare|信号弹（miniflare）]] | TECH.NONE 一次性信号弹，引爆广播 miniflare_detonated——以信号弹原位置 sourcept 为圆心 25 距离内秃鹫刷新点与变异绕飞个体共享至多 1 个名额（可能为零：刷新点生成门禁不过即停、变异监听先占名额延时后才俯冲）；逐玩家条件播报（30 秒冷却跨两弹共享）；播报/地标/HUD 用偏移点 pt，消费者判定用 sourcept；引爆生成一处 15 秒地图标，原版配方和物品没有接入放置预览 | 信号弹、Flare、小型信号弹、引秃鹫、`miniflare_minimap`、`miniflare_placer` / active |
+| [[reference/prefabs/megaflare|敌对信号弹（megaflare）]] | 点燃引爆广播 megaflare_detonated——陆上独眼鹿与海象狩猎队各自掷点、独立排程（鹿延时重查取单目标、海象延时复核多项条件）、海上运气召海盗（仅第一个在船玩家）、启用的秃鹫刷新点与变异绕飞个体共享至多 5 个名额（可能为零）、变异秃鹫迁移 1 天；偏移点逐玩家条件播报（30 秒冷却跨两弹共享）；heatoutput=0 无火情；配方 3 信号弹＋格罗姆的黏液；引爆生成三处 15 秒地图标，原版配方和物品没有接入放置预览 | 敌对信号弹、Hostile Flare、大型信号弹、召怪信号弹、`megaflare_minimap`、`megaflare_placer` / active |
+| [[reference/prefabs/miniflare|信号弹（miniflare）]] | TECH.NONE 一次性信号弹，引爆广播 miniflare_detonated——以信号弹原位置 sourcept 为圆心 25 距离内启用的秃鹫刷新点与变异绕飞个体共享至多 1 个名额（可能为零：刷新点生成门禁不过即停、变异监听先占名额延时后才俯冲）；逐玩家条件播报（30 秒冷却跨两弹共享）；播报/地标/HUD 用偏移点 pt，消费者判定用 sourcept；引爆生成一处 15 秒地图标，原版配方和物品没有接入放置预览 | 信号弹、Flare、小型信号弹、引秃鹫、`miniflare_minimap`、`miniflare_placer` / active |
 | [[reference/prefabs/anchor|锚与巨爪船锚（anchor、yotd_anchor）]] | 普通及巨爪套装部署成设施；正常船上放锚在收尾状态登记阻力，起锚入状态就解除；锤拆时有当前平台才向其推中漏请求。生锈船锚皮肤 | 锚、锚套装、巨爪船锚、起锚、放锚、船体阻力 / active |
 | [[reference/prefabs/boat-rotator|转向舵（boat_rotator）]] | 转向舵套装部署成设施，在带 boatring 的船上顺／逆转或停止；船体存旋转方向，末台注销后方向仍非零便继续转；烧毁卸组件时已入船环的登记仍留存 | 转向舵、转向舵套装、Rudder、船转向器、原地转船 / active |
 | [[reference/prefabs/steeringwheel|方向舵与龙蝇船方向舵（steeringwheel、yotd_steeringwheel）]] | 两种套装部署成可占用设施；玩家传送前缓存当前平台，有船体且收到后续方向输入才经 boatphysics 设置目标舵向；点火使占用者退出。方向舵套装皮肤 | 方向舵、方向舵套装、龙蝇船方向舵、船舵、操舵、设定航向 / active |

@@ -1,12 +1,12 @@
 ---
 title: "海草花粉喷云与海面诱饵云（waterplant_pollen_fx 等 2 注册）"
 created: "2026-11-05"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "海草（Sea Weed）喷粉玩法的 2 个表现注册：空中花粉云（35 帧后在其位置放出海面诱饵云并触发宿主放鱼）与海面诱饵云（挂 chum 标签吸引鱼群、每 1 秒维护最多 5 个 chumpiece，25 秒后 2 秒淡出自删）；含与鱼食袋 chum_aoe 的同源参数辨析。"
 aliases: ["waterplant_pollen_fx", "waterplant_pollen_fx_ocean", "海草花粉", "花粉喷云", "落海烟", "诱饵云", "鱼饵云", "chum 云", "海草喷粉"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/waterplant_pollen.lua", "prefabs/waterplant.lua", "prefabs/chum_aoe.lua", "prefabs/chum.lua", "brains/waterplantbrain.lua", "brains/oceanfishbrain.lua", "stategraphs/SGwaterplant.lua", "entityscript.lua", "tuning.lua", "constants.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 优先使用：查"海草喷的那团粉是什么/什么时候放鱼"用①号链；查"海面上那滩引鱼的云雾怎么来的、鱼为什么围过去"用②号链；查"鱼食袋扔出来的那滩"是另一注册 `chum_aoe`，归 [[reference/prefabs/eye_charge|眼睛炮塔弹体与诱鱼区页]]。
 - 重要副作用：②号不是纯视觉——`chum` 标签被海鱼脑用于索饵（FindClosest `chum`），`chumpiece` 挂 `edible`（次食类型 MEAT）可被进食；①号自身无玩法。②号默认持久（`persists` 保持 true 直到 disperse 计时），会存档。[鱼脑索饵](../../../raw/current/scripts/brains/oceanfishbrain.lua#L219-L220)、[disperse 置 persists=false](../../../raw/current/scripts/prefabs/waterplant_pollen.lua#L120-L132)
 - 修改边界：只覆盖 2 注册的工厂、生成点、端分界、淡出与清理；海草本体（生长/战斗/ barnacle/口水鱼 childspawner）与 `chumpiece` 的进食消费端不展开。
-- 名称：宿主 `WATERPLANT`＝"海草"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351924-L351927)，`Sea Weed`；与"海带叶"（KELP Fronds）不是同一注册）；被引鱼 `OCEANFISH_SMALL_9`＝"口水鱼"（[po](../../../raw/current/scripts/languages/chinese_s.po#L346634-L346637)）。`WATERPLANT_POLLEN_FX`／`WATERPLANT_POLLEN_FX_OCEAN`／`CHUMPIECE` 在简中 `chinese_s.po` 均无 `STRINGS.NAMES` 显示名键，标题与表内中文为已核验效果描述，非官方译名。
+- 名称：宿主 `WATERPLANT`＝"海草"（[po](../../../raw/current/scripts/languages/chinese_s.po#L354639-L354642)，`Sea Weed`；与"海带叶"（KELP Fronds）不是同一注册）；被引鱼 `OCEANFISH_SMALL_9`＝"口水鱼"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349339-L349342)）。`WATERPLANT_POLLEN_FX`／`WATERPLANT_POLLEN_FX_OCEAN`／`CHUMPIECE` 在简中 `chinese_s.po` 均无 `STRINGS.NAMES` 显示名键，标题与表内中文为已核验效果描述，非官方译名。
 
 ## 注册与构造
 
@@ -38,9 +38,9 @@ status: active
 |---|---|---|
 | 决策 | 海草脑：`_can_cloud` 且非睡眠/死亡、附近（喷撒范围＋3）没有现存 `pollen` 标签实体时喷云；烧灼/燃烧时无视冷却立即喷（应急粉）。 | [should_spray_cloud](../../../raw/current/scripts/brains/waterplantbrain.lua#L29-L38)、[应急](../../../raw/current/scripts/brains/waterplantbrain.lua#L20-L24)、[距离](../../../raw/current/scripts/brains/waterplantbrain.lua#L26-L27) |
 | 进入状态 | 脑 PushEvent `spray_cloud` → SGwaterplant 查睡眠/死亡/busy/spraying 后进 `cloud` 状态。 | [事件](../../../raw/current/scripts/stategraphs/SGwaterplant.lua#L24-L31)、[cloud 状态](../../../raw/current/scripts/stategraphs/SGwaterplant.lua#L413-L429) |
-| 生成①号 | 状态内调 `inst.SpawnCloud`（即 `spawn_pollen_cloud`）：在植物位置生成 `waterplant_pollen_fx`、写入 `_source_flower`、置 `_can_cloud=false` 并起 `resetcloud` 计时（默认 6 段、粉色株改 3 段，± 半段方差）。 | [spawn_pollen_cloud](../../../raw/current/scripts/prefabs/waterplant.lua#L303-L313)、[计时调值](../../../raw/current/scripts/tuning.lua#L5541-L5545)、[粉色分支](../../../raw/current/scripts/prefabs/waterplant.lua#L64) |
-| ①号→②号 | ①号 35 帧后在自身位置生成 `waterplant_pollen_fx_ocean`；若 `_source_flower` 仍有效且 21 距离（`SPRINKLER_DETECT_RANGE`(7)×3）内口水鱼少于 3 条，对花 PushEvent `pollenlanded`。 | [spawn_ocean_pollen](../../../raw/current/scripts/prefabs/waterplant_pollen.lua#L24-L39)、[检测距离](../../../raw/current/scripts/tuning.lua#L5092) |
-| 放鱼 | 海草监听 `pollenlanded` → `childspawner:ReleaseAllChildren()`（childname=`oceanfish_small_9`，仅水中）。 | [监听](../../../raw/current/scripts/prefabs/waterplant.lua#L497)、[释放](../../../raw/current/scripts/prefabs/waterplant.lua#L315-L317)、[childspawner](../../../raw/current/scripts/prefabs/waterplant.lua#L469-L475) |
+| 生成①号 | 状态内调 `inst.SpawnCloud`（即 `spawn_pollen_cloud`）：在植物位置生成 `waterplant_pollen_fx`、写入 `_source_flower`、置 `_can_cloud=false` 并起 `resetcloud` 计时（默认 6 段、粉色株改 3 段，± 半段方差）。 | [spawn_pollen_cloud](../../../raw/current/scripts/prefabs/waterplant.lua#L303-L313)、[计时调值](../../../raw/current/scripts/tuning.lua#L5559-L5563)、[粉色分支](../../../raw/current/scripts/prefabs/waterplant.lua#L64) |
+| ①号→②号 | ①号 35 帧后在自身位置生成 `waterplant_pollen_fx_ocean`；若 `_source_flower` 仍有效且 21 距离（`SPRINKLER_DETECT_RANGE`(7)×3）内口水鱼少于 3 条，对花 PushEvent `pollenlanded`。 | [spawn_ocean_pollen](../../../raw/current/scripts/prefabs/waterplant_pollen.lua#L24-L39)、[检测距离](../../../raw/current/scripts/tuning.lua#L5110) |
+| 放鱼 | 海草监听 `pollenlanded` → `childspawner:ReleaseAllChildren()`（childname=`oceanfish_small_9`，仅水中）。 | [监听](../../../raw/current/scripts/prefabs/waterplant.lua#L495)、[释放](../../../raw/current/scripts/prefabs/waterplant.lua#L315-L317)、[childspawner](../../../raw/current/scripts/prefabs/waterplant.lua#L467-L473) |
 
 ### ②号诱饵云的 chumpiece 生成链
 
@@ -51,7 +51,7 @@ status: active
 | 参数 | `waterplant_pollen_fx_ocean`（本页） | `chum_aoe`（鱼食袋落海） |
 |---|---|---|
 | 生成者 | 海草喷粉链（唯一生成点，见上） | `chum` 投掷物命中海面（[OnHit](../../../raw/current/scripts/prefabs/chum.lua#L19-L33)） |
-| 寿命 | `POLLEN_DURATION`＝25 秒（[调值](../../../raw/current/scripts/tuning.lua#L5541-L5545)） | 常量 `DURATION`＝20 秒（[常量](../../../raw/current/scripts/prefabs/chum_aoe.lua#L11-L23)） |
+| 寿命 | `POLLEN_DURATION`＝25 秒（[调值](../../../raw/current/scripts/tuning.lua#L5559-L5563)） | 常量 `DURATION`＝20 秒（[常量](../../../raw/current/scripts/prefabs/chum_aoe.lua#L11-L23)） |
 | 补块周期／上限 | 1.0 秒／最多 5 块 | 0.5 秒／最多 7 块 |
 | 落块范围 | 2–4 环形带，逐点验海面 | 半径 3 内随机，逐点验海面 |
 | 放鱼方式 | 不生成新鱼群；`pollenlanded` 让海草释放自带的口水鱼 | `schoolspawner:SpawnSchool` 尝试生成鱼群（最多 5 次） |
@@ -96,7 +96,7 @@ inst:DoPeriodicTask(1.0, inst._spawn_piece)
 - **边界：`pollenlanded` 的放鱼是"释放海草自带的鱼"，不是新鱼群。** 口水鱼来自海草的 childspawner 存量（`ReleaseAllChildren`），放不放取决于 21 距离内口水鱼是否少于 3 条；诱饵云本身没有任何 schoolspawner。[spawn_ocean_pollen](../../../raw/current/scripts/prefabs/waterplant_pollen.lua#L33-L38)、[释放](../../../raw/current/scripts/prefabs/waterplant.lua#L315-L317)
 - **边界：`chum` 标签在淡出开始时就摘掉。** disperse 到点先摘标签再淡出 2 秒，鱼群在视觉消失前约 2 秒就已失去目标；淡出只是观感。[on_timer_done](../../../raw/current/scripts/prefabs/waterplant_pollen.lua#L120-L132)
 - **边界：诱饵云与 chum_aoe 的参数不可互换记忆。** 两云同 bank 系（`pollen_chum` 与 `fish_chum` 系动画同名族）、同被生成物 `chumpiece`，但寿命／周期／上限／放鱼方式都不同，见上表；改其一不影响另一个。
-- **边界：①号云的自删与 35 帧生成都只在主模拟。** `animover` 删除监听在客户端早退之后才注册，客户端没有这条监听；35 帧生成任务也只在主模拟，且 `Remove` 会取消待执行任务，所以它不能当作动画被改短时的独立兜底。②号与放鱼的前提是"实体仍存活且该任务未被取消"。[L57-L68](../../../raw/current/scripts/prefabs/waterplant_pollen.lua#L57-L68)、[Remove 取消任务](../../../raw/current/scripts/entityscript.lua#L1739-L1746)
+- **边界：①号云的自删与 35 帧生成都只在主模拟。** `animover` 删除监听在客户端早退之后才注册，客户端没有这条监听；35 帧生成任务也只在主模拟，且 `Remove` 会取消待执行任务，所以它不能当作动画被改短时的独立兜底。②号与放鱼的前提是"实体仍存活且该任务未被取消"。[L57-L68](../../../raw/current/scripts/prefabs/waterplant_pollen.lua#L57-L68)、[Remove 取消任务](../../../raw/current/scripts/entityscript.lua#L1747-L1754)
 - **边界：层值同为 2 但常量不同。** 诱饵云用 `LAYER_BELOW_GROUND`(2)，海树根影系用 `LAYER_WIP_BELOW_OCEAN`(2)——数值相同、语义常量不同，跨页对比时按常量名核对，不要按数值归并（[层常量](../../../raw/current/scripts/constants.lua#L56-L68)）。
 
 ## 验证记录
@@ -106,6 +106,7 @@ inst:DoPeriodicTask(1.0, inst._spawn_piece)
 - 未覆盖：`chumpiece` 的进食消费端细节（鱼是否实际吃块、 hunger 结算）、海草本体三色/三阶段玩法、childspawner 生成时序、动画帧数与视觉、②号读档后剩余寿命与任务重建的运行表现（timer 组件存剩余时间，fn 重建周期任务，未运行核验）；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录（0 error 0 warning 后入库）。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

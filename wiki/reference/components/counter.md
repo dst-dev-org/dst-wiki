@@ -1,12 +1,12 @@
 ---
 title: "counter"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: "component"
 summary: "在实体上保存多个具名数值计数，供其他组件或 AI 主动读取，并随实体存档持久化。"
 aliases: ["计数器", "具名计数", "GetCount", "DoDelta", "IncrementToZero", "salty"]
 tags: ["component", "data"]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/counter.lua", "prefabs/player_common.lua", "prefabs/wilson.lua", "prefabs/polly_rogers.lua", "brains/pollyrogerbrain.lua", "prefabs/wx78_shadowdrone_debuffer.lua", "prefabs/wx78_shadowdrone_harvester.lua", "tuning.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -18,7 +18,7 @@ status: "active"
 ## 快速判断
 
 - 职责与适用：给实体挂一个 `名字 -> 数值` 的表，按名字分桶保存短周期计数；缺省读作 0，不做类型、上下限或用途校验。[counter.lua:1-18](../../../raw/current/scripts/components/counter.lua#L1-L18)
-- 优先使用：需要“按名累计／递减”的状态，如原版 `salty_dog` 的盐值、WX-78 暗影无人机的互动标记；玩家宿主由 `player_common` 统一添加。[polly_rogers.lua:226-229](../../../raw/current/scripts/prefabs/polly_rogers.lua#L226-L229) [wx78_shadowdrone_debuffer.lua:140-142](../../../raw/current/scripts/prefabs/wx78_shadowdrone_debuffer.lua#L140-L142) [player_common.lua:2849](../../../raw/current/scripts/prefabs/player_common.lua#L2849
+- 优先使用：需要“按名累计／递减”的状态，如原版 `salty_dog` 的盐值、WX-78 暗影无人机的互动标记；玩家宿主由 `player_common` 统一添加。[polly_rogers.lua:226-229](../../../raw/current/scripts/prefabs/polly_rogers.lua#L226-L229) [wx78_shadowdrone_debuffer.lua:140-142](../../../raw/current/scripts/prefabs/wx78_shadowdrone_debuffer.lua#L140-L142) [player_common.lua:2850](../../../raw/current/scripts/prefabs/player_common.lua#L2850
 - 重要副作用：不推送也不监听事件，没有 replica、没有网络字段；数值变化不会自动通知 UI、AI 或其他组件，消费者只能在需要时主动读。[counter.lua:8-56](../../../raw/current/scripts/components/counter.lua#L8-L56)
 - 修改边界：只在服务端有意义；数据随实体存档（`OnSave`／`OnLoad`），但临时计数要显式 `DoNotSave`。移除组件即丢弃整张表，没有迁移或清理回调。[counter.lua:58-85](../../../raw/current/scripts/components/counter.lua#L58-L85)
 
@@ -47,7 +47,7 @@ status: "active"
 ### salty_dog：计时事件驱动、brain 拉取（原版宿主）
 
 - 前提与选择：`prefabs/polly_rogers.lua` 注册 `polly_rogers` 与 `salty_dog`；`salty_dog` 的 master sim 先加 `counter` 再加 `timer`，并监听 `timerdone`。[polly_rogers.lua:226-229](../../../raw/current/scripts/prefabs/polly_rogers.lua#L226-L229) [polly_rogers.lua:252-253](../../../raw/current/scripts/prefabs/polly_rogers.lua#L252-L253)
-- 计数规则：每次计时到期，若小于 `TUNING.SALTY_DOG_MAX_SALT_COUNT`（本快照为 2）则 `Increment("salty", 1)`；单位是“次数”，不是时间。[polly_rogers.lua:168-176](../../../raw/current/scripts/prefabs/polly_rogers.lua#L168-L176) [tuning.lua:9128](../../../raw/current/scripts/tuning.lua#L9128
+- 计数规则：每次计时到期，若小于 `TUNING.SALTY_DOG_MAX_SALT_COUNT`（本快照为 2）则 `Increment("salty", 1)`；单位是“次数”，不是时间。[polly_rogers.lua:168-176](../../../raw/current/scripts/prefabs/polly_rogers.lua#L168-L176) [tuning.lua:9164](../../../raw/current/scripts/tuning.lua#L9164
 - 消费与清理：外观按计数重映射到 0～2 阶；抖盐用 `DecrementToZero("salty")`，全部抖落用 `Clear("salty")`；brain 只读，不写。[polly_rogers.lua:123-129](../../../raw/current/scripts/prefabs/polly_rogers.lua#L123-L129) [polly_rogers.lua:137-149](../../../raw/current/scripts/prefabs/polly_rogers.lua#L137-L149) [polly_rogers.lua:155-158](../../../raw/current/scripts/prefabs/polly_rogers.lua#L155-L158)
 - 生效与撤销：服务端加组件即生效；`RemoveComponent("counter")` 后所有读取都回到 0，没有清理钩子，宿主应先处理依赖计数的逻辑。
 
@@ -58,7 +58,7 @@ status: "active"
 
 ### 玩家宿主：统一挂载点
 
-- `player_common.lua` 的 `MakePlayerCharacter` 在所有角色共用的 master sim 段执行 `inst:AddComponent("counter")`；各角色 prefab（如 `wilson`）把自己的 `master_postinit` 传给 `MakePlayerCharacter`，因此每个玩家都有该组件。[player_common.lua:1968](../../../raw/current/scripts/prefabs/player_common.lua#L1968 [player_common.lua:2849](../../../raw/current/scripts/prefabs/player_common.lua#L2849 [wilson.lua:170](../../../raw/current/scripts/prefabs/wilson.lua#L170
+- `player_common.lua` 的 `MakePlayerCharacter` 在所有角色共用的 master sim 段执行 `inst:AddComponent("counter")`；各角色 prefab（如 `wilson`）把自己的 `master_postinit` 传给 `MakePlayerCharacter`，因此每个玩家都有该组件。[player_common.lua:1968](../../../raw/current/scripts/prefabs/player_common.lua#L1968 [player_common.lua:2850](../../../raw/current/scripts/prefabs/player_common.lua#L2850 [wilson.lua:170](../../../raw/current/scripts/prefabs/wilson.lua#L170
 - 本快照的 `scripts/` 内没有读取玩家 `components.counter` 的原版消费者，它是扩展示意入口；若模组要显示给客户端，必须自己做 replica 或网络字段。
 
 ### 最小接线骨架
@@ -93,3 +93,4 @@ inst.components.counter:DoNotSave("charge")          -- 仅当这是临时计数
 相关：[[reference/components/container]]；[[reference/components/stackable]]；[[reference/components/inventoryitem]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

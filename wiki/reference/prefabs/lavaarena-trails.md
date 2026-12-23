@@ -1,12 +1,12 @@
 ---
 title: "熔炉野猪猩与外观变体（trails）"
 created: "2026-11-28"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "核对野猪猩的三个注册、盔甲及嘴部符号覆盖、共享显示名和熔炉进度界面的公共消费。"
 aliases: ["trails", "trails1", "trails2", "野猪猩", "熔炉野猪猩外观", "熔炉野猪猩解锁图标"]
 tags: [prefab, creature, event, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lavaarena_trails.lua", "prefabs/lavaarena.lua", "components/lavaarenamobtracker.lua", "standardcomponents.lua", "entityscript.lua", "prefablist.lua", "lavaarena_communityprogression.lua", "widgets/redux/lavaarena_communityprogression_panel.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -23,9 +23,9 @@ size_class: simple
 
 ## 注册与构造
 
-`PREFABFILES` 加载 `lavaarena_trails`。熔炉世界工厂的预载表只直接列无编号的 `trails`，两个编号体由 `trails` 自己的依赖表预载。[文件清单](../../../raw/current/scripts/prefablist.lua#L658) [世界依赖](../../../raw/current/scripts/prefabs/lavaarena.lua#L28-L36) [世界工厂](../../../raw/current/scripts/prefabs/lavaarena.lua#L158) [编号体依赖](../../../raw/current/scripts/prefabs/lavaarena_trails.lua#L84-L90)
+`PREFABFILES` 加载 `lavaarena_trails`。熔炉世界工厂的预载表只直接列无编号的 `trails`，两个编号体由 `trails` 自己的依赖表预载。[文件清单](../../../raw/current/scripts/prefablist.lua#L661) [世界依赖](../../../raw/current/scripts/prefabs/lavaarena.lua#L28-L36) [世界工厂](../../../raw/current/scripts/prefabs/lavaarena.lua#L158) [编号体依赖](../../../raw/current/scripts/prefabs/lavaarena_trails.lua#L84-L90)
 
-`MakeTrails` 建立 Transform、AnimState、SoundEmitter、DynamicShadow、Network，使用四向、缩放 `1.2`、角色物理参数 `500 / 1.25`（质量／显式覆盖的胶囊半径），以 `trails` bank、`lavaarena_trails_basic` build 循环 `idle_loop`。三个注册都预置 `LA_mob`、`monster`、`hostile`、`largecreature` 与 `fossilizable` 标签，并添加 `fossilized` 覆盖 build。`SetPristine` 后非主模拟返回，主模拟调用同一路径 `master_postinit(inst)`。[公共物理与动画](../../../raw/current/scripts/prefabs/lavaarena_trails.lua#L20-L35) [角色物理](../../../raw/current/scripts/standardcomponents.lua#L403-L421) [标签](../../../raw/current/scripts/prefabs/lavaarena_trails.lua#L46-L54) [端分界和后置](../../../raw/current/scripts/prefabs/lavaarena_trails.lua#L64-L70)
+`MakeTrails` 建立 Transform、AnimState、SoundEmitter、DynamicShadow、Network，使用四向、缩放 `1.2`、角色物理参数 `500 / 1.25`（质量／显式覆盖的胶囊半径），以 `trails` bank、`lavaarena_trails_basic` build 循环 `idle_loop`。三个注册都预置 `LA_mob`、`monster`、`hostile`、`largecreature` 与 `fossilizable` 标签，并添加 `fossilized` 覆盖 build。`SetPristine` 后非主模拟返回，主模拟调用同一路径 `master_postinit(inst)`。[公共物理与动画](../../../raw/current/scripts/prefabs/lavaarena_trails.lua#L20-L35) [角色物理](../../../raw/current/scripts/standardcomponents.lua#L411-L429) [标签](../../../raw/current/scripts/prefabs/lavaarena_trails.lua#L46-L54) [端分界和后置](../../../raw/current/scripts/prefabs/lavaarena_trails.lua#L64-L70)
 
 | 注册名 | 生成注册名的表达式与外观差异 |
 |---|---|
@@ -33,7 +33,7 @@ size_class: simple
 | `trails1` | `i = 1`，拼出 `trails1` 并传入字符串变体 `"1"`，覆盖为 `armour1`、`mouth1`。走基础依赖表，并令 `nameoverride` 为 `trails`。[循环上限](../../../raw/current/scripts/prefabs/lavaarena_trails.lua#L14) [拼名与调用](../../../raw/current/scripts/prefabs/lavaarena_trails.lua#L84-L90) [工厂分支](../../../raw/current/scripts/prefabs/lavaarena_trails.lua#L37-L44) |
 | `trails2` | `i = 2`，同一循环拼出 `trails2`，覆盖为 `armour2`、`mouth2`，同样覆写为 `trails` 的显示名键。[拼名与调用](../../../raw/current/scripts/prefabs/lavaarena_trails.lua#L84-L90) [工厂分支](../../../raw/current/scripts/prefabs/lavaarena_trails.lua#L37-L44) |
 
-三个对应的 `STRINGS.NAMES` 简中键均为「野猪猩」。编号体的 `SetPrefabNameOverride` 写 `nameoverride`，`GetBasicDisplayName` 读取这一字段，注册身份仍保留编号。[译名](../../../raw/current/scripts/languages/chinese_s.po#L350600-L350612) [覆写](../../../raw/current/scripts/entityscript.lua#L846-L849) [读取](../../../raw/current/scripts/entityscript.lua#L687-L691)
+三个对应的 `STRINGS.NAMES` 简中键均为「野猪猩」。编号体的 `SetPrefabNameOverride` 写 `nameoverride`，`GetBasicDisplayName` 读取这一字段，注册身份仍保留编号。[译名](../../../raw/current/scripts/languages/chinese_s.po#L353315-L353327) [覆写](../../../raw/current/scripts/entityscript.lua#L846-L849) [读取](../../../raw/current/scripts/entityscript.lua#L687-L691)
 
 ## 关联机制导航
 
@@ -51,5 +51,6 @@ size_class: simple
 
 - 源码审阅（2026-11-28，Steam build `26797476`）覆盖三个动态注册、外观及名称覆盖、怪物跟踪与社区进度面板的公共消费。
 - 公共 `scripts` 按注册名、生成调用及 SG／Brain 词根检索，未闭合刷怪和变体选择。缺 `lavaarena_event_server/`，技能、命中与掉落未核。动画包内容及帧长未核，未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/lavaarena-index|熔炉]]。

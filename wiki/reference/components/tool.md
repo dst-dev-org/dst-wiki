@@ -1,12 +1,12 @@
 ---
 title: "tool"
 created: "2026-10-11"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: "component"
 summary: "给物品配置砍、挖、挖矿等工作动作与效率，并与次数消耗分开。"
 aliases: ["工具动作", "砍树效率", "挖矿工具", "多功能工具", "tool"]
 tags: ["component", "item", "equipment", "actions"]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["actions.lua", "components/tool.lua", "prefabs/axe.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -17,10 +17,10 @@ status: "active"
 
 ## 快速判断
 
-- 职责与适用：动作能力和工作效率；不保存耐久、也不自己执行对目标的工作。[components/tool.lua:11](../../../raw/current/scripts/components/tool.lua#L11) [actions.lua:1693](../../../raw/current/scripts/actions.lua#L1693)
+- 职责与适用：动作能力和工作效率；不保存耐久、也不自己执行对目标的工作。[components/tool.lua:11](../../../raw/current/scripts/components/tool.lua#L11) [actions.lua:1694](../../../raw/current/scripts/actions.lua#L1694)
 - 优先使用：SetAction(ACTIONS.CHOP, effectiveness)；按次消耗配 [[reference/components/finiteuses]]，手持展示配 [[reference/components/equippable]]。[prefabs/axe.lua:107](../../../raw/current/scripts/prefabs/axe.lua#L107)
 - 重要副作用：SetAction 增加动作工具标签；只能用 TOOLACTIONS 支持的动作。[components/tool.lua:41](../../../raw/current/scripts/components/tool.lua#L41)
-- 修改边界：服务端配置；目标须有匹配 workaction 的 workable，效果还受人物 workmultiplier 与反弹规则影响。[actions.lua:1693](../../../raw/current/scripts/actions.lua#L1693)
+- 修改边界：服务端配置；目标须有匹配 workaction 的 workable，效果还受人物 workmultiplier 与反弹规则影响。[actions.lua:1694](../../../raw/current/scripts/actions.lua#L1694)
 
 ## 关键接口
 
@@ -34,7 +34,7 @@ status: "active"
 
 ### 将原版斧头基础砍树效率改为 2
 
-以下放目标模组 `modmain.lua`；复用 axe 资源与 CHOP 的原版次数消耗。工作效率由 DoToolWork 消费，耐久独立配置。[actions.lua:1703](../../../raw/current/scripts/actions.lua#L1703) [prefabs/axe.lua:108](../../../raw/current/scripts/prefabs/axe.lua#L108) [prefabs/axe.lua:116](../../../raw/current/scripts/prefabs/axe.lua#L116)
+以下放目标模组 `modmain.lua`；复用 axe 资源与 CHOP 的原版次数消耗。工作效率由 DoToolWork 消费，耐久独立配置。[actions.lua:1704](../../../raw/current/scripts/actions.lua#L1704) [prefabs/axe.lua:108](../../../raw/current/scripts/prefabs/axe.lua#L108) [prefabs/axe.lua:116](../../../raw/current/scripts/prefabs/axe.lua#L116)
 
 ```lua
 AddPrefabPostInit("axe", function(inst)
@@ -54,7 +54,7 @@ end)
 ## 常见陷阱与限制
 
 - **SetAction(action, 0) 等于移除能力**：CanDoAction 检查键存在；禁用需同时设计动作可见性与执行检查，不能只把效率归零。[components/tool.lua:47](../../../raw/current/scripts/components/tool.lua#L47)
-- **工具效率就是耐久消耗**：效率参与目标工作量；finiteuses 的消费按动作链另处理。[actions.lua:1703](../../../raw/current/scripts/actions.lua#L1703) [prefabs/axe.lua:116](../../../raw/current/scripts/prefabs/axe.lua#L116)
+- **工具效率就是耐久消耗**：效率参与目标工作量；finiteuses 的消费按动作链另处理。[actions.lua:1704](../../../raw/current/scripts/actions.lua#L1704) [prefabs/axe.lua:116](../../../raw/current/scripts/prefabs/axe.lua#L116)
 - **任意动作都能登记**：调用 `SetAction` 前先检查 `TOOLACTIONS[action.id]`，未登记的动作会触发断言。[components/tool.lua:41](../../../raw/current/scripts/components/tool.lua#L41)
 
 ## 验证记录
@@ -67,3 +67,4 @@ end)
 
 相关：[[reference/components/finiteuses]]；[[reference/components/weapon]]；[[reference/components/workable#关键接口]]；[[reference/components/worker#快速判断|无工具宿主的基础量]]；[[reference/components/workmultiplier#关键流程|人物倍率与结算顺序]]；[[reference/components/efficientuser#关键接口|消费倍率]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

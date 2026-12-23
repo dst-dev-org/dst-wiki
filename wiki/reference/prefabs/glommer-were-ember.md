@@ -1,12 +1,12 @@
 ---
 title: "格罗姆黏液、俗气像与以太余烬（glommerfuel、wereitem_*、willow_ember）"
 created: 2026-11-14
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: prefab
 summary: "三组互不相连的物品注册：格罗姆的黏液（食＋燃料＋三类施肥＋配方原料）、伍迪三形态俗气像（吃下强制变身、猪王不收）、薇洛以太余烬（燃烧受害者或薇洛本人死亡掉落、轻便只进口袋、点数施法并兼职打火机燃料）；三个文件共 5 个物品注册加 1 个隐藏 buff。"
 aliases: ["glommerfuel", "wereitem_beaver", "wereitem_moose", "wereitem_goose", "willow_ember", "buff_firefrenzy", "格罗姆的黏液", "格里默黏液", "黏液", "俗气海狸像", "俗气鹿像", "俗气鹅像", "狼型随身物", "以太余烬", "薇洛余烬", "余烬", "狂热焚烧", "火力狂热"]
 tags: [prefab, item, food, recipe]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/glommerfuel.lua", "prefabs/glommer.lua", "prefabs/wereitems.lua", "prefabs/willow_ember.lua", "prefabs/willow_ember_common.lua", "prefabs/willow.lua", "prefabs/lighter.lua", "prefabs/skilltree_willow.lua", "prefabs/skilltree_woodie.lua", "prefabs/woodie.lua", "components/wereeater.lua", "prefabs/pigking.lua", "components/fertilizer.lua", "components/fuel.lua", "components/burnable.lua", "standardcomponents.lua", "mainfunctions.lua", "actions.lua", "components/grower.lua", "components/crop.lua", "components/pickable.lua", "prefabs/fertilizer_nutrient_defs.lua", "prefabs/butterfly.lua", "prefabs/birds.lua", "cooking.lua", "prefabs/walter.lua", "recipes.lua", "stategraphs/SGwilson.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -38,20 +38,20 @@ size_class: complex
 
 | 类型／对象 | 本页注册如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 组件：edible | 黏液固定三维；俗气像 `SetGetHealthFn`／`SetGetSanityFn` 按吃者 tag 动态取值 | 黏液全角色可吃；俗气像的 `unsafefood` tag 阻止 FEEDPLAYER 喂人（[安全检查](../../../raw/current/scripts/actions.lua#L2399-L2410)） | [黏液 edible](../../../raw/current/scripts/prefabs/glommerfuel.lua#L69-L72)、[俗气像 edible](../../../raw/current/scripts/prefabs/wereitems.lua#L50-L55) |
-| 组件：fertilizer／deployable | `MakeDeployableFertilizer`（DEPLOYMODE.CUSTOM、网格 placer `gridplacer_farmablesoil`、用后留包）把营养写进 `farming_manager` 养分格并消耗自身 | 落点必须是可耕土块（`fertilizer_candeploy`） | [Pristine](../../../raw/current/scripts/standardcomponents.lua#L1816-L1821)、[ondeploy](../../../raw/current/scripts/standardcomponents.lua#L1797-L1810) |
-| 动作：FERTILIZE | 黏液可对四类目标施肥：`crop`（旧式作物，`fertilizervalue`×rate 进度）、`grower`（旧农场，`soil_cycles` 8 周期）、`pickable`（可采摘植物，用 `withered_cycles`，黏液未设＝默认 1）、自身 `fertilizable`（沃姆伍德）；分支另有 `quagmire_fertilizable`（猪王镇模式） | 施完 `OnApplied` 消耗一件（堆叠取 1） | [FERTILIZE.fn](../../../raw/current/scripts/actions.lua#L1812-L1841)、[crop](../../../raw/current/scripts/components/crop.lua#L96-L96)、[grower](../../../raw/current/scripts/components/grower.lua#L77-L77)、[pickable](../../../raw/current/scripts/components/pickable.lua#L259-L293) |
+| 组件：edible | 黏液固定三维；俗气像 `SetGetHealthFn`／`SetGetSanityFn` 按吃者 tag 动态取值 | 黏液全角色可吃；俗气像的 `unsafefood` tag 阻止 FEEDPLAYER 喂人（[安全检查](../../../raw/current/scripts/actions.lua#L2400-L2411)） | [黏液 edible](../../../raw/current/scripts/prefabs/glommerfuel.lua#L69-L72)、[俗气像 edible](../../../raw/current/scripts/prefabs/wereitems.lua#L50-L55) |
+| 组件：fertilizer／deployable | `MakeDeployableFertilizer`（DEPLOYMODE.CUSTOM、网格 placer `gridplacer_farmablesoil`、用后留包）把营养写进 `farming_manager` 养分格并消耗自身 | 落点必须是可耕土块（`fertilizer_candeploy`） | [Pristine](../../../raw/current/scripts/standardcomponents.lua#L1609-L1614)、[ondeploy](../../../raw/current/scripts/standardcomponents.lua#L1590-L1603) |
+| 动作：FERTILIZE | 黏液可对四类目标施肥：`crop`（旧式作物，`fertilizervalue`×rate 进度）、`grower`（旧农场，`soil_cycles` 8 周期）、`pickable`（可采摘植物，用 `withered_cycles`，黏液未设＝默认 1）、自身 `fertilizable`（沃姆伍德）；分支另有 `quagmire_fertilizable`（猪王镇模式） | 施完 `OnApplied` 消耗一件（堆叠取 1） | [FERTILIZE.fn](../../../raw/current/scripts/actions.lua#L1813-L1842)、[crop](../../../raw/current/scripts/components/crop.lua#L96-L96)、[grower](../../../raw/current/scripts/components/grower.lua#L77-L77)、[pickable](../../../raw/current/scripts/components/pickable.lua#L259-L293) |
 | 组件：fuel／fueled | 黏液＝普通 `BURNABLE` 燃料 180 秒；余烬＝`LIGHTER` 型 270 秒 | `LIGHTER` 型全 scripts 只有打火机一个消费端（rg `FUELTYPE.LIGHTER` 仅 lighter.lua／willow_ember.lua，2026-11-14）；燃料型由 tag `<type>_fuel` 暴露 | [默认型](../../../raw/current/scripts/components/fuel.lua#L13-L13)、[余烬 fuel](../../../raw/current/scripts/prefabs/willow_ember.lua#L975-L977)、[打火机](../../../raw/current/scripts/prefabs/lighter.lua#L383-L383) |
 | 组件：wereeater（伍迪） | 吃到带 `wereitem` tag 的食物 → `ForceTransformToWere(food.were_mode)`；普通 `monstermeat` tag 食物计数到 2 也触发（无指定形态） | 仅伍迪挂载；已变身时忽略；计数 0.5 天忘一件，`wereeaterchanged` 事件驱动感知斧 | [EatMosterFood](../../../raw/current/scripts/components/wereeater.lua#L53-L82)、[挂载](../../../raw/current/scripts/prefabs/woodie.lua#L1824-L1825) |
 | 组件：spellbook／aoespell／aoetargeting（余烬） | 物品自身就是法器：开书要求使用者 `ember_master`（`willow_embers` 技能激活时挂上，[技能](../../../raw/current/scripts/prefabs/skilltree_willow.lua#L110-L119)）；选法术→AOE 瞄准→`aoespell` 结算 | 法术按持有者技能树动态增删，双端经 net_event 同步 | [spellbook 设置](../../../raw/current/scripts/prefabs/willow_ember.lua#L941-L948)、[选法术](../../../raw/current/scripts/prefabs/willow_ember.lua#L627-L851)、[同步](../../../raw/current/scripts/prefabs/willow_ember.lua#L863-L894) |
-| API／数据：WILLOW_EMBER_* 与 SPELLCOSTS | 六法术单价 firethrow 1／fireburst 4／fireball 2／firefrenzy 2／lunarfire 5／shadowfire 5；施法只从背包槽与手持物扣点 | 冷却：lunar 13 秒、shadow 8 秒（`spellbookcooldowns`）；lunar 骑乘时禁用 | [SPELLCOSTS](../../../raw/current/scripts/prefabs/willow_ember.lua#L30-L37)、[冷却](../../../raw/current/scripts/tuning.lua#L8131-L8132)、[扣点](../../../raw/current/scripts/prefabs/willow_ember.lua#L144-L194) |
+| API／数据：WILLOW_EMBER_* 与 SPELLCOSTS | 六法术单价 firethrow 1／fireburst 4／fireball 2／firefrenzy 2／lunarfire 5／shadowfire 5；施法只从背包槽与手持物扣点 | 冷却：lunar 13 秒、shadow 8 秒（`spellbookcooldowns`）；lunar 骑乘时禁用 | [SPELLCOSTS](../../../raw/current/scripts/prefabs/willow_ember.lua#L30-L37)、[冷却](../../../raw/current/scripts/tuning.lua#L8162-L8163)、[扣点](../../../raw/current/scripts/prefabs/willow_ember.lua#L144-L194) |
 | 关联 Prefab：emberlight／willow_shadow_flame／flamethrower_fx 等 | fireball 生成 `emberlight`（已有页）、shadowfire 生成 5 处 `willow_shadow_flame`、lunarfire 挂 `flamethrower_fx` 喷焰、firethrow 落点 `willow_throw_flame` 并点燃／投燃料／清瘴气 | deps 与 SpawnPrefab 即真实生成 | [ThrowFire_SpawnFire](../../../raw/current/scripts/prefabs/willow_ember.lua#L199-L248)、[注册名](../../../raw/current/scripts/prefabs/willow_ember.lua#L13-L26) |
 | 关联 Prefab：glommer | 黏液的获得宿主：periodicspawner 每 2～4 天 1 件；死亡掉落表含 2 件 | 周期与 goo 态在花页已收口 | [[reference/prefabs/glommer-flower]]；[掉落表](../../../raw/current/scripts/prefabs/glommer.lua#L19-L27) |
 | 资源：glommer_fuel／wereitems／willow_embers 动画 | 各自独立 bank/build；余烬另用 `spell_icons_willow` 图标 | 客户端构造段设齐 | [余烬资源](../../../raw/current/scripts/prefabs/willow_ember.lua#L3-L11) |
 
 ### 名称核验
 
-`glommerfuel`＝**格罗姆的黏液**、`wereitem_beaver`／`wereitem_moose`／`wereitem_goose`＝**俗气海狸像／俗气鹿像／俗气鹅像**、`willow_ember`＝**以太余烬**；五个 `NAMES` 键各命中一次（[GLOMMERFUEL](../../../raw/current/scripts/languages/chinese_s.po#L343405-L343407)、[WEREITEM 三连](../../../raw/current/scripts/languages/chinese_s.po#L352065-L352077)、[WILLOW_EMBER](../../../raw/current/scripts/languages/chinese_s.po#L352115-L352117)）。六法术实显名取自 `STRINGS.PYROMANCY`（拼写书 UI 直接消费，spell defs 的 label）：火焰投掷／燃烧术／火球术／狂热焚烧／月焰／暗焰（[PYROMANCY](../../../raw/current/scripts/languages/chinese_s.po#L355019-L355047)）。`buff_firefrenzy` 无 `NAMES` 键——隐藏非网络 buff，无实显名（检索范围：`languages/chinese_s.po` 全文 rg `BUFF_FIREFRENZY`，2026-11-14）。
+`glommerfuel`＝**格罗姆的黏液**、`wereitem_beaver`／`wereitem_moose`／`wereitem_goose`＝**俗气海狸像／俗气鹿像／俗气鹅像**、`willow_ember`＝**以太余烬**；五个 `NAMES` 键各命中一次（[GLOMMERFUEL](../../../raw/current/scripts/languages/chinese_s.po#L346070-L346072)、[WEREITEM 三连](../../../raw/current/scripts/languages/chinese_s.po#L354780-L354792)、[WILLOW_EMBER](../../../raw/current/scripts/languages/chinese_s.po#L354830-L354832)）。六法术实显名取自 `STRINGS.PYROMANCY`（拼写书 UI 直接消费，spell defs 的 label）：火焰投掷／燃烧术／火球术／狂热焚烧／月焰／暗焰（[PYROMANCY](../../../raw/current/scripts/languages/chinese_s.po#L357774-L357802)）。`buff_firefrenzy` 无 `NAMES` 键——隐藏非网络 buff，无实显名（检索范围：`languages/chinese_s.po` 全文 rg `BUFF_FIREFRENZY`，2026-11-14）。
 
 ## 黏液：一物四用
 
@@ -61,17 +61,17 @@ size_class: complex
 
 1. **食物**：+40 血／+9.375 饥饿／−50 理智，任何角色可吃（无 `monstermeat` tag，不计入伍迪变身食物计数）；**沃尔特**吃下会触发清唱彩蛋（[进食回调](../../../raw/current/scripts/prefabs/walter.lua#L557-L561)）。
 2. **燃料**：`LARGE_FUEL`＝180 秒普通燃料（火堆／营火族）；本身 `MakeSmallBurnable`（7.5 秒烧尽）＋蔓延。
-3. **肥料**：三口径——①部署到耕土：营养 {8,8,8} 写入农田养分格；②FERTILIZE 旧农场 `grower`：+8 生长周期；③FERTILIZE 旧式作物 `crop`：进度 +300×rate。对可采摘植物（浆果丛等）走 `withered_cycles`（黏液未设，默认 1）。三个数值定义：[GLOMMERFUEL_FERTILIZE/SOILCYCLES](../../../raw/current/scripts/tuning.lua#L1650-L1651)、[NUTRIENTS](../../../raw/current/scripts/tuning.lua#L5873-L5873)；营养定义表 [L17](../../../raw/current/scripts/prefabs/fertilizer_nutrient_defs.lua#L17-L17)（也在登记簿排序表内，[L54 起](../../../raw/current/scripts/prefabs/fertilizer_nutrient_defs.lua#L54-L72)）。
+3. **肥料**：三口径——①部署到耕土：营养 {8,8,8} 写入农田养分格；②FERTILIZE 旧农场 `grower`：+8 生长周期；③FERTILIZE 旧式作物 `crop`：进度 +300×rate。对可采摘植物（浆果丛等）走 `withered_cycles`（黏液未设，默认 1）。三个数值定义：[GLOMMERFUEL_FERTILIZE/SOILCYCLES](../../../raw/current/scripts/tuning.lua#L1660-L1661)、[NUTRIENTS](../../../raw/current/scripts/tuning.lua#L5891)；营养定义表 [L17](../../../raw/current/scripts/prefabs/fertilizer_nutrient_defs.lua#L17-L17)（也在登记簿排序表内，[L54 起](../../../raw/current/scripts/prefabs/fertilizer_nutrient_defs.lua#L54-L72)）。
 4. **配方原料**：`slingshot_handle_sticky`（沃尔特技能）、`megaflare`（3 小型信号弹＋1 黏液）、`treegrowthsolution`（2 无花果＋1 黏液，`TECH.SCIENCE_TWO`）、`critter_glomling_builder`（黏液＋太妃糖，孤儿院小动物）（[配方](../../../raw/current/scripts/recipes.lua#L240-L240)、[L406](../../../raw/current/scripts/recipes.lua#L406-L406)、[L446](../../../raw/current/scripts/recipes.lua#L446-L446)、[L825](../../../raw/current/scripts/recipes.lua#L825-L825)）。
 
-`fertilizerresearchable`（key＝`inst.prefab`）让黏液可对植物登记簿做肥料研究、登记营养配方（[研究动作](../../../raw/current/scripts/actions.lua#L5480-L5485)）。
+`fertilizerresearchable`（key＝`inst.prefab`）让黏液可对植物登记簿做肥料研究、登记营养配方（[研究动作](../../../raw/current/scripts/actions.lua#L5488-L5493)）。
 
 ## 俗气像与强制变身
 
 **获得**：只有配方——伍迪常驻 tag `werehuman`（[common_postinit](../../../raw/current/scripts/prefabs/woodie.lua#L1745-L1748)）解锁三条 `TECH.NONE` 配方：goose＝3 怪兽肉＋3 种子、beaver＝3 怪兽肉＋2 木头、moose＝3 怪兽肉＋2 草（[配方](../../../raw/current/scripts/recipes.lua#L169-L171)）。**变身不会产出俗气像**：全 `scripts/` rg `wereitem` 无 woodie.lua 命中（2026-11-14），wereness 变身链与俗气像没有生成关系；变身系统的产出与消耗归伍迪批次。
 
 **用途**：
-- **吃下即变身**：伍迪 `wereeater` 对带 `wereitem` tag 的食物直接 `ForceTransformToWere(food.were_mode)`——海狸像变海狸、鹿像变鹿、鹅像变鹅，无需攒 2 件怪物食；`cursemaster` 技能（[woodie_curse_master](../../../raw/current/scripts/prefabs/skilltree_woodie.lua#L133-L138)）使吃像零血／理智惩罚，且变回人时饥饿保留 15%（`CURSE_MASTER_MIN_HUNGER`，[L1211](../../../raw/current/scripts/prefabs/woodie.lua#L1209-L1213)、[数值](../../../raw/current/scripts/tuning.lua#L7102-L7102)）。没有 wereness／wereeater 的角色吃它走普通食物结算：+25 饥饿、−20 血、−15 理智。
+- **吃下即变身**：伍迪 `wereeater` 对带 `wereitem` tag 的食物直接 `ForceTransformToWere(food.were_mode)`——海狸像变海狸、鹿像变鹿、鹅像变鹅，无需攒 2 件怪物食；`cursemaster` 技能（[woodie_curse_master](../../../raw/current/scripts/prefabs/skilltree_woodie.lua#L133-L138)）使吃像零血／理智惩罚，且变回人时饥饿保留 15%（`CURSE_MASTER_MIN_HUNGER`，[L1211](../../../raw/current/scripts/prefabs/woodie.lua#L1209-L1213)、[数值](../../../raw/current/scripts/tuning.lua#L7120)）。没有 wereness／wereeater 的角色吃它走普通食物结算：+25 饥饿、−20 血、−15 理智。
 - **不能入锅**：烹饪锅只收 `cooking.IsCookingIngredient(item.prefab)` 通过的注册名（[闭集判定](../../../raw/current/scripts/cooking.lua#L186-L186)），`wereitem_*` 不在 `cooking.lua` 的 ingredients 表——放入即被拒。
 - **猪王不收**：`tradable` 组件挂着但 `goldvalue` 默认 0，猪王 AcceptTest 要求 goldvalue＞0 或活动物品（[AcceptTest](../../../raw/current/scripts/prefabs/pigking.lua#L604-L605)）。
 - **其他**：`bait` 可下陷阱当诱饵；`monstermeat` tag 让它计入伍迪的怪物食计数并触发食客吐槽；可燃（小型）、被闹鬼时按 LaunchAndPerish 弹飞或消亡。
@@ -81,12 +81,12 @@ size_class: complex
 **获得（死亡掉落一路）**：薇洛激活 `willow_embers` 技能后（该技能同时给 `ember_master`），在 `OnRespawnedFromGhost` 里对世界的 `entity_droploot`／`entity_death` 建监听（[监听挂载](../../../raw/current/scripts/prefabs/willow.lua#L103-L113)、[生命周期接线](../../../raw/current/scripts/prefabs/willow.lua#L182-L185)、[存活时生效](../../../raw/current/scripts/prefabs/willow.lua#L116-L120)）。事件入链的共用前置是技能点亮、受害者有效且无 5 秒冷却标记，之后按受害者分两支：**薇洛本人**（`victim == inst`）直接出余烬——燃烧、类别与 40 距离检查全部绕过，未着火也掉；**其他受害者**须薇洛存活、在 40 距离（`WILLOW_EMBERDROP_RANGE`）内、未带 `noember`、正在燃烧且真正死亡（`HasEmbers`＝burnable＋IsBurning＋非 `noember`＋animal／character／largecreature／monster／smallcreature 之一）——`OnEntityDeath` 虽让无 lootdropper 或爆炸的受害者试走结算，但回调调 `IsValidVictim(victim)` 未传 `explosive`，爆炸本身不能替代死亡与燃烧判定，未着火的其他受害者不掉（[受害者筛选](../../../raw/current/scripts/prefabs/willow.lua#L68-L92)、[爆炸路由](../../../raw/current/scripts/prefabs/willow.lua#L94-L101)、[HasEmbers](../../../raw/current/scripts/prefabs/willow_ember_common.lua#L3-L11)）。数量 epic 7～8 个、大型生物 3 个、其余 1 个；每具尸体 5 秒冷却防多个薇洛重复刷（[数量](../../../raw/current/scripts/prefabs/willow_ember_common.lua#L13-L19)、[落点](../../../raw/current/scripts/prefabs/willow_ember_common.lua#L31-L58)）。蝴蝶与鸟类带 `noember`（[butterfly](../../../raw/current/scripts/prefabs/butterfly.lua#L95-L95)、[birds](../../../raw/current/scripts/prefabs/birds.lua#L274-L274)）。全库 `SpawnPrefab("willow_ember")` 仅 willow_ember_common.lua 两处（`SpawnEmberAt` 与未被原版调用的 `GiveEmbers`），死亡掉落即唯一来源（2026-11-15 检索）。
 
 **生命周期**：
-- 在地面：`persists = false`（不入存档）、`NOCLICK` 不可点击，`WILLOW_EMBER_DURATION`＝480 秒（1 天）后播 `idle_pst` 自毁（[toground／KillEmber](../../../raw/current/scripts/prefabs/willow_ember.lua#L72-L87)、[数值](../../../raw/current/scripts/tuning.lua#L8119-L8119)）。
+- 在地面：`persists = false`（不入存档）、`NOCLICK` 不可点击，`WILLOW_EMBER_DURATION`＝480 秒（1 天）后播 `idle_pst` 自毁（[toground／KillEmber](../../../raw/current/scripts/prefabs/willow_ember.lua#L72-L87)、[数值](../../../raw/current/scripts/tuning.lua#L8150)）。
 - 回收：只有薇洛打火机的「吸取」频道，且需要 `willow_attuned_lighter` 技能——channelcastable 组件只在技能激活时挂载、失活即移除（[技能门禁](../../../raw/current/scripts/prefabs/lighter.lua#L113-L125)）；频道每 0.3 秒扫 2.5 距离内的火／闷烧／`willow_ember` tag 实体，对余烬挂 `snuffed` 后塞进薇洛背包并重播 `idle_pre`（[UpdateSnuff](../../../raw/current/scripts/prefabs/lighter.lua#L23-L63)、[频道接线](../../../raw/current/scripts/prefabs/lighter.lua#L120-L120)；技能本体归薇洛技能树批次）。
 - 进包：`topocket` 取消自毁计时并恢复 `persists`；`canonlygoinpocket=true`——**不能放进任何容器**；落地时拆堆：按「半径 4 内已有余烬实体数（含堆自身）凑满 10」拆出单件，拆不完的部分保持整堆躺在地上（[OnDropped](../../../raw/current/scripts/prefabs/willow_ember.lua#L91-L104)、[topocket](../../../raw/current/scripts/prefabs/willow_ember.lua#L901-L913)）。
 - 副业：`FUELTYPE.LIGHTER` 型燃料 270 秒，只有薇洛打火机声明吃 `LIGHTER` 型（[fuel](../../../raw/current/scripts/prefabs/willow_ember.lua#L975-L977)、[打火机 fueltype](../../../raw/current/scripts/prefabs/lighter.lua#L383-L383)）。
 
-施法动画走 `castspellmind`／`repeatcastspellmind` 状态（按 `canrepeatcast` 与 `willow_ember` tag 分流，[SGwilson](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1318-L1322)）。
+施法动画走 `castspellmind`／`repeatcastspellmind` 状态（按 `canrepeatcast` 与 `willow_ember` tag 分流，[SGwilson](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1324-L1328)）。
 
 ## 六法术与点数消耗
 
@@ -101,7 +101,7 @@ size_class: complex
 | 月焰 `willow_allegiance_lunar_fire` | 5 | 持续 5 秒引导喷焰（`flamethrower_fx`），可提前停；冷却 13 秒 | 骑乘禁用（`CANT_SPELL_MOUNTED`）；`spellbookcooldowns` |
 | 暗焰 `willow_allegiance_shadow_fire` | 5 | 以自身为圆心、半径 2 处均分 5 个方位撒 `willow_shadow_flame`（各带 0～0.2 秒随机延迟）；冷却 8 秒 | `spellbookcooldowns` |
 
-数值定义：[SPELLCOSTS 与基准](../../../raw/current/scripts/tuning.lua#L8100-L8132)（单价 L8100-L8105、狂热时长 L8110、乘数 L8111、喷焰 L8113-L8115、掉落距离 L8117、地面寿命 L8119、爆发半径 L8123）。
+数值定义：[SPELLCOSTS 与基准](../../../raw/current/scripts/tuning.lua#L8131-L8163)（单价 L8131-L8136、狂热时长 L8141、乘数 L8142、喷焰 L8144-L8146、掉落距离 L8148、地面寿命 L8150、爆发半径 L8154）。
 
 ## 常见陷阱与限制
 
@@ -114,6 +114,7 @@ size_class: complex
 ## 验证记录
 
 - 源码审阅：2026-11-14，Steam buildid 26474873。三文件全文核对（glommerfuel 77 行、wereitems 85 行、willow_ember 1085 行逐段；willow_ember_common 全文）；黏液四方向数值对到定义端（tuning）与结算端（actions/grower/crop/pickable/standardcomponents）；俗气像 GetFn 分支、wereeater 强制变身链、猪王 AcceptTest、烹饪锅闭集排除核对；余烬获得门禁（技能／tag／范围／数量／5 秒冷却）、生命周期（toground/topocket/拆堆/吸取）、六法术扣点与冷却、frenzy 伤害乘数核对；负面断言各记录检索范围；简中 `NAMES` 键 5 个＋`PYROMANCY` 六法术名命中（`buff_firefrenzy` 无 NAMES 键，隐藏实体无显示名）。未覆盖：薇洛／伍迪技能树整体与角色本体、wereness 变身系统、emberlight／willow_shadow_flame 等 FX 本体、打火机完整机制、游戏运行验证。修订：2026-11-14 按 R2-04/05/06/07/08/09 补吸取技能门禁、改六法术实显名、统一「格罗姆」译名、改 glommercorpse 归属、换监听锚点并补 sources。修订：2026-11-15 按 B20 外检 R13/R14 更正：获得改两分支口径（薇洛本人免燃烧-类别-距离检查，他者须死亡＋燃烧＋tag＋40 距离，爆炸不替代判定）并同步摘要与验证记录；燃烧术目标补瘴气与可点燃友方大伯尼、只有瘴气可施放扣点，补 sources components/burnable.lua。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

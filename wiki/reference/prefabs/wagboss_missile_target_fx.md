@@ -1,13 +1,13 @@
 ---
 title: "WAGboss 导弹落点与无人机电束电球（5 注册）"
 created: "2026-11-05"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: prefab
 summary: "WAGboss 阵营外围五注册：热追踪导弹的客户端落点环、螨地爬与动能场扩展器的电束、黄莺与电刑机的电球弹体；两类混合载体自带 combat，伤害归属与选取规则各不相同。"
 aliases: ["wagboss_missile_target_fx", "wagdrone_laserwire_fx", "wagpunk_cagewall_fx", "wagdrone_projectile_fx", "wx78_drone_zap_projectile_fx", "热追踪导弹落点", "螨地爬电束", "黄莺电球", "电刑机电球", "动能场扩展器电束"]
 tags: [prefab, fx, server-client]
 size_class: complex
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/wagboss_missile.lua", "prefabs/wagdrone_laserwire.lua", "prefabs/wagdrone_projectile.lua", "prefabs/wagdrone_rolling.lua", "prefabs/wagdrone_common.lua", "components/combat.lua", "stategraphs/SGwagdrone_flying.lua", "stategraphs/SGwx78_drone_zap.lua", "components/wagpunk_arena_manager.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -22,7 +22,7 @@ status: active
 - 优先使用：查"热追踪导弹落点圈"看第一套；查"螨地爬／笼墙电束的伤害与客户端分段"看第二套；查"黄莺／电刑机落雷球"看第三套。三套都只在主模拟结算伤害，客户端只有本地视觉。[伤害](#伤害归属与数值)
 - 重要副作用：四个混合注册都**以 FX 实体自身作 attacker**（`inst.components.combat:DoAttack`），不是以无人机为 attacker；电束按 beam 分段扫描并自带 1 秒/目标冷却，电球按半径 1.5 结算 18 帧窗口；30 是默认基础伤害，非免疫目标还要乘 1.5＋湿度电系倍率（干燥 45、满湿 75），电免疫分支先把默认伤害降到 15 再结算，两者都会被推 `electrocute`。`wagboss_missile_target_fx` 自身无伤害。[电束扫描](../../../raw/current/scripts/prefabs/wagdrone_laserwire.lua#L136-L177)、[电球命中](../../../raw/current/scripts/prefabs/wagdrone_projectile.lua#L71-L139)
 - 修改边界：只覆盖 5 个注册的工厂、端分工、生成点、伤害归属与清理；热追踪导弹本体（`wagboss_missile`）的飞行／AOE／落点选择、黄莺与电刑机的 AI／技能、`wagpunk_cagewall` 实体本身不展开。
-- 名称：`WAGBOSS_MISSILE`＝"热追踪导弹"、`WAGDRONE_ROLLING`＝"螨地爬"、`WAGDRONE_FLYING`＝"黄莺"、`WX78_DRONE_ZAP`＝"电刑机"、`WAGPUNK_CAGEWALL`＝"动能场扩展器"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351469-L351472)、[po](../../../raw/current/scripts/languages/chinese_s.po#L351524-L351527)、[po](../../../raw/current/scripts/languages/chinese_s.po#L351514-L351517)、[po](../../../raw/current/scripts/languages/chinese_s.po#L352769-L352772)、[po](../../../raw/current/scripts/languages/chinese_s.po#L351544-L351547)）；5 个 FX 注册名均无 `STRINGS.NAMES` 键，标题中的中文是已核验效果描述。
+- 名称：`WAGBOSS_MISSILE`＝"热追踪导弹"、`WAGDRONE_ROLLING`＝"螨地爬"、`WAGDRONE_FLYING`＝"黄莺"、`WX78_DRONE_ZAP`＝"电刑机"、`WAGPUNK_CAGEWALL`＝"动能场扩展器"（[po](../../../raw/current/scripts/languages/chinese_s.po#L354184-L354187)、[po](../../../raw/current/scripts/languages/chinese_s.po#L354239-L354242)、[po](../../../raw/current/scripts/languages/chinese_s.po#L354229-L354232)、[po](../../../raw/current/scripts/languages/chinese_s.po#L355524-L355527)、[po](../../../raw/current/scripts/languages/chinese_s.po#L354259-L354262)）；5 个 FX 注册名均无 `STRINGS.NAMES` 键，标题中的中文是已核验效果描述。
 
 ## 注册与构造
 
@@ -109,7 +109,7 @@ inst.ring:StartTweenFromXZ(x + 3 * math.cos(theta), z - 3 * math.sin(theta))
 | 目标分享／仇恨 | 无 | 20 范围内把 `ATTACK` 放进 `_actiondata` 给 caster；15 范围内给目标推 0 伤害 `attacked` 事件 |
 | 名称覆写 | `wagdrone_flying`（黄莺） | `wx78_drone_zap`（电刑机） |
 
-（[调值](../../../raw/current/scripts/tuning.lua#L8672-L8677)、[WX78 调值](../../../raw/current/scripts/tuning.lua#L7542-L7545)、[筛选](../../../raw/current/scripts/prefabs/wagdrone_projectile.lua#L262-L283)）
+（[调值](../../../raw/current/scripts/tuning.lua#L8706-L8711)、[WX78 调值](../../../raw/current/scripts/tuning.lua#L7560-L7563)、[筛选](../../../raw/current/scripts/prefabs/wagdrone_projectile.lua#L262-L283)）
 
 ## 伤害归属与数值
 
@@ -166,11 +166,12 @@ fx:SetBeam(length, angle) -- 主模拟；客户端经 beamdirty 重建分段
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/wagdrone_laserwire.lua`（356 行）、`prefabs/wagdrone_projectile.lua`（309 行）；按需读取 `prefabs/wagboss_missile.lua`（Launch L379-L424、环 L703-L862、targetfn L864-L898、清理 L482-L488）、`prefabs/wagdrone_rolling.lua`（L50-L105）、`prefabs/wagdrone_common.lua`（L3-L10）、`stategraphs/SGwagdrone_flying.lua`（L675-L690）、`stategraphs/SGwx78_drone_zap.lua`（L514-L530）、`components/wagpunk_arena_manager.lua`（L405-L415）、`components/combat.lua`（电系倍率 L1195-L1213）、`tuning.lua`（L659-L660、L7541-L7544、L8671-L8676）。全域反查：`wagboss_missile_target_fx` 仅 `wagboss_missile.lua:392` 生成；`wagdrone_laserwire_fx` 仅 `wagdrone_rolling.lua:83` 生成；`wagpunk_cagewall_fx` **0 生成**；`wagdrone_projectile_fx` 仅 `SGwagdrone_flying.lua:680`；`wx78_drone_zap_projectile_fx` 仅 `SGwx78_drone_zap.lua:518`。台账分诊结论（组 49 的 5 注册、1 纯 FX＋4 混合、生成点与缺口）复核属实；补充实核：落点环为客户端本地实体、电束宿主无 FX 标签、电束冷却表随重建重置而采样缓存不重置、电球 attacker 为 FX 自身、电刑机非 PVP 排除玩家；四注册基础伤害 30 经 electric 倍率后非免疫干燥 45／满湿 75，电免疫分支 15。
-- 名称核验：`languages/chinese_s.po` 定向检索——`WAGBOSS_MISSILE`＝"热追踪导弹"（[L351469-L351472](../../../raw/current/scripts/languages/chinese_s.po#L351469-L351472)）、`WAGDRONE_FLYING`＝"黄莺"（[L351514-L351517](../../../raw/current/scripts/languages/chinese_s.po#L351514-L351517)）、`WX78_DRONE_ZAP`＝"电刑机"（[L352769-L352772](../../../raw/current/scripts/languages/chinese_s.po#L352769-L352772)）、`WAGPUNK_CAGEWALL`＝"动能场扩展器"（[L351544-L351547](../../../raw/current/scripts/languages/chinese_s.po#L351544-L351547)）；5 个 FX 注册名无 `STRINGS.NAMES` 键。
+- 名称核验：`languages/chinese_s.po` 定向检索——`WAGBOSS_MISSILE`＝"热追踪导弹"（[L354184-L354187](../../../raw/current/scripts/languages/chinese_s.po#L354184-L354187)）、`WAGDRONE_FLYING`＝"黄莺"（[L354229-L354232](../../../raw/current/scripts/languages/chinese_s.po#L354229-L354232)）、`WX78_DRONE_ZAP`＝"电刑机"（[L355524-L355527](../../../raw/current/scripts/languages/chinese_s.po#L355524-L355527)）、`WAGPUNK_CAGEWALL`＝"动能场扩展器"（[L354259-L354262](../../../raw/current/scripts/languages/chinese_s.po#L354259-L354262)）；5 个 FX 注册名无 `STRINGS.NAMES` 键。
 - 分档说明：`size_class: complex`——5 注册跨 3 文件，包含"网络标记＋客户端本地环""宿主 netvar＋客户端分段＋服务端扫描""共享弹体工厂＋两套目标筛选"三条独立生命周期与两套伤害归属，需要整体说明；不是按字节升档。
 - 未覆盖：热追踪导弹本体飞行／AOE／落点选择、黄莺与电刑机 AI 与技能全貌、`wagpunk_cagewall` 本体、电球动画实际帧长与 18 帧窗口的相对关系、电束分段动画包内容；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

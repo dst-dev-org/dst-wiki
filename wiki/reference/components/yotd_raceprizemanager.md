@@ -1,12 +1,12 @@
 ---
 title: "yotd_raceprizemanager"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "龙年（YotD）赛船活动世界组件：管理当日龙舟赛奖品额度与检查点注册表，活动关闭时奖品归零、新周期恢复。"
 aliases: ["龙舟赛奖品", "yotd奖品管理", "yotd_raceprizemanager"]
 tags: [component]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/yotd_raceprizemanager.lua", "prefabs/cave.lua", "prefabs/forest.lua", "prefabs/boatrace_start.lua", "prefabs/boatrace_checkpoint.lua", "prefabs/yotd_dragonshrine.lua"]
 reliability: verified
@@ -38,7 +38,7 @@ status: active
 
 ### 原版宿主与消费者
 
-- 挂载：cave 与 forest 两个世界都 `AddComponent("yotd_raceprizemanager")`（与 yotc/yotb 同批），即地表与洞穴各自独立一份。[cave](../../../raw/current/scripts/prefabs/cave.lua#L543)、[forest](../../../raw/current/scripts/prefabs/forest.lua#L695)
+- 挂载：cave 与 forest 两个世界都 `AddComponent("yotd_raceprizemanager")`（与 yotc/yotb 同批），即地表与洞穴各自独立一份。[cave](../../../raw/current/scripts/prefabs/cave.lua#L543)、[forest](../../../raw/current/scripts/prefabs/forest.lua#L698)
 - 赛点：激活起跑线时若 `HasPrizeAvailable()` 则布设 `{total=3},{total=2},{total=1}` 三档奖品；冲线发完调 `PrizeGiven()`；空额度时起跑线不显示 PRIZE。[布奖](../../../raw/current/scripts/prefabs/boatrace_start.lua#L502-L506)、[表现刷新](../../../raw/current/scripts/prefabs/boatrace_start.lua#L916-L921)
 - 龙 shrine：监听 `yotd_ratraceprizechange` 切换神像形态。[shrine](../../../raw/current/scripts/prefabs/yotd_dragonshrine.lua#L272-L279)
 
@@ -76,3 +76,4 @@ end)
 - 游戏运行：未运行；本页结论均来自源码静态核验。
 - 结构检查：`validate_page.py`、`validate_source_links.py --strict` 与示例 Lua 语法检查通过（见批记录）。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

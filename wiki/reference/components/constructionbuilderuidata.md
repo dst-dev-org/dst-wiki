@@ -1,12 +1,12 @@
 ---
 title: "constructionbuilderuidata"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "用两个 net_entity 把玩家当前的施工容器与施工站点从服务端桥接到客户端 UI。"
 aliases: ["施工 UI 数据", "客户端施工状态", "施工容器桥接", "constructionbuilderuidata"]
 tags: [component, data, ui, server-client, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/constructionbuilderuidata.lua", "prefabs/player_common.lua", "components/constructionbuilder.lua", "entityreplica.lua", "netvars.lua", "actions.lua", "componentactions.lua", "containers.lua", "components/container.lua", "components/inventory.lua", "widgets/containerwidget.lua", "widgets/invslot.lua", "prefabs/container_classified.lua", "prefabs/inventory_classified.lua"]
 reliability: verified
 validation: source-reviewed
@@ -37,17 +37,17 @@ status: active
 ### 谁写、谁读
 
 - 写：只有 constructionbuilder 的属性访问器——`constructioninst`／`constructionsite` 赋值时同步两个 net_entity；开始、停止、载入都会触发。[setter](../../../raw/current/scripts/components/constructionbuilder.lua#L4-L10) [属性表](../../../raw/current/scripts/components/constructionbuilder.lua#L24-L25)
-- 读（动作与服务端容器）：STORE 的目标槽选择、BUNDLESTORE 的 `CONSTRUCT` 文案、施工容器的 `itemtestfn`、容器/背包转移时的槽位判断。[动作](../../../raw/current/scripts/actions.lua#L2535-L2550) [文案](../../../raw/current/scripts/actions.lua#L2601-L2609) [槽校验](../../../raw/current/scripts/containers.lua#L523-L529) [转移](../../../raw/current/scripts/components/container.lua#L1348-L1355)
-- 读（客户端 UI）：容器窗口决定施工槽背景与按钮、背包槽把材料优先投进施工容器、classified 容器与背包同步槽位。[窗口](../../../raw/current/scripts/widgets/containerwidget.lua#L131-L132) [背包槽](../../../raw/current/scripts/widgets/invslot.lua#L207-L215) [classified 容器](../../../raw/current/scripts/prefabs/container_classified.lua#L758-L759) [classified 背包](../../../raw/current/scripts/prefabs/inventory_classified.lua#L1123-L1124)
+- 读（动作与服务端容器）：STORE 的目标槽选择、BUNDLESTORE 的 `CONSTRUCT` 文案、施工容器的 `itemtestfn`、容器/背包转移时的槽位判断。[动作](../../../raw/current/scripts/actions.lua#L2536-L2551) [文案](../../../raw/current/scripts/actions.lua#L2602-L2610) [槽校验](../../../raw/current/scripts/containers.lua#L523-L529) [转移](../../../raw/current/scripts/components/container.lua#L1356-L1363)
+- 读（客户端 UI）：容器窗口决定施工槽背景与按钮、背包槽把材料优先投进施工容器、classified 容器与背包同步槽位。[窗口](../../../raw/current/scripts/widgets/containerwidget.lua#L131-L132) [背包槽](../../../raw/current/scripts/widgets/invslot.lua#L215-L223) [classified 容器](../../../raw/current/scripts/prefabs/container_classified.lua#L758-L759) [classified 背包](../../../raw/current/scripts/prefabs/inventory_classified.lua#L1131-L1132)
 - 没有 replica：`REPLICATABLE_COMPONENTS` 中没有 constructionbuilder，本组件正是它的替代品。[复制表](../../../raw/current/scripts/entityreplica.lua#L5-L26)
 
 ## 典型接入
 
 ### 原版唯一接入：player_common 的构造顺序
 
-- 文件与端：`prefabs/player_common.lua` 中 `MakePlayerCharacter` 返回的 `fn()`；`AddComponent("constructionbuilderuidata")` 在 `SetPristine` 之前、服务端提前返回之前，所以每个角色预制的服务端与客户端都有实例。[添加](../../../raw/current/scripts/prefabs/player_common.lua#L2512) [pristine 与分支](../../../raw/current/scripts/prefabs/player_common.lua#L2611-L2613)
+- 文件与端：`prefabs/player_common.lua` 中 `MakePlayerCharacter` 返回的 `fn()`；`AddComponent("constructionbuilderuidata")` 在 `SetPristine` 之前、服务端提前返回之前，所以每个角色预制的服务端与客户端都有实例。[添加](../../../raw/current/scripts/prefabs/player_common.lua#L2513) [pristine 与分支](../../../raw/current/scripts/prefabs/player_common.lua#L2612-L2614)
 - 为什么在公共段：两个 net_entity 必须在两端按相同位置声明，否则实体反序列化失败；客户端要读服务端写入的值，因此不能只在 master 段添加。[netvar 约束](../../../raw/current/scripts/netvars.lua#L29-L32)
-- 服务端写入者：`constructionbuilder` 的构造器里 `self.constructioninst = nil` 就会触发属性 setter，setter 直接索引 `inst.components.constructionbuilderuidata`；所以 uidata 必须先添加（原版放在更早的公共段），顺序反了在建组件的构造期就会 nil 索引。[builder](../../../raw/current/scripts/prefabs/player_common.lua#L2721) [setter](../../../raw/current/scripts/components/constructionbuilder.lua#L4-L10)
+- 服务端写入者：`constructionbuilder` 的构造器里 `self.constructioninst = nil` 就会触发属性 setter，setter 直接索引 `inst.components.constructionbuilderuidata`；所以 uidata 必须先添加（原版放在更早的公共段），顺序反了在建组件的构造期就会 nil 索引。[builder](../../../raw/current/scripts/prefabs/player_common.lua#L2722) [setter](../../../raw/current/scripts/components/constructionbuilder.lua#L4-L10)
 - 生命周期：玩家 despawn 前 `constructionbuilder:StopConstruction` 把两个字段置空并同步；读档时 `constructionbuilder:OnLoad` 只恢复容器（`constructioninst`），`constructionsite` 被显式置 nil，所以客户端在读档后 `GetTarget`／`GetConstructionSite` 为空，直到再次开始施工。[despawn](../../../raw/current/scripts/prefabs/player_common.lua#L1437) [载入](../../../raw/current/scripts/components/constructionbuilder.lua#L158-L176)
 - 单位：两个字段都是实体引用，不涉及数量或时长；槽号是 1-based，与容器的 `GetItemInSlot`／`CanTakeItemInSlot` 槽号一致。
 
@@ -69,3 +69,4 @@ status: active
 - 游戏运行：未运行；读档后的 UI 槽位表现与多人同时施工的客户端刷新均未实测。
 - 结构检查：`validate_page.py` 通过（0 issue；本页 68 行／9539 字节）；`validate_source_links.py --strict` 共 33 条源码引用、0 error／0 warning；本页无 Lua 示例，未生成临时 `.lua`。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "装备台词的网络代理"
 created: "2026-11-29"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "追踪露西斧、暗影槌、暗影收割者与 W.A.R.B.I.S. 头戴齿轮的台词索引、接收目标和清理时机。"
 aliases: ["lucy_classified", "shadow_battleaxe_classified", "voidcloth_scythe_classified", "wagpunkhat_classified", "装备台词同步", "装备说话接收目标"]
 tags: [prefab, network, network-sync, server-client]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lucy_classified.lua", "prefabs/shadow_battleaxe_classified.lua", "prefabs/voidcloth_scythe_classified.lua", "prefabs/wagpunkhat_classified.lua", "prefabs/lucy.lua", "prefabs/shadow_battleaxe.lua", "prefabs/voidcloth_scythe.lua", "prefabs/hats.lua", "components/sentientaxe.lua", "components/talker.lua", "components/container.lua", "components/inventoryitem.lua", "stringutil.lua", "netvars.lua", "entityscript.lua", "strings.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -31,9 +31,9 @@ status: active
 | `lucy_classified` | [构造与注册](../../../raw/current/scripts/prefabs/lucy_classified.lua#L97-L140) | 露西斧 `lucy` 在 `SetPristine` 和非主模拟早退后，经 `sentientaxe` 挂载之后生成。[宿主构造](../../../raw/current/scripts/prefabs/lucy.lua#L181-L192) |
 | `shadow_battleaxe_classified` | [构造与注册](../../../raw/current/scripts/prefabs/shadow_battleaxe_classified.lua#L124-L170) | 暗影槌 `shadow_battleaxe` 在 `SetPristine` 和非主模拟早退后初始化等级，再生成代理。[宿主构造](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L764-L781) |
 | `voidcloth_scythe_classified` | [构造与注册](../../../raw/current/scripts/prefabs/voidcloth_scythe_classified.lua#L99-L142) | 暗影收割者 `voidcloth_scythe` 在 `SetPristine` 和非主模拟早退后生成代理，随后另建持握特效。[宿主构造](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L427-L444) |
-| `wagpunkhat_classified` | [构造与注册](../../../raw/current/scripts/prefabs/wagpunkhat_classified.lua#L103-L146) | `MakeHat("wagpunk")` 选用 `fns.wagpunk`。头戴齿轮 `wagpunkhat` 的 `talker` 在 `simple` 的公共初始化中挂载，代理由 `fns.wagpunk` 的主模拟分支生成。[帽子注册](../../../raw/current/scripts/prefabs/hats.lua#L7933) [工厂选择](../../../raw/current/scripts/prefabs/hats.lua#L6929-L6932) [公共初始化](../../../raw/current/scripts/prefabs/hats.lua#L205-L215) [生成](../../../raw/current/scripts/prefabs/hats.lua#L4608-L4636) |
+| `wagpunkhat_classified` | [构造与注册](../../../raw/current/scripts/prefabs/wagpunkhat_classified.lua#L103-L146) | `MakeHat("wagpunk")` 选用 `fns.wagpunk`。头戴齿轮 `wagpunkhat` 的 `talker` 在 `simple` 的公共初始化中挂载，代理由 `fns.wagpunk` 的主模拟分支生成。[帽子注册](../../../raw/current/scripts/prefabs/hats.lua#L8373) [工厂选择](../../../raw/current/scripts/prefabs/hats.lua#L7210-L7213) [公共初始化](../../../raw/current/scripts/prefabs/hats.lua#L205-L215) [生成](../../../raw/current/scripts/prefabs/hats.lua#L4608-L4636) |
 
-表中的简中名来自宿主的 `STRINGS.NAMES.LUCY`、`SHADOW_BATTLEAXE`、`VOIDCLOTH_SCYTHE`、`WAGPUNKHAT`。本页标题描述代理的职责，代理自身用注册名定位。[露西斧](../../../raw/current/scripts/languages/chinese_s.po#L344935-L344937) [暗影槌](../../../raw/current/scripts/languages/chinese_s.po#L349335-L349337) [暗影收割者](../../../raw/current/scripts/languages/chinese_s.po#L351450-L351452) [头戴齿轮](../../../raw/current/scripts/languages/chinese_s.po#L351535-L351537)
+表中的简中名来自宿主的 `STRINGS.NAMES.LUCY`、`SHADOW_BATTLEAXE`、`VOIDCLOTH_SCYTHE`、`WAGPUNKHAT`。本页标题描述代理的职责，代理自身用注册名定位。[露西斧](../../../raw/current/scripts/languages/chinese_s.po#L347620-L347622) [暗影槌](../../../raw/current/scripts/languages/chinese_s.po#L352040-L352042) [暗影收割者](../../../raw/current/scripts/languages/chinese_s.po#L354165-L354167) [头戴齿轮](../../../raw/current/scripts/languages/chinese_s.po#L354250-L354252)
 
 ## 台词写入、复制与消费
 
@@ -49,7 +49,7 @@ status: active
 
 ### shadow_battleaxe_classified
 
-主模拟的常规说话按触发类型冷却，随后按情况和等级找子表。史诗击杀／升级走独立选句，两个入口都传当前等级的声效。代理解码后按本端 `ThePlayer` 替换 `mortal`，按 `max(3, #string/10)` 秒显示（`#string` 为 Lua 字符串字节数），饥饿台词的三个指定子表会用 `noanim` 参数触发宿主的抖字任务。声音索引查不到时代理随机选择声效，宿主在说话结束时停声并取消抖字。[主模拟选句](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L609-L654) [饥饿台词表](../../../raw/current/scripts/prefabs/shadow_battleaxe_classified.lua#L1-L17) [解码](../../../raw/current/scripts/prefabs/shadow_battleaxe_classified.lua#L40-L55) [文本替换依据](../../../raw/current/scripts/stringutil.lua#L625-L626) [本地播放与清理](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L556-L583)
+主模拟的常规说话按触发类型冷却，随后按情况和等级找子表。史诗击杀／升级走独立选句，两个入口都传当前等级的声效。代理解码后按本端 `ThePlayer` 替换 `mortal`，按 `max(3, #string/10)` 秒显示（`#string` 为 Lua 字符串字节数），饥饿台词的三个指定子表会用 `noanim` 参数触发宿主的抖字任务。声音索引查不到时代理随机选择声效，宿主在说话结束时停声并取消抖字。[主模拟选句](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L609-L654) [饥饿台词表](../../../raw/current/scripts/prefabs/shadow_battleaxe_classified.lua#L1-L17) [解码](../../../raw/current/scripts/prefabs/shadow_battleaxe_classified.lua#L40-L55) [文本替换依据](../../../raw/current/scripts/stringutil.lua#L645-L647) [本地播放与清理](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L556-L583)
 
 入库存回调把收到的直接 `owner` 原样用作 target。放入容器时传的是该容器实体。宿主掉落时将 target 设回 `nil`。穿脱另外控制宿主的周期台词任务：装备时要求等级大于 1，卸下取消任务。 [回调接线](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L832-L833) [target 写入](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L685-L694) [容器传参](../../../raw/current/scripts/components/container.lua#L532-L547) [库存回调](../../../raw/current/scripts/components/inventoryitem.lua#L348-L360) [穿脱调用](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L46-L75) [说话任务](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L657-L664)
 
@@ -71,7 +71,7 @@ status: active
 
 ## 清理与限制
 
-- 主模拟移除宿主时明确移除代理；非主模拟移除宿主时把代理的 `_parent` 清空，解绑代理的 `onremove` 监听后清宿主引用。若客户端先失去代理，宿主收到代理的 `onremove` 时调用 `DetachClassified`。显式移除实例时还会清事件回调与待执行任务。 [露西](../../../raw/current/scripts/prefabs/lucy.lua#L19-L38) [暗影槌](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L20-L39) [暗影收割者](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L14-L33) [头戴齿轮](../../../raw/current/scripts/prefabs/hats.lua#L4154-L4174) [实体移除](../../../raw/current/scripts/entityscript.lua#L1730-L1746)
+- 主模拟移除宿主时明确移除代理；非主模拟移除宿主时把代理的 `_parent` 清空，解绑代理的 `onremove` 监听后清宿主引用。若客户端先失去代理，宿主收到代理的 `onremove` 时调用 `DetachClassified`。显式移除实例时还会清事件回调与待执行任务。 [露西](../../../raw/current/scripts/prefabs/lucy.lua#L19-L38) [暗影槌](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L20-L39) [暗影收割者](../../../raw/current/scripts/prefabs/voidcloth_scythe.lua#L14-L33) [头戴齿轮](../../../raw/current/scripts/prefabs/hats.lua#L4154-L4174) [实体移除](../../../raw/current/scripts/entityscript.lua#L1738-L1754)
 - 台词超时清理、主动停止和切换网络目标各自走独立分支。确认新的接收对象时，先查该装备真正调用 `SetTarget` 的事件，再查该端是否能从索引取到文本。
 
 ## 验证记录
@@ -79,5 +79,6 @@ status: active
 - 源码审阅。Steam buildid `26797476`，覆盖四个注册、宿主创建与挂接、台词写入与消费、目标切换和分端回收。定向核对 `strings.lua` 和简中 `.po` 的注册名称键及上述宿主简中名。
 - 待先导。暗影阵营标签的技能树来源、玩家通用控制与预测。台词编码的跨语言运行与迁移观感留待实测。
 - 游戏运行。未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/runtime-character-index|角色附属与装置代理]]。

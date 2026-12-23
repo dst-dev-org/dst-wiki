@@ -1,12 +1,12 @@
 ---
 title: "atriumritualorgantracker"
 created: "2026-10-26"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: "component"
 summary: "洞穴世界宿主组件：登记中庭仪式已掉落器官 prefab 表；激活且蠕虫器官仍缺时保底 worm_boss 波，shrouden 被击败后整表重置。"
 aliases: ["中庭仪式器官追踪", "仪式器官表", "atriumritualorgantracker"]
 tags: ["component", "lifecycle"]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/atriumritualorgantracker.lua", "prefabs/cave.lua", "prefabs/atrium_gate.lua", "prefabs/atrium_ritual_organs.lua", "components/charliecutscene.lua", "prefabs/charlie_boss_trial.lua", "components/hounded.lua", "prefabs/rocky_boss.lua", "tuning.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -20,7 +20,7 @@ size_class: "simple"
 
 - 职责与适用：洞穴世界主端组件（cave.lua 添加，构造即断言主端）：只维护 `enabled`（门仪式是否激活）与 `organs`（本轮已掉落器官 prefab 表）；激活且蠕虫器官仍缺时催保底 worm_boss 波。[components/atriumritualorgantracker.lua:19](../../../raw/current/scripts/components/atriumritualorgantracker.lua#L19 [prefabs/cave.lua:579](../../../raw/current/scripts/prefabs/cave.lua#L579
 - 优先使用：查询 `NeedsRitualOrgan(prefab)`（＝enabled 且表中无该 prefab）；掉落登记 `SetRitualOrgan(prefab)`；不要手工改 `organs`／`enabled` 字段。
-- 重要副作用：`Enable(true)` 切换瞬间若仍缺蠕虫器官会推 `hounded_forceplannewattack`（×0.75 且取最小间隔）；shrouden 被击败清表并可能再催一波。[components/atriumritualorgantracker.lua:29](../../../raw/current/scripts/components/atriumritualorgantracker.lua#L29 [tuning.lua:9670](../../../raw/current/scripts/tuning.lua#L9670
+- 重要副作用：`Enable(true)` 切换瞬间若仍缺蠕虫器官会推 `hounded_forceplannewattack`（×0.75 且取最小间隔）；shrouden 被击败清表并可能再催一波。[components/atriumritualorgantracker.lua:29](../../../raw/current/scripts/components/atriumritualorgantracker.lua#L29 [tuning.lua:9706](../../../raw/current/scripts/tuning.lua#L9706
 - 修改边界：仅洞穴分片主端；事件监听在 TheWorld，门与器官 prefab 各管表现（见分工）。
 
 ## 关键接口
@@ -43,7 +43,7 @@ size_class: "simple"
 
 ### 分工
 
-- 本组件＝账本与保底波触发；器官 prefab（atrium_ritual_organ_rocky/bat/worm，出自各 Boss 暗影战利品，如 rocky_boss_shadow 稳掉岩石器官）＝物品本体：掉落时登记；若掉的正是仍缺的蠕虫器官，再催一次最小间隔的波。[prefabs/atrium_ritual_organs.lua:46](../../../raw/current/scripts/prefabs/atrium_ritual_organs.lua#L46 [prefabs/rocky_boss.lua:49](../../../raw/current/scripts/prefabs/rocky_boss.lua#L49
+- 本组件＝账本与保底波触发；器官 prefab（atrium_ritual_organ_rocky/bat/worm，出自各 Boss 暗影战利品，如 rocky_boss_shadow 稳掉岩石器官）＝物品本体：掉落时登记；若掉的正是仍缺的蠕虫器官，再催一次最小间隔的波。[prefabs/atrium_ritual_organs.lua:46](../../../raw/current/scripts/prefabs/atrium_ritual_organs.lua#L46 [prefabs/rocky_boss.lua:50](../../../raw/current/scripts/prefabs/rocky_boss.lua#L50
 - 门与地面标记（atrium_ritual_marking）＝捡放/消耗仪式物品与状态机；charliecutscene＝钥匙嵌入过场；器官被仪式消耗（`Consume`）不经过本组件。
 
 ## 典型接入
@@ -80,3 +80,4 @@ end)
 
 相关：[[reference/components/rockybossspawner]]、[[reference/components/charlie_tracker]]、[[reference/components/shard_charlieinfo]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

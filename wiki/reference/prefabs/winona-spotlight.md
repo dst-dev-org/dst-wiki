@@ -1,12 +1,12 @@
 ---
 title: "薇诺娜的聚光灯（winona_spotlight）"
 created: "2026-11-16"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: prefab
 summary: "薇诺娜工程聚光灯的本体／物品／placer、照明范围与目标跟随，以及作为用电设备的供电接入与「先启用、后由电源 postpass 发现」的加载时序。"
 aliases: ["winona_spotlight", "winona_spotlight_item", "winona_spotlight_item_placer", "薇诺娜的聚光灯", "薇诺娜聚光灯", "winona_spotlight_fancy", "winona_spotlight_item_fancy", "winona_spotlight_item_spike", "winona_spotlight_spike"]
 tags: [prefab, building, item, energy]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/winona_spotlight.lua", "components/circuitnode.lua", "components/powerload.lua", "tuning.lua", "languages/chinese_s.po", "prefabs/skinprefabs.lua", "prefabskins.lua", "prefabskin.lua", "skins_defs_data.lua", "recipes.lua", "widgets/redux/craftingmenu_skinselector.lua", "item_blacklist.lua", "skinsutils.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：可部署的工程照明设施，带 `engineering`／`engineeringbatterypowered`／`spotlight` 标签，靠电路送来的有时限电力在夜晚（或冬季且已加热）跟随玩家照明。官方名 `WINONA_SPOTLIGHT`＝「薇诺娜的聚光灯」（[po L352185-L352187](../../../raw/current/scripts/languages/chinese_s.po#L352185-L352187)）。[构造 L1032-L1055](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L1032-L1055)
+- 职责与适用：可部署的工程照明设施，带 `engineering`／`engineeringbatterypowered`／`spotlight` 标签，靠电路送来的有时限电力在夜晚（或冬季且已加热）跟随玩家照明。官方名 `WINONA_SPOTLIGHT`＝「薇诺娜的聚光灯」（[po L354900-L354902](../../../raw/current/scripts/languages/chinese_s.po#L354900-L354902)）。[构造 L1032-L1055](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L1032-L1055)
 - 优先使用：查「电路怎么接／读档谁扫谁／负载怎么回算」读 [[reference/prefabs/winona-batteries#薇诺娜电路供电接入宿主侧顺序与门禁]]；查「灯头实体／光柱层／wire 火花」的注册与清理读 [[reference/prefabs/winona_battery_high_shatterfx]]。本页只写本体侧如何驱动与接入。
 - 重要副作用：本体把自己的 `light`／`light_tilt*`／`light_shaft*` 层全部 Hide，发光由灯头实体与内部灯光子实体承担；`EnableLight` 切灯时同步改 `powerload` 并广播电路变化。开／关负载为 0.5／0.05（后者带 idle=true）。[藏层 L1056-L1065](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L1056-L1065)、[L561-L595](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L561-L595)
 - 修改边界：覆盖本体／物品／placer、照明范围与跟随、供电与加载时序；灯头 `winona_spotlight_head` 的注册和表现归 FX 页，本页只说明本体如何生成／驱动它，不重复登记。未做游戏运行验证。
@@ -38,7 +38,7 @@ status: active
 | 绚丽聚光灯 | `winona_spotlight_fancy` | `winona_spotlight_item_fancy` |
 | 锯齿聚光灯 | `winona_spotlight_spike` | `winona_spotlight_item_spike` |
 
-两项结构皮肤各在 `granted_items` 登记配对物品皮肤，物品皮肤复用对应结构 build。物品项的 `AddSkinLinkInput` 指回结构皮肤，且列在藏品显示黑名单。配方按有无 `portableengineer` 选择产物，制作皮肤列表仍以产物和拥有状态筛选。[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L18723-L18769) · [宿主表](../../../raw/current/scripts/prefabskins.lua#L2673-L2682) · [简中皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L410560-L410577) · [配方](../../../raw/current/scripts/recipes.lua#L304-L313) · [选择器](../../../raw/current/scripts/widgets/redux/craftingmenu_skinselector.lua#L166-L185) · [配对输入](../../../raw/current/scripts/skins_defs_data.lua#L5050-L5051) · [藏品条目](../../../raw/current/scripts/item_blacklist.lua#L359-L360) · [显示判定](../../../raw/current/scripts/skinsutils.lua#L1399-L1406)
+两项结构皮肤各在 `granted_items` 登记配对物品皮肤，物品皮肤复用对应结构 build。物品项的 `AddSkinLinkInput` 指回结构皮肤，且列在藏品显示黑名单。配方按有无 `portableengineer` 选择产物，制作皮肤列表仍以产物和拥有状态筛选。[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L18919-L18965) · [宿主表](../../../raw/current/scripts/prefabskins.lua#L2691-L2700) · [简中皮肤名](../../../raw/current/scripts/languages/chinese_s.po#L413940-L413957) · [配方](../../../raw/current/scripts/recipes.lua#L304-L313) · [选择器](../../../raw/current/scripts/widgets/redux/craftingmenu_skinselector.lua#L166-L185) · [配对输入](../../../raw/current/scripts/skins_defs_data.lua#L5102-L5103) · [藏品条目](../../../raw/current/scripts/item_blacklist.lua#L362-L363) · [显示判定](../../../raw/current/scripts/skinsutils.lua#L1453-L1460)
 
 部署和包装生成对应宿主时都传递 `GetSkinBuild()` 与 `skin_id`；物品侧用结构 build 和带 `_item` 的库存图。结构应用时覆写本体及 placer 的已链接部分，若有 `_headinst` 也向灯头写同组符号，清除回调同时清掉本体和现有灯头的覆盖。灯头由主模拟生成并挂到本体。未接线时结构以 `dummy` 藏线，接线后取当前皮肤 build 恢复线缆符号。[部署](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L1316-L1325) · [回收生成](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L771-L778) · [符号与库存图](../../../raw/current/scripts/prefabskin.lua#L598-L663) · [灯头挂接](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L1113-L1116) · [接线恢复](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L920-L927)
 
@@ -47,9 +47,9 @@ status: active
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | `组件：circuitnode` | `SetRange(WINONA_BATTERY_RANGE)`／footprint／`rangeincludesfootprint=true`／`connectsacrossplatforms=false`；`ConnectTo("engineeringbattery")` 找电源 | 主模拟端；读档 `OnLoad` 只 `ConnectTo(nil)` | [[reference/components/circuitnode]]；[L1136-L1142](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L1136-L1142)、[L1025-L1028](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L1025-L1028)、[L1021](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L1021) |
-| `组件：powerload` | 初始化 OFF,true；`EnableLight` 开灯设 ON（清 idle）、关灯设 OFF,true，随后都调 `OnCircuitChanged` | 状态切换处赋值，只通知直接邻居 | [[reference/components/powerload]]；[L1144-L1145](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L1144-L1145)、[L561-L595](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L561-L595)、[tuning L3701-L3702](../../../raw/current/scripts/tuning.lua#L3701-L3702) |
+| `组件：powerload` | 初始化 OFF,true；`EnableLight` 开灯设 ON（清 idle）、关灯设 OFF,true，随后都调 `OnCircuitChanged` | 状态切换处赋值，只通知直接邻居 | [[reference/components/powerload]]；[L1144-L1145](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L1144-L1145)、[L561-L595](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L561-L595)、[tuning L3719-L3720](../../../raw/current/scripts/tuning.lua#L3719-L3720) |
 | `内部实体：CreateLight` | `fn` 内直接 `CreateLight()` 建带 `Light` 组件的非联网子实体（非 `SpawnPrefab`，未注册）；本体每帧写方向／距离／强度 | 所有端都会创建；开启受 `Light:Enable` 控制 | [L332-L359](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L332-L359)、[L1069-L1074](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L1069-L1074)、[L452-L460](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L452-L460) |
-| `API／数据：照明范围` | 默认（未激活 `winona_spotlight_range` 技能）时 `RADIUS=WINONA_SPOTLIGHT_RADIUS`、`MIN_RANGE=5.4`、`MAX_RANGE=24`；激活技能后整套换成 `SPOTLIGHT_RADIUS2=6.4`／`MIN_RANGE2=7.8`／`MAX_RANGE2=26`。强度为 `0.94 − 0.1×k²`，`k` 是把扰动后距离对 `[MIN_RANGE, MAX_RANGE]` 归一并裁剪到 `[0,1]` 的值 | 默认配置与技能覆盖是两套常量，由 `ApplySkillBonuses` 按 `_ranged` 切换；强度用 `k²`（非距离平方反比），`heater` 同步半径截止 | [ApplySkillBonuses L68-L85](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L68-L85)、[tuning 默认 L3698-L3700](../../../raw/current/scripts/tuning.lua#L3698-L3700)、[tuning 技能 L7264-L7266](../../../raw/current/scripts/tuning.lua#L7264-L7266)、[强度常量 L326-L327](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L326-L327)、[L458-L459](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L458-L459) |
+| `API／数据：照明范围` | 默认（未激活 `winona_spotlight_range` 技能）时 `RADIUS=WINONA_SPOTLIGHT_RADIUS`、`MIN_RANGE=5.4`、`MAX_RANGE=24`；激活技能后整套换成 `SPOTLIGHT_RADIUS2=6.4`／`MIN_RANGE2=7.8`／`MAX_RANGE2=26`。强度为 `0.94 − 0.1×k²`，`k` 是把扰动后距离对 `[MIN_RANGE, MAX_RANGE]` 归一并裁剪到 `[0,1]` 的值 | 默认配置与技能覆盖是两套常量，由 `ApplySkillBonuses` 按 `_ranged` 切换；强度用 `k²`（非距离平方反比），`heater` 同步半径截止 | [ApplySkillBonuses L68-L85](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L68-L85)、[tuning 默认 L3716-L3718](../../../raw/current/scripts/tuning.lua#L3716-L3718)、[tuning 技能 L7282-L7284](../../../raw/current/scripts/tuning.lua#L7282-L7284)、[强度常量 L326-L327](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L326-L327)、[L458-L459](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L458-L459) |
 | `关联 Prefab：winona_spotlight_head` | 本体每帧写 `Transform:SetRotation`／`SetHeadTilt` 三档；点亮切 bloom／LightOverride；LED 由本体符号层控制 | 服务端驱动，客户端按 netvar 同步；单独 Spawn 只会得到静止灯罩 | [[reference/prefabs/winona_battery_high_shatterfx]]；[L634-L643](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L634-L643)、[L583-L592](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L583-L592) |
 | `关联 Prefab：winona_battery_sparks` | 连线／断线 `DoWireSparks` 生成火花跟随 `wire` 符号 | 非 `POPULATING` 才播；注册归 FX 页 | [[reference/prefabs/winona_battery_high_shatterfx]]；[L908-L945](../../../raw/current/scripts/prefabs/winona_spotlight.lua#L908-L945) |
 
@@ -83,6 +83,7 @@ status: active
 - 源码审阅：2026-11-16，Steam buildid 26474873；核验本体／灯头／物品／placer 的注册归属、照明半径与跟随门禁、供电时限与存读、读档只启用后由电源 postpass 发现；复用同版 [[reference/components/circuitnode]]／[[reference/components/powerload]] 及 [[reference/prefabs/winona-batteries#薇诺娜电路供电接入宿主侧顺序与门禁]] 主章节。本版聚光灯文件仅有 `MakeInventoryFloatable` 的 `swap_data` 表现修补（见 build-26474873 更新说明 P-1），不触及机制结论。
 - 未覆盖：技能加热／射程的完整数值与其他加成、灯柱／光柱动画资源、跨分片与平台场景、其他模组对目标／供电回调的组合、灯头实体回收是否已核验（归 FX 页待核验项）。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

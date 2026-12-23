@@ -1,12 +1,12 @@
 ---
 title: "nutrients_visual_manager"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "管理本地农田养分标记的视野样式与登记，区分土壤数据、覆盖层同步和眼镜开关。"
 aliases: ["调整养分标记绘制排序", "农田养分显示", "养分眼镜视野", "nutrients_visual_manager"]
 tags: [component, lifecycle, callback, ui, network-sync, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/nutrients_visual_manager.lua", "prefabs/world.lua", "prefabs/nutrients_overlay.lua", "components/farming_manager.lua", "components/playervision.lua", "prefabs/hats.lua", "widgets/nutrientsover.lua", "modutil.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -72,3 +72,4 @@ end)
 - 结构检查：格式、来源、链接／行号、大小与登记通过；完整 modmain 例通过已有 Full Moon Lua 5.1 syntax-only，不证明实际渲染顺序或联网显示效果。
 - 游戏运行：未运行；专服连接／有画面主机、眼镜穿脱／强制视野、主机睡醒、土壤量化变化、分片和其他模组包装叠加待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 prefabs/hats.lua、entityscript.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 2 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "黏液飞溅与贴地溅落（goosplash 等 9 注册）"
 created: "2026-11-04"
-updated: "2026-11-04"
+updated: "2026-12-20"
 type: prefab
 summary: "同一 MakeSplash 工厂的 9 个纯 FX 注册：8 个定号变体与 1 个随机基名；网络壳只同步 flip 并在 1 秒后清理，非专服延迟创建溅花与贴地溅落两层本地动画。"
 aliases: ["goosplash", "goosplash1", "goosplash2", "goosplash3", "goosplash4", "goosplash5", "goosplash6", "goosplash7", "goosplash8", "黏液飞溅", "黏液溅落", "黏液落点"]
 tags: [prefab, fx, network-sync, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/goosplash.lua", "prefabs/lavaarena_peghook.lua", "prefablist.lua", "prefabs.lua", "mainfunctions.lua", "entityscript.lua", "netvars.lua", "gamelogic.lua"]
 reliability: verified
 validation: source-reviewed
@@ -72,11 +72,11 @@ status: active
 | 资源 | `anim/lavaarena_hits_splash.zip`、`anim/gooball_fx.zip`，均在 assets 声明 | 声明即核验范围；包内容与帧长未解包 | [L1-L5](../../../raw/current/scripts/prefabs/goosplash.lua#L1-L5) |
 | 关联 Prefab：`peghook_splashfx` | 同文件的独立注册，也用 `lavaarena_hits_splash`，但播 `aoe_hit`、缩放 .54，工厂与本族不同 | 本快照无直接 `SpawnPrefab`，生成可能同样落在事件数据 | [注册](../../../raw/current/scripts/prefabs/lavaarena_peghook.lua#L313-L318)、[工厂](../../../raw/current/scripts/prefabs/lavaarena_peghook.lua#L249-L279) |
 | 关联 Prefab：`peghook_hitfx` | 第四参依赖表含 `goosplash` 与 `peghook_splashfx`；主模拟收尾调 `event_server_data("lavaarena", ...).hitfx_postinit` | 依赖不是生成；postinit 文件不在 `scripts` 快照 | [依赖表](../../../raw/current/scripts/prefabs/lavaarena_peghook.lua#L32-L36)、[收尾](../../../raw/current/scripts/prefabs/lavaarena_peghook.lua#L242) |
-| 加载：`PREFABFILES` | `prefablist.lua` 收录 `goosplash`；`gamelogic.lua` 分批 `LoadPrefabFile("prefabs/" .. file)` | 只证明文件被读取，不证明被生成 | [清单](../../../raw/current/scripts/prefablist.lua#L518)、[加载](../../../raw/current/scripts/gamelogic.lua#L203-L204) |
+| 加载：`PREFABFILES` | `prefablist.lua` 收录 `goosplash`；`gamelogic.lua` 分批 `LoadPrefabFile("prefabs/" .. file)` | 只证明文件被读取，不证明被生成 | [清单](../../../raw/current/scripts/prefablist.lua#L519)、[加载](../../../raw/current/scripts/gamelogic.lua#L203-L204) |
 
 ### 生成缺口与依赖
 
-- 检索范围：`raw/current/scripts` 全量 `grep -rn "goosplash"` 仅 7 行、3 文件——本文件 5 行、`prefablist.lua:517`、`lavaarena_peghook.lua:35`。
+- 检索范围：`raw/current/scripts` 全量 `grep -rn "goosplash"` 仅 7 行、3 文件——本文件 5 行、`prefablist.lua:519`、`lavaarena_peghook.lua:35`。
 - 结论：当前快照的脚本层没有任何 `SpawnPrefab("goosplash")`、按变体名的生成或 `"goosplash"..` 动态拼名；唯一外部依赖引用是 `peghook_hitfx` 的依赖表，随 `Prefab("peghook_hitfx", ...)` 注册，是加载依赖而非生成语句。
 - 未覆盖：`peghook_hitfx` 的主模拟收尾在 `event_server_data("lavaarena", "prefabs/lavaarena_peghook").hitfx_postinit(inst)`，事件数据位于 `lavaarena_event_server/...`，不在 `raw/current/scripts` 快照内；不能排除该 postinit 生成 `goosplash`。`prefablist.lua` 的收录与 `PREFABFILES` 循环只说明文件会加载。按诚实缺口记录：脚本层无生成点、事件数据未覆盖，不判死代码、不判 blocked。
 
@@ -114,5 +114,6 @@ end
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
 - 结构检查：`validate_page.py` 通过（0 issue；118 行、standard 档内）；`validate_source_links.py --strict` 通过（0 error／0 warning）；Lua 片段 `parser_probe.exe --syntax-only` 通过（只查语法、未执行）。
 - 未覆盖与分档：动画包实际内容与帧长、客户端实际演出、晚加入／专服观感、`flip` 晚同步、动画缺失或被打断时的本地层清理、熔炉事件数据中的生成点、其他模组调用。9 个注册共用单一工厂，无组件、状态切换或多阶段生命周期，按默认 `standard` 档成页，未升 `complex`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]；落点类对照 [[reference/prefabs/impact|impact（命中与落点表现）]]。

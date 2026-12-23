@@ -1,12 +1,12 @@
 ---
 title: "positionalwarp"
 created: "2026-10-17"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "记录移动位置采样，供旺达倒走表选取历史落点；回退点数不代表秒数。"
 aliases: ["旺达回溯距离", "倒走表历史位置", "位置回退", "positionalwarp"]
 tags: [component, lifecycle, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/positionalwarp.lua", "prefabs/wanda.lua", "prefabs/pocketwatch.lua", "modutil.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -77,3 +77,4 @@ end)
 - 结构与语法：本批执行格式、登记、链接／源码锚点检查及完整示例 Lua 5.1 语法检查；结果见本批交付报告。
 - 游戏运行：未运行；年龄切换、连续倒走、读档／迁移、标记重建、多人和其他模组方法包装待实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 entityscript.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 1 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

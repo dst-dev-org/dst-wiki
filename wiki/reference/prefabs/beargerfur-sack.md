@@ -1,12 +1,12 @@
 ---
 title: "极地熊獾桶（beargerfur_sack）"
 created: "2026-11-16"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "熊皮配方换来的 6 格随身容器：只收 preparedfood（另留模组钩子标签），桶内 preserver 把容器基础倍率设为 0.05；不在任何库存里（地面态）开桶时，动画末尾生成跟随 ground 符号的霜气 FX，关桶走两段退场。本页同时承载本批 portablestorage「在库存里打开」共用链。"
 aliases: ["beargerfur_sack", "极地熊獾桶", "熊獾桶", "熊皮桶", "极地珍珠箱", "极地怒放桶", "熊獾背包", "beargerfursack_mystical", "beargerfursack_rose"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/beargerfur_sack.lua", "containers.lua", "components/container.lua", "components/inventoryitem.lua", "components/inventory.lua", "components/preserver.lua", "components/perishable.lua", "components/hauntable.lua", "components/builder.lua", "actions.lua", "stategraphs/SGwilson.lua", "recipe.lua", "recipes.lua", "widgets/redux/craftingmenu_widget.lua", "tuning.lua", "standardcomponents.lua", "prefabskins.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：**可拾取的 6 格随身容器**（不是放置建筑）。收物只看 `preparedfood` 标签（另留一个原版未使用的 `beargerfur_sack_valid` 钩子），桶内挂 `preserver` 把腐败速率乘 0.05；放在地上开桶会在开桶动画末尾生成霜气层，关桶两段淡出。[工厂与组件](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L152-L209)、[布局与过滤](../../../raw/current/scripts/containers.lua#L1914-L1938)
-- 优先使用：改保鲜 → 换 `preserver` 倍率或 `TUNING.BEARGERFUR_SACK_PRESERVER_RATE`（[调值](../../../raw/current/scripts/tuning.lua#L7968-L7968)）；改可收物 → `containers.params.beargerfur_sack.itemtestfn`；查霜气表现与退场 → [[reference/prefabs/beargerfur_sack_frost_fx]]；查"随身容器怎么在库存里打开"→ 本页[关键流程](#关键流程)。
+- 优先使用：改保鲜 → 换 `preserver` 倍率或 `TUNING.BEARGERFUR_SACK_PRESERVER_RATE`（[调值](../../../raw/current/scripts/tuning.lua#L7999)）；改可收物 → `containers.params.beargerfur_sack.itemtestfn`；查霜气表现与退场 → [[reference/prefabs/beargerfur_sack_frost_fx]]；查"随身容器怎么在库存里打开"→ 本页[关键流程](#关键流程)。
 - 重要副作用：开桶若发生在未持有状态，会延迟到开桶动画播完才生成霜气并排开桶循环声；关桶走 `Kill`（等帧＋`pst` 退场），收进库存或实体移除则直接 `Remove`（无淡出）。`droponopen = true` 还会影响自动入栏与"专用容器"判定（见[关键流程](#关键流程)）。
 - 修改边界：霜气 FX 的动画与清理归既有 FX 页，本页只写宿主侧的生成点与条件；`preserver`／`perishable` 的通用语义归组件页。**本文件没有 deployable／workable／burnable／temperature 相关接线**（全文检索确认），因此不存在"放置产物、锤拆、点燃、保温"这四类行为。
 
@@ -29,7 +29,7 @@ status: active
 | `beargerfur_sack`（极地熊獾桶） | `fn`：Transform／AnimState／SoundEmitter／MiniMapEntity／Network → bank＝build `beargerfur_sack`、播 `closed`、`SetSymbolBloom("crystalbase")` 与两处符号光覆写、整体 `SetLightOverride(0.1)` → `MakeInventoryPhysics` → `MakeInventoryFloatable("small", 0.35, 1.15, nil, nil, {bank="beargerfur_sack", anim="closed"})` → **`portablestorage` 标签** → `SetPristine` → 主模拟：inspectable、container、preserver、inventoryitem、作祟 helper，`OnRemoveEntity` 清理霜气 | 6 格（2×3），`ui_icepack_2x3`、`type="chest"`；`droponopen = true`；`preserver` 倍率 `TUNING.BEARGERFUR_SACK_PRESERVER_RATE = 0.05`；无 burnable／workable／deployable。[组件段](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L190-L199)、[标签与预置](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L173-L183) |
 | `beargerfur_sack_frost_fx` | `fxfn`：Transform／AnimState／Follower／Network；bank＝build `icebox_open_fx`；`pre`→`loop`；FinalOffset 3、缩放 0.7；标签 `FX`／`NOCLICK`／`NOBLOCK`；主模拟 `persists=false`，`Kill` 被替换成两段退场 | 纯表现、非网络持久实体；内部与退场细节归 [[reference/prefabs/beargerfur_sack_frost_fx]]，本页只写宿主生成点。[注册](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L251-L253)、[工厂](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L211-L248) |
 
-`STRINGS.NAMES.BEARGERFUR_SACK` 对应“极地熊獾桶”。`beargerfur_sack_frost_fx` 无独立的 `STRINGS.NAMES` 键。[简中本体名](../../../raw/current/scripts/languages/chinese_s.po#L339305-L339307)
+`STRINGS.NAMES.BEARGERFUR_SACK` 对应“极地熊獾桶”。`beargerfur_sack_frost_fx` 无独立的 `STRINGS.NAMES` 键。[简中本体名](../../../raw/current/scripts/languages/chinese_s.po#L341955-L341957)
 
 配方：`security_pulse_cage_full` 1＋`bearger_fur` 1＋`purebrilliance` 3＋`moonrocknugget` 5，`TECH.LUNARFORGING_TWO`、`nounlock = true`、`station_tag = "lunar_forge"`（[recipes.lua:857](../../../raw/current/scripts/recipes.lua#L857-L857)）。`nounlock` 表示这条配方**不进入"已解锁"集合**：`UnlockRecipe` 直接跳过它（不写 `builder.recipes`），制作成功后也走 `ActivateCurrentResearchMachine` 分支而不 `AddRecipe`——因此**每次制作都要重新满足 `TECH.LUNARFORGING_TWO` 的科技条件**，只能在月神熔炉旁做，并不存在"解锁一次之后就能在任何地方制作"（[UnlockRecipe](../../../raw/current/scripts/components/builder.lua#L463-L473)、[制作后分支](../../../raw/current/scripts/components/builder.lua#L1014-L1020)、[KnowsRecipe 的科技检查](../../../raw/current/scripts/components/builder.lua#L883-L895)）。`station_tag` 只用于制作菜单的站点筛选（[recipe.lua 注释](../../../raw/current/scripts/recipe.lua#L159-L159)、[菜单过滤](../../../raw/current/scripts/widgets/redux/craftingmenu_widget.lua#L199-L203)），既不是门禁也不是原型机归属；口径与 [[reference/prefabs/boss-materials]] 一致。
 
@@ -40,9 +40,9 @@ status: active
 本批 `battlesong_container`／`elixir_container`／`tacklecontainer` 族／`slingshotammo_container` 与熊獾桶同属"带 `portablestorage` 标签的库存内可开容器"，链完全相同，其余三页只引用本节：
 
 1. **打标签（双端）**：`portablestorage` 在 `SetPristine` 之前添加，客户端实例也带（[标签](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L177-L177)）。
-2. **用物品开容器**：RUMMAGE 以物品为 `invobject`；玩家 SG 按 `invobject:HasTag("portablestorage")` 进 `start_pocket_rummage`（标签含 `keep_pocket_rummage`），已开着则转 `stop_pocket_rummage`（[状态选择](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1207-L1220)、[状态本体](../../../raw/current/scripts/stategraphs/SGwilson.lua#L24570-L24630)）。
+2. **用物品开容器**：RUMMAGE 以物品为 `invobject`；玩家 SG 按 `invobject:HasTag("portablestorage")` 进 `start_pocket_rummage`（标签含 `keep_pocket_rummage`），已开着则转 `stop_pocket_rummage`（[状态选择](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1212-L1225)、[状态本体](../../../raw/current/scripts/stategraphs/SGwilson.lua#L24658-L24718)）。
 3. **动作放行**：RUMMAGE 先查 `IsRestricted`（本桶无 `restrictedtag`，放行）、`CanOpen`（`openlimit`），再用 **`inventoryitem:GetGrandOwner()`（顶层持有者）** 决定"是否把容器从库存丢出"：`owner` 是玩家且容器带 `portablestorage` 时跳过掉落；`owner` 是坐骑且开启者正骑着它时按玩家标签判豁免；`owner` 是**非玩家的容器**时不豁免，要按容器类型分三支：①**普通容器**（`owner.components.container ~= nil` 且不是 `pocketdimension_container`，如世界箱）——只有它正被操作者本人打开（`IsOpenedBy(act.doer)`）才 `DropItem` 把桶丢到地上，否则**静默失败**；②**`pocketdimension_container`**（口袋维度类，注册如 `shadow_container`／`rabbitkinghorn_container`）——走独立分支 `DropItemAt`，**不检查 `IsOpenedBy`**，落点取 `act.doer.components.inventory:GetOpenContainerProxyFor(owner)`（没有 proxy 就用操作者位置）；③其余非玩家持有者（如没有 `container` 的实体）落到 `else` 静默失败，而 `owner` 为 nil（桶在地上）时整个丢出分支根本不会进（`if owner and …` 为假）。成功丢出会清除桶的直接 owner。动作的局部 `owner` 保留丢出前取到的顶层持有者，继续用于末尾判定：`ismount` 或 `owner == act.doer` 成立就跳过视线检查，否则必须通过 `CanEntitySeeTarget(act.doer, proxy or targ)`。普通世界箱、口袋维度容器和地面态都走这项检查；看不见时动作返回 true，容器未打开（[分支](../../../raw/current/scripts/actions.lua#L1103-L1134)、[GrandOwner](../../../raw/current/scripts/components/inventoryitem.lua#L501-L506)）。
-4. **开着时不让它自己关**：容器主模拟每帧用**同一个顶层持有者**判断，分特例与非特例两支：①**特例**（`owner == opener`、`owner == opener 的坐骑`，或桶就是开启者骑着的坐骑 `ismount`）：要求 SG 带 `keep_pocket_rummage`，关闭时向玩家推 `ms_closeportablestorage`；②**非特例**（地面 nil、世界箱的箱子，或其他持有者）：开启者若骑着**别的**坐骑（`mount` 非空）就**立即关**，否则离开 `CONTAINER_AUTOCLOSE_DISTANCE` 或不可见才关——这一支只 `Close`，**不推** `ms_closeportablestorage`（[OnUpdate](../../../raw/current/scripts/components/container.lua#L1059-L1084)、[玩家侧收尾](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2539-L2543)）。
+4. **开着时不让它自己关**：容器主模拟每帧用**同一个顶层持有者**判断，分特例与非特例两支：①**特例**（`owner == opener`、`owner == opener 的坐骑`，或桶就是开启者骑着的坐骑 `ismount`）：要求 SG 带 `keep_pocket_rummage`，关闭时向玩家推 `ms_closeportablestorage`；②**非特例**（地面 nil、世界箱的箱子，或其他持有者）：开启者若骑着**别的**坐骑（`mount` 非空）就**立即关**，否则离开 `CONTAINER_AUTOCLOSE_DISTANCE` 或不可见才关——这一支只 `Close`，**不推** `ms_closeportablestorage`（[OnUpdate](../../../raw/current/scripts/components/container.lua#L1059-L1084)、[玩家侧收尾](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2545-L2549)）。
 5. **`droponopen` 的另两处作用**：阻止"收到物品时自动打开容器"（[inventory](../../../raw/current/scripts/components/inventory.lua#L1114-L1114)），并把该容器排除在"未打开也算专用容器"的候选之外（[筛选](../../../raw/current/scripts/components/inventory.lua#L1469-L1478)、[容器侧同名判定](../../../raw/current/scripts/components/container.lua#L789-L798)）。
 
 **两态对照（顶层持有者 vs 直接持有者）**：`GetGrandOwner()` 逐层上溯到"不再被持有"的那一层，`IsHeld()` 只看直接 owner；两条判定在同一次开桶里各管一段。
@@ -67,8 +67,8 @@ status: active
 
 ### 保鲜接线
 
-- 桶挂 `preserver`，只设 `SetPerishRateMultiplier(TUNING.BEARGERFUR_SACK_PRESERVER_RATE)`＝0.05（[挂载](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L198-L199)、[倍率](../../../raw/current/scripts/tuning.lua#L7968-L7968)）。组件侧该字段就是"腐败速率乘数"，默认 1（[preserver](../../../raw/current/scripts/components/preserver.lua#L8-L14)）。
-- 消费端：`perishable` 更新时若 `owner.components.preserver` 存在，先取它的倍率作为容器基础倍率；同一条 else 链里依次还有 `fridge`、`foodpreserver`、`cage` 分支，preserver 命中后不再往下评估（本桶没有 `fridge` 与 `foodpreserver` 标签，命中的是 preserver 分支；`cage` 分支同在链里，但本桶不是 `cage` 容器）（[分支](../../../raw/current/scripts/components/perishable.lua#L78-L91)）。因此 `0.05` 是**容器的基础倍率**：桶内物品（不论是否带 `frozen`，只要下面的覆盖条件没齐）都按 0.05 起算，之后才乘环境与湿润等修正（湿润 ×1.3、非冻结冬季 ×0.75、过热 ×1.25）。两条旁支要分清：①**三个条件同时成立**（环境温度 <0、物品带 `frozen`、未开 `frozenfiremult`）时，`modifier` 被**直接赋值**为 `TUNING.PERISH_COLD_FROZEN_MULT`（0），容器倍率被覆盖；带 `frozen` 但温度 ≥0（或已开 `frozenfiremult`）时仍按 0.05 乘算。②酸雨的 `additional_decay` 只在**无 owner**（物品落地）且满足暴露条件的分支里产生，桶内（有 owner）根本不走那条分支。本页不重算整条链（见 [[reference/components/perishable]]）。
+- 桶挂 `preserver`，只设 `SetPerishRateMultiplier(TUNING.BEARGERFUR_SACK_PRESERVER_RATE)`＝0.05（[挂载](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L198-L199)、[倍率](../../../raw/current/scripts/tuning.lua#L7999)）。组件侧该字段就是"腐败速率乘数"，默认 1（[preserver](../../../raw/current/scripts/components/preserver.lua#L8-L14)）。
+- 消费端：`perishable` 先读直接持有者的 `preserver`。有该组件时跳过 `foodpreserver`、`cage`，仍会按持有者的吸热能力和符合条件的装备单独判断冷藏。本桶没有 `heater` 或装备栏，桶内物品也不查携带者的装备，故按 **0.05** 起算。湿润 ×1.3、零下常规 ×0.75、过热 ×1.25。环境温度 <0、物品带 `frozen` 且未开 `frozenfiremult` 时，改为取当前倍率与 `PERISH_COLD_FROZEN_MULT`（0）的较小值，桶内此时停腐。酸雨的 `additional_decay` 只在无持有者且符合暴露条件时产生。[容器与冷藏](../../../raw/current/scripts/components/perishable.lua#L63-L125)、[环境与更新](../../../raw/current/scripts/components/perishable.lua#L134-L192)。完整计算见 [[reference/components/perishable]]。
 
 ### 存档与清理
 
@@ -80,19 +80,19 @@ status: active
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 组件：container | `WidgetSetup("beargerfur_sack")` 取 6 格与 `itemtestfn`；`droponopen = true`；`onopenfn`／`onclosefn` 接动画与霜气 | 仅主模拟持有；客户端用 `replica.container` | [[reference/components/container]]；[装配](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L190-L196) |
-| 组件：preserver | 容器**基础倍率** 0.05，由 `perishable` 按 owner 读取；**三个条件同时成立**（环境温度 <0、物品带 `frozen`、未开 `frozenfiremult`）时 `modifier` 被直接赋值覆盖（`PERISH_COLD_FROZEN_MULT`＝0） | 主模拟；任一条件不满足都仍按 0.05 起算（带 `frozen` 但温度 ≥0 也一样） | [[reference/components/preserver]]；[挂载](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L198-L199) |
-| 组件：perishable（消费端） | 读 `owner.components.preserver:GetPerishRateMultiplier`；本桶没有 `foodpreserver` 标签，标签分支不会命中 | 服务端逐 tick | [[reference/components/perishable]]；[分支](../../../raw/current/scripts/components/perishable.lua#L79-L80) |
+| 组件：preserver | 容器**基础倍率** 0.05，由 `perishable` 按 owner 读取；**三个条件同时成立**（环境温度 <0、物品带 `frozen`、未开 `frozenfiremult`）时 `modifier` 与冻结倍率 0 取较小值，本桶结果为 0 | 主模拟；任一条件不满足都仍按 0.05 起算（带 `frozen` 但温度 ≥0 也一样） | [[reference/components/preserver]]；[挂载](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L198-L199) |
+| 组件：perishable（消费端） | 读 `owner.components.preserver:GetPerishRateMultiplier`；本桶没有 `foodpreserver` 标签，标签分支不会命中 | 服务端逐 tick | [[reference/components/perishable]]；[分支](../../../raw/current/scripts/components/perishable.lua#L66-L68) |
 | 组件：inventoryitem | 可拾取、可入栏；`SetOnPutInInventoryFn` 在入栏时清霜气并关盖；未设 `cangoincontainer = false` | 主模拟；默认值见组件 | [[reference/components/inventoryitem]]；[入栏回调](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L201-L202) |
-| 组件：hauntable | `MakeHauntableLaunchAndDropFirstItem`——作祟只弹飞，掉物分支在 helper 内被注释 | 主模拟 | [[reference/components/hauntable]]；[helper](../../../raw/current/scripts/standardcomponents.lua#L1486-L1526) |
-| 组件：floater | `MakeInventoryFloatable("small", 0.35, 1.15, …, swap_data)`；换 `{bank="beargerfur_sack", anim="closed"}` | 双端公共段 | [[reference/components/floater]]（若缺页见 [helper](../../../raw/current/scripts/standardcomponents.lua#L1772-L1791)） |
+| 组件：hauntable | `MakeHauntableLaunchAndDropFirstItem`——作祟只注册共享抛射回调，不掉出内容物 | 主模拟 | [[reference/components/hauntable]]；[抛射](../../../raw/current/scripts/standardcomponents.lua#L1064-L1072)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1337-L1340) |
+| 组件：floater | `MakeInventoryFloatable("small", 0.35, 1.15, …, swap_data)`；换 `{bank="beargerfur_sack", anim="closed"}` | 双端公共段 | [[reference/components/floater]]（若缺页见 [helper](../../../raw/current/scripts/standardcomponents.lua#L1565-L1584)） |
 | 关联 Prefab：`beargerfur_sack_frost_fx` | 本文件内生成点只有 `ToggleFrostFX` 一处（`SpawnPrefab`）；父挂桶体、跟随 `ground` 符号；退场 `Kill` 或 `Remove` | 主模拟生成，客户端按 Prefab 复制 | [[reference/prefabs/beargerfur_sack_frost_fx]]；[生成](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L38-L41) |
 | 资源 | 本体 `anim/beargerfur_sack.zip`、界面 `anim/ui_icepack_2x3.zip`、库存图 `beargerfur_sack_open`、小地图 `beargerfur_sack.png`；FX 复用 `anim/icebox_open_fx.zip` | 静态声明；未验证压缩包内容 | [本体资源](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L1-L11)、[FX 资源](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L8-L11) |
 
 ### 皮肤与开关桶表现
 
-`beargerfursack_mystical`（极地珍珠箱）与 `beargerfursack_rose`（极地怒放桶）都以带下划线的 `beargerfur_sack` 为基底。共用回调更新本体 build、库存图及漂浮动画。打开时库存图拼接 `_open` 后缀，关闭时传入皮肤名，无皮肤时传入 `nil` 恢复默认图名。[清单](../../../raw/current/scripts/prefabskins.lua#L210-L214)、[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1750-L1769)、[回调](../../../raw/current/scripts/prefabskin.lua#L1024-L1034)、[基本回调](../../../raw/current/scripts/prefabskin.lua#L106-L142)、[开关桶](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L75-L120)、[简中键](../../../raw/current/scripts/languages/chinese_s.po#L391580-L391587)
+`beargerfursack_mystical`（极地珍珠箱）与 `beargerfursack_rose`（极地怒放桶）都以带下划线的 `beargerfur_sack` 为基底。共用回调更新本体 build、库存图及漂浮动画。打开时库存图拼接 `_open` 后缀，关闭时传入皮肤名，无皮肤时传入 `nil` 恢复默认图名。[清单](../../../raw/current/scripts/prefabskins.lua#L212-L216)、[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L1774-L1793)、[回调](../../../raw/current/scripts/prefabskin.lua#L1024-L1034)、[基本回调](../../../raw/current/scripts/prefabskin.lua#L106-L142)、[开关桶](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L75-L120)、[简中键](../../../raw/current/scripts/languages/chinese_s.po#L394765-L394772)
 
-两项登记都未提供 `skin_sound`，共用回调中的 `AddSkinSounds` 因此取不到这两项专用声音数据。开关桶由宿主回调播放 `inst._sounds`，并略过通用容器界面音效。霜气也沿用宿主的地面态延迟生成条件。[声音数据读取](../../../raw/current/scripts/prefabskin.lua#L20-L35)、[声音表注册](../../../raw/current/scripts/prefabskin.lua#L4142-L4144)、[宿主声音](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L20-L24)、[回调](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L63-L120)、[组件挂载](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L185-L196)
+两项登记都未提供 `skin_sound`，共用回调中的 `AddSkinSounds` 因此取不到这两项专用声音数据。开关桶由宿主回调播放 `inst._sounds`，并略过通用容器界面音效。霜气也沿用宿主的地面态延迟生成条件。[声音数据读取](../../../raw/current/scripts/prefabskin.lua#L20-L35)、[声音表注册](../../../raw/current/scripts/prefabskin.lua#L4149-L4151)、[宿主声音](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L20-L24)、[回调](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L63-L120)、[组件挂载](../../../raw/current/scripts/prefabs/beargerfur_sack.lua#L185-L196)
 
 ## 典型接入
 
@@ -100,7 +100,7 @@ status: active
 
 - 前提与选择：只想改强度 → `AddPrefabPostInit` 改 `preserver` 倍率（比改全局 TUNING 影响面小）；想新造一只同规格桶 → 在 `containers.params` 注册新键并在主模拟 `WidgetSetup`，布局与过滤复制自本桶。组件通用接入见 [[reference/components/container]]。
 - 生效与撤销：`preserver` 只在主模拟，postinit 在每次构造（含读档重建）执行，所以倍率对新构造实例持续生效；已经在世界里的旧实例不会就地更新。倍率是无单位乘数，1＝原速、0.05＝二十分之一。
-- 原版依据：倍率字段与读取方式见 [preserver](../../../raw/current/scripts/components/preserver.lua#L8-L14)，消费分支见 [perishable](../../../raw/current/scripts/components/perishable.lua#L79-L80)。
+- 原版依据：倍率字段与读取方式见 [preserver](../../../raw/current/scripts/components/preserver.lua#L8-L14)，消费分支见 [perishable](../../../raw/current/scripts/components/perishable.lua#L66-L68)。
 
 ```lua
 -- modmain.lua：把熊獾桶的腐败速率再减半（0.05 -> 0.025）
@@ -114,7 +114,7 @@ AddPrefabPostInit("beargerfur_sack", function(inst)
 end)
 ```
 
-- 调整与验证：0.025 仍只是容器基础倍率，之后还要乘环境与湿润等修正。分三种情形看：①**在桶内设 0**——有 owner 时不产生 `additional_decay`，后续修正都是乘法，`dt * modifier` 恒为 0，确实停腐（指直接放在桶里；再套一层容器时 owner 变成内层容器，读到的是内层的 preserver）；②**取出落地且暴露于酸雨**——走无 owner 分支，`modifier` 先被置为 `PERISH_GROUND_MULT`（1.5），另有 `additional_decay` 单独扣减，容器倍率此时已无关，设 0 也拦不住；③**带 `frozen` 但覆盖条件未齐**（如温度 ≥0，或开了 `frozenfiremult`）——仍按 0.05 乘算，只有三条同时满足时才被直接赋值 0 覆盖。示例仅做语法检查，未在游戏内运行。
+- 调整与验证：0.025 仍只是容器基础倍率，之后还要乘环境与湿润等修正。分三种情形看：①**在桶内设 0**——有 owner 时不产生 `additional_decay`，后续乘算或与 0 取小仍为 0，`dt * modifier` 恒为 0，确实停腐（指直接放在桶里；再套一层容器时 owner 变成内层容器，读到的是内层的 preserver）；②**取出落地且暴露于酸雨**——走无 owner 分支，`modifier` 先被置为 `PERISH_GROUND_MULT`（1.5），另有 `additional_decay` 单独扣减，容器倍率此时已无关，设 0 也拦不住；③**示例中带 `frozen` 的物品**——温度 ≥0 或开了 `frozenfiremult` 时仍按 0.025 起算，零下且未开该标记时与 0 取小，结果为 0。示例仅做语法检查，未在游戏内运行。
 
 ## 常见陷阱与限制
 
@@ -127,6 +127,7 @@ end)
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。极地熊獾桶的基础倍率为 0.05，保鲜与冷藏分开判定。满足低温冻结条件时与 0 取小，作祟注册抛射回调，不掉出内容物。仅静态核对，未实机测试。
 - 整页核验基线为 Steam buildid 26474873。2026-11-29 用 26797476 定向核验两款皮肤的注册、实际基底、清单、简中名称，以及开关桶的库存图、声音与霜气接线。
 - 源码审阅：2026-11-16，steam-buildid:26474873。实读 `prefabs/beargerfur_sack.lua`（253 行）全文；核验 `containers.lua` 的 6 格布局与 `itemtestfn`、`container.lua` 的 WidgetSetup／OnUpdate／专用容器判定、`actions.lua` 的 RUMMAGE 掉落／豁免分支（L1104-L1109）、`builder.lua` 的 `UnlockRecipe`／`nounlock`／`KnowsRecipe` 段、`SGwilson` 的 pocket_rummage 状态、`preserver`／`perishable` 的倍率链、`tuning.lua` 的 0.05、`recipes.lua` 的月神熔炉配方、两款皮肤的登记与 init、`chinese_s.po` 三个名称键；并对本文件做 deployable／workable／burnable／temperature／perishable 字面检索以支撑否定断言。
 - 未覆盖：霜气 FX 内部（归专页）、`perishable` 环境修正的完整公式（归组件页）、皮肤贴图与声音资源内容、读档后霜气不恢复的运行验证。

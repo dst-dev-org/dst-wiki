@@ -1,12 +1,12 @@
 ---
 title: "dryer"
 created: "2026-10-24"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "识别旧单件晾晒器的输入消费、干制后腐败、雨天暂停与存读逻辑，迁移时优先使用当前容器式 dryingrack。"
 aliases: ["dryer", "旧单件晾晒", "旧晾肉架", "旧晾晒存档", "StopDrying"]
 tags: [component, food, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/dryer.lua", "components/dryable.lua", "prefabs/meatrack2.lua", "prefabs/hermitcrab.lua", "prefabs/staff.lua", "prefabs/staff_common.lua", "actions.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：旧单挂点处理器，用字符串保存一份原料／产物并删除输入，先计晾干时间，再计成品腐败时间；不持有容器中的活物品。[构造](../../../raw/current/scripts/components/dryer.lua#L17-L39) [开始](../../../raw/current/scripts/components/dryer.lua#L176) [完成](../../../raw/current/scripts/components/dryer.lua#L162)
 - 优先使用：当前新架子选 [[reference/components/dryingrack]]，原料配置仍选 [[reference/components/dryable]]；原版普通架实际安装 container＋dryingrack，hermitcrab 对 dryer 的兼容分支明确标为 deprecated。[当前工厂](../../../raw/current/scripts/prefabs/meatrack2.lua#L325-L334) [旧兼容注释](../../../raw/current/scripts/prefabs/hermitcrab.lua#L1074-L1076)
 - 重要副作用：`StartDrying` 成功会直接 Remove 输入实体；`StopDrying` 不是无损取消，可能立即完成或腐坏。`Harvest`／`DropItem` 即使产物 Spawn 失败也继续清空记录。[输入消费](../../../raw/current/scripts/components/dryer.lua#L176-L217) [停止分支](../../../raw/current/scripts/components/dryer.lua#L220-L248) [收获](../../../raw/current/scripts/components/dryer.lua#L314-L346)
-- 修改边界：保留实现和旧动作仍可被旧模组使用，但不能据此推定当前 meatrack 挂载 dryer；组件自身无端校验或网络字段，兼容接入须由目标模组核验服务端宿主、资源和实际调用。[旧动作](../../../raw/current/scripts/actions.lua#L2171-L2186) [当前注册](../../../raw/current/scripts/prefabs/meatrack2.lua#L584-L591)
+- 修改边界：保留实现和旧动作仍可被旧模组使用，但不能据此推定当前 meatrack 挂载 dryer；组件自身无端校验或网络字段，兼容接入须由目标模组核验服务端宿主、资源和实际调用。[旧动作](../../../raw/current/scripts/actions.lua#L2172-L2187) [当前注册](../../../raw/current/scripts/prefabs/meatrack2.lua#L584-L591)
 
 ## 关键接口
 
@@ -48,7 +48,7 @@ DoDry 清 ingredient、停止看雨，启动 `TUNING.PERISH_PRESERVED` 的成品
 
 当前 `meatrack`、`meatrack_hermit`、`meatrack_hermit_multi` 均由 MakeMeatRack 安装 dryingrack，分别使用各自容器布局；新造架子的完整天气／显示／存读组装复用 [[reference/components/dryingrack#典型接入]]，不要将其示例中的组件名直接改成 dryer。[统一安装](../../../raw/current/scripts/prefabs/meatrack2.lua#L325-L334) [实际注册](../../../raw/current/scripts/prefabs/meatrack2.lua#L584-L591)
 
-仍需兼容 dryer 的旧模组，可按原版保留的动作识别前提：dryable 的 USEITEM 收集器要求目标 candry、原料 dryable 且目标未 burnt；DRY 动作先从人物库存取料，StartDrying 拒绝时尝试归还，成功后推世界成就事件。已完成的 dried 标签走 HARVEST。组件直接调用不会代做库存移出／单件拆分、动作候选或成就事件。[候选](../../../raw/current/scripts/componentactions.lua#L1140-L1144) [取料与执行](../../../raw/current/scripts/actions.lua#L2171-L2186) [收获候选](../../../raw/current/scripts/componentactions.lua#L361-L364)
+仍需兼容 dryer 的旧模组，可按原版保留的动作识别前提：dryable 的 USEITEM 收集器要求目标 candry、原料 dryable 且目标未 burnt；DRY 动作先从人物库存取料，StartDrying 拒绝时尝试归还，成功后推世界成就事件。已完成的 dried 标签走 HARVEST。组件直接调用不会代做库存移出／单件拆分、动作候选或成就事件。[候选](../../../raw/current/scripts/componentactions.lua#L1149-L1153) [取料与执行](../../../raw/current/scripts/actions.lua#L2172-L2187) [收获候选](../../../raw/current/scripts/componentactions.lua#L370-L373)
 
 本快照 scripts 的 `.lua` 中，精确双／单引号 AddComponent("dryer") 挂载检索未命中；仍有上述动作、冰杖 DropItem 与 hermitcrab 兼容读取。不排除动态挂载和外部模组，本页不提供重建旧架的 demo。[法杖兼容](../../../raw/current/scripts/prefabs/staff_common.lua#L700-L701) [NPC兼容](../../../raw/current/scripts/prefabs/hermitcrab.lua#L1074-L1076)
 
@@ -60,7 +60,7 @@ DoDry 清 ingredient、停止看雨，启动 `TUNING.PERISH_PRESERVED` 的成品
 
 ## 常见陷阱与限制
 
-- **直接传整堆／任意 dryable：** StartDrying 删除整个入参实体，只记录一个产物；没有 perishable 还会直接访问失败。原动作先移出库存原料，组件本身不保证拆成一件。[实际消费](../../../raw/current/scripts/components/dryer.lua#L181-L205) [动作取料](../../../raw/current/scripts/actions.lua#L2177-L2179)
+- **直接传整堆／任意 dryable：** StartDrying 删除整个入参实体，只记录一个产物；没有 perishable 还会直接访问失败。原动作先移出库存原料，组件本身不保证拆成一件。[实际消费](../../../raw/current/scripts/components/dryer.lua#L181-L205) [动作取料](../../../raw/current/scripts/actions.lua#L2178-L2180)
 - **暂停后离屏时间完全冻结：** LongUpdate 仍扣剩余时间，可能完成干制后继续推进成品腐败，最后再按当前雨况安排任务；不能据 Pause 推导离屏语义。[LongUpdate](../../../raw/current/scripts/components/dryer.lua#L353-L384)
 - **DropItem／Harvest=true 保证收到产物：** SpawnPrefab 失败仍清内部状态并回调；true 只表示通过前提并完成处理，非物品交付保证。[弹出](../../../raw/current/scripts/components/dryer.lua#L273-L311) [收获](../../../raw/current/scripts/components/dryer.lua#L314-L346)
 - **旧档缺新鲜度就补1：** dryer.OnLoad 实际回填 `ingredientperish=100`，而正常开始取 GetPercent；这是保留的旧兼容代码，不作为新模组的新鲜度字段约定，也不默默改写它。[兼容赋值](../../../raw/current/scripts/components/dryer.lua#L406-L415)
@@ -76,3 +76,4 @@ DoDry 清 ingredient、停止看雨，启动 `TUNING.PERISH_PRESERVED` 的成品
 
 相关：[[reference/components/dryingrack]]、[[reference/components/dryable]]、[[reference/components/perishable]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

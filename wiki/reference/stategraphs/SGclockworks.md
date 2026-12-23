@@ -1,12 +1,12 @@
 ---
 title: "发条骑士、主教与战车状态图"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: stategraph
 summary: "查骑士第 14 帧出手、主教预警与落点电击、战车冲撞伤害和可收服帧。"
 aliases: [SGknight, SGbishop, SGrook, 发条状态图, 发条骑士攻击帧, 发条主教电击, 发条战车冲撞, 发条可收服帧]
 tags: [mechanism, state-machine, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [stategraphs/SGknight.lua, stategraphs/SGbishop.lua, stategraphs/SGrook.lua, prefabs/knight.lua, prefabs/bishop.lua, prefabs/rook.lua, prefabs/clockwork_common.lua, prefabs/bishop_charge.lua, components/combat.lua, components/sleeper.lua, tuning.lua]
 reliability: verified
 validation: source-reviewed
@@ -37,10 +37,11 @@ status: active
 ## 复苏、受电与齿轮窗口
 
 - 遗迹包装器在模拟醒着时调用工厂回调，使损坏活体进 `ruinsrespawn`。三图播出生动画、先预填 sleeper 已睡标志再请求睡眠，因此休眠逻辑不会另发首次入睡事件来抢占；正常动画完转 `sleeping`。[骑士回调](../../../raw/current/scripts/prefabs/knight.lua#L626-L635) [主教回调](../../../raw/current/scripts/prefabs/bishop.lua#L336-L340) [战车回调](../../../raw/current/scripts/prefabs/rook.lua#L286-L294) [骑士复苏](../../../raw/current/scripts/stategraphs/SGknight.lua#L216-L238) [主教复苏](../../../raw/current/scripts/stategraphs/SGbishop.lua#L181-L203) [战车复苏](../../../raw/current/scripts/stategraphs/SGrook.lua#L435-L458) [睡眠事件门](../../../raw/current/scripts/components/sleeper.lua#L279-L307)
-- 电击后摇若前态没有 stunned 转 `shock_to_stun`，三图都在这段第 7 帧加可友好化标签；若本来就在 stunned 的电击循环或后摇，可以在入态维持该窗口。眩晕循环和起身仍可友好化，骑士、主教起身第 14 帧，战车起身第 9 帧清标签；提前退出时按 `keepbefriendable` 清理。标签只给挂 `TryBefriendChess` 的对象，齿轮与 WX-78 模块的实际门另看[[reference/prefabs/clockworks#友好化与暗影转化|活体友好化]]。[标签管理](../../../raw/current/scripts/prefabs/clockwork_common.lua#L271-L289) [骑士进窗](../../../raw/current/scripts/stategraphs/SGknight.lua#L664-L693) [骑士起身／电击](../../../raw/current/scripts/stategraphs/SGknight.lua#L769-L812) [骑士电击门](../../../raw/current/scripts/stategraphs/SGknight.lua#L931-L963) [主教进窗](../../../raw/current/scripts/stategraphs/SGbishop.lua#L482-L511) [主教起身](../../../raw/current/scripts/stategraphs/SGbishop.lua#L587-L630) [主教电击门](../../../raw/current/scripts/stategraphs/SGbishop.lua#L710-L750) [战车进窗](../../../raw/current/scripts/stategraphs/SGrook.lua#L547-L577) [战车起身](../../../raw/current/scripts/stategraphs/SGrook.lua#L653-L696) [战车电击门](../../../raw/current/scripts/stategraphs/SGrook.lua#L780-L822)
+- 电击后摇若前态没有 stunned 转 `shock_to_stun`，三图都在这段第 7 帧加可友好化标签；若本来就在 stunned 的电击循环或后摇，可以在入态维持该窗口。眩晕循环和起身仍可友好化，骑士、主教起身第 14 帧，战车起身第 9 帧清标签；提前退出时按 `keepbefriendable` 清理。标签只给挂 `TryBefriendChess` 的对象，齿轮与 WX-78 模块的实际门另看[[reference/prefabs/clockworks#友好化与暗影转化|活体友好化]]。[标签管理](../../../raw/current/scripts/prefabs/clockwork_common.lua#L271-L289) [骑士进窗](../../../raw/current/scripts/stategraphs/SGknight.lua#L665-L694) [骑士起身／电击](../../../raw/current/scripts/stategraphs/SGknight.lua#L770-L813) [骑士电击门](../../../raw/current/scripts/stategraphs/SGknight.lua#L932-L964) [主教进窗](../../../raw/current/scripts/stategraphs/SGbishop.lua#L482-L511) [主教起身](../../../raw/current/scripts/stategraphs/SGbishop.lua#L587-L630) [主教电击门](../../../raw/current/scripts/stategraphs/SGbishop.lua#L710-L750) [战车进窗](../../../raw/current/scripts/stategraphs/SGrook.lua#L547-L577) [战车起身](../../../raw/current/scripts/stategraphs/SGrook.lua#L653-L696) [战车电击门](../../../raw/current/scripts/stategraphs/SGrook.lua#L780-L822)
 
 ## 验证记录
 
 - 源码审阅为 Steam build 26474873，核对复苏、近战、落点电击、冲撞、工作物回调、可友好化窗口及离态清理。未展开马年专属长枪、通用跳船/冻结全状态与动画资源时长，未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/mechanical-creatures-index|机械生物状态图]]。

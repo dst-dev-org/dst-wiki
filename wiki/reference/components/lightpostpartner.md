@@ -1,12 +1,12 @@
 ---
 title: "lightpostpartner"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "灯杆/茶铺类建筑的锁扣位管理：把灯笼等伙伴实体按编号槽位挂到建筑上，经网络变量同步并随存档恢复。"
 aliases: ["灯杆挂点", "lightpostpartner", "灯笼锁扣"]
 tags: [component, network]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/lightpostpartner.lua", "prefabs/lantern_posts.lua", "prefabs/hermitcrab_teashop.lua", "prefabs/hermithouse.lua"]
 reliability: verified
 validation: source-reviewed
@@ -38,7 +38,7 @@ status: active
 
 ### 给自定义建筑挂灯笼伙伴
 
-- 前提与选择：`AddComponent` 与 `InitializeNumShackles` 必须在 prefab 双端构造段完成（net 实体每台机器都要建），原版茶铺即在 `SetPristine` 前注册（[注册](../../../raw/current/scripts/prefabs/hermitcrab_teashop.lua#L361-L362)）。
+- 前提与选择：`AddComponent` 与 `InitializeNumShackles` 必须在 prefab 双端构造段完成（net 实体每台机器都要建），原版茶铺即在 `SetPristine` 前注册（[注册](../../../raw/current/scripts/prefabs/hermitcrab_teashop.lua#L365-L366)）。
 - 生效与撤销：服务器占槽后网络变量自动同步；伙伴离开或建筑事件触发时由原版灯笼流程 `UnshackleAll`。
 - 原版依据：隐士屋同样在构造段注册并设置类型（[参照](../../../raw/current/scripts/prefabs/hermithouse.lua#L804)）。
 
@@ -64,3 +64,4 @@ inst.components.lightpostpartner:SetType("lantern_post")
 - 源码审阅：2026-10-28，steam-buildid:26230496，覆盖组件全文与 lantern_posts、hermitcrab_teashop、hermithouse 三处消费链；未运行游戏。
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

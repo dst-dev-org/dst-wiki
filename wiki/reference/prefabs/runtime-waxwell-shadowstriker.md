@@ -1,12 +1,12 @@
 ---
 title: "暗影（waxwell_shadowstriker）"
 created: "2026-11-29"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "定位麦斯威尔声明的熔炉暗影、初始隐藏的联网工厂和活动服务端后置入口。召唤、突袭执行及退场需活动包取证。"
 aliases: ["waxwell_shadowstriker", "暗影", "麦斯威尔熔炉暗影", "熔炉暗影突袭"]
 tags: [prefab, server-client]
-dst_build: "Steam buildid 26797476"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/waxwell_shadowstriker.lua", "prefabs/waxwell.lua", "prefablist.lua", "gamelogic.lua", "mainfunctions.lua", "entityscript.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -27,9 +27,9 @@ size_class: simple
 
 | 注册名 | 加载与端分界 | 公共配置 |
 |---|---|---|
-| `waxwell_shadowstriker` | `PREFABFILES` 列出同名文件，文件末尾返回 `Prefab("waxwell_shadowstriker", fn, assets, prefabs)`。构造在 `SetPristine` 后向非主模拟返回，主模拟向暗影的活动 `master_postinit` 传入 `inst` | Transform、AnimState、SoundEmitter、Physics、Network。四面朝向，`lavaarena_shadow_lunge` bank／覆盖 build，`waxwell_shadow_mod` 主 build，黑色与半透明乘色，`swap_object` 使用影剑符号。[加载清单](../../../raw/current/scripts/prefablist.lua#L1424-L1431) [工厂](../../../raw/current/scripts/prefabs/waxwell_shadowstriker.lua#L16-L58) |
+| `waxwell_shadowstriker` | `PREFABFILES` 列出同名文件，文件末尾返回 `Prefab("waxwell_shadowstriker", fn, assets, prefabs)`。构造在 `SetPristine` 后向非主模拟返回，主模拟向暗影的活动 `master_postinit` 传入 `inst` | Transform、AnimState、SoundEmitter、Physics、Network。四面朝向，`lavaarena_shadow_lunge` bank／覆盖 build，`waxwell_shadow_mod` 主 build，黑色与半透明乘色，`swap_object` 使用影剑符号。[加载清单](../../../raw/current/scripts/prefablist.lua#L1430-L1437) [工厂](../../../raw/current/scripts/prefabs/waxwell_shadowstriker.lua#L16-L58) |
 
-加载循环把文件交给 `LoadPrefabFile`，由返回值注册 Prefab。公共选名按注册名读取 `STRINGS.NAMES.WAXWELL_SHADOWSTRIKER`，简中为「暗影」。[加载循环](../../../raw/current/scripts/gamelogic.lua#L300-L302) [登记实现](../../../raw/current/scripts/mainfunctions.lua#L188-L201) [名称初始化](../../../raw/current/scripts/entityscript.lua#L840-L844) [简中译文](../../../raw/current/scripts/languages/chinese_s.po#L352005-L352007)
+加载循环把文件交给 `LoadPrefabFile`，由返回值注册 Prefab。公共选名按注册名读取 `STRINGS.NAMES.WAXWELL_SHADOWSTRIKER`，简中为「暗影」。[加载循环](../../../raw/current/scripts/gamelogic.lua#L300-L302) [登记实现](../../../raw/current/scripts/mainfunctions.lua#L188-L201) [名称初始化](../../../raw/current/scripts/entityscript.lua#L840-L844) [简中译文](../../../raw/current/scripts/languages/chinese_s.po#L354720-L354722)
 
 ## 关联机制导航
 
@@ -48,5 +48,6 @@ size_class: simple
 - 源码审阅（2026-11-29，Steam buildid 26797476）核对注册、简中名称、动画和物理初值、联网工厂和角色的活动服务端分流。
 - 未覆盖事件服务端中的生成调用、宿主绑定与网络所有权、状态图与战斗消费者、死亡／活动结束清理，以及角色公共控制与配装。
 - 游戏运行未执行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/runtime-character-index|角色附属与装置代理]]。

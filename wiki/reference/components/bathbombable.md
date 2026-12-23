@@ -1,12 +1,12 @@
 ---
 title: "bathbombable"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "浴弹命中目标标记：用 can_be_bathbombed 同步 bathbombable 标签、记录 is_bathbombed 状态并转发命中回调，温泉宿主配套组件。"
 aliases: ["可浴弹目标", "bathbombable", "温泉浴弹标记"]
 tags: [component, actions]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/bathbombable.lua", "actions.lua", "componentactions.lua", "prefabs/hotspring.lua", "prefabs/hermithotspring.lua", "brains/hermitcrabbrain.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,8 +19,8 @@ size_class: simple
 ## 快速判断
 
 - 职责与适用：挂在可被浴弹命中的实体（温泉）上；维护"能否再被炸"与"已被炸过"两个状态位，命中时转发宿主回调（[组件全文](../../../raw/current/scripts/components/bathbombable.lua#L10-L20)）。
-- 优先使用：宿主用 `SetOnBathBombedFn` 挂命中回调（[设置](../../../raw/current/scripts/components/bathbombable.lua#L26-L28)）；浴弹动作侧按 `can_be_bathbombed` 决定是否接受（[执行](../../../raw/current/scripts/actions.lua#L4822-L4823)）。
-- 重要副作用：`can_be_bathbombed` 经 watcher 同步 `bathbombable` 标签——动作候选与隐士蟹 AI 都按此标签识别（[watcher](../../../raw/current/scripts/components/bathbombable.lua#L2-L8)、[候选](../../../raw/current/scripts/componentactions.lua#L1052-L1055)、[AI](../../../raw/current/scripts/brains/hermitcrabbrain.lua#L493)）。
+- 优先使用：宿主用 `SetOnBathBombedFn` 挂命中回调（[设置](../../../raw/current/scripts/components/bathbombable.lua#L26-L28)）；浴弹动作侧按 `can_be_bathbombed` 决定是否接受（[执行](../../../raw/current/scripts/actions.lua#L4830-L4831)）。
+- 重要副作用：`can_be_bathbombed` 经 watcher 同步 `bathbombable` 标签——动作候选与隐士蟹 AI 都按此标签识别（[watcher](../../../raw/current/scripts/components/bathbombable.lua#L2-L8)、[候选](../../../raw/current/scripts/componentactions.lua#L1061-L1064)、[AI](../../../raw/current/scripts/brains/hermitcrabbrain.lua#L493)）。
 - 修改边界：`OnBathBombed` 把状态置为"已炸且不可再炸"，之后由宿主按需 `Reset`／`DisableBathBombing`；`OnRemoveFromEntity` 仅摘标签（[摘标签](../../../raw/current/scripts/components/bathbombable.lua#L22-L24)）。
 
 ## 关键接口
@@ -39,7 +39,7 @@ size_class: simple
 ### 给自定义温泉类实体接浴弹效果
 
 - 前提与选择：主机端加组件并挂回调；浴弹动作侧的物品端见 [[reference/components/bathbomb]]。
-- 生效与撤销：执行链为候选双标签 → 动作函数检查 `can_be_bathbombed` → `OnBathBombed(invobject, doer)` → 宿主回调内做玻璃化等效果（[执行](../../../raw/current/scripts/actions.lua#L4819-L4823)）；原版温泉在玻璃化消退时调 `Reset` 重新开放（[hermithotspring](../../../raw/current/scripts/prefabs/hermithotspring.lua#L437)）。
+- 生效与撤销：执行链为候选双标签 → 动作函数检查 `can_be_bathbombed` → `OnBathBombed(invobject, doer)` → 宿主回调内做玻璃化等效果（[执行](../../../raw/current/scripts/actions.lua#L4827-L4831)）；原版温泉在玻璃化消退时调 `Reset` 重新开放（[hermithotspring](../../../raw/current/scripts/prefabs/hermithotspring.lua#L437)）。
 
 ```lua
 AddPrefabPostInit("my_hotspring", function(inst)
@@ -69,3 +69,4 @@ end)
 
 相关：[[reference/components/bathbomb]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

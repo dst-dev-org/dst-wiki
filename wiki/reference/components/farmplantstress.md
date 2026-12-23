@@ -1,12 +1,12 @@
 ---
 title: "farmplantstress"
 created: "2026-10-18"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "管理作物阶段压力、累计结算与最终等级，区分查看检测、成长结算和实际巨型／产出消费者。"
 aliases: ["作物压力", "免季节压力", "巨型作物条件", "farmplantstress"]
 tags: [component, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/farmplantstress.lua", "prefabs/farm_plants.lua", "prefabs/farm_plant_defs.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -26,7 +26,7 @@ status: active
 
 | 接口／字段 | 参数或返回 | 条件、作用与证据 |
 |---|---|---|
-| `AddStressCategory(name,testfn,onchangefn?)` | 新项默认为 true，num_stressors 加 1 | 不去重：重复同名会覆盖函数／状态却继续加计数；原工厂注册 nutrients／moisture／killjoys／family／overcrowding／season／happiness 七项。[接口](../../../raw/current/scripts/components/farmplantstress.lua#L17-L22) [注册](../../../raw/current/scripts/prefabs/farm_plants.lua#L854-L861) |
+| `AddStressCategory(name,testfn,onchangefn?)` | 新项默认为 true，num_stressors 加 1 | 不去重：重复同名会覆盖函数／状态却继续加计数；原工厂注册 nutrients／moisture／killjoys／family／overcrowding／season／happiness 七项。[接口](../../../raw/current/scripts/components/farmplantstress.lua#L17-L22) [注册](../../../raw/current/scripts/prefabs/farm_plants.lua#L856-L863) |
 | `SetStressed(name,stressed,doer?)` | 仅已注册项，无显式返回 | 存储为 stressed==true，变化时调 onchangefn(plant,stressed,doer)；比较／回调使用原参数，传严格 boolean，未知项不自动创建。[实现](../../../raw/current/scripts/components/farmplantstress.lua#L37-L45) |
 | `MakeCheckpoint()` | 累加 stress_points，写 checkpoint_stress_points | 每个真值项记 1；假项重设 true，不走 SetStressed 的变化回调；max_stress_points 是调试累计，不是最终评级分母。[实现](../../../raw/current/scripts/components/farmplantstress.lua#L47-L70) |
 | `CalcFinalStressState()`／`GetFinalStressState()` | 前者计算并返回枚举，后者只读缓存 | 按累计点数 ≤1 NONE、≤6 LOW、≤11 MODERATE、其余 HIGH；不是按 num_stressors 自动缩放。未算前缓存 nil。[实现](../../../raw/current/scripts/components/farmplantstress.lua#L72-L84) |
@@ -39,7 +39,7 @@ status: active
 
 ### 种植胡萝卜结算时豁免季节压力，保留其他压力
 
-放目标模组 `modmain.lua`，无需新资源。包裹该实例的 MakeCheckpoint，在原宿主完成各项检测之后、实际计数之前清 season，避免被本地 SeasonStressTest 覆盖。名称与原植物注册已核验。[季节检测](../../../raw/current/scripts/prefabs/farm_plants.lua#L199-L201) [结算顺序](../../../raw/current/scripts/prefabs/farm_plants.lua#L235-L253) [命名](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L254-L258) [注册](../../../raw/current/scripts/prefabs/farm_plants.lua#L926-L937) [PostInit](../../../raw/current/scripts/modutil.lua#L593-L599)
+放目标模组 `modmain.lua`，无需新资源。包裹该实例的 MakeCheckpoint，在原宿主完成各项检测之后、实际计数之前清 season，避免被本地 SeasonStressTest 覆盖。名称与原植物注册已核验。[季节检测](../../../raw/current/scripts/prefabs/farm_plants.lua#L199-L201) [结算顺序](../../../raw/current/scripts/prefabs/farm_plants.lua#L235-L253) [命名](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L254-L258) [注册](../../../raw/current/scripts/prefabs/farm_plants.lua#L928-L939) [PostInit](../../../raw/current/scripts/modutil.lua#L593-L599)
 
 ```lua
 AddPrefabPostInit("farm_plant_carrot", function(inst)
@@ -75,3 +75,4 @@ end)
 
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "migrationpetowner"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "轻量透传组件：让一个物品声明并查到寄养在自己身上的宠物，供跨世界迁移与虚拟房间重置逻辑保留／放行。"
 aliases: ["迁移宠物持有者", "随身宠物迁移", "migrationpetowner"]
 tags: [component, callback]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/migrationpetowner.lua", "components/inventory.lua", "components/worldmigrator.lua", "components/virtualroomset.lua", "prefabs/beef_bell.lua", "prefabs/hats.lua"]
 reliability: verified
@@ -59,6 +59,7 @@ end)
 - 游戏运行：未运行。
 - 结构检查：validate_page.py 通过（0 issue；60 行、4876 字节，simple 档内）；validate_source_links.py --strict 通过（12 处源码引用，0 error／0 warning）；lua 示例经 parser_probe.exe --syntax-only 解析通过。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 components/inventory.lua、components/virtualroomset.lua、prefabs/hats.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 5 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 ## 相关链接
 

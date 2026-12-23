@@ -1,12 +1,12 @@
 ---
 title: catcher：角色接取飞行投射物
 created: 2026-10-22
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: 控制角色接取可捕获投射物的提示距离、准备状态和实际接取时机
 aliases: [catcher, 接回旋镖, 接取投射物, cancatch, readytocatch]
 tags: [component, state-machine, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [components/catcher.lua, components/projectile.lua, prefabs/player_common.lua, prefabs/boomerang.lua, componentactions.lua, actions.lua, stategraphs/SGwilson.lua, modutil.lua]
 reliability: verified
 validation: source-reviewed
@@ -17,10 +17,10 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在**接取者**上，监视飞向自己的 `projectile`，由距离和 SG 的 `readytocatch` 标签决定何时接取；不是捕虫器。原版玩家在主机分支添加该组件。[宿主](../../../raw/current/scripts/prefabs/player_common.lua#L2611-L2615)、[添加组件](../../../raw/current/scripts/prefabs/player_common.lua#L2779-L2784)、[更新判断](../../../raw/current/scripts/components/catcher.lua#L64-L93)
+- 职责与适用：挂在**接取者**上，监视飞向自己的 `projectile`，由距离和 SG 的 `readytocatch` 标签决定何时接取；不是捕虫器。原版玩家在主机分支添加该组件。[宿主](../../../raw/current/scripts/prefabs/player_common.lua#L2612-L2616)、[添加组件](../../../raw/current/scripts/prefabs/player_common.lua#L2780-L2785)、[更新判断](../../../raw/current/scripts/components/catcher.lua#L64-L93)
 - 优先使用：调整提示距离用 `SetActionDistance`；调整准备姿态下的接取距离用 `SetCatchDistance`；暂停能力用 `SetEnabled`，保留原版投射物与 SG 协作。[配置](../../../raw/current/scripts/components/catcher.lua#L26-L44)
 - 重要副作用：维护宿主 `cancatch` 标签；接取时依次向宿主发 `catch`、向投射物发 `caught`，再调用投射物 `Catch` 并停止监视。物品最终如何交给角色由投射物的 `oncaught` 决定。[标签](../../../raw/current/scripts/components/catcher.lua#L1-L7)、[接取顺序](../../../raw/current/scripts/components/catcher.lua#L77-L86)、[投射物收尾](../../../raw/current/scripts/components/projectile.lua#L194-L203)
-- 修改边界：原版在服务器运行实际逻辑，调用路径要求宿主有 SG；只加组件、标签或 `ACTIONS.CATCH` 都不足以完成接取。[监视入口](../../../raw/current/scripts/components/projectile.lua#L160-L192)、[玩家状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10733-L10759)
+- 修改边界：原版在服务器运行实际逻辑，调用路径要求宿主有 SG；只加组件、标签或 `ACTIONS.CATCH` 都不足以完成接取。[监视入口](../../../raw/current/scripts/components/projectile.lua#L160-L192)、[玩家状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10746-L10772)
 
 ## 关键接口
 
@@ -36,8 +36,8 @@ status: active
 
 1. `projectile:Throw` 在 `cancatch=true` 且目标具有 `catcher` 时调用目标的 `StartWatching`。默认投射物不可接；仅改 `catcher` 距离不会改变投射物资格。[默认](../../../raw/current/scripts/components/projectile.lua#L11-L26)、[开启资格](../../../raw/current/scripts/components/projectile.lua#L140-L142)、[投掷入口](../../../raw/current/scripts/components/projectile.lua#L160-L192)
 2. `OnUpdate` 删除无效、已无 `projectile` 或已结束投掷的对象；有效对象在启用状态下参与距离判断，最终更新 `canact` 与 `cancatch` 标签。[完整更新](../../../raw/current/scripts/components/catcher.lua#L64-L93)
-3. 动作收集读取接取者 `cancatch`；投射物目标上的动作还要求其 `catchable`。`ACTIONS.CATCH.fn` 本身只返回 `true`，SG 才负责进入准备姿态；玩家动作处理器将它映射到 `catch_pre`。[宿主动作](../../../raw/current/scripts/componentactions.lua#L248-L252)、[目标动作](../../../raw/current/scripts/componentactions.lua#L687-L691)、[动作函数](../../../raw/current/scripts/actions.lua#L1880-L1882)、[SG 映射](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1444)
-4. 玩家 `catch_pre` 带 `readytocatch`，最多等 3 秒；收到 `catch` 进入接取动画，收到 `cancelcatch` 或超时返回 idle。真正交接来自组件更新及 `projectile:Catch`，后者停止投射物和物理运动，再执行 `oncaught`。[准备状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10733-L10759)、[接取状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10762-L10783)、[Catch](../../../raw/current/scripts/components/projectile.lua#L194-L203)
+3. 动作收集读取接取者 `cancatch`；投射物目标上的动作还要求其 `catchable`。`ACTIONS.CATCH.fn` 本身只返回 `true`，SG 才负责进入准备姿态；玩家动作处理器将它映射到 `catch_pre`。[宿主动作](../../../raw/current/scripts/componentactions.lua#L248-L252)、[目标动作](../../../raw/current/scripts/componentactions.lua#L696-L700)、[动作函数](../../../raw/current/scripts/actions.lua#L1881-L1883)、[SG 映射](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1450)
+4. 玩家 `catch_pre` 带 `readytocatch`，最多等 3 秒；收到 `catch` 进入接取动画，收到 `cancelcatch` 或超时返回 idle。真正交接来自组件更新及 `projectile:Catch`，后者停止投射物和物理运动，再执行 `oncaught`。[准备状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10746-L10772)、[接取状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10775-L10796)、[Catch](../../../raw/current/scripts/components/projectile.lua#L194-L203)
 
 ## 典型接入
 
@@ -66,7 +66,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **有提示仍接不到：** `cancatch` 是动作可用提示；只有 SG 带 `readytocatch` 且进入接取半径才会执行交接。自定义角色必须提供匹配状态与事件消费，不能仅复制玩家组件。[更新条件](../../../raw/current/scripts/components/catcher.lua#L72-L89)、[玩家状态协议](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10733-L10759)
+- **有提示仍接不到：** `cancatch` 是动作可用提示；只有 SG 带 `readytocatch` 且进入接取半径才会执行交接。自定义角色必须提供匹配状态与事件消费，不能仅复制玩家组件。[更新条件](../../../raw/current/scripts/components/catcher.lua#L72-L89)、[玩家状态协议](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10746-L10772)
 - **禁用后监视表仍在：** `SetEnabled(false)` 只取消能力和准备姿态；有效的飞行物仍保留、无效对象仍在更新中清理。需要主动解除某个登记时用 `StopWatching`。[禁用](../../../raw/current/scripts/components/catcher.lua#L26-L34)、[停止监视](../../../raw/current/scripts/components/catcher.lua#L52-L58)、[更新](../../../raw/current/scripts/components/catcher.lua#L72-L89)
 - **移除组件不会自动取消准备姿态：** 自身 `OnRemoveFromEntity` 只移除 `cancatch` 标签，没有发 `cancelcatch` 或持久化监视表；有即时撤销需求时先按宿主 SG 协议处理。[移除钩子](../../../raw/current/scripts/components/catcher.lua#L22-L34)
 - **接取不是通用入包：** `projectile:Catch` 只停止飞行并执行 `oncaught`；物品归属、装备和资源处理必须由相应回调完成。回旋镖是专门实现，不能据此假设所有投射物都会入包。[Catch](../../../raw/current/scripts/components/projectile.lua#L194-L203)、[回旋镖回调](../../../raw/current/scripts/prefabs/boomerang.lua#L47-L56)
@@ -80,3 +80,4 @@ end)
 - 未运行游戏；未验证联机延迟下的接取手感、自定义角色 SG 或其他模组覆盖后的行为。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

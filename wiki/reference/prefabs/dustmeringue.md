@@ -1,12 +1,12 @@
 ---
 title: "琥珀美食（dustmeringue）"
 created: "2026-11-09"
-updated: "2026-11-16"
+updated: "2026-12-20"
 type: prefab
 summary: "只靠尘土块（refined_dust）就能煮出的元素食物：饥饿 12.5、生命与理智未赋值（生命沿用 edible 默认 10）、永不腐坏；带 dustmothfood 可喂尘蛾尝试换蓝图（无最近玩家／附近已有／已学会都可能失败）、带 molebait 会被鼹鼠和陷阱当饵，进玩家背包时会记一次烹饪书数据（整堆并入已有堆叠则不记）。"
 aliases: ["dustmeringue", "琥珀美食", "Amberosia", "尘蛾食物", "元素食物"]
 tags: [prefab, item, food]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/dustmeringue.lua", "preparednonfoods.lua", "cooking.lua", "prefabs/dustmoth.lua", "brains/dustmothbrain.lua", "stategraphs/SGdustmoth.lua", "brains/molebrain.lua", "prefabs/cave.lua", "components/edible.lua", "components/eater.lua", "components/container.lua", "components/inventoryitem.lua", "components/stewer.lua", "components/inventory.lua", "components/tradable.lua", "components/bait.lua", "components/trap.lua", "standardcomponents.lua", "prefabs/player_common.lua", "prefabs/player_common_extensions.lua", "tuning.lua", "screens/redux/scrapbookdata.lua", "languages/chinese_s.po"]
 size_class: simple
 reliability: verified
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：单一注册 `dustmeringue`，物品态食物，原版里是**烹饪锅系的元素食物**——只用尘土块（`refined_dust`）就能煮出来[尘土块名称](../../../raw/current/scripts/languages/chinese_s.po#L348660-L348662)，专门拿去喂尘蛾（dust moth）。简中名 **琥珀美食**（`NAMES.DUSTMERINGUE`，英文 "Amberosia"）。[注册](../../../raw/current/scripts/prefabs/dustmeringue.lua#L60-L60)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L342505-L342507)
+- 职责与适用：单一注册 `dustmeringue`，物品态食物，原版里是**烹饪锅系的元素食物**——只用尘土块（`refined_dust`）就能煮出来[尘土块名称](../../../raw/current/scripts/languages/chinese_s.po#L351365-L351367)，专门拿去喂尘蛾（dust moth）。简中名 **琥珀美食**（`NAMES.DUSTMERINGUE`，英文 "Amberosia"）。[注册](../../../raw/current/scripts/prefabs/dustmeringue.lua#L60-L60)、[名称](../../../raw/current/scripts/languages/chinese_s.po#L345170-L345172)
 - 优先使用：看数值与"哪些字段没赋值"看[数值](#数值)；谁煮得出、喂给谁看[来源与去向](#来源与去向)；两个标签各自的判定行看[标签与消费端](#标签与消费端)。
 - 重要副作用：**进入玩家背包时**给主人推 `learncookbookstats`，替该玩家记一次烹饪书条目（拾取、取出、交易）；放箱子时 `onputininventory` 的 owner 是容器实体、被喂时是被喂生物，只有玩家监听，故都不记。它同时还被 `molebait` 标记，鼹鼠会来偷、陷阱合拢时会把它当饵清掉。[烹饪书](../../../raw/current/scripts/prefabs/dustmeringue.lua#L6-L10)、[诱饵判定](../../../raw/current/scripts/components/trap.lua#L313-L337)
 - 修改边界：本页只负责这个注册；尘蛾本体与修巢入口见 [[reference/prefabs/dustmoth|尘蛾]]，锅的配方匹配归源码 `cooking.lua` 与 `preparednonfoods.lua`（Wiki 待建）。
@@ -29,7 +29,7 @@ status: active
 |---|---|---|
 | `dustmeringue` | `fn()`：`CreateEntity` → 动画与音效节点 → bank `cook_pot_food`／build `cook_pot_food6`、播 `idle`、`OverrideSymbol("swap_food", …)` → 标签 → `MakeInventoryFloatable` → `SetPristine`；**非主模拟在此返回** | 物品态：`edible`、`tradable`、`stackable`、`inspectable`、`inventoryitem`、`bait`，可作祟，并监听 `onputininventory`；**没有** `perishable`／`cookable`。[工厂](../../../raw/current/scripts/prefabs/dustmeringue.lua#L12-L58)、[主模拟分界](../../../raw/current/scripts/prefabs/dustmeringue.lua#L33-L39) |
 
-两个细节：物品图复用锅具 `cook_pot_food6` 再换 `swap_food` 符号，采集册用同一组 `scrapbook_overridedata`；`MakeHauntableLaunchAndSmash` 在本 build 只剩 `Launch`，smash 分支整段被注释。[符号与采集册](../../../raw/current/scripts/prefabs/dustmeringue.lua#L22-L26)、[仅 Launch](../../../raw/current/scripts/standardcomponents.lua#L1071-L1105)
+两个细节：物品图复用锅具 `cook_pot_food6` 再换 `swap_food` 符号，采集册用同一组 `scrapbook_overridedata`；`MakeHauntableLaunchAndSmash` 只抛飞，不砸碎。[符号与采集册](../../../raw/current/scripts/prefabs/dustmeringue.lua#L22-L26)、[仅 Launch](../../../raw/current/scripts/standardcomponents.lua#L1064-L1102)
 
 ## 数值
 
@@ -37,7 +37,7 @@ status: active
 
 | 项 | 值 | 定义处／结算处 |
 |---|---|---|
-| 饥饿 | `CALORIES_SMALL`＝12.5 | [赋值](../../../raw/current/scripts/prefabs/dustmeringue.lua#L41-L41)、[常量](../../../raw/current/scripts/tuning.lua#L2059-L2059)、[结算](../../../raw/current/scripts/components/eater.lua#L224-L224) |
+| 饥饿 | `CALORIES_SMALL`＝12.5 | [赋值](../../../raw/current/scripts/prefabs/dustmeringue.lua#L41-L41)、[常量](../../../raw/current/scripts/tuning.lua#L2069)、[结算](../../../raw/current/scripts/components/eater.lua#L224-L224) |
 | 生命 | **未赋值**，沿用 `edible` 构造默认的 10 | [赋值缺失](../../../raw/current/scripts/prefabs/dustmeringue.lua#L39-L42)、[默认值](../../../raw/current/scripts/components/edible.lua#L19-L25)、[结算](../../../raw/current/scripts/components/eater.lua#L213-L213) |
 | 理智 | **未赋值**，沿用默认 0 | [赋值缺失](../../../raw/current/scripts/prefabs/dustmeringue.lua#L39-L42)、[默认值](../../../raw/current/scripts/components/edible.lua#L23-L23) |
 | 食物类型 | `FOODTYPE.ELEMENTAL`，同步加 `edible_ELEMENTAL` 标签 | [赋值](../../../raw/current/scripts/prefabs/dustmeringue.lua#L40-L40)、[标签同步](../../../raw/current/scripts/components/edible.lua#L9-L16) |
@@ -45,7 +45,7 @@ status: active
 | 交易值 | 未赋值 → `tradable` 默认 0 | [挂件](../../../raw/current/scripts/prefabs/dustmeringue.lua#L42-L42)、[默认值](../../../raw/current/scripts/components/tradable.lua#L1-L3) |
 | 鲜度 | 无 `perishable` 组件，永不腐坏 | [构造段](../../../raw/current/scripts/prefabs/dustmeringue.lua#L39-L55) |
 
-采集册的 `hungervalue=12.5`、`healthvalue=10`、`sanityvalue=0` 印证"生命与理智由组件默认值补上"。[采集册](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L453-L453)
+采集册的 `hungervalue=12.5`、`healthvalue=10`、`sanityvalue=0` 印证"生命与理智由组件默认值补上"。[采集册](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L455)
 
 ## 标签与消费端
 
@@ -75,21 +75,22 @@ status: active
 | 组件：`eater`（消费端） | 三维按 `GetHealth`／`GetHunger`／`sanityvalue` 结算；食性匹配走 `edible_ELEMENTAL` | 尘蛾等元素食性生物 | [[reference/components/eater]]；[结算](../../../raw/current/scripts/components/eater.lua#L213-L234)、[匹配](../../../raw/current/scripts/components/eater.lua#L288-L302) |
 | 组件：`stackable`／`tradable` | 40 叠；金值默认 0 | 主模拟 | [[reference/components/stackable]]、[[reference/components/tradable]]；[接线](../../../raw/current/scripts/prefabs/dustmeringue.lua#L42-L45) |
 | 组件：`bait` | 组件本身不判定生物，只登记"当前占用它的陷阱"；可作陷阱饵，自身被吃／被偷／被拿起时通知陷阱 | 主模拟；`bait.trap` 由陷阱写入 | [[reference/components/bait]]、[[reference/components/trap]]；[挂载](../../../raw/current/scripts/prefabs/dustmeringue.lua#L53-L53) |
-| 组件：`hauntable` | `MakeHauntableLaunchAndSmash` → 只挂 `hauntable`，作祟时抛飞（smash 分支被注释） | 主模拟 | [[reference/components/hauntable]]；[helper](../../../raw/current/scripts/standardcomponents.lua#L1071-L1105) |
+| 组件：`hauntable` | `MakeHauntableLaunchAndSmash` → 挂 `hauntable`，作祟回调抛飞后返回 true | 主模拟 | [[reference/components/hauntable]]；[helper](../../../raw/current/scripts/standardcomponents.lua#L1064-L1102) |
 | 关联 Prefab：`dustmoth` | 喂食对象；喂后尝试掉蓝图（可能失败：无玩家／附近已有／已学会） | 服务端；需要先未充能且手上无物 | [[reference/prefabs/dustmoth|尘蛾]]；掉蓝图见 [[reference/prefabs/blueprints|蓝图与建造计划]]；[接收](../../../raw/current/scripts/prefabs/dustmoth.lua#L62-L66) |
 | 关联 Prefab：`refined_dust` | 锅配方唯一必需的命名食材，简中名 **尘土块** | 配方 `test` 只数它的份数，但锅还要 4 格全满 | `preparednonfoods.lua`；[配方](../../../raw/current/scripts/preparednonfoods.lua#L29-L33)、[满格](../../../raw/current/scripts/components/stewer.lua#L122-L124) |
 | 资源：`cook_pot_food6.zip` | build `cook_pot_food6`＋`swap_food` 符号，物品图也复用它 | 原版资源，不随页分发 | [assets](../../../raw/current/scripts/prefabs/dustmeringue.lua#L1-L4)、[换符号](../../../raw/current/scripts/prefabs/dustmeringue.lua#L25-L26) |
 
 ## 常见陷阱与限制
 
-- **误区：吃到它回 0 血／采集册数据等于实体字段。** `fn` 没写 `healthvalue`，`edible` 默认 10；配方表的 `health = 0` 只喂烹饪书，采集册也记 10——两处数值要一起改，否则书与实际对不上。[构造](../../../raw/current/scripts/prefabs/dustmeringue.lua#L39-L42)、[默认值](../../../raw/current/scripts/components/edible.lua#L21-L23)、[采集册](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L453-L453)、[配方表](../../../raw/current/scripts/preparednonfoods.lua#L40-L42)
+- **误区：吃到它回 0 血／采集册数据等于实体字段。** `fn` 没写 `healthvalue`，`edible` 默认 10；配方表的 `health = 0` 只喂烹饪书，采集册也记 10——两处数值要一起改，否则书与实际对不上。[构造](../../../raw/current/scripts/prefabs/dustmeringue.lua#L39-L42)、[默认值](../../../raw/current/scripts/components/edible.lua#L21-L23)、[采集册](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L455)、[配方表](../../../raw/current/scripts/preparednonfoods.lua#L40-L42)
 - **误区：它会腐烂。** 构造段没有 `perishable`，配方表还显式写 `perishtime = nil`，所以放多久都不坏。[构造](../../../raw/current/scripts/prefabs/dustmeringue.lua#L39-L55)、[配方](../../../raw/current/scripts/preparednonfoods.lua#L34-L34)
-- **边界：`MakeHauntableLaunchAndSmash` 的 "Smash" 名不副实。** helper 里粉碎分支整段被注释，本 build 只 `Launch`。[helper](../../../raw/current/scripts/standardcomponents.lua#L1071-L1105)
+- **边界：`MakeHauntableLaunchAndSmash` 的 "Smash" 名不副实。** 回调调用 `Launch` 抛飞物品，不做粉碎处理。[helper](../../../raw/current/scripts/standardcomponents.lua#L1064-L1102)
 - **边界：只有进玩家背包才记烹饪书。** 触发点是 `onputininventory` 而不是 `oneaten`：拾取时 owner 是玩家会记；放箱子时 owner 是容器、被喂时是生物，都不记；**整堆并入已有堆叠**也不记——以是否触发 `OnPutInInventory` 为准，整堆并入不触发。[推事件](../../../raw/current/scripts/prefabs/dustmeringue.lua#L55-L55)、[容器传 owner](../../../raw/current/scripts/components/container.lua#L537-L546)、[事件参数](../../../raw/current/scripts/components/inventoryitem.lua#L348-L360)、[处理](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L915-L920)、[玩家监听](../../../raw/current/scripts/prefabs/player_common.lua#L689-L689)
 - **未核验**：未运行游戏；`priority = 100` 与其他锅配方的优先级冲突、以及尘蛾"充能—修巢—掉蓝图"的完整时序未逐帧核对。
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。MakeHauntableLaunchAndSmash 使用共享抛飞回调，返回真且不砸碎物品。仅静态核对，未实机测试。
 - 源码审阅：2026-11-09，Steam buildid 26474873。通读 `prefabs/dustmeringue.lua` 全文（60 行）；核对 `preparednonfoods` 条目与三锅注册、`edible`／`eater` 默认值与结算、`tradable` 默认金值、`bait`／`trap` 取饵、`MakeHauntableLaunchAndSmash`、`stewer:CanCook` 与 `inventory` 入包；去向核对 `dustmoth` 接收／食性／`OnEat`／蓝图、`SGdustmoth` 的 `idle`→`sneeze`、`molebrain` 偷饵、`cave.lua` 声明、`learncookbookstats`；`tuning` 与 `scrapbookdata` 一致。
 - 名称核验：`languages/chinese_s.po` 的 `NAMES.DUSTMERINGUE`＝琥珀美食。
 - 未覆盖：`refined_dust` 取得途径、尘蛾巢穴修复、蓝图重复概率。

@@ -1,12 +1,12 @@
 ---
 title: "leader"
 created: "2026-10-12"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "管理主人的随从登记、战斗目标建议与忠诚增量倍率，区分普通随从和物品关联随从。"
 aliases: ["招募随从", "喂食忠诚收益", "随从数量", "主人战斗目标", "leader"]
 tags: [component, creature, mechanism, callback, lifecycle]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/leader.lua", "components/follower.lua", "prefabs/player_common.lua", "prefabs/pigman.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：主人端的随从集合与协作通知；随从端归属／忠诚时间在 [[reference/components/follower]]，移动另需 Brain／[[reference/components/locomotor]]。[leader.lua:15](../../../raw/current/scripts/components/leader.lua#L15 [follower.lua:293](../../../raw/current/scripts/components/follower.lua#L293
 - 优先使用：已具 follower 的实体用 `AddFollower`；增加未来喂食忠诚收益可配置 `loyaltyeffectiveness`，不直接延长现有倒计时。[leader.lua:189](../../../raw/current/scripts/components/leader.lua#L189 [follower.lua:365](../../../raw/current/scripts/components/follower.lua#L365
 - 重要副作用：登记会 SetLeader、向随从发 startfollowing、调主人回调并监听随从死亡／移除；主人受击／新目标可向随从建议战斗目标。[leader.lua:189](../../../raw/current/scripts/components/leader.lua#L189 [leader.lua:50](../../../raw/current/scripts/components/leader.lua#L50 [leader.lua:152](../../../raw/current/scripts/components/leader.lua#L152
-- 修改边界：服务端关系管理；不替代招募资格检查、Brain、忠诚上限或跟随距离；人物原有回调应保留。[pigman.lua:93](../../../raw/current/scripts/prefabs/pigman.lua#L93 [player_common.lua:2799](../../../raw/current/scripts/prefabs/player_common.lua#L2799
+- 修改边界：服务端关系管理；不替代招募资格检查、Brain、忠诚上限或跟随距离；人物原有回调应保留。[pigman.lua:93](../../../raw/current/scripts/prefabs/pigman.lua#L93 [player_common.lua:2800](../../../raw/current/scripts/prefabs/player_common.lua#L2800
 
 ## 关键接口
 
@@ -30,7 +30,7 @@ status: active
 | `RemoveFollower(ent)`／`RemoveAllFollowers()` | 单实体／无参数 | 清普通集合／监听，onremovefollower → 随从 stopfollowing → SetLeader(nil)；All 只遍历普通集合。[leader.lua:170](../../../raw/current/scripts/components/leader.lua#L170 [leader.lua:240](../../../raw/current/scripts/components/leader.lua#L240 |
 | `GetNumFollowers()`／`CountFollowers(tag?)` | 数量 | 无 tag 只普通随从；有 tag 时遍历普通与 itemfollowers。两集合语义不同，不能混用统计口径。[leader.lua:65](../../../raw/current/scripts/components/leader.lua#L65 |
 | `IsFollower(ent)`／`GetFollowersByTag(tag)` | boolean／实体数组 | 包含两个集合；GetFollowersByTag(nil) 返回空表。[leader.lua:46](../../../raw/current/scripts/components/leader.lua#L46 [leader.lua:88](../../../raw/current/scripts/components/leader.lua#L88 |
-| `onfolloweradded`／`onremovefollower` | `(主人inst, 随从ent)` | 单槽替换；人物已有回调，不为追加效果直接覆盖。[leader.lua:178](../../../raw/current/scripts/components/leader.lua#L178 [leader.lua:197](../../../raw/current/scripts/components/leader.lua#L197 [player_common.lua:2800](../../../raw/current/scripts/prefabs/player_common.lua#L2800 |
+| `onfolloweradded`／`onremovefollower` | `(主人inst, 随从ent)` | 单槽替换；人物已有回调，不为追加效果直接覆盖。[leader.lua:178](../../../raw/current/scripts/components/leader.lua#L178 [leader.lua:197](../../../raw/current/scripts/components/leader.lua#L197 [player_common.lua:2801](../../../raw/current/scripts/prefabs/player_common.lua#L2801 |
 | `loyaltyeffectiveness` | 可选数值倍率，未赋默认值 | follower:AddLoyaltyTime 先乘此值，再按随从 maxfollowtime 封顶；不是忠诚上限或时间流速。[follower.lua:370](../../../raw/current/scripts/components/follower.lua#L370 |
 | `AddItemFollower(ent)`／`RemoveItemFollower(ent)` | 实体 | 仅维护临时集合／数量，不 SetLeader；由物品归属协作使用，不能当普通招募捷径。[leader.lua:218](../../../raw/current/scripts/components/leader.lua#L218 [follower.lua:279](../../../raw/current/scripts/components/follower.lua#L279 |
 
@@ -44,7 +44,7 @@ status: active
 
 ### 人物未来喂食忠诚收益乘二
 
-目标模组 `modmain.lua`，所有人物的已有 leader 增量倍率设 2；不新增组件、回调或资源。AddPlayerPostInit 及原人物配置见 [modutil.lua:586](../../../raw/current/scripts/modutil.lua#L586)、[player_common.lua:2799](../../../raw/current/scripts/prefabs/player_common.lua#L2799)。
+目标模组 `modmain.lua`，所有人物的已有 leader 增量倍率设 2；不新增组件、回调或资源。AddPlayerPostInit 及原人物配置见 [modutil.lua:586](../../../raw/current/scripts/modutil.lua#L586)、[player_common.lua:2800](../../../raw/current/scripts/prefabs/player_common.lua#L2800)。
 
 ```lua
 AddPlayerPostInit(function(inst)
@@ -78,3 +78,4 @@ end)
 相关：[[reference/components/follower#关键接口]]；[[reference/components/combat#关键接口]]；[[reference/components/trader#关键接口]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

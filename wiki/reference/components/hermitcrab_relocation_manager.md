@@ -1,12 +1,12 @@
 ---
 title: "hermitcrab_relocation_manager"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "世界级隐士蟹（珍珠）整家搬家管理器：按猴女王到猴岛传送门的方位旋转变换 setpiece 布局，并把珍珠的家当分批传送到位。"
 aliases: ["隐士蟹搬家", "珍珠搬迁", "hermitcrab_relocation_manager 组件"]
 tags: [component, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: standard
 sources: ["components/hermitcrab_relocation_manager.lua", "prefabs/forest.lua", "prefabs/hermitcrab_relocation_kit.lua", "components/wagpunk_arena_manager.lua"]
 reliability: verified
@@ -47,7 +47,7 @@ status: active
 
 ### 查询珍珠及其家当（装饰评分、周边判定）
 
-- 前提与选择：世界为 forest 才有本组件（prefabs/forest.lua:715）；查询方须容忍 nil（如 standardcomponents.lua:1974-1976 的 `IsWithinHermitCrabArea` 先判组件与 house 存在）。
+- 前提与选择：世界为 forest 才有本组件（prefabs/forest.lua:718）；查询方须容忍 nil（如 standardcomponents.lua:1768-1774 的 `IsWithinHermitCrabArea` 先判组件与 house 存在）。
 - 生效与撤销：注册依赖原版实体的 `ms_register_*` 世界事件，mod 新增实体若不推事件则不会进入 `pearlsentities`，也就不参与传送。
 
 ```lua
@@ -57,7 +57,7 @@ local function GetPearlsHouseSafe()
 end
 ```
 
-- 调整与验证：仅读取，无副作用；原版消费方见 hermitcrab_shell.lua:103-104、hermitcrab_teashop.lua:75、shellweaver.lua:129。
+- 调整与验证：仅读取，无副作用；原版消费方见 hermitcrab_shell.lua:103-104、hermitcrab_teashop.lua:76-78、shellweaver.lua:129。
 
 ## 常见陷阱与限制
 
@@ -71,3 +71,4 @@ end
 - 源码审阅：2026-10-28，steam-buildid:26230496，通读组件全部 490 行；挂载点 forest.lua:715、kit 部署门 hermitcrab_relocation_kit.lua:91-93/:148、任务触发 wagpunk_arena_manager.lua:991-993/:1854、事件源 hermitcrab.lua:2107 与 SGhermitcrab.lua:999 逐行核对。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

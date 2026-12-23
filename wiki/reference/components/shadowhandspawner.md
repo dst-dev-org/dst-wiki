@@ -1,12 +1,12 @@
 ---
 title: "shadowhandspawner"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "夜晚按玩家调度暗影之手（shadowhand）与船上 waveyjones 的世界级生成器，含年龄、理智、虚拟房间门禁与按火焰数量上限。"
 aliases: ["shadowhandspawner", "暗影之手生成器", "查理之手", "影子手刷怪", "waveyjones 生成"]
 tags: [component, creature, lifecycle]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/shadowhandspawner.lua", "prefabs/cave.lua", "prefabs/forest.lua", "brains/waveyjoneshandbrain.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：主模拟世界的夜间暗影之手调度器，构造即断言 `TheWorld.ismastersim`；原版在洞穴与森林的 master_postinit 安装。按玩家挂任务，在火边生成 `shadowhand`，或在合格船只上放置 `waveyjones_marker`。[断言](../../../raw/current/scripts/components/shadowhandspawner.lua#L7) [洞穴安装](../../../raw/current/scripts/prefabs/cave.lua#L521) [森林安装](../../../raw/current/scripts/prefabs/forest.lua#L661)
+- 职责与适用：主模拟世界的夜间暗影之手调度器，构造即断言 `TheWorld.ismastersim`；原版在洞穴与森林的 master_postinit 安装。按玩家挂任务，在火边生成 `shadowhand`，或在合格船只上放置 `waveyjones_marker`。[断言](../../../raw/current/scripts/components/shadowhandspawner.lua#L7) [洞穴安装](../../../raw/current/scripts/prefabs/cave.lua#L521) [森林安装](../../../raw/current/scripts/prefabs/forest.lua#L664)
 - 优先使用：想改生成节奏只能改文件顶部常量（构造后无可改公开参数）：间隔 `INTERVAL/VARIANCE`、重试 `RETRY_INTERVAL/RETRY_VARIANCE`、首次门槛 `INITIAL_SPAWN_THRESHOLD`、单火上限 `MAX_HANDS_PER_FIRE`。[常量](../../../raw/current/scripts/components/shadowhandspawner.lua#L13-L18)
 - 重要副作用：组件把 `checkwaveyjonestarget` 等方法直接挂到世界实体上，被 waveyjones 手的大脑消费；`_boattargets` 按动作目标 GUID 预约。合格船上已有 `_boats[boat.GUID]` 登记时才会顺延 marker 生成。[预留接口](../../../raw/current/scripts/components/shadowhandspawner.lua#L288-L302) [船只生成门](../../../raw/current/scripts/components/shadowhandspawner.lua#L148-L161) [大脑消费](../../../raw/current/scripts/brains/waveyjoneshandbrain.lua#L80)
 - 修改边界：任务挂在玩家实体上，玩家离开即取消；组件自身无 OnSave/OnLoad、无 OnRemoveFromEntity，移除组件不会撤销已挂任务或已生成实体。[任务生命周期](../../../raw/current/scripts/components/shadowhandspawner.lua#L209-L226)
@@ -81,3 +81,4 @@ end
 
 相关：[[reference/components/shadowcreaturespawner]]、[[reference/components/brightmarespawner]]、[[reference/components/groundshadowhandler]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

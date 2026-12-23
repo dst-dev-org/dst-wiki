@@ -1,7 +1,7 @@
 ---
 title: 环境影响与防护组件索引
 created: 2026-10-27
-updated: 2026-10-29
+updated: 2026-12-20
 type: index
 tags: [overview]
 ---
@@ -42,8 +42,8 @@ tags: [overview]
 | 页面入口 | 需求摘要 | 别名 / 状态 |
 |---|---|---|
 | [[reference/components/freezable]] | 寒冷积累／冻结抗性、两段解冻、受击打碎与 SG 协作 | 冰杖冻结、冻结抗性、解冻 / active |
-| [[reference/components/nonslipgrituser]] | 持有者侧防滑来源集合，供电滑状态消费 | 防滑来源、nonslipgrituser / active |
-| [[reference/components/nonslipgritpool]] | 地面防滑区域的位置判定、滑脚消费者与宿主过期清理，区别随身砂来源 | 地面防滑砂池、防滑区域、IsGritAtPosition / active |
+| [[reference/components/nonslipgrituser]] | 持有者侧防滑来源集合，供打滑累计分支选择一件防滑物品消耗 | 防滑来源、nonslipgrituser / active |
+| [[reference/components/nonslipgritpool]] | 地面防滑池的覆盖判定、滑度衰减与到期清理，区别随身防滑物品 | 地面防滑砂池、防滑区域、IsGritAtPosition / active |
 | [[reference/components/slipperyfeet]] | 角色滑度累计／衰减、冰面与具名来源、事件及 SG 跌倒协作 | 冰面打滑、滑脚状态、滑度倍率 / active |
 | [[reference/components/slipperyfeettarget]] | 滑面位置检测与倍率、物理半径和自定义形状，供角色附近搜索消费 | 企鹅冰面、池塘滑面、滑面范围 / active |
 | [[reference/components/inkable]] | 人物附墨倒计时、网络脉冲与效果，区分转移和屏幕遮罩 | 鱿鱼墨水、附墨状态、deinked / active |

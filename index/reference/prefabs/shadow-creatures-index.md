@@ -1,7 +1,7 @@
 ---
 title: 梦魇与暗影生物
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-20
 type: index
 tags: [overview]
 ---
@@ -16,6 +16,6 @@ tags: [overview]
 | [[reference/prefabs/ruins-shadelings|休憩恐惧、熔合暗影与绝望螨]] | 查座椅生成、唤醒掉落、暗影裂隙退场和绝望螨何时爆炸 | ruins_shadeling、fused_shadeling、fused_shadeling_bomb、遗迹椅暗影 / active |
 | [[reference/prefabs/shadowthrall-mouth-wings|墨荒的巨口与双翼]] | 查两种队伍的生成、索敌与预约、召唤退场及战利品 | shadowthrall_mouth、shadowthrall_wings、墨荒巨口、墨荒双翼、狞笑、尖叫 / active |
 | [[reference/prefabs/shadowthrall-hands-horns|墨荒（双手与犄角）]] | 查裂缝三槽、索敌留敌、暗影憎恶召唤、清场和正常掉落。 | shadowthrall_hands、shadowthrall_horns、墨荒、双手墨荒、犄角墨荒、躁动、刮擦、裂影仆从的手和角、墨荒什么时候掉落 / active |
-| [[reference/prefabs/shadowthrall-parasite-centipede|虚空面具与巨荒蜈]] | 查游离面具、宿主附身和复活分流。巨荒蜈洞穴布点在模拟休眠时处理裂隙池的待生或清退请求，控制器统管成链、受伤与清理 | shadowthrall_parasite、shadowthrall_centipede_head、shadowthrall_centipede_body、shadowthrall_centipede_controller、shadowthrall_centipede_spawner、暗域先驱、涟漪 / active |
+| [[reference/prefabs/shadowthrall-parasite-centipede|虚空面具与巨荒蜈]] | 查游离面具、宿主附身和复活分流。巨荒蜈洞穴布点在开关开启且模拟休眠时处理待生或清退请求，控制器统管成链、受伤与清理 | shadowthrall_parasite、shadowthrall_centipede_head、shadowthrall_centipede_body、shadowthrall_centipede_controller、shadowthrall_centipede_spawner、暗域先驱、涟漪 / active |
 
 返回 [[index/reference/prefabs/creatures-and-companions-index|生物与伙伴]]。

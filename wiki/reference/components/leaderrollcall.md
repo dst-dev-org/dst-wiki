@@ -1,12 +1,12 @@
 ---
 title: "leaderrollcall"
 created: "2026-10-26"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "以持有者或自身为主人定期招募合格猪人／鱼人、补充已有随从忠诚，并可共用扫描照料农作物。"
 aliases: ["点名招募随从", "独奏乐器招募", "范围招募猪人鱼人", "leaderrollcall"]
 tags: [component, lifecycle, callback, creature]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/leaderrollcall.lua", "components/leader.lua", "components/follower.lua", "componentutil.lua", "entityscript.lua", "prefabs/onemanband.lua", "prefabs/merm.lua", "wx78_moduledefs.lua"]
 reliability: verified
 validation: source-reviewed
@@ -43,7 +43,7 @@ status: active
 3. 照料走上述分支的 `elseif`：候选必须没有 follower，且启用照料、有 farmplanttendable。启用照料后，即便随从已满也继续扫描，调用 `TendTo(leader)`。[leaderrollcall.lua:137](../../../raw/current/scripts/components/leaderrollcall.lua#L137
 4. 随后另遍历 `leader.followers`，具有上述任一标签且 `CanBeRollCalled` 通过就输入 5 秒忠诚。这里不再检查半径、招募上限或扫描排除标签。实际增加仍受 follower 的 neverexpire、主人 loyaltyeffectiveness 与 maxfollowtime 限制，不能将输入 5 秒当成必然净增 5 秒。[leaderrollcall.lua:146](../../../raw/current/scripts/components/leaderrollcall.lua#L146 [follower.lua:365](../../../raw/current/scripts/components/follower.lua#L365
 
-`CanBeRollCalled` 会先拒绝“主人自身具有本组件但未启用”的情形，再调用随从的 `canberollcalledfn`，未设置回调则放行。鱼人 Prefab 就设置了该回调，按月亮／暗影追随技能、鱼人守卫身份或鱼人王存在等条件判断；不能只按扫描标签认定所有鱼人都可招募。[follower.lua:201](../../../raw/current/scripts/components/follower.lua#L201 [merm.lua:935](../../../raw/current/scripts/prefabs/merm.lua#L935 [merm.lua:1095](../../../raw/current/scripts/prefabs/merm.lua#L1095
+`CanBeRollCalled` 会先拒绝“主人自身具有本组件但未启用”的情形，再调用随从的 `canberollcalledfn`，未设置回调则放行。鱼人 Prefab 就设置了该回调，按月亮／暗影追随技能、鱼人守卫身份或鱼人王存在等条件判断；不能只按扫描标签认定所有鱼人都可招募。[follower.lua:201](../../../raw/current/scripts/components/follower.lua#L201 [merm.lua:961-976](../../../raw/current/scripts/prefabs/merm.lua#L961-L976 [merm.lua:1126](../../../raw/current/scripts/prefabs/merm.lua#L1126
 
 ### 物品持有者、移除与保存边界
 
@@ -78,3 +78,4 @@ leader 的 `IsRollCalling()` 将自身启用状态与外部来源合并；该标
 相关：[[reference/components/leader]]；[[reference/components/follower]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

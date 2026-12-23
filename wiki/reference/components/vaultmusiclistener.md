@@ -1,12 +1,12 @@
 ---
 title: "vaultmusiclistener"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "洞穴玩家的宝库音乐监听器：按 changearea 区块 ID 与守卫仇恨状态驱动分档战斗音乐事件。"
 aliases: ["宝库音乐监听", "vault 战斗音乐", "vaultmusiclistener"]
 tags: [component]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/vaultmusiclistener.lua", "prefabs/player_common.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ size_class: simple
 ## 快速判断
 
 - 职责与适用：仅洞穴世界为本地活跃玩家安装（`TheWorld:HasTag("cave")` 分支，[安装](../../../raw/current/scripts/prefabs/player_common.lua#L722-L730)），监听玩家 `changearea` 与宝库守卫仇恨，把音乐层级打包成 `triggeredevent` 事件交给动态音乐系统（[推送](../../../raw/current/scripts/components/vaultmusiclistener.lua#L97)）。
-- 优先使用：想触发同款分档危险音乐时参照其 `PushEvent("triggeredevent", {name, level, duration})` 协议；消费端是 `dynamicmusic`（[消费](../../../raw/current/scripts/components/dynamicmusic.lua#L761)）。
+- 优先使用：想触发同款分档危险音乐时参照其 `PushEvent("triggeredevent", {name, level, duration})` 协议；消费端是 `dynamicmusic`（[消费](../../../raw/current/scripts/components/dynamicmusic.lua#L775)）。
 - 重要副作用：进入 ID 含 `Vault_Vault` 的区块即 `StartVaultMusic()`，离开发声区块或坠虚空自动停止（[区域判定](../../../raw/current/scripts/components/vaultmusiclistener.lua#L1-L16)）。
 - 修改边界：组件本身不发声，只推事件；音乐淡出缓冲用 1 秒/3 秒的静默过渡（[状态机](../../../raw/current/scripts/components/vaultmusiclistener.lua#L61-L99)）。
 
@@ -38,7 +38,7 @@ size_class: simple
 
 - 前提与选择：玩家端任意系统可直接向玩家推 `triggeredevent`，无需本组件；原版 alterguardian/beequeen 也是直接推（[例](../../../raw/current/scripts/prefabs/beequeen.lua#L351)）。
 - 生效与撤销：`name="vault", level=2/3`；`duration` 仅在回落层给 5，战斗层为 nil。
-- 原版依据：`dynamicmusic` 的 `StartTriggeredDanger` 按事件名取配置并播层（[消费](../../../raw/current/scripts/components/dynamicmusic.lua#L761)）。
+- 原版依据：`dynamicmusic` 的 `StartTriggeredDanger` 按事件名取配置并播层（[消费](../../../raw/current/scripts/components/dynamicmusic.lua#L775)）。
 
 ```lua
 -- 服务器脚本内对本地玩家触发一次危险音乐（客户端判定 ThePlayer 亦可）
@@ -58,3 +58,4 @@ player:PushEvent("triggeredevent", { name = "vault", level = 3 })
 - 源码审阅：2026-10-28，steam-buildid:26230496，覆盖组件全文、player_common 安装/移除点与 dynamicmusic 消费点；未运行游戏。
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

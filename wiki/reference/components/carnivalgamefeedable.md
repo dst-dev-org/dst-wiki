@@ -1,12 +1,12 @@
 ---
 title: "carnivalgamefeedable"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "嘉年华喂鸡巢的可喂开关：enabled 赋值即同步 carnivalgame_canfeed 标签，OnFeed 回调承载喂食结果。"
 aliases: ["嘉年华游戏可喂目标", "喂鸡巢可喂状态", "carnivalgamefeedable"]
 tags: [component, callback, actions]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/carnivalgamefeedable.lua", "prefabs/carnivalgame_feedchicks.lua", "stategraphs/SGcarnivalgame_feedchicks_nest.lua", "actions.lua", "class.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ size_class: simple
 
 - 职责与适用：给游戏目标提供"是否接受喂食"开关与喂食回调；宿主是嘉年华游戏巢（`carnivalgame_feedchicks_nest`）。`enabled` 赋值即增删 `carnivalgame_canfeed` 标签（Class onset 回调），客户端凭标签看到可喂候选。[字段回调](../../../raw/current/scripts/components/carnivalgamefeedable.lua#L9-L19)、[onset 机制](../../../raw/current/scripts/class.lua#L36-L43)
 - 优先使用：主机侧设 `OnFeed`，用 `enabled` 开关喂食窗口——原版由巢状态机在 hungry_loop 进出时置位／复位（[置位](../../../raw/current/scripts/stategraphs/SGcarnivalgame_feedchicks_nest.lua#L100-L104)、[复位](../../../raw/current/scripts/stategraphs/SGcarnivalgame_feedchicks_nest.lua#L121-L123)）。
-- 重要副作用：动作层在 `enabled=false` 时返回 false 与 "TOO_LATE"，喂食被拒绝；`DoFeed` 只转调 `OnFeed`，不做其他校验。[动作](../../../raw/current/scripts/actions.lua#L2459-L2464)
+- 重要副作用：动作层在 `enabled=false` 时返回 false 与 "TOO_LATE"，喂食被拒绝；`DoFeed` 只转调 `OnFeed`，不做其他校验。[动作](../../../raw/current/scripts/actions.lua#L2460-L2465)
 - 修改边界：组件加在 mastersim 判定之后，仅主机持有；无存读钩子，`enabled` 状态靠巢状态机每轮重建。
 
 ## 关键接口
@@ -51,7 +51,7 @@ inst.components.carnivalgamefeedable.enabled = true
 
 ## 常见陷阱与限制
 
-- **直接调用 DoFeed 不查 enabled**：动作层才检查 `enabled`（[检查](../../../raw/current/scripts/actions.lua#L2461-L2462)）；服务端逻辑直接调 `DoFeed` 会绕开 TOO_LATE 判定。
+- **直接调用 DoFeed 不查 enabled**：动作层才检查 `enabled`（[检查](../../../raw/current/scripts/actions.lua#L2462-L2463)）；服务端逻辑直接调 `DoFeed` 会绕开 TOO_LATE 判定。
 - **enabled 不约束喂食对象**：OnFeed 原版实现忽略 `item` 参数种类，任何带 [[reference/components/carnivalgameitem]] 的物品都能喂中；要限制物品需在 OnFeed 自行校验。
 - **候选依赖标签而非组件存在**：客户端没有本组件（主机侧私有），动作候选只看 `carnivalgame_canfeed` 标签；漏开 `enabled` 时动作根本不出现。
 
@@ -61,3 +61,4 @@ inst.components.carnivalgamefeedable.enabled = true
 - 结构检查：本批 validate_page、validate_source_links 及示例 lua 语法探测（见批级记录）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

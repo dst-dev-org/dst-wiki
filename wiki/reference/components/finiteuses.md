@@ -1,12 +1,12 @@
 ---
 title: finiteuses
 created: "2026-10-11"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "按动作或显式调用消耗次数，配置耗尽回调并保存剩余次数。"
 aliases: ["有限使用次数", "工具耐久", "按次消耗", "finiteuses"]
 tags: [component, item, equipment, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/finiteuses.lua", "class.lua", "entityscript.lua", "bufferedaction.lua", "actions.lua", "components/weapon.lua", "prefabs/axe.lua", "prefabs/oar.lua", "prefabs/wateringcan.lua", "modutil.lua", "mainfunctions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -67,19 +67,19 @@ end)
 
 ### 原版不同消费模式
 
-动作工具：[axe.lua:112](../../../raw/current/scripts/prefabs/axe.lua#L112 配 CHOP；回调修正：[oar.lua:57](../../../raw/current/scripts/prefabs/oar.lua#L57)、[:137](../../../raw/current/scripts/prefabs/oar.lua#L137) 修正划船耗次；非满初态：[wateringcan.lua:146](../../../raw/current/scripts/prefabs/wateringcan.lua#L146)。只选不同模式，无完整引用清单。
+动作工具：[axe.lua:112](../../../raw/current/scripts/prefabs/axe.lua#L112 配 CHOP；回调修正：[oar.lua:57](../../../raw/current/scripts/prefabs/oar.lua#L57)、[:137](../../../raw/current/scripts/prefabs/oar.lua#L137) 修正划船耗次；非满初态：[wateringcan.lua:145](../../../raw/current/scripts/prefabs/wateringcan.lua#L145)。只选不同模式，无完整引用清单。
 
 ## 常见陷阱与限制
 
 - **只改上限**：`SetMaxUses` 不重置当前值；新物品要满次数时同时 `SetUses`。直接写 current 不发百分比事件或耗尽回调，优先用方法。[finiteuses.lua:60](../../../raw/current/scripts/components/finiteuses.lua#L60
 - **耗尽事件时序**：先发百分比事件，再把非正次数归零；传入负数时事件 payload 可能为负。onfinished 只在正到非正转换触发，组件不自动删实体；斧头通过 `SetOnFinished(inst.Remove)` 实现删除。[finiteuses.lua:64](../../../raw/current/scripts/components/finiteuses.lua#L64)、[axe.lua:115](../../../raw/current/scripts/prefabs/axe.lua#L115
 - **攻击没有经过动作回调**：`OnUsedAsItem` 有消耗映射才先乘 efficientuser 倍率，再调用修正函数；武器攻击在自己的 OnAttack 先算 ATTACK 倍率，再直接 `Use`，不会调用动作消费修正函数。修改该回调不能统一修改全部手动／攻击扣次；消费者区别见 [[reference/components/efficientuser#倍率实际作用在哪里]]。[finiteuses.lua:101](../../../raw/current/scripts/components/finiteuses.lua#L101)、[weapon.lua:111](../../../raw/current/scripts/components/weapon.lua#L111
-- **非满初始状态的存档**：OnSave 默认满次数时无返回值；初始为空但可补满的物品需考虑 `SetDoesNotStartFull(true)`，原版 wateringcan 如此配置。[finiteuses.lua:44](../../../raw/current/scripts/components/finiteuses.lua#L44)、[wateringcan.lua:146](../../../raw/current/scripts/prefabs/wateringcan.lua#L146
+- **非满初始状态的存档**：OnSave 默认满次数时无返回值；初始为空但可补满的物品需考虑 `SetDoesNotStartFull(true)`，原版 wateringcan 如此配置。[finiteuses.lua:44](../../../raw/current/scripts/components/finiteuses.lua#L44)、[wateringcan.lua:145](../../../raw/current/scripts/prefabs/wateringcan.lua#L145
 - **范围由调用方负责**：SetPercent 不夹在 0～1，SetUses 不限制上限；确保 total 为正并按实际场景约束输入。[finiteuses.lua:64](../../../raw/current/scripts/components/finiteuses.lua#L64)、[:116](../../../raw/current/scripts/components/finiteuses.lua#L116)
 
 ## 生命周期
 
-- 真实钩子：OnSave 返回 `{uses=current}` 或不返回；OnLoad 需非空表，可选 uses 存在才应用；OnRemoveFromEntity 仅移标签。宿主按方法存在性分派，不意味着此组件实现 OnUpdate 等公共编辑器钩子。[entityscript.lua:670](../../../raw/current/scripts/entityscript.lua#L670)、[:1928](../../../raw/current/scripts/entityscript.lua#L1928)、[:2005](../../../raw/current/scripts/entityscript.lua#L2005)
+- 真实钩子：OnSave 返回 `{uses=current}` 或不返回；OnLoad 需非空表，可选 uses 存在才应用；OnRemoveFromEntity 仅移标签。宿主按方法存在性分派，不意味着此组件实现 OnUpdate 等公共编辑器钩子。[entityscript.lua:670](../../../raw/current/scripts/entityscript.lua#L670)、[:1936](../../../raw/current/scripts/entityscript.lua#L1936)、[:2013](../../../raw/current/scripts/entityscript.lua#L2013)
 
 ## 验证记录
 
@@ -93,3 +93,4 @@ end)
 
 相关：[[reference/components/tool|工作动作与效率]]；[[reference/components/weapon|攻击扣次]]；[[reference/components/fueled|时间耐久]]；[[reference/components/rechargeable|自动恢复]]；[[reference/components/stackable|实体件数]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

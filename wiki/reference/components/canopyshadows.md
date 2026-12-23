@@ -1,7 +1,7 @@
 ---
 title: "canopyshadows"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "在树冠宿主周围按 4 单位网格铺叶子遮阴贴图（ShadeRenderer），用全局引用计数让重叠树冠共享遮阴。"
 aliases: ["树冠遮阴", "叶子阴影", "canopyshadows"]
@@ -27,7 +27,7 @@ size_class: simple
 
 | 接口／字段 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
-| `range` | `number`，默认 `math.floor(TUNING.SHADE_CANOPY_RANGE/4)`（tuning.lua:6334 为 28，即 7 格） | 方形枚举半径，圆形判定后落点对齐 `floor(坐标/4)*4+2` 网格；海洋树用 `SHADE_CANOPY_RANGE_SMALL`（22→5 格）（[消费](../../../raw/current/scripts/prefabs/oceantree_pillar.lua#L553-L554)）。[构造](../../../raw/current/scripts/components/canopyshadows.lua#L13) |
+| `range` | `number`，默认 `math.floor(TUNING.SHADE_CANOPY_RANGE/4)`（tuning.lua:6353 为 28，即 7 格） | 方形枚举半径，圆形判定后落点对齐 `floor(坐标/4)*4+2` 网格；海洋树用 `SHADE_CANOPY_RANGE_SMALL`（22→5 格）（[消费](../../../raw/current/scripts/prefabs/oceantree_pillar.lua#L553-L554)）。[构造](../../../raw/current/scripts/components/canopyshadows.lua#L13) |
 | `GenerateCanopyShadowPositions()` | 无参数 | 80% 随机率、`range²` 圆内生成候选点并累计 `refs`（[实现](../../../raw/current/scripts/components/canopyshadows.lua#L30-L51)）。 |
 | `SpawnShadows()` / `DespawnShadows(ignore_entity_sleep)` | 无参 / `boolean` | 按 `spawnrefs` 增删 ShadeRenderer 贴图；首个引用才真建（[铺放](../../../raw/current/scripts/components/canopyshadows.lua#L77-L90)、[回收](../../../raw/current/scripts/components/canopyshadows.lua#L92-L106)）。 |
 | `RemoveCanopyShadowPositions()` | 无参数 | 逐点减 `refs`，减到 0 删全局表键（[实现](../../../raw/current/scripts/components/canopyshadows.lua#L53-L63)）。 |

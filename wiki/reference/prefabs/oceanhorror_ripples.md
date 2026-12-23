@@ -1,12 +1,12 @@
 ---
 title: "海上暗影生物的水面涟漪与船只挂点（oceanhorror_ripples、oceanhorror_attachpivot）"
 created: "2026-11-05"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "海上暗影生物 oceanhorror 的 2 个附层登记：脚下的网络化涟漪子实体（宿主 SG 驱动缩放、宿主透明组件驱动 alpha）与上船用的不可见挂点实体（生物成为其子体、经引擎平台跟随随船移动）；逐项记工厂、生成点、父挂与清理。"
 aliases: ["oceanhorror_ripples", "oceanhorror_attachpivot", "海上暗影生物涟漪", "上船挂点", "恐怖利爪附层", "水面涟漪层"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/oceanshadowcreature.lua", "stategraphs/SGoceanshadowcreature.lua", "components/shadowcreaturespawner.lua", "prefabs/shadowcreature.lua", "components/walkableplatform.lua", "components/walkableplatformmanager.lua", "entityscript.lua", "componentutil.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 本体辨析：`oceanhorror` 本体（注册于 [oceanshadowcreature.lua](../../../raw/current/scripts/prefabs/oceanshadowcreature.lua#L509)）是 sanity 触发的玩法生物（combat／health／lootdropper／brain，官方名"恐怖利爪"），**不是 FX**，不在本页覆盖；其战斗、传送与刷怪规则不展开。
 - 重要副作用：涟漪的 alpha 不走 netvar——宿主的 `transparentonsanity` 在每台非专用端本地计算 alpha 后写进涟漪，专用服务器上该组件不存在；挂点只在上船时生成，离船即被 `Remove`，`persists=false` 不跨存档。
 - 修改边界：只覆盖 2 个附层的工厂、生成点、父挂／平台跟随与清理；宿主玩法（刷怪条件、战斗、船只传送状态机全貌）与 `shadow_oceanhorror.zip` 动画包内容不展开，引擎层平台跟随与父子回收未运行验证。
-- 名称：宿主有官方名 `STRINGS.NAMES.OCEANHORROR`＝"恐怖利爪"（[po](../../../raw/current/scripts/languages/chinese_s.po#L346644-L346647)）；2 个附层注册名在简中 `chinese_s.po` 均无 `STRINGS.NAMES.*` 键，标题中的"水面涟漪""上船挂点"是已核验的效果描述，**非官方译名**。
+- 名称：宿主有官方名 `STRINGS.NAMES.OCEANHORROR`＝"恐怖利爪"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349349-L349352)）；2 个附层注册名在简中 `chinese_s.po` 均无 `STRINGS.NAMES.*` 键，标题中的"水面涟漪""上船挂点"是已核验的效果描述，**非官方译名**。
 
 ## 注册与构造
 
@@ -102,10 +102,11 @@ end
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/oceanshadowcreature.lua`（三个工厂全文）与 `stategraphs/SGoceanshadowcreature.lua` 的传送／出现／死亡状态，并按需读取 `shadowcreaturespawner`、`shadowcreature` 换体、`walkableplatform`／`walkableplatformmanager`／`entityscript` 平台跟随链与 `componentutil` 沉没排除表。对 2 个完整注册名以 `grep -rn "注册名" --include=*.lua` 在 `raw/current/scripts` 全域反查：`oceanhorror_ripples` 命中 3 处（工厂注册、宿主依赖表、宿主生成点），`oceanhorror_attachpivot` 命中 3 处（工厂注册、宿主依赖表、`AttachToBoat` 生成点）——两注册名均无其他生成点。宿主 `oceanhorror` 另命中 `shadowcreaturespawner` 刷怪、`shadowcreature` 换体、`forest.lua` 依赖表与 scrapbook／模块定义（非生成）。`prefablist.lua` 的文件级清单含整份 `oceanshadowcreature.lua`，同文件注册随文件加载。未穷举运行时拼接名。
-- 名称核验：`languages/chinese_s.po` 定向检索——宿主 `STRINGS.NAMES.OCEANHORROR`＝"恐怖利爪"（[po](../../../raw/current/scripts/languages/chinese_s.po#L346644-L346647)）；`OCEANHORROR_RIPPLES`／`OCEANHORROR_ATTACHPIVOT` 无 `STRINGS.NAMES.*` 键，标题使用效果描述。
+- 名称核验：`languages/chinese_s.po` 定向检索——宿主 `STRINGS.NAMES.OCEANHORROR`＝"恐怖利爪"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349349-L349352)）；`OCEANHORROR_RIPPLES`／`OCEANHORROR_ATTACHPIVOT` 无 `STRINGS.NAMES.*` 键，标题使用效果描述。
 - 分档说明：`size_class: standard`（2 注册、3 类端角色、两条生成链与一套平台跟随机制，单页可完整承载），实测行数与字节见结构检查。
 - 未覆盖：`shadow_oceanhorror.zip` 动画包实际帧数与涟漪观感；宿主刷怪节奏（`TUNING.SANITYMONSTERS_*` 与目标人口）与战斗数值表；`SGoceanshadowcreature` 其余状态；引擎层平台跟随的插值时序与父体删除时的子体回收。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录（0 error 0 warning 后入库）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

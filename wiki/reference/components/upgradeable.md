@@ -1,12 +1,12 @@
 ---
 title: "upgradeable"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "通用目标的升级累计、单件消费、阶段回调与保存；具体成长和外观恢复仍由宿主实现。"
 aliases: ["蜘蛛巢每阶段三点升级值", "升级累计与阶段", "upgradeable"]
 tags: [component, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/upgradeable.lua", "components/upgrader.lua", "prefabs/spiderden.lua", "actions.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：目标记录 stage／numupgrades，消费 [[reference/components/upgrader]] 材料、调升级／阶段回调；不直接管理建筑外观或生物成长。蜘蛛巢阶段回调另调 growable:DoGrowth。[组件](../../../raw/current/scripts/components/upgradeable.lua#L17-L32) [宿主](../../../raw/current/scripts/prefabs/spiderden.lua#L548-L565)
-- 优先使用：调每级累计门槛用 upgradesperstage；业务门禁用 SetCanUpgradeFn；正常投入走原 UPGRADE 动作，保持双方检查和消费。[门禁](../../../raw/current/scripts/components/upgradeable.lua#L60-L72) [动作](../../../raw/current/scripts/actions.lua#L4056-L4067)
+- 优先使用：调每级累计门槛用 upgradesperstage；业务门禁用 SetCanUpgradeFn；正常投入走原 UPGRADE 动作，保持双方检查和消费。[门禁](../../../raw/current/scripts/components/upgradeable.lua#L60-L72) [动作](../../../raw/current/scripts/actions.lua#L4057-L4068)
 - 重要副作用：Upgrade 先累加并消费一件，再调 onupgradefn，随后至多 AdvanceStage 一次并清累计。回调拿到的 obj 可能已被删除，不能据对象参数承诺仍有效。[执行](../../../raw/current/scripts/components/upgradeable.lua#L75-L92)
 - 修改边界：服务端；直接 Upgrade 不重检类型／角色／满级，AdvanceStage 也不限制上界。SetStage 只改数值／标签，不等于推进宿主全部成长表现。[阶段](../../../raw/current/scripts/components/upgradeable.lua#L43-L56) [原宿主同步](../../../raw/current/scripts/prefabs/spiderden.lua#L142-L160)
 
@@ -74,3 +74,4 @@ end)
 - 结构检查：本批格式、来源、链接／锚点、大小与登记；完整门槛例经已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；已有累计、溢出、最大阶段、装饰／平台、自然成长／手动升级交错和重载待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

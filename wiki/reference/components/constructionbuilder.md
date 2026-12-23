@@ -1,12 +1,12 @@
 ---
 title: "constructionbuilder"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "玩家侧的建造执行态：绑定站点、打开材料容器并驱动建造状态机。"
 aliases: ["玩家建造状态", "施工动作", "建造中断", "施工容器", "constructionbuilder"]
 tags: [component, lifecycle, state-machine, callback, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/constructionbuilder.lua", "components/constructionsite.lua", "components/constructionbuilderuidata.lua", "components/builder.lua", "prefabs/player_common.lua", "stategraphs/SGwilson.lua", "actions.lua", "containers.lua", "prefabs/mermthrone.lua", "recipes.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,9 +18,9 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在玩家身上的服务端执行态，只保存当前站点与临时材料容器，并把玩家送进 `constructing` 状态；材料进度与产物归站点，不归本组件。[构造](../../../raw/current/scripts/components/constructionbuilder.lua#L12-L26) [开始](../../../raw/current/scripts/components/constructionbuilder.lua#L42-L78)
-- 优先使用：通过 CONSTRUCT／STOPCONSTRUCTION／APPLYCONSTRUCTION 动作驱动；代码里判断、打断用 `CanStartConstruction`／`IsConstructing`／`StopConstruction`，正常完成必须经状态机 `FinishConstruction` 再 `OnFinishConstruction`。[动作入口](../../../raw/current/scripts/actions.lua#L4426-L4463)
+- 优先使用：通过 CONSTRUCT／STOPCONSTRUCTION／APPLYCONSTRUCTION 动作驱动；代码里判断、打断用 `CanStartConstruction`／`IsConstructing`／`StopConstruction`，正常完成必须经状态机 `FinishConstruction` 再 `OnFinishConstruction`。[动作入口](../../../raw/current/scripts/actions.lua#L4434-L4471)
 - 重要副作用：开始时生成站点指定的容器、对玩家 `Open`、挂到玩家实体且 `persists=false`；停止时把容器内物品逐格还回背包（无背包则全部倒出）并向玩家推 `stopconstruction`。[L58-L108](../../../raw/current/scripts/components/constructionbuilder.lua#L58-L108)
-- 修改边界：仅服务端；客户端没有本组件，依靠 [constructionbuilderuidata](../../../raw/current/scripts/components/constructionbuilderuidata.lua#L5-L9) 的两个 net_entity 与站点 replica 显示进度。宿主只有 `player_common`，需要 `sg` 与 `inventory`；uidata 在 pristine 前创建，builder 在其后的 master 段创建，属性同步时依赖前者已存在。[顺序](../../../raw/current/scripts/prefabs/player_common.lua#L2512-L2721)
+- 修改边界：仅服务端；客户端没有本组件，依靠 [constructionbuilderuidata](../../../raw/current/scripts/components/constructionbuilderuidata.lua#L5-L9) 的两个 net_entity 与站点 replica 显示进度。宿主只有 `player_common`，需要 `sg` 与 `inventory`；uidata 在 pristine 前创建，builder 在其后的 master 段创建，属性同步时依赖前者已存在。[顺序](../../../raw/current/scripts/prefabs/player_common.lua#L2513-L2722)
 
 ### 与 constructionsite 的分工
 
@@ -44,23 +44,23 @@ status: active
 
 ### 状态与中断顺序
 
-- 动作：CONSTRUCT 的 `fn` 在 `CanStartConstruction` 通过后调用 `StartConstruction`；`construct` 状态第 9 帧或 0.7 秒超时才执行缓冲动作，成功后进入 `constructing`。[动作](../../../raw/current/scripts/actions.lua#L4435-L4463) [状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19953-L20009)
-- 完成：容器 UI 的 APPLYCONSTRUCTION 调 `FinishConstruction`，进入 `construct_pst`，1 秒（`fastbuilder` 0.5 秒）后 `OnFinishConstruction`；`construct_pst` 退出时未标记 `finished` 会补一次 `StopConstruction`。[APPLY](../../../raw/current/scripts/actions.lua#L4514-L4523) [收尾](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20064-L20097)
-- 中断：`constructing` 的 `onexit` 在未由完成流程标记时停止；`stopconstruction` 事件（由 `StopConstruction` 同步推给玩家）会置 `statemem.stoppedconstruction` 标记并切到 `construct_pst` 动画回 idle，`onexit` 据该标记跳过重复的 `StopConstruction`（26148036 核验：事件处理器新增置标记、`onexit` 加 guard，旧版"退出时再次调用 StopConstruction 只重复推事件"的行为已移除）；玩家 despawn 也会主动停止。[中断](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20046-L20060) [despawn](../../../raw/current/scripts/prefabs/player_common.lua#L1437)
+- 动作：CONSTRUCT 的 `fn` 在 `CanStartConstruction` 通过后调用 `StartConstruction`；`construct` 状态第 9 帧或 0.7 秒超时才执行缓冲动作，成功后进入 `constructing`。[动作](../../../raw/current/scripts/actions.lua#L4443-L4471) [状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20041-L20097)
+- 完成：容器 UI 的 APPLYCONSTRUCTION 调 `FinishConstruction`，进入 `construct_pst`，1 秒（`fastbuilder` 0.5 秒）后 `OnFinishConstruction`；`construct_pst` 退出时未标记 `finished` 会补一次 `StopConstruction`。[APPLY](../../../raw/current/scripts/actions.lua#L4522-L4531) [收尾](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20152-L20185)
+- 中断：`constructing` 的 `onexit` 在未由完成流程标记时停止；`stopconstruction` 事件（由 `StopConstruction` 同步推给玩家）会置 `statemem.stoppedconstruction` 标记并切到 `construct_pst` 动画回 idle，`onexit` 据该标记跳过重复的 `StopConstruction`（26148036 核验：事件处理器新增置标记、`onexit` 加 guard，旧版"退出时再次调用 StopConstruction 只重复推事件"的行为已移除）；玩家 despawn 也会主动停止。[中断](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20134-L20148) [despawn](../../../raw/current/scripts/prefabs/player_common.lua#L1437)
 
 ## 典型接入
 
 ### 原版参照：玩家在 mermthrone_construction 上施工
 
 - 目标与入口：没有独立模组文件；原版配方 `mermthrone_construction`（boards 5／rope 5，`TECH.SCIENCE_ONE`，`merm_builder`）由 [[reference/components/builder]] 放置出站点，随后玩家对其按 CONSTRUCT（距离 2.5，非瞬时）。[配方](../../../raw/current/scripts/recipes.lua#L108) [动作定义](../../../raw/current/scripts/actions.lua#L481-L483)
-- 端与资源：`constructionbuilder` 只在 `player_common` 的 master 段添加，因此宿主是所有经 `MakePlayerCharacter` 注册的玩家角色（如 `wilson`、`wx78`），不在某个角色 prefab 内单独添加；站点容器为 `construction_container`（`ui_construction_4x1` 四槽），站点动画与音效由 `mermthrone_construction` prefab 提供。[宿主](../../../raw/current/scripts/prefabs/player_common.lua#L2611-L2721) [容器](../../../raw/current/scripts/containers.lua#L491-L541)
-- 流程：开始后容器对玩家打开并挂到玩家实体；玩家把材料放进对应槽（STORE 在站点无 container 时会回退到 `constructionbuilder.constructioninst`），再点容器 UI 的 APPLYCONSTRUCTION；完成后站点回调替换为 `mermthrone`。[STORE 回退](../../../raw/current/scripts/actions.lua#L2473-L2481) [站点完成](../../../raw/current/scripts/prefabs/mermthrone.lua#L17-L28)
+- 端与资源：`constructionbuilder` 只在 `player_common` 的 master 段添加，因此宿主是所有经 `MakePlayerCharacter` 注册的玩家角色（如 `wilson`、`wx78`），不在某个角色 prefab 内单独添加；站点容器为 `construction_container`（`ui_construction_4x1` 四槽），站点动画与音效由 `mermthrone_construction` prefab 提供。[宿主](../../../raw/current/scripts/prefabs/player_common.lua#L2612-L2722) [容器](../../../raw/current/scripts/containers.lua#L491-L541)
+- 流程：开始后容器对玩家打开并挂到玩家实体；玩家把材料放进对应槽（STORE 在站点无 container 时会回退到 `constructionbuilder.constructioninst`），再点容器 UI 的 APPLYCONSTRUCTION；完成后站点回调替换为 `mermthrone`。[STORE 回退](../../../raw/current/scripts/actions.lua#L2474-L2482) [站点完成](../../../raw/current/scripts/prefabs/mermthrone.lua#L17-L28)
 - 生效与撤销：停止或拆除时容器内物品还回玩家，站点进度保留；施工中被锤击时站点反向调用 `ForceStopConstruction` 结束施工。整体替换发生在站点回调，本组件不生成产物。[反向停止](../../../raw/current/scripts/components/constructionsite.lua#L33-L40)
 
 ### 与 builder、deployable 的边界
 
 - `builder` 负责配方学习、材料折扣与初次放置的配方材料；本组件只负责放置之后的第二次、分次材料投入，不读取 `builder` 的任何字段，完成也不通知它。[builder 扣料](../../../raw/current/scripts/components/builder.lua#L1131-L1180)
-- `deployable` 是物品的一次性部署（DEPLOY 动作先取出一件再调 `ondeploy`），没有站点、容器与建造者绑定；需要“放置后继续投料”时用本站点链路，而不是给物品加 deployable。[deployable](../../../raw/current/scripts/components/deployable.lua#L124-L146) [DEPLOY 动作](../../../raw/current/scripts/actions.lua#L1622-L1631)
+- `deployable` 是物品的一次性部署（DEPLOY 动作先取出一件再调 `ondeploy`），没有站点、容器与建造者绑定；需要“放置后继续投料”时用本站点链路，而不是给物品加 deployable。[deployable](../../../raw/current/scripts/components/deployable.lua#L124-L146) [DEPLOY 动作](../../../raw/current/scripts/actions.lua#L1623-L1632)
 
 ## 常见陷阱与限制
 
@@ -71,7 +71,7 @@ status: active
 - **容器为空时不存档**：只开始、尚未投料的施工不会写入玩家存档；容器实体 `persists=false`，不能指望它作为独立实体留存。[L64](../../../raw/current/scripts/components/constructionbuilder.lua#L64) [L149-L156](../../../raw/current/scripts/components/constructionbuilder.lua#L149-L156)
 - **停止事件是无条件推送**：即使当前没有施工，`StopConstruction` 也会推 `stopconstruction`（26148036 核验：改用 `PushEventImmediate` 同步派发，监听者在 `StopConstruction` 返回前执行完毕）；监听该事件的模组逻辑不能假定必然存在进行中的站点。[L107](../../../raw/current/scripts/components/constructionbuilder.lua#L107)
 - **不要手写完成流程**：直接调 `OnFinishConstruction` 会跳过关容器与状态切换，玩家仍停在 `constructing` 且容器被直接移除；只应由 `construct_pst` 超时调用。`IsConstructingAny` 也依赖状态名，替换 SGwilson 状态的模组需自行保持该名称。[L38-L40](../../../raw/current/scripts/components/constructionbuilder.lua#L38-L40) [L127-L147](../../../raw/current/scripts/components/constructionbuilder.lua#L127-L147)
-- **只核验到玩家宿主**：组件本身没有玩家 tag 断言，但客户端 UI 数据由 `player_common` 的 `constructionbuilderuidata` 提供，且动作与状态机假定 `sg`／`inventory` 存在；给非玩家实体添加不在本次核验范围。[uidata](../../../raw/current/scripts/prefabs/player_common.lua#L2512) [builder](../../../raw/current/scripts/prefabs/player_common.lua#L2721)
+- **只核验到玩家宿主**：组件本身没有玩家 tag 断言，但客户端 UI 数据由 `player_common` 的 `constructionbuilderuidata` 提供，且动作与状态机假定 `sg`／`inventory` 存在；给非玩家实体添加不在本次核验范围。[uidata](../../../raw/current/scripts/prefabs/player_common.lua#L2513) [builder](../../../raw/current/scripts/prefabs/player_common.lua#L2722)
 
 ## 验证记录
 
@@ -84,3 +84,4 @@ status: active
 相关：[[reference/components/constructionsite]]；[[reference/components/builder]]；[[reference/components/deployable]]；[[reference/components/container]]；[[reference/components/workable]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

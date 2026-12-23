@@ -1,12 +1,12 @@
 ---
 title: "petrifiable"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "可石化标记：树木等实体注册进世界石化系统，被 forestpetrification 批量石化后链式波及 8 距离内同伴，支持唤醒倒计时。"
 aliases: ["可石化", "petrifiable", "树木石化"]
 tags: [component, lifecycle, event]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/petrifiable.lua", "components/forestpetrification.lua", "prefabs/evergreens.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在可石化的自然实体（原版非 twiggy 树，[evergreens](../../../raw/current/scripts/prefabs/evergreens.lua#L918-L919)）；构造即向 TheWorld 推 `ms_registerpetrifiable` 注册（[L16](../../../raw/current/scripts/components/petrifiable.lua#L16)），世界侧 forestpetrification 监听并管理石化周期（[监听](../../../raw/current/scripts/components/forestpetrification.lua#L200-L201)）。
+- 职责与适用：挂在可石化的自然实体（原版非 twiggy 树，[evergreens](../../../raw/current/scripts/prefabs/evergreens.lua#L921-L922)）；构造即向 TheWorld 推 `ms_registerpetrifiable` 注册（[L16](../../../raw/current/scripts/components/petrifiable.lua#L16)），世界侧 forestpetrification 监听并管理石化周期（[监听](../../../raw/current/scripts/components/forestpetrification.lua#L200-L201)）。
 - 优先使用：驱动交给世界组件——`PetrifyForest` 对选中实体调 `Petrify(false)`（[forestpetrification](../../../raw/current/scripts/components/forestpetrification.lua#L160)）；宿主只需 `SetPetrifiedFn` 定义石化表现。
 - 重要副作用：石化有链式传播——一个实体石化后 0.6~1.8 秒内波及 8 距离内其他可石化实体（[常量](../../../raw/current/scripts/components/petrifiable.lua#L1-L3)、[链式](../../../raw/current/scripts/components/petrifiable.lua#L40-L51)）；`Petrify` 内部先走 `OnRemoveFromEntity`，届时会注销世界注册并摘掉 `petrifiable` 标签（[L94-L98](../../../raw/current/scripts/components/petrifiable.lua#L94-L98)）。
 - 修改边界：petrified 状态与唤醒倒计时跨存档（OnSave/OnLoad）；唤醒后不会自动复原，复原表现由宿主在 `onPetrifiedFn` 体系外自行实现。
@@ -59,3 +59,4 @@ end)
 - 源码审阅：2026-10-28，Steam buildid 26230496；组件全文、evergreens 挂接、forestpetrification 注册与驱动点。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

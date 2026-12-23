@@ -1,0 +1,59 @@
+{
+  "report": "build-27519578",
+  "date": "2026-12-20",
+  "snapshots": {
+    "old": "raw/archive/build-27075228/scripts",
+    "new": "raw/current/scripts",
+    "old_build": "27075228",
+    "new_build": "27519578"
+  },
+  "file_coverage": {
+    "total": 372,
+    "modified": 348,
+    "added": 23,
+    "deleted": 1,
+    "missing": 0,
+    "extra": 0,
+    "entries": 975,
+    "detail_files": 9
+  },
+  "pages": {
+    "with_sources": 2386,
+    "migrated": 2266,
+    "unchanged_after_review": 120
+  },
+  "validation": {
+    "validate_page": {
+      "passed": true,
+      "pages": 2537,
+      "indexes": 151,
+      "navigation_issues": 0
+    },
+    "validate_source_links": {
+      "pages": 2537,
+      "references": 122731,
+      "errors": 0,
+      "warnings": 0,
+      "skipped_unsupported": 3397
+    },
+    "verify_page_coverage": {
+      "exit": 0,
+      "error": 0,
+      "warning": 8,
+      "info": 125,
+      "note": "warning=index-budget-reminder(8, existing), info=alias-shared-phrase(125)"
+    },
+    "validate_source_hashes": {
+      "after_record": {
+        "comparisons": 33322,
+        "unchanged": 33322,
+        "affected_pages": 0,
+        "passed": true
+      },
+      "recorded_pages": 2249
+    },
+    "git_diff_check": 0,
+    "lua_syntax_changed_blocks": 20,
+    "lua_syntax_pages": 18
+  }
+}

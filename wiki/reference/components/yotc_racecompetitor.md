@@ -1,12 +1,12 @@
 ---
 title: "yotc_racecompetitor：卡拉特赛跑选手逻辑"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "挂在卡拉特身上的赛跑选手组件：按检查点链寻路计圈、体力与遗忘特质、到点/超时判负，冲线后经奖品管理器领奖。"
 aliases: [赛跑选手, 卡拉特赛跑, yotc_racecompetitor, 鼠鼠赛跑]
 tags: [component, state-machine, callback]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/yotc_racecompetitor.lua", "prefabs/carrat.lua", "prefabs/carrat_ghostracer.lua", "components/yotc_raceprizemanager.lua", "brains/carratbrain.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -54,7 +54,7 @@ if comp and comp.racestate == "racing" then
 end
 ```
 
-- 调整与验证：检查点参数（找距 20、太远 40、到点 2、超时 75、单点最多 5 次）见 ([tuning.lua:5209-5214](../../../raw/current/scripts/tuning.lua#L5209-L5214)；脑按 `racestate` 切换行为树（[脑分支](../../../raw/current/scripts/brains/carratbrain.lua#L183-L202)）。
+- 调整与验证：检查点参数（找距 20、太远 40、到点 2、超时 75、单点最多 5 次）见 ([tuning.lua:5227-5232](../../../raw/current/scripts/tuning.lua#L5227-L5232)；脑按 `racestate` 切换行为树（[脑分支](../../../raw/current/scripts/brains/carratbrain.lua#L183-L202)）。
 
 ## 常见陷阱与限制
 
@@ -70,3 +70,4 @@ end
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

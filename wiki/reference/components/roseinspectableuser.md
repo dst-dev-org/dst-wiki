@@ -1,12 +1,12 @@
 ---
 title: "roseinspectableuser"
 created: 2026-10-26
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "由使用者执行玫瑰眼镜对象／地点检查，管理私人残影、激活效果和冷却任务，说明装备门槛与存读清理分工。"
 aliases: ["roseinspectableuser", "玫瑰眼镜残影", "玫瑰检查冷却", "SetRoseInpection", "地点藤蔓桥检查"]
 tags: [component, lifecycle, callback, network-sync, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/roseinspectableuser.lua", "components/roseinspectable.lua", "prefabs/winona.lua", "prefabs/hats.lua", "prefabs/charlieresidue.lua", "componentutil.lua", "prefabs/player_classified.lua", "tuning.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -31,7 +31,7 @@ status: active
 | `SetRoseInpectionOnTarget(target)`／`SetRoseInpectionOnPoint(point)` | 原API拼写为Inpection | 清另一种目标，直接生成残影；目标分支再HookupResidue并让残影监听目标onremove。它们绕过Try的门槛，不是安全资格检查。[roseinspectableuser.lua:63-79](../../../raw/current/scripts/components/roseinspectableuser.lua#L63-L79) |
 | `OnCharlieResidueActivated(residue)` | 仅处理与self.residue同一实体 | 对象效果再次判断冷却后委托目标；地点则扫描配置。最后清本次target或point，不把对象回调结果当成功标志。[roseinspectableuser.lua:34-59](../../../raw/current/scripts/components/roseinspectableuser.lua#L34-L59) |
 | `ForceDecayResidue()` | 当前残影存在时调用Decay | 先撤使用者监听残影onremove的清引用回调，不立即置self.residue=nil；正常SpawnResidue随后用新引用替换它，避免旧残影移除清掉新引用。[roseinspectableuser.lua:83-109](../../../raw/current/scripts/components/roseinspectableuser.lua#L83-L109) |
-| `SetCooldownTime(seconds)`／`GoOnCooldown()` | 默认半游戏日；前者不重排当前任务 | Go先取消当前任务，再在cooldowntime非nil时ApplyCooldown。原版默认240秒；不要把nil作为已完整清理网络冷却标记的禁用协议。[roseinspectableuser.lua:18-30](../../../raw/current/scripts/components/roseinspectableuser.lua#L18-L30) [tuning.lua:19-20](../../../raw/current/scripts/tuning.lua#L19-L20) [tuning.lua:7235](../../../raw/current/scripts/tuning.lua#L7235 |
+| `SetCooldownTime(seconds)`／`GoOnCooldown()` | 默认半游戏日；前者不重排当前任务 | Go先取消当前任务，再在cooldowntime非nil时ApplyCooldown。原版默认240秒；不要把nil作为已完整清理网络冷却标记的禁用协议。[roseinspectableuser.lua:18-30](../../../raw/current/scripts/components/roseinspectableuser.lua#L18-L30) [tuning.lua:19-20](../../../raw/current/scripts/tuning.lua#L19-L20) [tuning.lua:7254](../../../raw/current/scripts/tuning.lua#L7254 |
 | `ApplyCooldown(duration)`／`OnCooldown()`／`IsInCooldown()` | 低层排任务／完成回调／查任务非nil | Apply不先取消旧任务；OnCooldown清任务字段并写网络false，不负责取消一个仍在排队的旧任务。一般重置走GoOnCooldown。[roseinspectableuser.lua:206-227](../../../raw/current/scripts/components/roseinspectableuser.lua#L206-L227) |
 | `DoRoseInspectionOnPoint()` | 返回“是否诱发冷却”，不等于效果成功 | 按配置顺序执行首个成功且允许的回调，返回该项will_cooldown；无冷却的成功与无效果都可能返回false。[roseinspectableuser.lua:113-138](../../../raw/current/scripts/components/roseinspectableuser.lua#L113-L138) |
 
@@ -51,7 +51,7 @@ status: active
 
 可选cooldownfn分支有当前源码限制：使用者在声明`local success,data`之前就把data传给cooldownfn，不能假设第三参是checkfn本轮结果；公共IsValidPos该分支还引用未在函数内绑定的self.inst／self.point／data。默认Vine Bridge不走这两支；模组新增此类函数前须另行解决并验证，不能直接当作已核验扩展入口。[roseinspectableuser.lua:116-126](../../../raw/current/scripts/components/roseinspectableuser.lua#L116-L126) [componentutil.lua:717-733](../../../raw/current/scripts/componentutil.lua#L717-L733)
 
-地图残影另有动作路径：DoCharlieResidueMapAction在虫洞／触手有效分支只让残影衰退，其他失败落到DecayCharlieResidueAndGoOnCooldownIfItExists。它与对象／地点激活方法是不同冷却入口，本页不展开地图选出口机制。[actions.lua:3002-3040](../../../raw/current/scripts/actions.lua#L3002-L3040) [componentutil.lua:584-598](../../../raw/current/scripts/componentutil.lua#L584-L598)
+地图残影另有动作路径：DoCharlieResidueMapAction在虫洞／触手有效分支只让残影衰退，其他失败落到DecayCharlieResidueAndGoOnCooldownIfItExists。它与对象／地点激活方法是不同冷却入口，本页不展开地图选出口机制。[actions.lua:3003-3041](../../../raw/current/scripts/actions.lua#L3003-L3041) [componentutil.lua:584-598](../../../raw/current/scripts/componentutil.lua#L584-L598)
 
 ### 残影生命周期与私人表现
 
@@ -84,3 +84,4 @@ OnSave仅保存正的任务剩余秒数cooldown，不保存target、point、resi
 - 结构检查：`validate_page.py`通过；两页合并执行`validate_source_links.py --strict`，78个行号引用、0错误／0警告。本页无新增Lua示例；机械检查不代替游戏测试。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

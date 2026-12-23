@@ -1,12 +1,12 @@
 ---
 title: "智囊团（seafaring_prototyper）"
 created: 2026-11-21
-updated: 2026-11-21
+updated: 2026-12-20
 type: prefab
 summary: "智囊团提供航海科技 2 级，可原型制作并学习船套装等航海配方。制作套装与之后部署船体是不同入口。"
 aliases: ["seafaring_prototyper", "seafaring_prototyper_placer", "seafaring_prototyper_lighthouse", "智囊团", "灯塔智囊团", "航海科技", "学习船套装配方", "造船套装的工作台"]
 tags: [prefab, building]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/seafaring_prototyper.lua", "prefabutil.lua", "languages/chinese_s.po", "recipes.lua", "tuning.lua", "techtree.lua", "widgets/widgetutil.lua", "widgets/redux/craftingmenu_widget.lua", "components/builder.lua", "components/prototyper.lua", "prefabs/boat.lua", "prefabskins.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "standardcomponents.lua", "components/lootdropper.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,16 +17,16 @@ status: active
 
 ## 快速判断
 
-- 本体提供 `SEAFARING = 2`，配方 `boat_item`（船套装）只需求 `TECH.SEAFARING_ONE`。成功原型制作后可永久记住普通可学习配方，离开时按已学配方和材料制作。智囊团主体配方需 `TECH.SCIENCE_ONE` 和 4 块木板。[站体配方](../../../raw/current/scripts/recipes.lua#L382-L387)、[科技树](../../../raw/current/scripts/tuning.lua#L1308-L1310)、[航海配方](../../../raw/current/scripts/recipes.lua#L610-L624)、[制作学习](../../../raw/current/scripts/components/builder.lua#L1041-L1087)
-- 智囊团用普通原型站交互与制作菜单图标，`PROTOTYPER_DEFS` 的 `is_crafting_station` 为 `false`。两种界面层与实际航海科技树分别配置。建成后要下水的是制作出的船套装，在 [[reference/prefabs/boat#建造与部署|单独的部署门禁]]通过后才生成木船。[UI 定义](../../../raw/current/scripts/recipes.lua#L13)、[筛选按钮](../../../raw/current/scripts/widgets/redux/craftingmenu_widget.lua#L269-L286)、[造船套装配置](../../../raw/current/scripts/prefabs/boat.lua#L1481-L1505)、[部署生成](../../../raw/current/scripts/prefabs/boat.lua#L722-L749)
+- 本体提供 `SEAFARING = 2`，配方 `boat_item`（船套装）只需求 `TECH.SEAFARING_ONE`。成功原型制作后可永久记住普通可学习配方，离开时按已学配方和材料制作。智囊团主体配方需 `TECH.SCIENCE_ONE` 和 4 块木板。[站体配方](../../../raw/current/scripts/recipes.lua#L382-L387)、[科技树](../../../raw/current/scripts/tuning.lua#L1318-L1320)、[航海配方](../../../raw/current/scripts/recipes.lua#L610-L624)、[制作学习](../../../raw/current/scripts/components/builder.lua#L1041-L1087)
+- 智囊团用普通原型站交互与制作菜单图标，`PROTOTYPER_DEFS` 的 `is_crafting_station` 为 `false`。两种界面层与实际航海科技树分别配置。建成后要下水的是制作出的船套装，在 [[reference/prefabs/boat#建造与部署|单独的部署门禁]]通过后才生成木船。[UI 定义](../../../raw/current/scripts/recipes.lua#L13)、[筛选按钮](../../../raw/current/scripts/widgets/redux/craftingmenu_widget.lua#L269-L286)、[造船套装配置](../../../raw/current/scripts/prefabs/boat.lua#L1490-L1514)、[部署生成](../../../raw/current/scripts/prefabs/boat.lua#L722-L749)
 
 ## 注册与构造
 
 | 注册名 | 初始化分界 | 实际职责及证据 |
 |---|---|---|
-| `seafaring_prototyper` | `fn` 在 pristine 前建联网实体、地图图标、动画、碰撞和本体标签。主模拟挂原型与锤拆组件，设置科技树和表现回调 | 正式简中名取 `STRINGS.NAMES.SEAFARING_PROTOTYPER`。配方 `min_spacing = 2`，本体智能部署半径 1。[注册](../../../raw/current/scripts/prefabs/seafaring_prototyper.lua#L150-L151)、[构造](../../../raw/current/scripts/prefabs/seafaring_prototyper.lua#L92-L145)、[配方](../../../raw/current/scripts/recipes.lua#L382-L387)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L349145-L349147) |
+| `seafaring_prototyper` | `fn` 在 pristine 前建联网实体、地图图标、动画、碰撞和本体标签。主模拟挂原型与锤拆组件，设置科技树和表现回调 | 正式简中名取 `STRINGS.NAMES.SEAFARING_PROTOTYPER`。配方 `min_spacing = 2`，本体智能部署半径 1。[注册](../../../raw/current/scripts/prefabs/seafaring_prototyper.lua#L150-L151)、[构造](../../../raw/current/scripts/prefabs/seafaring_prototyper.lua#L92-L145)、[配方](../../../raw/current/scripts/recipes.lua#L382-L387)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L351850-L351852) |
 | `seafaring_prototyper_placer` | 同文件 `MakePlacer` 返回，本地无网络、不存档 | 供主体配方放置预览，`lighthouse` bank、`seafaring_prototyper` build、`idle` 动画。[返回](../../../raw/current/scripts/prefabs/seafaring_prototyper.lua#L150-L151)、[预览构造](../../../raw/current/scripts/prefabutil.lua#L1-L18)、[命名返回](../../../raw/current/scripts/prefabutil.lua#L57-L64) |
-| `seafaring_prototyper_lighthouse` | 另厂 `CreatePrefabSkin` 登记，归本页的主体皮肤 | 简中为灯塔智囊团，皮肤接入修改动画 build。原型站判定仍用主体注册名和组件科技。[皮肤列表](../../../raw/current/scripts/prefabskins.lua#L1723-L1726)、[皮肤注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11236-L11245)、[换皮回调](../../../raw/current/scripts/prefabskin.lua#L1687-L1688)、[应用 skin](../../../raw/current/scripts/prefabskin.lua#L106-L121)、[译名](../../../raw/current/scripts/languages/chinese_s.po#L407280-L407282) |
+| `seafaring_prototyper_lighthouse` | 另厂 `CreatePrefabSkin` 登记，归本页的主体皮肤 | 简中为灯塔智囊团，皮肤接入修改动画 build。原型站判定仍用主体注册名和组件科技。[皮肤列表](../../../raw/current/scripts/prefabskins.lua#L1735-L1738)、[皮肤注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L11371-L11380)、[换皮回调](../../../raw/current/scripts/prefabskin.lua#L1687-L1688)、[应用 skin](../../../raw/current/scripts/prefabskin.lua#L106-L121)、[译名](../../../raw/current/scripts/languages/chinese_s.po#L410630-L410632) |
 
 ## 关联机制导航
 
@@ -41,7 +41,7 @@ status: active
 
 - 制作启用时，`builder` 使用默认半径 4 内本次选中的一台可用原型站的科技树，不合并附近多台站。`SEAFARING` 可加上玩家自己的航海科技加成，配方按相应科技字段的阈值判定。当前站是智囊团时，默认不开启界面的专用工作站筛选按钮，普通制作入口仍能消费航海科技；自由建造有独立的按钮分支。[距离](../../../raw/current/scripts/tuning.lua#L341-L346)、[选站与取树](../../../raw/current/scripts/components/builder.lua#L235-L274)、[加成合并](../../../raw/current/scripts/components/builder.lua#L323-L344)、[可加成科技](../../../raw/current/scripts/techtree.lua#L63-L78)、[阈值比较](../../../raw/current/scripts/widgets/widgetutil.lua#L16-L24)、[筛选按钮](../../../raw/current/scripts/widgets/redux/craftingmenu_widget.lua#L269-L286)。
 - 典型一级配方包括船套装、锚、桅杆、方向舵、锡鱼罐、船用照明与避雷附件。锚雕塑草图走原版 `Recipe` 声明，需 `TECH.SEAFARING_TWO`、一张莎草纸。草筏套装和船桨是 `TECH.NONE`，若查绞盘或码头套装，它们的 `TECH.LOST` 需求另算。锡鱼罐即使已经学会，放置条件仍限船平台或码头，详见 [[reference/prefabs/fish_box#注册与构造|锡鱼罐]]。[一级及零科技配方](../../../raw/current/scripts/recipes.lua#L610-L625)、[其他航海配方](../../../raw/current/scripts/recipes.lua#L626-L637)、[锚雕塑草图](../../../raw/current/scripts/recipes.lua#L667-L674)。
-- 原型站提供临时的配方科技条件。以船套装为例，玩家有材料、通过可学门禁且科技满足时，第一次做出套装才触发激活和 `UnlockRecipe`，将可学习配方写进玩家建造者的配方列表。离开后通过记录放行普通制作。若最终要造出水面船体，还需在合格水域部署船套装。[菜单制作](../../../raw/current/scripts/components/builder.lua#L1041-L1087)、[可学习检查](../../../raw/current/scripts/components/builder.lua#L954-L969)、[写入配方](../../../raw/current/scripts/components/builder.lua#L451-L472)、[读取已学](../../../raw/current/scripts/components/builder.lua#L883-L907)、[部署判定与数据](../../../raw/current/scripts/prefabs/boat.lua#L1439-L1456)、[部署生成](../../../raw/current/scripts/prefabs/boat.lua#L722-L749)。
+- 原型站提供临时的配方科技条件。以船套装为例，玩家有材料、通过可学门禁且科技满足时，第一次做出套装才触发激活和 `UnlockRecipe`，将可学习配方写进玩家建造者的配方列表。离开后通过记录放行普通制作。若最终要造出水面船体，还需在合格水域部署船套装。[菜单制作](../../../raw/current/scripts/components/builder.lua#L1041-L1087)、[可学习检查](../../../raw/current/scripts/components/builder.lua#L954-L969)、[写入配方](../../../raw/current/scripts/components/builder.lua#L451-L472)、[读取已学](../../../raw/current/scripts/components/builder.lua#L883-L907)、[部署判定与数据](../../../raw/current/scripts/prefabs/boat.lua#L1448-L1465)、[部署生成](../../../raw/current/scripts/prefabs/boat.lua#L722-L749)。
 
 ### 制作表现与拆除
 
@@ -52,5 +52,6 @@ status: active
 
 - 源码审阅：2026-11-21，Steam build `26474873`。核对主体、预览与灯塔皮肤的注册和显示名，舰船相关配方的代表项、实际科技、菜单与原型学习分支、站体动画音效接线和焦架处理。
 - 未覆盖真实放置碰撞、资源画面与音效播放、多人界面切换时序、各船与附件的完整部署链。游戏未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/facility-crafting-index|制作与科技工作站]]。

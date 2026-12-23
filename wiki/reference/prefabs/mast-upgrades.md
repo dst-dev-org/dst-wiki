@@ -1,12 +1,12 @@
 ---
 title: "桅杆升级件（甲板照明灯与避雷导线）"
 created: "2026-11-18"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: prefab
 summary: "桅杆的两个互斥挂载件七注册：甲板照明灯把 fueled 组件装在桅杆本体上、灯实体只是跟随表现的纯装饰（可用 BURNABLE 燃料续航）；避雷导线按 lightningrod 标签参与落雷结算——原落点未被挡雷物接走时，导线与岸针可在原落点 40 单位内被选来改道，最终雷型仍为普通闪电或月风暴闪电时才受击充能，充能维持到第三次昼夜更替并周期打电花；安装入口与存读协议归 mast 页的挂载件接入主章节。含甲板灯与避雷导线的物品及挂载皮肤。"
 aliases: ["mastupgrade_lamp", "mastupgrade_lamp_item", "mastupgrade_lamp_yotd", "mastupgrade_lamp_item_yotd", "mastupgrade_lightningrod", "mastupgrade_lightningrod_item", "mastupgrade_lightningrod_top", "甲板照明灯", "桅杆灯", "避雷导线", "桅杆避雷针", "龙蝇灯套装", "龙蝇灯", "mastupgrade_lightningrod_nautical", "mastupgrade_lightningrod_nautical_top", "mastupgrade_lightningrod_item_nautical", "mastupgradelamp_item_nautical", "mastupgradelamp_nautical"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/mastupgrade_lamp.lua", "prefabs/mastupgrade_lightningrod.lua", "prefabs/mast.lua", "components/fueled.lua", "components/weather.lua", "components/lootdropper.lua", "actions.lua", "tuning.lua", "recipes.lua", "languages/chinese_s.po", "components/clock.lua", "prefabs/staff_common.lua", "prefabs/skinprefabs.lua", "prefabskins.lua", "prefabskin.lua"]
 reliability: verified
 validation: source-reviewed
@@ -29,16 +29,16 @@ status: active
 | `mastupgrade_lamp_item` | `itemfn`：库存物理＋漂浮（`"med", nil, 0.68`，第 4 参缩放）→ `tradable`＋`inventoryitem:SetSinks(false)`＋`upgrader(upgradetype=MAST, upgradevalue=1)`＋作祟击飞 | 升级物品；持有时带 `mast_upgrader` 标签（upgrader 组件同步）。[itemfn](../../../raw/current/scripts/prefabs/mastupgrade_lamp.lua#L127-L165)、[upgrader 标签](../../../raw/current/scripts/components/upgrader.lua#L1-L8) |
 | `mastupgrade_lamp` | `fn`：Transform/AnimState/SoundEmitter/Network → `NOCLICK`+`DECOR` → 主模拟 `persists=false`＋lootdropper＋七个事件监听 | 挂载表现实体：动画/循环音随 `mast_lamp_on`/`mast_lamp_off` 事件切换；`onremove` 清宿主 `_lamp` 引用。[fn](../../../raw/current/scripts/prefabs/mastupgrade_lamp.lua#L79-L125) |
 | `mastupgrade_lamp_yotd` | `yotd_fn`：调 `fn()` 后换 build `yotd_mastupgrade_lamp` | 龙蝇灯：仅换 build，光参数同源（光在桅杆上）。[yotd_fn](../../../raw/current/scripts/prefabs/mastupgrade_lamp.lua#L167-L173) |
-| `mastupgrade_lamp_item_yotd` | `yotd_itemfn`：调 `itemfn()` 换 build 后置 `upgrade_override = "mastupgrade_lamp_yotd"` | 龙蝇灯套装：供奉配方 `lucky_goldnugget`×3；安装时桅杆按 override 生成 yotd 灯。[override](../../../raw/current/scripts/prefabs/mastupgrade_lamp.lua#L184)、[配方](../../../raw/current/scripts/recipes.lua#L1115) |
+| `mastupgrade_lamp_item_yotd` | `yotd_itemfn`：调 `itemfn()` 换 build 后置 `upgrade_override = "mastupgrade_lamp_yotd"` | 龙蝇灯套装：供奉配方 `lucky_goldnugget`×3；安装时桅杆按 override 生成 yotd 灯。[override](../../../raw/current/scripts/prefabs/mastupgrade_lamp.lua#L184)、[配方](../../../raw/current/scripts/recipes.lua#L1119) |
 | `mastupgrade_lightningrod_item` | `itemfn`：同灯物品结构，`upgradevalue = 2` | 避雷导线升级物品。[itemfn](../../../raw/current/scripts/prefabs/mastupgrade_lightningrod.lua#L226-L262) |
 | `mastupgrade_lightningrod` | `basefn`：Transform/AnimState/Light/SoundEmitter/Network → `lightningrod`+`DECOR`+`NOCLICK` → 主模拟 `persists=false`、暴露 `inst._setchargedfn = setcharged`、监听 `lightningstrike` 等 | 底座实体：Light 参数半径 1.5／强度 0.5／暖橙色，初始关闭。[basefn](../../../raw/current/scripts/prefabs/mastupgrade_lightningrod.lua#L140-L196) |
 | `mastupgrade_lightningrod_top` | `topfn`：Transform/AnimState/Network，`NOCLICK`+`DECOR`，`persists=false` | 顶饰实体：由桅杆 `upgrade_lightningrod` 生成并以 `FollowSymbol("mastupgrade_lightningrod_top")` 挂桅杆顶；随底座同步充能表现。[topfn](../../../raw/current/scripts/prefabs/mastupgrade_lightningrod.lua#L198-L224) |
 
-名称经简中 po 核验：甲板照明灯（普通两形态）、龙蝇灯套装（物品）／龙蝇灯（挂载表现）、避雷导线（两形态），[NAMES 区](../../../raw/current/scripts/languages/chinese_s.po#L345245-L345272)；`mastupgrade_lightningrod_top` 无 NAMES 键（按精确 msgctxt 检索），仅注册名。配方：灯 `boards`×1＋`rope`×2＋`flint`×4、避雷针 `goldnugget`×5（`TECH.SEAFARING_ONE`），[recipes.lua#L622-L623](../../../raw/current/scripts/recipes.lua#L622-L623)。
+名称经简中 po 核验：甲板照明灯（普通两形态）、龙蝇灯套装（物品）／龙蝇灯（挂载表现）、避雷导线（两形态），[NAMES 区](../../../raw/current/scripts/languages/chinese_s.po#L347950-L347977)；`mastupgrade_lightningrod_top` 无 NAMES 键（按精确 msgctxt 检索），仅注册名。配方：灯 `boards`×1＋`rope`×2＋`flint`×4、避雷针 `goldnugget`×5（`TECH.SEAFARING_ONE`），[recipes.lua#L622-L623](../../../raw/current/scripts/recipes.lua#L622-L623)。
 
 ### 灯与避雷导线皮肤
 
-Steam build 26797476 的皮肤注册均为 `type = "item"`。灯的皮肤键用 `mastupgradelamp` 前缀，实际宿主以 `base_prefab` 和 `PREFAB_SKINS` 为准。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8077-L8128) · [宿主表](../../../raw/current/scripts/prefabskins.lua#L1230-L1249) · [译名](../../../raw/current/scripts/languages/chinese_s.po#L401225-L401247)
+Steam build 26797476 的皮肤注册均为 `type = "item"`。灯的皮肤键用 `mastupgradelamp` 前缀，实际宿主以 `base_prefab` 和 `PREFAB_SKINS` 为准。[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L8199-L8250) · [宿主表](../../../raw/current/scripts/prefabskins.lua#L1241-L1260) · [译名](../../../raw/current/scripts/languages/chinese_s.po#L404515-L404537)
 
 | 外观 | 升级物品皮肤 → 宿主 | 挂载部件皮肤 → 宿主 |
 |---|---|---|
@@ -53,11 +53,11 @@ Steam build 26797476 的皮肤注册均为 `type = "item"`。灯的皮肤键用 
 
 | 类型／对象 | 行为 | 端与条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 组件：fueled（装在 mast 上） | `upgrade_lamp` 给桅杆加 fueled：`InitializeFuelLevel(TUNING.MAST_LAMP_LIGHTTIME)`＝(夜＋黄昏)×2 秒、`SetDepletedFn(lamp_turnoff)`、`SetTakeFuelFn(lamp_turnon)`、`accepting=true`；该键只在安装（`OnUpgrade`）与读档重建（`onload` 重走 `upgrade_lamp`）时读取 | 主模拟；耗尽只熄灯不删灯 | [upgrade_lamp](../../../raw/current/scripts/prefabs/mast.lua#L156-L175)、[LIGHTTIME](../../../raw/current/scripts/tuning.lua#L5598) |
+| 组件：fueled（装在 mast 上） | `upgrade_lamp` 给桅杆加 fueled：`InitializeFuelLevel(TUNING.MAST_LAMP_LIGHTTIME)`＝(夜＋黄昏)×2 秒、`SetDepletedFn(lamp_turnoff)`、`SetTakeFuelFn(lamp_turnon)`、`accepting=true`；该键只在安装（`OnUpgrade`）与读档重建（`onload` 重走 `upgrade_lamp`）时读取 | 主模拟；耗尽只熄灯不删灯 | [upgrade_lamp](../../../raw/current/scripts/prefabs/mast.lua#L156-L175)、[LIGHTTIME](../../../raw/current/scripts/tuning.lua#L5616) |
 | 补燃料 | fueled 默认 `fueltype=BURNABLE`＋`accepting=true` → 火把／木板等 BURNABLE 燃料可对桅杆使用，`SetTakeFuelFn` 接回点亮；桅杆带 `firefuellight` 标签，Willow 燃料大师加成适用 | 加燃料动作按 `CanAcceptFuelItem` 匹配类型 | [CanAcceptFuelItem](../../../raw/current/scripts/components/fueled.lua#L169-L175)、[标签](../../../raw/current/scripts/prefabs/mast.lua#L166)、[Willow 加成](../../../raw/current/scripts/prefabs/willow.lua#L62-L66) |
-| 手动熄灭 | 桅杆 `canbespecialextinguished=true` → `EXTINGUISH` 动作走 `fueled:ChangeSection(-1)` 扣燃料 | 非燃烧态才可特熄 | [EXTINGUISH](../../../raw/current/scripts/actions.lua#L2887-L2889)、[标志](../../../raw/current/scripts/prefabs/mast.lua#L164) |
+| 手动熄灭 | 桅杆 `canbespecialextinguished=true` → `EXTINGUISH` 动作走 `fueled:ChangeSection(-1)` 扣燃料 | 非燃烧态才可特熄 | [EXTINGUISH](../../../raw/current/scripts/actions.lua#L2888-L2890)、[标志](../../../raw/current/scripts/prefabs/mast.lua#L164) |
 | 灯实体联动 | `mast_lamp_on`：lightOverride 1＋`full` 循环＋循环音；`mast_lamp_off`：`off` 动画＋停音；灯的可见亮度由桅杆自带的 Light（半径 2→5、强度 0.4→0.8 随燃料百分比 Lerp）承担 | 事件由桅杆侧 `lamp_turnon`/`lamp_turnoff` 推送 | [灯侧监听](../../../raw/current/scripts/prefabs/mastupgrade_lamp.lua#L35-L51)、[桅杆侧推送](../../../raw/current/scripts/prefabs/mast.lua#L114-L154)、[光参](../../../raw/current/scripts/prefabs/mast.lua#L68-L71) |
-| 拆解与烧毁掉落 | `ondeconstructstructure`：宿主有拆解条目、被拆解杖命中并收到转发事件后，按自身 DeconstructRecipe **全量**经桅杆 lootdropper 逐件掉（普通灯 boards 1＋rope 2＋flint 4，龙蝇灯 lucky_goldnugget 3）；`mast_burnt`：桅杆 onburnt 先向本件发事件再移除——本件经**自身** lootdropper 在桅杆位置按同配方 ×`HAMMER_LOOT_PERCENT`（0.5）向上取整掉（普通灯 boards 1＋rope 1＋flint 2，龙蝇灯 2）＋`collapse_small`；锤拆：桅杆 `lootsetup` 按**仍挂载的**本件配方 ×0.5 算子件部分（宿主本体配方返料另算，归桅杆页口径） | 事件来自拆解杖转发／桅杆 onburnt——龙翼桅（mast_yotd）无本体拆解条目，杖无法选中宿主，其挂载灯没有 `ondeconstructstructure` 路径；本件自身不带 burnt 标签，烧毁半价出自配方 helper 的通用 ×0.5 而非 burnt ×0.25 折率 | [灯侧 handler](../../../raw/current/scripts/prefabs/mastupgrade_lamp.lua#L18-L33)、[DeconstructRecipe](../../../raw/current/scripts/recipes.lua#L1603-L1605)、[折率与取整](../../../raw/current/scripts/components/lootdropper.lua#L134-L160)、[宿主条目过滤](../../../raw/current/scripts/prefabs/staff_common.lua#L637-L642) |
+| 拆解与烧毁掉落 | `ondeconstructstructure`：宿主有拆解条目、被拆解杖命中并收到转发事件后，按自身 DeconstructRecipe **全量**经桅杆 lootdropper 逐件掉（普通灯 boards 1＋rope 2＋flint 4，龙蝇灯 lucky_goldnugget 3）；`mast_burnt`：桅杆 onburnt 先向本件发事件再移除——本件经**自身** lootdropper 在桅杆位置按同配方 ×`HAMMER_LOOT_PERCENT`（0.5）向上取整掉（普通灯 boards 1＋rope 1＋flint 2，龙蝇灯 2）＋`collapse_small`；锤拆：桅杆 `lootsetup` 按**仍挂载的**本件配方 ×0.5 算子件部分（宿主本体配方返料另算，归桅杆页口径） | 事件来自拆解杖转发／桅杆 onburnt——龙翼桅（mast_yotd）无本体拆解条目，杖无法选中宿主，其挂载灯没有 `ondeconstructstructure` 路径；本件自身不带 burnt 标签，烧毁半价出自配方 helper 的通用 ×0.5 而非 burnt ×0.25 折率 | [灯侧 handler](../../../raw/current/scripts/prefabs/mastupgrade_lamp.lua#L18-L33)、[DeconstructRecipe](../../../raw/current/scripts/recipes.lua#L1615-L1617)、[折率与取整](../../../raw/current/scripts/components/lootdropper.lua#L134-L160)、[宿主条目过滤](../../../raw/current/scripts/prefabs/staff_common.lua#L637-L642) |
 | 清理 | 灯 `onremove` 清宿主 `_lamp`；桅杆烧毁／移除时由桅杆侧 Remove 灯（父挂实体） | 灯不落盘，读档按桅杆存档重建 | [onremove](../../../raw/current/scripts/prefabs/mastupgrade_lamp.lua#L53-L57)、[桅杆侧移除](../../../raw/current/scripts/prefabs/mast.lua#L254-L258) |
 | 存读与读档 | `lamp_fuel`／`saved_upgraded_from_item` 存桅杆侧；读档重走 `upgrade_lamp`（未传跳过标志，**会**向本件补推 `onbuilt`），先按当前 TUNING 初始化、再以存档值写当前燃料——上限抬到 max(新配置, 存量)，存档 0 时直接熄灯 | 主模拟；旧灯剩余取存档值，容量由新配置与更大的存量共同决定，影响后续补燃上限 | [桅杆存档](../../../raw/current/scripts/prefabs/mast.lua#L300-L307)、[灯读档](../../../raw/current/scripts/prefabs/mast.lua#L328-L336)、[InitializeFuelLevel](../../../raw/current/scripts/components/fueled.lua#L289-L302) |
 
@@ -77,7 +77,7 @@ Steam build 26797476 的皮肤注册均为 `type = "item"`。灯的皮肤键用 
 
 - 前提与选择：服务端 `modmain.lua` 改 `TUNING.MAST_LAMP_LIGHTTIME`——该键只在安装（`OnUpgrade`）与读档重建（`onload` 重走 `upgrade_lamp`）时读取，改全局即改所有**后续**安装／重建的灯；已装灯读档后的剩余燃料仍取存档值，本示例不重置当前实例的剩余量。
 - 生效与撤销：单位为秒（原版＝(夜＋黄昏)×2＝`seg_time`×(2＋4)×2＝360 秒，约 0.75 个标准昼夜）。`total_day_time` 是 tuning.lua 的局部变量，公开键为 `TUNING.TOTAL_DAY_TIME`（默认 480），4 倍即 1920；模组环境已直接提供 `TUNING`。撤销即移除赋值，下次读档按存档恢复剩余。
-- 原版依据：[InitializeFuelLevel](../../../raw/current/scripts/prefabs/mast.lua#L158)、[键定义](../../../raw/current/scripts/tuning.lua#L5598)、[公开键](../../../raw/current/scripts/tuning.lua#L63)。
+- 原版依据：[InitializeFuelLevel](../../../raw/current/scripts/prefabs/mast.lua#L158)、[键定义](../../../raw/current/scripts/tuning.lua#L5616)、[公开键](../../../raw/current/scripts/tuning.lua#L63)。
 
 ```lua
 -- modmain.lua：桅杆灯续航改为 4 个昼夜（默认 480×4＝1920 秒）
@@ -102,5 +102,6 @@ GLOBAL.TUNING.MAST_LAMP_LIGHTTIME = GLOBAL.TUNING.TOTAL_DAY_TIME * 4
 - 源码审阅：2026-11-18，Steam buildid 26474873。逐行核对 `prefabs/mastupgrade_lamp.lua` 与 `prefabs/mastupgrade_lightningrod.lua` 全文（七注册、工厂分界、事件监听与清理链）；核桅杆侧 `upgrade_lamp`/`upgrade_lightningrod`/`OnUpgrade`/`lootsetup`/存读（prefabs/mast.lua 区间）、fueled 接收与类型匹配、weather 落雷目标扫描与派发、EXTINGUISH 特熄分支、Willow 燃料大师标签消费、recipes/tuning 数值与 po 名称键。2026-11-19 第二轮复验补核：lootdropper 的 `GetRecipeLoot` self.inst 与 ×0.5／×0.25 折率、`GenerateLoot` 本体配方叠加与木炭分支、staff_common `destroystructure` 的 AllRecipes 目标过滤与 `ondeconstructstructure` 推送时序、clock.lua 的 cycles 递增点（进入 day 相位才计次）。
 - 未覆盖：电花实体与换肤资源的实显、龙蝇灯 build 的 zip 内容、避雷针与 lightningblocker 同场时的重定向细节（按 weather 代码条件记录）。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/boats-sailing-index|船体、航海设施与信号（暂行索引）]]；安装协议与宿主行为见 [[reference/prefabs/mast|桅杆]]；便携灯具对照 [[reference/prefabs/mini-boat-lantern|漂浮灯笼]]。

@@ -1,12 +1,12 @@
 ---
 title: "lighter"
 created: "2026-10-22"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "为点火工具接入 LIGHT 动作与目标 Ignite，区分点火尝试、成功燃烧及工具自身耗能。"
 aliases: ["点火工具", "火把点火", "打火机点燃", "onlighterlight", "lighter"]
 tags: [component, callback, actions, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/lighter.lua", "componentactions.lua", "actions.lua", "stategraphs/SGwilson.lua", "prefabs/torch.lua", "prefabs/lighter.lua", "entityscript.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在**点火工具**上，把目标交给其 `burnable:Ignite`；不自行寻找目标、启动 AI 或创建火焰。主动定时生火另见 [[reference/components/firebug]]。[Light](../../../raw/current/scripts/components/lighter.lua#L18-L26)
-- 优先使用：沿用 `LIGHT` 动作与目标 `canlight` 标签；附加工具消耗可包装 `SetOnLightFn`。燃烧时长与清理归 [[reference/components/burnable]]，传播归 [[reference/components/propagator]]，燃料归 [[reference/components/fueled]]。[动作收集](../../../raw/current/scripts/componentactions.lua#L1480-L1484)
+- 优先使用：沿用 `LIGHT` 动作与目标 `canlight` 标签；附加工具消耗可包装 `SetOnLightFn`。燃烧时长与清理归 [[reference/components/burnable]]，传播归 [[reference/components/propagator]]，燃料归 [[reference/components/fueled]]。[动作收集](../../../raw/current/scripts/componentactions.lua#L1489-L1493)
 - 重要副作用：调用目标 Ignite 时传入工具和 doer；合资格分支后调用工具回调，而 `onlighterlight` 在分支外发送给目标，无数据参数；两者均不能证明目标刚刚点燃。[Light](../../../raw/current/scripts/components/lighter.lua#L18-L26)
 - 修改边界：原版火把、打火机在 pristine 前加 `lighter` 标签，服务端才加组件；组件构造也补标签，移除组件时去标签。新 Prefab 应保留这个端划分。[打火机工厂](../../../raw/current/scripts/prefabs/lighter.lua#L332-L354) [组件标签](../../../raw/current/scripts/components/lighter.lua#L1-L12)
 
@@ -30,9 +30,9 @@ status: active
 | `SetOnLightFn(fn)`／`onlight` | 单槽 `(tool, target)`；默认 nil | 替换回调；不传 doer。在 Ignite 返回后执行，即使 Ignite 因已燃烧／fireimmune 跳过也可调用。包装时保留旧函数。[setter 与调用](../../../raw/current/scripts/components/lighter.lua#L14-L26)；Ignite 门禁见 [[reference/components/burnable#关键接口]]。 |
 | `onlighterlight` | 发在 target；无 payload | 有效调用走到末尾就发送，包括无 burnable、耗尽或 INLIMBO 被拒的目标；不是成功事件。[发送位置](../../../raw/current/scripts/components/lighter.lua#L18-L26) |
 
-原版动作链：`USEITEM` 收集时要求目标 `canlight` 与燃料／INLIMBO 门禁；`EQUIPPED` 还要求右键。`LIGHT.fn` 先给 doer 发 `onstartedfire { target=... }`，再调用 Light，只要 invobject 有 lighter 就返回 true；也不校验实际燃烧结果。SGwilson 的 LIGHT 进入 `catchonfire`，第 13 帧执行缓冲动作。[USEITEM](../../../raw/current/scripts/componentactions.lua#L1480-L1484) [EQUIPPED](../../../raw/current/scripts/componentactions.lua#L2384-L2388) [动作执行](../../../raw/current/scripts/actions.lua#L2689-L2697) [SG 注册](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1033) [状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12358-L12383)
+原版动作链：`USEITEM` 收集时要求目标 `canlight` 与燃料／INLIMBO 门禁；`EQUIPPED` 还要求右键。`LIGHT.fn` 先给 doer 发 `onstartedfire { target=... }`，再调用 Light，只要 invobject 有 lighter 就返回 true；也不校验实际燃烧结果。SGwilson 的 LIGHT 进入 `catchonfire`，第 13 帧执行缓冲动作。[USEITEM](../../../raw/current/scripts/componentactions.lua#L1489-L1493) [EQUIPPED](../../../raw/current/scripts/componentactions.lua#L2393-L2397) [动作执行](../../../raw/current/scripts/actions.lua#L2690-L2698) [SG 注册](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1038) [状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L12409-L12434)
 
-（26148036 核验：上述两条 lighter 收集分支与 `LIGHT.fn` 均未变；同段新增 USEITEM.weapon 分支 [componentactions.lua:1976](../../../raw/current/scripts/componentactions.lua#L1977)——手持武器带 `extinguisher` 标签对阴燃／燃烧目标任意键、带 `rangedlighter` 标签对 `canlight` 目标仅右键时直接提供 ATTACK，点燃仍走攻击链 weapon 回调，不经本组件 Light／onlight；旧 `target.replica.combat == nil` 灭火回退已被官方注释标 "doesn't/didn't work?"（[componentactions.lua:1984](../../../raw/current/scripts/componentactions.lua#L1985)，存疑路径，勿当作有效点燃语义引用）。）
+（26148036 核验：上述两条 lighter 收集分支与 `LIGHT.fn` 均未变；同段新增 USEITEM.weapon 分支 [componentactions.lua:1986](../../../raw/current/scripts/componentactions.lua#L1986)——手持武器带 `extinguisher` 标签对阴燃／燃烧目标任意键、带 `rangedlighter` 标签对 `canlight` 目标仅右键时直接提供 ATTACK，点燃仍走攻击链 weapon 回调，不经本组件 Light／onlight；旧 `target.replica.combat == nil` 灭火回退已被官方注释标 "doesn't/didn't work?"（[componentactions.lua:1994](../../../raw/current/scripts/componentactions.lua#L1994)，存疑路径，勿当作有效点燃语义引用）。）
 
 组件没有计时、启停或 OnSave／OnLoad；只保存于运行中实例的回调需由模组重建。移除组件由实体先停止更新、调用组件清理，再注销组件动作；目标后续燃烧不由 lighter 撤销。[组件全文](../../../raw/current/scripts/components/lighter.lua#L1-L28) [移除组件](../../../raw/current/scripts/entityscript.lua#L670-L684)
 
@@ -67,7 +67,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **把动作门禁当直接调用门禁**：Light 不查 canlight、工具是否装备或工具是否有剩余燃料，也不防 nil target；自定义直接调用者应先核验对象及业务资格，不把 LIGHT 返回 true 当燃烧成功。[Light](../../../raw/current/scripts/components/lighter.lua#L18-L26) [LIGHT.fn](../../../raw/current/scripts/actions.lua#L2689-L2697)
+- **把动作门禁当直接调用门禁**：Light 不查 canlight、工具是否装备或工具是否有剩余燃料，也不防 nil target；自定义直接调用者应先核验对象及业务资格，不把 LIGHT 返回 true 当燃烧成功。[Light](../../../raw/current/scripts/components/lighter.lua#L18-L26) [LIGHT.fn](../../../raw/current/scripts/actions.lua#L2690-L2698)
 - **给工具装 lighter 就自动扣次数／燃料**：组件没有消耗逻辑；火把的时间消耗由 burnable／fueled 和穿脱协作完成，额外点火成本要像上例明确接入。[组件全文](../../../raw/current/scripts/components/lighter.lua#L1-L28)；燃料链复用 [[reference/components/fueled#典型接入]]。
 - **只加服务端标签就完成新工具交互**：原版 pristine 前显式声明 lighter 标签，并由 AddComponent 注册动作；本页修改已有 torch，不替代新物品所需的网络、库存与资源构造。[原版标签／组件](../../../raw/current/scripts/prefabs/lighter.lua#L332-L354) [组件动作注册](../../../raw/current/scripts/entityscript.lua#L655-L665)
 
@@ -80,3 +80,4 @@ end)
 - 游戏运行：未运行；额外成本、耗尽时动作表现、存读档及其他模组回调兼容仍待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

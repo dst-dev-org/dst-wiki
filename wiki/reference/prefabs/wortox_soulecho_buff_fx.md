@@ -1,12 +1,12 @@
 ---
 title: "沃拓克斯灵魂增益与装备跟随特效族（wortox_soulecho_buff_fx 等 6 注册）"
 created: "2026-11-05"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "沃拓克斯技能与装备外围的 6 个 FX 注册：灵魂回响增益的粒子跟随层与灵魂过载警告粒子（都由 debuff/掉魂链生成、经引擎父挂跟随玩家）、强抢袋的三层结构（联网 body 载体＋本地机体动画层＋本地灵魂粒子层，尺寸与灵魂档位走净变量）与双尾心施法期间的联网跟随体。含未注册死代码 wortox_panflute_buff_fx_fn 的辨析。"
 aliases: ["wortox_soulecho_buff_fx", "wortox_overloading_fx", "wortox_nabbag_body", "wortox_nabbag_body_fx", "wortox_nabbag_body_soulfx", "wortox_reviver_body", "灵魂回响增益特效", "灵魂过载粒子", "强抢袋机体层", "强抢袋灵魂粒子", "双尾心跟随体", "强抢袋"]
 tags: [prefab, fx, item, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/wortox.lua", "prefabs/wortox_nabbag.lua", "prefabs/wortox_reviver.lua", "stategraphs/SGwilson.lua", "fx.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 优先使用：查"灵魂回响buff的粒子/加速"用 soulecho 链；查"灵魂太多冒白烟警告"用 overloading 链；查"强抢袋怎么随走路/攻击换动画、灵魂档位发光"用 nabbag 三层；查"捏双尾心传送时手里的跟随体"用 reviver_body。
 - 重要副作用：两个粒子 FX **都无自删**，由生成方引用移除（回响经 debuff Detach、过载经 DestroyOverloadingFX）；nabbag 的 body 载体在换装/卸装时被整只重建；reviver_body 的显隐完全由 SGwilson 施法状态帧事件控制。
 - 修改边界：只覆盖 6 注册的工厂、生成点、父子/跟随与清理；沃拓克斯技能树、灵魂经济（wortox_soul/souljar）、强抢袋捕网玩法与双尾心传送玩法不展开。
-- 名称：宿主官方名 `WORTOX_NABBAG`＝"强抢袋"（[po](../../../raw/current/scripts/languages/chinese_s.po#L352584-L352587)）、`WORTOX_REVIVER`＝"双尾心"（[po](../../../raw/current/scripts/languages/chinese_s.po#L352589-L352592)）；6 个注册名 `WORTOX_SOULECHO_BUFF_FX`／`WORTOX_OVERLOADING_FX`／`WORTOX_NABBAG_BODY`／`WORTOX_NABBAG_BODY_FX`／`WORTOX_NABBAG_BODY_SOULFX`／`WORTOX_REVIVER_BODY` 均无 `STRINGS.NAMES.*` 键，标题中文为已核验效果描述，**非官方译名**。
+- 名称：宿主官方名 `WORTOX_NABBAG`＝"强抢袋"（[po](../../../raw/current/scripts/languages/chinese_s.po#L355339-L355342)）、`WORTOX_REVIVER`＝"双尾心"（[po](../../../raw/current/scripts/languages/chinese_s.po#L355344-L355347)）；6 个注册名 `WORTOX_SOULECHO_BUFF_FX`／`WORTOX_OVERLOADING_FX`／`WORTOX_NABBAG_BODY`／`WORTOX_NABBAG_BODY_FX`／`WORTOX_NABBAG_BODY_SOULFX`／`WORTOX_REVIVER_BODY` 均无 `STRINGS.NAMES.*` 键，标题中文为已核验效果描述，**非官方译名**。
 
 ## 注册与构造
 
@@ -40,8 +40,8 @@ status: active
 
 | 生成链 | 触发与条件 | 证据 |
 |---|---|---|
-| 灵魂回响 | `TryToPortalHop` 免费跳未花完灵魂配额且技能 `wortox_liftedspirits_1` 激活 → `AddDebuff("wortox_soulecho_buff", ..., {duration})` → debuff 实体（同文件注册 [wortox_soulecho_buff](../../../raw/current/scripts/prefabs/wortox.lua#L1601)，master-only 无网络）的 `OnAttached_soulecho` 父挂目标、启动 buffover 计时、加 1.2 倍速并生成 fx | [AddDebuff](../../../raw/current/scripts/prefabs/wortox.lua#L614-L645)、[OnAttached](../../../raw/current/scripts/prefabs/wortox.lua#L821-L835)、[速度调值](../../../raw/current/scripts/tuning.lua#L7415-L7415) |
-| 灵魂过载警告 | `CheckForOverload` 超出容量（基础 20，souljar 扩容另计）且性情为 naughty 且非强制复查 → `CreateOverloadingFX`：生成 fx 父挂宿主、`FollowSymbol(hiteffectsymbol)`、起 10 秒强制复查任务 | [CheckForOverload](../../../raw/current/scripts/prefabs/wortox.lua#L313-L345)、[CreateOverloadingFX](../../../raw/current/scripts/prefabs/wortox.lua#L304-L311)、[停止时限](../../../raw/current/scripts/tuning.lua#L7391-L7391) |
+| 灵魂回响 | `TryToPortalHop` 免费跳未花完灵魂配额且技能 `wortox_liftedspirits_1` 激活 → `AddDebuff("wortox_soulecho_buff", ..., {duration})` → debuff 实体（同文件注册 [wortox_soulecho_buff](../../../raw/current/scripts/prefabs/wortox.lua#L1601)，master-only 无网络）的 `OnAttached_soulecho` 父挂目标、启动 buffover 计时、加 1.2 倍速并生成 fx | [AddDebuff](../../../raw/current/scripts/prefabs/wortox.lua#L614-L645)、[OnAttached](../../../raw/current/scripts/prefabs/wortox.lua#L821-L835)、[速度调值](../../../raw/current/scripts/tuning.lua#L7433) |
+| 灵魂过载警告 | `CheckForOverload` 超出容量（基础 20，souljar 扩容另计）且性情为 naughty 且非强制复查 → `CreateOverloadingFX`：生成 fx 父挂宿主、`FollowSymbol(hiteffectsymbol)`、起 10 秒强制复查任务 | [CheckForOverload](../../../raw/current/scripts/prefabs/wortox.lua#L313-L345)、[CreateOverloadingFX](../../../raw/current/scripts/prefabs/wortox.lua#L304-L311)、[停止时限](../../../raw/current/scripts/tuning.lua#L7409) |
 | 过载落魂 | 10 秒后 `ForceCheckOverload` 置 `_forceoverloading` 复查，或非 naughty 直接结算：掉魂＋理智扣减（警告层由 `DestroyOverloadingFX` 移除） | [ForceCheckOverload](../../../raw/current/scripts/prefabs/wortox.lua#L297-L303)、[DestroyOverloadingFX](../../../raw/current/scripts/prefabs/wortox.lua#L285-L293) |
 
 回响 buff 的结束路径汇于 `OnDetached_soulecho`：移除速度乘数、`bufffx:Remove()`、debuff 实体自删（[L837-L846](../../../raw/current/scripts/prefabs/wortox.lua#L837-L846)）；进入路径是 `FinishPortalHop` 的 `RemoveDebuff`（[L580-L594](../../../raw/current/scripts/prefabs/wortox.lua#L580-L594)）或 buffover 计时到点（[L856-L860](../../../raw/current/scripts/prefabs/wortox.lua#L856-L860)）或目标死亡监听（[L827-L829](../../../raw/current/scripts/prefabs/wortox.lua#L821-L835)）。
@@ -50,20 +50,20 @@ status: active
 
 | 层 | 载体角色 | 挂接与数据 | 证据 |
 |---|---|---|---|
-| `wortox_nabbag`（宿主物品，本页不覆盖注册） | 可装备捕网物品；netvar 写入方 | `OnEquip` 移除旧 body 后重建并父挂持有者（[L115-L140](../../../raw/current/scripts/prefabs/wortox_nabbag.lua#L115-L140)）；`UpdateStats` 把库存占比折成三桶（`_empty/_medium/_full`）写 `bodysize_netvar`，灵魂数折成 0–3 档写 `bodyvfx_souls`（[L22-L68](../../../raw/current/scripts/prefabs/wortox_nabbag.lua#L22-L68)、[伤害调值](../../../raw/current/scripts/tuning.lua#L7433-L7434)） |
+| `wortox_nabbag`（宿主物品，本页不覆盖注册） | 可装备捕网物品；netvar 写入方 | `OnEquip` 移除旧 body 后重建并父挂持有者（[L115-L140](../../../raw/current/scripts/prefabs/wortox_nabbag.lua#L115-L140)）；`UpdateStats` 把库存占比折成三桶（`_empty/_medium/_full`）写 `bodysize_netvar`，灵魂数折成 0–3 档写 `bodyvfx_souls`（[L22-L68](../../../raw/current/scripts/prefabs/wortox_nabbag.lua#L22-L68)、[伤害调值](../../../raw/current/scripts/tuning.lua#L7451-L7452)） |
 | `wortox_nabbag_body` | 联网载体：同步桶位/灵魂档位 | 父挂持有者；`OnUpdate_body`（仅非专服）首次更新时生成 body_fx 并 `FollowSymbol(owner, "swap_object", 54, -182)`，再在 body_fx 上挂 soulfx（[L269-L321](../../../raw/current/scripts/prefabs/wortox_nabbag.lua#L269-L321)，生成 [L273-L281](../../../raw/current/scripts/prefabs/wortox_nabbag.lua#L269-L321)） |
 | `wortox_nabbag_body_fx` | 本地机体动画层：走路/攻击/停步拼名动画 | 父挂 body 载体（引擎子级）；每帧按持有者 `moving/nopredict/attacking` 状态切换动画，桶位 dirty 时保帧换尺寸（[OnSizeDirty_body](../../../raw/current/scripts/prefabs/wortox_nabbag.lua#L249-L267)） |
-| `wortox_nabbag_body_soulfx` | 本地灵魂粒子层：档位发光 | 父挂 body_fx；发射率查 `bodyvfx_souls` 净变量（0=不发光，[L495](../../../raw/current/scripts/prefabs/wortox_nabbag.lua#L484-L504)）；`wortox_souljar_3` 技能下按总灵魂数分 3 档（[L36-L45](../../../raw/current/scripts/prefabs/wortox_nabbag.lua#L22-L68)、[上限调值](../../../raw/current/scripts/tuning.lua#L7449-L7449)） |
+| `wortox_nabbag_body_soulfx` | 本地灵魂粒子层：档位发光 | 父挂 body_fx；发射率查 `bodyvfx_souls` 净变量（0=不发光，[L495](../../../raw/current/scripts/prefabs/wortox_nabbag.lua#L484-L504)）；`wortox_souljar_3` 技能下按总灵魂数分 3 档（[L36-L45](../../../raw/current/scripts/prefabs/wortox_nabbag.lua#L22-L68)、[上限调值](../../../raw/current/scripts/tuning.lua#L7467)） |
 
 持握符号分工：nodangle/骑乘等状态由 `ToggleOverrideSymbols` 把袋子切到持有者 `swap_object` 覆盖（body 隐藏），否则覆盖成 `swap_wortox_nabbag_rope` 并显示 body 层（[L99-L114](../../../raw/current/scripts/prefabs/wortox_nabbag.lua#L99-L114)）——**袋子本体与 body 层不同时可见，绳子符号替代**。
 
 ### wortox_reviver_body 的跟随与显隐
 
-生成/跟随：双尾心（物品页见 [[reference/prefabs/wortox-reviver]]）的 `OnStartBody` 生成 body、父挂持有者并 `FollowSymbol(owner.GUID, "swap_remote", 25, -42, 0)`（[L183-L193](../../../raw/current/scripts/prefabs/wortox_reviver.lua#L183-L193)）。触发：普通 `CASTSPELL` 由 ActionHandler 对带 `crushitemcast` 的物品选 `crushitemcast` 状态（[选态 L1303-L1310](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1303-L1310)），该状态**第 9 帧**调 `OnStartBody` 挂 body（[L16676-L16682](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16676-L16682)），**第 18 帧只播** `crushitemcast_sound`（[L16683-L16689](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16683-L16689)）；`crushitemcast_holding`／`_trigger`（[L16462-L16646](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16462-L16462)）属 `STARTVAULTORBTELEPORT` 链，与本件无关。移除：`OnStopBody` 由 `crushitemcast` 的非 `crushcasting` onexit（[L16705-L16713](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16705-L16713)）、`crushitemcast_fail` 的 onexit（[L16739-L16745](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16739-L16745)）、传送状态 onexit（[L16823-L16824](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16823-L16824)）、自用状态 onenter（[L16758-L16759](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16758-L16759)）调用。反向监听方向：双尾心监听的是 **body 的 `onremove`**，body 被移除时清掉双尾心上的 `wortox_reviver_body` 引用（[OnRemove_Body L180-L182](../../../raw/current/scripts/prefabs/wortox_reviver.lua#L180-L182)），不是双尾心本体移除时触发；引擎父子回收仍单列待核验。
+生成/跟随：双尾心（物品页见 [[reference/prefabs/wortox-reviver]]）的 `OnStartBody` 生成 body、父挂持有者并 `FollowSymbol(owner.GUID, "swap_remote", 25, -42, 0)`（[L183-L193](../../../raw/current/scripts/prefabs/wortox_reviver.lua#L183-L193)）。触发：普通 `CASTSPELL` 由 ActionHandler 对带 `crushitemcast` 的物品选 `crushitemcast` 状态（[选态 L1309-L1316](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1309-L1316)），该状态**第 9 帧**调 `OnStartBody` 挂 body（[L16752-L16758](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16752-L16758)），**第 18 帧只播** `crushitemcast_sound`（[L16759-L16765](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16759-L16765)）；`crushitemcast_holding`／`_trigger`（[持有与触发 L16538-L16722](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16538-L16722)、[动作选择 L1801](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1801)）属 `STARTVAULTORBTELEPORT` 链，与本件无关。移除：`OnStopBody` 由 `crushitemcast` 的非 `crushcasting` onexit（[L16781-L16789](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16781-L16789)）、`crushitemcast_fail` 的 onexit（[L16815-L16821](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16815-L16821)）、传送状态 onexit（[L16899-L16900](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16899-L16900)）、自用状态 onenter（[L16834-L16835](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16834-L16835)）调用。反向监听方向：双尾心监听的是 **body 的 `onremove`**，body 被移除时清掉双尾心上的 `wortox_reviver_body` 引用（[OnRemove_Body L180-L182](../../../raw/current/scripts/prefabs/wortox_reviver.lua#L180-L182)），不是双尾心本体移除时触发；引擎父子回收仍单列待核验。
 
 ### wortox_panflute_buff_fx_fn 未注册死代码辨析
 
-`wortox.lua:1254-1277` 定义了 `wortox_panflute_buff_fx_fn`（bank/build `wortox_soul_heal_fx`、anim `heal`、FinalOffset 3、缩放 1×0.75、半速播放），但文件返回块的注册清单（[L1600-L1606](../../../raw/current/scripts/prefabs/wortox.lua#L1600-L1606)）只注册 `wortox_panflute_buff`（debuff 实体，[L1231](../../../raw/current/scripts/prefabs/wortox.lua#L1231) 带 FIXME 注释）——**该 fx_fn 无任何 `Prefab()` 引用，全库 grep 无 `wortox_panflute_buff_fx` 注册与生成**，属于未完成的 VFX 占位。实际的音乐性情增益图标走 `player_classified.wortox_panflute_buff` 净变量（[L1190-L1199](../../../raw/current/scripts/prefabs/wortox.lua#L1190-L1199)）。清单外连带：沃拓克斯与排箫另生成 `wortox_soul_spawn_fx`（注册于 [fx.lua:3597](../../../raw/current/scripts/fx.lua#L3597)，wortox.lua:1437、panflute.lua:59 生成），不在本页范围。
+`wortox.lua:1254-1277` 定义了 `wortox_panflute_buff_fx_fn`（bank/build `wortox_soul_heal_fx`、anim `heal`、FinalOffset 3、缩放 1×0.75、半速播放），但文件返回块的注册清单（[L1600-L1606](../../../raw/current/scripts/prefabs/wortox.lua#L1600-L1606)）只注册 `wortox_panflute_buff`（debuff 实体，[L1231](../../../raw/current/scripts/prefabs/wortox.lua#L1231) 带 FIXME 注释）——**该 fx_fn 无任何 `Prefab()` 引用，全库 grep 无 `wortox_panflute_buff_fx` 注册与生成**，属于未完成的 VFX 占位。实际的音乐性情增益图标走 `player_classified.wortox_panflute_buff` 净变量（[L1190-L1199](../../../raw/current/scripts/prefabs/wortox.lua#L1190-L1199)）。清单外连带：沃拓克斯与排箫另生成 `wortox_soul_spawn_fx`（注册于 [fx.lua:3224](../../../raw/current/scripts/fx.lua#L3224)，wortox.lua:1437、panflute.lua:59 生成），不在本页范围。
 
 ### 清理路径
 
@@ -108,6 +108,7 @@ fx.entity:SetParent(target.entity) -- 引擎父挂跟随；buff 结束时 fx:Rem
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录（0 error 0 warning 后入库）。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
 - 外部检视 R17（2026-11-10）：`wortox_reviver_body` 的触发改为普通 `CASTSPELL` 选 `crushitemcast`（第 9 帧挂 body、第 18 帧只播音），`crushitemcast_holding`／`_trigger` 标为 `STARTVAULTORBTELEPORT` 链；`OnStopBody` 改列 `crushitemcast` 非 crushcasting onexit、`crushitemcast_fail` onexit、传送 onexit、自用 onenter；反向监听方向改为「body 的 `onremove` 清道具引用」，引擎父子回收继续单列待核验。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

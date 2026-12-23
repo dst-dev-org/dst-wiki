@@ -1,13 +1,13 @@
 ---
 title: "愚人手杖彩纸特效（cane_harlequin_fx）"
 created: "2026-10-29"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "愚人手杖的五色彩纸粒子：向上初速度、位移发射门槛、通道取整与主体跟随清理。"
 aliases: ["cane_harlequin_fx", "愚人手杖彩纸特效", "手杖彩纸特效", "彩纸粒子", "cane_harlequin"]
 tags: [prefab, fx, lifecycle, server-client]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/cane_harlequin_fx.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "emitters.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,13 +29,13 @@ status: active
 |---|---|---|
 | `cane_harlequin_fx` | fn → Transform／Network／FX → SetPristine → persists=false → 非专服包络与 VFX | InitEmitters(6)，实际配置／发射为 0～4 五路，不是六路。[构造与配置](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L111-L150)、[注册](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L187-L190) |
 
-`STRINGS.SKIN_NAMES.cane_harlequin` 为“愚人手杖”；本次未发现对应 FX 注册名的直接 NAMES 翻译条目；标题中文部分是已核验的效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L394400-L394402)
+`STRINGS.SKIN_NAMES.cane_harlequin` 为“愚人手杖”；本次未发现对应 FX 注册名的直接 NAMES 翻译条目；标题中文部分是已核验的效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L397625-L397627)
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 来源：cane_harlequin | fx_prefab 第 1 项，装备时由主模拟生成并添加 Follower，卸装 Remove | 跟随 swap_object；存在期由主体管理 | [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止]]；[定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L2994-L3006)、[创建／清理](../../../raw/current/scripts/prefabskin.lua#L3215-L3238) |
+| 来源：cane_harlequin | fx_prefab 第 1 项，装备时由主模拟生成并添加 Follower，卸装 Remove | 跟随 swap_object；存在期由主体管理 | [[reference/prefabs/cane#跟随-fx-与拖尾任务如何选择和停止]]；[定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L3049-L3061)、[创建／清理](../../../raw/current/scripts/prefabskin.lua#L3215-L3238) |
 | VFXEffect／EnvelopeManager | 五色、四帧 UV、缩放交替压扁，GroundPhysics、加速度 -0.8、drag=0.1 | 非专服；初速度 y=py×0.75+0.3，随后受下落配置影响 | 独立机制 Wiki 待建；[形状](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L66-L81)、[初速度](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L91-L109)、[渲染](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L133-L150) |
 | EmitterManager／球面 helper | 半径 0.25 采样，nil lifetime 调度；实体 onremove 注销 | 按 FX 位移触发，未查玩家 SG | [调度](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L158-L185)、[管理器](../../../raw/current/scripts/emitters.lua#L16-L40)、[球面 helper](../../../raw/current/scripts/emitters.lua#L139-L155) |
 | 资源 | fx/confetti.tex、shaders/vfx_particle.ksh，Premultiplied／Bloom | 仅源码声明／使用核验 | [声明](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L7-L17)、[使用](../../../raw/current/scripts/prefabs/cane_harlequin_fx.lua#L135-L146) |
@@ -63,3 +63,4 @@ status: active
 返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

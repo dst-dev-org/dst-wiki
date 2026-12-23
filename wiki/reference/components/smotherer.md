@@ -1,12 +1,12 @@
 ---
 title: "smotherer"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "空标记组件：让持有它的物品注册 SMOTHER（以及带 frozen 标签时的 MANUALEXTINGUISH）动作；实际消耗与灭火状态在 actions 与 burnable。"
 aliases: ["扑灭阴燃", "闷熄", "手动灭火", "SMOTHER", "smotherer"]
 tags: [component, lifecycle, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/smotherer.lua", "componentactions.lua", "actions.lua", "components/burnable.lua", "components/playeractionpicker.lua", "components/playercontroller.lua", "entityscript.lua", "tuning.lua", "prefabs/fertilizer.lua", "prefabs/poop.lua", "prefabs/guano.lua", "prefabs/compost.lua", "prefabs/compostwrap.lua", "prefabs/mosquitofertalizer.lua", "prefabs/spoiledfood.lua", "prefabs/inv_rocks_ice.lua", "prefabs/snowball_item.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,9 +18,9 @@ status: active
 ## 快速判断
 
 - 职责与适用：**不是“让目标窒息”的行为组件，而是一个空标记**。组件本体只保存 `self.inst`，没有方法、字段、标签、事件或存档；它的全部作用是让持有它的物品被注册为 `smotherer` 组件动作提供者。[组件本体](../../../raw/current/scripts/components/smotherer.lua#L1-L6) [动作注册](../../../raw/current/scripts/entityscript.lua#L665)
-- 优先使用：想让某件物品能扑灭阴燃物，就在该物品上 `AddComponent("smotherer")`；想让它还能浇灭明火，再让物品带 `frozen` 标签。[动作收集](../../../raw/current/scripts/componentactions.lua#L1736-L1743)
-- 重要副作用：动作执行时消耗的是**物品自己**的 `finiteuses` 或 `stackable`，不是组件；没有这两者（也没有 `health`＋`combat`）的物品可以无限次扑灭而不被消耗。空手路径还会让玩家承受 3 点火焰伤害。[消耗](../../../raw/current/scripts/components/burnable.lua#L417-L429) [空手](../../../raw/current/scripts/components/playercontroller.lua#L2005-L2007)
-- 修改边界：原版宿主都在服务端 `SetPristine` 之后添加；动作 ID 通过 `actioncomponents` 网络字段同步给客户端，所以不需要客户端再 `AddComponent`。移除组件会注销动作，但没有额外清理。[注册](../../../raw/current/scripts/componentactions.lua#L3183-L3189) [注销](../../../raw/current/scripts/entityscript.lua#L670-L684)
+- 优先使用：想让某件物品能扑灭阴燃物，就在该物品上 `AddComponent("smotherer")`；想让它还能浇灭明火，再让物品带 `frozen` 标签。[动作收集](../../../raw/current/scripts/componentactions.lua#L1745-L1752)
+- 重要副作用：动作执行时消耗的是**物品自己**的 `finiteuses` 或 `stackable`，不是组件；没有这两者（也没有 `health`＋`combat`）的物品可以无限次扑灭而不被消耗。空手路径还会让玩家承受 3 点火焰伤害。[消耗](../../../raw/current/scripts/components/burnable.lua#L417-L429) [空手](../../../raw/current/scripts/components/playercontroller.lua#L2016-L2018)
+- 修改边界：原版宿主都在服务端 `SetPristine` 之后添加；动作 ID 通过 `actioncomponents` 网络字段同步给客户端，所以不需要客户端再 `AddComponent`。移除组件会注销动作，但没有额外清理。[注册](../../../raw/current/scripts/componentactions.lua#L3192-L3198) [注销](../../../raw/current/scripts/entityscript.lua#L670-L684)
 
 ## 关键接口
 
@@ -29,20 +29,20 @@ status: active
 | 组件本体 | 仅 `self.inst` | 无任何公开方法或状态；不要调用 `components.smotherer:XXX()`。[L1-L6](../../../raw/current/scripts/components/smotherer.lua#L1-L6) |
 | `AddComponent("smotherer")` | 组件名 | `AddComponent` 构造后调用 `RegisterComponentActions(name)`，把动作 ID 追加进实体的 `actioncomponents`；重复添加会被同名检查拦下。[L610-L645](../../../raw/current/scripts/entityscript.lua#L632-L667) |
 | `RemoveComponent("smotherer")` | 组件名 | 移除后 `UnregisterComponentActions` 从 `actioncomponents` 删 ID，并同步网络字段；组件没有 `OnRemoveFromEntity`。[L648-L662](../../../raw/current/scripts/entityscript.lua#L670-L684) |
-| `COMPONENT_ACTIONS.USEITEM.smotherer` | `(inst, doer, target, actions)` | 在**当前使用物品**上收集：目标有 `smolder` → 加 `ACTIONS.SMOTHER`；否则物品有 `frozen`、目标有 `fire` 且未被持有 → 加 `ACTIONS.MANUALEXTINGUISH`。[L1736-L1743](../../../raw/current/scripts/componentactions.lua#L1736-L1743) [物品动作](../../../raw/current/scripts/components/playeractionpicker.lua#L142-L147) |
-| `ACTIONS.SMOTHER` | `Action({priority=1, mount_valid=true})` | 执行前要求目标 `burnable:IsSmoldering()`；`smotherer = act.invobject or act.doer`，再调 `SmotherSmolder`。[定义](../../../raw/current/scripts/actions.lua#L426) [执行](../../../raw/current/scripts/actions.lua#L1844-L1850) |
+| `COMPONENT_ACTIONS.USEITEM.smotherer` | `(inst, doer, target, actions)` | 在**当前使用物品**上收集：目标有 `smolder` → 加 `ACTIONS.SMOTHER`；否则物品有 `frozen`、目标有 `fire` 且未被持有 → 加 `ACTIONS.MANUALEXTINGUISH`。[L1745-L1752](../../../raw/current/scripts/componentactions.lua#L1745-L1752) [物品动作](../../../raw/current/scripts/components/playeractionpicker.lua#L215-L220) |
+| `ACTIONS.SMOTHER` | `Action({priority=1, mount_valid=true})` | 执行前要求目标 `burnable:IsSmoldering()`；`smotherer = act.invobject or act.doer`，再调 `SmotherSmolder`。[定义](../../../raw/current/scripts/actions.lua#L426) [执行](../../../raw/current/scripts/actions.lua#L1845-L1851) |
 | `Burnable:SmotherSmolder(smotherer)` | 无返回 | 依次尝试：`finiteuses:Use()` → `stackable:Get():Remove()` → `health:DoFireDamage(SMOTHER_DAMAGE, nil, true)` 并 `PushEvent("burnt")`；最后 `StopSmoldering(-1)`。[L417-L429](../../../raw/current/scripts/components/burnable.lua#L417-L429) |
-| `ACTIONS.MANUALEXTINGUISH` | `Action({priority=1})` | 要求 `act.invobject` 有 `frozen`、目标 `burnable:IsBurning()`；调 `Extinguish(true, TUNING.SMOTHERER_EXTINGUISH_HEAT_PERCENT, act.invobject)`。[定义](../../../raw/current/scripts/actions.lua#L427) [执行](../../../raw/current/scripts/actions.lua#L1852-L1857) |
+| `ACTIONS.MANUALEXTINGUISH` | `Action({priority=1})` | 要求 `act.invobject` 有 `frozen`、目标 `burnable:IsBurning()`；调 `Extinguish(true, TUNING.SMOTHERER_EXTINGUISH_HEAT_PERCENT, act.invobject)`。[定义](../../../raw/current/scripts/actions.lua#L427) [执行](../../../raw/current/scripts/actions.lua#L1853-L1858) |
 | `Burnable:Extinguish(resetpropagator, heatpct, smotherer)` | 无返回 | 只消耗 `finiteuses`／`stackable`，**没有** `health` 分支；随后停止燃烧与传播。[L454-L463](../../../raw/current/scripts/components/burnable.lua#L454-L463) |
-| `SMOTHER_DAMAGE`／`SMOTHERER_EXTINGUISH_HEAT_PERCENT` | `3`／`.2` | 前者用于 `health`＋`combat` 分支（空手扑灭时玩家即此类）；后者作为 `Extinguish` 的 `heatpct` 参数。[L3029](../../../raw/current/scripts/tuning.lua#L3029) [L2942](../../../raw/current/scripts/tuning.lua#L2942) |
+| `SMOTHER_DAMAGE`／`SMOTHERER_EXTINGUISH_HEAT_PERCENT` | `3`／`.2` | 前者用于 `health`＋`combat` 分支（空手扑灭时玩家即此类）；后者作为 `Extinguish` 的 `heatpct` 参数。[L3039](../../../raw/current/scripts/tuning.lua#L3039) [L2952](../../../raw/current/scripts/tuning.lua#L2952) |
 
 ### 谁写、谁读、何时撤
 
 | 环节 | 位置与触发 | 结果 |
 |---|---|---|
 | 写 | 物品 prefab 的服务端初始化 | `AddComponent("smotherer")`；组件构造只写 `inst`，动作 ID 由 `RegisterComponentActions` 写入实体的 `actioncomponents` 并同步网络。[宿主](../../../raw/current/scripts/prefabs/poop.lua#L77-L101) [网络字段](../../../raw/current/scripts/entityscript.lua#L179-L195) |
-| 读 | 客户端动作选择 | `PlayerActionPicker:GetUseItemActions` 对当前物品 `CollectActions("USEITEM", ...)`，再按 `actioncomponents` 找 `smotherer` 收集器。[收集](../../../raw/current/scripts/componentactions.lua#L3236-L3247) [调用](../../../raw/current/scripts/components/playeractionpicker.lua#L142-L147) |
-| 读 | 服务端执行 | `ACTIONS.SMOTHER.fn`／`MANUALEXTINGUISH.fn` 只查目标 `burnable` 与物品标签，不再查 `components.smotherer`。[执行](../../../raw/current/scripts/actions.lua#L1844-L1857) |
+| 读 | 客户端动作选择 | `PlayerActionPicker:GetUseItemActions` 对当前物品 `CollectActions("USEITEM", ...)`，再按 `actioncomponents` 找 `smotherer` 收集器。[收集](../../../raw/current/scripts/componentactions.lua#L3245-L3256) [调用](../../../raw/current/scripts/components/playeractionpicker.lua#L215-L220) |
+| 读 | 服务端执行 | `ACTIONS.SMOTHER.fn`／`MANUALEXTINGUISH.fn` 只查目标 `burnable` 与物品标签，不再查 `components.smotherer`。[执行](../../../raw/current/scripts/actions.lua#L1845-L1858) |
 | 撤 | `RemoveComponent("smotherer")` | 注销动作 ID 并同步；物品若已被消耗／移除，动作随实体消失；组件本身没有计时器或清理回调。[注销](../../../raw/current/scripts/entityscript.lua#L670-L684) |
 
 ## 典型接入
@@ -65,12 +65,12 @@ status: active
 ## 常见陷阱与限制
 
 - **名不副实**：`smotherer` 不会“闷死”生物，也没有范围、持续时间或免疫；它只是动作注册标记，实际逻辑全在 `actions`＋`burnable`。[组件本体](../../../raw/current/scripts/components/smotherer.lua#L1-L6)
-- **`smolder` 与 `fire` 是两条动作**：`SMOTHER` 只对 `smolder` 标签，`MANUALEXTINGUISH` 只对 `fire` 标签且要求物品 `frozen`；给物品加组件不会自动获得 `frozen`。[收集器](../../../raw/current/scripts/componentactions.lua#L1736-L1743)
+- **`smolder` 与 `fire` 是两条动作**：`SMOTHER` 只对 `smolder` 标签，`MANUALEXTINGUISH` 只对 `fire` 标签且要求物品 `frozen`；给物品加组件不会自动获得 `frozen`。[收集器](../../../raw/current/scripts/componentactions.lua#L1745-L1752)
 - **消耗顺序固定**：同时有 `finiteuses` 和 `stackable` 时只走 `finiteuses`；都没有且没有 `health`＋`combat` 时不消耗，这是“无限扑灭”的常见来源。[L419-L426](../../../raw/current/scripts/components/burnable.lua#L419-L426)
-- **空手也能扑灭**：控制器拾取／动作按钮路径对 `smolder` 目标直接返回 `SMOTHER` 并传 `nil` invobject，玩家因此走 `doer` 分支，受 3 点火焰伤害并触发 `burnt`；这条路径不依赖 `smotherer` 组件。[L2005-L2007](../../../raw/current/scripts/components/playercontroller.lua#L2005-L2007) [L2267-L2276](../../../raw/current/scripts/components/playercontroller.lua#L2270-L2279)
-- **手动灭火的额外限制**：目标被人持有（`replica.inventoryitem:IsHeld()`）时不提供 `MANUALEXTINGUISH`；`SMOTHER` 分支没有这条检查。[L1739-L1741](../../../raw/current/scripts/componentactions.lua#L1739-L1741)
-- **原版只在服务端添加**：动作 ID 由服务端 `RegisterComponentActions` 写入网络字段，原版宿主全部在 `if not ismastersim then return end` 之后添加；客户端单独添加会与权威动作列表脱节，不要这样做。[宿主时机](../../../raw/current/scripts/prefabs/poop.lua#L77-L101) [同步](../../../raw/current/scripts/componentactions.lua#L3183-L3189)
-- **动作可见性与执行校验分离**：服务端 `SMOTHER.fn` 只看目标是否 `IsSmoldering()`，不检查 `components.smotherer`；客户端动作列表与服务端组件状态不同步时，会出现“动作可见但服务端不按同一物品语义执行”的错位，模组应保持两端一致。[L1841-L1852](../../../raw/current/scripts/actions.lua#L1844-L1855)
+- **空手也能扑灭**：控制器拾取／动作按钮路径对 `smolder` 目标直接返回 `SMOTHER` 并传 `nil` invobject，玩家因此走 `doer` 分支，受 3 点火焰伤害并触发 `burnt`；这条路径不依赖 `smotherer` 组件。[L2016-L2018](../../../raw/current/scripts/components/playercontroller.lua#L2016-L2018) [L2281-L2290](../../../raw/current/scripts/components/playercontroller.lua#L2281-L2290)
+- **手动灭火的额外限制**：目标被人持有（`replica.inventoryitem:IsHeld()`）时不提供 `MANUALEXTINGUISH`；`SMOTHER` 分支没有这条检查。[L1748-L1750](../../../raw/current/scripts/componentactions.lua#L1748-L1750)
+- **原版只在服务端添加**：动作 ID 由服务端 `RegisterComponentActions` 写入网络字段，原版宿主全部在 `if not ismastersim then return end` 之后添加；客户端单独添加会与权威动作列表脱节，不要这样做。[宿主时机](../../../raw/current/scripts/prefabs/poop.lua#L77-L101) [同步](../../../raw/current/scripts/componentactions.lua#L3192-L3198)
+- **动作可见性与执行校验分离**：服务端 `SMOTHER.fn` 只看目标是否 `IsSmoldering()`，不检查 `components.smotherer`；客户端动作列表与服务端组件状态不同步时，会出现“动作可见但服务端不按同一物品语义执行”的错位，模组应保持两端一致。[L1845-L1856](../../../raw/current/scripts/actions.lua#L1845-L1856)
 - **不是消耗品开关**：给物品加组件不会让它变成一次性物品；`finiteuses`／`stackable` 的原有语义不变，扑灭只是调用它们的一次消耗。[L417-L429](../../../raw/current/scripts/components/burnable.lua#L417-L429)
 
 ## 验证记录
@@ -88,3 +88,4 @@ status: active
 相关：[[reference/components/burnable]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

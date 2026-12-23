@@ -1,12 +1,12 @@
 ---
 title: "手持气球双层代理与彩带庆典（balloon_held_child 等 4 注册）"
 created: "2026-11-05"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "Wes 气球家族的表现注册：手持气球的联网代理＋本地动画两层架构（代理只同步颜色/换装/放气 netvar，真实动画在非联网的 balloon_held_child_client 上跑 SGballoonheld 并跟随持握符号），以及派对气球爆开时的彩带云（网络化混合载体，每 1 秒给附近玩家挂回智 debuff）与四只非联网物理彩带气球。"
 aliases: ["balloon_held_child", "balloon_held_child_client", "balloonparty_confetti_cloud", "balloonparty_confetti_balloon", "手持气球", "气球派对彩带", "彩带云", "彩带气球", "wes 气球表现", "气球回智"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/balloon_held_child.lua", "prefabs/balloons_common.lua", "prefabs/balloonparty.lua", "prefabs/balloon.lua", "prefabs/balloonspeed.lua", "stategraphs/SGballoonheld.lua", "entityscript.lua", "components/debuffable.lua", "components/debuff.lua", "tuning.lua", "recipes.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,9 +18,9 @@ status: active
 ## 快速判断
 
 - 职责与适用：Wes 气球家族的 **4 个表现注册**，两组两层结构：①`balloon_held_child`（**联网代理**——Transform＋Network＋4 个 netvar，无动画）与 `balloon_held_child_client`（**非联网本地动画**——bank `balloon2`、SGballoonheld 状态机、FollowSymbol 跟持握符号），共同组成"手持气球"的端分层表现；②`balloonparty_confetti_cloud`（**网络化混合载体**——彩带动画之外每 1 秒给附近玩家挂回智 debuff）与 `balloonparty_confetti_balloon`（**非联网物理动画 FX**——彩带云各端自建的上升小气球）。注册行：[balloon_held_child](../../../raw/current/scripts/prefabs/balloon_held_child.lua#L150)、[balloon_held_child_client](../../../raw/current/scripts/prefabs/balloon_held_child.lua#L151)、[balloonparty_confetti_cloud](../../../raw/current/scripts/prefabs/balloonparty.lua#L308)、[balloonparty_confetti_balloon](../../../raw/current/scripts/prefabs/balloonparty.lua#L309)
-- 重要副作用：`balloonparty_confetti_cloud` 是**有玩法作用的混合载体**——`DoPeriodicTask(1, ApplyBuff, 0.5)` 对全表玩家按平面距离 2.6 判定并 `AddDebuff("balloonparty_buff")`（[ApplyBuff](../../../raw/current/scripts/prefabs/balloonparty.lua#L125-L134)），debuff 每 2 秒按"附近庆祝规模"回复理智（调值表 0～4，见下文）；生成它的本体派对气球爆开时另带范围伤害（`BALLOON_DAMAGE`=5、范围 2，[调值](../../../raw/current/scripts/tuning.lua#L5922-L5923)）——伤害结算在气球的 combat 上，与本页 FX 无关。
+- 重要副作用：`balloonparty_confetti_cloud` 是**有玩法作用的混合载体**——`DoPeriodicTask(1, ApplyBuff, 0.5)` 对全表玩家按平面距离 2.6 判定并 `AddDebuff("balloonparty_buff")`（[ApplyBuff](../../../raw/current/scripts/prefabs/balloonparty.lua#L125-L134)），debuff 每 2 秒按"附近庆祝规模"回复理智（调值表 0～4，见下文）；生成它的本体派对气球爆开时另带范围伤害（`BALLOON_DAMAGE`=5、范围 2，[调值](../../../raw/current/scripts/tuning.lua#L5940-L5941)）——伤害结算在气球的 combat 上，与本页 FX 无关。
 - 修改边界：只覆盖 4 注册的工厂、生成点、父子与清理；三个持握本体（普通气球、迅捷气球、派对气球）与 `balloonparty_buff` 只在链条中辨析；气球配方、poppable 爆开玩法（见 [[reference/components/poppable|poppable 组件]]）不展开。
-- 名称：持握本体有官方名——`BALLOON`＝"气球"、`BALLOONPARTY`＝"派对气球"、`BALLOONSPEED`＝"迅捷气球"（[po](../../../raw/current/scripts/languages/chinese_s.po#L339084-L339092)）；覆盖的 4 注册（`BALLOON_HELD_CHILD`、`BALLOON_HELD_CHILD_CLIENT`、`BALLOONPARTY_CONFETTI_CLOUD`、`BALLOONPARTY_CONFETTI_BALLOON`）在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键，标题中文为已核验效果描述，非官方译名。
+- 名称：持握本体有官方名——`BALLOON`＝"气球"、`BALLOONPARTY`＝"派对气球"、`BALLOONSPEED`＝"迅捷气球"（[po](../../../raw/current/scripts/languages/chinese_s.po#L341734-L341742)）；覆盖的 4 注册（`BALLOON_HELD_CHILD`、`BALLOON_HELD_CHILD_CLIENT`、`BALLOONPARTY_CONFETTI_CLOUD`、`BALLOONPARTY_CONFETTI_BALLOON`）在简中 `chinese_s.po` 无 `STRINGS.NAMES` 键，标题中文为已核验效果描述，非官方译名。
 
 ## 注册与构造
 
@@ -55,7 +55,7 @@ status: active
 
 ### 彩带云的 debuff 链（混合辨析）
 
-`ApplyBuff` 每 1 秒（首拍 0.5 秒）遍历 `AllPlayers` 全表、按**平面距离**（distsq 忽略 y）<2.6² 判定后 `AddDebuff("balloonparty_buff", "balloonparty_buff")`（[L125-L134](../../../raw/current/scripts/prefabs/balloonparty.lua#L125-L134)）——AddDebuff 在玩家无 debuffable 组件时会现装该组件（[entityscript.lua L2140-L2154](../../../raw/current/scripts/entityscript.lua#L2140-L2154)），同名重复施加会进 debuff 的 Extend（[debuffable.lua L103-L107](../../../raw/current/scripts/components/debuffable.lua#L95-L112)）；但 `balloonparty_buff` 工厂没有设置 `onextendedfn`，Extend 只是空回调（[debuff.lua L53-L57](../../../raw/current/scripts/components/debuff.lua#L53-L57)），**不负责续期**。持续生效来自附着实体的 `buff_OnTick` 周期检查附近是否仍有 `confetti_cloud`，没有才 `Stop`，且首次附着会立即执行一次 OnTick（[tick 实现](../../../raw/current/scripts/prefabs/balloonparty.lua#L193-L222)）。`balloonparty_buff`（清单外连带注册，[balloonparty.lua L310](../../../raw/current/scripts/prefabs/balloonparty.lua#L307-L310)）是主模拟专用隐藏实体：父挂目标、`CLASSIFIED`＋`confetti_buff` 标签，每 2 秒（`CONFFETI_PARTY_SANITY_TICKRATE`，[调值](../../../raw/current/scripts/tuning.lua#L5931-L5940)）核一次"2.6 内仍有 confetti_cloud"，按 `CountEntities(4, {CLASSIFIED,confetti_buff})`（附近其他庆祝者）＋`CountEntities(4, {confetti_cloud})`（附近云数）计"派对规模"，从调值表 {0,1,2,3,3.5,4} 取理智增量；离开范围即 debuff Stop（[tick 实现](../../../raw/current/scripts/prefabs/balloonparty.lua#L193-L213)）。
+`ApplyBuff` 每 1 秒（首拍 0.5 秒）遍历 `AllPlayers` 全表、按**平面距离**（distsq 忽略 y）<2.6² 判定后 `AddDebuff("balloonparty_buff", "balloonparty_buff")`（[L125-L134](../../../raw/current/scripts/prefabs/balloonparty.lua#L125-L134)）——AddDebuff 在玩家无 debuffable 组件时会现装该组件（[entityscript.lua L2148-L2162](../../../raw/current/scripts/entityscript.lua#L2148-L2162)），同名重复施加会进 debuff 的 Extend（[debuffable.lua L103-L107](../../../raw/current/scripts/components/debuffable.lua#L95-L112)）；但 `balloonparty_buff` 工厂没有设置 `onextendedfn`，Extend 只是空回调（[debuff.lua L53-L57](../../../raw/current/scripts/components/debuff.lua#L53-L57)），**不负责续期**。持续生效来自附着实体的 `buff_OnTick` 周期检查附近是否仍有 `confetti_cloud`，没有才 `Stop`，且首次附着会立即执行一次 OnTick（[tick 实现](../../../raw/current/scripts/prefabs/balloonparty.lua#L193-L222)）。`balloonparty_buff`（清单外连带注册，[balloonparty.lua L310](../../../raw/current/scripts/prefabs/balloonparty.lua#L307-L310)）是主模拟专用隐藏实体：父挂目标、`CLASSIFIED`＋`confetti_buff` 标签，每 2 秒（`CONFFETI_PARTY_SANITY_TICKRATE`，[调值](../../../raw/current/scripts/tuning.lua#L5949-L5958)）核一次"2.6 内仍有 confetti_cloud"，按 `CountEntities(4, {CLASSIFIED,confetti_buff})`（附近其他庆祝者）＋`CountEntities(4, {confetti_cloud})`（附近云数）计"派对规模"，从调值表 {0,1,2,3,3.5,4} 取理智增量；离开范围即 debuff Stop（[tick 实现](../../../raw/current/scripts/prefabs/balloonparty.lua#L193-L213)）。
 
 ### 父子与清理
 
@@ -106,6 +106,7 @@ end
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录。
 - 第 16 轮补正（2026-11-07）：彩带 buff 不再写“Extend 刷新续期”——该工厂未设 `onextendedfn`，Extend 为空；持续靠 `buff_OnTick` 周期检查附近 `confetti_cloud`，首次附着立即 tick 一次。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

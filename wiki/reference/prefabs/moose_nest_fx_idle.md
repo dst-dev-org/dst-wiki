@@ -1,12 +1,12 @@
 ---
 title: "麋鹿鹅巢电弧特效（moose_nest_fx_idle）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: prefab
 summary: "麋鹿鹅蛋（mooseegg 巢体）的电弧动画：网络壳＋非专服本地实体的代理模式，idle 随机循环触发、hit 受击触发；无玩法组件。"
 aliases: ["moose_nest_fx_idle", "moose_nest_fx_hit", "moose_nest_fx", "麋鹿鹅巢特效", "麋鹿鹅蛋电弧", "nest electric fx"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/moose_nest_fx.lua", "stategraphs/SGmooseegg.lua", "prefabs/mooseegg.lua", "languages/chinese_s.po"]
 size_class: simple
 reliability: verified
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：麋鹿鹅巢（mooseegg，官方译名"麋鹿鹅蛋"／"麋鹿鹅巢"，[MOOSEEGG1](../../../raw/current/scripts/languages/chinese_s.po#L345360-L345362)、[MOOSENEST1](../../../raw/current/scripts/languages/chinese_s.po#L345370-L345372)）巢体上的电弧动画：`idle` 有蛋时随机循环触发、`hit` 巢受击时触发一次。纯表现：无玩法组件，声音与动画都在本地实体上。[注册](../../../raw/current/scripts/prefabs/moose_nest_fx.lua#L63-L64)、[触发](../../../raw/current/scripts/stategraphs/SGmooseegg.lua#L63-L74)
+- 职责与适用：麋鹿鹅巢（mooseegg，官方译名"麋鹿鹅蛋"／"麋鹿鹅巢"，[MOOSEEGG1](../../../raw/current/scripts/languages/chinese_s.po#L348065-L348067)、[MOOSENEST1](../../../raw/current/scripts/languages/chinese_s.po#L348075-L348077)）巢体上的电弧动画：`idle` 有蛋时随机循环触发、`hit` 巢受击时触发一次。纯表现：无玩法组件，声音与动画都在本地实体上。[注册](../../../raw/current/scripts/prefabs/moose_nest_fx.lua#L63-L64)、[触发](../../../raw/current/scripts/stategraphs/SGmooseegg.lua#L63-L74)
 - 优先使用：查"麋鹿鹅巢电击动画／代理模式本地特效"选本页；宿主巢体状态见 SGmooseegg。
 - 重要副作用：仅表现；专用服务器不生成本地动画（源码注释写明），仅存在 1 秒的网络壳。[专服分支](../../../raw/current/scripts/prefabs/moose_nest_fx.lua#L40-L47)
 - 修改边界：本地动画 `idle`／`hit` 均未显式传循环参数，播完 animover 即 Remove；网络壳 persists=false、1 秒后自删，不入存档。[壳生命周期](../../../raw/current/scripts/prefabs/moose_nest_fx.lua#L55-L56)
@@ -59,3 +59,4 @@ status: active
 
 返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

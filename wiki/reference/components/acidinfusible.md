@@ -1,12 +1,12 @@
 ---
 title: "acidinfusible"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "酸雨灌注组件：酸雨且无雨 immunity 时自动灌注生物，按来源键统一加成伤害/承伤/移速并挂烟雾特效。"
 aliases: ["酸液灌注", "acidinfusible", "酸雨强化", "灌注状态"]
 tags: [component]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/acidinfusible.lua", "prefabs/bat_boss.lua", "prefabs/spider.lua", "prefabs/monkey.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -39,7 +39,7 @@ status: active
 
 - 前提与选择：mastersim 挂载即可，世界状态监听组件自建；需要 combat/locomotor 才有对应加成路径（[分支](../../../raw/current/scripts/components/acidinfusible.lua#L141-L153)）。
 - 生效与撤销：酸雨开始即灌注、结束自动退出并清加成/特效；实体休眠时杀特效、唤醒时按状态重生（[睡眠](../../../raw/current/scripts/components/acidinfusible.lua#L220-L228)）。
-- 原版依据：蝙蝠 boss 用 3 级特效与专属乘数、回调切音效光环（[bat_boss](../../../raw/current/scripts/prefabs/bat_boss.lua#L555-L560)）；蜘蛛喷吐者 STRONGER、猴子 WEAKER（[spider](../../../raw/current/scripts/prefabs/spider.lua#L715-L717)、[monkey](../../../raw/current/scripts/prefabs/monkey.lua#L486-L488)）；脑层普遍以 `IsInfused()` 分叉行为（[batbrain](../../../raw/current/scripts/brains/batbrain.lua#L45)）。
+- 原版依据：蝙蝠 boss 用 3 级特效与专属乘数、回调切音效光环（[bat_boss](../../../raw/current/scripts/prefabs/bat_boss.lua#L556-L561)）；蜘蛛喷吐者 STRONGER、猴子 WEAKER（[spider](../../../raw/current/scripts/prefabs/spider.lua#L717-L719)、[monkey](../../../raw/current/scripts/prefabs/monkey.lua#L486-L488)）；脑层普遍以 `IsInfused()` 分叉行为（[batbrain](../../../raw/current/scripts/brains/batbrain.lua#L45)）。
 
 ```lua
 inst:AddComponent("acidinfusible")
@@ -61,3 +61,4 @@ inst.components.acidinfusible:SetOnInfuseFn(function(inst) inst.AnimState:SetMul
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

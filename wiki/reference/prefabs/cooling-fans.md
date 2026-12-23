@@ -1,12 +1,12 @@
 ---
 title: "羽毛扇与幸运扇（featherfan／perdfan）"
 created: "2026-11-08"
-updated: "2026-11-30"
+updated: "2026-12-20"
 type: prefab
 summary: "原版手扇参照：featherfan／perdfan 共用 fans.lua 的 common_fn 工厂，FAN 右键动作经 fan 组件回调在半径 7 内灭火（含传播器余热重置）并把实体体温向 2.5 度方向拉（单次最多 -50）；幸运扇另接吟唱回调，每次动作前摇内最多两次生成 2 秒龙卷风、每次 2 耐久；两态均无新鲜度、不可堆叠。"
 aliases: ["featherfan", "perdfan", "羽毛扇", "幸运扇", "豪华扇", "降温扇", "Luxury Fan", "Lucky Fan", "featherfan_exotic"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/fans.lua", "components/fan.lua", "components/finiteuses.lua", "components/burnable.lua", "components/temperature.lua", "componentutil.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua", "componentactions.lua", "bufferedaction.lua", "prefabs/staff_tornado.lua", "simutil.lua", "mainfunctions.lua", "recipes.lua", "prefabskins.lua", "prefabs/skinprefabs.lua", "tuning.lua", "languages/chinese_s.po", "prefabskin.lua"]
 reliability: verified
 validation: source-reviewed
@@ -31,15 +31,15 @@ status: active
 
 共同初始化（[common_fn](../../../raw/current/scripts/prefabs/fans.lua#L77-L130)）：bank／build `fan`、`idle` 动画 → `fan` 标签（吟唱扇按回调另加 `channelingfan`，[fan 组件镜像注释](../../../raw/current/scripts/components/fan.lua#L22-L30)）→ `donotautopick` 标签 → floater（带 swap_data）→ Pristine → 主模拟 inspectable→inventoryitem→fan（OnUse／可选 OnChanneling／覆盖符号）→finiteuses（`SetOnFinished(inst.Remove)`＋`SetConsumption(FAN, 1)`）→`MakeHauntableLaunch`。
 
-名称（简中 `.po` `msgctxt` 定向核验）：`STRINGS.NAMES.FEATHERFAN`＝羽毛扇（Luxury Fan）（[chinese_s.po#L342739-L342742](../../../raw/current/scripts/languages/chinese_s.po#L342739-L342742)）；`STRINGS.NAMES.PERDFAN`＝幸运扇（Lucky Fan）（[chinese_s.po#L346889-L346892](../../../raw/current/scripts/languages/chinese_s.po#L346889-L346892)）——perdfan 有独立 NAMES 键，不走派生命名。
+名称（简中 `.po` `msgctxt` 定向核验）：`STRINGS.NAMES.FEATHERFAN`＝羽毛扇（Luxury Fan）（[chinese_s.po#L345404-L345407](../../../raw/current/scripts/languages/chinese_s.po#L345404-L345407)）；`STRINGS.NAMES.PERDFAN`＝幸运扇（Lucky Fan）（[chinese_s.po#L349594-L349597](../../../raw/current/scripts/languages/chinese_s.po#L349594-L349597)）——perdfan 有独立 NAMES 键，不走派生命名。
 
-获取：羽毛扇麋鹿鹅羽毛 5＋芦苇 2＋绳索 2，`TECH.SCIENCE_TWO`（[recipes.lua#L526](../../../raw/current/scripts/recipes.lua#L526)；原料名按 `STRINGS.NAMES.GOOSE_FEATHER`＝麋鹿鹅羽毛，[chinese_s.po#L343469-L343472](../../../raw/current/scripts/languages/chinese_s.po#L343469-L343472)）；幸运扇幸运金块 3，`TECH.PERDOFFERING_THREE`、`nounlock`＋`actionstr="PERDOFFERING"`，制作站为火鸡神龛 `perdshrine`（[recipes.lua#L1175](../../../raw/current/scripts/recipes.lua#L1175)、[PROTOTYPER_DEFS](../../../raw/current/scripts/recipes.lua#L44)；站名按 `STRINGS.NAMES.PERDSHRINE`＝火鸡神龛，[chinese_s.po#L346895-L346897](../../../raw/current/scripts/languages/chinese_s.po#L346895-L346897)）。
+获取：羽毛扇麋鹿鹅羽毛 5＋芦苇 2＋绳索 2，`TECH.SCIENCE_TWO`（[recipes.lua#L526](../../../raw/current/scripts/recipes.lua#L526)；原料名按 `STRINGS.NAMES.GOOSE_FEATHER`＝麋鹿鹅羽毛，[chinese_s.po#L346134-L346137](../../../raw/current/scripts/languages/chinese_s.po#L346134-L346137)）；幸运扇幸运金块 3，`TECH.PERDOFFERING_THREE`、`nounlock`＋`actionstr="PERDOFFERING"`，制作站为火鸡神龛 `perdshrine`（[recipes.lua#L1179](../../../raw/current/scripts/recipes.lua#L1179)、[PROTOTYPER_DEFS](../../../raw/current/scripts/recipes.lua#L44)；站名按 `STRINGS.NAMES.PERDSHRINE`＝火鸡神龛，[chinese_s.po#L349600-L349602](../../../raw/current/scripts/languages/chinese_s.po#L349600-L349602)）。
 
 ### 羽毛扇皮肤
 
 本版两种扇子中，`PREFAB_SKINS` 只给羽毛扇登记了皮肤。
 
-`featherfan_exotic`（华丽扇子）在 `PREFAB_SKINS.featherfan` 中，皮肤注册的 `base_prefab` 为 `featherfan`。`featherfan_init_fn` 经 `basic_init_fn` 设置物品 build 和皮肤图标，清除时恢复 `fan` build 和默认图标。主模拟的 `use_fan` 动作在入状态时取物品的 `GetSkinBuild()`，用 `OverrideItemSkinSymbol` 把皮肤 build 的 `swap_fan` 画到玩家的 `fan01` 符号上。扇风和耐久结算仍走 `featherfan` 的 `fan`／`finiteuses` 接线。[归属列表](../../../raw/current/scripts/prefabskins.lua#L768-L771)、[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L4896-L4905)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L396215-L396217)、[初始化／清除](../../../raw/current/scripts/prefabskin.lua#L1367-L1368)、[公共处理](../../../raw/current/scripts/prefabskin.lua#L106-L142)、[动作外观](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19452-L19476)、[组件](../../../raw/current/scripts/prefabs/fans.lua#L111-L125)
+`featherfan_exotic`（华丽扇子）在 `PREFAB_SKINS.featherfan` 中，皮肤注册的 `base_prefab` 为 `featherfan`。`featherfan_init_fn` 经 `basic_init_fn` 设置物品 build 和皮肤图标，清除时恢复 `fan` build 和默认图标。主模拟的 `use_fan` 动作在入状态时取物品的 `GetSkinBuild()`，用 `OverrideItemSkinSymbol` 把皮肤 build 的 `swap_fan` 画到玩家的 `fan01` 符号上。扇风和耐久结算仍走 `featherfan` 的 `fan`／`finiteuses` 接线。[归属列表](../../../raw/current/scripts/prefabskins.lua#L773-L776)、[注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L4951-L4960)、[简中](../../../raw/current/scripts/languages/chinese_s.po#L399445-L399447)、[初始化／清除](../../../raw/current/scripts/prefabskin.lua#L1367-L1368)、[公共处理](../../../raw/current/scripts/prefabskin.lua#L106-L142)、[动作外观](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19528-L19552)、[组件](../../../raw/current/scripts/prefabs/fans.lua#L111-L125)
 
 ## 关联机制导航
 
@@ -48,31 +48,31 @@ status: active
 | 组件：fan | `SetOnUseFn(OnUse)` 两扇同接；perdfan 另 `SetOnChannelingFn(OnChanneling)`＋`SetOverrideSymbol("swap_fan_perd")` | 主模拟；组件只分发回调，效果与耗耐久都在本文件 | [[reference/components/fan#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/fans.lua#L114-L121) |
 | 组件：finiteuses | 上限＝当前＝15／9；`SetConsumption(ACTIONS.FAN, 1)` 由动作成功后结算；吟唱的 2 费由回调内直接 `Use(2)` | 主模拟；耗尽 `usesdepleted` 标签＋Remove | [[reference/components/finiteuses#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/fans.lua#L123-L125)、[结算](../../../raw/current/scripts/bufferedaction.lua#L22-L37) |
 | 组件：inventoryitem／floater／hauntable | 可拾取；featherfan `med`、perdfan `large`＋漂浮 bank swap；作祟弹飞 | 主模拟（hauntable）／公共端（floater） | [[reference/components/hauntable#按效果选工厂]]；[floater 差异](../../../raw/current/scripts/prefabs/fans.lua#L135-L136)、[perd floater](../../../raw/current/scripts/prefabs/fans.lua#L151-L155) |
-| SG／Brain：`use_fan` | FAN 动作统一进扇风状态：吟唱扇在帧 30／50 各调一次 `Channel`，帧 70 `PerformBufferedAction`（再走 `Fan` 回调＋扣 1 费） | 服务端状态；客户端 `SGwilson_client` 有镜像 `use_fan` 预测（按 `channelingfan` 标签加 busy） | [路由](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1294)、[状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19452-L19500)、[客户端](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L3862-L3878) |
-| API／动作：`ACTIONS.FAN` | 右键动作（`rmb=true`、可骑乘使用）；fn 做物品拟态检查后调 `fan:Fan(act.target or act.doer)`；动作由 `fan` 组件经 USEITEM／INVENTORY 收集器提供 | 主模拟结算；INVENTORY 收集器给右键、USEITEM 给对目标使用 | [定义](../../../raw/current/scripts/actions.lua#L472)、[fn](../../../raw/current/scripts/actions.lua#L3943-L3951)、[收集器](../../../raw/current/scripts/componentactions.lua#L2708-L2710) |
+| SG／Brain：`use_fan` | FAN 动作统一进扇风状态：吟唱扇在帧 30／50 各调一次 `Channel`，帧 70 `PerformBufferedAction`（再走 `Fan` 回调＋扣 1 费） | 服务端状态；客户端 `SGwilson_client` 有镜像 `use_fan` 预测（按 `channelingfan` 标签加 busy） | [路由](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1300)、[状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19528-L19576)、[客户端](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L3907-L3923) |
+| API／动作：`ACTIONS.FAN` | 右键动作（`rmb=true`、可骑乘使用）；fn 做物品拟态检查后调 `fan:Fan(act.target or act.doer)`；动作由 `fan` 组件经 USEITEM／INVENTORY 收集器提供 | 主模拟结算；INVENTORY 收集器给右键、USEITEM 给对目标使用 | [定义](../../../raw/current/scripts/actions.lua#L472)、[fn](../../../raw/current/scripts/actions.lua#L3944-L3952)、[收集器](../../../raw/current/scripts/componentactions.lua#L2717-L2719) |
 | API／数据：`OnUse` 目标集 | `FindEntities` 半径 7，排除 FX/NOCLICK/DECOR/INLIMBO/幽灵，须带 `smolder`/`fire`/`player`/`inventoryitemtemperature` 任一标签 | 主模拟；`GetEntityTemperature`／`DoDeltaTemperatureToEntity` 兼容 temperature 与物品温度两条路径，玩家负 delta 再经 `Temperature:DoDelta` 隔热折算 | [OnUse](../../../raw/current/scripts/prefabs/fans.lua#L16-L33)、[helper](../../../raw/current/scripts/componentutil.lua#L2416-L2438)、[隔热折算](../../../raw/current/scripts/components/temperature.lua#L71-L83) |
 | 关联 Prefab：`tornado` | perdfan 吟唱生成，`SetDuration(2)` 缩命、写 `WINDSTAFF_CASTER` 供 PK 命名（复用风杖龙卷风实体） | 主模拟；依赖声明＋实际生成（吟唱回调内） | [生成](../../../raw/current/scripts/prefabs/fans.lua#L56-L71)、[SetDuration](../../../raw/current/scripts/prefabs/staff_tornado.lua#L125-L130) |
 | 关联 Prefab：`collapse_small` 等 | perdfan 无；资源侧两扇共用 `anim/fan.zip`（bank／build `fan`），perdfan 以 `swap_fan_perd` 符号换色 | 静态声明 | [assets](../../../raw/current/scripts/prefabs/fans.lua#L1-L9) |
-| 资源：anim `fan.zip` | `idle` 动画＋持握／扇风符号 `swap_fan`（perdfan 换 `swap_fan_perd`）；玩家持扇动画由 `use_fan` 状态覆盖 `fan01` 符号 | 静态声明 | [符号覆盖](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19466-L19474) |
+| 资源：anim `fan.zip` | `idle` 动画＋持握／扇风符号 `swap_fan`（perdfan 换 `swap_fan_perd`）；玩家持扇动画由 `use_fan` 状态覆盖 `fan01` 符号 | 静态声明 | [符号覆盖](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19542-L19550) |
 
 ## 扇风结算
 
-一次 FAN 动作（两扇相同的效果部分，[use_fan 状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19452-L19500) 帧 70 → [FAN.fn](../../../raw/current/scripts/actions.lua#L3943-L3951) → [Fan](../../../raw/current/scripts/components/fan.lua#L47-L52) → [OnUse](../../../raw/current/scripts/prefabs/fans.lua#L18-L33)）：
+一次 FAN 动作（两扇相同的效果部分，[use_fan 状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19528-L19576) 帧 70 → [FAN.fn](../../../raw/current/scripts/actions.lua#L3944-L3952) → [Fan](../../../raw/current/scripts/components/fan.lua#L47-L52) → [OnUse](../../../raw/current/scripts/prefabs/fans.lua#L18-L33)）：
 
-1. 以动作目标（右键自身时为玩家）为中心取半径 7 实体（[FEATHERFAN_RADIUS](../../../raw/current/scripts/tuning.lua#L3036-L3039)）。
+1. 以动作目标（右键自身时为玩家）为中心取半径 7 实体（[FEATHERFAN_RADIUS](../../../raw/current/scripts/tuning.lua#L3046-L3049)）。
 2. 有 burnable 的目标：`Extinguish(true, 0)`——停阴燃＋按 `resetpropagator` 停传播并重置余热为 0（[Extinguish](../../../raw/current/scripts/components/burnable.lua#L454-L476)）。
-3. 有温度的目标（玩家经 temperature 组件、温变物品经 inventoryitem 温度）：回调按**当时**体温算请求值 `delta = clamp(2.5 − 体温, −50, 0)`——体温高于 2.5 度时向下拉、已 ≤2.5 度则为 0，−50 只是回调侧 clamp 的请求上限（[tuning](../../../raw/current/scripts/tuning.lua#L3036-L3039)）；玩家路径随后进 `Temperature:DoDelta`，负 delta 按冬季隔热折算（× `SEG_TIME/(SEG_TIME+冬季隔热)`，[temperature.lua#L71-L84](../../../raw/current/scripts/components/temperature.lua#L71-L83)），实际体温变化可小于请求值；温变物品走 `inventoryitem:AddTemperature` 无折算（[DoDeltaTemperatureToEntity](../../../raw/current/scripts/componentutil.lua#L2416-L2438)）。
+3. 有温度的目标（玩家经 temperature 组件、温变物品经 inventoryitem 温度）：回调按**当时**体温算请求值 `delta = clamp(2.5 − 体温, −50, 0)`——体温高于 2.5 度时向下拉、已 ≤2.5 度则为 0，−50 只是回调侧 clamp 的请求上限（[tuning](../../../raw/current/scripts/tuning.lua#L3046-L3049)）；玩家路径随后进 `Temperature:DoDelta`，负 delta 按冬季隔热折算（× `SEG_TIME/(SEG_TIME+冬季隔热)`，[temperature.lua#L71-L84](../../../raw/current/scripts/components/temperature.lua#L71-L83)），实际体温变化可小于请求值；温变物品走 `inventoryitem:AddTemperature` 无折算（[DoDeltaTemperatureToEntity](../../../raw/current/scripts/componentutil.lua#L2416-L2438)）。
 4. 动作成功后 `OnUsedAsItem` 扣 1 耐久（[结算链](../../../raw/current/scripts/bufferedaction.lua#L22-L37)）；`canusefn` 未设置，回调必成功。
 
 ### 幸运扇吟唱
 
-perdfan 的 `use_fan` 前摇内帧 30 与帧 50 各有一次 `Channel` 调用（[时间轴](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19478-L19499)），每次（[OnChanneling](../../../raw/current/scripts/prefabs/fans.lua#L39-L75)）：
+perdfan 的 `use_fan` 前摇内帧 30 与帧 50 各有一次 `Channel` 调用（[时间轴](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19554-L19575)），每次（[OnChanneling](../../../raw/current/scripts/prefabs/fans.lua#L39-L75)）：
 
 - 门禁：`finiteuses:GetUses() > 3`——不足 4 次耐久不吟唱。
 - 以目标（或持有者）位置 `FindWalkableOffset` 找落点，两次吟唱的角度按 `lasttornadoangle` 在 ±π 间交替。
-- 扣 2 耐久、生成 `tornado` 并 `SetDuration(2)`（原版风杖龙卷风为 5 秒，[TORNADO_LIFETIME](../../../raw/current/scripts/tuning.lua#L3033)）、记录目标位置、写施法者身份供 PK 判定。
+- 扣 2 耐久、生成 `tornado` 并 `SetDuration(2)`（原版风杖龙卷风为 5 秒，[TORNADO_LIFETIME](../../../raw/current/scripts/tuning.lua#L3043)）、记录目标位置、写施法者身份供 PK 判定。
 
-9 次耐久的示例轨迹（前提：每次吟唱都在 `FindWalkableOffset` 找到落点、每次普通扇风都成功执行）：第 1 次动作 9→7→5→4（2 龙卷＋1 动作费），第 2 次 4→2→1（1 龙卷＋1 费），第 3 次 1→0（只剩扇风）。每次吟唱的上限仍是门禁 `uses > 3`、一次 2 费、单次动作至多两次吟唱点；若某次吟唱找不到落点则该次不扣费也不生成（[OnChanneling](../../../raw/current/scripts/prefabs/fans.lua#L39-L74)），动作被物品拟态拦截时 `ACTIONS.FAN.fn` 提前返回 false、动作费也不扣（[FAN.fn](../../../raw/current/scripts/actions.lua#L3943-L3951)）。帧 70 的普通扇风效果（灭火＋降温）与吟唱独立结算，吟唱失败不影响扇风。
+9 次耐久的示例轨迹（前提：每次吟唱都在 `FindWalkableOffset` 找到落点、每次普通扇风都成功执行）：第 1 次动作 9→7→5→4（2 龙卷＋1 动作费），第 2 次 4→2→1（1 龙卷＋1 费），第 3 次 1→0（只剩扇风）。每次吟唱的上限仍是门禁 `uses > 3`、一次 2 费、单次动作至多两次吟唱点；若某次吟唱找不到落点则该次不扣费也不生成（[OnChanneling](../../../raw/current/scripts/prefabs/fans.lua#L39-L74)），动作被物品拟态拦截时 `ACTIONS.FAN.fn` 提前返回 false、动作费也不扣（[FAN.fn](../../../raw/current/scripts/actions.lua#L3944-L3952)）。帧 70 的普通扇风效果（灭火＋降温）与吟唱独立结算，吟唱失败不影响扇风。
 
 ## 典型接入
 
@@ -114,7 +114,7 @@ AddPrefabPostInit("perdfan", ExtendFan)
 
 ## 常见陷阱与限制
 
-- **边界：吟唱扇一次动作最多两发龙卷风**：`use_fan` 时间轴只有帧 30／50 两个 `Channel` 点，加帧 70 的普通扇风；吟唱门禁是 `uses > 3`，`Use(2)` 在回调内即时扣，与动作结算的 1 费分开。[时间轴](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19478-L19499)、[门禁](../../../raw/current/scripts/prefabs/fans.lua#L40)
+- **边界：吟唱扇一次动作最多两发龙卷风**：`use_fan` 时间轴只有帧 30／50 两个 `Channel` 点，加帧 70 的普通扇风；吟唱门禁是 `uses > 3`，`Use(2)` 在回调内即时扣，与动作结算的 1 费分开。[时间轴](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19554-L19575)、[门禁](../../../raw/current/scripts/prefabs/fans.lua#L40)
 - **边界：幸运扇保持羽毛扇全部效果**：perdfan 的 `onusefn` 与 featherfan 同一个 `OnUse`，灭火＋降温照常；龙卷风是叠加产出不是替代。[common_fn](../../../raw/current/scripts/prefabs/fans.lua#L114-L121)
 - **边界：降温只向 2.5 度拉、不制冷到负温**：clamp 上限为 0，目标体温 ≤2.5 度时扇风对该目标无效；龙卷风实体本身不降温。[OnUse](../../../raw/current/scripts/prefabs/fans.lua#L28-L31)
 - **边界：`donotautopick` 标签**：两扇都被标记为不参与自动拾取候选（simutil 的自动拾取过滤器直接排除，[simutil.lua#L406-L429](../../../raw/current/scripts/simutil.lua#L406-L429)），需要玩家手动拾取；此标签在 `common_fn` Pristine 前添加（[L100](../../../raw/current/scripts/prefabs/fans.lua#L100)）。
@@ -133,3 +133,4 @@ AddPrefabPostInit("perdfan", ExtendFan)
 
 返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-06）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

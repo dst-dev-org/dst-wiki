@@ -1,12 +1,12 @@
 ---
 title: "熔炉破甲与嗜血状态载体（sunderarmordebuff、wathgrithr_bloodlustbuff）"
 created: "2026-11-29"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "查询熔炉破甲与薇格弗德嗜血三个 Prefab 的注册、联网动画和 lavaarena 事件服接线。公共脚本可核对依赖和工厂参数。实际施加者、受影响对象、战斗数值和生命周期需要事件服实现取证。"
 aliases: ["sunderarmordebuff", "wathgrithr_bloodlustbuff_self", "wathgrithr_bloodlustbuff_other", "熔炉破甲", "熔炉嗜血", "熔炉战斗状态"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:27075228"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/sunderarmordebuff.lua", "prefabs/wathgrithr_bloodlustbuff.lua", "prefabs/hammer_mjolnir.lua", "prefabs/lavaarena_heavyblade.lua", "prefabs/lavaarena_lucy.lua", "prefabs/wathgrithr.lua", "prefablist.lua", "entityscript.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -25,7 +25,7 @@ size_class: simple
 
 ## 注册与构造
 
-公共段均创建 Transform、AnimState 与 Network，添加 `DECOR`／`NOCLICK`，调用 `SetPristine` 后客户端返回。加载清单使用文件名分别登记 [破甲](../../../raw/current/scripts/prefablist.lua#L1250)与[嗜血](../../../raw/current/scripts/prefablist.lua#L1418)。
+公共段均创建 Transform、AnimState 与 Network，添加 `DECOR`／`NOCLICK`，调用 `SetPristine` 后客户端返回。加载清单使用文件名分别登记 [破甲](../../../raw/current/scripts/prefablist.lua#L1256)与[嗜血](../../../raw/current/scripts/prefablist.lua#L1424)。
 
 | 注册名／变体 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
@@ -53,5 +53,6 @@ size_class: simple
 - 源码审阅：2026-11-29，Steam build `26797476`。覆盖三项注册、公共网络构造、资源与变体参数、依赖声明、主模拟委托及精确简中名称键。
 - 未覆盖：熔炉事件服实现中的实际施加、效果与生命周期。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；未运行游戏。
 
 返回 [[index/reference/prefabs/effects-and-markers-index|效果与标记]]。

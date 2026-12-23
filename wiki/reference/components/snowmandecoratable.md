@@ -1,12 +1,12 @@
 ---
 title: "snowmandecoratable"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "雪人装饰组件：管理雪球/雪人的堆叠、帽子与装饰物串数据（netvar 同步），主持 POPUP 装饰会话并校验消耗背包物品。"
 aliases: ["雪人装饰", "堆雪人", "snowmandecoratable"]
 tags: [component, item]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/snowmandecoratable.lua", "prefabs/snowball_item.lua", "prefabs/snowman.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在 `snowball_item`（小型，[装配](../../../raw/current/scripts/prefabs/snowball_item.lua#L200-L201)）与 `snowman`（推滚后的大雪人）上，是 DECORATESNOWMAN／STACK 动作的后端：堆雪球、戴帽子、摆装饰，全部数据经 netvar 双端可见（[动作入口](../../../raw/current/scripts/actions.lua#L6106-L6130)）。
+- 职责与适用：挂在 `snowball_item`（小型，[装配](../../../raw/current/scripts/prefabs/snowball_item.lua#L200-L201)）与 `snowman`（推滚后的大雪人）上，是 DECORATESNOWMAN／STACK 动作的后端：堆雪球、戴帽子、摆装饰，全部数据经 netvar 双端可见（[动作入口](../../../raw/current/scripts/actions.lua#L6114-L6138)）。
 - 优先使用：装饰会话用 `CanBeginDecorating` → `BeginDecorating(doer, obj)` → 关闭弹窗自动校验；堆叠走 `CanStack`/`Stack`/`Unstack`（[L664-L720](../../../raw/current/scripts/components/snowmandecoratable.lua#L664-L720)、[L457-L514](../../../raw/current/scripts/components/snowmandecoratable.lua#L457-L514)）。
 - 重要副作用：装饰/帽子是跟随符号的非网络 FX 实体，进 `highlightchildren`；数据本体在 `snowmandecoratable.decordata/basesize/stacks/stackoffsets` 四个 netvar（[L348-L354](../../../raw/current/scripts/components/snowmandecoratable.lua#L348-L354)、[FX 创建](../../../raw/current/scripts/components/snowmandecoratable.lua#L122-L143)）。
 - 修改边界：仅主端改数据（多数主端函数入口即判 `ismastersim`）；客户端只监听 dirty 事件重摆 FX（[L357-L362](../../../raw/current/scripts/components/snowmandecoratable.lua#L357-L362)）。
@@ -30,7 +30,7 @@ status: active
 | `basesize` net_tinybyte / `stacks`+`stackoffsets` net_smallbytearray | STACK_IDS 小/中/大；offset 0~63 | 底座尺寸与叠放层；`GetSize`/`SetSize`/`GetStacks`/`IsStacked` 读取（[L350-L355](../../../raw/current/scripts/components/snowmandecoratable.lua#L350-L355)、[L437-L455](../../../raw/current/scripts/components/snowmandecoratable.lua#L437-L455)、[STACK_DATA](../../../raw/current/scripts/components/snowmandecoratable.lua#L51-L101)）。 |
 | `CanBeginDecorating(doer)` | → bool, reason | busy/负重/被推动/被占用返回 false；融化中返回 `"MELTING"`、他人使用中 `"INUSE"`（[L664-L679](../../../raw/current/scripts/components/snowmandecoratable.lua#L664-L679)）。 |
 | `BeginDecorating(doer, obj)` / `EndDecorating(doer)` | — | 记 doer、监听其 onremove 与 `ms_closepopup`、玩家进 `snowmandecorating` 状态并启动更新；结束推 `ms_endsnowmandecorating`（immediate）（[L681-L720](../../../raw/current/scripts/components/snowmandecoratable.lua#L681-L720)）。 |
-| `onclosepopup` → `onclosesnowman` | POPUPS.SNOWMANDECORATING | 弹窗提交的装饰串经 `_ValidateAndAppendDecorData` 校验：超出 `TUNING.SNOWMAN_MAX_DECOR`（底座 5/15/20＋叠层递减，[tuning](../../../raw/current/scripts/tuning.lua#L8558)）截断，物品从发起物与背包扣除后才入档（[L373-L392](../../../raw/current/scripts/components/snowmandecoratable.lua#L373-L392)、[校验](../../../raw/current/scripts/components/snowmandecoratable.lua#L244-L297)）。 |
+| `onclosepopup` → `onclosesnowman` | POPUPS.SNOWMANDECORATING | 弹窗提交的装饰串经 `_ValidateAndAppendDecorData` 校验：超出 `TUNING.SNOWMAN_MAX_DECOR`（底座 5/15/20＋叠层递减，[tuning](../../../raw/current/scripts/tuning.lua#L8592)）截断，物品从发起物与背包扣除后才入档（[L373-L392](../../../raw/current/scripts/components/snowmandecoratable.lua#L373-L392)、[校验](../../../raw/current/scripts/components/snowmandecoratable.lua#L244-L297)）。 |
 | `CanStack(doer, obj)` / `Stack(doer, obj)` | → bool, reason | 只接受带本组件的可抛雪球；`"HASHAT"`/`"STACKEDTOOHIGH"`（总 stackheight > 6）/`"INUSE"`；Stack 移除雪球并把其 basesize 追加进 stacks（[L457-L514](../../../raw/current/scripts/components/snowmandecoratable.lua#L457-L514)、[MAX_STACK_HEIGHT](../../../raw/current/scripts/components/snowmandecoratable.lua#L103)）。 |
 | `Unstack(isdestroyed)` | — | 逆操作：small 层掉 `snowball_item`，其余按尺寸掉 `snowman` 或摧毁；底座是 small 时整体移除自身（[L535-L573](../../../raw/current/scripts/components/snowmandecoratable.lua#L535-L573)）。 |
 | `EquipHat(hat)` / `UnequipHat()` | HEAD 槽装备 | 生成 `snowmanhat_fx`（自带 inventory）挂帽子；有帽子时禁止堆叠（[L588-L654](../../../raw/current/scripts/components/snowmandecoratable.lua#L588-L654)、[L462-L464](../../../raw/current/scripts/components/snowmandecoratable.lua#L462-L464)）。 |
@@ -42,7 +42,7 @@ status: active
 
 ### 一次装饰会话
 
-1. 玩家手持普通物品对雪人触发 DECORATESNOWMAN → `CanBeginDecorating` + 可见性检查（黑暗静默失败，[L6116-L6118](../../../raw/current/scripts/actions.lua#L6116-L6118)）；手持 HEAD 装备则直接 `EquipHat`。
+1. 玩家手持普通物品对雪人触发 DECORATESNOWMAN → `CanBeginDecorating` + 可见性检查（黑暗静默失败，[L6124-L6126](../../../raw/current/scripts/actions.lua#L6124-L6126)）；手持 HEAD 装备则直接 `EquipHat`。
 2. 会话中 `OnUpdate` 自动收口：玩家离开 3 距离（`self.range`）或看不到目标即 `EndDecorating`（[L845-L851](../../../raw/current/scripts/components/snowmandecoratable.lua#L845-L851)）；玩家移除、进入 limbo 同样收口（[L334-L337](../../../raw/current/scripts/components/snowmandecoratable.lua#L334-L337)）。
 3. 弹窗提交后数据串落 netvar；被拾起在手上时用 `snowmandecorating_swap_fx` 展示装饰（equipped/unequipped 处理，[L309-L332](../../../raw/current/scripts/components/snowmandecoratable.lua#L309-L332)）。
 
@@ -65,3 +65,4 @@ status: active
 
 相关：[[reference/components/snowmandecor]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

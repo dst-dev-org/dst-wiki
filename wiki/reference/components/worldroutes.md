@@ -1,12 +1,12 @@
 ---
 title: "worldroutes"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "在世界实体上按名字缓存跨地形巡游路线点列并随存档持久化，供巡游类生物读取路线。"
 aliases: ["worldroutes", "世界路线缓存", "巡游路线", "按名存取路线"]
 tags: [component, data]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/worldroutes.lua", "prefabs/world.lua", "prefabs/wanderingtrader.lua", "components/worldroutefollower.lua"]
 reliability: verified
@@ -35,7 +35,7 @@ status: active
 
 ### 为巡游生物注册并读取自定义路线
 
-- 前提与选择：服务端逻辑；原版路线由 wanderingtrader 用拓扑寻路或随机游走生成后写回组件，模组可直接注册自定义点列。[wanderingtrader.lua:315](../../../raw/current/scripts/prefabs/wanderingtrader.lua#L315 ([wanderingtrader.lua:348-360](../../../raw/current/scripts/prefabs/wanderingtrader.lua#L348-L360)
+- 前提与选择：服务端逻辑；原版路线由 wanderingtrader 用拓扑寻路或随机游走生成后写回组件，模组可直接注册自定义点列。[wanderingtrader.lua:324](../../../raw/current/scripts/prefabs/wanderingtrader.lua#L324 ([wanderingtrader.lua:357-369](../../../raw/current/scripts/prefabs/wanderingtrader.lua#L357-L369)
 - 生效与撤销：SetRoute 覆盖同名；随世界存档持久化，无独立清理入口。
 
 ```lua
@@ -55,7 +55,7 @@ AddPrefabPostInit("world", function(inst)
 end)
 ```
 
-- 调整与验证：路线合法性（跨海、绕障）由生成方负责；原版拓扑寻路无结果时回退随机游走。([wanderingtrader.lua:351-357](../../../raw/current/scripts/prefabs/wanderingtrader.lua#L351-L357)
+- 调整与验证：路线合法性（跨海、绕障）由生成方负责；原版拓扑寻路无结果时回退随机游走。([wanderingtrader.lua:360-366](../../../raw/current/scripts/prefabs/wanderingtrader.lua#L360-L366)
 
 ## 常见陷阱与限制
 
@@ -69,3 +69,4 @@ end)
 - 游戏运行：未运行；未测跨分片与超长路线存读。
 - 结构检查：validate_page.py 通过；validate_source_links.py --strict 通过（本批 16 页合并执行）。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

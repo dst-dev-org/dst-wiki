@@ -1,12 +1,12 @@
 ---
 title: "kitcoonden"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "小猫狸窝收容账本：记录窝内 kitcoon 实体与数量，onremove 自动减员并转发增减回调。"
 aliases: ["小猫狸窝", "kitcoonden", "猫狸窝收容"]
 tags: [component]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/kitcoonden.lua", "prefabs/kitcoonden.lua", "actions.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ size_class: simple
 ## 快速判断
 
 - 职责与适用：挂在窝实体上；`kitcoons` 表（键为实体）+ `num_kitcoons` 计数，每只 kitcoon 挂 onremove 监听自动减员（[组件全文](../../../raw/current/scripts/components/kitcoonden.lua#L1-L20)）。
-- 优先使用：收编走 `AddKitcoon(kitcoon, doer)`——原版由 RETURN_FOLLOWER 动作在玩家靠近时调用（[动作](../../../raw/current/scripts/actions.lua#L4250-L4260)）；宿主挂 `OnAddKitcoon`/`OnRemoveKitcoon` 接收增减（[宿主](../../../raw/current/scripts/prefabs/kitcoonden.lua#L397-L399)）。
+- 优先使用：收编走 `AddKitcoon(kitcoon, doer)`——原版由 RETURN_FOLLOWER 动作在玩家靠近时调用（[动作](../../../raw/current/scripts/actions.lua#L4251-L4261)）；宿主挂 `OnAddKitcoon`/`OnRemoveKitcoon` 接收增减（[宿主](../../../raw/current/scripts/prefabs/kitcoonden.lua#L397-L399)）。
 - 重要副作用：宿主 onbuilt 时自动收编附近无领队的 kitcoon（[自动收编](../../../raw/current/scripts/prefabs/kitcoonden.lua#L35-L47)）；playerprox 接近/离开给玩家加/摘 `near_kitcoonden` 标签，是动作候选前提（[标签](../../../raw/current/scripts/prefabs/kitcoonden.lua#L50-L55)）。
 - 修改边界：`OnRemoveFromEntity` 等价于清空全部 kitcoon（逐个走同一减员路径，[清空](../../../raw/current/scripts/components/kitcoonden.lua#L22-L26)）；计数与表由组件独占维护。
 
@@ -36,7 +36,7 @@ size_class: simple
 
 ### 收编回调与数量判定（原版参照）
 
-- 前提与选择：组件在宿主内接线两个回调；玩家侧动作链要求玩家带 `near_kitcoonden`（靠近触发）且目标 kitcoon 是其 follower（[候选](../../../raw/current/scripts/componentactions.lua#L506-L510)）。
+- 前提与选择：组件在宿主内接线两个回调；玩家侧动作链要求玩家带 `near_kitcoonden`（靠近触发）且目标 kitcoon 是其 follower（[候选](../../../raw/current/scripts/componentactions.lua#L515-L519)）。
 - 生效与撤销：kitcoon 实体任何方式被移除都自动减员；窝实体移除时组件清理回调逐只注销监听（[减员路径](../../../raw/current/scripts/components/kitcoonden.lua#L9-L18)）。
 
 ```lua
@@ -62,3 +62,4 @@ inst.components.kitcoonden.OnRemoveKitcoon = function(inst, kitcoon) end
 
 相关：[[reference/components/kitcoon]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

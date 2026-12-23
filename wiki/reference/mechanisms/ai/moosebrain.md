@@ -1,12 +1,12 @@
 ---
 title: "麋鹿鹅行为树（moosebrain）"
 created: "2026-11-22"
-updated: "2026-11-23"
+updated: "2026-12-20"
 type: mechanism
 summary: "查麋鹿鹅何时优先离场、回到落点或追击，产卵条件何时检查，以及转向和游荡如何取目标。"
 aliases: ["moosebrain", "麋鹿鹅行为树", "麋鹿鹅离季行为", "麋鹿鹅追击", "麋鹿鹅产卵条件"]
 tags: [mechanism, ai, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [brains/moosebrain.lua, prefabs/moose.lua, stategraphs/SGmoose.lua, components/moosespawner.lua, components/entitytracker.lua, components/timer.lua, entityscript.lua, brain.lua, behaviourtree.lua, behaviours/doaction.lua, behaviours/leash.lua, behaviours/chaseandattack.lua, behaviours/faceentity.lua, behaviours/wander.lua, components/combat.lua, components/locomotor.lua, simutil.lua, stategraph.lua]
 reliability: verified
 validation: source-reviewed
@@ -28,7 +28,7 @@ status: active
 | 2. `Leash` | 建树时把当时的 `landpoint` 值传给节点。坐标存在且距离达到 25 时起步，运行后走向该点，距离不超过 3 时完成。 | 建树时没有 `landpoint` 则节点没有原点，直接失败。`glide` 退出才写落点；建树后写入不会补给该节点，后续重启建树才再次取值。[构造](../../../../raw/current/scripts/brains/moosebrain.lua#L40-L58)、[回拉门槛](../../../../raw/current/scripts/behaviours/leash.lua#L1-L29)、[距离检查](../../../../raw/current/scripts/behaviours/leash.lua#L35-L61)、[滑翔写入](../../../../raw/current/scripts/stategraphs/SGmoose.lua#L302-L313) |
 | 3. `ChaseAndAttack` | 使用当前 `combat.target`。就绪时验证目标；没有目标则失败。注册时只传宿主，所以无此节点独有的补选回调、时限、放弃距离或次数上限。 | 运行时无目标／目标无效则失败并停步；目标死亡则完成并清目标。其他时候按位置追敌、尝试 `TryAttack`。Prefab 的索敌和保留门禁见 [[reference/prefabs/moose#关联机制导航|成年体战斗配置]]。[调用](../../../../raw/current/scripts/brains/moosebrain.lua#L47-L51)、[节点参数](../../../../raw/current/scripts/behaviours/chaseandattack.lua#L1-L19)、[启动与目标变化](../../../../raw/current/scripts/behaviours/chaseandattack.lua#L36-L64)、[追击与可选限额](../../../../raw/current/scripts/behaviours/chaseandattack.lua#L84-L120)、[攻击事件](../../../../raw/current/scripts/components/combat.lua#L829-L843) |
 
-每次完整重评按顺序试，先取得 `RUNNING` 或 `SUCCESS` 的本树分支占用本轮选择，较低优先节点重置。两次完整重评之间，当前 `RUNNING` 的分支仍可继续更新。`DoAction` 在 `READY` 取候选，有动作就交 locomotor 并进入 `RUNNING`，行动回调或动作失效再推动状态变化。节点拿到动作时，产卵或飞离的状态时间线尚未结算。[根节点](../../../../raw/current/scripts/behaviourtree.lua#L533-L539)、[选择与继续](../../../../raw/current/scripts/behaviourtree.lua#L582-L638)、[DoAction 的状态](../../../../raw/current/scripts/behaviours/doaction.lua#L11-L56)、[无位置动作交实体](../../../../raw/current/scripts/components/locomotor.lua#L946-L963)、[实体转交状态图](../../../../raw/current/scripts/entityscript.lua#L1649-L1676)、[状态图按动作选状态](../../../../raw/current/scripts/stategraph.lua#L430-L439)
+每次完整重评按顺序试，先取得 `RUNNING` 或 `SUCCESS` 的本树分支占用本轮选择，较低优先节点重置。两次完整重评之间，当前 `RUNNING` 的分支仍可继续更新。`DoAction` 在 `READY` 取候选，有动作就交 locomotor 并进入 `RUNNING`，行动回调或动作失效再推动状态变化。节点拿到动作时，产卵或飞离的状态时间线尚未结算。[根节点](../../../../raw/current/scripts/behaviourtree.lua#L533-L539)、[选择与继续](../../../../raw/current/scripts/behaviourtree.lua#L582-L638)、[DoAction 的状态](../../../../raw/current/scripts/behaviours/doaction.lua#L11-L56)、[无位置动作交实体](../../../../raw/current/scripts/components/locomotor.lua#L1066-L1083)、[实体转交状态图](../../../../raw/current/scripts/entityscript.lua#L1657-L1684)、[状态图按动作选状态](../../../../raw/current/scripts/stategraph.lua#L430-L439)
 
 ## 产卵、面向与游荡
 
@@ -42,5 +42,6 @@ status: active
 
 - 2026-11-22 按 Steam build 26474873 静态核对实际安装、启动与重评、六条决策分支、位置读取时机和实际动作分派。未覆盖引擎休眠唤醒调度的实际帧序或模组注入行为。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/giants-and-bosses-index|巨兽与 Boss 行为树]]。

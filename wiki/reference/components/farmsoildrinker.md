@@ -1,12 +1,12 @@
 ---
 title: "farmsoildrinker"
 created: "2026-10-18"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "调整作物土壤耗水率并统计阶段湿润时间，区分土壤含水、饮水回调与人物潮湿。"
 aliases: ["作物耗水减半", "土壤饮水", "湿润时间比例", "farmsoildrinker"]
 tags: [component, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/farmsoildrinker.lua", "components/farming_manager.lua", "prefabs/farm_plants.lua", "prefabs/farm_plant_defs.lua", "tuning.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 
 - 职责与适用：植物侧向世界登记饮水者，提供每秒土壤水分变化率，并累计干／湿时长；不是 [[reference/components/moisture|人物湿度]]。[组件](../../../raw/current/scripts/components/farmsoildrinker.lua#L2-L49)
 - 优先使用：改耗水包装 `getdrinkratefn`；读阶段湿润比例用 `CalcPercentTimeHydrated()`。实际水量由世界 farming_manager 汇总，单加组件不会主动浇水。[读数](../../../raw/current/scripts/components/farmsoildrinker.lua#L32-L43) [消费者](../../../raw/current/scripts/components/farming_manager.lua#L299-L327)
-- 重要副作用：原作物饮水率是负值，乘 0.5 才减半消耗；比例读取也会结算当前计时并重置计时起点。[参数](../../../raw/current/scripts/tuning.lua#L5802-L5806) [计时](../../../raw/current/scripts/components/farmsoildrinker.lua#L25-L38)
+- 重要副作用：原作物饮水率是负值，乘 0.5 才减半消耗；比例读取也会结算当前计时并重置计时起点。[参数](../../../raw/current/scripts/tuning.lua#L5820-L5824) [计时](../../../raw/current/scripts/components/farmsoildrinker.lua#L25-L38)
 - 修改边界：本页服务端固定位置的原作物，依赖世界管理器及宿主回调；只改耗水不保证免除水分压力，压力看湿润时长比例。[原回调](../../../raw/current/scripts/prefabs/farm_plants.lua#L121-L127) [压力判断](../../../raw/current/scripts/prefabs/farm_plants.lua#L203-L209)
 
 ## 关键接口
@@ -39,7 +39,7 @@ status: active
 
 ### 种植胡萝卜的原耗水率减半，保留停长时不饮水
 
-放目标模组 `modmain.lua`，目标 `farm_plant_carrot`，无需新资源。包装已有回调而不改共享 plant_def.moisture，保留原 IsGrowing 门禁与原值符号；只改这一类植物。原胡萝卜用低耗水档，名称由定义和工厂注册。[参数](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L59-L65) [命名](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L254-L258) [注册](../../../raw/current/scripts/prefabs/farm_plants.lua#L926-L937) [安装](../../../raw/current/scripts/prefabs/farm_plants.lua#L863-L865) [PostInit](../../../raw/current/scripts/modutil.lua#L593-L599)
+放目标模组 `modmain.lua`，目标 `farm_plant_carrot`，无需新资源。包装已有回调而不改共享 plant_def.moisture，保留原 IsGrowing 门禁与原值符号；只改这一类植物。原胡萝卜用低耗水档，名称由定义和工厂注册。[参数](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L59-L65) [命名](../../../raw/current/scripts/prefabs/farm_plant_defs.lua#L254-L258) [注册](../../../raw/current/scripts/prefabs/farm_plants.lua#L928-L939) [安装](../../../raw/current/scripts/prefabs/farm_plants.lua#L865-L867) [PostInit](../../../raw/current/scripts/modutil.lua#L593-L599)
 
 ```lua
 AddPrefabPostInit("farm_plant_carrot", function(inst)
@@ -60,7 +60,7 @@ end)
 ## 常见陷阱与限制
 
 - **把速率改成正数“吸更多水”**：世界直接相加，方向反了；沿用负率并乘倍率，0 只停植物该项消耗，不停止天气干燥。[汇总](../../../raw/current/scripts/components/farming_manager.lua#L313-L327)
-- **只加组件便期待正确干湿统计**：世界通知只转发给回调，无回调不会结算切换前时段；原工厂同时配置饮水与状态变化回调。[转发](../../../raw/current/scripts/components/farmsoildrinker.lua#L45-L49) [配置](../../../raw/current/scripts/prefabs/farm_plants.lua#L863-L865)
+- **只加组件便期待正确干湿统计**：世界通知只转发给回调，无回调不会结算切换前时段；原工厂同时配置饮水与状态变化回调。[转发](../../../raw/current/scripts/components/farmsoildrinker.lua#L45-L49) [配置](../../../raw/current/scripts/prefabs/farm_plants.lua#L865-L867)
 - **Reset 后立刻读比例判断缺水**：湿润累计仍为 0 时结果就是 0；原作物先取比例再重置，不能交换顺序，也不能把频繁查看当无副作用读取。[比例](../../../raw/current/scripts/components/farmsoildrinker.lua#L32-L38) [阶段](../../../raw/current/scripts/prefabs/farm_plants.lua#L238-L243)
 
 ## 验证记录
@@ -71,3 +71,4 @@ end)
 - 游戏运行：未运行；干湿切换、降雨、离屏／存读、成长暂停、魔法催生、实体替换及其他模组倍率叠加待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-04）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

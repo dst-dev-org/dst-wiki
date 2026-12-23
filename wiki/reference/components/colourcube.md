@@ -1,12 +1,12 @@
 ---
 title: "colourcube"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "世界后处理调色组件：按相位/季节/月相混合环境、理智、启发三条 colour cube 通道，接 playervision 覆盖并驱动鱼眼与月狂强度。"
 aliases: ["调色滤镜", "后处理调色", "colourcube 组件"]
 tags: [component, ui]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: standard
 sources: ["components/colourcube.lua", "prefabs/forest.lua", "prefabs/cave.lua", "components/playervision.lua"]
 reliability: verified
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：客户端视觉组件（forest.lua:630、cave.lua:345、lavaarena.lua:143、quagmire.lua:168，均在非专用服务器分支）；三通道：0=环境、1=理智、2=启发（:440-447 注释），经 `PostProcessor` 生效。
+- 职责与适用：客户端视觉组件（forest.lua:633、cave.lua:345、lavaarena.lua:143、quagmire.lua:168，均在非专用服务器分支）；三通道：0=环境、1=理智、2=启发（:440-447 注释），经 `PostProcessor` 生效。
 - 优先使用：给玩家视界换整套色调 → 由 playervision 的 `ccoverrides`/`ccphasefn` 玩家事件驱动（playervision.lua:191-192，组件监听 :343-344）；整屏强制单 cube → `overridecolourcube` 世界事件（:412-427，quagmire.lua:169、lavaarena.lua:144 用例）。
 - 重要副作用：夜/黄昏环境音般的渐变混合由 `Blend` 管理（:150-206）；雨穹顶内持续加鱼眼畸变（:485-491）。
 - 修改边界：洞穴世界固定用 `CAVE_COLOURCUBES.night` 且不监听 `seasontick`（:66-69、:95-96、:457-459）；`Profile:GetDistortionModifier()` 缩放畸变强度（:118）。
@@ -69,6 +69,7 @@ TheWorld:PushEvent("overridecolourcube", nil)
 - 源码审阅：2026-10-28，steam-buildid:26230496，通读组件全部 545 行；挂载 forest.lua:630、cave.lua:345，playervision.lua:191-192、quagmire.lua:168-169、lavaarena.lua:143-144、worldtemperature.lua:159 逐行核对。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

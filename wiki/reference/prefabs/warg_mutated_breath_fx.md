@@ -1,12 +1,12 @@
 ---
 title: "附身座狼喷焰与灼烬（warg_mutated_breath_fx）"
 created: "2026-10-29"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: prefab
 summary: "会结算伤害的地面火焰：主模拟 combat／planardamage 逐帧 AOE、超冷降温，灼烬可结冰打滑；同文件另有 warg_mutated_ember_fx，薇洛暗焰喷射与突变秃鹫火墙复用同一工厂。"
 aliases: ["warg_mutated_breath_fx", "warg_mutated_ember_fx", "附身座狼喷焰", "座狼喷火特效", "突变座狼火墙", "冰烬", "warg flame fx"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/warg_mutated_fx.lua", "stategraphs/SGwarg.lua", "stategraphs/SGbuzzard.lua", "prefabs/flamethrower_fx.lua", "prefabs/willow_ember.lua", "prefabs/warg.lua", "prefabs/buzzard.lua", "components/combat.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- [[reference/prefabs/mutatedwarg|附身座狼]]喷焰吐息落地后形成**会攻击的地面火焰**。联网 FX 壳挂 `updatelooper`，主模拟挂 `combat`、`planardamage`，通过 `combat:DoAttack` 结算伤害并施加超冷。同文件注册 `warg_mutated_ember_fx`，地面灼烬在结冰分支可造成打滑。[主体简中名](../../../raw/current/scripts/languages/chinese_s.po#L346170-L346172)、[注册](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L595-L596)、[伤害](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L46-L113)、[灼烬结冰](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L538-L546)
+- [[reference/prefabs/mutatedwarg|附身座狼]]喷焰吐息落地后形成**会攻击的地面火焰**。联网 FX 壳挂 `updatelooper`，主模拟挂 `combat`、`planardamage`，通过 `combat:DoAttack` 结算伤害并施加超冷。同文件注册 `warg_mutated_ember_fx`，地面灼烬在结冰分支可造成打滑。[主体简中名](../../../raw/current/scripts/languages/chinese_s.po#L348875-L348877)、[注册](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L595-L596)、[伤害](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L46-L113)、[灼烬结冰](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L538-L546)
 - 优先使用：查"地面持续火焰／火墙／冰面打滑"选本页；三个原版生成者（座狼、秃鹫、薇洛暗焰喷射）见关联机制导航。
 - 重要副作用：判伤条件为 hit_tick+10<tick（高焰 +15），逐帧更新时相邻命中至少隔 11／16 tick；温度高于 -2 时才降到 `MUTATED_WARG_COLDFIRE_TEMPERATURE(-2)`；秃鹫路径灼烬带 slipperyfeettarget 打滑。[超冷与命中](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L88-L99)、[打滑](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L524-L546)
 - 修改边界：伤害结算在主模拟；亮度渐变（brightness netvar）双端消费、灰烬 fizzle 小特效仅非专服；实体 `persists=false` 且成对池化，存档不保存。[端分界](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L304-L317)、[fizzle 专服跳过](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L425-L427)
@@ -39,9 +39,9 @@ status: active
 |---|---|---|---|
 | 伤害结算：OnUpdateHitbox | 逐帧以自身为圆心以 `0.9×scale+3` 粗查 `_combat`，实际命中距离严格小于 `0.9×scale+目标物理半径`（padding 3 不参与判伤）；优先取有效 `attacker` 的 `combat`，缺失时回退到焰自身组件。`owner` 与 `attacker` 不同的路径还需通过独立的 `owner` 有效性检查，并可把有 `weapon` 的 `owner` 传给 `DoAttack`。`ConfigureDamage` 临时覆盖实际选中的攻击组件 | 每目标按 `hit_tick+10<tick`（tallflame +15）限频；`targets` 表由同一轮攻击共享，跨焰防重复 | [结算](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L46-L113)、[限频帧](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L39-L44)、[ConfigureDamage](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L277-L281) |
 | 目标筛选：RegisterFindTags | notplayer 路径排除 lunar_aligned；PVP 排除 wall；PVE 排除 player——即座狼焰可烧玩家、薇洛焰 PVE 不烧玩家 | 按 `attacker` 是否玩家与 PVP 设置选三组之一，注册后缓存 | [三组标签](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L13-L37) |
-| 生成者：SGwarg flamethrower_pre/loop/pst | 附身座狼（`canflamethrower`）扇形 -45°~45° 多距离布焰（`SpawnBreathFX`，dist 4-9，nofade/latefade 按距离）；近距空档由 SG 自身 `DoFlamethrowerAOE` 补刀；灼烬由 `SpawnCloseEmberFX` 直接生成 ember（nofade） | 座狼有效且有 `combat` 时，地面焰读取该组件的实时值。前摇、循环设普通基础伤害 `20`，位面基础值 `30`。正常退出循环进入收尾前恢复普通基础值 `50`，收尾第 `0`、`3` 帧继续布焰，仍活跃的余焰也按命中时的宿主值计算。 | [[reference/prefabs/mutatedwarg#喷焰余焰判伤与踉跄|附身座狼喷焰状态与冷却]]。[布焰](../../../raw/current/scripts/stategraphs/SGwarg.lua#L61-L87)、[前摇伤害](../../../raw/current/scripts/stategraphs/SGwarg.lua#L870-L873)、[循环伤害](../../../raw/current/scripts/stategraphs/SGwarg.lua#L954-L956)、[恢复与收尾布焰](../../../raw/current/scripts/stategraphs/SGwarg.lua#L1070-L1097)、[宿主位面伤害](../../../raw/current/scripts/prefabs/warg.lua#L992-L994)、[普通基础值](../../../raw/current/scripts/tuning.lua#L3015)、[灼烬](../../../raw/current/scripts/stategraphs/SGwarg.lua#L38-L59) |
+| 生成者：SGwarg flamethrower_pre/loop/pst | 附身座狼（`canflamethrower`）扇形 -45°~45° 多距离布焰（`SpawnBreathFX`，dist 4-9，nofade/latefade 按距离）；近距空档由 SG 自身 `DoFlamethrowerAOE` 补刀；灼烬由 `SpawnCloseEmberFX` 直接生成 ember（nofade） | 座狼有效且有 `combat` 时，地面焰读取该组件的实时值。前摇、循环设普通基础伤害 `20`，位面基础值 `30`。正常退出循环进入收尾前恢复普通基础值 `50`，收尾第 `0`、`3` 帧继续布焰，仍活跃的余焰也按命中时的宿主值计算。 | [[reference/prefabs/mutatedwarg#喷焰余焰判伤与踉跄|附身座狼喷焰状态与冷却]]。[布焰](../../../raw/current/scripts/stategraphs/SGwarg.lua#L61-L87)、[前摇伤害](../../../raw/current/scripts/stategraphs/SGwarg.lua#L870-L873)、[循环伤害](../../../raw/current/scripts/stategraphs/SGwarg.lua#L954-L956)、[恢复与收尾布焰](../../../raw/current/scripts/stategraphs/SGwarg.lua#L1070-L1097)、[宿主位面伤害](../../../raw/current/scripts/prefabs/warg.lua#L992-L994)、[普通基础值](../../../raw/current/scripts/tuning.lua#L3025)、[灼烬](../../../raw/current/scripts/stategraphs/SGwarg.lua#L38-L59) |
 | 生成者：SGbuzzard flamethrower_pre/loop | 突变秃鹫低身喷出火墙：RestartFX 传 `tallflame=true`（`_tall` 后缀动画＋`fire_ground_LP` 声）、`icedember=true`（灼烬结冰）、缩放 0.85-1；落点附近已有高焰则 `ExtendFx` 续时不再堆新焰 | 伤害经 ConfigureDamage 换成 15／位面 10；火焰寿命 2.5-3s | [秃鹫布焰](../../../raw/current/scripts/stategraphs/SGbuzzard.lua#L49-L80)、[循环态](../../../raw/current/scripts/stategraphs/SGbuzzard.lua#L640-L671)、[续时](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L270-L275) |
-| 消费者：月焰消退烟团 | fx.lua 的 12 个 `lunarflame_puff_*` 注册复用本 bank／build 作进食灭火烟团，纯表现无伤害 | 水晶冠秃鹫进食燃烧尸体时按尸体体型生成；协议是通用表代理，非本页实体工厂 | [[reference/prefabs/lunarflame_puff_small|月焰消退烟团]]、[数据](../../../raw/current/scripts/fx.lua#L4136-L4157) |
+| 消费者：月焰消退烟团 | fx.lua 的 12 个 `lunarflame_puff_*` 注册复用本 bank／build 作进食灭火烟团，纯表现无伤害 | 水晶冠秃鹫进食燃烧尸体时按尸体体型生成；协议是通用表代理，非本页实体工厂 | [[reference/prefabs/lunarflame_puff_small|月焰消退烟团]]、[数据](../../../raw/current/scripts/fx.lua#L3845-L3866) |
 | 生成者：willow_ember TryLunarFire → flamethrower_fx | 薇洛"暗焰喷射"引导技能：CLASSIFIED 代理实体挂 weapon（20）／planardamage（30）／shadow_aligned 加成，挂到玩家身上；4 条 DoPeriodicTask（10 帧）流在 dist 3/5/7/9 布焰，`SetFXOwner(fx实体, 玩家)` → OnUpdateHitbox 用玩家 combat＋owner 武器结算 | 停止引导时 KillFX；代理延迟 1 秒移除等余焰结算完 | [TryLunarFire](../../../raw/current/scripts/prefabs/willow_ember.lua#L327-L358)、[代理武器](../../../raw/current/scripts/prefabs/flamethrower_fx.lua#L97-L118)、[代理布焰](../../../raw/current/scripts/prefabs/flamethrower_fx.lua#L7-L43)、[延迟移除](../../../raw/current/scripts/prefabs/flamethrower_fx.lua#L68-L79) |
 
 ### 灼烬与结冰打滑（warg_mutated_ember_fx）
@@ -55,7 +55,7 @@ status: active
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 对象池 | animqueueover 时回 `owner.flame_pool`／淡出后回 `ember_pool`，无池则 Remove；宿主在变更体初始化池 | 座狼 [warg.lua](../../../raw/current/scripts/prefabs/warg.lua#L1003-L1005)、秃鹫 [buzzard.lua](../../../raw/current/scripts/prefabs/buzzard.lua#L490-L492)、代理 [flamethrower_fx.lua](../../../raw/current/scripts/prefabs/flamethrower_fx.lua#L97-L98) | 仅主模拟；[回池](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L147-L159) |
-| 数值：tuning | 焰自身初始基础伤害 20／位面 30、秃鹫 15／10、超冷 -2、高焰寿命 2.5+rand×0.5、iced 烬 11+rand×1、打滑率 20、薇洛武器 20／位面 30 | [焰自身组件](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L319-L324)、[超冷与伤害配置](../../../raw/current/scripts/tuning.lua#L7945-L7948)、[秃鹫](../../../raw/current/scripts/tuning.lua#L9063-L9064)、[寿命与烬](../../../raw/current/scripts/tuning.lua#L9078-L9083)、[薇洛](../../../raw/current/scripts/tuning.lua#L8114-L8115) | 单位为每击伤害／温度值／秒 |
+| 数值：tuning | 焰自身初始基础伤害 20／位面 30、秃鹫 15／10、超冷 -2、高焰寿命 2.5+rand×0.5、iced 烬 11+rand×1、打滑率 20、薇洛武器 20／位面 30 | [焰自身组件](../../../raw/current/scripts/prefabs/warg_mutated_fx.lua#L319-L324)、[超冷与伤害配置](../../../raw/current/scripts/tuning.lua#L7976-L7979)、[秃鹫](../../../raw/current/scripts/tuning.lua#L9098-L9099)、[寿命与烬](../../../raw/current/scripts/tuning.lua#L9113-L9118)、[薇洛](../../../raw/current/scripts/tuning.lua#L8145-L8146) | 单位为每击伤害／温度值／秒 |
 
 ## 典型接入
 
@@ -97,3 +97,4 @@ fx:RestartFX(1.0, "nofade", {}, false, false)  -- 缩放/淡出/共享targets/�
 返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 4 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-12）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

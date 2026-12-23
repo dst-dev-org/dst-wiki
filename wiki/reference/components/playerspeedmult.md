@@ -1,12 +1,12 @@
 ---
 title: "playerspeedmult：玩家自身跑速与预测倍率"
 created: 2026-10-26
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "为不应叠到坐骑基速上的玩家特性提供来源倍率、预测与可封顶加成，依赖玩家 classified 接线。"
 aliases: [playerspeedmult, 玩家角色跑速, 不影响坐骑速度, 预测跑速倍率, 跑速加成封顶]
 tags: [component, lifecycle, network-sync, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: [components/playerspeedmult.lua, util/sourcemodifierlist.lua, components/locomotor.lua, prefabs/player_common.lua, prefabs/player_classified.lua, prefabs/wormwood.lua, entityscript.lua]
 reliability: verified
 validation: source-reviewed
@@ -17,10 +17,10 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：覆盖玩家自己的 `locomotor.runspeed`，支持本地预测的 `predictrunspeed`；服务端和客户端的 locomotor 都在骑乘时优先取坐骑跑速，因此这些玩家基速变化不叠到坐骑基速上。[playerspeedmult.lua:178-199](../../../raw/current/scripts/components/playerspeedmult.lua#L178-L199)、[locomotor.lua:91-114](../../../raw/current/scripts/components/locomotor.lua#L91-L114)
-- 优先使用：角色自身特性／预测跑步状态等“应忽略坐骑基速”的加成；普通独立移动效果沿用 [[reference/components/locomotor#关键接口]] 的来源倍率，装备效果优先沿用装备接线。不要把此组件当作任意实体的通用速度组件。[player_common.lua:2497-2506](../../../raw/current/scripts/prefabs/player_common.lua#L2497-L2506)
+- 职责与适用：覆盖玩家自己的 `locomotor.runspeed`，支持本地预测的 `predictrunspeed`；服务端和客户端的 locomotor 都在骑乘时优先取坐骑跑速，因此这些玩家基速变化不叠到坐骑基速上。[playerspeedmult.lua:178-199](../../../raw/current/scripts/components/playerspeedmult.lua#L178-L199)、[locomotor.lua:92-115](../../../raw/current/scripts/components/locomotor.lua#L92-L115)
+- 优先使用：角色自身特性／预测跑步状态等“应忽略坐骑基速”的加成；普通独立移动效果沿用 [[reference/components/locomotor#关键接口]] 的来源倍率，装备效果优先沿用装备接线。不要把此组件当作任意实体的通用速度组件。[player_common.lua:2498-2507](../../../raw/current/scripts/prefabs/player_common.lua#L2498-L2507)
 - 重要副作用：四组来源倍率相乘，修改时立即重算基速；可封顶组还受其他 locomotor 倍率影响，但封顶不能压低不可封顶组。`SetSpeedMultCap` 本身只赋值，不触发重算。[playerspeedmult.lua:65-68](../../../raw/current/scripts/components/playerspeedmult.lua#L65-L68)、[playerspeedmult.lua:178-199](../../../raw/current/scripts/components/playerspeedmult.lua#L178-L199)
-- 修改边界：原版玩家公共构造在客户端返回前添加组件并设 cap=2，服务端随后绑定 `player_classified`。服务端 setter／初始化缓存直接访问 classified，不能仅 AddComponent 就认定依赖已齐。[player_common.lua:2505-2506](../../../raw/current/scripts/prefabs/player_common.lua#L2505-L2506)、[player_common.lua:2611-2615](../../../raw/current/scripts/prefabs/player_common.lua#L2611-L2615)、[player_common.lua:2645-2649](../../../raw/current/scripts/prefabs/player_common.lua#L2645-L2649)
+- 修改边界：原版玩家公共构造在客户端返回前添加组件并设 cap=2，服务端随后绑定 `player_classified`。服务端 setter／初始化缓存直接访问 classified，不能仅 AddComponent 就认定依赖已齐。[player_common.lua:2506-2507](../../../raw/current/scripts/prefabs/player_common.lua#L2506-L2507)、[player_common.lua:2612-2616](../../../raw/current/scripts/prefabs/player_common.lua#L2612-L2616)、[player_common.lua:2646-2650](../../../raw/current/scripts/prefabs/player_common.lua#L2646-L2650)
 
 ## 关键接口
 
@@ -43,17 +43,17 @@ status: active
 
 ### 四组倍率与可封顶部分
 
-设 A=服务端普通组×本地普通预测组，B=服务端可封顶组×本地可封顶预测组，L=`locomotor:GetSpeedMultiplier()`。当 `A×B×L` 不超过 cap 或 cap 未设置时，写入基速×A×B；超限时改写为基速×`A×max(1, B×cap/(A×B×L))`。L 包括外部、装备／鞍具、地面与 throttle 的结算，参与是否裁剪加成的判断。[playerspeedmult.lua:178-199](../../../raw/current/scripts/components/playerspeedmult.lua#L178-L199)、[locomotor.lua:178-236](../../../raw/current/scripts/components/locomotor.lua#L178-L236)
+设 A=服务端普通组×本地普通预测组，B=服务端可封顶组×本地可封顶预测组，L=`locomotor:GetSpeedMultiplier()`。当 `A×B×L` 不超过 cap 或 cap 未设置时，写入基速×A×B；超限时改写为基速×`A×max(1, B×cap/(A×B×L))`。L 包括外部、装备／鞍具、地面与 throttle 的结算，参与是否裁剪加成的判断。[playerspeedmult.lua:178-199](../../../raw/current/scripts/components/playerspeedmult.lua#L178-L199)、[locomotor.lua:179-237](../../../raw/current/scripts/components/locomotor.lua#L179-L237)
 
 由 `max(1, ...)` 可知裁剪的是 B 带来的额外加速，不会把 A 压低：例如 A=1.5、B=2、L=1、cap=2，调整后为基速×2；若 A=3、B=1，则仍为基速×3。cap 因而不是所有加速后的硬上限。该示例为公式推导，未游戏实测。[playerspeedmult.lua:182-192](../../../raw/current/scripts/components/playerspeedmult.lua#L182-L192)
 
 ### 重算、网络与退出
 
-底层来源表 dirty 回调调用 `ApplyRunSpeed_Internal`。服务端从自身来源表取值并写 `runspeed`；客户端从 classified 读取服务端乘积，有本地预测来源时才写 `predictrunspeed`，没有则置 `nil`。locomotor 还要求玩家有 `autopredict` 标签才采用该预测跑速，否则读取 classified 的普通 `runspeed`。[playerspeedmult.lua:12-14](../../../raw/current/scripts/components/playerspeedmult.lua#L12-L14)、[playerspeedmult.lua:89-111](../../../raw/current/scripts/components/playerspeedmult.lua#L89-L111)、[playerspeedmult.lua:178-199](../../../raw/current/scripts/components/playerspeedmult.lua#L178-L199)、[locomotor.lua:101-114](../../../raw/current/scripts/components/locomotor.lua#L101-L114)
+底层来源表 dirty 回调调用 `ApplyRunSpeed_Internal`。服务端从自身来源表取值并写 `runspeed`；客户端从 classified 读取服务端乘积，有本地预测来源时才写 `predictrunspeed`，没有则置 `nil`。locomotor 还要求玩家有 `autopredict` 标签才采用该预测跑速，否则读取 classified 的普通 `runspeed`。[playerspeedmult.lua:12-14](../../../raw/current/scripts/components/playerspeedmult.lua#L12-L14)、[playerspeedmult.lua:89-111](../../../raw/current/scripts/components/playerspeedmult.lua#L89-L111)、[playerspeedmult.lua:178-199](../../../raw/current/scripts/components/playerspeedmult.lua#L178-L199)、[locomotor.lua:102-115](../../../raw/current/scripts/components/locomotor.lua#L102-L115)
 
 `player_classified` 定义三个 `psm_*` net_float，客户端复制时向已有组件 `AttachClassified`，`playerspeedmultdirty` 再触发重算。组件本身不做逐帧轮询；只改变其他 locomotor 倍率或 cap 时，本组件不会因此自动收到 dirty 通知。[player_classified.lua:247-262](../../../raw/current/scripts/prefabs/player_classified.lua#L247-L262)、[player_classified.lua:673-677](../../../raw/current/scripts/prefabs/player_classified.lua#L673-L677)、[player_classified.lua:1225](../../../raw/current/scripts/prefabs/player_classified.lua#L1225)、[player_classified.lua:1626-1631](../../../raw/current/scripts/prefabs/player_classified.lua#L1626-L1631)、[playerspeedmult.lua:16-28](../../../raw/current/scripts/components/playerspeedmult.lua#L16-L28)
 
-撤销效果应配对调用相应 `Remove*`，不建议删除组件。`OnRemoveFromEntity` 写有依次 Reset 来源表、取消初始化任务的步骤，但标准移除路径存在下述 dirty 回调缺口，不能保证这些步骤完成。组件没有 `OnSave`／`OnLoad`，来源、cap 和基速恢复需依赖角色／玩法重建，不保存加成剩余时间。[playerspeedmult.lua:50-63](../../../raw/current/scripts/components/playerspeedmult.lua#L50-L63)、[playerspeedmult.lua:1-219](../../../raw/current/scripts/components/playerspeedmult.lua#L1-L219)
+撤销效果应配对调用相应 `Remove*`，不建议删除组件。`OnRemoveFromEntity` 写有依次 Reset 来源表、取消初始化任务的步骤，但标准移除路径存在下述 dirty 回调缺口，不能保证这些步骤完成。组件没有 `OnSave`／`OnLoad`，来源、cap 和基速恢复需依赖角色／玩法重建，不保存加成剩余时间。[playerspeedmult.lua:50-63](../../../raw/current/scripts/components/playerspeedmult.lua#L50-L63)、[playerspeedmult.lua:1-222](../../../raw/current/scripts/components/playerspeedmult.lua#L1-L222)
 
 ## 典型接入
 
@@ -75,3 +75,4 @@ status: active
 
 相关：[[reference/components/locomotor]]、[[reference/components/equippable]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

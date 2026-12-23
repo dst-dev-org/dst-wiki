@@ -1,12 +1,12 @@
 ---
 title: "attuner"
 created: "2026-10-23"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "查询玩家当前调谐来源，通过专属代理同步远距离类别，并处理关系变化和角色实体转移。"
 aliases: ["attuner", "玩家调谐查询", "是否绑定复活雕像", "调谐状态监听", "远距离绑定状态", "调谐迁移"]
 tags: [component, event, network-sync, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/attuner.lua", "components/attunable.lua", "prefabs/attunable_classified.lua", "prefabs/player_common.lua", "actions.lua", "modutil.lua", "entityscript.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：玩家侧保存“来源 GUID → attunable_classified”映射；服务端可查各玩家，客户端只保证本地玩家的数据。目标侧创建／撤销关系见 [[reference/components/attunable]]。[实现与端约定](../../../raw/current/scripts/components/attuner.lua#L1-L24)
 - 优先使用：已知目标查 `IsAttunedTo(target)`，只问类别查 `HasAttunement(tag)`；确需实际来源实体时在服务端用 `GetAttunedTarget(tag)`。[查询](../../../raw/current/scripts/components/attuner.lua#L13-L46)
 - 重要副作用：代理注册／注销在玩家上推 `gotnewattunement`／`attunementlost`，`data.proxy` 是代理，不是建筑。收到失去事件须重查类别，不能直接断言“再无同类调谐”。[事件](../../../raw/current/scripts/components/attuner.lua#L64-L79) [原版重查](../../../raw/current/scripts/prefabs/player_common.lua#L454-L468)
-- 修改边界：本组件原版在玩家公共工厂的 pristine／服务端返回之前添加，**不要套通用“组件只在服务端存在”假设**；客户端远处来源实体可能不可见，仍可查代理类别。[添加](../../../raw/current/scripts/prefabs/player_common.lua#L2508-L2509) [端分界](../../../raw/current/scripts/prefabs/player_common.lua#L2611-L2615) [代理约定](../../../raw/current/scripts/components/attuner.lua#L58-L65)
+- 修改边界：本组件原版在玩家公共工厂的 pristine／服务端返回之前添加，**不要套通用“组件只在服务端存在”假设**；客户端远处来源实体可能不可见，仍可查代理类别。[添加](../../../raw/current/scripts/prefabs/player_common.lua#L2509-L2510) [端分界](../../../raw/current/scripts/prefabs/player_common.lua#L2612-L2616) [代理约定](../../../raw/current/scripts/components/attuner.lua#L58-L65)
 
 ## 关键接口
 
@@ -37,7 +37,7 @@ status: active
 
 `attunable_classified` 的 `source_guid` 为 net_uint，服务端设专属网络接收者并父接玩家；客户端用零延迟任务等初值反序列化后注册，代理移除则向玩家注销。代理 `persists=false`，绑定 userid 的存读由目标 attunable 负责，本组件没有自己的 OnSave／OnLoad。[代理构造](../../../raw/current/scripts/prefabs/attunable_classified.lua#L28-L56) [连接](../../../raw/current/scripts/prefabs/attunable_classified.lua#L17-L22) [目标存读](../../../raw/current/scripts/components/attunable.lua#L137-L164)
 
-角色实体替换时，`SwapAllCharacteristics` 遍历具有 TransferComponent 的旧组件触发转移；不等于任意重生／跨分片都走这个入口。加载免成本和旧新回调区别见 [[reference/components/attunable#关键接口]]。[分发](../../../raw/current/scripts/prefabs/player_common.lua#L2328-L2334)
+角色实体替换时，`SwapAllCharacteristics` 遍历具有 TransferComponent 的旧组件触发转移；不等于任意重生／跨分片都走这个入口。加载免成本和旧新回调区别见 [[reference/components/attunable#关键接口]]。[分发](../../../raw/current/scripts/prefabs/player_common.lua#L2329-L2335)
 
 ## 典型接入
 
@@ -67,11 +67,11 @@ AddPlayerPostInit(function(inst)
 end)
 ```
 
-初始延迟查询覆盖既有状态，后续代理增删都重算，避免仅收一次事件就把布尔状态写死。没有人为替换 attunable／attuner 的回调；玩家移除时清监听并取消待执行任务。卸载模组并重启停止添加该标志；存量实例热卸载不在本例范围。`mod_has_effigy` 可替换为本模组命名空间下的 tag；本例不承诺客户端初始化时序或 UI 适配。[玩家 Hook](../../../raw/current/scripts/modutil.lua#L585-L590) [tag 接口](../../../raw/current/scripts/entityscript.lua#L556-L562) [任务入口](../../../raw/current/scripts/entityscript.lua#L1547-L1555) [移除清理](../../../raw/current/scripts/entityscript.lua#L1741-L1746)
+初始延迟查询覆盖既有状态，后续代理增删都重算，避免仅收一次事件就把布尔状态写死。没有人为替换 attunable／attuner 的回调；玩家移除时清监听并取消待执行任务。卸载模组并重启停止添加该标志；存量实例热卸载不在本例范围。`mod_has_effigy` 可替换为本模组命名空间下的 tag；本例不承诺客户端初始化时序或 UI 适配。[玩家 Hook](../../../raw/current/scripts/modutil.lua#L585-L590) [tag 接口](../../../raw/current/scripts/entityscript.lua#L556-L562) [任务入口](../../../raw/current/scripts/entityscript.lua#L1555-L1563) [移除清理](../../../raw/current/scripts/entityscript.lua#L1749-L1754)
 
 ### 需要实际建筑时沿用服务端查找
 
-原版 `ACTIONS.REMOTERESURRECT` 在玩家是 ghost 时，分别查 `remoteresurrector` 和 `gravestoneresurrector`，有目标才推 `respawnfromghost`；这是后续业务消费者，不是查询方法自动触发的效果。自定义用途应另行定义行为与门禁，不给 `HasAttunement` 附加修改关系副作用。[动作实现](../../../raw/current/scripts/actions.lua#L4117-L4129)
+原版 `ACTIONS.REMOTERESURRECT` 在玩家是 ghost 时，分别查 `remoteresurrector` 和 `gravestoneresurrector`，有目标才推 `respawnfromghost`；这是后续业务消费者，不是查询方法自动触发的效果。自定义用途应另行定义行为与门禁，不给 `HasAttunement` 附加修改关系副作用。[动作实现](../../../raw/current/scripts/actions.lua#L4118-L4130)
 
 ## 常见陷阱与限制
 
@@ -89,3 +89,4 @@ end)
 - 游戏运行：未运行；未验证客户端远距离显示、替换帧事件排列和自定义 tag 的实际消费者。示例仅维护服务端标志。
 - 结构检查：定向页面格式／链接与源码引用 strict 检查通过；上例通过 Lua 5.1 语法检查，不代替 API／时序运行测试。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

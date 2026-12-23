@@ -1,12 +1,12 @@
 ---
 title: "damagetypebonus"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "按目标标签和动态回调计算伤害倍率；武器／攻击者贡献可叠加，来源键控制替换与撤销。"
 aliases: ["武器对暗影阵营额外伤害", "按目标标签增伤", "damagetypebonus"]
 tags: [component, equipment, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/damagetypebonus.lua", "util/sourcemodifierlist.lua", "components/weapon.lua", "components/combat.lua", "components/explosive.lua", "prefabs/glasscutter.lua", "prefabs/sword_lunarplant.lua"]
 reliability: verified
 validation: source-reviewed
@@ -72,3 +72,4 @@ end)
 - 结构检查：本批格式、来源、链接／锚点、大小与登记；完整玻璃刀例经已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；双标签叠加、无匹配目标、额外人物贡献、多人伤害和撤销待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 components/combat.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 2 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "熔炉生命魔杖、地狱魔杖与弹体"
 created: 2026-11-28
-updated: 2026-11-29
+updated: 2026-12-20
 type: prefab
 summary: "12 项注册。核对生命魔杖、地狱魔杖、熔炉火球／生命花／黏液弹体及其表现；另列生存模式冰火弹体的实际命中、未命中与移除。"
 aliases: [healingstaff, fireballstaff, blossom_cast_fx, fireball_cast_fx, fireball_projectile, blossom_projectile, gooball_projectile, fireball_hit_fx, blossom_hit_fx, gooball_hit_fx, ice_projectile, fire_projectile, 生命魔杖, 地狱魔杖, 熔炉施法门禁, 施放生命花, 召唤灾难流星, 熔炉黏液弹体, 生存冰火弹体]
 tags: [prefab, item, fx, server-client]
-dst_build: "Steam buildid 26797476"
+dst_build: "steam-buildid:27519578"
 sources: [prefabs/healingstaff.lua, prefabs/fireballstaff.lua, prefabs/fireball_projectile.lua, prefabs/staff_projectile.lua, prefabs/lavaarena.lua, prefabs/lavaarena_elemental.lua, prefabs/lavaarena_snapper.lua, prefabs/lavaarena_blooms.lua, prefablist.lua, entityscript.lua, componentactions.lua, actions.lua, components/aoetargeting.lua, components/aoespell.lua, components/map.lua, components/playeractionpicker.lua, stategraphs/SGwilson.lua, stategraphs/SGwilson_client.lua, prefabs/staff.lua, prefabs/staff_common.lua, prefabs/firepen.lua, components/combat.lua, components/projectile.lua, components/weapon.lua, languages/chinese_s.po]
 reliability: verified
 validation: source-reviewed
@@ -23,7 +23,7 @@ status: active
 
 ## 注册与构造
 
-四个构造文件均在 `PREFABFILES`。两根熔炉法杖公共段有 Transform、AnimState、SoundEmitter、Network 和库存物理，设置 `rangedweapon`、`weapon`、`rechargeable`、`aoetargeting` 及 `projectiledelay = 4 * FRAMES`。过 `SetPristine` 后只有主模拟调用各自活动后置。[熔炉火球组加载](../../../raw/current/scripts/prefablist.lua#L427-L428) [生命杖加载](../../../raw/current/scripts/prefablist.lua#L549) [生存弹体加载](../../../raw/current/scripts/prefablist.lua#L1221) [生命杖配置](../../../raw/current/scripts/prefabs/healingstaff.lua#L22) [地狱杖配置](../../../raw/current/scripts/prefabs/fireballstaff.lua#L23)
+四个构造文件均在 `PREFABFILES`。两根熔炉法杖公共段有 Transform、AnimState、SoundEmitter、Network 和库存物理，设置 `rangedweapon`、`weapon`、`rechargeable`、`aoetargeting` 及 `projectiledelay = 4 * FRAMES`。过 `SetPristine` 后只有主模拟调用各自活动后置。[熔炉火球组加载](../../../raw/current/scripts/prefablist.lua#L428-L429) [生命杖加载](../../../raw/current/scripts/prefablist.lua#L550) [生存弹体加载](../../../raw/current/scripts/prefablist.lua#L1227) [生命杖配置](../../../raw/current/scripts/prefabs/healingstaff.lua#L22) [地狱杖配置](../../../raw/current/scripts/prefabs/fireballstaff.lua#L23)
 
 | 注册名 | 公共构造与主模拟入口 |
 |---|---|
@@ -40,14 +40,14 @@ status: active
 | `ice_projectile` | `ice` 包装 `common("ice_spin_loop")`，主模拟设置 `OnHitIce`。[工厂](../../../raw/current/scripts/prefabs/staff_projectile.lua#L86-L96) [注册](../../../raw/current/scripts/prefabs/staff_projectile.lua#L110) |
 | `fire_projectile` | `fire` 包装 `common("fire_spin_loop", …)`，增加 bloom 与亮度覆盖，主模拟设置 `OnHitFire`。[工厂](../../../raw/current/scripts/prefabs/staff_projectile.lua#L98-L108) [注册](../../../raw/current/scripts/prefabs/staff_projectile.lua#L111) |
 
-两根熔炉法杖用各自 `STRINGS.NAMES` 简中名。默认 `CASTAOE` 动作名分别为「施放生命花」与「召唤灾难流星」，动作文本允许 `spellbook` 覆盖。[注册名取值](../../../raw/current/scripts/entityscript.lua#L840-L849) [生命魔杖](../../../raw/current/scripts/languages/chinese_s.po#L343845-L343847) [地狱魔杖](../../../raw/current/scripts/languages/chinese_s.po#L342860-L342862) [动作名入口](../../../raw/current/scripts/actions.lua#L4527-L4533) [生命花动作](../../../raw/current/scripts/languages/chinese_s.po#L420-L422) [流星动作](../../../raw/current/scripts/languages/chinese_s.po#L405-L407)
+两根熔炉法杖用各自 `STRINGS.NAMES` 简中名。默认 `CASTAOE` 动作名分别为「施放生命花」与「召唤灾难流星」，动作文本允许 `spellbook` 覆盖。[注册名取值](../../../raw/current/scripts/entityscript.lua#L840-L849) [生命魔杖](../../../raw/current/scripts/languages/chinese_s.po#L346510-L346512) [地狱魔杖](../../../raw/current/scripts/languages/chinese_s.po#L345525-L345527) [动作名入口](../../../raw/current/scripts/actions.lua#L4535-L4541) [生命花动作](../../../raw/current/scripts/languages/chinese_s.po#L420-L422) [流星动作](../../../raw/current/scripts/languages/chinese_s.po#L405-L407)
 
 ## 关联机制导航
 
 ### 公用施法门禁
 
-- 公共侧 `aoetargeting` 管瞄准、`enabled` 同步、默认距离 8 和地面条件，`playeractionpicker` 将组件距离交给 `CASTAOE` 的缓冲动作。本批武器和书的公共工厂关闭骑乘施法。`SetAlwaysValid(true)` 只跳过地图通行和地面目标阻挡检查，正的部署半径仍会检查净空。[组件默认值](../../../raw/current/scripts/components/aoetargeting.lua#L32-L54) [距离消费者](../../../raw/current/scripts/components/playeractionpicker.lua#L94-L102) [地图条件](../../../raw/current/scripts/components/map.lua#L1101-L1106)
-- `aoespell` 的 POINT 处理检查右键、HUD 瞄准、光标物品、组件启用、骑乘和地图，通过时加入 `CASTAOE` 候选。执行时还须存在已配置法术函数的 `aoespell`。道具有 `spellbook` 时，先检查 `CanBeUsedBy(doer)`；若同时有 `inventoryitem`，要求最终持有者为施法者，且有 `fueled` 时燃料未耗尽。无 `inventoryitem` 时只支持玩家宿主对自身施法。随后重查启用、骑乘与地图，拟态揭露也可能拦截动作。[候选收集](../../../raw/current/scripts/componentactions.lua#L2028-L2058) [动作执行](../../../raw/current/scripts/actions.lua#L4535-L4543) [施法门禁](../../../raw/current/scripts/components/aoespell.lua#L26-L68)
+- 公共侧 `aoetargeting` 管瞄准、`enabled` 同步、默认距离 8 和地面条件，`playeractionpicker` 将组件距离交给 `CASTAOE` 的缓冲动作。本批武器和书的公共工厂关闭骑乘施法。`SetAlwaysValid(true)` 只跳过地图通行和地面目标阻挡检查，正的部署半径仍会检查净空。[组件默认值](../../../raw/current/scripts/components/aoetargeting.lua#L32-L54) [距离消费者](../../../raw/current/scripts/components/playeractionpicker.lua#L167-L175) [地图条件](../../../raw/current/scripts/components/map.lua#L1101-L1106)
+- `aoespell` 的 POINT 处理检查右键、HUD 瞄准、光标物品、组件启用、骑乘和地图，通过时加入 `CASTAOE` 候选。执行时还须存在已配置法术函数的 `aoespell`。道具有 `spellbook` 时，先检查 `CanBeUsedBy(doer)`；若同时有 `inventoryitem`，要求最终持有者为施法者，且有 `fueled` 时燃料未耗尽。无 `inventoryitem` 时只支持玩家宿主对自身施法。随后重查启用、骑乘与地图，拟态揭露也可能拦截动作。[候选收集](../../../raw/current/scripts/componentactions.lua#L2037-L2067) [动作执行](../../../raw/current/scripts/actions.lua#L4543-L4551) [施法门禁](../../../raw/current/scripts/components/aoespell.lua#L26-L68)
 - `CastSpell` 将法术函数返回的 `(nil, nil)` 转为 `(true, nil)`，保留显式的 `false` 及返回原因。有效施法者收到 `oncastaoespell`，含 `item`、`pos` 和按结果写入的 `success`。若法术返回 `nil` 加原因，事件缺少 `success` 键，原因经动作返回。公开的熔炉工厂主要暴露瞄准和标签，活动包负责补接实际玩法。[结果与事件](../../../raw/current/scripts/components/aoespell.lua#L11-L24)
 - 屏幕瞄准盘、ping 和联网目标 FX 为不同配置。状态图只有在 `SpawnTargetFXAt` 获得已配置的 `targetprefab` 与有效位置时才可能刷联网 FX。依赖表提供加载线索。[[reference/prefabs/reticuleaoe|瞄准圈和提示]] [目标 FX 生成](../../../raw/current/scripts/components/aoetargeting.lua#L123-L138)
 
@@ -55,7 +55,7 @@ status: active
 
 ### 两根熔炉法杖
 
-- 两杖禁骑乘施法，用 `reticuleaoe`／`reticuleaoeping`，默认前向选点从生命杖的 6、地狱杖的 7 以 .25 步长向 0 找可通行且无阻挡的点。找不到合格点时返回最后写入的 `pos`，即前向偏移为 0 的位置，后续动作仍须通过施法门禁。动作一旦加入玩家状态图，公共标签下两者走 `castspell` 的回退分支，主模拟在第 53 帧清落点 FX、释放对施法表现的取消控制并提交缓冲动作，提前退场移除还在跟踪的表现并重启控制器。4 帧字段是 `attack` 路线的提前量之一，可用于装备实际有普通 `weapon` 等状态条件时，`castspell` 提交时点见其自己的 timeline。[生命杖瞄准](../../../raw/current/scripts/prefabs/healingstaff.lua#L26-L39) [地狱杖瞄准](../../../raw/current/scripts/prefabs/fireballstaff.lua#L27-L39) [主模拟分流](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1316-L1331) [客户端分流](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L598-L613) [提交与清理](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16240-L16281) [攻击延迟与音效](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10898-L10924) [攻击提交](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10982-L10996)
+- 两杖禁骑乘施法，用 `reticuleaoe`／`reticuleaoeping`，默认前向选点从生命杖的 6、地狱杖的 7 以 .25 步长向 0 找可通行且无阻挡的点。找不到合格点时返回最后写入的 `pos`，即前向偏移为 0 的位置，后续动作仍须通过施法门禁。动作一旦加入玩家状态图，公共标签下两者走 `castspell` 的回退分支，主模拟在第 53 帧清落点 FX、释放对施法表现的取消控制并提交缓冲动作，提前退场移除还在跟踪的表现并重启控制器。4 帧字段是 `attack` 路线的提前量之一，可用于装备实际有普通 `weapon` 等状态条件时，`castspell` 提交时点见其自己的 timeline。[生命杖瞄准](../../../raw/current/scripts/prefabs/healingstaff.lua#L26-L39) [地狱杖瞄准](../../../raw/current/scripts/prefabs/fireballstaff.lua#L27-L39) [主模拟分流](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1322-L1337) [客户端分流](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L603-L618) [提交与清理](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16316-L16357) [攻击延迟与音效](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10911-L10937) [攻击提交](../../../raw/current/scripts/stategraphs/SGwilson.lua#L10995-L11009)
 - 生命魔杖声明生命花弹体、施法 FX、友方落点和 [[reference/prefabs/lavaarena-blooms|治疗花丛]]。地狱魔杖声明火球弹体、施法 FX、敌方落点和 [[reference/prefabs/lavaarena-lifts-and-meteors|流星]]。熔炉世界列两杖为依赖。具体生成、治疗、伤害、冷却与获取窗口由活动代码决定。[生命杖依赖](../../../raw/current/scripts/prefabs/healingstaff.lua#L12-L20) [花丛活动工厂](../../../raw/current/scripts/prefabs/lavaarena_blooms.lua#L67-L71) [地狱杖依赖](../../../raw/current/scripts/prefabs/fireballstaff.lua#L13-L21) [世界依赖](../../../raw/current/scripts/prefabs/lavaarena.lua#L41-L49)
 
 ### 熔炉共用弹体与尾迹
@@ -79,5 +79,6 @@ status: active
 - 源码审阅（2026-11-28，Steam buildid 26797476）覆盖 12 项注册、译名、公共门禁、弹体与尾迹、实际生存冰火弹体的发射和回收。
 - 未覆盖熔炉活动包的装备、出装、施效、命中、伤害和清理，以及引擎物理与联网执行。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/lavaarena-index|熔炉]]。

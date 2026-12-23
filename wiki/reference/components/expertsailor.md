@@ -1,12 +1,12 @@
 ---
 title: "expertsailor"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "角色侧航海加成数值容器：划桨力／额外限速／起锚速度／降帆加速四组 getter/setter，供航海系统读取。"
 aliases: ["资深水手", "航海加成", "expertsailor"]
 tags: [component]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/expertsailor.lua", "components/oar.lua", "components/anchor.lua", "components/mightiness.lua", "actions.lua", "prefabs/wolfgang.lua"]
 reliability: verified
@@ -30,7 +30,7 @@ status: active
 | `GetRowForceMultiplier()`／`SetRowForceMultiplier(force)` | number 倍率或 nil | 划桨推进力倍率。[L5-L11](../../../raw/current/scripts/components/expertsailor.lua#L5-L11)、[消费](../../../raw/current/scripts/components/oar.lua#L26-L27) |
 | `GetRowExtraMaxVelocity()`／`SetRowExtraMaxVelocity(vel)` | number 速度增量或 nil | 划桨额外最大速度。[L13-L19](../../../raw/current/scripts/components/expertsailor.lua#L13-L19)、[消费](../../../raw/current/scripts/components/oar.lua#L26-L27) |
 | `GetAnchorRaisingSpeed()`／`SetAnchorRaisingSpeed(speed)` | number 倍率或 nil | 起锚速度倍率（单位"起锚秒／秒"）。[L21-L27](../../../raw/current/scripts/components/expertsailor.lua#L21-L27)、[消费](../../../raw/current/scripts/components/anchor.lua#L196) |
-| `GetLowerSailStrength()`／`SetLowerSailStrength(strength)` | number 强度或 nil | 降帆加速强度，`ACTIONS.LOWER_SAIL_BOOST` 用它给 mast 加 furler。[L29-L35](../../../raw/current/scripts/components/expertsailor.lua#L29-L35)、[消费](../../../raw/current/scripts/actions.lua#L4851) |
+| `GetLowerSailStrength()`／`SetLowerSailStrength(strength)` | number 强度或 nil | 降帆加速强度，`ACTIONS.LOWER_SAIL_BOOST` 用它给 mast 加 furler。[L29-L35](../../../raw/current/scripts/components/expertsailor.lua#L29-L35)、[消费](../../../raw/current/scripts/actions.lua#L4859) |
 
 ## 典型接入
 
@@ -51,7 +51,7 @@ AddPrefabPostInit("wilson", function(inst)
 end)
 ```
 
-- 调整与验证：单位对齐消费方——row_force_mult 是倍率（默认回退 1）、extra_max_velocity 是速度增量（回退 0）、anchor_raise_speed 是倍率（回退 1）、lower_sail_strength 直接替换 `TUNING.DEFAULT_SAIL_BOOST_STRENGTH` 的位置（[回退点](../../../raw/current/scripts/actions.lua#L4851)）。未单独运行验证。
+- 调整与验证：单位对齐消费方——row_force_mult 是倍率（默认回退 1）、extra_max_velocity 是速度增量（回退 0）、anchor_raise_speed 是倍率（回退 1）、lower_sail_strength 直接替换 `TUNING.DEFAULT_SAIL_BOOST_STRENGTH` 的位置（[回退点](../../../raw/current/scripts/actions.lua#L4859)）。未单独运行验证。
 
 ## 常见陷阱与限制
 
@@ -64,3 +64,4 @@ end)
 - 游戏运行：未运行。
 - 结构检查：validate_page.py 通过（0 issue；65 行、4948 字节，simple 档内）；validate_source_links.py --strict 通过（13 处源码引用，0 error／0 warning）；lua 示例经 parser_probe.exe --syntax-only 解析通过。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

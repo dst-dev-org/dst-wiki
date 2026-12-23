@@ -1,13 +1,13 @@
 ---
 title: "玫瑰花瓣飘落（rose_petals_fx）"
 created: "2026-10-29"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "藤蔓救起死亡玩家时种下玫瑰的花瓣飘落动画：联网 FX 在落点播 fall，播完不走立即移除而是 ErodeAway 一秒腐蚀淡出；生成方把死亡音效挂在本实体上播放。"
 aliases: ["rose_petals_fx", "玫瑰花瓣", "花瓣飘落", "rose petals"]
 tags: [prefab, fx]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/rose_petals_fx.lua", "stategraphs/SGwilson.lua", "simutil.lua", "prefabs/winona.lua"]
 reliability: verified
 validation: source-reviewed
@@ -35,7 +35,7 @@ status: active
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 生成者：SGwilson `death_vinesave_pst` | `charlie_vinesave` 死亡救起流程的收尾状态：onenter 在玩家位置种 flower_rose（planted、NOCLICK、persists=false）并生成本 fx，把 `dontstarve/common/deathpoof` 播在本 fx 的 SoundEmitter 上 | 主模拟生成、联网复制；流程进入条件（藤蔓救起）见 SGwilson 死亡分支 | [状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L4065-L4113)、[救起分支](../../../raw/current/scripts/stategraphs/SGwilson.lua#L3875-L3881) |
+| 生成者：SGwilson `death_vinesave_pst` | `charlie_vinesave` 死亡救起流程的收尾状态：onenter 在玩家位置种 flower_rose（planted、NOCLICK、persists=false）并生成本 fx，把 `dontstarve/common/deathpoof` 播在本 fx 的 SoundEmitter 上 | 主模拟生成、联网复制；流程进入条件（藤蔓救起）见 SGwilson 死亡分支 | [状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L4071-L4119)、[救起分支](../../../raw/current/scripts/stategraphs/SGwilson.lua#L3881-L3887) |
 | API：ErodeAway | animover 触发：默认 1 秒、逐帧 `SetErosionParams(erode_amount, 0.1, 1.0)`，结束后 Remove；若实体带 floater 组件会先回调其 Erode | simutil 全局函数；第二参可自定义时长 | [实现](../../../raw/current/scripts/simutil.lua#L575-L597) |
 | 关联声明：winona | Winona 的 prefabs 依赖表声明本 fx 与 flower_rose（其 roseinspectableuser 玫瑰机制相关），但生成点仍只在 SGwilson | 声明≠生成 | [依赖声明](../../../raw/current/scripts/prefabs/winona.lua#L17-L22) |
 | 资源 | anim/rose_petals_fx.zip（bank/build 同名） | 声明与使用已核验，包内容未解包 | [资产声明](../../../raw/current/scripts/prefabs/rose_petals_fx.lua#L1-L4) |
@@ -46,7 +46,7 @@ status: active
 
 - 前提与选择：适合需要柔和消失（而非突然消失）的落地表现；实体带 SoundEmitter，可直接当音效宿主。
 - 生效与撤销：SpawnPrefab＋定位即可；播完自动 ErodeAway（约 1 秒淡出）后移除，无需手工清理。想立即消失就自己 `fx:Remove()`，想更快淡出就自行调 `ErodeAway(fx, 0.3)`。
-- 原版依据：SGwilson 把死亡音效挂在本实体上播（[生成段](../../../raw/current/scripts/stategraphs/SGwilson.lua#L4105-L4109)），验证了"借实体播音"的用法。
+- 原版依据：SGwilson 把死亡音效挂在本实体上播（[生成段](../../../raw/current/scripts/stategraphs/SGwilson.lua#L4111-L4115)），验证了"借实体播音"的用法。
 
 ```lua
 local fx = SpawnPrefab("rose_petals_fx")
@@ -73,3 +73,4 @@ fx.SoundEmitter:PlaySound("dontstarve/common/deathpoof") -- 工厂自带 SoundEm
 返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

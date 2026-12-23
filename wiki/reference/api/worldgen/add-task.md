@@ -1,12 +1,12 @@
 ---
 title: AddTask 注册并修改世界生成任务
 created: "2026-12-03"
-updated: "2026-12-03"
+updated: "2026-12-20"
 type: api
 summary: 在 modworldgenmain.lua 注册命名任务，由任务集选入，并用 AddTaskPreInit 修改主列表任务副本或用 AddRoomPreInit 修改取用的房间副本。
 aliases: [AddTask, AddTaskPreInit, AddRoomPreInit, 添加世界生成任务, 修改任务房间, 可选任务回调不触发]
 tags: [modding, worldgen]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources:
   - mods.lua
   - modutil.lua
@@ -50,10 +50,10 @@ size_class: simple
 ## 关键流程
 
 1. `Level:ChooseTasks` 应用任务集和关卡回调后，按 `tasks` 顺序查名并复制任务，找不到名称就断言。`ApplyModsToTasks` 此时对已经入列的副本执行 `TaskPreInit`。随后选入 `optionaltasks` 并给合并后的列表处理资源替换。仅从 `optionaltasks` 入列的那份任务副本会跳过这轮 `TaskPreInit`。[任务集与关卡回调](../../../../raw/current/scripts/map/level.lua#L89-L127) [可选任务与后续处理](../../../../raw/current/scripts/map/level.lua#L129-L149) [查找失败](../../../../raw/current/scripts/map/level.lua#L219-L227)
-2. 普通世界生成把选出的任务列表交给 `forest_map.Generate`。`Story` 按任务 ID 归组，未设置 `region_id` 的任务进入 `mainland`，实际生成地形时逐个调用 `GenerateNodesFromTask`。其中 `entrance_room` 和 `room_choices` 都通过 `Story:GetRoom`，房间回调先于本次 `contents.fn` 与节点创建。其他同名取用也可触发回调，例如作为背景读取的房间。[传入生成](../../../../raw/current/scripts/worldgen_main.lua#L402-L422) [构造生成图](../../../../raw/current/scripts/map/forest_map.lua#L493-L499) [任务归组](../../../../raw/current/scripts/map/storygen.lua#L54-L69) [地形生成](../../../../raw/current/scripts/map/storygen.lua#L849-L875) [背景取用](../../../../raw/current/scripts/map/storygen.lua#L984-L993) [入口和房间配方](../../../../raw/current/scripts/map/storygen.lua#L1238-L1282) [建节点](../../../../raw/current/scripts/map/storygen.lua#L1347-L1350)
+2. 普通世界生成把选出的任务列表交给 `forest_map.Generate`。`Story` 按任务 ID 归组，未设置 `region_id` 的任务进入 `mainland`，实际生成地形时逐个调用 `GenerateNodesFromTask`。其中 `entrance_room` 和 `room_choices` 都通过 `Story:GetRoom`，房间回调先于本次 `contents.fn` 与节点创建。其他同名取用也可触发回调，例如作为背景读取的房间。[传入生成](../../../../raw/current/scripts/worldgen_main.lua#L402-L422) [构造生成图](../../../../raw/current/scripts/map/forest_map.lua#L503-L509) [任务归组](../../../../raw/current/scripts/map/storygen.lua#L54-L69) [地形生成](../../../../raw/current/scripts/map/storygen.lua#L849-L875) [背景取用](../../../../raw/current/scripts/map/storygen.lua#L984-L993) [入口和房间配方](../../../../raw/current/scripts/map/storygen.lua#L1238-L1282) [建节点](../../../../raw/current/scripts/map/storygen.lua#L1347-L1350)
 3. 两种回调都在消费时由 `ModManager:GetPostInitFns` 收集，按当前 `enabledmods` 顺序、再按各模组的登记顺序执行。登记只追加回调，多个回调依次看到此前对同一副本的修改。[收集顺序](../../../../raw/current/scripts/mods.lua#L818-L838) [登记列表](../../../../raw/current/scripts/modutil.lua#L266-L281) [执行任务回调](../../../../raw/current/scripts/map/level.lua#L43-L53) [执行房间回调](../../../../raw/current/scripts/map/storygen.lua#L98-L116)
 
-   **回调出错。** 任务、任务集、关卡和房间的 PreInit 都经 `GetPostInitFns` 包装。`runmodfn` 用 `xpcall` 捕获回调错误，打印 `error calling`、回调类型和模组名以及堆栈。按名回调的类型后还带本次查找键，例如 `TaskPreInit: <任务名>`。随后记录失败模组，实际生成中 `DisplayBadMods` 从失败记录抛出错误，立即中断当前生成。抛错前已写入副本的字段和已打印的日志不会由包装器撤销。任务、任务集和关卡回调在地图尝试循环前执行。房间回调虽在地图尝试中，错误会直接向外抛出，地图重试分支只处理 `forest_map.Generate` 正常返回 `nil` 的情况。[回调包装与日志](../../../../raw/current/scripts/mods.lua#L153-L166) [包装时加入类型和键](../../../../raw/current/scripts/mods.lua#L818-L838) [记录失败与生成端抛错](../../../../raw/current/scripts/mods.lua#L584-L598) [选择任务及回调](../../../../raw/current/scripts/map/level.lua#L89-L127) [房间取用](../../../../raw/current/scripts/map/storygen.lua#L98-L116) [生成图](../../../../raw/current/scripts/map/forest_map.lua#L493-L499) [地图尝试循环](../../../../raw/current/scripts/worldgen_main.lua#L402-L435)
+   **回调出错。** 任务、任务集、关卡和房间的 PreInit 都经 `GetPostInitFns` 包装。`runmodfn` 用 `xpcall` 捕获回调错误，打印 `error calling`、回调类型和模组名以及堆栈。按名回调的类型后还带本次查找键，例如 `TaskPreInit: <任务名>`。随后记录失败模组，实际生成中 `DisplayBadMods` 从失败记录抛出错误，立即中断当前生成。抛错前已写入副本的字段和已打印的日志不会由包装器撤销。任务、任务集和关卡回调在地图尝试循环前执行。房间回调虽在地图尝试中，错误会直接向外抛出，地图重试分支只处理 `forest_map.Generate` 正常返回 `nil` 的情况。[回调包装与日志](../../../../raw/current/scripts/mods.lua#L153-L166) [包装时加入类型和键](../../../../raw/current/scripts/mods.lua#L818-L838) [记录失败与生成端抛错](../../../../raw/current/scripts/mods.lua#L584-L598) [选择任务及回调](../../../../raw/current/scripts/map/level.lua#L89-L127) [房间取用](../../../../raw/current/scripts/map/storygen.lua#L98-L116) [生成图](../../../../raw/current/scripts/map/forest_map.lua#L503-L509) [地图尝试循环](../../../../raw/current/scripts/worldgen_main.lua#L402-L435)
 
 ## 典型接入
 
@@ -96,7 +96,7 @@ AddRoomPreInit(room_name, function(room)
 end)
 ```
 
-在单模组测试中，先在生成日志核对 `[Task demo] Selected ` 加任务名，再核对每次走到该任务的房间配方时两条 `[Task demo] Preparing ` 加房间名。预期日志缺失时先查 `error calling` 及堆栈，再核对本轮 `task_set`、主任务名、`room_choices` 的正数量引用及生成推进到的步骤。房间日志发生在节点创建和地图提交前，地图生成重试可能重复打印。撤销时移除这段代码，再新建测试世界。[任务集回调](../../../../raw/current/scripts/map/level.lua#L89-L104) [任务回调](../../../../raw/current/scripts/map/level.lua#L43-L53) [房间处理与建图](../../../../raw/current/scripts/map/storygen.lua#L1262-L1282) [地图提交](../../../../raw/current/scripts/map/forest_map.lua#L520-L527) [生成重试](../../../../raw/current/scripts/worldgen_main.lua#L402-L435)
+在单模组测试中，先在生成日志核对 `[Task demo] Selected ` 加任务名，再核对每次走到该任务的房间配方时两条 `[Task demo] Preparing ` 加房间名。预期日志缺失时先查 `error calling` 及堆栈，再核对本轮 `task_set`、主任务名、`room_choices` 的正数量引用及生成推进到的步骤。房间日志发生在节点创建和地图提交前，地图生成重试可能重复打印。撤销时移除这段代码，再新建测试世界。[任务集回调](../../../../raw/current/scripts/map/level.lua#L89-L104) [任务回调](../../../../raw/current/scripts/map/level.lua#L43-L53) [房间处理与建图](../../../../raw/current/scripts/map/storygen.lua#L1262-L1282) [地图提交](../../../../raw/current/scripts/map/forest_map.lua#L530-L537) [生成重试](../../../../raw/current/scripts/worldgen_main.lua#L402-L435)
 
 ## 常见陷阱与限制
 
@@ -107,5 +107,6 @@ end)
 - 源码审阅（2026-12-03，Steam buildid 26797476）覆盖任务登记、主列表与可选入列、房间副本回调和示例的日志接线。
 - 未覆盖种子差异、引擎地形布点及最终地图落点。
 - 未运行游戏。日志次数按示例保留的房间配方和 Lua 消费分支推导。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/api/worldgen/index|世界生成 API]]。

@@ -1,12 +1,12 @@
 ---
 title: "dsp"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "客户端世界的混音器滤镜组件：按季节/温度维护低通高通基线，并经 pushdsp/popdsp 事件栈叠加玩家侧闷音效果。"
 aliases: ["dsp", "低通高通滤镜", "闷音效果", "TheMixer DSP"]
 tags: [component, mechanism, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/dsp.lua", "components/playerhearing.lua", "prefabs/cave.lua", "prefabs/forest.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：**仅客户端**（森林、洞穴都在 `not TheNet:IsDedicated()` 分支安装）的世界组件，管理 `TheMixer` 的低通/高通滤镜栈：季节默认层 + 玩家事件叠加层。不产生声音、不管音乐播放，也不进存档。[洞穴安装](../../../raw/current/scripts/prefabs/cave.lua#L339-L346) [森林安装](../../../raw/current/scripts/prefabs/forest.lua#L628-L630)
+- 职责与适用：**仅客户端**（森林、洞穴都在 `not TheNet:IsDedicated()` 分支安装）的世界组件，管理 `TheMixer` 的低通/高通滤镜栈：季节默认层 + 玩家事件叠加层。不产生声音、不管音乐播放，也不进存档。[洞穴安装](../../../raw/current/scripts/prefabs/cave.lua#L339-L346) [森林安装](../../../raw/current/scripts/prefabs/forest.lua#L631-L633)
 - 优先使用：给本地玩家加闷音走 `pushdsp`/`popdsp` 事件协议（与原版 playerhearing 同路）；改季节默认值只能改本文件顶部常量表。[协议](../../../raw/current/scripts/components/dsp.lua#L204-L237) [季节常量](../../../raw/current/scripts/components/dsp.lua#L17-L56)
 - 重要副作用：滤镜按总线名（`set_music`、`set_sfx/voice` 等）全局生效，影响整个混音而非单个声源；pop 用表身份匹配，需复用同一张表。[栈合并](../../../raw/current/scripts/components/dsp.lua#L81-L127)
 - 修改边界：跟随 `playeractivated`/`playerdeactivated` 切换监听对象；玩家注销时清空叠加层并 2 秒过渡回净混音。无 OnSave/OnLoad、无 OnRemoveFromEntity。[激活切换](../../../raw/current/scripts/components/dsp.lua#L274-L289) [注销清理](../../../raw/current/scripts/components/dsp.lua#L251-L272)
@@ -55,7 +55,7 @@ ThePlayer:PushEvent("popdsp", muffle)
 
 ## 常见陷阱与限制
 
-- **专用服务器上调用无效：** 组件只在非 dedicated 分支安装，且 TheMixer 是客户端设施；服务端模组 push dsp 事件不会有任何效果。需要服务器通知客户端时先自建网络同步。[安装条件](../../../raw/current/scripts/prefabs/forest.lua#L628-L630)
+- **专用服务器上调用无效：** 组件只在非 dedicated 分支安装，且 TheMixer 是客户端设施；服务端模组 push dsp 事件不会有任何效果。需要服务器通知客户端时先自建网络同步。[安装条件](../../../raw/current/scripts/prefabs/forest.lua#L631-L633)
 - **popdsp 语义比想象窄：** 按表身份从顶向下只删一个匹配项，且永远不会动基线（索引 1 起始循环）；同一张表 push 两次需要 pop 两次。传新表去 pop 是无效调用。[循环边界](../../../raw/current/scripts/components/dsp.lua#L217-L233)
 - **夏季高通对“低频闷”是反向效果：** 夏季是高通滤镜（去低频），与冬季低通方向相反；想统一“闷”的听感需自行叠加，不能只调季节表。[夏季表](../../../raw/current/scripts/components/dsp.lua#L43-L56)
 - **叠加层与装备状态无心跳：** playerhearing 只在 equip/unequip（客户端另有 inventoryclosed）时重算；模组若直接改玩家标签绕过装备事件，不会触发更新（[重算时机](../../../raw/current/scripts/components/playerhearing.lua#L59-L73)）。
@@ -66,3 +66,4 @@ ThePlayer:PushEvent("popdsp", muffle)
 
 相关：[[reference/components/ambientlighting]]、[[reference/components/playervision]]。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

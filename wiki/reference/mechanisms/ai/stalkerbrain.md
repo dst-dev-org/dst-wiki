@@ -1,12 +1,12 @@
 ---
 title: "复活的骨架与远古织影者行为树（stalkerbrain）"
 created: "2026-11-22"
-updated: "2026-11-23"
+updated: "2026-12-20"
 type: mechanism
 summary: "查四种骨架的行为分支、中庭技能优先级与阶段门禁、洞穴缠绕、地表游荡和 NPC 跟随检视及腐化。"
 aliases: [stalkerbrain, 远古织影者行为树, 复活的骨架行为树, 织影者技能优先级, 织影者心控条件, 织影者 NPC 跟随]
 tags: [mechanism, ai, state-machine]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [brains/stalkerbrain.lua, prefabs/stalker.lua, stategraphs/SGstalker.lua, behaviourtree.lua, brain.lua, entityscript.lua, behaviours/chaseandattack.lua, behaviours/chaseandattackandavoid.lua, componentutil.lua, simutil.lua, tuning.lua]
 reliability: verified
 validation: source-reviewed
@@ -30,11 +30,11 @@ status: active
 
 根分支依次查失去战场、具备战斗目标时的技能选择、独立吞食、追打兼避开门、门边待机、游荡。`IsNearAtrium()` 失效先发失战处理。普通追打节点用 `combat:TryAttack()`，对应状态图再完成进态和命中。门边待机路径包含 10 秒交战重置、靠近门和朝门，之后若又等 10 秒且最近玩家击中时间 +10 秒仍早于当前时刻，可请求衰亡。[中庭根](../../../../raw/current/scripts/brains/stalkerbrain.lua#L528-L563) · [门边调值与朝向副作用](../../../../raw/current/scripts/brains/stalkerbrain.lua#L16-L25) · [回门位置](../../../../raw/current/scripts/brains/stalkerbrain.lua#L151-L176) · [追打及攻击请求](../../../../raw/current/scripts/behaviours/chaseandattackandavoid.lua#L60-L123) · [失战](../../../../raw/current/scripts/prefabs/stalker.lua#L976-L1007)
 
-战斗技能从上往下短路选择。防御阶段由**当前绝对生命严格小于 10000**决定，刚好 10000 走另一侧，回血也会改变下一次评估。`ShouldUseAbility` 在判定时清上一轮 `wantstospikes`、吞食缓存及回门标记。若上轮已选螺旋骨刺，本轮先跳过缠绕分支。[阶段](../../../../raw/current/scripts/brains/stalkerbrain.lua#L43-L58) · [阈值](../../../../raw/current/scripts/tuning.lua#L3392-L3394) · [顺序与清理](../../../../raw/current/scripts/brains/stalkerbrain.lua#L134-L149)
+战斗技能从上往下短路选择。防御阶段由**当前绝对生命严格小于 10000**决定，刚好 10000 走另一侧，回血也会改变下一次评估。`ShouldUseAbility` 在判定时清上一轮 `wantstospikes`、吞食缓存及回门标记。若上轮已选螺旋骨刺，本轮先跳过缠绕分支。[阶段](../../../../raw/current/scripts/brains/stalkerbrain.lua#L43-L58) · [阈值](../../../../raw/current/scripts/tuning.lua#L3402-L3404) · [顺序与清理](../../../../raw/current/scripts/brains/stalkerbrain.lua#L134-L149)
 
 | 顺序与事件 | 判定与可能副作用 |
 |---|---|
-| 1. `mindcontrol` | 防御阶段且无冷却时检查可用玩家中完全疯狂者是否至少占向上取整的三分之一。集合来自当前门场地或宿主附近的有效、可见、可受 debuff 玩家。零候选使判式成为 `0 >= 0`，有战斗目标时仍可选到前摇。此处失败会启动短冷却。实际施加重扫目标，再按网络理智比例筛人。带 `dappereffects` 时阈值为 30%，否则为 40%，等于阈值也符合。[选技](../../../../raw/current/scripts/brains/stalkerbrain.lua#L104-L111) · [两类理智判法与执行](../../../../raw/current/scripts/prefabs/stalker.lua#L919-L972) · [理智阈值](../../../../raw/current/scripts/tuning.lua#L2349-L2350) |
+| 1. `mindcontrol` | 防御阶段且无冷却时检查可用玩家中完全疯狂者是否至少占向上取整的三分之一。集合来自当前门场地或宿主附近的有效、可见、可受 debuff 玩家。零候选使判式成为 `0 >= 0`，有战斗目标时仍可选到前摇。此处失败会启动短冷却。实际施加重扫目标，再按网络理智比例筛人。带 `dappereffects` 时阈值为 30%，否则为 40%，等于阈值也符合。[选技](../../../../raw/current/scripts/brains/stalkerbrain.lua#L104-L111) · [两类理智判法与执行](../../../../raw/current/scripts/prefabs/stalker.lua#L919-L972) · [理智阈值](../../../../raw/current/scripts/tuning.lua#L2359-L2360) |
 | 2. `fossilsnare` | 无冷却才取候选，范围筛去带排除标签、已死、场地不符等对象。玩家优先，近暗影香炉光环的玩家被跳过。成功缓存 `targets`，空结果开短冷却。状态图交给生成函数后还要复查实体有效、距施法者以及中庭条件。[选择](../../../../raw/current/scripts/brains/stalkerbrain.lua#L61-L71) · [候选](../../../../raw/current/scripts/prefabs/stalker.lua#L515-L554) · [执行复查](../../../../raw/current/scripts/prefabs/stalker.lua#L608-L632) |
 | 3. `shadowchannelers` | 防御阶段、`commander` 兵数为零且无引导者冷却。召唤与护盾是下游逻辑，见[[reference/prefabs/stalker#战斗阶段与随从|宿主的引导者接线]]。[候选](../../../../raw/current/scripts/brains/stalkerbrain.lua#L92-L96) |
 | 4. `fossilfeast`（战斗中） | 若基本攻击没在冷却且目标够近，先让出吞食。无盾且最近被打到现在还未超过 3 秒时也让出这条分支。否则用受伤且 `FindMinions(1)` 命中的缓存判断。根树随后还有一个直接用 `ShouldFeast` 的分支，不复用上述两项战斗让位判定。[战斗与基础吞食](../../../../raw/current/scripts/brains/stalkerbrain.lua#L114-L132) · [调用顺序](../../../../raw/current/scripts/brains/stalkerbrain.lua#L528-L540) |
@@ -58,5 +58,6 @@ status: active
 
 - 2026-11-22 源码审阅，Steam buildid 26474873。核验实际宿主与安装、四根优先级、技能谓词、状态图事件边界和 NPC 选目标链。
 - 未覆盖全部对话情形、各腐化目标的消费、路径搜索或场景内调度实测。未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/giants-and-bosses-index|巨兽与 Boss 行为树]]。

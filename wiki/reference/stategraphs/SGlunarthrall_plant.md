@@ -1,12 +1,12 @@
 ---
 title: "致命亮茄与藤蔓状态图"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: stategraph
 summary: "查致命亮茄的近身范围攻击、疲惫和冻结，以及钻地藤蔓的出土、伤害、回退与清理。"
 aliases: ["SGlunarthrall_plant", "SGlunarthrall_plant_vine", "致命亮茄状态图", "致命亮茄范围攻击", "钻地藤蔓状态图", "钻地藤蔓出土"]
 tags: [mechanism, state-machine, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lunarthrall_plant.lua", "stategraphs/SGlunarthrall_plant.lua", "stategraphs/SGlunarthrall_plant_vine.lua", "components/combat.lua", "components/health.lua", "entityscript.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -27,12 +27,14 @@ status: active
 
 ## 藤蔓推进、扫击与撤退
 
-- 末端读取母株目标。离仍有效活目标严格 `<3` 且冷却空闲才发 `doattack`，否则朝目标前进时按五点检测地面，必要时沿已有藤节回头。普通移进、回退和破土要求可打断或非忙；收到攻击事件时，已出土才进攻击，地下先走相应破土转换。出土第 7 帧开放打断并撤电击保护，收回第 11 帧加 `noattack` 并熄火。 [末端判断](../../../raw/current/scripts/prefabs/lunarthrall_plant.lua#L633-L699) · [事件门](../../../raw/current/scripts/stategraphs/SGlunarthrall_plant_vine.lua#L117-L173) · [出土与收回](../../../raw/current/scripts/stategraphs/SGlunarthrall_plant_vine.lua#L207-L274) · [距离与冷却](../../../raw/current/scripts/tuning.lua#L7655-L7665)
+- 末端读取母株目标。离仍有效活目标严格 `<3` 且冷却空闲才发 `doattack`，否则朝目标前进时按五点检测地面，必要时沿已有藤节回头。普通移进、回退和破土要求可打断或非忙；收到攻击事件时，已出土才进攻击，地下先走相应破土转换。出土第 7 帧开放打断并撤电击保护，收回第 11 帧加 `noattack` 并熄火。 [末端判断](../../../raw/current/scripts/prefabs/lunarthrall_plant.lua#L633-L699) · [事件门](../../../raw/current/scripts/stategraphs/SGlunarthrall_plant_vine.lua#L117-L173) · [出土与收回](../../../raw/current/scripts/stategraphs/SGlunarthrall_plant_vine.lua#L207-L274) · [距离与冷却](../../../raw/current/scripts/tuning.lua#L7673-L7683)
 - 末端攻击入态开始 2 秒冷却，第 10 帧响声，第 17 帧按当时位置扫描半径参数 4 内符合标签的战斗实体，再分别尝试 `DoAttack`。受击且在攻击模式会额外转为躲避 1 到不足 4 秒。无有效活目标时回退；末端连续待机计时到 2 秒则设为撤退，退完藤节直接 `Remove()`，由本体返回配额。 [攻击](../../../raw/current/scripts/stategraphs/SGlunarthrall_plant_vine.lua#L277-L306) · [标签](../../../raw/current/scripts/stategraphs/SGlunarthrall_plant_vine.lua#L97-L104) · [受击和退场事件](../../../raw/current/scripts/prefabs/lunarthrall_plant.lua#L825-L852) · [回退](../../../raw/current/scripts/prefabs/lunarthrall_plant.lua#L633-L648) [撤退指令](../../../raw/current/scripts/prefabs/lunarthrall_plant.lua#L733-L737) [回退终点](../../../raw/current/scripts/stategraphs/SGlunarthrall_plant_vine.lua#L39-L54) [待机计时](../../../raw/current/scripts/stategraphs/SGlunarthrall_plant_vine.lua#L179-L204)
-- 末端死亡或移除时沿名册从尾部给藤节错开 0.1 秒安排消退。母株 `killvines` 遍历名册并调用末端 `Health:Kill()`，末端同步死亡监听又从同一名册删条目，若同一名册实际有多个末端，单趟可能跳过移到前一槽位的条目。 [母株清理](../../../raw/current/scripts/prefabs/lunarthrall_plant.lua#L224-L284) · [末端清理监听](../../../raw/current/scripts/prefabs/lunarthrall_plant.lua#L841-L853) · [逐节消退](../../../raw/current/scripts/prefabs/lunarthrall_plant.lua#L739-L757) · [强杀](../../../raw/current/scripts/components/health.lua#L528-L535) [死亡事件](../../../raw/current/scripts/components/health.lua#L565-L591) · [事件调用](../../../raw/current/scripts/entityscript.lua#L1312-L1335)
+- 末端死亡或移除时沿名册从尾部给藤节错开 0.1 秒安排消退。母株 `killvines` 遍历名册并调用末端 `Health:Kill()`，末端同步死亡监听又从同一名册删条目，若同一名册实际有多个末端，单趟可能跳过移到前一槽位的条目。 [母株清理](../../../raw/current/scripts/prefabs/lunarthrall_plant.lua#L224-L284) · [末端清理监听](../../../raw/current/scripts/prefabs/lunarthrall_plant.lua#L841-L853) · [逐节消退](../../../raw/current/scripts/prefabs/lunarthrall_plant.lua#L739-L757) · [强杀](../../../raw/current/scripts/components/health.lua#L529-L536) [死亡事件](../../../raw/current/scripts/components/health.lua#L566-L592) · [事件调用](../../../raw/current/scripts/entityscript.lua#L1312-L1335)
 
 ## 验证记录
 
 Steam 26474873 静态回源。帧点来自图的时间线，实际命中、骑乘击退和同期多藤清理未在实机演练。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/lunar-creatures-index|月灵与裂隙生物状态图]]。

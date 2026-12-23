@@ -1,13 +1,13 @@
 ---
 title: "houndedtarget"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "调节实体被猎犬选中的目标权重并声明偷猎犬者身份，hounded 按权重分配猎犬、把偷窃者的份额转移给小偷。"
 aliases: ["houndedtarget", "猎犬目标权重", "偷猎犬", "猎犬小偷"]
 tags: [component, ai, creature]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/houndedtarget.lua", "components/hounded.lua", "components/luckuser.lua", "prefabs/wes.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -27,7 +27,7 @@ status: active
 
 | 接口／字段 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
-| `target_weight_mult` | `SourceModifierList`（乘数表） | `GetTargetWeight()` 返回总值；hounded 对无组件玩家按 1 处理。维斯写入 `TUNING.WES_HOUND_TARGET_MULT`（2.0）。[读取](../../../raw/current/scripts/components/houndedtarget.lua#L12-L14) [维斯](../../../raw/current/scripts/prefabs/wes.lua#L41) [常量](../../../raw/current/scripts/tuning.lua#L2721) |
+| `target_weight_mult` | `SourceModifierList`（乘数表） | `GetTargetWeight()` 返回总值；hounded 对无组件玩家按 1 处理。维斯写入 `TUNING.WES_HOUND_TARGET_MULT`（2.0）。[读取](../../../raw/current/scripts/components/houndedtarget.lua#L12-L14) [维斯](../../../raw/current/scripts/prefabs/wes.lua#L41) [常量](../../../raw/current/scripts/tuning.lua#L2731) |
 | `hound_thief_sources` | `SourceModifierList(inst, false, SourceModifierList.boolean)` | 布尔来源表；`IsHoundThief()` 为 true 时该玩家加入 thieves 列表参与抢夺。[实现](../../../raw/current/scripts/components/houndedtarget.lua#L7) [消费](../../../raw/current/scripts/components/hounded.lua#L288-L290) |
 | `hound_thief` | `boolean`（已弃用） | 构造写 false，仅作 `IsHoundThief()` 的回退 or 项；不要再写入，来源表才是现行路径。[弃用字段](../../../raw/current/scripts/components/houndedtarget.lua#L9) |
 
@@ -58,3 +58,4 @@ inst.components.houndedtarget.hound_thief_sources:SetModifier(inst, true, "my_mo
 - 游戏运行：未运行；权重分配与偷猎犬表现未实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 7 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-08）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

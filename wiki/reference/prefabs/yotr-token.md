@@ -1,13 +1,13 @@
 ---
 title: "挑战手套（yotr_token）"
 created: "2026-11-12"
-updated: "2026-11-20"
+updated: "2026-12-20"
 type: prefab
 size_class: simple
 summary: "兔年活动货币：神龛 1 金块兑换、交给拳击兔人开枕头大战的消耗件。门禁分三层——YOTR 活动门的是神龛建造科技；神龛供品（胡萝卜）在位才有原型机、供品失去即拆；代币在原型机处按 RABBITOFFERING_THREE 兑换，活动结束既有有效原型机仍可兑换。兔人忙碌时预检拒收、无场地退款；无猪王交易值。"
 aliases: ["yotr_token", "挑战手套", "兔年纪念币", "Glove of Challenge"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/yotr_token.lua", "prefabs/yotr_rabbitshrine.lua", "prefabs/cozy_bunnyman.lua", "brains/cozy_bunnymanbrain.lua", "components/trader.lua", "prefabs/moonstorm_static.lua", "simutil.lua", "recipes.lua", "constants.lua", "tuning.lua", "prefabs/pigking.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -31,9 +31,9 @@ status: active
 
 ## 铸造门禁（三层）
 
-1. **活动层（只门神龛建造科技）**：神龛配方 `Recipe2("yotr_rabbitshrine", …, TECH.YOTR)`；`TECH.YOTR = { SCIENCE = 10 }`，活动开启时 `ApplySpecialEvent` 把 `TECH.YOTR.SCIENCE` 改为 0 才可合成——活动未开时该科技等级不可达。活动门禁的另一步是该神龛刷兔（`CheckForSpawn` 的 YOTR 检查，[L146-L149](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L146-L149)），**不门代币配方本身**。[配方](../../../raw/current/scripts/recipes.lua#L1456)、[科技定义](../../../raw/current/scripts/constants.lua#L1319)、[改档](../../../raw/current/scripts/simutil.lua#L624-L641)
-2. **神龛层（供品在位才有原型机，失去即拆）**：神龛本体制成后还不是原型机——`trader` 只收胡萝卜（`abletoaccepttest`），玩家供奉胡萝卜经 `SetOffering` 收纳展示后调 `MakePrototyper` 挂上 `prototyper`（树 `TUNING.PROTOTYPER_TREES.RABBITSHRINE`，即 `RABBITOFFERING = 3`）；供品被移除或腐烂（`onremove`/`perished` 监听）时走 `MakeEmpty` **移除原型机**、回到收胡萝卜状态。[供品](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L216-L245)、[拆原型机](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L247-L271)、[原型机](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L190-L198)、[树](../../../raw/current/scripts/tuning.lua#L1349-L1351)
-3. **配方层**：`Recipe2("yotr_token", {Ingredient("goldnugget", 1)}, TECH.RABBITOFFERING_THREE, {nounlock=true, actionstr="PERDOFFERING"})`——1 金块在神龛原型机处兑换一枚，与同树的幸运金块供品共用 PERDOFFERING 动作口径。[配方](../../../raw/current/scripts/recipes.lua#L1121)、[科技](../../../raw/current/scripts/constants.lua#L1279)
+1. **活动层（只门神龛建造科技）**：神龛配方 `Recipe2("yotr_rabbitshrine", …, TECH.YOTR)`；`TECH.YOTR = { SCIENCE = 10 }`，活动开启时 `ApplySpecialEvent` 把 `TECH.YOTR.SCIENCE` 改为 0 才可合成——活动未开时该科技等级不可达。活动门禁的另一步是该神龛刷兔（`CheckForSpawn` 的 YOTR 检查，[L146-L149](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L146-L149)），**不门代币配方本身**。[配方](../../../raw/current/scripts/recipes.lua#L1466)、[科技定义](../../../raw/current/scripts/constants.lua#L1319)、[改档](../../../raw/current/scripts/simutil.lua#L624-L641)
+2. **神龛层（供品在位才有原型机，失去即拆）**：神龛本体制成后还不是原型机——`trader` 只收胡萝卜（`abletoaccepttest`），玩家供奉胡萝卜经 `SetOffering` 收纳展示后调 `MakePrototyper` 挂上 `prototyper`（树 `TUNING.PROTOTYPER_TREES.RABBITSHRINE`，即 `RABBITOFFERING = 3`）；供品被移除或腐烂（`onremove`/`perished` 监听）时走 `MakeEmpty` **移除原型机**、回到收胡萝卜状态。[供品](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L216-L245)、[拆原型机](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L247-L271)、[原型机](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L190-L198)、[树](../../../raw/current/scripts/tuning.lua#L1359-L1361)
+3. **配方层**：`Recipe2("yotr_token", {Ingredient("goldnugget", 1)}, TECH.RABBITOFFERING_THREE, {nounlock=true, actionstr="PERDOFFERING"})`——1 金块在神龛原型机处兑换一枚，与同树的幸运金块供品共用 PERDOFFERING 动作口径。[配方](../../../raw/current/scripts/recipes.lua#L1125)、[科技](../../../raw/current/scripts/constants.lua#L1279)
 
 拳击兔人只在 YOTR 活动期间从神龛生成（[CheckForSpawn 门禁](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L146-L169)）。活动结束后：**既有且仍有供品、保持原型机的神龛可继续兑换**（活动门禁不覆盖代币配方）；供品一旦失去，原型机即被拆、铸造随之不可见（见下）。
 
@@ -63,11 +63,11 @@ status: active
 
 ## 常见陷阱与限制
 
-- **页面名勘误**：派发单工作名"兔年纪念币"，官方实显为 `YOTR_TOKEN`＝"Glove of Challenge"／**挑战手套**（`msgctxt "STRINGS.NAMES.YOTR_TOKEN"`），按实显命名。[po](../../../raw/current/scripts/languages/chinese_s.po#L353200-L353202)
+- **页面名勘误**：派发单工作名"兔年纪念币"，官方实显为 `YOTR_TOKEN`＝"Glove of Challenge"／**挑战手套**（`msgctxt "STRINGS.NAMES.YOTR_TOKEN"`），按实显命名。[po](../../../raw/current/scripts/languages/chinese_s.po#L355955-L355957)
 - **"神龛在场就能铸"不完整，"供奉过"也不够**：原型机跟随**当前供品**——供奉胡萝卜（`SetOffering`）才挂 `prototyper`；供品被移除或腐烂即走 `MakeEmpty` 拆掉原型机、回到收胡萝卜状态。空神龛或失去供品后配方都不可见。[供品触发](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L216-L245)、[拆原型机](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L247-L271)
 - **活动结束后代币失去主要去处，但兑换不一定断**：`cozy_bunnyman` 只在 YOTR 活动期间从神龛生成（`CheckForSpawn` 活动门禁），活动结束或神龛不在时兔人推 `gobacktocave` 离场；兔人被绑定竞技场/游戏进行中在**预检**就拒收（代币不动，见消费流向）。活动门禁不覆盖代币配方——既有且仍有供品、保持原型机的神龛可继续兑换；供品失去则原型机被拆、铸造随之不可见。常变死库存的是"活动结束＋兔人离场"的组合。[生成门禁](../../../raw/current/scripts/prefabs/yotr_rabbitshrine.lua#L146-L169)、[离场](../../../raw/current/scripts/brains/cozy_bunnymanbrain.lua#L111-L124)、[预检拒收](../../../raw/current/scripts/prefabs/cozy_bunnyman.lua#L54-L73)
 - **不是猪王货币**：`tradable.goldvalue` 默认 0，猪王只收 `goldvalue > 0`（或万圣节糖果值/pig_token），代币换不到金。[猪王验收](../../../raw/current/scripts/prefabs/pigking.lua#L604-L605)
-- **红鞭炮（firecrackers）与代币不同层、无交互**：鞭炮走 PERDOFFERING 供品树口径——配方 `TECH.PERDOFFERING_ONE`＋`lucky_goldnugget`×1（[鞭炮配方](../../../raw/current/scripts/recipes.lua#L1185)），与代币的 `TECH.RABBITOFFERING_THREE`（[代币配方](../../../raw/current/scripts/recipes.lua#L1121)）不同层，YOTR 门禁链（`TECH.YOTR`→神龛→`RABBITOFFERING_THREE`）不门禁鞭炮；两个 prefab 在 scripts 内无引用关系。鞭炮口径见 [[reference/prefabs/explosives]]（其摘要作"配方锁农历新年神龛"）。
+- **红鞭炮（firecrackers）与代币不同层、无交互**：鞭炮走 PERDOFFERING 供品树口径——配方 `TECH.PERDOFFERING_ONE`＋`lucky_goldnugget`×1（[鞭炮配方](../../../raw/current/scripts/recipes.lua#L1189)），与代币的 `TECH.RABBITOFFERING_THREE`（[代币配方](../../../raw/current/scripts/recipes.lua#L1125)）不同层，YOTR 门禁链（`TECH.YOTR`→神龛→`RABBITOFFERING_THREE`）不门禁鞭炮；两个 prefab 在 scripts 内无引用关系。鞭炮口径见 [[reference/prefabs/explosives]]（其摘要作"配方锁农历新年神龛"）。
 
 ## 验证记录
 
@@ -75,4 +75,5 @@ status: active
 - 2026-11-14 内部检视（RV3）修订：R5 `deleteitemonaccept = false` 归因改 `cozy_bunnyman.lua#L579` 显式覆写（原误标"组件默认"；`trader.lua#L143-L153` 保留为 false 时入栏的行为证据），并对照组件默认 `true`（`moonstorm_static` 未覆写，上交即销毁）；R6 红鞭炮归属改 PERDOFFERING 供品树口径（`recipes.lua#L1185`），与代币 `RABBITOFFERING_THREE`（L1121）不同层、prefab 级无引用（双向 grep 复核）。
 - 游戏运行：未运行。
 - 结构检查：未执行（待主代理验收时按需运行）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 返回 [[index/reference/prefabs/collectibles-index|货币、收藏与装饰]]、[[index/reference/prefabs/index|原版 Prefab 索引]]。

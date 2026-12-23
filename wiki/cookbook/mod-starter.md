@@ -1,12 +1,12 @@
 ---
 title: 模组起步与加载验证
 created: 2026-10-11
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: cookbook
 summary: 用 modinfo.lua 与 modmain.lua 建立最小 DST 模组，配置全局读取代理并检查加载
 aliases: [新建模组, 从零开始一个模组, 模组框架, modinfo, modmain, GLOBAL, env, 全局代理]
 tags: [cookbook, modding, global, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: [mods.lua, modindex.lua, modutil.lua, util.lua, main.lua, mainfunctions.lua]
 reliability: verified
 validation: source-reviewed
@@ -129,3 +129,4 @@ GLOBAL.setmetatable(env, {
 
 补充审阅（2026-10-16，同一 build）：核对注入名称、`modimport` 的 `setfenv`、普通 `require` 与 Prefab 加载器及元信息／世界生成阶段；补充全局查找和局部绑定边界。未新增运行验证。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：mainfunctions.lua 的 SpawnPrefab 池化变更不改变页内“SpawnPrefab 是可用全局名”的列举（L89 只列名称，未述其行为）；其余锚点同行同文。 共享依据见 [沿用记录](../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

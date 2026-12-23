@@ -1,7 +1,7 @@
 ---
 title: "grottowaterfallsoundcontroller"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "洞穴世界的水声调度组件：登记格罗托水池并维护 3 个移动音效发射器，把瀑布循环声定位到离本地玩家最近的水池并做音量淡入淡出；纯客户端听感，不联网。"
 aliases: ["grottowaterfallsoundcontroller", "洞穴瀑布声控制器", "格罗托水声", "grotto waterfall sound"]
@@ -38,7 +38,7 @@ size_class: simple
 
 - 前提与选择：原版池在非专用服的每个实例（主机与客户端）各自登记——推送放在 prefab fn 的 `SetPristine` 之前、以 `not TheNet:IsDedicated()` 门控（([grotto_pool_big.lua:169-172](../../../raw/current/scripts/prefabs/grotto_pool_big.lua#L169-L172)）。
 - 生效与撤销：登记即入围下一轮（≤0.17s 后）分配；实体移除时靠 `onremove` 自动注销，无需反注册调用。
-- 原版依据：([grotto_pool_big.lua:44-46](../../../raw/current/scripts/prefabs/grotto_pool_big.lua#L44-L46)、([grotto_pool_small.lua:28-30](../../../raw/current/scripts/prefabs/grotto_pool_small.lua#L28-L30)、[oceanwhirlbigportal.lua:477](../../../raw/current/scripts/prefabs/oceanwhirlbigportal.lua#L477)。
+- 原版依据：([grotto_pool_big.lua:44-46](../../../raw/current/scripts/prefabs/grotto_pool_big.lua#L44-L46)、([grotto_pool_small.lua:28-30](../../../raw/current/scripts/prefabs/grotto_pool_small.lua#L28-L30)、[oceanwhirlbigportal.lua:480](../../../raw/current/scripts/prefabs/oceanwhirlbigportal.lua#L480)。
 
 ```lua
 -- 水体 prefab fn 内，SetPristine 之前（两端执行，专用服跳过）

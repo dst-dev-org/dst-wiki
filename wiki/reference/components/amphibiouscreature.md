@@ -1,12 +1,12 @@
 ---
 title: "amphibiouscreature"
 created: 2026-10-26
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "维护生物水陆状态、动画 bank 与进出水回调，并向 locomotor／跳跃状态图提供转换判定。"
 aliases: ["amphibiouscreature", "生物水陆切换", "游泳动画切换", "两栖生物岸边转换"]
 tags: [component, lifecycle, callback, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/amphibiouscreature.lua", "components/locomotor.lua", "prefabs/grassgator.lua", "stategraphs/SGgrassgator.lua", "stategraphs/commonstates.lua", "prefabs/shark.lua"]
 reliability: verified
 validation: source-reviewed
@@ -30,7 +30,7 @@ status: active
 | `SetBanks(land,ocean)` | 动画 bank 名；可不配置对应项 | 只存名称，不立即 SetBank；以后发生进出水才切对应 bank，不切 build，也不主动播放动画。[amphibiouscreature.lua:42-45](../../../raw/current/scripts/components/amphibiouscreature.lua#L42-L45) [amphibiouscreature.lua:83-109](../../../raw/current/scripts/components/amphibiouscreature.lua#L83-L109) |
 | `SetEnterWaterFn(fn)`／`SetExitWaterFn(fn)` | 可选 `fn(inst)`，各一个槽 | 覆盖回调；只有实际状态翻转时调用（回调后紧跟即时 `ms_enterwater`／`ms_exitwater` 事件），组件不保存或自动撤销回调施加的速度／阴影等副作用。[amphibiouscreature.lua:111-117](../../../raw/current/scripts/components/amphibiouscreature.lua#L111-L117) |
 | `OnEnterOcean()`／`OnExitOcean()` | 无参数；不返回位置或运动结果 | 分别从陆态切水态／从水态切陆态；不重查地图、不移动实体，因此直接调用可以暂时与当前位置不一致。[amphibiouscreature.lua:83-109](../../../raw/current/scripts/components/amphibiouscreature.lua#L83-L109) |
-| `SetTransitionDistance(distance)`／`GetTransitionDistance()` | 默认2.5，地图距离单位 | 设置／返回前向探测距离参数；本组件不拿它计时或移动。locomotor 将其与物理半径相加作为转换探测距离。[amphibiouscreature.lua:16](../../../raw/current/scripts/components/amphibiouscreature.lua#L16 [amphibiouscreature.lua:47-53](../../../raw/current/scripts/components/amphibiouscreature.lua#L47-L53) [locomotor.lua:1719-1734](../../../raw/current/scripts/components/locomotor.lua#L1719-L1734) |
+| `SetTransitionDistance(distance)`／`GetTransitionDistance()` | 默认2.5，地图距离单位 | 设置／返回前向探测距离参数；本组件不拿它计时或移动。locomotor 将其与物理半径相加作为转换探测距离。[amphibiouscreature.lua:16](../../../raw/current/scripts/components/amphibiouscreature.lua#L16 [amphibiouscreature.lua:47-53](../../../raw/current/scripts/components/amphibiouscreature.lua#L47-L53) [locomotor.lua:1848-1863](../../../raw/current/scripts/components/locomotor.lua#L1848-L1863) |
 | `ShouldTransition(x,z)` | 返回地图判定的布尔结果 | 当前在水中时要求目标为视觉地面；当前在陆上时要求目标非视觉地面，y固定0。不含可达性、阻挡、平台或跳跃状态检查。[amphibiouscreature.lua:75-81](../../../raw/current/scripts/components/amphibiouscreature.lua#L75-L81) |
 
 ## 关键流程
@@ -43,7 +43,7 @@ status: active
 
 ### 岸边跳跃由移动与状态图协作
 
-locomotor 仅在已有正向移动速度、允许平台跳跃且动作没有禁用跳跃时进入相关检测。普通平台跳跃不成立、目标无平台且 SG 不在 jumping 时，才读取本组件的转换距离与 ShouldTransition；外部还进行平台扫描／阻挡测试，满足后发 `onhop`。因此 ShouldTransition 返回真不是“可跳且必到达”的承诺。[locomotor.lua:1658-1679](../../../raw/current/scripts/components/locomotor.lua#L1658-L1679) [locomotor.lua:1697-1740](../../../raw/current/scripts/components/locomotor.lua#L1697-L1740)
+locomotor 仅在已有正向移动速度、允许平台跳跃且动作没有禁用跳跃时进入相关检测。普通平台跳跃不成立、目标无平台且 SG 不在 jumping 时，才读取本组件的转换距离与 ShouldTransition；外部还进行平台扫描／阻挡测试，满足后发 `onhop`。因此 ShouldTransition 返回真不是“可跳且必到达”的承诺。[locomotor.lua:1787-1808](../../../raw/current/scripts/components/locomotor.lua#L1787-L1808) [locomotor.lua:1826-1869](../../../raw/current/scripts/components/locomotor.lua#L1826-L1869)
 
 `CommonHandlers.OnHop` 再按生死、moving／idle、jumping 等 SG 条件决定进入 hop_pre 或 hop_antic；`AddAmphibiousCreatureHopStates` 提供 jumping 状态、embarker／运动协作及碰撞切换。hop_pre 的相应动画／登船事件可先 OnExitOcean，hop_pst 根据传入的 `land_in_water` 决定进水或出水。本组件只消费这些明确的切换调用。[commonstates.lua:769-784](../../../raw/current/scripts/stategraphs/commonstates.lua#L768-L783) [commonstates.lua:1020-1114](../../../raw/current/scripts/stategraphs/commonstates.lua#L1019-L1113) [commonstates.lua:1118-1152](../../../raw/current/scripts/stategraphs/commonstates.lua#L1117-L1151)
 
@@ -68,7 +68,7 @@ SGgrassgator 接 `CommonHandlers.OnHop`，并调用公共两栖跳跃状态构�
 ## 常见陷阱与限制
 
 - **改 in_water 就完成切换：** 直接改字段会漏掉标签、bank 和回调；用进出水方法，并明确是否需要立即纠正地图状态。[amphibiouscreature.lua:83-109](../../../raw/current/scripts/components/amphibiouscreature.lua#L83-L109)
-- **transitiondistance 是实际跳远：** 它只被 locomotor 用于前方转换探测；真实运动、碰撞、跳跃距离与动画由其他组件及 SG 负责。[locomotor.lua:1719-1734](../../../raw/current/scripts/components/locomotor.lua#L1719-L1734) [commonstates.lua:1029-1073](../../../raw/current/scripts/stategraphs/commonstates.lua#L1028-L1072)
+- **transitiondistance 是实际跳远：** 它只被 locomotor 用于前方转换探测；真实运动、碰撞、跳跃距离与动画由其他组件及 SG 负责。[locomotor.lua:1848-1863](../../../raw/current/scripts/components/locomotor.lua#L1848-L1863) [commonstates.lua:1029-1073](../../../raw/current/scripts/stategraphs/commonstates.lua#L1028-L1072)
 - **组件自带客户端同步：** 实现没有网络变量或 replica；原版以服务端宿主接线为准，不能仅在客户端添加它便获得一致的权威水陆状态。[amphibiouscreature.lua:5-23](../../../raw/current/scripts/components/amphibiouscreature.lua#L5-L23) [grassgator.lua:174-178](../../../raw/current/scripts/prefabs/grassgator.lua#L174-L178)
 
 ## 验证记录
@@ -80,3 +80,4 @@ SGgrassgator 接 `CommonHandlers.OnHop`，并调用公共两栖跳跃状态构�
 - 2026-10-28 build 26230496：has_ocean 短路、CheckSwimming 公开、ms_enterwater/ms_exitwater 即时事件按报告 C-9 逐条核验并修订正文；锚点全部重定位。
 相关：[[reference/components/locomotor]] · [[reference/components/walkableplatform]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

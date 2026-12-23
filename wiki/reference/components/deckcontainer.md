@@ -1,12 +1,12 @@
 ---
 title: "deckcontainer"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "卡牌堆容器：维护 card id 列表，支持增删、按位插取、合并拆分、洗牌反转，空堆自动移除实体，供扑克牌玩法驱动。"
 aliases: ["牌组容器", "deckcontainer"]
 tags: [component, item, actions]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/deckcontainer.lua", "prefabs/deck_of_cards.lua", "actions.lua", "components/playingcardsmanager.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：给牌组实体（原版 `deck_of_cards`）维护 card id 有序列表；负责增删、按位访问、两堆合并/拆分、洗牌与反转。原版在 [deck_of_cards.lua](../../../raw/current/scripts/prefabs/deck_of_cards.lua#L263-L268) 挂组件并接回调。
-- 优先使用：牌局动作（摸/出/收/合堆）由 actions.lua 的 PLAYING_CARD 系列动作消费（[actions](../../../raw/current/scripts/actions.lua#L6469-L6571)）；批量发牌走 `AddCards`（playingcardsmanager，[L115](../../../raw/current/scripts/components/playingcardsmanager.lua#L115)）。
+- 优先使用：牌局动作（摸/出/收/合堆）由 actions.lua 的 PLAYING_CARD 系列动作消费（[actions](../../../raw/current/scripts/actions.lua#L6477-L6579)）；批量发牌走 `AddCards`（playingcardsmanager，[L115](../../../raw/current/scripts/components/playingcardsmanager.lua#L115)）。
 - 重要副作用：`RemoveCard` 把堆删到 0 张时直接 `inst:Remove()` 实体（[L84-L86](../../../raw/current/scripts/components/deckcontainer.lua#L84-L86)）；构造时加 `deckcontainer` 标签（[L10](../../../raw/current/scripts/components/deckcontainer.lua#L10)）。
 - 修改边界：不校验 card id 内容，id 语义由 playingcard 组件与牌局动作定义；回调（on_card_added 等）全由宿主赋值，组件不设默认值。
 
@@ -63,3 +63,4 @@ deckcontainer:AddRandomCard()
 - 源码审阅：2026-10-28，Steam buildid 26230496；组件全文、deck_of_cards 挂接、actions.lua 牌局动作消费点、playingcardsmanager 批量发牌。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

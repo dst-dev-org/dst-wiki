@@ -1,13 +1,13 @@
 ---
 title: "sharkboimanagerhelper"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "鲨鱼祭司竞技场网络助手组件：把竞技场圆心与半径经 net_float 同步到客户端，供双端做入场点判定。"
 aliases: ["竞技场判定", "sharkboimanagerhelper", "鲨鱼竞技场网络同步"]
 tags: [component, network]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/sharkboimanagerhelper.lua", "prefabs/forest_network.lua", "components/sharkboimanager.lua", "components/map.lua", "prefabs/sharkboi.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在 `TheWorld.net`（世界网络实体）上，持有 `arena_origin_x/z` 与 `arena_radius` 三个 net_float；`IsPointInArena(x, y, z)` 在双端可用——半径对齐到瓦片（`ceil(radius/TILE_SCALE)*TILE_SCALE*SQRT2`）且点在可视地面上才算场内。[判定](../../../raw/current/scripts/components/sharkboimanagerhelper.lua#L18-L28)
-- 优先使用：做"限定区域内才生效"的双端逻辑时参照该模式：服务端管理器写值、双端经 `TheWorld.net.components.*` 读。原版读口是 [Map:IsPointInSharkBoiArena](../../../raw/current/scripts/components/map.lua#L1487-L1492) 与 ([sharkboi.lua:642-645](../../../raw/current/scripts/prefabs/sharkboi.lua#L642-L645)。
+- 优先使用：做"限定区域内才生效"的双端逻辑时参照该模式：服务端管理器写值、双端经 `TheWorld.net.components.*` 读。原版读口是 [Map:IsPointInSharkBoiArena](../../../raw/current/scripts/components/map.lua#L1487-L1492) 与 ([sharkboi.lua:729-732](../../../raw/current/scripts/prefabs/sharkboi.lua#L729-L732)。
 - 重要副作用：net_float 初值 0；`IsPointInArena` 对 `radius <= 0` 恒返回 false，即"未开竞技场"语义。[零值守卫](../../../raw/current/scripts/components/sharkboimanagerhelper.lua#L19-L21)
 - 修改边界：仅 forest_network 世界（主世界）的网络实体挂载（([forest_network.lua:17-21](../../../raw/current/scripts/prefabs/forest_network.lua#L17-L21)）；洞穴网络实体无此组件，相关判定需做 nil 保护。
 
@@ -65,3 +65,4 @@ end
 
 相关：[[reference/components/charliearenawatcher]]
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

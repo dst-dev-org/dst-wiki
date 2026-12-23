@@ -1,12 +1,12 @@
 ---
 title: "熔炉独眼巨猪与犀牛兄弟化石碎裂特效（beetletaur_fossilized_break_fx_right 等）"
 created: "2026-11-04"
-updated: "2026-11-04"
+updated: "2026-12-20"
 type: prefab
 summary: "熔炉（The Forge）独眼巨猪（beetletaur）与犀牛兄弟（rhinodrill／rhinodrill2）专属的化石碎裂表现：两文件各内联 MakeFossilizedBreakFX，7 个联网 FX 注册按 side 隐藏单侧岩块、非中断巨猪版覆盖宿主 rock 符号，animover 后走 ErodeAway 侵蚀消散；实际生成点在缺失的 fossilizable 组件与熔炉事件包。"
 aliases: ["beetletaur_fossilized_break_fx_right", "beetletaur_fossilized_break_fx_left", "beetletaur_fossilized_break_fx_left_alt", "beetletaur_fossilized_break_fx_alt", "rhinodrill_fossilized_break_fx_right", "rhinodrill_fossilized_break_fx_left", "rhinodrill_fossilized_break_fx", "lavaarena_beetletaur_fossilized_break_fx_right", "熔炉化石碎裂特效", "熔炉化石化碎裂特效"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lavaarena_beetletaur.lua", "prefabs/lavaarena_rhinodrill.lua", "prefabs/fossilized_fx.lua", "stategraphs/commonstates.lua", "simutil.lua", "entityscript.lua", "languages/chinese_s.po"]
 size_class: standard
 reliability: verified
@@ -41,7 +41,7 @@ status: active
 
 资源与参数：两工厂都用宿主整张 `assets` 表，不只是 `anim/fossilized.zip`——巨猪表含 `anim/lavaarena_beetletaur.zip`（`rock` 符号覆盖来源）与 `anim/fossilized.zip` 等（[L1-L10](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L1-L10)）；犀牛表用 `assets`、不含 `assets_alt`，因此 `rhinodrill2` 的衣服 build 不会被本族 FX 加载（[L1-L18](../../../raw/current/scripts/prefabs/lavaarena_rhinodrill.lua#L1-L18)）。工厂不设 `SetScale`（本体为 1.05／1.15，[L212-L213](../../../raw/current/scripts/prefabs/lavaarena_beetletaur.lua#L212-L213)、[L139-L140](../../../raw/current/scripts/prefabs/lavaarena_rhinodrill.lua#L139-L140)）、不设 `SetFinalOffset`／bloom、无声音组件；只有 `FX` 标签。
 
-七个注册名都没有 `STRINGS.NAMES` 条目（全语言 .po／`strings.pot` 定向检索无命中）；`NAMES.BEETLETAUR`＝“地狱独眼巨猪”、`NAMES.RHINODRILL`／`RHINODRILL2`＝“后扣帽犀牛兄弟”／“平檐帽犀牛兄弟”只是本体名（[BEETLETAUR](../../../raw/current/scripts/languages/chinese_s.po#L339454-L339457)、[RHINODRILL](../../../raw/current/scripts/languages/chinese_s.po#L348724-L348727)、[RHINODRILL2](../../../raw/current/scripts/languages/chinese_s.po#L348729-L348732)）。标题中文为已核验效果描述，非官方译名。
+七个注册名都没有 `STRINGS.NAMES` 条目（全语言 .po／`strings.pot` 定向检索无命中）；`NAMES.BEETLETAUR`＝“地狱独眼巨猪”、`NAMES.RHINODRILL`／`RHINODRILL2`＝“后扣帽犀牛兄弟”／“平檐帽犀牛兄弟”只是本体名（[BEETLETAUR](../../../raw/current/scripts/languages/chinese_s.po#L342104-L342107)、[RHINODRILL](../../../raw/current/scripts/languages/chinese_s.po#L351429-L351432)、[RHINODRILL2](../../../raw/current/scripts/languages/chinese_s.po#L351434-L351437)）。标题中文为已核验效果描述，非官方译名。
 
 ## 关联机制导航
 
@@ -85,5 +85,6 @@ end
 - 源码审阅：2026-11-04，Steam buildid 26335394；两文件工厂全文、7 个注册实参与命名、`side` 隐藏／`interrupted` 覆盖分支、四向／六向、资产表与端分界、`animover`→`ErodeAway`、通用页分工、`AddFossilizedStates` 触发链、全语言 .po 名称检索、4095 个 Lua 文件名称／`SpawnPrefab` 检索（2 个非 UTF-8 文件跳过）已核验；`fossilizable` 组件与熔炉事件包缺失、7 个注册名的实际生成点与选名逻辑、动画包内容、客户端侵蚀可见性未核验。
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、parser_probe --syntax-only 均通过（2026-11-04 实际执行）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]（上级 [[index/reference/prefabs/index|Prefab 索引]]）。

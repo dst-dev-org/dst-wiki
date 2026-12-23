@@ -1,12 +1,12 @@
 ---
 title: "舞台剧木偶出场与退场特效（marionette_appear_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: prefab
 summary: "舞台剧（playbill 剧目）演出时盖在演员身上的提线木偶线影：appear 正放＋loop 显式循环＋fader 渐隐，disappear 反向；时长由剧本 SetTime 控制。"
 aliases: ["marionette_appear_fx", "marionette_disappear_fx", "marionette_fx", "木偶特效", "舞台剧木偶", "提线木偶特效", "marionette"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/marionette_fx.lua", "play_commonfn.lua", "play_the_doll.lua", "play_the_vault.lua", "prefabs/playbill.lua", "languages/chinese_s.po"]
 size_class: simple
 reliability: verified
@@ -30,7 +30,7 @@ status: active
 | `marionette_appear_fx` | marionette_appear_fn：Transform＋AnimState＋SoundEmitter＋Network → FX 标签 → bank/build `marionette_fx` 播 `appear` 后 Push `loop`（显式循环）、alpha 0.8、appear 音 → SetPristine → 客户端早退 → 主模拟再播 appear 音、fader 组件、1 帧后默认渐隐（0.8→0，15 帧）、暴露 SetTime | SetTime 取消并重排渐隐起点；渐隐结束 Remove。[工厂](../../../raw/current/scripts/prefabs/marionette_fx.lua#L24-L56) |
 | `marionette_disappear_fx` | marionette_disappear_fn：同框架，直接播 `loop`（显式循环）、alpha 0 → 主模拟 fader 淡入（0→0.8，15 帧）、1 帧后默认退场：播 `dissappear`（源码拼写）＋disappear 音、animover Remove、暴露 SetTime | SetTime 重排退场起点。[工厂](../../../raw/current/scripts/prefabs/marionette_fx.lua#L75-L104) |
 
-两注册名均无 NAMES 中文条目；剧目名"附魔玩偶"为官方译名（[PLAYBILL_THE_DOLL](../../../raw/current/scripts/languages/chinese_s.po#L346470-L346472)），标题中"木偶"为已核验效果描述。
+两注册名均无 NAMES 中文条目；剧目名"附魔玩偶"为官方译名（[PLAYBILL_THE_DOLL](../../../raw/current/scripts/languages/chinese_s.po#L349175-L349177)），标题中"木偶"为已核验效果描述。
 
 ## 关联机制导航
 
@@ -60,3 +60,4 @@ status: active
 
 返回 [[index/reference/prefabs/fx-event-index|节庆、小游戏与事件模式]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

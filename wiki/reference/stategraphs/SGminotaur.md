@@ -1,12 +1,12 @@
 ---
 title: "远古守护者状态图（SGminotaur）"
 created: 2026-11-22
-updated: 2026-11-23
+updated: 2026-12-20
 type: stategraph
 summary: "查远古守护者普攻第 16 帧、冲刺挥击第 1 帧、跳砸第 14 帧的攻击提交，以及落地眩晕和休眠留尸早切。"
 aliases: ["SGminotaur", "远古守护者状态图", "远古守护者攻击帧", "远古守护者跳砸帧", "远古守护者眩晕", "远古守护者死亡帧"]
 tags: [state-machine]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["stategraphs/SGminotaur.lua", "stategraphs/commonstates.lua", "stategraph.lua", "prefabs/minotaur.lua", "brains/minotaurbrain.lua", "prefabs/corpses.lua", "prefabs/corpses_defs.lua", "components/combat.lua", "components/timer.lua", "components/groundpounder.lua", "components/health.lua", "entityscript.lua", "componentutil.lua", "tuning.lua", "mathutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- [[reference/prefabs/minotaur|远古守护者]] 的主模拟工厂装载 `SGminotaur`。图名为 `minotaur`，初始 `init` 进 `idle`，尸体工厂复用该图并从 `init` 进 `corpse_idle`。[本体接线](../../../raw/current/scripts/prefabs/minotaur.lua#L533-L543) · [图注册](../../../raw/current/scripts/stategraphs/SGminotaur.lua#L762-L767) · [初态分流](../../../raw/current/scripts/stategraphs/commonstates.lua#L2895-L2904) · [尸体表项](../../../raw/current/scripts/prefabs/corpses_defs.lua#L1249-L1259) · [尸体接线](../../../raw/current/scripts/prefabs/corpses.lua#L679-L685) · [安装](../../../raw/current/scripts/prefabs/corpses.lua#L768-L770)
+- [[reference/prefabs/minotaur|远古守护者]] 的主模拟工厂装载 `SGminotaur`。图名为 `minotaur`，初始 `init` 进 `idle`，尸体工厂复用该图并从 `init` 进 `corpse_idle`。[本体接线](../../../raw/current/scripts/prefabs/minotaur.lua#L533-L543) · [图注册](../../../raw/current/scripts/stategraphs/SGminotaur.lua#L762-L767) · [初态分流](../../../raw/current/scripts/stategraphs/commonstates.lua#L2911-L2920) · [尸体表项](../../../raw/current/scripts/prefabs/corpses_defs.lua#L1249-L1259) · [尸体接线](../../../raw/current/scripts/prefabs/corpses.lua#L679-L685) · [安装](../../../raw/current/scripts/prefabs/corpses.lua#L768-L770)
 - 普通近击、冲刺挥击与冲刺收步在各自 timeline 调 `DoAttack()`。跳砸第 14 帧提交地震圈并弹物，动作结束后另有地面对象搜索决定硬直。[[reference/stategraphs/SGminotaur#近击冲刺与跳砸|近击、冲刺与跳砸]]
 - 选招由 [[reference/mechanisms/ai/minotaurbrain|行为树]] 负责，其中跳砸请求走即时事件。死亡态一进入即处理掉表及排箱。额外启用留尸时，休眠可提前进入尸体态。[[reference/stategraphs/SGminotaur#死亡切换|死亡切换]]
 
@@ -42,7 +42,7 @@ status: active
 
 ### 死亡切换
 
-`death` 入场即调用 `DropDeathLoot` 并创建奖励箱生成器，第 2 秒启动侵蚀。[[reference/prefabs/minotaur#死亡掉落留尸与奖励箱|留尸门禁]] 放行时，动画完成可以转 `corpse`，Health 也可在实体休眠时直接转 `corpse` 并立即要求替换。切换早于 `death` 消费时会跳过入场结算；已入过 `death` 时，替换成功的尸体取得保存的清单。通用替换在强制事件或 `corpse` 第 1 帧再次检查当前资格，失败走侵蚀。掉表、钥匙和装箱详情归 [[reference/prefabs/minotaur#死亡掉落留尸与奖励箱|主体结算]]。[死亡态](../../../raw/current/scripts/stategraphs/SGminotaur.lua#L341-L381) · [动画转态](../../../raw/current/scripts/stategraphs/commonstates.lua#L2867-L2882) · [Health 早切](../../../raw/current/scripts/components/health.lua#L560-L607) · [SG 事件入队](../../../raw/current/scripts/entityscript.lua#L1312-L1348) · [死亡路由](../../../raw/current/scripts/stategraphs/commonstates.lua#L367-L385) · [替换](../../../raw/current/scripts/stategraphs/commonstates.lua#L2505-L2569) · [替换门禁与移交](../../../raw/current/scripts/componentutil.lua#L1546-L1603)
+`death` 入场即调用 `DropDeathLoot` 并创建奖励箱生成器，第 2 秒启动侵蚀。[[reference/prefabs/minotaur#死亡掉落留尸与奖励箱|留尸门禁]] 放行时，动画完成可以转 `corpse`，Health 也可在实体休眠时直接转 `corpse` 并立即要求替换。切换早于 `death` 消费时会跳过入场结算；已入过 `death` 时，替换成功的尸体取得保存的清单。通用替换在强制事件或 `corpse` 第 1 帧再次检查当前资格，失败走侵蚀。掉表、钥匙和装箱详情归 [[reference/prefabs/minotaur#死亡掉落留尸与奖励箱|主体结算]]。[死亡态](../../../raw/current/scripts/stategraphs/SGminotaur.lua#L341-L381) · [动画转态](../../../raw/current/scripts/stategraphs/commonstates.lua#L2883-L2898) · [Health 早切](../../../raw/current/scripts/components/health.lua#L561-L608) · [SG 事件入队](../../../raw/current/scripts/entityscript.lua#L1312-L1348) · [死亡路由](../../../raw/current/scripts/stategraphs/commonstates.lua#L367-L385) · [替换](../../../raw/current/scripts/stategraphs/commonstates.lua#L2521-L2585) · [替换门禁与移交](../../../raw/current/scripts/componentutil.lua#L1546-L1603)
 
 ## 常见陷阱与限制
 
@@ -53,5 +53,6 @@ status: active
 - 2026-11-22，Steam buildid 26474873，核对本体／尸体装图、攻防事件、主要攻击帧、震圈结算、眩晕恢复和死亡切换。
 - 未覆盖动画资源时长、运行时物理轨迹和模组派发的额外事件。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/giants-and-bosses-index|巨兽与 Boss 状态图]]。

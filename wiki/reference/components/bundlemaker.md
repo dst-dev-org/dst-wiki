@@ -1,12 +1,12 @@
 ---
 title: "bundlemaker"
 created: "2026-10-17"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "配置包装材料使用的临时容器与成品，并在开始打包时消费材料。"
 aliases: ["包装材料", "打包袋改礼物", "开始打包", "bundlemaker"]
 tags: [component, item, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/bundlemaker.lua", "components/bundler.lua", "prefabs/bundle.lua", "actions.lua", "components/stackable.lua", "componentactions.lua", "modutil.lua", "prefablist.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：挂在空包装材料（bundlewrap／giftwrap）上，指定临时容器和成品；人物会话由 [[reference/components/bundler]] 管，成品内容由 [[reference/components/unwrappable]] 管。[配置](../../../raw/current/scripts/components/bundlemaker.lua#L1-L10)／[原版装配](../../../raw/current/scripts/prefabs/bundle.lua#L52-L54)
 - 优先使用：`SetBundlingPrefabs(临时容器名, 成品名)`；保留开始回调的单件材料消费，不自行重复扣除。[原版消费](../../../raw/current/scripts/prefabs/bundle.lua#L3-L5)
 - 重要副作用：本组件只保存配置和转发回调，不生成容器、不消费物品。人物成功打开容器、登记材料信息后才调用开始回调。[实际调用](../../../raw/current/scripts/components/bundler.lua#L26-L41)
-- 修改边界：服务端配置；普通材料操作沿用 BUNDLE 动作与人物 SG，不直接调用 OnStartBundling 当完整打包。[动作](../../../raw/current/scripts/actions.lua#L4347-L4357)
+- 修改边界：服务端配置；普通材料操作沿用 BUNDLE 动作与人物 SG，不直接调用 OnStartBundling 当完整打包。[动作](../../../raw/current/scripts/actions.lua#L4348-L4358)
 
 ## 关键接口
 
@@ -34,7 +34,7 @@ status: active
 
 ### 原版打包袋改为产出礼物
 
-目标模组 `modmain.lua`；使用原版 bundlewrap 的动画／收纳与消费回调，临时容器仍为四格 bundle_container，成品改成 gift。原版同一 bundle 文件注册两套包装物，且属于基础 Prefab 列表，无需新增资源。[注册](../../../raw/current/scripts/prefabs/bundle.lua#L672-L682)／[基础加载](../../../raw/current/scripts/prefablist.lua#L186)／[PostInit](../../../raw/current/scripts/modutil.lua#L593)
+目标模组 `modmain.lua`；使用原版 bundlewrap 的动画／收纳与消费回调，临时容器仍为四格 bundle_container，成品改成 gift。原版同一 bundle 文件注册两套包装物，且属于基础 Prefab 列表，无需新增资源。[注册](../../../raw/current/scripts/prefabs/bundle.lua#L672-L682)／[基础加载](../../../raw/current/scripts/prefablist.lua#L187)／[PostInit](../../../raw/current/scripts/modutil.lua#L593)
 
 ```lua
 AddPrefabPostInit("bundlewrap", function(inst)
@@ -64,3 +64,4 @@ end)
 - 结构／示例检查：本批格式、来源文件、链接／行锚点、导航登记与完整示例 Lua 5.1 语法检查通过。
 - 游戏运行：未运行；开始／取消／完成、堆叠取件、皮肤、联网与其他模组覆盖需验证。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

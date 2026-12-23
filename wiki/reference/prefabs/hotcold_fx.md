@@ -1,13 +1,13 @@
 ---
 title: "小惊吓的冷热寻物指示（hotcold_fx）"
 created: "2026-11-05"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "小惊吓寻物任务中挂在它头发上的冷热提示：按玩家到最近失落玩具的距离缩放，越近越大；随任务开始生成、完成时移除（放弃路径不清理）。"
 aliases: ["hotcold_fx", "冷热指示", "寻物冷热特效", "小惊吓头顶指示", "热冷提示"]
 tags: [prefab, fx, server-client]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/smallghost.lua", "stategraphs/SGsmallghost.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -22,7 +22,7 @@ status: active
 - 优先使用：做"追踪目标越近、指示越明显"的冷热提示时，可复用这套"宿主挂点＋距离→缩放"结构；它只负责表现，不判定拾取。[更新](../../../raw/current/scripts/prefabs/smallghost.lua#L48-L68)
 - 重要副作用：工厂只播 `idle1` 循环，`animover` 时随机切 `idle1/2/3`；`persists=false`；没有 `FX`／`NOCLICK` 标签，也没有伤害或碰撞。父挂到小惊吓并跟随 `smallghost_hair` 符号。[动画](../../../raw/current/scripts/prefabs/smallghost.lua#L544-L571)、[挂接](../../../raw/current/scripts/prefabs/smallghost.lua#L50-L53)
 - 修改边界：只覆盖该注册的工厂、挂接、距离缩放与任务结束清理；小惊吓本体 AI、任务奖励、玩具生成与"找到玩具"判定不展开。
-- 名称：`STRINGS.NAMES.SMALLGHOST`＝"小惊吓"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349759-L349762)）；`hotcold_fx` 无 `STRINGS.NAMES` 键，标题中的"冷热寻物指示"是已核验效果描述。
+- 名称：`STRINGS.NAMES.SMALLGHOST`＝"小惊吓"（[po](../../../raw/current/scripts/languages/chinese_s.po#L352474-L352477)）；`hotcold_fx` 无 `STRINGS.NAMES` 键，标题中的"冷热寻物指示"是已核验效果描述。
 
 ## 注册与构造
 
@@ -47,7 +47,7 @@ inst._hotcold_fx.entity:AddFollower():FollowSymbol(inst.GUID, "smallghost_hair",
 | `closest_toy_dsq >= MAX_HUNT_HOT_DSQ` | 0（不可见） |
 | 更近 | `clamp(1 − sqrt(dsq / MAX_HUNT_HOT_DSQ), 0.20, 0.90)` |
 
-`MAX_HUNT_HOT_DSQ`＝`TUNING.GHOST_HUNT.MINIMUM_HINT_DIST²`＝40²＝1600（[调值](../../../raw/current/scripts/tuning.lua#L4756-L4778)），因此有效提示半径是 40；缩放上下限 0.20／0.90 写在同文件（[常量](../../../raw/current/scripts/prefabs/smallghost.lua#L46-L47)）。距离取的是玩家（有 leader 时）到玩具的直线距离，不是小惊吓到玩具。
+`MAX_HUNT_HOT_DSQ`＝`TUNING.GHOST_HUNT.MINIMUM_HINT_DIST²`＝40²＝1600（[调值](../../../raw/current/scripts/tuning.lua#L4774-L4796)），因此有效提示半径是 40；缩放上下限 0.20／0.90 写在同文件（[常量](../../../raw/current/scripts/prefabs/smallghost.lua#L46-L47)）。距离取的是玩家（有 leader 时）到玩具的直线距离，不是小惊吓到玩具。
 
 ## 清理路径
 
@@ -61,7 +61,7 @@ inst._hotcold_fx.entity:AddFollower():FollowSymbol(inst.GUID, "smallghost_hair",
 | 类型／对象 | 本注册如何使用 | 变体、端与条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | `Prefab：smallghost` | 宿主与生成者；任务期间每 0.25 秒驱动缩放 | 只有寻物任务会生成 | [注册](../../../raw/current/scripts/prefabs/smallghost.lua#L574-L574) |
-| `TUNING.GHOST_HUNT.MINIMUM_HINT_DIST` | 提示半径 40，决定缩放公式的分母 | 同段还有 `MAXIMUM_HINT_DIST`＝180（本 FX 未用） | [调值](../../../raw/current/scripts/tuning.lua#L4756-L4778) |
+| `TUNING.GHOST_HUNT.MINIMUM_HINT_DIST` | 提示半径 40，决定缩放公式的分母 | 同段还有 `MAXIMUM_HINT_DIST`＝180（本 FX 未用） | [调值](../../../raw/current/scripts/tuning.lua#L4774-L4796) |
 | `Follower：FollowSymbol` | 把 FX 固定在 `smallghost_hair` 符号上 | 父挂＋跟随符号，不随动画单独偏移 | [挂接](../../../raw/current/scripts/prefabs/smallghost.lua#L52-L53) |
 | 关联页面：`fx-creature-index` | 生物／Boss 类特效索引 | 本页登记在该叶 | [[index/reference/prefabs/fx-creature-index|特效 Prefab 索引·生物与Boss]] |
 
@@ -79,11 +79,12 @@ inst._hotcold_fx.entity:AddFollower():FollowSymbol(inst.GUID, "smallghost_hair",
 - 2026-11-21，Steam build 26474873。定向核对冷热任务更新与玩具显形的分工，补遗失玩具主体导航。
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取 `prefabs/smallghost.lua` 的冷热段（资产 L8-L11、常量与更新 L44-L68、任务启动 L224、完成清理 L86-L100、移除处理 L261-L268、读档 L392-L396、工厂 L544-L571、注册 L573-L574）；按需读取 `tuning.lua` 的 `GHOST_HUNT`（L4756-L4778）。全域反查（`grep -rn "hotcold_fx" --include=*.lua`）：仅本文件依赖 L16、生成 L51、缩放 L67、移除 L99-L100、注册 L573，无其它生成点。台账分诊结论（1 注册、生成 smallghost.lua:51）复核属实；补充实核：`FX`／`NOCLICK` 标签缺失、缩放半径 40、完成路径清理而**放弃路径不清理**、实体移除路径不显式删 FX。
-- 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.SMALLGHOST`＝"小惊吓"（msgid "Pipspook"，[L349759-L349762](../../../raw/current/scripts/languages/chinese_s.po#L349759-L349762)）；`hotcold_fx` 无 `STRINGS.NAMES` 键。
+- 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.SMALLGHOST`＝"小惊吓"（msgid "Pipspook"，[L352474-L352477](../../../raw/current/scripts/languages/chinese_s.po#L352474-L352477)）；`hotcold_fx` 无 `STRINGS.NAMES` 键。
 - 分档说明：`size_class: simple`——单注册、单公式、无多状态；清理缺口与标签异例用条目说明即可。
 - 未覆盖：小惊吓任务全流程、玩偶拾取与奖励、`animover` 在循环动画下的实际触发、父挂删除的引擎级联；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

@@ -1,12 +1,12 @@
 ---
 title: "storyteller"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "实体对故事道具（营火等）讲故事的驱动组件：按 provided 剧本走 talker 台词、周期 tick 回调，结束/中断有完整收尾。"
 aliases: ["讲故事", "营火故事", "storyteller"]
 tags: [component, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/storyteller.lua", "components/talker.lua", "prefabs/walter.lua", "actions.lua", "componentactions.lua", "prefabs/portablefirepit.lua", "prefabs/wobybig.lua"]
 reliability: verified
@@ -40,7 +40,7 @@ status: active
 
 - 前提与选择：walter.lua 挂组件并注入三个回调；`StoryToTellFn` 里判夜、判火、抽剧本，失败返回 `"NOT_NIGHT"`／`"NO_FIRE"` 字符串，成功返回 `{style, id, lines}` 并生成 `_story_proxy` 音源代理。[挂载](../../../raw/current/scripts/prefabs/walter.lua#L1194-L1196)、[剧本函数](../../../raw/current/scripts/prefabs/walter.lua#L515-L541)
 - 外部中断：夜晚结束或营火熄灭时，walter 侧守卫对在讲故事的角色 `AbortStory(ANNOUNCE_...)`。[守卫](../../../raw/current/scripts/prefabs/walter.lua#L1236-L1251)
-- 动作入口：`TELLSTORY` 动作要求 doer 有 `storyteller` tag、目标有 `storytellingprop` tag，执行即 `TellStory(act.target or act.invobject)`。[动作](../../../raw/current/scripts/actions.lua#L1586-L1590)、[过滤](../../../raw/current/scripts/componentactions.lua#L863-L869)
+- 动作入口：`TELLSTORY` 动作要求 doer 有 `storyteller` tag、目标有 `storytellingprop` tag，执行即 `TellStory(act.target or act.invobject)`。[动作](../../../raw/current/scripts/actions.lua#L1587-L1591)、[过滤](../../../raw/current/scripts/componentactions.lua#L872-L878)
 - 表现联动：便携营火在白天的提示语里排除带 `storyteller` 组件的观察者（避免误导）。[营火](../../../raw/current/scripts/prefabs/portablefirepit.lua#L94-L96)
 
 ### 模组：给角色加一个可讲故事的新道具
@@ -83,6 +83,7 @@ end)
 
 相关：[[reference/components/talker]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

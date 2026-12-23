@@ -1,12 +1,12 @@
 ---
 title: "channelcaster"
 created: "2026-10-20"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "人物持续施法的物品握手、状态同步、移动来源与开始停止事件；支持无物品模式，保留原人物撤销回调。"
 aliases: ["持续施法时每分钟增加三点精神贡献", "人物持续施法状态", "channelcaster"]
 tags: [component, event, callback, lifecycle, network-sync, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/channelcaster.lua", "components/channelcastable.lua", "prefabs/player_common.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,16 +17,16 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：人物侧管理 item／channeling、移动来源、newstate 监听与转换事件；物品效果见 [[reference/components/channelcastable]]，建筑持续交互见 [[reference/components/channelable]]。[定义](../../../raw/current/scripts/components/channelcaster.lua#L1-L24) [原玩家配置](../../../raw/current/scripts/prefabs/player_common.lua#L2855-L2857)
+- 职责与适用：人物侧管理 item／channeling、移动来源、newstate 监听与转换事件；物品效果见 [[reference/components/channelcastable]]，建筑持续交互见 [[reference/components/channelable]]。[定义](../../../raw/current/scripts/components/channelcaster.lua#L1-L24) [原玩家配置](../../../raw/current/scripts/prefabs/player_common.lua#L2856-L2858)
 - 优先使用：StartChanneling(item?)／StopChanneling() 执行完整转换，IsChanneling 查服务端状态；扩展派生效果优先听 startchannelcast／stopchannelcast，保留原回调。[开始](../../../raw/current/scripts/components/channelcaster.lua#L48-L73) [停止](../../../raw/current/scripts/components/channelcaster.lua#L75-L98)
 - 重要副作用：先停止旧流程再验新物品，成功时握手、加 CHANNELCAST_SPEED_MOD、监听 newstate、置状态、回调、发事件；新物品无效可导致旧流程已取消，没有自动回滚。[开始顺序](../../../raw/current/scripts/components/channelcaster.lua#L48-L73)
-- 修改边界：允许 item=nil 的无物品模式，channeling=true 不意味着持有物品；只读字段同步到既有 player_classified，不是完整独立 replica 或技能授权系统。[属性](../../../raw/current/scripts/components/channelcaster.lua#L1-L11) [无物品动作](../../../raw/current/scripts/actions.lua#L4316-L4329)
+- 修改边界：允许 item=nil 的无物品模式，channeling=true 不意味着持有物品；只读字段同步到既有 player_classified，不是完整独立 replica 或技能授权系统。[属性](../../../raw/current/scripts/components/channelcaster.lua#L1-L11) [无物品动作](../../../raw/current/scripts/actions.lua#L4317-L4330)
 
 ## 关键接口
 
 | 接口／事件 | 条件、作用与证据 |
 |---|---|
-| `StartChanneling(item?)` | 相同物品且已 channeling 时不重启，通常返回 nil；item=nil 可启动，物品需 channelcastable 且有效。方法不检查装备槽、拥有权或技能，正常动作还有未占用／拟态检查。（26148036 核验：R-01 START／STOP_CHANNELCAST 定义加 `invalid_hold_action=true`，不可长按连发，消费点 playercontroller.lua:4623）[方法](../../../raw/current/scripts/components/channelcaster.lua#L48-L73) [动作](../../../raw/current/scripts/actions.lua#L4316-L4329) [禁长按](../../../raw/current/scripts/actions.lua#L488-L489) |
+| `StartChanneling(item?)` | 相同物品且已 channeling 时不重启，通常返回 nil；item=nil 可启动，物品需 channelcastable 且有效。方法不检查装备槽、拥有权或技能，正常动作还有未占用／拟态检查。（26148036 核验：R-01 START／STOP_CHANNELCAST 定义加 `invalid_hold_action=true`，不可长按连发，消费点 playercontroller.lua:4686）[方法](../../../raw/current/scripts/components/channelcaster.lua#L48-L73) [动作](../../../raw/current/scripts/actions.lua#L4317-L4330) [禁长按](../../../raw/current/scripts/actions.lua#L488-L489) |
 | `IsChanneling()`／`IsChannelingItem(item)` | 前者返回 channeling，后者只是非 nil 物品的引用比较，不先判断 channeling；不要据它给任意对象增加权限。[查询](../../../raw/current/scripts/components/channelcaster.lua#L34-L40) |
 | 两个回调 setter | fn(player,item)，返回值不作为是否开始／结束的判定。原人物开始回调调整其他减速与侧移，停止回调恢复它们；不能覆盖成只含自定义特效的函数。[调用](../../../raw/current/scripts/components/channelcaster.lua#L64-L70) [原适配](../../../raw/current/scripts/prefabs/player_common.lua#L300-L325) |
 | `startchannelcast`／`stopchannelcast` | 发在玩家自身，data.item 可为 nil；事件在对应人物回调之后，停止前已去物品引用、移动来源、监听和 channeling。适合维护条件效果的独立来源。[事件顺序](../../../raw/current/scripts/components/channelcaster.lua#L64-L97) |
@@ -65,7 +65,7 @@ end)
 ## 常见陷阱与限制
 
 - **所有开始失败都保留原施法**：旧流程在新物品验证前已经停止；需要保留原状态的调用方先核验自身候选，不把方法当原子替换。[顺序](../../../raw/current/scripts/components/channelcaster.lua#L48-L56)
-- **只有有物品时才能 channeling**：nil 模式是实现和动作的显式分支，监听事件时不能无条件读取 data.item.prefab。[无物品](../../../raw/current/scripts/actions.lua#L4316-L4326)
+- **只有有物品时才能 channeling**：nil 模式是实现和动作的显式分支，监听事件时不能无条件读取 data.item.prefab。[无物品](../../../raw/current/scripts/actions.lua#L4317-L4327)
 - **直接 channeling=false 就撤销完了**：物品效果、速度来源、原侧移修正和事件都可能遗留；走 StopChanneling。[清理](../../../raw/current/scripts/components/channelcaster.lua#L75-L98)
 
 ## 验证记录
@@ -75,3 +75,4 @@ end)
 - 结构检查：本批格式、来源、链接／行号、大小与登记通过；完整精神贡献例通过已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；开始／打断／换物品、nil 模式、减速恢复、精神速率与多模组直接字段改动待实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,7 +1,7 @@
 ---
 title: "hideandseekhider"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "捉迷藏藏匿者：让生物（原版 kitcoon）向藏匿点发起躲藏、超时入点、被找出或中止，按世界天次限制每日游玩次数。"
 aliases: ["捉迷藏藏匿者", "hideandseekhider"]
@@ -30,7 +30,7 @@ status: active
 | `Found(doer)` | `doer -> void` | 清 `hiding_spot`、取消跑位任务并触发 `OnFound(inst, doer)`；spot 侧由 hideandseekhidingspot 反向调用。[实现](../../../raw/current/scripts/components/hideandseekhider.lua#L70-L83) |
 | `Abort()` | `-> void` | 调 spot 的 Abort 后按无主处理 `Found(nil)`。[实现](../../../raw/current/scripts/components/hideandseekhider.lua#L85-L93) |
 | `IsPlaying` | 字段判断 | `hiding_spot ~= nil`；无原版消费者直接调用。[实现](../../../raw/current/scripts/components/hideandseekhider.lua#L11-L13) |
-| `gohide_timeout` | number（默认 3） | `GoHide` 未传 timeout 时的默认秒数；kitcoon 设为 `TUNING.KITCOON_HIDEANDSEEK_HIDETIMEOUT`（=3，tuning.lua:5269）。[默认值](../../../raw/current/scripts/components/hideandseekhider.lua#L7) |
+| `gohide_timeout` | number（默认 3） | `GoHide` 未传 timeout 时的默认秒数；kitcoon 设为 `TUNING.KITCOON_HIDEANDSEEK_HIDETIMEOUT`（=3，tuning.lua:5287）。[默认值](../../../raw/current/scripts/components/hideandseekhider.lua#L7) |
 | `OnHide/OnFound/StartGoingToHidingSpot` | 可选回调 | 入点时 / 被找出时 / 开始跑位时触发，均由宿主赋值。[回调点](../../../raw/current/scripts/components/hideandseekhider.lua#L27-L30) |
 | `OnSave/LoadPostPass` | 存读钩子 | 保存 last_day_played、spot GUID 与剩余 timeout；加载恢复或重走 GoHide（isloading=true）。[实现](../../../raw/current/scripts/components/hideandseekhider.lua#L95-L126) |
 

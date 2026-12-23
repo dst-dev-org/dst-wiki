@@ -1,12 +1,12 @@
 ---
 title: "pumpkincarvable"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "巨型蔬菜南瓜雕刻组件：承接雕刻弹窗会话，校验并压缩存储雕刻数据，按 net 变量在客户端重建切割 FX 并随昼夜变化发光。"
 aliases: ["南瓜雕刻", "雕刻数据", "pumpkincarvable 组件"]
 tags: [component, network-sync]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 size_class: standard
 sources: ["components/pumpkincarvable.lua", "prefabs/veggies.lua", "actions.lua", "tuning.lua"]
 reliability: verified
@@ -18,8 +18,8 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：挂在 `plant_def.iscarvable` 的巨型蔬菜上（prefabs/veggies.lua:854、:944），打蜡后经 `TransferComponent` 转移到 waxed 实体（veggies.lua:302-303）；客户端也挂载（仅 net 同步与 FX，:318-321，componentactions.lua:1586 注释确认）。
-- 优先使用：接入雕刻动作 → `CanBeginCarving`/`BeginCarving`（actions.lua:6062-6088 的 `CARVEPUMPKIN` 已调用）；读取/迁移数据 → `GetCutData`／`TransferComponent`（:383-385、:463-477）。
+- 职责与适用：挂在 `plant_def.iscarvable` 的巨型蔬菜上（prefabs/veggies.lua:854、:944），打蜡后经 `TransferComponent` 转移到 waxed 实体（veggies.lua:302-303）；客户端也挂载（仅 net 同步与 FX，:318-321，componentactions.lua:1595 注释确认）。
+- 优先使用：接入雕刻动作 → `CanBeginCarving`/`BeginCarving`（actions.lua:6070-6096 的 `CARVEPUMPKIN` 已调用）；读取/迁移数据 → `GetCutData`／`TransferComponent`（:383-385、:463-477）。
 - 重要副作用：雕刻数据经 `net_string`（`pumpkincarvable.cutdata`，dirty 事件 `cutdatadirty`，:316）全网同步；客户端收到 dirty 即重建 FX（:279-281）。
 - 修改边界：雕刻会话由状态图 `pumpkincarving` 与 `POPUPS.PUMPKINCARVING` 弹窗承载（:407、:330-334）；换弹窗/状态图须同步改 `onclosepopup` 过滤条件。
 
@@ -39,7 +39,7 @@ status: active
 ## 关键流程：数据与校验
 
 - 数据格式：每刀 4 个数 `{shape_id, rot, x, y}`（`AddCutData`，:172-178）；9 种形状 arc/circle/crescent/diamond/heart/hexagon/square/star/triangle（:3-15）。越界丢弃：`_IsOnPumpkin` 按 x∈(-50,40)、圆心距 ≤65+1 判定（:180-197，注释要求与 pumpkincarvingscreen.lua 保持同步）。
-- 服务端校验 `_ValidateCutData`（:245-275）：解码后按 doer 背包 `inventory:Has("pumpkincarver1/2/3",1,true)` 收集可用形状，只保留持有工具对应的形状，总量截到 `TUNING.HALLOWEEN_PUMPKINCARVER_MAX_CUTS * 4`（=60 个数，tuning.lua:8536 定义 15 刀），再 `ZipAndEncodeString` 回写。
+- 服务端校验 `_ValidateCutData`（:245-275）：解码后按 doer 背包 `inventory:Has("pumpkincarver1/2/3",1,true)` 收集可用形状，只保留持有工具对应的形状，总量截到 `TUNING.HALLOWEEN_PUMPKINCARVER_MAX_CUTS * 4`（=60 个数，tuning.lua:8569 定义 15 刀），再 `ZipAndEncodeString` 回写。
 - 会话关闭：`onclosepumpkin`（:335-349）做上述校验、set net 值、非 dedicated 立即刷新、有刀时生成 `pumpkincarving_shatter_fx`，最后 `EndCarving`。
 - 自动断开：`OnUpdate`（:483-489）在雕刻者离开 `self.range`（默认 3，:326）或看不见目标时 `EndCarving`。
 
@@ -48,8 +48,8 @@ status: active
 ### 让巨型蔬菜支持雕刻（原版路径复现）
 
 - 前提与选择：prefab 生成时 `AddComponent("pumpkincarvable")` 并初始化 `inst.highlightchildren = {}`（veggies.lua:853-856）；客户端实体同样需要，否则动作不可选。
-- 生效与撤销：动作入口 `ACTIONS.CARVEPUMPKIN`（actions.lua:6060-6091）先 `CanBeginCarving`，黑暗中静默失败，被持有时先 `DropItem` 再 `BeginCarving`；会话由弹窗关闭自然收尾，或超距/离视野自动断开。
-- 原版依据：veggies.lua:854/:944、actions.lua:6062-6088。
+- 生效与撤销：动作入口 `ACTIONS.CARVEPUMPKIN`（actions.lua:6068-6099）先 `CanBeginCarving`，黑暗中静默失败，被持有时先 `DropItem` 再 `BeginCarving`；会话由弹窗关闭自然收尾，或超距/离视野自动断开。
+- 原版依据：veggies.lua:854/:944、actions.lua:6070-6096。
 
 ```lua
 local function MakeCarvable(inst)
@@ -75,6 +75,7 @@ end
 - 源码审阅：2026-10-28，steam-buildid:26230496，通读组件全部 491 行；挂载与迁移 veggies.lua:302-303/:854/:944、动作 actions.lua:6060-6091、上限 tuning.lua:8536、秤迁移 trophyscale_oversizedveggies.lua:89-90 逐行核对。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

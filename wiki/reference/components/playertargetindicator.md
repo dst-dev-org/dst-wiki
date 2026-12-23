@@ -1,12 +1,12 @@
 ---
 title: "playertargetindicator"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "玩家屏外指示器组件：客户端把出屏玩家经 HUD:AddTargetIndicator 显示为目标标记；本快照内无任何挂载点。"
 aliases: ["玩家目标指示器", "屏外玩家标记", "playertargetindicator"]
 tags: [component, ui]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/playertargetindicator.lua", "components/hudindicatable.lua", "components/hudindicatablemanager.lua", "prefabs/player_common.lua", "screens/playerhud.lua"]
 reliability: verified
 validation: source-reviewed
@@ -36,14 +36,14 @@ size_class: simple
 
 ### 依赖链路（源码事实，非可用案例）
 
-- 前提与选择：依赖 `inst.HUD`（客户端 PlayerHud 的 `AddTargetIndicator/RemoveTargetIndicator`，[playerhud.lua:1729](../../../raw/current/scripts/screens/playerhud.lua#L1729)、[1749](../../../raw/current/scripts/screens/playerhud.lua#L1749)）与世界上的 hudindicatablemanager（客户端挂载，[world.lua:560](../../../raw/current/scripts/prefabs/world.lua#L560）；玩家侧 hudindicatable 已挂载并配好追踪函数（([player_common.lua:2587-2588](../../../raw/current/scripts/prefabs/player_common.lua#L2587-L2588)）。
+- 前提与选择：依赖 `inst.HUD`（客户端 PlayerHud 的 `AddTargetIndicator/RemoveTargetIndicator`，[playerhud.lua:1731](../../../raw/current/scripts/screens/playerhud.lua#L1731)、[1751](../../../raw/current/scripts/screens/playerhud.lua#L1751)）与世界上的 hudindicatablemanager（客户端挂载，[world.lua:560](../../../raw/current/scripts/prefabs/world.lua#L560）；玩家侧 hudindicatable 已挂载并配好追踪函数（([player_common.lua:2588-2589](../../../raw/current/scripts/prefabs/player_common.lua#L2588-L2589)）。
 - 生效与撤销：组件自身 `StartUpdatingComponent` 驱动（[ctor](../../../raw/current/scripts/components/playertargetindicator.lua#L27)）。
 
 ```text
 （无可核验的接入示例：本快照无任何 AddComponent 调用者，不演示挂载。）
 ```
 
-- 调整与验证：构造内注释掉的 `max_range = TUNING.MAX_INDICATOR_RANGE * 1.5` 与玩家侧追踪函数使用同一常量（[player_common.lua:2306](../../../raw/current/scripts/prefabs/player_common.lua#L2306），可视为配套参数。
+- 调整与验证：构造内注释掉的 `max_range = TUNING.MAX_INDICATOR_RANGE * 1.5` 与玩家侧追踪函数使用同一常量（[player_common.lua:2307](../../../raw/current/scripts/prefabs/player_common.lua#L2307），可视为配套参数。
 
 ## 常见陷阱与限制
 
@@ -58,3 +58,4 @@ size_class: simple
 - 结构检查：本批 validate_page、validate_source_links 及示例 lua 语法探测（见批级记录）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

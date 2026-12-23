@@ -1,7 +1,7 @@
 ---
 title: "charliecutscene"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "中庭之门过场编排器：按柱位定向镜头锁定，排布 Charlie 修门/嵌钥匙两段演出，锁梦魇相位、禁交易并驱动 ritual 仪式。"
 aliases: ["中庭过场", "Charlie 修门演出", "charliecutscene 组件"]
@@ -32,7 +32,7 @@ status: active
 | `CollectAtriumPillarsData` | `() -> nil` | 50 范围找 `pillar_atrium`，按互相直角关系分 `back` 与两侧 `side`（:1-2、:100-126）；缓存 gate_pos/atrium_pillars（:259-266）。 |
 | `FindSceneCameraAngle`／`FindRitualAngle` | `() -> number` | 由 back 柱方位角 +180 再 ±90/45 度偏移，角度归一（:268-284）；ritual 角也被 atrium_gate.lua:700 复用。 |
 | `SpawnCharlieHand`／`SpawnCharlieHandKeyStone` | `() -> nil` | 生成 `charlie_hand`/`charlie_hand_keystone` 于三柱反演点（`side1+side2-back`，:389-423）；双向 entitytracker 跟踪。 |
-| `RepairGate` | `() -> boolean` | 换 build 播 "fixed"、震屏、按激活/冷却态切小地图图标（:293-308）；debugcommands.lua:5267-5268 亦调用。 |
+| `RepairGate` | `() -> boolean` | 换 build 播 "fixed"、震屏、按激活/冷却态切小地图图标（:293-308）；debugcommands.lua:5268-5269 亦调用。 |
 | `IsGateRepaired` | `() -> boolean` | atrium_gate.lua:203/:585/:649 消费（可刷性、生成判定）。:494-496 |
 | `OnSave`/`OnLoad`/`LoadPostPass` | 常规存取 | 载入即跳过过场：running→`Finish`，runningkeysocket→直接嵌钥匙落定态（:498-544）。 |
 

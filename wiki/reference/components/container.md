@@ -1,12 +1,12 @@
 ---
 title: "container"
 created: "2026-10-11"
-updated: "2026-12-12"
+updated: "2026-12-20"
 type: "component"
 summary: "为可拾取容器或建筑配置格子、过滤、开关与内容转移，区分布局和服务端行为。"
 aliases: ["可拾取容器", "容器格子", "背包过滤", "箱子", "容器删除", "container"]
 tags: ["component", "item", "building", "lifecycle", "server-client"]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["componentactions.lua", "components/container.lua", "components/container_replica.lua", "components/edible.lua", "containers.lua", "entityreplica.lua", "entityscript.lua", "prefabs/backpack.lua", "prefabs/container_classified.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -81,11 +81,11 @@ end)
 
 ### 可拾取且未装备的容器
 
-通用实现先用 [[reference/components/inventory#携带范围的选择]] 定义主栏／背包／地面能否打开；格子能力在本页，进出事件顺序在 [[reference/components/inventoryitem#生命周期]]，保鲜在 [[reference/components/preserver]]。携带方式不自动获得原版 backpack 的装备开关逻辑；正常库存开包动作消费 replica.CanBeOpened 等条件，直接 Open 仍须自己校验。[componentactions.lua:2606](../../../raw/current/scripts/componentactions.lua#L2606-L2621) [components/container.lua:617](../../../raw/current/scripts/components/container.lua#L617)
+通用实现先用 [[reference/components/inventory#携带范围的选择]] 定义主栏／背包／地面能否打开；格子能力在本页，进出事件顺序在 [[reference/components/inventoryitem#生命周期]]，保鲜在 [[reference/components/preserver]]。携带方式不自动获得原版 backpack 的装备开关逻辑；正常库存开包动作消费 replica.CanBeOpened 等条件，直接 Open 仍须自己校验。[componentactions.lua:2615](../../../raw/current/scripts/componentactions.lua#L2615-L2630) [components/container.lua:617](../../../raw/current/scripts/components/container.lua#L617)
 
 ### 超堆叠与删除内容
 
-`EnableInfiniteStackSize(true)` 管容器内物品忽略上限，关闭／取出需处理超堆叠余量；网络显示限制见 [[reference/components/stackable#常见陷阱与限制]]。删除容器实体或移组件的关闭清理不自动 DropEverything；业务若要求散落内容，须在删除前显式调用并检查特殊储存条件。存档由 OnSave／OnLoad 保存和重新 GiveItem 内容。[components/container.lua:1565](../../../raw/current/scripts/components/container.lua#L1565) [components/container.lua:1040](../../../raw/current/scripts/components/container.lua#L1040) [components/container.lua:979](../../../raw/current/scripts/components/container.lua#L979) [components/container.lua:1086](../../../raw/current/scripts/components/container.lua#L1086)
+`EnableInfiniteStackSize(true)` 管容器内物品忽略上限，关闭／取出需处理超堆叠余量；网络显示限制见 [[reference/components/stackable#常见陷阱与限制]]。删除容器实体或移组件的关闭清理不自动 DropEverything；业务若要求散落内容，须在删除前显式调用并检查特殊储存条件。存档由 OnSave／OnLoad 保存和重新 GiveItem 内容。[components/container.lua:1573](../../../raw/current/scripts/components/container.lua#L1573) [components/container.lua:1040](../../../raw/current/scripts/components/container.lua#L1040) [components/container.lua:979](../../../raw/current/scripts/components/container.lua#L979) [components/container.lua:1086](../../../raw/current/scripts/components/container.lua#L1086)
 
 ## 常见陷阱与限制
 
@@ -103,3 +103,4 @@ end)
 
 相关：[[reference/components/inventoryitem]]；[[reference/components/preserver]]；[[reference/components/stackable]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

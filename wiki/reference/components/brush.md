@@ -1,12 +1,12 @@
 ---
 title: "brush"
 created: "2026-10-19"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "刷毛工具的空标记；候选、目标结算与工具耐久分别由动作、brushable 和 finiteuses 处理。"
 aliases: ["刷子耐久减半", "刷毛工具", "brush"]
 tags: [component, item, actions, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/brush.lua", "componentactions.lua", "actions.lua", "prefabs/brush.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,17 +18,17 @@ status: active
 ## 快速判断
 
 - 职责与适用：工具端空标记，构造只保存 inst，没有 Brush、次数或回调接口。刷毛目标见 [[reference/components/brushable]]。[完整定义](../../../raw/current/scripts/components/brush.lua#L1-L5)
-- 优先使用：原刷子的消耗调整走 finiteuses:SetConsumption(ACTIONS.BRUSH, amount)，不向 brush 填造耐久字段。[工具配置](../../../raw/current/scripts/prefabs/brush.lua#L59-L65)
-- 重要副作用：物品组件动作检查目标 brushable 标签收集 BRUSH；执行时检查战斗、死亡和拟态，再调用目标 Brush。[候选](../../../raw/current/scripts/componentactions.lua#L1082-L1086) [执行](../../../raw/current/scripts/actions.lua#L4205-L4216)
-- 修改边界：标记不提供新物品资源、装备动作或目标掉毛；原刷子另配武器、库存、装备和有限次数组件。[宿主](../../../raw/current/scripts/prefabs/brush.lua#L55-L73)
+- 优先使用：原刷子的消耗调整走 finiteuses:SetConsumption(ACTIONS.BRUSH, amount)，不向 brush 填造耐久字段。[工具配置](../../../raw/current/scripts/prefabs/brush.lua#L57-L63)
+- 重要副作用：物品组件动作检查目标 brushable 标签收集 BRUSH；执行时检查战斗、死亡和拟态，再调用目标 Brush。[候选](../../../raw/current/scripts/componentactions.lua#L1091-L1095) [执行](../../../raw/current/scripts/actions.lua#L4206-L4217)
+- 修改边界：标记不提供新物品资源、装备动作或目标掉毛；原刷子另配武器、库存、装备和有限次数组件。[宿主](../../../raw/current/scripts/prefabs/brush.lua#L53-L71)
 
 ## 关键接口
 
 | 所在层 | 职责与证据 |
 |---|---|
 | `components.brush` | 只有 inst；完整文件没有公开方法、事件或存读钩子。[定义](../../../raw/current/scripts/components/brush.lua#L1-L5) |
-| 候选／执行 | 左键候选识别目标标签；ACTIONS.BRUSH 调目标 brushable 并返回 true，不能据此推断实际产毛或增加驯化。[候选](../../../raw/current/scripts/componentactions.lua#L1082-L1086) [返回](../../../raw/current/scripts/actions.lua#L4212-L4214) |
-| `finiteuses` | 原刷子 BRUSH 消耗 1，武器 attackwear 为 3；刷毛与攻击消耗分开配置，通用动作消费协议复用 [[reference/components/finiteuses]]。[配置](../../../raw/current/scripts/prefabs/brush.lua#L55-L65) |
+| 候选／执行 | 左键候选识别目标标签；ACTIONS.BRUSH 调目标 brushable 并返回 true，不能据此推断实际产毛或增加驯化。[候选](../../../raw/current/scripts/componentactions.lua#L1091-L1095) [返回](../../../raw/current/scripts/actions.lua#L4213-L4215) |
+| `finiteuses` | 原刷子 BRUSH 消耗 1，武器 attackwear 为 3；刷毛与攻击消耗分开配置，通用动作消费协议复用 [[reference/components/finiteuses]]。[配置](../../../raw/current/scripts/prefabs/brush.lua#L53-L63) |
 | 装备显示 | 原刷子装备时切换持握符号，穿脱时切换手臂显示。`GetSkinBuild()` 非空时装备走 `OverrideItemSkinSymbol`，并在穿脱时分别向持有者推送 `equipskinneditem`／`unequipskinneditem`，参数为皮肤名。新工具骨架见 [[cookbook/equipment/hand]]。[显示](../../../raw/current/scripts/prefabs/brush.lua#L7-L26) |
 
 ## 典型接入
@@ -51,8 +51,8 @@ end)
 
 ## 常见陷阱与限制
 
-- **把产毛量设在刷子上**：产出与 brushed 回调位于目标 brushable；原工具没有相关字段。[标记](../../../raw/current/scripts/components/brush.lua#L1-L5) [目标委托](../../../raw/current/scripts/actions.lua#L4212-L4214)
-- **仅装标记就能复制原工具全部行为**：原宿主还明确配置 finiteuses、库存和装备；新 Prefab 仍须正确组织客户端／服务端构造。[原工具](../../../raw/current/scripts/prefabs/brush.lua#L49-L73)
+- **把产毛量设在刷子上**：产出与 brushed 回调位于目标 brushable；原工具没有相关字段。[标记](../../../raw/current/scripts/components/brush.lua#L1-L5) [目标委托](../../../raw/current/scripts/actions.lua#L4213-L4215)
+- **仅装标记就能复制原工具全部行为**：原宿主还明确配置 finiteuses、库存和装备；新 Prefab 仍须正确组织客户端／服务端构造。[原工具](../../../raw/current/scripts/prefabs/brush.lua#L47-L71)
 
 ## 验证记录
 
@@ -63,3 +63,4 @@ end)
 - 结构检查：本批格式、来源、链接／行号、大小及登记通过；完整半耗例通过已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；手持／库存候选、刷毛半耗、攻击磨损、目标拒绝、耗尽和多模组覆盖待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

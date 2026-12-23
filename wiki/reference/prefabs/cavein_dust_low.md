@@ -1,13 +1,13 @@
 ---
 title: "洞穴落石尘土与拾荒疯猪碎装表现族（cavein_dust_low 等 9 注册）"
 created: "2026-11-05"
-updated: "2026-11-05"
+updated: "2026-12-20"
 type: prefab
 summary: "两个共享工厂的 9 个一次性表现注册：cavein_boulder.lua 的洞穴落石尘土两档（低档散落／破阵、高档顶起巨石成阵）与 daywalker2_items.lua 的拾荒疯猪 7 个装备碎裂（含 spike_loot 变体读档后结算掉落 scraphat）；落石链与掉装链触发、动态拼名生成点、混合载体辨析。"
 aliases: ["cavein_dust_low", "cavein_dust_high", "daywalker2_object_break_fx", "daywalker2_spike_break_fx", "daywalker2_spike_loot_fx", "daywalker2_cannon_break_fx", "daywalker2_armor1_break_fx", "daywalker2_armor2_break_fx", "daywalker2_cloth_break_fx", "落石尘土", "洞穴尘土", "掉落物碎裂", "碎装表现", "拾荒疯猪碎装", "地震落石"]
 tags: [prefab, fx, server-client]
 size_class: complex
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/cavein_boulder.lua", "prefabs/daywalker2_items.lua", "prefabs/daywalker2.lua", "stategraphs/SGdaywalker2.lua", "components/caveins.lua", "components/quaker.lua", "components/heavyobstaclephysics.lua", "prefabs/warningshadow.lua", "prefabs/hats.lua", "map/bunches.lua", "fx.lua", "languages/chinese_s.po", "map/bunch_spawner.lua", "simutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -22,7 +22,7 @@ status: active
 - 三种载体模式：①**联网动画壳＋声音可选**（cavein 两档——AnimState／SoundEmitter 在联网壳上，主模拟驱动；`SkipToFull`／`PlaySoundFX` 是壳方法，调用方决定是否跳帧与放声）；②**联网动画壳＋本地物理移动**（daywalker2 全部 7 注册——`MakeInventoryPhysics` 后由主模拟 `SetMotorVel` 抛出，落地滑行）；③②的 loot 变体：`spike_loot_fx` 在动画结束时结算**掉落 `scraphat`**（官方名"拾荒尖帽"），其余 6 注册零掉落。
 - 重要副作用：cavein 尘土壳 `persists=false`＋动画长度＋0.5 秒自删；daywalker2 六个无 loot 注册 `persists=false`＋`animover` 侵蚀（`ErodeAway`），`spike_loot_fx` **未写 `persists=false`**（飞行中存档则读档后 `OnLoad=OnAnimOver` 直接结算掉落）。全部 9 注册零伤害。
 - 修改边界：只覆盖 9 个注册的工厂、生成点、触发链、端模型与清理；宿主本体 `cavein_boulder`（可挖可携带的重物＋五石成阵系统）与拾荒疯猪 Boss 玩法只在辨析内说明不展开。清单外发现：`cavein_debris`（蚁狮沉洞警告碎屑，通用表条目，主知识页见 [[reference/prefabs/sinkhole_spawn_fx|地陷尘爆与落石预警族]]）与 `warningshadow`（落石落点预警阴影）在同一条链上，仅作关联辨析，不计入本页注册或 aliases。
-- 名称：宿主官方名 `STRINGS.NAMES.CAVEIN_BOULDER`＝"岩石"（[po](../../../raw/current/scripts/languages/chinese_s.po#L340794-L340797)）、`STRINGS.NAMES.DAYWALKER2`＝"拾荒疯猪"（[po](../../../raw/current/scripts/languages/chinese_s.po#L342069-L342072)）、loot `STRINGS.NAMES.SCRAPHAT`＝"拾荒尖帽"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349084-L349087)）；9 个覆盖注册名与 `CAVEIN_DEBRIS`／`WARNINGSHADOW` 均无 `STRINGS.NAMES.*` 键，标题与正文效果描述**非官方译名**。
+- 名称：宿主官方名 `STRINGS.NAMES.CAVEIN_BOULDER`＝"岩石"（[po](../../../raw/current/scripts/languages/chinese_s.po#L343444-L343447)）、`STRINGS.NAMES.DAYWALKER2`＝"拾荒疯猪"（[po](../../../raw/current/scripts/languages/chinese_s.po#L344734-L344737)）、loot `STRINGS.NAMES.SCRAPHAT`＝"拾荒尖帽"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351789-L351792)）；9 个覆盖注册名与 `CAVEIN_DEBRIS`／`WARNINGSHADOW` 均无 `STRINGS.NAMES.*` 键，标题与正文效果描述**非官方译名**。
 
 ## 注册与构造
 
@@ -72,8 +72,8 @@ status: active
 
 落石到尘土的完整链路（两端都汇到 `OnStopFalling`）：
 
-1. **地震链（常规洞穴地震）**：暗影裂隙活跃且玩家掷运命中时，`DoDropForPlayer` 尝试把常规碎屑改为 `cavein_boulder`。仍需找到合格落点和区域碎屑候选；生成后从高度 35 下落，带预警影并推 `startfalling`。密度值 0 使合格落地进入 `stopfalling`，再由宿主判定去留。详见 [[reference/prefabs/cavein_boulder#地震与石阵]]。[选型及落点](../../../raw/current/scripts/components/quaker.lua#L402-L418)、[生成](../../../raw/current/scripts/components/quaker.lua#L322-L368)、[落地结算](../../../raw/current/scripts/components/quaker.lua#L258-L277)
-2. **蚁狮沉洞链**：caveins 组件对目标玩家 `DoTargetAttack` 推 `ms_miniquake`（rad 4、30 发、3.5 秒、`debrisfn` 固定返回 `cavein_boulder`，[caveins.lua#L72-L82](../../../raw/current/scripts/components/caveins.lua#L72-L82)）→ quaker `OnMiniQuake` 逐时间片调用 `debrisfn` 生成落石（[quaker.lua#L625-L636](../../../raw/current/scripts/components/quaker.lua#L625-L636)、[_OnMiniQuakeSpawn](../../../raw/current/scripts/components/quaker.lua#L611-L622)）。
+1. **地震链（常规洞穴地震）**：暗影裂隙活跃且玩家掷运命中时，`DoDropForPlayer` 尝试把常规碎屑改为 `cavein_boulder`。仍需找到合格落点和区域碎屑候选；生成后从高度 35 下落，带预警影并推 `startfalling`。密度值 0 使合格落地进入 `stopfalling`，再由宿主判定去留。详见 [[reference/prefabs/cavein_boulder#地震与石阵]]。[选型及落点](../../../raw/current/scripts/components/quaker.lua#L409-L425)、[生成](../../../raw/current/scripts/components/quaker.lua#L329-L375)、[落地结算](../../../raw/current/scripts/components/quaker.lua#L265-L284)
+2. **蚁狮沉洞链**：caveins 组件对目标玩家 `DoTargetAttack` 推 `ms_miniquake`（rad 4、30 发、3.5 秒、`debrisfn` 固定返回 `cavein_boulder`，[caveins.lua#L72-L82](../../../raw/current/scripts/components/caveins.lua#L72-L82)）→ quaker `OnMiniQuake` 逐时间片调用 `debrisfn` 生成落石（[quaker.lua#L632-L643](../../../raw/current/scripts/components/quaker.lua#L632-L643)、[_OnMiniQuakeSpawn](../../../raw/current/scripts/components/quaker.lua#L618-L629)）。
 3. **落地**：`heavyobstaclephysics` 监听 `stopfalling`（[组件接线](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L239-L239)）回调 `OnStopFallingFn`（[OnStopFalling](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L149-L159)）→ `cavein_boulder.lua` 的 `OnStopFalling`：
    - 距落点严格小于 1 单位且实体可见的玩家会触发 `cavein_dust_low`、放声并移除落石。可见幽灵也计入；正好 1 或实体不可见的玩家跳过。[落地分支](../../../raw/current/scripts/prefabs/cavein_boulder.lua#L497-L501)、[玩家筛选](../../../raw/current/scripts/simutil.lua#L159-L172)
    - 无玩家命中上述条件时，`TryFormationAt` 在半径 2.5 内找五块未成阵、未抬高、物理上非坠落中的同注册岩石。触发回调的岩石这时仍在坠落态。成阵时中央建高档尘并放声，四方槽位建低档尘并跳帧；触发石走未入阵检查，播低档尘并放声，与成阵阵位重叠时移除，否则原地转为障碍物。[筛选](../../../raw/current/scripts/prefabs/cavein_boulder.lua#L454-L469)、[回调顺序](../../../raw/current/scripts/components/heavyobstaclephysics.lua#L149-L159)、[成阵尘](../../../raw/current/scripts/prefabs/cavein_boulder.lua#L425-L430)、[触发石去留](../../../raw/current/scripts/prefabs/cavein_boulder.lua#L503-L516)
@@ -86,7 +86,7 @@ status: active
 |---|---|---|---|
 | cavein 尘土端模型 | 联网壳复制位置；动画与声音都挂在壳上由主模拟驱动；无本地子实体、无非专服分支 | 专用服务器同样生成（无渲染意义）；`SkipToFull` 只改变起始帧不改变寿命（自删按完整动画长度＋0.5 秒） | [工厂](../../../raw/current/scripts/prefabs/cavein_boulder.lua#L661-L691)、[跳帧](../../../raw/current/scripts/prefabs/cavein_boulder.lua#L653-L655) |
 | daywalker2 fx 端模型 | 联网壳＋本地物理；抛出方向／速度在主模拟 `SetMotorVel` 决定，位置随网络复制；`OnHitGround` 在 15／20 帧后把速度减半模拟"落地滑行" | 动画在壳上主模拟播；碎裂声不在 FX 上（宿主代播一次 `use_break`） | [工厂](../../../raw/current/scripts/prefabs/daywalker2_items.lua#L26-L69)、[抛出](../../../raw/current/scripts/prefabs/daywalker2.lua#L381-L390) |
-| 落点预警 | 每块下落巨石配一枚 `warningshadow` 预警阴影（清单外并入，另被月雹／废墟落石柱共用，不展开） | 阴影与巨石互听 onremove 联动清理 | [quaker](../../../raw/current/scripts/components/quaker.lua#L359-L362)、[注册](../../../raw/current/scripts/prefabs/warningshadow.lua#L31-L31) |
+| 落点预警 | 每块下落巨石配一枚 `warningshadow` 预警阴影（清单外并入，另被月雹／废墟落石柱共用，不展开） | 阴影与巨石互听 onremove 联动清理 | [quaker](../../../raw/current/scripts/components/quaker.lua#L366-L369)、[注册](../../../raw/current/scripts/prefabs/warningshadow.lua#L31-L31) |
 
 ### 清理路径
 
@@ -100,10 +100,10 @@ status: active
 
 9 个注册自身都没有 combat／weapon 等玩法组件；表现背后的结算位置：
 
-- **落石砸地伤害**：由 quaker 的落点检测结算——`cavein_boulder` 带 `heavy` 标签，下落砸中的战斗单位挨 30 点（[quaker.lua#L215](../../../raw/current/scripts/components/quaker.lua#L215-L215)）、可破坏物直接 `Destroy`、地上物品被弹飞；尘土 FX 零结算。巨石被玩家挖碎的掉落在本体 `workable` 回调（[OnWorked](../../../raw/current/scripts/prefabs/cavein_boulder.lua#L100-L118)）。
-- **scraphat 掉落**：`spike_loot_fx` 的 `OnAnimOver` 给掉落物 `armor:SetPercent(GetRandomMinMax(0.06, 0.2))`（[结算](../../../raw/current/scripts/prefabs/daywalker2_items.lua#L11-L17)）——拾荒尖帽官方名"拾荒尖帽"（[po](../../../raw/current/scripts/languages/chinese_s.po#L349084-L349087)）；耐久 6–20% 是 FX 结算的一部分，不是掉落表。`scraphat` 由 `hats.lua` 的 `MakeHat("scrap")` 动态注册（`name.."hat"`，工厂 `fns.scrap` 装 armor／waterproofer），本页不展开其装备属性。
+- **落石砸地伤害**：由 quaker 的落点检测结算——`cavein_boulder` 带 `heavy` 标签，下落砸中的战斗单位挨 30 点（[quaker.lua#L222](../../../raw/current/scripts/components/quaker.lua#L222)）、可破坏物直接 `Destroy`、地上物品被弹飞；尘土 FX 零结算。巨石被玩家挖碎的掉落在本体 `workable` 回调（[OnWorked](../../../raw/current/scripts/prefabs/cavein_boulder.lua#L100-L118)）。
+- **scraphat 掉落**：`spike_loot_fx` 的 `OnAnimOver` 给掉落物 `armor:SetPercent(GetRandomMinMax(0.06, 0.2))`（[结算](../../../raw/current/scripts/prefabs/daywalker2_items.lua#L11-L17)）——拾荒尖帽官方名"拾荒尖帽"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351789-L351792)）；耐久 6–20% 是 FX 结算的一部分，不是掉落表。`scraphat` 由 `hats.lua` 的 `MakeHat("scrap")` 动态注册（`name.."hat"`，工厂 `fns.scrap` 装 armor／waterproofer），本页不展开其装备属性。
 - **装备碎裂本身**：三件"武器"是 Boss 实体上的字符串状态＋耐久计数（[SetEquip](../../../raw/current/scripts/prefabs/daywalker2.lua#L295-L334)），伤害走 Boss 的 combat；碎裂 FX 只是耐久用尽／被卸下的视觉收尾。
-- **cavein_debris（清单外关联）**：蚁狮沉洞**警告阶段**的地面碎屑（注册于通用表 `fx.lua`，[条目](../../../raw/current/scripts/fx.lua#L1687-L1692)；生成于 caveins 的 `DoTargetDebris`，[L34-L53](../../../raw/current/scripts/components/caveins.lua#L34-L53)，3–4 片、逐片外扩、0.4–0.6 秒一片），带自己的 ground_break size≈0 音效；它不落在 9 注册清单内、不随落石出现。主知识页与 aliases 归属在 [[reference/prefabs/sinkhole_spawn_fx|地陷尘爆与落石预警族]]，本页只保留与落石的辨析；通用表工厂协议见 [[reference/mechanisms/generic-fx-factory|通用 FX 工厂]]。
+- **cavein_debris（清单外关联）**：蚁狮沉洞**警告阶段**的地面碎屑（注册于通用表 `fx.lua`，[条目](../../../raw/current/scripts/fx.lua#L1337-L1342)；生成于 caveins 的 `DoTargetDebris`，[L34-L53](../../../raw/current/scripts/components/caveins.lua#L34-L53)，3–4 片、逐片外扩、0.4–0.6 秒一片），带自己的 ground_break size≈0 音效；它不落在 9 注册清单内、不随落石出现。主知识页与 aliases 归属在 [[reference/prefabs/sinkhole_spawn_fx|地陷尘爆与落石预警族]]，本页只保留与落石的辨析；通用表工厂协议见 [[reference/mechanisms/generic-fx-factory|通用 FX 工厂]]。
 
 ## 典型接入
 
@@ -136,16 +136,17 @@ end
 - **边界：`daywalker2_spike_loot_fx` 未写 `persists=false`。** 其余 6 注册都关持久化，唯独 loot 变体没有——理论上可在存档里留下一个飞行中的碎裂 FX，读档后 `OnLoad=OnAnimOver` 当场结算掉落（耐久随机重roll）。复用该工厂时注意这一差异。[loot 分支](../../../raw/current/scripts/prefabs/daywalker2_items.lua#L51-L56)
 - **边界：动态拼名无 nil 保护。** `SpawnPrefab("daywalker2_"..item.."_break_fx")` 之后直接 `fx.Transform:SetRotation`——原版三张 item 表都是单元素、拼名必然命中；若模组向 `SWING_ITEMS` 等表注入未注册名，`DropItem` 会在 SetRotation 处报错。[拼名](../../../raw/current/scripts/prefabs/daywalker2.lua#L381-L390)
 - **边界：daywalker2 fx 自带物理且会被抛出 2 格。** 生成位置不是 Boss 原地而是沿朝向偏 2 格（角度偏 ±70–90°随机），护甲三件则是环形 0.5–1.5 格；`NOCLICK`＋`FX` 标签但物理真实存在，密集生成时注意碰撞。[抛出](../../../raw/current/scripts/prefabs/daywalker2.lua#L382-L386)、[环形](../../../raw/current/scripts/stategraphs/SGdaywalker2.lua#L2303-L2314)
-- **边界：`scraphat` 是 `hats.lua` 的动态注册。** [MakeHat](../../../raw/current/scripts/prefabs/hats.lua#L16-L20) 用 `prefabname = name.."hat"` 拼名，[`fns.scrap`](../../../raw/current/scripts/prefabs/hats.lua#L4721-L4741) 构造 armor／waterproofer；[`name == "scrap"` 分支](../../../raw/current/scripts/prefabs/hats.lua#L6936-L6939) 选中该工厂，[通用返回](../../../raw/current/scripts/prefabs/hats.lua#L6984-L6986) 注册 `prefabname`，[`MakeHat("scrap")`](../../../raw/current/scripts/prefabs/hats.lua#L7935-L7936) 得到 `scraphat`。字面检索 `scraphat` 看不到注册行，不能据此说工厂缺失。
+- **边界：`scraphat` 是 `hats.lua` 的动态注册。** [MakeHat](../../../raw/current/scripts/prefabs/hats.lua#L16-L20) 用 `prefabname = name.."hat"` 拼名，[`fns.scrap`](../../../raw/current/scripts/prefabs/hats.lua#L4721-L4741) 构造 armor／waterproofer；[`name == "scrap"` 分支](../../../raw/current/scripts/prefabs/hats.lua#L7217-L7220) 选中该工厂，[通用返回](../../../raw/current/scripts/prefabs/hats.lua#L7280-L7282) 注册 `prefabname`，[`MakeHat("scrap")`](../../../raw/current/scripts/prefabs/hats.lua#L8375-L8376) 得到 `scraphat`。字面检索 `scraphat` 看不到注册行，不能据此说工厂缺失。
 
 ## 验证记录
 
 - 源码审阅：2026-11-05，steam-buildid:26335394（实读 `raw/current/BUILD.txt`）。完整读取两个工厂文件（`cavein_boulder.lua` 全文含成阵／OnWorked／MakeFX，`daywalker2_items.lua` 全文）；按需读取 `daywalker2.lua` 的 item 表／SetEquip／DropItem／MakeBuried／scrapbook_deps，`SGdaywalker2.lua` 的 dropitem／defeat／swing／tackle／cannon 状态相关段，`caveins.lua` 全文，`quaker.lua` 的 SpawnDebris／_OnMiniQuakeSpawn／OnMiniQuake／DoDropForPlayer 与落点伤害段，`heavyobstaclephysics.lua` 的 stopfalling 接线，`warningshadow.lua` 注册，`fx.lua` 的 cavein_debris 条目。全 `raw/current/scripts` 反查（`grep -rn "注册名" --include=*.lua`）：`cavein_dust_low` 命中 5 行（依赖表 L20、生成 L425/L498/L505、注册 L694，均在 cavein_boulder.lua）；`cavein_dust_high` 命中 3 行（L21、L425、L695）——两档无其他文件生成点、无动态拼名；7 个 `daywalker2_*_break_fx`／`_loot_fx` 命中 daywalker2.lua 依赖表（L20-L26）、daywalker2.lua:381 动态拼名（`"daywalker2_"..item..(_loot and "_loot_fx" or "_break_fx")`）、SGdaywalker2.lua:2303 三件护甲列表、daywalker2_items.lua 注册行——armor 三件唯一生成点在 defeat 帧 36，object/spike/cannon 走 DropItem／DropItemAsLoot 的 6 处消费；`cavein_boulder` 另命中 caveins.lua（依赖 L15、debrisfn L69）、quaker.lua:411（暗影裂隙 override）、map/bunches.lua:95（世界生成布置）、debugcommands 等非生成引用。清单外发现：`cavein_debris`（fx.lua:1687 注册、caveins.lua:49 生成）与 `warningshadow`（warningshadow.lua:31 注册、quaker.lua:359 生成）仅作关联辨析；`cavein_debris` 主知识页与 aliases 归属已改为 [[reference/prefabs/sinkhole_spawn_fx|地陷尘爆与落石预警族]]，本页不再声明该注册名。
-- 名称核验：`languages/chinese_s.po` 定向检索——`CAVEIN_BOULDER`＝"岩石"（[L340794-L340797](../../../raw/current/scripts/languages/chinese_s.po#L340794-L340797)）、`DESCRIBE.CAVEIN_BOULDER.GENERIC`＝"我觉得我可以举起这个。"（[L10674-L10677](../../../raw/current/scripts/languages/chinese_s.po#L10674-L10677)）、`DAYWALKER2`＝"拾荒疯猪"（[L342069-L342072](../../../raw/current/scripts/languages/chinese_s.po#L342069-L342072)）、`SCRAPHAT`＝"拾荒尖帽"（[L349084-L349087](../../../raw/current/scripts/languages/chinese_s.po#L349084-L349087)）；`CAVEIN_DUST_LOW`／`CAVEIN_DUST_HIGH`／`DAYWALKER2_*_BREAK_FX`／`_LOOT_FX`／`CAVEIN_DEBRIS`／`WARNINGSHADOW` 均无 `STRINGS.NAMES.*` 键，正文使用已核验效果描述。
+- 名称核验：`languages/chinese_s.po` 定向检索——`CAVEIN_BOULDER`＝"岩石"（[L343444-L343447](../../../raw/current/scripts/languages/chinese_s.po#L343444-L343447)）、`DESCRIBE.CAVEIN_BOULDER.GENERIC`＝"我觉得我可以举起这个。"（[L10734-L10737](../../../raw/current/scripts/languages/chinese_s.po#L10734-L10737)）、`DAYWALKER2`＝"拾荒疯猪"（[L344734-L344737](../../../raw/current/scripts/languages/chinese_s.po#L344734-L344737)）、`SCRAPHAT`＝"拾荒尖帽"（[L351789-L351792](../../../raw/current/scripts/languages/chinese_s.po#L351789-L351792)）；`CAVEIN_DUST_LOW`／`CAVEIN_DUST_HIGH`／`DAYWALKER2_*_BREAK_FX`／`_LOOT_FX`／`CAVEIN_DEBRIS`／`WARNINGSHADOW` 均无 `STRINGS.NAMES.*` 键，正文使用已核验效果描述。
 - 分档说明：`size_class: complex`——9 注册分属 2 个工厂文件＋2 条互不相干的宿主链（cavein 地震／成阵链横跨 quaker／caveins／heavyobstaclephysics 三组件；daywalker2 掉装链横跨 Boss 实体与 SG 多状态），同一注册在两文件共用工厂下仍有 loot／非 loot 与高／低档的行为分岔，`scraphat` 的动态注册链需要整体保留，超出 standard 单页容量。
 - 未覆盖：`cavein_boulder` 成阵玩法全貌（顶起石的搬运收益、`dropraisedboulder` 事件驱动的倒伏）、拾荒疯猪 Boss 战斗规则与三件武器的攻击数值、`warningshadow` 在月雹／废墟落石柱的复用细节、蚁狮沉洞系统（sinkhole 生成）、scraphat 本体装备属性（`hats.lua` 工厂，本页不展开）、动画资源内容与观感。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见本页交付记录。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

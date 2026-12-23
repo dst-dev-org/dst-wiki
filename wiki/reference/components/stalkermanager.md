@@ -1,12 +1,12 @@
 ---
 title: "stalkermanager"
 created: "2026-10-24"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: "component"
 summary: "世界实体上的服务端组件：为暗影（Fuelweaver）任务线保存跨实例的键值数据表，并登记当前唯一存活的 stalker。"
 aliases: ["暗影任务线世界数据", "Fuelweaver 数据跨实例保存", "stalkermanager"]
 tags: ["component", "data", "lifecycle"]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/stalkermanager.lua", "prefabs/stalker.lua", "prefabs/world.lua", "brains/stalkerbrain.lua", "prefabs/fossil_mound.lua", "debugcommands.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -21,7 +21,7 @@ size_class: "simple"
 - 职责与适用：挂在世界实体上的数据表＋登记器（源码注释：森林与洞穴世界都有）；任务线数据在 stalker 实例反复生成/移除间保留，登记器记录当前唯一的 stalker。[components/stalkermanager.lua:5](../../../raw/current/scripts/components/stalkermanager.lua#L5 [components/stalkermanager.lua:11](../../../raw/current/scripts/components/stalkermanager.lua#L11
 - 优先使用：读写任务线状态用 `GetData`/`SetData`；查询当前 stalker 用 `GetStalker`/`StalkerExists`；登记由 stalker 生成时推送世界事件 `ms_registerstalker` 完成，调用方不手动登记。[components/stalkermanager.lua:51](../../../raw/current/scripts/components/stalkermanager.lua#L51 [components/stalkermanager.lua:76](../../../raw/current/scripts/components/stalkermanager.lua#L76
 - 重要副作用：`OnSave` 仅在 `_data` 非空时导出键 `stalkerdata`；`_stalker` 实体引用不入档，读档后靠新 stalker 再次推送事件重建登记。[components/stalkermanager.lua:82](../../../raw/current/scripts/components/stalkermanager.lua#L82
-- 修改边界：仅服务端（构造即 assert ismastersim），客户端世界无此组件；`Debug_ResetData` 只被控制台命令 `d_resetfuelweavernpc` 调用。[components/stalkermanager.lua:11](../../../raw/current/scripts/components/stalkermanager.lua#L11 [debugcommands.lua:5222](../../../raw/current/scripts/debugcommands.lua#L5222
+- 修改边界：仅服务端（构造即 assert ismastersim），客户端世界无此组件；`Debug_ResetData` 只被控制台命令 `d_resetfuelweavernpc` 调用。[components/stalkermanager.lua:11](../../../raw/current/scripts/components/stalkermanager.lua#L11 [debugcommands.lua:5223](../../../raw/current/scripts/debugcommands.lua#L5223
 
 ## 关键接口
 
@@ -68,3 +68,4 @@ end)
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 相关：[[reference/components/stalkerinspectable]]（NPC 检视名，其 `GetName` 结果拼入本组件数据键）。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

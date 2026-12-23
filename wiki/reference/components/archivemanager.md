@@ -1,7 +1,7 @@
 ---
 title: "archivemanager"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "远古档案馆供电的世界开关：切换全局 ARCHIVES_ENERGIZED 世界状态标签并广播供电/断电事件，供锁箱、吊灯、传送门读取。"
 aliases: ["archivemanager", "档案馆供电", "远古档案馆电源"]
@@ -20,7 +20,7 @@ status: active
 
 - 职责与适用：洞穴世界（`cave.lua:565` 挂载）上的单例开关，记录远古档案馆是否通电。开/关时写 `WORLDSTATETAGS` 的 `ARCHIVES_ENERGIZED` 标签并推世界事件。[切换](../../../raw/current/scripts/components/archivemanager.lua#L34-L44)
 - 优先使用：需要"档案馆是否供电"的判断一律读 `TheWorld.components.archivemanager:GetPowerSetting()`（注意组件可能不存在，判空后按断电处理是原版惯例）。[读取示例](../../../raw/current/scripts/prefabs/archive_lockbox.lua#L196-L197)
-- 重要副作用：事件名是带历史拼写错误的 `arhivepoweron`/`arhivepoweroff`（少一个 c），监听时必须沿用；标签声明在 `mainfunctions.lua:2395`。[事件拼写](../../../raw/current/scripts/components/archivemanager.lua#L38)
+- 重要副作用：事件名是带历史拼写错误的 `arhivepoweron`/`arhivepoweroff`（少一个 c），监听时必须沿用；标签声明在 `mainfunctions.lua:2414`。[事件拼写](../../../raw/current/scripts/components/archivemanager.lua#L38)
 - 修改边界：仅主机（构造即 `assert(TheWorld.ismastersim)`）；无存读钩子——V2C 注释明确存档被删除，供电状态改由 `archive_switch` 的宝石状态在加载后重建。[存档注释](../../../raw/current/scripts/components/archivemanager.lua#L65-L66)
 
 ## 关键接口
@@ -29,7 +29,7 @@ status: active
 |---|---|---|
 | `SwitchPowerOn(setting)` | setting: boolean | 仅在状态实际变化时动作：置 `_power_enabled`、`WORLDSTATETAGS.SetTagEnabled("ARCHIVES_ENERGIZED", setting)`、推 `arhivepoweron`/`arhivepoweroff`。[实现](../../../raw/current/scripts/components/archivemanager.lua#L34-L44) |
 | `GetPowerSetting()` | `-> boolean` | 返回当前供电布尔。[实现](../../../raw/current/scripts/components/archivemanager.lua#L46-L48) |
-| `ARCHIVES_ENERGIZED` | 世界状态标签 | 由本组件写入；`archive_orchestrina_main`、`archive_lockbox`、`archive_chandelier`、`vault_teleporter` 等按其状态改变行为。[声明](../../../raw/current/scripts/mainfunctions.lua#L2395) |
+| `ARCHIVES_ENERGIZED` | 世界状态标签 | 由本组件写入；`archive_orchestrina_main`、`archive_lockbox`、`archive_chandelier`、`vault_teleporter` 等按其状态改变行为。[声明](../../../raw/current/scripts/mainfunctions.lua#L2414) |
 | `arhivepoweron` / `arhivepoweroff` | 世界事件（TheWorld 上） | 供电变化通知；吊灯、档案装置、宝库传送门监听以刷新灯光/状态。[监听示例](../../../raw/current/scripts/prefabs/archive_chandelier.lua#L407-L408) |
 
 ## 典型接入

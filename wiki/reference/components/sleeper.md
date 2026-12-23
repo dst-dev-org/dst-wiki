@@ -1,12 +1,12 @@
 ---
 title: "sleeper"
 created: "2026-10-17"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "控制生物的日常睡眠测试、催眠累积与醒来，协同 Brain 和状态图；区别离屏休眠和玩家床具睡眠。"
 aliases: ["生物睡眠","催眠生物","夜行生物","睡眠抗性","sleeper"]
 tags: [component, creature, lifecycle, callback, ai]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/sleeper.lua","prefabs/rabbit.lua","prefabs/pigman.lua","stategraphs/SGrabbit.lua","stategraphs/SGpig.lua","stategraphs/commonstates.lua","entityscript.lua","scheduler.lua","mainfunctions.lua","modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -85,3 +85,4 @@ end)
 相关：[[reference/components/grogginess]]；[[reference/components/locomotor]]；[[reference/components/combat]]；[[reference/components/follower]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09-rest）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 stategraphs/commonstates.lua、entityscript.lua、mainfunctions.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 5 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

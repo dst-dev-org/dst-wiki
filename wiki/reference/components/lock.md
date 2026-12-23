@@ -1,12 +1,12 @@
 ---
 title: "lock"
 created: "2026-10-20"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "旧式锁的状态、卡住门禁、钥匙实体暂存与 GUID 恢复；区别类型匹配、动作成功和实际解锁。"
 aliases: ["服务端安全解锁探测杖底座", "锁内保留钥匙", "旧式锁", "lock"]
 tags: [component, callback, lifecycle, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/lock.lua", "components/key.lua", "prefabs/diviningrodbase.lua", "prefabs/diviningrod.lua", "componentactions.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：旧式目标锁记录 islocked／isstuck／locktype，留存钥匙实体并存 GUID；原底座用 MAXWELL 且起初卡住，ready 后才允许插入。[组件](../../../raw/current/scripts/components/lock.lua#L31-L46) [原配置](../../../raw/current/scripts/prefabs/diviningrodbase.lua#L65-L70) [就绪](../../../raw/current/scripts/prefabs/diviningrodbase.lua#L22-L29)
 - 优先使用：先 CompatableKey(keytype)（源码拼写如此）检查类型／卡住，再按实际场景 Unlock；需要消费型目标回调时比较 [[reference/components/klaussacklock]]，普通栅栏开关优先看 [[reference/components/activatable]]。[方法](../../../raw/current/scripts/components/lock.lua#L68-L94)
 - 重要副作用：Unlock 先改状态并调目标回调，再通知钥匙、拆一件／移出主人并 AddChild／RemoveFromScene；不销毁该钥匙。[解锁](../../../raw/current/scripts/components/lock.lua#L80-L94) [暂存](../../../raw/current/scripts/components/lock.lua#L114-L123)
-- 修改边界：服务端使用；Unlock 不检类型、不返回成功，UNLOCK 动作即使没改状态也可返回 true。原动作的重新上锁分支被注释，不能据组件方法假定玩家可点击取回。[动作](../../../raw/current/scripts/actions.lua#L3228-L3236)
+- 修改边界：服务端使用；Unlock 不检类型、不返回成功，UNLOCK 动作即使没改状态也可返回 true。原动作的重新上锁分支被注释，不能据组件方法假定玩家可点击取回。[动作](../../../raw/current/scripts/actions.lua#L3229-L3237)
 
 ## 关键接口
 
@@ -35,7 +35,7 @@ status: active
 | `TestForUnlock(key)`／`unlocktest` | 卡住返回 false；有自定义测试时由 fn(key,target) 自行执行，否则 Unlock(key)；不做类型检查，不透传成功结果。[方法](../../../raw/current/scripts/components/lock.lua#L126-L132) |
 | `OnSave`／`OnLoad`／`LoadPostPass` | 保存锁／卡住状态和钥匙 GUID／引用列表；恢复先重放 SetLocked，再设卡住状态，postpass 重连实体。不是只保存钥匙 Prefab 名。[存读](../../../raw/current/scripts/components/lock.lua#L148-L170) |
 
-`unlockable` 标签条件实际是 key 非 nil、islocked 为 true 且未卡住；与“已插入钥匙后自动可取回”的直觉不同。场景候选和物品候选分开读，不能用标签解释为通用门锁权限。[条件](../../../raw/current/scripts/components/lock.lua#L12-L28) [场景候选](../../../raw/current/scripts/componentactions.lua#L520-L523)
+`unlockable` 标签条件实际是 key 非 nil、islocked 为 true 且未卡住；与“已插入钥匙后自动可取回”的直觉不同。场景候选和物品候选分开读，不能用标签解释为通用门锁权限。[条件](../../../raw/current/scripts/components/lock.lua#L12-L28) [场景候选](../../../raw/current/scripts/componentactions.lua#L529-L532)
 
 ## 典型接入
 
@@ -69,7 +69,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **Unlock 返回 true／动作 true 就一定成功**：方法无成功返回，动作只看组件存在便可 true；先查状态和前提，不用返回值计算奖励。[方法](../../../raw/current/scripts/components/lock.lua#L80-L94) [动作](../../../raw/current/scripts/actions.lua#L3228-L3236)
+- **Unlock 返回 true／动作 true 就一定成功**：方法无成功返回，动作只看组件存在便可 true；先查状态和前提，不用返回值计算奖励。[方法](../../../raw/current/scripts/components/lock.lua#L80-L94) [动作](../../../raw/current/scripts/actions.lua#L3229-L3237)
 - **SetLocked(false) 等同插入钥匙**：不处理实体，且回调时旧状态尚未改变；OnLoad 也经过此回调。不能在回调里无条件重复奖励。[设置与加载](../../../raw/current/scripts/components/lock.lua#L135-L162)
 - **移除组件会自动归还钥匙**：OnRemoveFromEntity 只清标签；自定义目标删除／卸载需另外核验保留实体的去向，本页不声称自动发放。[清理](../../../raw/current/scripts/components/lock.lua#L49-L53)
 
@@ -81,3 +81,4 @@ end)
 - 结构检查：本批格式、来源、链接／锚点、大小与登记检查；完整事件例经已有 Full Moon Lua 5.1 syntax-only，检查不证明授权流程或旧装置可用。
 - 游戏运行：未运行；卡住／就绪、重复事件、钥匙归属转移、存读和宿主联动待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: modimport 拆分模组入口脚本
 created: 2026-12-03
-updated: 2026-12-03
+updated: "2026-12-20"
 type: api
 summary: 从模组根加载 Lua 文件，在调用入口的模组环境中执行，按运行时、世界生成和前端的加载边界选择导入位置。
 aliases: [modimport, MODROOT, env, GLOBAL, modmain, modworldgenmain, modservercreationmain, 拆分 modmain, 导入文件路径, 导入子脚本读取局部变量, 前端部分加载]
 tags: [modding, global, lifecycle, worldgen]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources: [mods.lua, modutil.lua, util.lua, main.lua, worldgen_main.lua, mainfunctions.lua, gamelogic.lua, modindex.lua, widgets/redux/modstab.lua, strict.lua]
 reliability: verified
 validation: source-reviewed
@@ -86,5 +86,6 @@ return probe.runs
 - 源码审阅（2026-12-03，Steam buildid 26797476）：核对环境注入和全局访问条件、`modimport` 与普通 `require` 的路径和执行环境、入口与导入的错误分支、三条加载路径和示例的日志预期。
 - 未覆盖具体阶段 API 清单、引擎文件加载器内部路径处理及初始化 Hook 的派发。
 - 未运行 DST。示例日志、前端和世界生成路径均按源码推导。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 mainfunctions.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 1 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/api/loading/index|模组加载 API]]。

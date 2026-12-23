@@ -1,12 +1,12 @@
 ---
 title: "inventoryitemmoisture"
 created: "2026-10-21"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "维护物品自身湿度、湿润标志与环境目标，区分角色湿度、容器暴露和外部控制。"
 aliases: ["物品湿度", "湿物品", "物品自动干燥", "暂停物品吸湿", "物品湿润回调", "inventoryitemmoisture"]
 tags: [component, item, lifecycle, network-sync, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/inventoryitemmoisture.lua", "components/inventoryitem.lua", "components/inventoryitem_replica.lua", "components/waterproofer.lua", "components/stackable.lua", "prefabs/inventoryitem_classified.lua", "prefabs/flint.lua", "prefabs/desiccant.lua", "tuning.lua", "entityscript.lua", "mainfunctions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -26,8 +26,8 @@ status: active
 
 | 接口／字段 | 参数与作用 | 条件与证据 |
 |---|---|---|
-| `inventoryitem:EnableMoisture(enable)` | false 移除；其余值在缺失时添加并 `AttachReplica` | 绑定后初始化 moisture=0、iswet=false；ComponentPostInit 发生在绑定前，不能提前写属性。[inventoryitem.lua:116](../../../raw/current/scripts/components/inventoryitem.lua#L116)、[inventoryitemmoisture.lua:74](../../../raw/current/scripts/components/inventoryitemmoisture.lua#L74)、[entityscript.lua:655](../../../raw/current/scripts/entityscript.lua#L655 |
-| `SetMoisture(value)`／`DoDelta(delta)` | 湿度点；钳制 `0..TUNING.MAX_WETNESS`，本 build 上限100 | 普通模式输入≥35变湿、≤15变干，中间保留旧标志；DoDelta 转交 setter。宿主 DryMoisture 等价设0。[inventoryitemmoisture.lua:146](../../../raw/current/scripts/components/inventoryitemmoisture.lua#L146)、[tuning.lua:88](../../../raw/current/scripts/tuning.lua#L88)、[:2930](../../../raw/current/scripts/tuning.lua#L2930) |
+| `inventoryitem:EnableMoisture(enable)` | false 移除；其余值在缺失时添加并 `AttachReplica` | 绑定后初始化 moisture=0、iswet=false；ComponentPostInit 发生在绑定前，不能提前写属性。[inventoryitem.lua:116](../../../raw/current/scripts/components/inventoryitem.lua#L116)、[inventoryitemmoisture.lua:74](../../../raw/current/scripts/components/inventoryitemmoisture.lua#L74)、[entityscript.lua:655-659](../../../raw/current/scripts/entityscript.lua#L655-L659 |
+| `SetMoisture(value)`／`DoDelta(delta)` | 湿度点；钳制 `0..TUNING.MAX_WETNESS`，本 build 上限100 | 普通模式输入≥35变湿、≤15变干，中间保留旧标志；DoDelta 转交 setter。宿主 DryMoisture 等价设0。[inventoryitemmoisture.lua:146](../../../raw/current/scripts/components/inventoryitemmoisture.lua#L146)、[tuning.lua:88](../../../raw/current/scripts/tuning.lua#L88)、[:2940](../../../raw/current/scripts/tuning.lua#L2940) |
 | `InheritMoisture(value, iswet)` | 复制数值与湿润历史 | 非普通 setter：中间区间按传入 iswet 决定；宿主有同名代理，拆堆会使用。[inventoryitemmoisture.lua:113](../../../raw/current/scripts/components/inventoryitemmoisture.lua#L113)、[stackable.lua:141](../../../raw/current/scripts/components/stackable.lua#L141 |
 | `SetExternallyControlled(bool)` | true 令目标等于当前值；false 恢复环境追随 | 不归零／取消任务，不拦截外部改值。[inventoryitemmoisture.lua:166](../../../raw/current/scripts/components/inventoryitemmoisture.lua#L166)、[:179](../../../raw/current/scripts/components/inventoryitemmoisture.lua#L179) |
 | `SetOnlyWetWhenSaturated(bool)` | true 时后续 setter 仅在值等于100时置湿 | 设置此开关本身不重算标志；OnLoad 直接恢复存档 wet，也不按开关重算。[inventoryitemmoisture.lua:150](../../../raw/current/scripts/components/inventoryitemmoisture.lua#L150)、[:170](../../../raw/current/scripts/components/inventoryitemmoisture.lua#L170)、[:251](../../../raw/current/scripts/components/inventoryitemmoisture.lua#L251) |
@@ -91,3 +91,4 @@ end)
 相关：[[reference/components/inventoryitem]]；[[reference/components/moisture]]；[[reference/components/waterproofer]]；[[reference/components/inventoryitemtemperature]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-05）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

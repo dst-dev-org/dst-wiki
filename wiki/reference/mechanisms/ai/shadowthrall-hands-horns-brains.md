@@ -1,12 +1,12 @@
 ---
 title: "墨荒双手与犄角行为树"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: mechanism
 summary: "查双手与犄角何时让同伴先攻、会怎样围住或追击同一目标、如何同步攻击冷却及吞食期间怎样追踪。"
 aliases: [shadowthrall_hands_brain, shadowthrall_horns_brain, 墨荒站位, 墨荒轮攻, 躁动行为树, 刮擦行为树, 墨荒待攻队形]
 tags: [mechanism, ai, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: [brains/shadowthrall_hands_brain.lua, brains/shadowthrall_horns_brain.lua, prefabs/shadowthrall_hands.lua, prefabs/shadowthrall_horns.lua, stategraphs/SGshadowthrall_hands.lua, stategraphs/SGshadowthrall_horns.lua, behaviourtree.lua, behaviours/chaseandattack.lua, components/combat.lua]
 reliability: verified
 validation: source-reviewed
@@ -30,11 +30,12 @@ status: active
 
 ## 冷却和队形何时写入
 
-- 第一次进入冲跑主态，或犄角拍击第 14 帧／跳扑第 10 帧，写本体 `lastattack` 并开始自身冷却。续跑、相应收招或吐出帧调用同一助手，可重置冷却而不再写 `lastattack`。助手把持有战斗组件的已追踪同伴冷却改为该同伴原剩余值与 1 秒的较大值，有当前敌人时还对同伴尝试设同一目标；不是保证设敌成功。召唤态直接跳过该队伍助手。[双手助手](../../../../raw/current/scripts/stategraphs/SGshadowthrall_hands.lua#L107-L156) [双手首次与续跑](../../../../raw/current/scripts/stategraphs/SGshadowthrall_hands.lua#L391-L417) [犄角助手](../../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L212-L261) [犄角拍击](../../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L1002-L1023) [犄角跳扑](../../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L611-L622) [犄角吞吐](../../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L879-L925) [冷却组件](../../../../raw/current/scripts/components/combat.lua#L128-L146) [设敌门](../../../../raw/current/scripts/components/combat.lua#L473-L482)
+- 第一次进入冲跑主态，或犄角拍击第 14 帧／跳扑第 10 帧，写本体 `lastattack` 并开始自身冷却。续跑、相应收招或吐出帧调用同一助手，可重置冷却而不再写 `lastattack`。助手把持有战斗组件的已追踪同伴冷却改为该同伴原剩余值与 1 秒的较大值，有当前敌人时还对同伴尝试设同一目标；不是保证设敌成功。召唤态直接跳过该队伍助手。[双手助手](../../../../raw/current/scripts/stategraphs/SGshadowthrall_hands.lua#L107-L156) [双手首次与续跑](../../../../raw/current/scripts/stategraphs/SGshadowthrall_hands.lua#L391-L417) [犄角助手](../../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L212-L261) [犄角拍击](../../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L1002-L1023) [犄角跳扑](../../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L611-L622) [犄角吞吐](../../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L879-L925) [冷却组件](../../../../raw/current/scripts/components/combat.lua#L126-L144) [设敌门](../../../../raw/current/scripts/components/combat.lua#L471-L480)
 - 敌人和至少一个同伴都存在时，先用敌人向本体的方位记下自身角度，只有一个同伴时给它相反的角度。两个同伴用 `+120°`／`−120°` 两个位，比较两种配法的转角差之和，取较小的配法，平手进入后支；失去所需引用时只清自身队形字段。普通出场入态写一次 `lastattack`；读档若本体没有该记录，收其已追踪且带图的伙伴，再随机给本体及这些伙伴写 `当前时间−序号`，以恢复让轮所需排序。[双手队形](../../../../raw/current/scripts/stategraphs/SGshadowthrall_hands.lua#L132-L156) [犄角队形](../../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L237-L261) [出场记时](../../../../raw/current/scripts/stategraphs/SGshadowthrall_hands.lua#L199-L209) [犄角出场记时](../../../../raw/current/scripts/stategraphs/SGshadowthrall_horns.lua#L321-L331) [双手读档](../../../../raw/current/scripts/prefabs/shadowthrall_hands.lua#L102-L119) [犄角读档](../../../../raw/current/scripts/prefabs/shadowthrall_horns.lua#L96-L113)
 
 ## 验证记录
 
 - Steam build 26474873 核实际装载、优先顺序、同目标判定、冷却及存档后还原排序。未实机验证连续吞食、三队同时重选或不同地形下的绕行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/mechanisms/ai/shadow-creatures-index|梦魇与暗影生物行为树]]。

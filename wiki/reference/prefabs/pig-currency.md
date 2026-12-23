@@ -1,12 +1,12 @@
 ---
 title: "猪王货币（pig_coin／pig_token）"
 created: "2026-11-12"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: prefab
 summary: "猪王掷金小游戏两件套：金腰带（pig_token）由猪携带（初始 1%、猪年 50%），忠诚满 90% 会丢给领袖，交给猪王开启小游戏；猪鼻铸币（pig_coin）是小游戏的非猪年奖励（每场按级数合计 0/2/4/6 枚，玩家轮换接取），右键投掷召唤一名精英猪斗士随从并消耗一枚。两者金价均为 0：猪王只收金腰带。本页兼 tradable 金值链主章节。"
 aliases: ["pig_coin", "pig_token", "猪鼻铸币", "金腰带", "Clout Snout", "Golden Belt", "猪王货币", "猪王小游戏", "猪币"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/pig_coin.lua", "prefabs/pig_token.lua", "prefabs/pigking.lua", "prefabs/pigman.lua", "brains/pigbrain.lua", "prefabs/bundle.lua", "components/spellcaster.lua", "components/trader.lua", "components/tradable.lua", "componentactions.lua", "stategraphs/SGwilson.lua", "constants.lua", "tuning.lua", "prefabs/heatrock.lua", "prefabs/cutstone.lua", "prefabs/refined_dust.lua", "prefabs/egg.lua", "prefabs/goldnugget.lua", "prefabs/vault_pillar_guard_pieces.lua", "prefabs/dumbbells.lua", "prefabs/inv_rocks.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -29,7 +29,7 @@ status: active
 | `pig_coin`（猪鼻铸币） | `fn`：公共端实体＋`MakeInventoryPhysics`＋bank/build `pig_coin`＋`cointosscast` 标签＋浮水（small）＋`scrapbook_specialinfo = "PIGCOIN"` → 主模拟 `fxcolour`/`castsound`＋`stackable`（40）＋`spellcaster`（见下）＋`tradable`＋`inspectable`＋`inventoryitem`＋`MakeHauntableLaunch`＋闪光循环（[无休眠检查](../../../raw/current/scripts/prefabs/pig_coin.lua#L16-L22)） | 声明依赖 `cointosscastfx`/`cointosscastfx_mount`/`pigelitefighter1-4`；无燃值；`goldvalue` 未设＝0。[工厂](../../../raw/current/scripts/prefabs/pig_coin.lua#L48-L97)、[注册](../../../raw/current/scripts/prefabs/pig_coin.lua#L99-L99) |
 | `pig_token`（金腰带） | `fn`：公共端实体＋`MakeInventoryPhysics`＋bank/build `pig_token`＋浮水（med, 0.71）＋`scrapbook_specialinfo = "PIGTOKEN"` → 主模拟 `stackable`（40）＋`MakeSmallBurnable`（`SMALL_BURNTIME`＝1/4 时段）＋`MakeSmallPropagator`＋`tradable`＋`inspectable`＋`inventoryitem`＋`MakeHauntableLaunch` | 无标签（`pig_token` 判定走 prefab 名）；`goldvalue` 未设＝0；可燃可延烧。[工厂](../../../raw/current/scripts/prefabs/pig_token.lua#L6-L45)、[注册](../../../raw/current/scripts/prefabs/pig_token.lua#L47-L47) |
 
-名称经简中 .po 核验：`PIG_COIN`＝猪鼻铸币（[po](../../../raw/current/scripts/languages/chinese_s.po#L347035-L347037)）、`PIG_TOKEN`＝金腰带（[po](../../../raw/current/scripts/languages/chinese_s.po#L347040-L347042)）。
+名称经简中 .po 核验：`PIG_COIN`＝猪鼻铸币（[po](../../../raw/current/scripts/languages/chinese_s.po#L349740-L349742)）、`PIG_TOKEN`＝金腰带（[po](../../../raw/current/scripts/languages/chinese_s.po#L349745-L349747)）。
 
 ## 金腰带链（携带 → 开局）
 
@@ -42,7 +42,7 @@ status: active
 
 ## 猪鼻铸币链（召唤 → 消耗）
 
-`pig_coin` 带 `cointosscast` 标签＋`spellcaster`（`canusefrominventory`＝可背包直接右键、`canuseontargets`＝可对移动目标施放、`canonlyuseonlocomotorspvp`＝目标限自己或非 PvP 限制组合，[设置](../../../raw/current/scripts/prefabs/pig_coin.lua#L80-L84)）。施放经 `ACTIONS.CASTSPELL` 路由到 `cointosscastspell` 状态（[路由](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1303-L1315)、[状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16364-L16408)：投币动画＋`cointosscastfx(_mount)`＋施法光，53 帧 `PerformBufferedAction`、70 帧解锁控制）。`spellfn`（[实现](../../../raw/current/scripts/prefabs/pig_coin.lua#L24-L46)）：
+`pig_coin` 带 `cointosscast` 标签＋`spellcaster`（`canusefrominventory`＝可背包直接右键、`canuseontargets`＝可对移动目标施放、`canonlyuseonlocomotorspvp`＝目标限自己或非 PvP 限制组合，[设置](../../../raw/current/scripts/prefabs/pig_coin.lua#L80-L84)）。施放经 `ACTIONS.CASTSPELL` 路由到 `cointosscastspell` 状态（[路由](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1309-L1321)、[状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16440-L16484)：投币动画＋`cointosscastfx(_mount)`＋施法光，53 帧 `PerformBufferedAction`、70 帧解锁控制）。`spellfn`（[实现](../../../raw/current/scripts/prefabs/pig_coin.lua#L24-L46)）：
 
 - 有施法者时，先在其位置随机生成一名 `pigelitefighter1`～`pigelitefighter4`，骑乘时将实体置于 3 单位高度。设置施法者为领袖后再找附近落点并进入 `spawnin`。
 - **消耗一枚**：从堆叠取一枚移除（`stackable:Get():Remove()`），单枚直接 `Remove`。
@@ -53,7 +53,7 @@ status: active
 
 对猪王（`trader` 组件＋"trader"标签，[接线](../../../raw/current/scripts/prefabs/pigking.lua#L686-L691)）递物的完整分支：
 
-1. **动作入列**：手持物必须有 `tradable` 组件且目标带 "trader" 标签才出现 GIVE 选项（[componentactions.lua#L1860-L1868](../../../raw/current/scripts/componentactions.lua#L1860-L1868)）——无 `tradable` 的物品（如 [[reference/prefabs/horseshoe]]）连递物动作都没有。
+1. **动作入列**：手持物必须有 `tradable` 组件且目标带 "trader" 标签才出现 GIVE 选项（[componentactions.lua#L1869-L1877](../../../raw/current/scripts/componentactions.lua#L1869-L1877)）——无 `tradable` 的物品（如 [[reference/prefabs/horseshoe]]）连递物动作都没有。
 2. **可递测试**：`AbleToAcceptTest` 对金腰带走 `CanStartMinigame` 门禁（失败带 `PIGKINGGAME_*` 拒绝原因），其余物品直接放行（[测试](../../../raw/current/scripts/prefabs/pigking.lua#L587-L596)）。
 3. **验收**：`AcceptTest`——鱼人（merm）只收金腰带；其余要求 `tradable.goldvalue > 0`，或万圣活动期 `halloweencandyvalue > 0`，或 prefab 为 `pig_token`（[验收](../../../raw/current/scripts/prefabs/pigking.lua#L598-L606)）。`goldvalue` 组件默认 0（[tradable.lua#L3](../../../raw/current/scripts/components/tradable.lua#L3-L3)），未设即视为 0。
 4. **收下结算**（[OnGetItemFromPlayer](../../../raw/current/scripts/prefabs/pigking.lua#L572-L581)）：`goldvalue > 0` 或万圣糖果件 → 2/3 秒后 `ontradeforgold`：**吐 `goldnugget` × goldvalue（每点 1 枚）**（[吐金](../../../raw/current/scripts/prefabs/pigking.lua#L74-L78)）＋投出 `tradefor` 清单物品（杂件换棋子草图，[投放](../../../raw/current/scripts/prefabs/pigking.lua#L80-L88)）＋万圣期另发糖果（`值 or 1 ＋ rand(2) ＋ 2`，穿戏服再 `+rand(4)+2`，[糖果](../../../raw/current/scripts/prefabs/pigking.lua#L90-L126)）；`pig_token` → 开小游戏（上节）。
@@ -90,5 +90,7 @@ rocktribute 对照（上贡链，与 goldvalue 独立）：vault 守卫件 18、
 - 游戏运行：未运行。数值均为源码值。
 
 相关：[[reference/prefabs/trinkets|奇珍杂件族（goldvalue 最大用户）]]、[[reference/prefabs/antliontrinket|沙滩玩具]]、[[reference/prefabs/cotl-trinket|红眼冠]]、[[reference/prefabs/horseshoe|幸运马蹄铁]]、[[reference/prefabs/basic-mineral-materials|幸运金块]]、[[reference/prefabs/yotr-token|挑战手套（YOT 代币先例）]]。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/collectibles-index|货币、收藏与装饰]]、[[index/reference/prefabs/index|Prefab 索引]]。

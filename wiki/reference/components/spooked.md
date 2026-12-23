@@ -1,12 +1,12 @@
 ---
 title: spooked
 created: "2026-10-23"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "复用万圣夜的工作惊吓积累，区分个人蝙蝠幻象、通用惊吓特效、角色动作和精神损失。"
 aliases: ["spooked", "砍树惊吓", "采矿惊吓", "挖坟惊吓", "万圣夜蝙蝠幻象", "TryCustomSpook"]
 tags: [component, callback, event, state-machine, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/spooked.lua", "components/age.lua", "actions.lua", "prefabs/player_common.lua", "prefabs/player_common_extensions.lua", "stategraphs/SGwilson.lua", "prefabs/battreefx.lua", "prefabs/spooked_fx.lua", "prefabs/rocks.lua", "prefabs/mound.lua", "componentutil.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,9 +17,9 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：为工作者积累惊吓量，抽中时生成特效并延迟发送 `spooked`；原版在万圣夜活动期间给玩家服务端挂载并注册精神响应。不是持续精神光环，也不是树精或敌人的恐惧 AI。[定义:37](../../../raw/current/scripts/components/spooked.lua#L37)、[玩家挂载:2746](../../../raw/current/scripts/prefabs/player_common.lua#L2746)、[服务端分界:2613](../../../raw/current/scripts/prefabs/player_common.lua#L2613)
+- 职责与适用：为工作者积累惊吓量，抽中时生成特效并延迟发送 `spooked`；原版在万圣夜活动期间给玩家服务端挂载并注册精神响应。不是持续精神光环，也不是树精或敌人的恐惧 AI。[定义:37](../../../raw/current/scripts/components/spooked.lua#L37)、[玩家挂载:2747](../../../raw/current/scripts/prefabs/player_common.lua#L2747)、[服务端分界:2614](../../../raw/current/scripts/prefabs/player_common.lua#L2614)
 - 优先使用：原版树木工作走 `Spook(source)`；自定义工作场景参考 `TryCustomSpook(source, fxprefab, mult)` 的采矿／挖掘调用。两者积累公式不同，不可照搬倍率。[Spook:69](../../../raw/current/scripts/components/spooked.lua#L69)、[自定义:102](../../../raw/current/scripts/components/spooked.lua#L102)
-- 重要副作用：触发后清空积累，给自身排入带 `{source = source}` 的事件；SG 惊吓动作和精神损失是两个独立消费者，特效已生成不代表动作一定执行。[事件:65](../../../raw/current/scripts/components/spooked.lua#L65)、[SG 门禁:2413](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2425)、[精神监听:895](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L895)
+- 重要副作用：触发后清空积累，给自身排入带 `{source = source}` 的事件；SG 惊吓动作和精神损失是两个独立消费者，特效已生成不代表动作一定执行。[事件:65](../../../raw/current/scripts/components/spooked.lua#L65)、[SG 门禁:2431](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2431)、[精神监听:895](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L895)
 - 修改边界：复用已有玩家组件；组件缺失时不擅自补挂并假定活动行为齐全。普通 `Spook` 依赖源码内固定树种／生长阶段映射，自定义 Prefab 不会自动匹配。[映射:1](../../../raw/current/scripts/components/spooked.lua#L1)、[匹配:79](../../../raw/current/scripts/components/spooked.lua#L79)
 
 ## 关键接口
@@ -50,16 +50,16 @@ status: active
 
 | 需求模式 | 原版接入 | 选择与生效边界 |
 |---|---|---|
-| 每次成功砍树后尝试 | `ACTIONS.CHOP` 在成功工作且目标仍有效后 `Spook(target)`。[actions.lua:1748](../../../raw/current/scripts/actions.lua#L1748 | 普通接口还要求目标是旧生长阶段 4，或仍可 CHOP；怪树先返回。树种必须有映射；失败筛选之前积累已增加。[筛选:75](../../../raw/current/scripts/components/spooked.lua#L75) |
-| 采矿破坏外观变档才尝试 | 岩石变为 med／low 且动画有变化时，自定义蜘蛛 FX，分别用 HIGH／LOW 倍率。[rocks.lua:183](../../../raw/current/scripts/prefabs/rocks.lua#L183 | 不是每次敲击；当前 HIGH=0.315、LOW=0.1，基准是自定义的 100。[tuning.lua:9034](../../../raw/current/scripts/tuning.lua#L9034 |
-| 挖坟工作完成后尝试 | 坟丘回调检查工作者组件，传 `spooked_worms_fx` 与 DIG 倍率。[mound.lua:123](../../../raw/current/scripts/prefabs/mound.lua#L123 | DIG=0.456；FX 是预制物资源，不是动画名称。[常量:9036](../../../raw/current/scripts/tuning.lua#L9037)、[FX 注册:53](../../../raw/current/scripts/prefabs/spooked_fx.lua#L53) |
+| 每次成功砍树后尝试 | `ACTIONS.CHOP` 在成功工作且目标仍有效后 `Spook(target)`。[actions.lua:1749](../../../raw/current/scripts/actions.lua#L1749 | 普通接口还要求目标是旧生长阶段 4，或仍可 CHOP；怪树先返回。树种必须有映射；失败筛选之前积累已增加。[筛选:75](../../../raw/current/scripts/components/spooked.lua#L75) |
+| 采矿破坏外观变档才尝试 | 岩石变为 med／low 且动画有变化时，自定义蜘蛛 FX，分别用 HIGH／LOW 倍率。[rocks.lua:183](../../../raw/current/scripts/prefabs/rocks.lua#L183 | 不是每次敲击；当前 HIGH=0.315、LOW=0.1，基准是自定义的 100。[tuning.lua:9070](../../../raw/current/scripts/tuning.lua#L9070 |
+| 挖坟工作完成后尝试 | 坟丘回调检查工作者组件，传 `spooked_worms_fx` 与 DIG 倍率。[mound.lua:123](../../../raw/current/scripts/prefabs/mound.lua#L123 | DIG=0.456；FX 是预制物资源，不是动画名称。[常量:9072](../../../raw/current/scripts/tuning.lua#L9072)、[FX 注册:53](../../../raw/current/scripts/prefabs/spooked_fx.lua#L53) |
 
 ### 视觉、动作与精神分别由谁负责
 
 - **个人蝙蝠幻象**：普通 Spook 调 `SetViewerAndAnim(player, anim)`，`battreefx` 用 classified target 指向该玩家；客户端排 `batspooked` 以触发蝙蝠覆盖层。这个客户端事件不同于服务端 `spooked`。[配置:41](../../../raw/current/scripts/prefabs/battreefx.lua#L41)、[覆盖层事件:33](../../../raw/current/scripts/prefabs/battreefx.lua#L33)、[客户端工厂:73](../../../raw/current/scripts/prefabs/battreefx.lua#L73)
 - **通用蜘蛛／虫子特效**：自定义接口只 SpawnPrefab／定位，不设置个人 viewer；已核验 FX 是带 Network 的普通实体，播放动画后移除，不承诺只让被吓者看见。[生成:110](../../../raw/current/scripts/components/spooked.lua#L110)、[FX 工厂:20](../../../raw/current/scripts/prefabs/spooked_fx.lua#L20)、[移除:44](../../../raw/current/scripts/prefabs/spooked_fx.lua#L44)
-- **动作响应**：SGwilson 收到 `spooked` 时检查非 busy、未死、未骑乘、未装备 `spook_protection`；通过才进入状态，停止移动、清动作、播放动画并暂停客户端预测。[门禁:2413](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2425)、[状态:15130](../../../raw/current/scripts/stategraphs/SGwilson.lua#L15142)
-- **精神损失**：玩家另外监听同一事件，若非 no_sanity 模式且当时没装备 `spook_protection`，1.35 秒后扣 `TUNING.SANITY_SMALL`；这条监听不检查 SG 的 busy／骑乘条件。仅有视觉效果、或仅拒绝状态切换，都不能等同免扣精神。[精神回调:893-903](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L893-L903)、[挂载监听:2746](../../../raw/current/scripts/prefabs/player_common.lua#L2746)
+- **动作响应**：SGwilson 收到 `spooked` 时检查非 busy、未死、未骑乘、未装备 `spook_protection`；通过才进入状态，停止移动、清动作、播放动画并暂停客户端预测。[门禁:2431](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2431)、[状态:15230](../../../raw/current/scripts/stategraphs/SGwilson.lua#L15230)
+- **精神损失**：玩家另外监听同一事件，若非 no_sanity 模式且当时没装备 `spook_protection`，1.35 秒后扣 `TUNING.SANITY_SMALL`；这条监听不检查 SG 的 busy／骑乘条件。仅有视觉效果、或仅拒绝状态切换，都不能等同免扣精神。[精神回调:893-903](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L893-L903)、[挂载监听:2747](../../../raw/current/scripts/prefabs/player_common.lua#L2747)
 
 ## 常见陷阱与限制
 
@@ -81,3 +81,4 @@ status: active
 相关：[[reference/components/sanity]]、[[reference/components/workable]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09-rest）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

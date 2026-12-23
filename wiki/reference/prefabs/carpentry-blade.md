@@ -1,12 +1,12 @@
 ---
 title: "月光玻璃锯片（carpentry_blade_moonglass）"
 created: "2026-11-14"
-updated: "2026-11-16"
+updated: "2026-12-20"
 type: prefab
 summary: "carpentry_blades.lua 的 MakeBlade 工厂产物：由 material 拼出注册名与 build_override 的锯片，只能作为锯马（carpentry_station）的刀片装配件，交入后把制作站科技树从 CARPENTRY 2 级换成 3 级并覆写动画 build；不堆叠、不可装备、落水即沉。"
 aliases: ["carpentry_blade_moonglass", "carpentry_blades", "月光玻璃锯片", "Moon Glass Saw Blade", "锯片", "锯马刀片", "木工台刀片"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/carpentry_blades.lua", "prefabs/carpentry_station.lua", "techtree.lua", "mods.lua", "mainfunctions.lua", "components/inventoryitem.lua", "components/inventoryitemholder.lua", "components/inventoryitem_replica.lua", "components/prototyper.lua", "components/workable.lua", "componentactions.lua", "standardcomponents.lua", "recipes.lua", "recipes_filter.lua", "tuning.lua", "constants.lua", "prefablist.lua", "scrapbook_prefabs.lua", "screens/redux/scrapbookdata.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -30,11 +30,11 @@ size_class: simple
 | `carpentry_blade_moonglass` | `MakeBlade("moonglass", "CARPENTRY_STATION_STONE")`：注册名 `"carpentry_blade_"..material`、`build_override = "carpentry_station_"..material.."_build"`、资产 `anim/carpentry_blade_moonglass.zip`＋`anim/carpentry_station_moonglass_build.zip`（注册名与 `BANK_NAME` 相同时不重复加第三份）。工厂首行 `assert(TUNING.PROTOTYPER_TREES[tech_level] ~= nil)` | 唯一实例；`BANK_NAME = "carpentry_blade_moonglass"` 是**硬编码常量**，所有材质共用同一 bank，只有 build 按材质拼名。[命名](../../../raw/current/scripts/prefabs/carpentry_blades.lua#L3-L18)、[断言](../../../raw/current/scripts/prefabs/carpentry_blades.lua#L6) |
 | 共同初始化 | 实体基础＋`MakeInventoryPhysics` → `SetBank(BANK_NAME)`／`SetBuild(name)`／`PlayAnimation("idle")` → 标签 `carpentry_blade` → `SetPristine` 端分界 → 主模拟：`scrapbook_adddeps = { "carpentry_station" }`、`blade_tech_tree = TUNING.PROTOTYPER_TREES[tech_level]`、`build_override`、`inspectable`、`inventoryitem:SetSinks(true)`、`MakeHauntableLaunch` | 客户端只到 `SetPristine`；`blade_tech_tree` 与 `build_override` 是**主模拟字段**，由锯马在同一端读取。[BladeFn](../../../raw/current/scripts/prefabs/carpentry_blades.lua#L20-L54)、[端分界](../../../raw/current/scripts/prefabs/carpentry_blades.lua#L35-L39) |
 
-名称与文案核验（简中 `.po` 的 `msgctxt`）：`STRINGS.NAMES.CARPENTRY_BLADE_MOONGLASS`＝月光玻璃锯片（Moon Glass Saw Blade）；配方描述 `RECIPE_DESC.CARPENTRY_BLADE_MOONGLASS`＝当普通刀片无法切割时使用。；检视语 `DESCRIBE.CARPENTRY_BLADE_MOONGLASS`＝就像我的头脑一样，剃刀般锋利！；图鉴特殊说明 `SCRAPBOOK.SPECIALINFO.CARPENTRY_BLADE_MOONGLASS`＝可以装备在锯马上，用来建造新的东西。[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L340709-L340712)、[RECIPE_DESC](../../../raw/current/scripts/languages/chinese_s.po#L356360-L356362)、[DESCRIBE](../../../raw/current/scripts/languages/chinese_s.po#L10569-L10572)、[SCRAPBOOK.SPECIALINFO](../../../raw/current/scripts/languages/chinese_s.po#L361405-L361407)
+名称与文案核验（简中 `.po` 的 `msgctxt`）：`STRINGS.NAMES.CARPENTRY_BLADE_MOONGLASS`＝月光玻璃锯片（Moon Glass Saw Blade）；配方描述 `RECIPE_DESC.CARPENTRY_BLADE_MOONGLASS`＝当普通刀片无法切割时使用。；检视语 `DESCRIBE.CARPENTRY_BLADE_MOONGLASS`＝就像我的头脑一样，剃刀般锋利！；图鉴特殊说明 `SCRAPBOOK.SPECIALINFO.CARPENTRY_BLADE_MOONGLASS`＝可以装备在锯马上，用来建造新的东西。[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L343359-L343362)、[RECIPE_DESC](../../../raw/current/scripts/languages/chinese_s.po#L359120-L359122)、[DESCRIBE](../../../raw/current/scripts/languages/chinese_s.po#L10629-L10632)、[SCRAPBOOK.SPECIALINFO](../../../raw/current/scripts/languages/chinese_s.po#L364215-L364217)
 
 文件名与注册名不一致：文件 `prefabs/carpentry_blades.lua`（复数）只注册 `carpentry_blade_moonglass`，源码行尾自带一行注释 `-- For searching: "carpentry_blade_moonglass"` 就是为检索留的。[注册行](../../../raw/current/scripts/prefabs/carpentry_blades.lua#L59)
 
-获取途径：`Recipe2("carpentry_blade_moonglass")`＝月光玻璃 6 ＋月蛾 1，`TECH.CELESTIAL_THREE`，带 `nounlock = true`。`nounlock` 的两个实际效果：①不生成蓝图（`blueprint.lua` 的 `CanBlueprintSpecificRecipe` 直接排除 nounlock）；②制作站不会把它写进“已解锁配方”（`Builder:UnlockRecipe` 跳过 nounlock，因而也没有解锁的理智奖励）。配方列在 `CRAFTING_STATION` 制作分类的 `----MOON_ALTAR-----` 注释段里，能造出来靠的是站在提供 `CELESTIAL = 3` 的制作站旁（`MOON_ALTAR_FULL` 与 `MOONORB_UPGRADED` 两棵科技树都是 3 级）。[配方](../../../raw/current/scripts/recipes.lua#L841)、[分类](../../../raw/current/scripts/recipes_filter.lua#L431-L435)、[蓝图排除](../../../raw/current/scripts/prefabs/blueprint.lua#L62-L66)、[解锁跳过](../../../raw/current/scripts/components/builder.lua#L463-L473)、[科技树](../../../raw/current/scripts/tuning.lua#L1288-L1298)
+获取途径：`Recipe2("carpentry_blade_moonglass")`＝月光玻璃 6 ＋月蛾 1，`TECH.CELESTIAL_THREE`，带 `nounlock = true`。`nounlock` 的两个实际效果：①不生成蓝图（`blueprint.lua` 的 `CanBlueprintSpecificRecipe` 直接排除 nounlock）；②制作站不会把它写进“已解锁配方”（`Builder:UnlockRecipe` 跳过 nounlock，因而也没有解锁的理智奖励）。配方列在 `CRAFTING_STATION` 制作分类的 `----MOON_ALTAR-----` 注释段里，能造出来靠的是站在提供 `CELESTIAL = 3` 的制作站旁（`MOON_ALTAR_FULL` 与 `MOONORB_UPGRADED` 两棵科技树都是 3 级）。[配方](../../../raw/current/scripts/recipes.lua#L841)、[分类](../../../raw/current/scripts/recipes_filter.lua#L437-L441)、[蓝图排除](../../../raw/current/scripts/prefabs/blueprint.lua#L62-L66)、[解锁跳过](../../../raw/current/scripts/components/builder.lua#L463-L473)、[科技树](../../../raw/current/scripts/tuning.lua#L1298-L1308)
 
 ## 关联机制导航
 
@@ -43,11 +43,11 @@ size_class: simple
 | 组件：inventoryitem | 物品可入栏；`SetSinks(true)` 让它在落地且脚下不可通行（水面／虚空）时下沉 | 主模拟设置；`sinks` 默认 `false` | [[reference/components/inventoryitem#关键接口]]；[接线](../../../raw/current/scripts/prefabs/carpentry_blades.lua#L48-L49)、[默认值](../../../raw/current/scripts/components/inventoryitem.lua#L75)、[`SetSinks`](../../../raw/current/scripts/components/inventoryitem.lua#L310-L317) |
 | 组件：inspectable | 主模拟挂载；检视名走 `NAMES` 键，图鉴说明走 `SCRAPBOOK.SPECIALINFO` | 主模拟 | [[reference/components/inspectable#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/carpentry_blades.lua#L46) |
 | 宿主：carpentry_station（锯马） | `inventoryitemholder:SetAllowedTags({ "carpentry_blade" })` 只按标签收件（另要求物品有 `inventoryitem`、持有器可收）；`OnBladeGiven` 读 `item.blade_tech_tree` 与 `item.build_override`，任一为 nil 就 `TakeItem` 退还——这会触发已接线的 `OnBladeTaken`；`prototyper` 仍在时把 `prototyper.trees` 写回默认 `CARPENTRY_STATION`，`prototyper` 为 nil 时只能按字段清 `build_override` | 主模拟；两个字段由物品侧写入 | [过滤与回调](../../../raw/current/scripts/prefabs/carpentry_station.lua#L193-L196)、[交入](../../../raw/current/scripts/prefabs/carpentry_station.lua#L114-L126)、[退件回调](../../../raw/current/scripts/components/inventoryitemholder.lua#L165-L210) |
-| 数据：`TUNING.PROTOTYPER_TREES.CARPENTRY_STATION_STONE` | `TechTree.Create({ CARPENTRY = 3 })`；与 `CARPENTRY_STATION`（`CARPENTRY = 2`）成对，交入／取回在两个键之间切换 | 常量表；改档位即改装配效果 | [树定义](../../../raw/current/scripts/tuning.lua#L1456-L1462) |
-| 动作／交互：GIVE 到 `inventoryitemholder_give` | 锯马没装刀片时 `inventoryitemholder` 自动加 `inventoryitemholder_give` 标签，组件动作据此给 GIVE 候选；装好后加 `inventoryitemholder_take` 改出取回动作 | 服务端标签镜像 | [[reference/components/inventoryitemholder#关键接口]]；[标签](../../../raw/current/scripts/components/inventoryitemholder.lua#L1-L18)、[候选](../../../raw/current/scripts/componentactions.lua#L1443) |
-| 关系：`scrapbook_adddeps = { "carpentry_station" }` | 图鉴里把锯马列为相关依赖；由调试/图鉴生成端读 `t.scrapbook_adddeps` 并入 deps | 仅图鉴展示，不生成实体 | [声明](../../../raw/current/scripts/prefabs/carpentry_blades.lua#L1)、[消费](../../../raw/current/scripts/debugcommands.lua#L3549-L3557) |
+| 数据：`TUNING.PROTOTYPER_TREES.CARPENTRY_STATION_STONE` | `TechTree.Create({ CARPENTRY = 3 })`；与 `CARPENTRY_STATION`（`CARPENTRY = 2`）成对，交入／取回在两个键之间切换 | 常量表；改档位即改装配效果 | [树定义](../../../raw/current/scripts/tuning.lua#L1466-L1472) |
+| 动作／交互：GIVE 到 `inventoryitemholder_give` | 锯马没装刀片时 `inventoryitemholder` 自动加 `inventoryitemholder_give` 标签，组件动作据此给 GIVE 候选；装好后加 `inventoryitemholder_take` 改出取回动作 | 服务端标签镜像 | [[reference/components/inventoryitemholder#关键接口]]；[标签](../../../raw/current/scripts/components/inventoryitemholder.lua#L1-L18)、[候选](../../../raw/current/scripts/componentactions.lua#L1452) |
+| 关系：`scrapbook_adddeps = { "carpentry_station" }` | 图鉴里把锯马列为相关依赖；由调试/图鉴生成端读 `t.scrapbook_adddeps` 并入 deps | 仅图鉴展示，不生成实体 | [声明](../../../raw/current/scripts/prefabs/carpentry_blades.lua#L1)、[消费](../../../raw/current/scripts/debugcommands.lua#L3550-L3558) |
 | 关联 Prefab：`carpentry_station` | 宿主；`Prefab(...,prefabs)` 的依赖数组在本文件未给，锯马注册在自己的文件里 | 依赖声明不等于生成 | [锯马注册](../../../raw/current/scripts/prefabs/carpentry_station.lua#L212-L213) |
-| 数据：图鉴条目 | `scrapbook_prefabs` 与 `scrapbookdata` 都有 `carpentry_blade_moonglass` 条目（`type="item"`、`deps` 含锯马／月蛾／月玻璃） | 生成期静态数据 | [白名单](../../../raw/current/scripts/scrapbook_prefabs.lua#L1778)、[数据行](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L262) |
+| 数据：图鉴条目 | `scrapbook_prefabs` 与 `scrapbookdata` 都有 `carpentry_blade_moonglass` 条目（`type="item"`、`deps` 含锯马／月蛾／月玻璃） | 生成期静态数据 | [白名单](../../../raw/current/scripts/scrapbook_prefabs.lua#L1778)、[数据行](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L263) |
 | 资源：`anim/carpentry_blade_moonglass.zip`、`anim/carpentry_station_moonglass_build.zip` | 前者是物品本体（bank 名同），后者是锯马装上后覆写的动画 build | 声明即使用；`AddOverrideBuild` 在宿主端 | [assets](../../../raw/current/scripts/prefabs/carpentry_blades.lua#L11-L18)、[覆写](../../../raw/current/scripts/prefabs/carpentry_station.lua#L125) |
 
 ## 典型接入
@@ -108,6 +108,7 @@ return Prefab(NAME, fn, {
 - 名称核验：`chinese_s.po` 的 `NAMES.CARPENTRY_BLADE_MOONGLASS`＝月光玻璃锯片；`NAMES.CARPENTRY_BLADE`（无材质后缀）无条目，说明没有第二个注册名共用该名称键。
 - 否定断言范围："不堆叠／不可装备"依据是 `BladeFn`（L20-L54）完整读取无 `stackable`／`equippable`；"唯一实例"依据是 `carpentry_blades.lua` 文件尾只有一次 `MakeBlade` 调用，且全 `scripts/` 检索 `carpentry_blade` 仅命中该文件与消费端。
 - 游戏运行：未运行。未覆盖：`AddOverrideBuild` 的实际外观、交入／取回动画、锯马燃烧后刀片去向、多人同时交入。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

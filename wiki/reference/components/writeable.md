@@ -1,12 +1,12 @@
 ---
 title: "writeable"
 created: "2026-10-20"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "牌子等实体的单写入者会话、文本提交／保存与编辑界面协作；区分直接赋字、提交和自动关闭距离。"
 aliases: ["木牌编辑保持五单位距离", "牌子题字", "文本提交与编辑会话", "writeable"]
 tags: [component, ui, callback, lifecycle, network-sync, actions]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/writeable.lua", "components/writeable_replica.lua", "prefabs/homesign.lua", "writeables.lua", "actions.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -20,7 +20,7 @@ status: active
 - 职责与适用：保存文本／作者标识，维护一个 writer 与编辑界面；原 homesign 先有 inspectable 再加 writeable。不是通用任意 UI 或全客户端共享编辑器。[构造](../../../raw/current/scripts/components/writeable.lua#L57-L88) [宿主](../../../raw/current/scripts/prefabs/homesign.lua#L75-L86)
 - 优先使用：真实编辑走 BeginWriting／Write／EndWriting；直接设定既知文本用 SetText，但它不替代提交校验／回调／会话收尾。[会话](../../../raw/current/scripts/components/writeable.lua#L162-L240) [直接设置](../../../raw/current/scripts/components/writeable.lua#L128-L130)
 - 重要副作用：Write 只接收当前非 nil writer，检查 UTF-8 长度，设文本、调 onwritten、结束会话，最后可按 remove_after_write 删除实体；EndWriting 即使取消也会记录玩家身份并调用结束回调。[提交](../../../raw/current/scripts/components/writeable.lua#L184-L205) [结束](../../../raw/current/scripts/components/writeable.lua#L207-L240)
-- 修改边界：SetWriteableDistance 控制已打开会话的保持距离；骑乘、离远或不可见会关闭，不等于改变 WRITE 动作接近距离。默认 WRITE 拒绝已有文本／占用，但黑暗中未开窗也返回 true。[自动关闭](../../../raw/current/scripts/components/writeable.lua#L246-L255) [动作](../../../raw/current/scripts/actions.lua#L4083-L4099)
+- 修改边界：SetWriteableDistance 控制已打开会话的保持距离；骑乘、离远或不可见会关闭，不等于改变 WRITE 动作接近距离。默认 WRITE 拒绝已有文本／占用，但黑暗中未开窗也返回 true。[自动关闭](../../../raw/current/scripts/components/writeable.lua#L246-L255) [动作](../../../raw/current/scripts/actions.lua#L4084-L4100)
 
 ## 关键接口
 
@@ -30,7 +30,7 @@ status: active
 | `BeginWriting(doer)` | 仅在无 writer 时启动更新、登记执行者并监听其关闭弹窗／移除事件；有 HUD 时创建编辑框。方法不自行检查可见性或距离，正常入口还有动作门禁。[方法](../../../raw/current/scripts/components/writeable.lua#L162-L174) |
 | `Write(doer,text)` | text 为 nil 或长度不超布局 maxcharacters／全局默认上限；非 nil 文本依赖本 prefab 已注册布局。Rail 路径应用词语过滤；客户端 replica 也先检查长度再发送 RPC。[服务端](../../../raw/current/scripts/components/writeable.lua#L184-L205) [客户端](../../../raw/current/scripts/components/writeable_replica.lua#L93-L102) [布局查询](../../../raw/current/scripts/writeables.lua#L92-L94) |
 | 两个回调 setter | onwritten(inst,text,doer) 在 EndWriting 前；onwritingended(inst) 属会话结束，可因取消／离远触发，不能当“成功保存”通知。[设置](../../../raw/current/scripts/components/writeable.lua#L111-L117) [调用](../../../raw/current/scripts/components/writeable.lua#L193-L240) |
-| `SetDefaultWriteable(bool)` | 控制 writeable 候选标签／WRITING 符号；不构成直接 BeginWriting／Write 的权限开关，已有文字默认隐藏写入候选。[属性](../../../raw/current/scripts/components/writeable.lua#L27-L41) [setter](../../../raw/current/scripts/components/writeable.lua#L136-L156) [候选](../../../raw/current/scripts/componentactions.lua#L965-L969) |
+| `SetDefaultWriteable(bool)` | 控制 writeable 候选标签／WRITING 符号；不构成直接 BeginWriting／Write 的权限开关，已有文字默认隐藏写入候选。[属性](../../../raw/current/scripts/components/writeable.lua#L27-L41) [setter](../../../raw/current/scripts/components/writeable.lua#L136-L156) [候选](../../../raw/current/scripts/componentactions.lua#L974-L978) |
 | `SetAutomaticDescriptionEnabled(bool)` | 为现有 inspectable 设置／清空 getspecialdescription；显示带文本过滤上下文／作者信息。改前确认没有其他模组的描述回调需要保留。[描述](../../../raw/current/scripts/components/writeable.lua#L3-L19) [属性](../../../raw/current/scripts/components/writeable.lua#L47-L55) |
 
 ### 保存与清理
@@ -71,3 +71,4 @@ end)
 - 结构检查：本批格式、来源、源码引用／行号、大小与登记通过；完整距离配置例通过已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；主机／远端、竞争写入、字符长度、空串／nil、距离／骑乘关闭、取消／重载与平台差异待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

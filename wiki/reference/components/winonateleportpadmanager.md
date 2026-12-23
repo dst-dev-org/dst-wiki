@@ -1,12 +1,12 @@
 ---
 title: "winonateleportpadmanager"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "温妮传送垫注册表：TheWorld 上收集已建好的传送垫实体，供温妮技能远程传送挑选落点。"
 aliases: ["传送垫注册表", "winonateleportpadmanager", "温妮传送垫管理"]
 tags: [component]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/winonateleportpadmanager.lua", "prefabs/world.lua", "prefabs/winona_teleport_pad.lua", "components/remoteteleporter.lua"]
 reliability: verified
 validation: source-reviewed
@@ -64,3 +64,4 @@ end
 
 相关：[[reference/components/remoteteleporter]]
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 prefabs/winona_teleport_pad.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 1 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

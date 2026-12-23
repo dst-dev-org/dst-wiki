@@ -1,12 +1,12 @@
 ---
 title: "container_proxy"
 created: "2026-10-22"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "将实体的开箱入口代理到共享主容器，处理绑定、打开者同步与先关闭后解绑。"
 aliases: ["container_proxy", "共享容器入口", "远端容器代理", "代理绑定解除"]
 tags: [component, lifecycle, network-sync, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/container_proxy.lua", "components/container.lua", "components/inventory.lua", "prefabs/container_opener.lua", "prefabs/magician_chest.lua", "prefabs/chester.lua", "prefabs/hats.lua", "componentactions.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -27,13 +27,13 @@ status: active
 | 接口／字段 | 条件、作用与证据 |
 |---|---|
 | `SetMaster(ent)`／`GetMaster()` | 服务端绑定具有 container 的实体；nil 解除监听。只替换绑定，不自动关闭旧会话，也不监听主实体删除；主实体有效性由宿主管理。[实现](../../../raw/current/scripts/components/container_proxy.lua#L67-L98) |
-| `SetCanBeOpened(bool)`／`CanBeOpened()` | 网络布尔控制候选动作；`Open` 不读取此开关。直接调用仍需自己校验有效主容器、资格与业务条件。[属性](../../../raw/current/scripts/components/container_proxy.lua#L39-L45) [候选](../../../raw/current/scripts/componentactions.lua#L305-L311) [Open](../../../raw/current/scripts/components/container_proxy.lua#L110-L117) |
+| `SetCanBeOpened(bool)`／`CanBeOpened()` | 网络布尔控制候选动作；`Open` 不读取此开关。直接调用仍需自己校验有效主容器、资格与业务条件。[属性](../../../raw/current/scripts/components/container_proxy.lua#L39-L45) [候选](../../../raw/current/scripts/componentactions.lua#L308-L317) [Open](../../../raw/current/scripts/components/container_proxy.lua#L110-L117) |
 | `Open(doer)`／`Close(doer?)` | 服务端调用，无成功布尔返回；打开后用 `IsOpenedBy` 确认。Close 无参数关闭此代理的全部打开者，经主容器 `onclose` 回调清理；指定 doer 会直接请求主容器关闭该人。[打开](../../../raw/current/scripts/components/container_proxy.lua#L110-L140) [关闭](../../../raw/current/scripts/components/container_proxy.lua#L142-L173) |
 | `SetOnOpenFn(fn)`／`SetOnCloseFn(fn)` | 回调 `(proxyinst)`；首次打开／最后关闭才调用，无 doer 参数。扩展已有宿主时保留原动画／声音回调。[设置](../../../raw/current/scripts/components/container_proxy.lua#L100-L108) [调用](../../../raw/current/scripts/components/container_proxy.lua#L130-L138) [关闭回调](../../../raw/current/scripts/components/container_proxy.lua#L165-L171) |
 | `IsOpenedBy(guy)`／`AttachOpener(opener)` | 服务端查 openlist；客户端仅能确认本地玩家。AttachOpener 是客户端复制流程，不由模组手动创建会话。[判断](../../../raw/current/scripts/components/container_proxy.lua#L47-L62) [消费者](../../../raw/current/scripts/prefabs/container_opener.lua#L7-L18) |
 | `OnRemoveEntity()`／`OnUpdate(dt)` | 删除代理实体先 Close 再解绑；有 Transform 时首开启动更新，用主 container 的 OnUpdate 函数、以代理自己作为 self 检查距离与视线。[删除](../../../raw/current/scripts/components/container_proxy.lua#L32-L37) [更新](../../../raw/current/scripts/components/container_proxy.lua#L175-L183) [检查](../../../raw/current/scripts/components/container.lua#L1059-L1084) |
 
-普通 RUMMAGE 会先解析代理的 master，再处理主容器权限／开关；库存按 master 查当前代理用于位置等业务。主容器布局、内容转移与存档细节复用 [[reference/components/container]]。[动作入口](../../../raw/current/scripts/actions.lua#L1057-L1095) [库存查询](../../../raw/current/scripts/components/inventory.lua#L2747-L2753)
+普通 RUMMAGE 会先解析代理的 master，再处理主容器权限／开关；库存按 master 查当前代理用于位置等业务。主容器布局、内容转移与存档细节复用 [[reference/components/container]]。[动作入口](../../../raw/current/scripts/actions.lua#L1057-L1095) [库存查询](../../../raw/current/scripts/components/inventory.lua#L2773-L2779)
 
 ## 典型接入
 
@@ -68,7 +68,7 @@ end)
 
 此暂停状态仅当前实例／本次运行有效；组件没有 OnSave／OnLoad，原魔术箱在非 POPULATING 时绑定、读档在 OnLoadPostPass 重绑。停用模组并重载后回到原绑定。私有监听随宿主删除清理；不移除组件、不删除共享主实体。存档持久化暂停不在示例范围内。[原加载](../../../raw/current/scripts/prefabs/magician_chest.lua#L187-L193) [完整组件](../../../raw/current/scripts/components/container_proxy.lua#L1-L185)
 
-原版另一模式为 `tophat_container`：帽子工厂注册的隐藏临时代理、无 Transform 且 persists=false；其会话由工具开始／停止管理，见 [[reference/components/magician]]，不能假定它靠距离更新自动关闭。[构造](../../../raw/current/scripts/prefabs/hats.lua#L7840-L7860) [注册](../../../raw/current/scripts/prefabs/hats.lua#L8035-L8038)
+原版另一模式为 `tophat_container`：帽子工厂注册的隐藏临时代理、无 Transform 且 persists=false；其会话由工具开始／停止管理，见 [[reference/components/magician]]，不能假定它靠距离更新自动关闭。[构造](../../../raw/current/scripts/prefabs/hats.lua#L8280-L8300) [注册](../../../raw/current/scripts/prefabs/hats.lua#L8499)
 
 ## 常见陷阱与限制
 
@@ -85,3 +85,4 @@ end)
 - 结构检查：本页元数据、链接、源码行号与大小通过；完整 modmain 示例通过已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；多人同时开关、距离关闭、暂停恢复、读档与其他模组修改仍待游戏验证。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

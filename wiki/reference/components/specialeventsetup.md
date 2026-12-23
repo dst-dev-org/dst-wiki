@@ -1,12 +1,12 @@
 ---
 title: "specialeventsetup"
 created: "2026-10-28"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: component
 summary: "世界级节日事件装配器：读档对比前后激活事件，为万圣节补发饰品、为猫猫年布置捉迷藏基特猫，并推送事件装配钩子。"
 aliases: ["specialeventsetup", "节日事件", "万圣节饰品补发", "猫猫年活动"]
 tags: [component, lifecycle, worldgen]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/specialeventsetup.lua", "constants.lua", "prefabs/mound.lua", "prefabs/forest.lua", "gamelogic.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：森林世界主模拟在 `OnPostInit` 对比存档上次记录的主活动与额外活动集合、按当前世界设置应用后的活动集合，先关闭已移出的活动，再装配新加入的活动。[安装](../../../raw/current/scripts/prefabs/forest.lua#L671) [主模拟断言](../../../raw/current/scripts/components/specialeventsetup.lua#L9) [世界设置应用](../../../raw/current/scripts/gamelogic.lua#L365-L373) [差集与顺序](../../../raw/current/scripts/components/specialeventsetup.lua#L303-L322)
+- 职责与适用：森林世界主模拟在 `OnPostInit` 对比存档上次记录的主活动与额外活动集合、按当前世界设置应用后的活动集合，先关闭已移出的活动，再装配新加入的活动。[安装](../../../raw/current/scripts/prefabs/forest.lua#L674) [主模拟断言](../../../raw/current/scripts/components/specialeventsetup.lua#L9) [世界设置应用](../../../raw/current/scripts/gamelogic.lua#L365-L373) [差集与顺序](../../../raw/current/scripts/components/specialeventsetup.lua#L303-L322)
 - 优先使用：模组监听世界事件 `ms_setupspecialevent`/`ms_shutdownspecialevent` 接入自己的节日（装配时 event 参数为事件枚举）；万圣节挖坟蝙蝠概率读公开字段 `halloween_bat_grave_spawn_chance`。[模组钩子](../../../raw/current/scripts/components/specialeventsetup.lua#L283-L284) [坟场消费](../../../raw/current/scripts/prefabs/mound.lua#L100-L113)
 - 重要副作用：装配会直接 SpawnPrefab 修改世界（饰品散布、基特猫藏匿点），一次性执行不做增量；关闭路径目前只推事件，万圣节残留饰品清理是 TODO。[装配](../../../raw/current/scripts/components/specialeventsetup.lua#L274-L285) [关闭 TODO](../../../raw/current/scripts/components/specialeventsetup.lua#L290-L292)
 - 修改边界：`OnSave` 写 `current_event`、`current_extra_events` 和蝙蝠概率；`OnLoad` 将存档中的活动读为 `prev_event`、`prev_extra_events` 供初始化比较，并兼容旧 `halloweentrinkets` 字段。[存读](../../../raw/current/scripts/components/specialeventsetup.lua#L328-L345)
@@ -85,3 +85,5 @@ end)
 - 未运行游戏，各节日实体的具体玩法归各自页面。
 
 相关：[[reference/components/carnivalevent]]、[[reference/components/regrowthmanager]]。
+
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,13 +1,13 @@
 ---
 title: "fumarolelocaltemperature"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 size_class: simple
 summary: "洞穴世界网络实体上的地热温度层：按 9x9 瓦片统计喷气孔密度，向温度查询提供喷气孔区域的局部高温。"
 aliases: ["喷气孔局部温度", "fumarolelocaltemperature", "地热温度", "局部温度"]
 tags: [component]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/fumarolelocaltemperature.lua", "prefabs/cave_network.lua", "components/temperatureoverrider.lua"]
 reliability: verified
 validation: source-reviewed
@@ -60,3 +60,4 @@ end
 - 源码审阅：2026-10-28，steam-buildid:26230496，覆盖组件全文、cave_network/world_network 挂载链、temperatureoverrider 消费点；未运行游戏。
 - 结构检查：validate_page.py、validate_source_links.py 与 Lua 语法探针通过。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：CalculateVentingTemperature 整段改为注释（L88-91），_venting 早已注释且仍无调用点；原文“源码含未启用代码／死代码”的表述仍成立，CalculateTemperature 等实际温度计算未变。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

@@ -1,13 +1,13 @@
 ---
 title: "moonsparkchargeable"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "月风暴火花充电组件：让带 fueled 的装备被 moonstorm_spark 电击时按百分比回充，月镜护目镜的原版挂载件。"
 aliases: ["月暴充电", "moonsparkchargeable", "火花充电"]
 tags: [component, energy]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/moonsparkchargeable.lua", "prefabs/hats.lua", "prefabs/moonstorm_spark.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -27,7 +27,7 @@ status: active
 
 | 接口／字段 | 签名或已核验类型 | 条件、作用与证据 |
 |---|---|---|
-| `fueled_percent` | `number`（默认 `TUNING.MOONSTORM_SPARKCHARGE_DEFAULT` = 0.1） | 每次 DoSpark 给 fueled 增加的百分比；0.1 即 10%。[默认值](../../../raw/current/scripts/tuning.lua#L9243) |
+| `fueled_percent` | `number`（默认 `TUNING.MOONSTORM_SPARKCHARGE_DEFAULT` = 0.1） | 每次 DoSpark 给 fueled 增加的百分比；0.1 即 10%。[默认值](../../../raw/current/scripts/tuning.lua#L9278) |
 | `SetFueledPercent(amount)` | `amount: number -> nil` | 覆写单次回充量；grep 全库无原版调用者，属预留接口。[实现](../../../raw/current/scripts/components/moonsparkchargeable.lua#L14-L16) |
 | `DoSpark(doer)` | `doer: entity（未使用）-> nil` | `fueled_percent ~= 0` 且有 fueled 时执行 `SetPercent(clamp(GetPercent() + fueled_percent, 0, 1))`。[实现](../../../raw/current/scripts/components/moonsparkchargeable.lua#L18-L23) |
 | `moonsparkchargeable`（标签） | — | 构造加、卸载摘；供 spark 检索，建议在 prefab pristine 态显式加。[标签](../../../raw/current/scripts/components/moonsparkchargeable.lua#L7) |
@@ -66,3 +66,4 @@ inst.components.moonsparkchargeable:SetFueledPercent(0.2) -- 每次火花回充 
 相关：[[reference/components/fueled]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09-rest）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

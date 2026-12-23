@@ -1,12 +1,12 @@
 ---
 title: 露西斧（lucy）
 created: 2026-11-06
-updated: 2026-11-30
+updated: "2026-12-20"
 type: prefab
 summary: 伍迪专属会说话的有灵斧 lucy：无限耐久、砍树效率 2、伤害 13.6；由伍迪出生自带、砍树时替换普通斧产生，非 woodcutter 持有即被丢出，主人实体移除 90 秒后还原为替换前的斧。
 aliases: ["lucy", "露西斧", "Lucy the Axe", "露西", "露西的斧头", "会说话的斧子", "伍迪的斧头", "lucy_broadaxe", "lucy_chained", "lucy_picnic", "lucy_punk"]
 tags: [prefab, item, equipment]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lucy.lua", "prefabs/lucy_classified.lua", "prefabs/lavaarena_lucy.lua", "prefabs/woodie.lua", "prefabs/player_common.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "recipes.lua", "components/possessedaxe.lua", "components/sentientaxe.lua", "components/equippable.lua", "components/tool.lua", "components/weapon.lua", "components/talker.lua", "components/inventoryitem.lua", "standardcomponents.lua", "stategraphs/SGwilson.lua", "stategraphs/SGhermitcrab.lua", "fx.lua", "strings.lua", "tuning.lua", "play_commonfn.lua", "components/workable.lua", "components/inventory.lua", "screens/redux/scrapbookdata.lua", "prefabs/evergreens.lua", "prefabs/deciduoustrees.lua", "components/spooked.lua", "languages/chinese_s.po", "prefabskins.lua", "components/builder.lua", "components/container.lua"]
 reliability: verified
 validation: source-reviewed
@@ -37,31 +37,31 @@ status: active
 
 | 项 | 键／来源 | 实际值 |
 |---|---|---|
-| 武器伤害 | `TUNING.AXE_DAMAGE`×0.5 | 27.2×0.5＝13.6 生命值（源码推导，图鉴同值 [scrapbookdata.lua#L796](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L800)） |
+| 武器伤害 | `TUNING.AXE_DAMAGE`×0.5 | 27.2×0.5＝13.6 生命值（源码推导，图鉴同值 [scrapbookdata.lua#L804](../../../raw/current/scripts/screens/redux/scrapbookdata.lua#L804)） |
 | 砍树效率 | `tool:SetAction(ACTIONS.CHOP, 2)` | 2 工作量/动作，对一切 CHOP 目标无差别，工厂无对松树／月树的特殊效率分支（[tool 挂载](../../../raw/current/scripts/prefabs/lucy.lua#L212-L213)） |
 | 耐久 | 工厂不挂 finiteuses | 无限：无 CHOP 消耗；weapon 磨损结算有 finiteuses 判空，本实体不扣耐久（[weapon OnAttack](../../../raw/current/scripts/components/weapon.lua#L105-L121)） |
 | 装备槽 | equippable 默认 | HANDS（[equippable.lua#L29](../../../raw/current/scripts/components/equippable.lua#L29)） |
-| 还原等待时长 | `TUNING.LUCY_REVERT_TIME` | 90 秒（[tuning.lua#L2040](../../../raw/current/scripts/tuning.lua#L2040)） |
-| 雕刻台词限频 | `TUNING.LUCY_CARVING_TALK_COOLDOWN` | 15 秒（[tuning.lua#L7827](../../../raw/current/scripts/tuning.lua#L7828)） |
-| 非伍迪装备伤害 | `TUNING.LUCY_BITE_DAMAGE` | 5（[tuning.lua#L2041](../../../raw/current/scripts/tuning.lua#L2041)）；**本 build 全库无脚本消费者**，见[陷阱](#常见陷阱与限制) |
+| 还原等待时长 | `TUNING.LUCY_REVERT_TIME` | 90 秒（[tuning.lua#L2050](../../../raw/current/scripts/tuning.lua#L2050)） |
+| 雕刻台词限频 | `TUNING.LUCY_CARVING_TALK_COOLDOWN` | 15 秒（[tuning.lua#L7859](../../../raw/current/scripts/tuning.lua#L7859)） |
+| 非伍迪装备伤害 | `TUNING.LUCY_BITE_DAMAGE` | 5（[tuning.lua#L2051](../../../raw/current/scripts/tuning.lua#L2051)）；**本 build 全库无脚本消费者**，见[陷阱](#常见陷阱与限制) |
 
-名称与台词：官方名 `STRINGS.NAMES.LUCY`＝Lucy the Axe／简中"露西斧"，经 .po `msgctxt` 核验（[.po 名称](../../../raw/current/scripts/languages/chinese_s.po#L344934-L344937)）；检视语 `DESCRIBE.LUCY`（[.po](../../../raw/current/scripts/languages/chinese_s.po#L14849-L14852)）。台词表 `STRINGS.LUCY` 定义于 strings.lua（equipped／on_ground／on_haunt／in_container／other_owner／on_pickedup／on_chopped／beaver_down_*／transform_*／carve_* 等，[strings.lua#L16628](../../../raw/current/scripts/strings.lua#L16628)）。
+名称与台词：官方名 `STRINGS.NAMES.LUCY`＝Lucy the Axe／简中"露西斧"，经 .po `msgctxt` 核验（[.po 名称](../../../raw/current/scripts/languages/chinese_s.po#L347619-L347622)）；检视语 `DESCRIBE.LUCY`（[.po](../../../raw/current/scripts/languages/chinese_s.po#L14934-L14937)）。台词表 `STRINGS.LUCY` 定义于 strings.lua（equipped／on_ground／on_haunt／in_container／other_owner／on_pickedup／on_chopped／beaver_down_*／transform_*／carve_* 等，[strings.lua#L16715](../../../raw/current/scripts/strings.lua#L16715)）。
 
 ### 获取途径
 
 - 无配方：全库无 `Recipe2("lucy",...)`；雕刻配方只以 `Ingredient("lucy", 0)` 做"持有即可、不消耗"的原料。
-- 伍迪出生自带：`GAMEMODE_STARTING_ITEMS.DEFAULT.WOODIE = {"lucy"}`（[tuning.lua#L3460](../../../raw/current/scripts/tuning.lua#L3460)）→ woodie.lua 换算 `start_inv` 并声明依赖（[L90-L95](../../../raw/current/scripts/prefabs/woodie.lua#L90-L95)）、`inst.starting_inventory`（[L1798](../../../raw/current/scripts/prefabs/woodie.lua#L1798)）→ player_common 的 `GivePlayerStartingItems` 发放（[player_common.lua#L1481](../../../raw/current/scripts/prefabs/player_common.lua#L1481)）。
+- 伍迪出生自带：`GAMEMODE_STARTING_ITEMS.DEFAULT.WOODIE = {"lucy"}`（[tuning.lua#L3470](../../../raw/current/scripts/tuning.lua#L3470)）→ woodie.lua 换算 `start_inv` 并声明依赖（[L90-L95](../../../raw/current/scripts/prefabs/woodie.lua#L90-L95)）、`inst.starting_inventory`（[L1798](../../../raw/current/scripts/prefabs/woodie.lua#L1798)）→ player_common 的 `GivePlayerStartingItems` 发放（[player_common.lua#L1481](../../../raw/current/scripts/prefabs/player_common.lua#L1481)）。
 - 伍迪砍树替换（主流转）：见[替换与还原链](#伍迪替换与还原链)。
 
 ### 皮肤
 
 Steam build `26797476` 的四款皮肤均绑定 `lucy`，稀有度为 Distinguished／Woven。
 
-- `lucy`（4 款）包括 `lucy_broadaxe`（阔斧）、`lucy_chained`（链斧）、`lucy_picnic`（花格子露西尔）、`lucy_punk`（朋克斧）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L1175-L1180)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7770-L7812)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L401085-L401102)
+- `lucy`（4 款）包括 `lucy_broadaxe`（阔斧）、`lucy_chained`（链斧）、`lucy_picnic`（花格子露西尔）、`lucy_punk`（朋克斧）。[宿主清单](../../../raw/current/scripts/prefabskins.lua#L1186-L1191)、[逐项注册](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7892-L7934)、[简中名](../../../raw/current/scripts/languages/chinese_s.po#L404375-L404392)
 
 应用／清除用 `Lucy_axe` 作默认 build，走基础 helper 更换地面外观和图标。主模拟的 init 会调用 `AddSkinSounds`，clear 会清除音效覆写字段。四份注册都没有配置 `skin_sound`。装备时用 `GetSkinBuild()` 选择持握贴图，有皮肤时穿脱会发装备事件。[init／clear](../../../raw/current/scripts/prefabskin.lua#L1069-L1079)、[基础接线](../../../raw/current/scripts/prefabskin.lua#L106-L142)、[音效入口](../../../raw/current/scripts/prefabskin.lua#L20-L26)、[装备／卸下](../../../raw/current/scripts/prefabs/lucy.lua#L86-L105)
 
-雕刻状态 `carvewood` 通过 `Inventory:FindItem` 取第一把 `prefab == "lucy"` 的物品。查找顺序为物品主栏、活动物品（`activeitem`）、溢出容器（身上装备且允许打开的背包等）。装备栏里的露西和普通已打开容器会被略过。首个匹配物品有 skin build 才会覆写雕刻动画中的斧；无匹配或首个匹配无 skin build 时用默认露西斧外观。[状态入口与贴图](../../../raw/current/scripts/stategraphs/SGwilson.lua#L8535-L8560)、[露西匹配](../../../raw/current/scripts/stategraphs/SGwilson.lua#L699-L701)、[查找顺序](../../../raw/current/scripts/components/inventory.lua#L623-L636)、[溢出容器](../../../raw/current/scripts/components/inventory.lua#L1459-L1466)、[容器查找](../../../raw/current/scripts/components/container.lua#L763-L769)
+雕刻状态 `carvewood` 通过 `Inventory:FindItem` 取第一把 `prefab == "lucy"` 的物品。查找顺序为物品主栏、活动物品（`activeitem`）、溢出容器（身上装备且允许打开的背包等）。装备栏里的露西和普通已打开容器会被略过。首个匹配物品有 skin build 才会覆写雕刻动画中的斧；无匹配或首个匹配无 skin build 时用默认露西斧外观。[状态入口与贴图](../../../raw/current/scripts/stategraphs/SGwilson.lua#L8539-L8564)、[露西匹配](../../../raw/current/scripts/stategraphs/SGwilson.lua#L710-L712)、[查找顺序](../../../raw/current/scripts/components/inventory.lua#L623-L636)、[溢出容器](../../../raw/current/scripts/components/inventory.lua#L1459-L1466)、[容器查找](../../../raw/current/scripts/components/container.lua#L763-L769)
 
 正常制作时，配方对 `Ingredient("lucy", 0)` 仍要求找到至少一把。原料检查使用 `Inventory:Has(..., true)`，也从符合制作规则的已打开容器计数。于是唯一一把带皮肤的露西若放在可供制作取料的普通已打开容器中，可以满足露西原料条件，此时雕刻动画仍用默认露西斧。[配方](../../../raw/current/scripts/recipes.lua#L173-L175)、[原料检查](../../../raw/current/scripts/components/builder.lua#L918-L933)、[已打开容器筛选](../../../raw/current/scripts/components/inventory.lua#L1536-L1548)、[容器计数](../../../raw/current/scripts/components/container.lua#L826-L838)
 
@@ -96,12 +96,12 @@ Steam build `26797476` 的四款皮肤均绑定 `lucy`，稀有度为 Distinguis
 | 组件：tool | `SetAction(ACTIONS.CHOP, 2)` 挂砍树工具与 `CHOP_tool` 标签 | 主模拟；效率 2 | [[reference/components/tool#关键接口]]；[SetAction](../../../raw/current/scripts/components/tool.lua#L41-L45) |
 | 组件：weapon | `SetDamage(AXE_DAMAGE×0.5)`＝13.6；无 onattack 回调 | 主模拟；无 finiteuses 故攻击无磨损 | [[reference/components/weapon#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/lucy.lua#L208-L209) |
 | 组件：inspectable／inventoryitem | 检视与拾取；掉落地面显示小地图图标 | 主模拟 | [[reference/components/inspectable#关键接口]]、[[reference/components/inventoryitem#关键接口]]；[挂载](../../../raw/current/scripts/prefabs/lucy.lua#L217-L218)、[图标](../../../raw/current/scripts/prefabs/lucy.lua#L139) |
-| 组件：hauntable | `MakeHauntableLaunch`（弹飞）＋`AddHauntableCustomReaction(CustomOnHaunt, true, false, true)`：弹飞后补说 `STRINGS.LUCY.on_haunt`，以弹飞结果为最终返回 | 主模拟；作祟冷却沿用组件默认 | [[reference/components/hauntable#按效果选工厂]]；[调用](../../../raw/current/scripts/prefabs/lucy.lua#L228-L229)、[secondrxn 语义](../../../raw/current/scripts/standardcomponents.lua#L1528-L1557)、[CustomOnHaunt](../../../raw/current/scripts/prefabs/lucy.lua#L121-L127) |
+| 组件：hauntable | `MakeHauntableLaunch`（弹飞）＋`AddHauntableCustomReaction(CustomOnHaunt, true, false, true)`：弹飞后补说 `STRINGS.LUCY.on_haunt`，以弹飞结果为最终返回 | 主模拟；作祟冷却沿用组件默认 | [[reference/components/hauntable#按效果选工厂]]；[调用](../../../raw/current/scripts/prefabs/lucy.lua#L228-L229)、[secondrxn 语义](../../../raw/current/scripts/standardcomponents.lua#L1342-L1366)、[CustomOnHaunt](../../../raw/current/scripts/prefabs/lucy.lua#L121-L127) |
 | 组件：floater | `MakeInventoryFloatable("small", 0.05, {1.2, 0.75, 1.2}, true, -11, swap_data)`：浮水换 swap 贴图 | 公共端 | [[reference/components/floater#关键接口]]；[调用](../../../raw/current/scripts/prefabs/lucy.lua#L178-L179) |
 | API／数据：`woodcutter` 标签 | possessedaxe 认主的唯一判定；另有多个消费端（见陷阱） | 玩家实体标签 | [判定](../../../raw/current/scripts/components/possessedaxe.lua#L1-L3)、[加标](../../../raw/current/scripts/prefabs/woodie.lua#L1746) |
-| API／数据：`cancarveboards` 标签、雕刻与专属待机 | 伍迪技能 `woodie_human_lucy_1` 后按 `inventory:Has("lucy", 1, true)` 增删 `cancarveboards`；三个雕刻配方用 `Ingredient("lucy", 0)`（持有即可、不消耗）＋`sg_state` 进 SGwilson 雕刻状态（原料和皮肤查找范围见[皮肤](#皮肤)）；手持 lucy 时 `customidleanimfn` 返回 `idle_woodie` 待机动画 | 主模拟标签／配方 | [cancarveboards](../../../raw/current/scripts/prefabs/woodie.lua#L1715-L1717)、[配方](../../../raw/current/scripts/recipes.lua#L173-L175)、[SG 皮肤](../../../raw/current/scripts/stategraphs/SGwilson.lua#L8553-L8560)、[待机](../../../raw/current/scripts/prefabs/woodie.lua#L1660-L1663) |
+| API／数据：`cancarveboards` 标签、雕刻与专属待机 | 伍迪技能 `woodie_human_lucy_1` 后按 `inventory:Has("lucy", 1, true)` 增删 `cancarveboards`；三个雕刻配方用 `Ingredient("lucy", 0)`（持有即可、不消耗）＋`sg_state` 进 SGwilson 雕刻状态（原料和皮肤查找范围见[皮肤](#皮肤)）；手持 lucy 时 `customidleanimfn` 返回 `idle_woodie` 待机动画 | 主模拟标签／配方 | [cancarveboards](../../../raw/current/scripts/prefabs/woodie.lua#L1715-L1717)、[配方](../../../raw/current/scripts/recipes.lua#L173-L175)、[SG 皮肤](../../../raw/current/scripts/stategraphs/SGwilson.lua#L8557-L8564)、[待机](../../../raw/current/scripts/prefabs/woodie.lua#L1660-L1663) |
 | 关联 Prefab：axe（还原目标） | `revert_prefab` 默认 "axe"；被替换斧的注册名与耐久在替换时记入，还原时重生 | 主模拟；goldenaxe／moonglassaxe 及自定义同标签斧同理 | [[reference/prefabs/axe]]；[Revert](../../../raw/current/scripts/components/possessedaxe.lua#L167-L202) |
-| 关联 Prefab：lucy_transform_fx／lucy_ground_transform_fx | 替换与还原的变身特效（bank `lucy_axe_fx`／build `axe_transform_fx`，data-driven FX） | 主模拟生成、跟随 `swap_object`；也被 SGwilson／SGhermitcrab 作通用接物／换装特效复用（非 lucy 专属） | [FX 定义](../../../raw/current/scripts/fx.lua#L1062-L1071)、[复用例](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2121)、[SGhermitcrab](../../../raw/current/scripts/stategraphs/SGhermitcrab.lua#L400) |
+| 关联 Prefab：lucy_transform_fx／lucy_ground_transform_fx | 替换与还原的变身特效（bank `lucy_axe_fx`／build `axe_transform_fx`，data-driven FX） | 主模拟生成、跟随 `swap_object`；也被 SGwilson／SGhermitcrab 作通用接物／换装特效复用（非 lucy 专属） | [FX 定义](../../../raw/current/scripts/fx.lua#L1040-L1049)、[复用例](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2127)、[SGhermitcrab](../../../raw/current/scripts/stategraphs/SGhermitcrab.lua#L400) |
 | 关联 Prefab：lavaarena_lucy | Forge 玩法独立注册（投掷 AoE 武器），与 `lucy` 无工厂共享 | 仅 Forge；master postinit 来自 event_server_data | [注册](../../../raw/current/scripts/prefabs/lavaarena_lucy.lua#L224-L225) |
 | 关联 Prefab：舞台剧系统 | `play_commonfn` 的 `findlucy`／`lucytalk` 可点名在场 lucy 说台词 | 舞台剧演出 | [findlucy／lucytalk](../../../raw/current/scripts/play_commonfn.lua#L133-L152) |
 | 资源：anim／图标 | lucy_axe.zip（bank）、swap_lucy_axe.zip（持握）、minimap `lucy_axe.png` | 静态声明 | [声明](../../../raw/current/scripts/prefabs/lucy.lua#L1-L6) |
@@ -145,12 +145,12 @@ end)
 
 ## 常见陷阱与限制
 
-- **误区：非伍迪装备露西会掉 5 点血**：`TUNING.LUCY_BITE_DAMAGE = 5` 的注释写着"非伍迪装备 lucy 受到的伤害"，但本 build 全库 grep 该键仅 tuning.lua 一处定义、无脚本消费者；实际拒绝逻辑是 possessedaxe 归属检查直接 `Drop`，不扣血。[键定义](../../../raw/current/scripts/tuning.lua#L2041)、[拒绝路径](../../../raw/current/scripts/components/possessedaxe.lua#L21-L23)
-- **边界：`woodcutter` 标签的副作用**：除露西认主外，还改变砍树／攻击动画（woodie_chop 系列，[SGwilson L5016](../../../raw/current/scripts/stategraphs/SGwilson.lua#L5016)、[L5044-L5046](../../../raw/current/scripts/stategraphs/SGwilson.lua#L5044-L5046)）、树精守卫（Leif）与桦木树精怪出现几率 ×1.5（[evergreens.lua#L536-L538](../../../raw/current/scripts/prefabs/evergreens.lua#L536-L538)、[tuning.lua#L4641](../../../raw/current/scripts/tuning.lua#L4641)、[deciduoustrees.lua#L551-L553](../../../raw/current/scripts/prefabs/deciduoustrees.lua#L551-L553)）、部分惊吓判定提前到 8 帧（[spooked.lua#L97](../../../raw/current/scripts/components/spooked.lua#L97)）。
+- **误区：非伍迪装备露西会掉 5 点血**：`TUNING.LUCY_BITE_DAMAGE = 5` 的注释写着"非伍迪装备 lucy 受到的伤害"，但本 build 全库 grep 该键仅 tuning.lua 一处定义、无脚本消费者；实际拒绝逻辑是 possessedaxe 归属检查直接 `Drop`，不扣血。[键定义](../../../raw/current/scripts/tuning.lua#L2051)、[拒绝路径](../../../raw/current/scripts/components/possessedaxe.lua#L21-L23)
+- **边界：`woodcutter` 标签的副作用**：除露西认主外，还改变砍树／攻击动画（woodie_chop 系列，[SGwilson L5020](../../../raw/current/scripts/stategraphs/SGwilson.lua#L5020)、[L5048-L5050](../../../raw/current/scripts/stategraphs/SGwilson.lua#L5048-L5050)）、树精守卫（Leif）与桦木树精怪出现几率 ×1.5（[evergreens.lua#L536-L538](../../../raw/current/scripts/prefabs/evergreens.lua#L536-L538)、[tuning.lua#L4659](../../../raw/current/scripts/tuning.lua#L4659)、[deciduoustrees.lua#L551-L553](../../../raw/current/scripts/prefabs/deciduoustrees.lua#L551-L553)）、部分惊吓判定提前到 8 帧（[spooked.lua#L97](../../../raw/current/scripts/components/spooked.lua#L97)）。
 - **边界：露西无限耐久但被替换斧的耐久会保留**：露西本体不存耐久；还原时原斧耐久取 `math.max(1, revert_uses)`（不足 1 按 1 复活）。[还原耐久](../../../raw/current/scripts/components/possessedaxe.lua#L171-L172)
 - **边界：死亡不启动 90 秒倒计时**：possessedaxe 的 `onplayerdied` 回调已定义但全库无监听点；伍迪死亡只让露西掉落（保持链接继续说话），掉线／被移除（onremove）才开始计时。[onplayerdied 无监听](../../../raw/current/scripts/components/possessedaxe.lua#L82)、[掉落路径](../../../raw/current/scripts/components/possessedaxe.lua#L160-L165)
 - **边界：箱子中静置**：放入无 inventoryitem 的容器（如箱子）时 `GetGrandOwner` 返回容器本身、无 inventory 组件，归属检查跳过——不拒绝、不还原、不绑定。[GetGrandOwner](../../../raw/current/scripts/components/inventoryitem.lua#L501-L506)、[检查入口](../../../raw/current/scripts/components/possessedaxe.lua#L18-L20)
-- **边界：变身 FX 有外部消费者**：`lucy_transform_fx`／`lucy_ground_transform_fx` 名字挂在 lucy 名下，但 SGwilson／SGhermitcrab 把前者当通用"接物／换装"特效复用（回旋镖接取、装备表现）；修改其外观会波及这些场景。[复用例](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2121)
+- **边界：变身 FX 有外部消费者**：`lucy_transform_fx`／`lucy_ground_transform_fx` 名字挂在 lucy 名下，但 SGwilson／SGhermitcrab 把前者当通用"接物／换装"特效复用（回旋镖接取、装备表现）；修改其外观会波及这些场景。[复用例](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2127)
 
 ## 验证记录
 
@@ -161,3 +161,4 @@ end)
 
 返回 [[index/reference/prefabs/tools-field-index|工具与野外实用]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-11）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

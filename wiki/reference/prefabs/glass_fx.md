@@ -1,12 +1,12 @@
 ---
 title: 玻璃化、灰烬消散与睡眠炸弹爆裂（glass_fx 等三族）
 created: 2026-11-01
-updated: "2026-11-15"
+updated: "2026-12-20"
 type: prefab
 summary: "三条互不相关的单注册表现 FX：glass_fx 沙晶点燃后的玻璃化转场起爆、erode_ash 化石尖刺到期消散的灰烬团、sleepbomb_burst 睡眠炸弹命中爆裂；同页仅为本批零散 FX 归档，无共享资源或机制。"
 aliases: ["glass_fx", "erode_ash", "sleepbomb_burst", "玻璃化特效", "灰烬消散", "睡眠炸弹爆裂"]
 tags: [prefab, fx]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["fx.lua", "prefabs/sand_spike.lua", "stategraphs/SGantlion_angry.lua", "prefabs/fossil_spike.lua", "prefabs/fossil_spike2.lua", "prefabs/moonspider_spike.lua", "prefabs/stalker.lua", "prefabs/sleepbomb.lua", "prefabs/sleepcloud.lua", "recipes.lua", "simutil.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -26,9 +26,9 @@ status: active
 
 | 注册名 | 工厂与初始化分界 | 差异与证据 |
 |---|---|---|
-| `glass_fx` | 通用工厂：bank `mining_fx`、build `mining_ice_fx`、anim `anim`，sound `sand_to_glass` | 借用采矿碎屑资源；无 fn；[条目](../../../raw/current/scripts/fx.lua#L1694-L1698)、资源族 [[reference/prefabs/mining_fx]] |
-| `erode_ash` | bank/build `erode_ash`，anim `idle`，sound `dust_blowaway` | 独立资源；无 fn；[条目](../../../raw/current/scripts/fx.lua#L1701-L1705) |
-| `sleepbomb_burst` | bank/build `sleepbomb`，anim `used`，sound `infection_burst` | 与弹体同资源；无 fn；[条目](../../../raw/current/scripts/fx.lua#L1708-L1712) |
+| `glass_fx` | 通用工厂：bank `mining_fx`、build `mining_ice_fx`、anim `anim`，sound `sand_to_glass` | 借用采矿碎屑资源；无 fn；[条目](../../../raw/current/scripts/fx.lua#L1344-L1348)、资源族 [[reference/prefabs/mining_fx]] |
+| `erode_ash` | bank/build `erode_ash`，anim `idle`，sound `dust_blowaway` | 独立资源；无 fn；[条目](../../../raw/current/scripts/fx.lua#L1351-L1355) |
+| `sleepbomb_burst` | bank/build `sleepbomb`，anim `used`，sound `infection_burst` | 与弹体同资源；无 fn；[条目](../../../raw/current/scripts/fx.lua#L1358-L1362) |
 
 ## 消费者与触发窗口
 
@@ -40,7 +40,7 @@ status: active
 
 ### erode_ash：化石尖刺消散
 
-- 生成者 1：`fossilspike`（stalker 圈套尖刺，由 stalker `RestartSpike` 按 STALKER_SNARE_TIME 6±0.5s 排期，自生成默认 5+random() 秒）到期 `KillSpike`：底座播 `base_pst` 后 1s（或底座失效时立即）`OnKill` 落一枚 erode_ash 于尖刺位置，再 0.5s 后尖刺自身 `ErodeAway(inst, 1)` 淡出移除。[KillSpike](../../../raw/current/scripts/prefabs/fossil_spike.lua#L126-L148)、[OnKill](../../../raw/current/scripts/prefabs/fossil_spike.lua#L121-L124)、[stalker 生成与排期](../../../raw/current/scripts/prefabs/stalker.lua#L568-L588)、[时长](../../../raw/current/scripts/tuning.lua#L3379-L3380)
+- 生成者 1：`fossilspike`（stalker 圈套尖刺，由 stalker `RestartSpike` 按 STALKER_SNARE_TIME 6±0.5s 排期，自生成默认 5+random() 秒）到期 `KillSpike`：底座播 `base_pst` 后 1s（或底座失效时立即）`OnKill` 落一枚 erode_ash 于尖刺位置，再 0.5s 后尖刺自身 `ErodeAway(inst, 1)` 淡出移除。[KillSpike](../../../raw/current/scripts/prefabs/fossil_spike.lua#L126-L148)、[OnKill](../../../raw/current/scripts/prefabs/fossil_spike.lua#L121-L124)、[stalker 生成与排期](../../../raw/current/scripts/prefabs/stalker.lua#L568-L588)、[时长](../../../raw/current/scripts/tuning.lua#L3389-L3390)
 - 生成者 2：`fossilspike2`（stalker 进攻尖刺）`OnImpact`（appear 动画 animover 播 impact 段）后 0.35s `KillSpike`：落一枚 erode_ash，0.5s 后自身 ErodeAway。[KillSpike](../../../raw/current/scripts/prefabs/fossil_spike2.lua#L109-L129)、[计时起点](../../../raw/current/scripts/prefabs/fossil_spike2.lua#L131-L163)、[stalker 生成](../../../raw/current/scripts/prefabs/stalker.lua#L845-L845)
 - 声明而未生成：`moonspider_spike` 在依赖里列出 erode_ash，但其 `KillSpike` 播 `spike_pst` 后直接 Remove，不生成该 fx。[依赖](../../../raw/current/scripts/prefabs/moonspider_spike.lua#L8-L8)、[KillSpike](../../../raw/current/scripts/prefabs/moonspider_spike.lua#L61-L79)
 - 端与边界：服务端；落点式；`ErodeAway` 是尖刺实体的淡出 helper，与 erode_ash fx 是两个东西（见陷阱）。
@@ -67,3 +67,4 @@ status: active
 
 返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

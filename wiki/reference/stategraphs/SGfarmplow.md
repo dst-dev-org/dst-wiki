@@ -1,12 +1,12 @@
 ---
 title: "耕地机状态图的挂载边界"
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-20
 type: stategraph
 summary: "辨别未见挂载的钻孔图与耕地机实际使用的组件计时器。"
 aliases: [SGfarmplow, 耕地机钻孔计时]
 tags: [mechanism, state-machine, event]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources: [stategraphs/SGfarmplow.lua, prefabs/farm_plow.lua, tuning.lua, stategraph.lua]
 reliability: verified
 validation: source-reviewed
@@ -31,12 +31,13 @@ size_class: simple
 
 ### 部署实体的实际路径
 
-主模拟的 `StartUp` 播 `drill_pre`，监听 `animover`。`DoDrilling` 先撤掉该监听，改播 `drill_loop`，计时器不存在才用 `FARM_PLOW_DRILLING_DURATION` 开计时，已有则按剩余时间推算特效进度。`timerdone` 匹配后尝试 `Terraform`，组件缺失或调用失败时调用 `Finished`。[启动与计时](../../../raw/current/scripts/prefabs/farm_plow.lua#L138-L170) · [配置](../../../raw/current/scripts/tuning.lua#L5766)
+主模拟的 `StartUp` 播 `drill_pre`，监听 `animover`。`DoDrilling` 先撤掉该监听，改播 `drill_loop`，计时器不存在才用 `FARM_PLOW_DRILLING_DURATION` 开计时，已有则按剩余时间推算特效进度。`timerdone` 匹配后尝试 `Terraform`，组件缺失或调用失败时调用 `Finished`。[启动与计时](../../../raw/current/scripts/prefabs/farm_plow.lua#L138-L170) · [配置](../../../raw/current/scripts/tuning.lua#L5784)
 
 ## 验证记录
 
 - Steam build 26797476 核对图内两态、缺失依赖及部署实体的启动和到期分支。
 - 未覆盖模组补挂与改地后的土堆处理。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/structures-and-environment-index|设施、环境与仪表状态图]]。

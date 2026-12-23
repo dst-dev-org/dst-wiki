@@ -1,12 +1,12 @@
 ---
 title: "recipescanner"
 created: "2026-10-23"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "从扫描目标反查配方并交给操作者学习，区分配方重定向、目标事件与扫描器自身消耗。"
 aliases: ["扫描学习配方", "薇诺娜配方扫描器", "扫描目标配方重定向", "SCANNABLE_RECIPENAME", "recipescanner"]
 tags: [component, recipe, callback, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/recipescanner.lua", "components/builder.lua", "prefabs/winona_holoitems.lua", "actions.lua", "componentactions.lua", "stategraphs/SGwilson.lua", "stategraphs/SGwilson_client.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -58,16 +58,16 @@ end)
 
 原版 `winona_holotelepad`／`winona_holotelebrella` 分别显式指定传送配方；它们成功扫描后自删，工具随后发学习者 `learnrecipe` 并自删。未标注目标仅被本例拒绝，不消耗工具；已知配方等仍由原逻辑决定。禁用模组后新工具恢复原有目标范围，无新增存档字段。[winona_holoitems.lua:217-244](../../../raw/current/scripts/prefabs/winona_holoitems.lua#L217-L244)
 
-**动作提示边界：** componentactions 自己解析配方并只筛 nounlock／no_deconstruction，没有读取本例 Scan 附加限制；因此部分目标仍显示扫描提示，执行时才失败。需要同步改变交互提示时应另设计动作筛选，不能把本例称为完整客户端过滤。[componentactions.lua:1664-1675](../../../raw/current/scripts/componentactions.lua#L1664-L1675)
+**动作提示边界：** componentactions 自己解析配方并只筛 nounlock／no_deconstruction，没有读取本例 Scan 附加限制；因此部分目标仍显示扫描提示，执行时才失败。需要同步改变交互提示时应另设计动作筛选，不能把本例称为完整客户端过滤。[componentactions.lua:1673-1684](../../../raw/current/scripts/componentactions.lua#L1673-L1684)
 
-原版复用 `TEACH`：标签将文本选为 SCAN，执行分发到 `Scan(target, doer)`。人物两端都走长动作，服务端超时执行缓冲动作；添加组件并不立即扫描。[actions.lua:3249-3256](../../../raw/current/scripts/actions.lua#L3249-L3256)、[:3269–3270](../../../raw/current/scripts/actions.lua#L3279-L3280)、[SGwilson.lua:1214](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1226)、[:8352–8360](../../../raw/current/scripts/stategraphs/SGwilson.lua#L8396-L8404)、[SGwilson_client.lua:522](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L522
+原版复用 `TEACH`：标签将文本选为 SCAN，执行分发到 `Scan(target, doer)`。人物两端都走长动作，服务端超时执行缓冲动作；添加组件并不立即扫描。[actions.lua:3250-3257](../../../raw/current/scripts/actions.lua#L3250-L3257)、[:3280–3281](../../../raw/current/scripts/actions.lua#L3280-L3281)、[SGwilson.lua:1231](../../../raw/current/scripts/stategraphs/SGwilson.lua#L1231)、[:8400–8408](../../../raw/current/scripts/stategraphs/SGwilson.lua#L8400-L8408)、[SGwilson_client.lua:526](../../../raw/current/scripts/stategraphs/SGwilson_client.lua#L526
 
 ## 常见陷阱与限制
 
 - **扫描成功会通用销毁或拆解目标：** 组件仅发事件，没有删除／返还材料。全息目标与工具的删除来自各自宿主；迁到自定义工具时自行决定消费，并防止事件后访问已删除目标。[recipescanner.lua:39-44](../../../raw/current/scripts/components/recipescanner.lua#L39-L44)、[winona_holoitems.lua:217-244](../../../raw/current/scripts/prefabs/winona_holoitems.lua#L217-L244)
 - **把 `no_deconstruction` 仅当拆解工具规则：** 扫描同样会检查，函数值以目标为参数；已知配方检查先发生，可能先返回 KNOWN。不能从提示或目标存在配方推断能扫描成功。[recipescanner.lua:30-37](../../../raw/current/scripts/components/recipescanner.lua#L30-L37)
-- **同物品同时添加 teacher 和 recipescanner：** TEACH 执行优先 teacher，扫描器分支在其后；仅加扫描标签不能改变这个优先级。请选择单一教学路径或单独设计动作。[actions.lua:3263-3280](../../../raw/current/scripts/actions.lua#L3263-L3280)
-- **自定义指定配方只在服务端赋值：** 客户端动作收集也直接读取 SCANNABLE_RECIPENAME。原版在 common_postinit、pristine 前赋值；动态变化须自行提供匹配两端的状态，不把普通 Lua 字段当自动同步。[componentactions.lua:1664-1675](../../../raw/current/scripts/componentactions.lua#L1664-L1675)、[winona_holoitems.lua:169-173](../../../raw/current/scripts/prefabs/winona_holoitems.lua#L169-L173)、[:228–233](../../../raw/current/scripts/prefabs/winona_holoitems.lua#L228-L233)
+- **同物品同时添加 teacher 和 recipescanner：** TEACH 执行优先 teacher，扫描器分支在其后；仅加扫描标签不能改变这个优先级。请选择单一教学路径或单独设计动作。[actions.lua:3264-3281](../../../raw/current/scripts/actions.lua#L3264-L3281)
+- **自定义指定配方只在服务端赋值：** 客户端动作收集也直接读取 SCANNABLE_RECIPENAME。原版在 common_postinit、pristine 前赋值；动态变化须自行提供匹配两端的状态，不把普通 Lua 字段当自动同步。[componentactions.lua:1673-1684](../../../raw/current/scripts/componentactions.lua#L1673-L1684)、[winona_holoitems.lua:169-173](../../../raw/current/scripts/prefabs/winona_holoitems.lua#L169-L173)、[:228–233](../../../raw/current/scripts/prefabs/winona_holoitems.lua#L228-L233)
 
 ## 验证记录
 
@@ -78,3 +78,4 @@ end)
 - 游戏运行：未运行；目标提示与执行差异、实际解锁／双端显示、目标与工具消费及其他模组联动待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

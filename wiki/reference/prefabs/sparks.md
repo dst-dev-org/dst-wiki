@@ -1,13 +1,13 @@
 ---
 title: "电击命中火花（sparks 族）"
 created: "2026-10-30"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: prefab
 summary: "独立电击命中火花工厂的三个注册：随机三选一动画＋橙色闪光＋灯光衰减，AlignToTarget 贴目标朝攻击者一侧；内置目标闪白机制但被代理无 AnimState 的门禁短路，电击命中集中入口按免疫与否选名。"
 aliases: ["sparks", "electrichitsparks", "electrichitsparks_electricimmune", "电击火花", "命中火花", "电击命中特效", "电击火花特效", "目标闪白"]
 tags: [prefab, fx, network-sync]
-dst_build: "steam-buildid:26335394"
-sources: ["prefabs/sparks.lua", "componentutil.lua", "prefabs/foodbuffs.lua", "prefabs/nightstick.lua", "prefabs/blowdart.lua", "prefabs/slingshotammo.lua", "wx78_moduledefs.lua", "prefabs/spear_wathgrithr.lua", "prefabs/wx78_drone_zap.lua", "prefabs/storage_robot.lua", "prefabs/wx78.lua", "prefabs/winona_battery_sparks.lua", "prefabs/halloweenpotion_embers.lua", "languages/chinese_s.po"]
+dst_build: "steam-buildid:27519578"
+sources: ["prefabs/sparks.lua", "componentutil.lua", "prefabs/foodbuffs.lua", "prefabs/nightstick.lua", "prefabs/blowdart.lua", "prefabs/slingshotammo.lua", "wx78_moduledefs.lua", "prefabs/spear_wathgrithr.lua", "prefabs/wx78_drone_zap.lua", "prefabs/storage_robot.lua", "prefabs/wx78.lua", "prefabs/winona_battery_sparks.lua", "prefabs/halloweenpotion_embers.lua", "languages/chinese_s.po", "prefabs/fx.lua"]
 reliability: verified
 validation: source-reviewed
 status: active
@@ -37,7 +37,7 @@ status: active
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
 | 工厂协议 | 代理 `_rand:set(math.random(3))` 推 randdirty；各模拟 `OnRandDirty` 一次性门禁（`_complete`）后延迟一帧建本地表现（专服也建，但无 SoundEmitter）。本地表现挂到**代理的父级**（随宿主移动），再 `SetFromProxy` 复制代理变换——代理自身后续位移不被跟随 | 随机帧由代理 netvar 带到客户端；重复 dirty 不再触发；父挂语义同通用工厂（区分宿主移动与代理位移） | [随机与门禁](../../../raw/current/scripts/prefabs/sparks.lua#L134-L156)、[父挂与取位](../../../raw/current/scripts/prefabs/sparks.lua#L44-L48) |
-| 生成者：电击命中入口 | `SpawnElectricHitSparks(inst, target, flash)`：双端有效性检查 → `IsEntityElectricImmune(target)` 选 immune 变体 → 生成并 `AlignToTarget(target, inst, flash)` | 服务端；调用者：电击食物 buff 监听 `onattackother` 攻击附加火花 [foodbuffs](../../../raw/current/scripts/prefabs/foodbuffs.lua#L85-L85)、晨星锤（官方名，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L345635-L345637)）攻击与充能 [nightstick](../../../raw/current/scripts/prefabs/nightstick.lua#L104-L119)、电吹箭 [blowdart](../../../raw/current/scripts/prefabs/blowdart.lua#L263-L263)、弹弓电击路径 [slingshotammo](../../../raw/current/scripts/prefabs/slingshotammo.lua#L764-L764)、WX78 电击模块受击／格挡反击 [wx78_moduledefs](../../../raw/current/scripts/wx78_moduledefs.lua#L650-L650)、奔雷矛／充能奔雷矛（官方名，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L349230-L349237)）攻击 [spear_wathgrithr](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L149-L153)、无人机电击 [wx78_drone_zap](../../../raw/current/scripts/prefabs/wx78_drone_zap.lua#L320-L320)——`Lightning_OnAttack` 由奔雷矛两工厂经 `SetOnAttack` 挂载 [挂载](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L474-L474) | [入口](../../../raw/current/scripts/componentutil.lua#L1022-L1030) |
+| 生成者：电击命中入口 | `SpawnElectricHitSparks(inst, target, flash)`：双端有效性检查 → `IsEntityElectricImmune(target)` 选 immune 变体 → 生成并 `AlignToTarget(target, inst, flash)` | 服务端；调用者：电击食物 buff 监听 `onattackother` 攻击附加火花 [foodbuffs](../../../raw/current/scripts/prefabs/foodbuffs.lua#L85-L85)、晨星锤（官方名，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L348965-L348967)）攻击与充能 [nightstick](../../../raw/current/scripts/prefabs/nightstick.lua#L104-L119)、电吹箭 [blowdart](../../../raw/current/scripts/prefabs/blowdart.lua#L263-L263)、弹弓电击路径 [slingshotammo](../../../raw/current/scripts/prefabs/slingshotammo.lua#L764-L764)、WX78 电击模块受击／格挡反击 [wx78_moduledefs](../../../raw/current/scripts/wx78_moduledefs.lua#L650-L650)、奔雷矛／充能奔雷矛（官方名，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L352570-L352577)）攻击 [spear_wathgrithr](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L149-L153)、无人机电击 [wx78_drone_zap](../../../raw/current/scripts/prefabs/wx78_drone_zap.lua#L320-L320)——`Lightning_OnAttack` 由奔雷矛两工厂经 `SetOnAttack` 挂载 [挂载](../../../raw/current/scripts/prefabs/spear_wathgrithr.lua#L474-L474) | [入口](../../../raw/current/scripts/componentutil.lua#L1022-L1030) |
 | 生成者：直接落点 | storage_robot 在自身位置直接 `SpawnPrefab("sparks")`；WX78 的湿度跟踪更新在非强制干燥分支生成于自身上方（y 加 1～2.5），均不经 AlignToTarget | 服务端 | [机器人](../../../raw/current/scripts/prefabs/storage_robot.lua#L347-L347)、[WX78](../../../raw/current/scripts/prefabs/wx78.lua#L268-L283) |
 | AlignToTarget | 把**代理**定位到目标朝攻击者一侧边缘（半径＋0.2，y＋1；attacker 可以是投射物）；`flash=true` 时给代理挂 updatelooper 并注册 `OnRemoveFlash`——但 `OnUpdateFlash` 首次执行即因**代理没有 AnimState** 走早退分支：拆掉 updater 并清空清理回调，目标不会被染白（见陷阱） | 主模拟调用；闪白染白路径当前不可达 | [定位](../../../raw/current/scripts/prefabs/sparks.lua#L106-L126)、[门禁](../../../raw/current/scripts/prefabs/sparks.lua#L80-L84) |
 | 闪白机制（不可达） | `OnUpdateFlash` 原设计对**目标**闪白：colouradder Push／Pop，无则直接 SetAddColour；强度 largecreature 0.1、其余 0.2；结束或中途失效时按 freezable／无组件还原 | 检查的是**代理**的 `inst.AnimState`（L81），普通代理只建 Transform＋Network（L147-L148），染白与 `OnRemoveFlash` 还原在当前实现下均不可达 | [闪白体](../../../raw/current/scripts/prefabs/sparks.lua#L80-L104)、[代理构造](../../../raw/current/scripts/prefabs/sparks.lua#L144-L148) |
@@ -62,7 +62,7 @@ SpawnElectricHitSparks(attacker, target, true)   -- 火花表现；flash=true �
 
 ## 常见陷阱与限制
 
-- **误区：本族走通用表协议**：随机帧、一次性门禁、`AlignToTarget` 与双条件回收都是 sparks.lua 自有实现；通用工厂的 animover 自删、父挂规则不能套用。[工厂](../../../raw/current/scripts/prefabs/sparks.lua#L128-L175)
+- **误区：本族走通用表协议**：随机帧、一次性门禁、`AlignToTarget` 与双条件回收都是 sparks.lua 自有实现；通用工厂的父挂规则和动画结束处理不能套用。它通常回收本地表现，带 `Follower` 时才直接删除。[回收分支](../../../raw/current/scripts/prefabs/fx.lua#L3-L9)、[结束事件](../../../raw/current/scripts/prefabs/fx.lua#L159)、[工厂](../../../raw/current/scripts/prefabs/sparks.lua#L128-L175)
 - **边界：immune 变体由目标免疫状态决定**：`IsEntityElectricImmune(target)` 为真才用电免变体（不同 build 与专用音效）；"打在电免目标上"与"普通命中"是两个注册。[分流](../../../raw/current/scripts/componentutil.lua#L1028-L1029)
 - **边界：音效约一帧后才播**：音效在本地实体首次 20Hz tick 播出，且专服根本没有 SoundEmitter；"生成即有声"不成立。[音效](../../../raw/current/scripts/prefabs/sparks.lua#L2-L6)
 - **边界：目标闪白机制在当前实现下不生效**：`OnUpdateFlash` 首行检查的是**代理**的 `inst.AnimState`（[门禁](../../../raw/current/scripts/prefabs/sparks.lua#L80-L84)），而普通代理只创建 Transform＋Network（[代理构造](../../../raw/current/scripts/prefabs/sparks.lua#L144-L148)）——`AlignToTarget` 挂上 updatelooper 并直接调用一次后立即早退：`RemoveComponent("updatelooper")` 且 `OnRemoveEntity` 被清空，染白与 `OnRemoveFlash` 还原都不可达。`flash=true` 只影响这条死代码路径的进入，不产生可见效果。
@@ -70,6 +70,7 @@ SpawnElectricHitSparks(attacker, target, true)   -- 火花表现；flash=true �
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。火花的清理仍由独立工厂控制，通用工厂动画结束时通常回池。仅静态核对，未实机测试。
 - 源码审阅：2026-10-30，Steam buildid 26230496。工厂全文（代理／随机门禁／本地实体／灯光与音效／AlignToTarget／双条件回收）、集中入口七个调用文件、storage_robot 直落点、同名资源辨析逐条核验；2026-11-02 补核 26335394 的 WX78 湿度跟踪直接生成点，全 scripts 检索集中入口共 8 处调用。闪白与还原路径被代理无 AnimState 门禁短路。.po 名称键（三注册）定向核验无结果，消费者官方名经 NAMES 键核验。未覆盖：`sparks_*`／`elec_*` 动画资源内容、晚加入时序。
 - 游戏运行：未运行；火花视觉、灯光衰减与闪白还原未实测。
 

@@ -1,12 +1,12 @@
 ---
 title: "hideout：暂存并释放原有生物实体"
 created: 2026-10-26
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "为生物提供临时藏身点，保留实体并按周期释放，区别于补员式巢穴。"
 aliases: [hideout, 生物藏身点, 暂存生物, 洞穴光源暂存蝙蝠, cavelight]
 tags: [component, lifecycle, callback, ai, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: [components/hideout.lua, prefabs/cavelight.lua, brains/batbrain.lua, actions.lua]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：把已有生物实体收进 `storedcreatures`，移出场景并休眠 Brain，之后释放同一实体；不生成新 prefab，也没有容量或标签准入检查。[hideout.lua:3-24](../../../raw/current/scripts/components/hideout.lua#L3-L24)、[hideout.lua:120-193](../../../raw/current/scripts/components/hideout.lua#L120-L193)
-- 优先使用：需要保留进入者自身状态的临时藏身点。通用 `GOHOME` 在目标没有 `spawner`、`childspawner` 时才转发给 `hideout:GoHome`。[actions.lua:2956-2976](../../../raw/current/scripts/actions.lua#L2956-L2976)
+- 优先使用：需要保留进入者自身状态的临时藏身点。通用 `GOHOME` 在目标没有 `spawner`、`childspawner` 时才转发给 `hideout:GoHome`。[actions.lua:2957-2977](../../../raw/current/scripts/actions.lua#L2957-L2977)
 - 重要副作用：收纳会把生物移到 `(0,0,0)`、休眠 Brain 并停止所有声音；释放会恢复场景、重新定位、尝试唤醒 Brain，并可设置战斗目标。[hideout.lua:120-193](../../../raw/current/scripts/components/hideout.lua#L120-L193)
 - 修改边界：原版洞穴光源仅服务端添加组件；释放受库存、宿主有效性、睡眠和生命状态约束。宿主移除／组件移除没有组件自带的居民清理钩子，调用者须安排居民去向。[cavelight.lua:232-246](../../../raw/current/scripts/prefabs/cavelight.lua#L232-L246)、[hideout.lua:195-253](../../../raw/current/scripts/components/hideout.lua#L195-L253)
 
@@ -40,7 +40,7 @@ status: active
 | setter | 实际调用 | 时机与限制 |
 |---|---|---|
 | `SetSpawnedFn(fn)` | `fn(inst, child)` | 实体恢复、定位、Brain 唤醒及可选设敌后调用；此时尚未从收纳表扣除。[hideout.lua:131-164](../../../raw/current/scripts/components/hideout.lua#L131-L164) |
-| `SetGoHomeFn(fn)` | `fn(inst, count)` | 收纳后调用，但 `count` 在本组件中没有定义，不能据此取得居民数量；数量应读组件字段。[hideout.lua:174-188](../../../raw/current/scripts/components/hideout.lua#L174-L188) |
+| `SetGoHomeFn(fn)` | `fn(inst)` | 新居民入表、数量更新并移出场景后，仅传藏身点宿主。数量读 `inst.components.hideout.numstoredcreatures`。首次占用回调排在其后。[hideout.lua:174-193](../../../raw/current/scripts/components/hideout.lua#L174-L193) |
 | `SetOccupiedFn(fn)` | `fn(hideout组件, inst)` | 首个居民进入时以冒号形式调用，隐含首参是组件。[hideout.lua:190-192](../../../raw/current/scripts/components/hideout.lua#L190-L192) |
 | `SetVacateFn(fn)` | `fn(hideout组件, inst)` | 最后一个居民成功释放、尚未扣除表项时，以冒号形式调用。[hideout.lua:157-164](../../../raw/current/scripts/components/hideout.lua#L157-L164) |
 
@@ -60,7 +60,7 @@ status: active
 
 本节是洞穴光源暂存并释放原实体；若问蝙蝠巢穴／地表洞口在黄昏开启出巢，见 [[reference/components/childspawner#洞穴黄昏刷新蝙蝠由谁控制|childspawner 的昼夜宿主接线]]。
 
-蝙蝠 Brain 的 `EscapeAction` 在洞穴白天尝试回原巢；其他时段在半径内找 `batdestination`，目标有 `childspawner` 或 `hideout` 即生成 `GOHOME` 动作。动作分派随后把进入者传给 `hideout:GoHome`；这里不要求进入者预先登记在巢穴表中。[batbrain.lua:19-42](../../../raw/current/scripts/brains/batbrain.lua#L19-L42)、[actions.lua:2956-2976](../../../raw/current/scripts/actions.lua#L2956-L2976)
+蝙蝠 Brain 的 `EscapeAction` 在洞穴白天尝试回原巢；其他时段在半径内找 `batdestination`，目标有 `childspawner` 或 `hideout` 即生成 `GOHOME` 动作。动作分派随后把进入者传给 `hideout:GoHome`；这里不要求进入者预先登记在巢穴表中。[batbrain.lua:19-42](../../../raw/current/scripts/brains/batbrain.lua#L19-L42)、[actions.lua:2957-2977](../../../raw/current/scripts/actions.lua#L2957-L2977)
 
 `cavelight`、`cavelight_small`、`cavelight_tiny`、`cavelight_atrium` 共用构造链，带 `batdestination` 标签；服务端添加 `hideout`，设置周期 `5 ± 4` 秒与 `onspawned`，释放时向居民发送 `fly_back`。世界 `cavephase` 变化经光照过渡时间后调用 `OnSpawnTask`，洞穴白天开启释放，其他阶段停止；初始化也按当前光照阶段决定启停。这些行为来自宿主，不是组件自动监听昼夜。[cavelight.lua:128-168](../../../raw/current/scripts/prefabs/cavelight.lua#L128-L168)、[cavelight.lua:188-246](../../../raw/current/scripts/prefabs/cavelight.lua#L188-L246)、[cavelight.lua:249-274](../../../raw/current/scripts/prefabs/cavelight.lua#L249-L274)
 
@@ -73,6 +73,7 @@ status: active
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。GoHome 收纳后只把宿主传给回调，数量读 hideout.numstoredcreatures，首位居民还会触发占用回调。仅静态核对，未实机测试。
 - 检索分流补充：2026-10-27；明确 cavelight 暂存／释放与 childspawner 昼夜出巢的不同入口，原组件、Brain、动作与光源证据沿用既有审阅。
 - 源码审阅：2026-10-26，Steam buildid 26148036；覆盖组件全部实现、收放实体与回调参数、定时与长更新、GUID 存读，以及洞穴光源注册／服务端配置／阶段启停、蝙蝠逃离动作和通用 `GOHOME` 分派。
 - 游戏运行：未运行；未实测地形无可用位置、重复收纳回调、实体移除后的居民处置及存读表现；未审阅 `fly_back` 的后续状态图处理或其他 hideout 宿主。

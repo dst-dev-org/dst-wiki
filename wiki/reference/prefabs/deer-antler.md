@@ -1,12 +1,12 @@
 ---
 title: "鹿角（deer_antler1／deer_antler2／deer_antler3）"
 created: "2026-11-17"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "无鹿群冬季撞树掉落的鹿角道具：一个 MakeAntler 工厂在同一文件注册 4 件鹿角（基础占位 + 三种型号）和真钥匙 klaussackkey；鹿角是赃物袋的'假钥匙'（对袋使用弹骨片并被消耗，袋未登记克劳斯也未登记真键时才引出克劳斯），真钥匙由击杀解锁态克劳斯掉落、能真正开袋（场上已登记克劳斯时真键也被拒且不消耗）。"
 aliases: ["deer_antler", "deer_antler1", "deer_antler2", "deer_antler3", "klaussackkey", "鹿角", "麋鹿茸", "克劳斯袋钥匙", "赃物袋钥匙"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/deer_antler.lua", "components/klaussackkey.lua", "components/klaussacklock.lua", "components/klaussackspawner.lua", "prefabs/klaus_sack.lua", "stategraphs/SGklaus.lua", "stategraphs/SGdeer.lua", "prefabs/deer.lua", "components/deerherdspawner.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -91,7 +91,7 @@ inst.components.klaussackkey:SetTrueKey(false) -- 假钥匙：弹骨片并被消
 - **三型号只是外观差异**：`deer_antler1/2/3` 组件与行为完全一致（型号只进动画与 scrapbook 条目），掉落哪个型号由鹿的 `hasantler` 随机值决定；写"型号影响开袋"类结论无依据。[工厂](../../../raw/current/scripts/prefabs/deer_antler.lua#L12-L58)
 - **基础名 `deer_antler` 不该直接生成**：它是依赖链锚点（无 assets），游戏脚本没有任何生成路径；模组若 `SpawnPrefab("deer_antler")` 会得到一件无资产声明、行为同 `deer_antler1` 的物品——用三型号之一才是预期用法。[占位注册](../../../raw/current/scripts/prefabs/deer_antler.lua#L1-L10)
 - **撞树要"活的树"，且判定分两步**：`ValidShedAntlerTarget` 要求目标非 `stump`、`workable:CanBeWorked()`——烧成炭/已砍完的树不出角；速度阈值是碰撞瞬间的速度平方 ≥ 60（即速度约 ≥ 7.75），两帧后 `OnShedAntler` 会对**同一目标重新验证一遍**再结算。脱角动画（`knockoffantler`）另有"鹿未死且 SG 非 busy"门槛，掉角本身不需要动画——写断言时把"是否掉角"挂在两帧后的对象条件上，别挂在动画状态上。[判定](../../../raw/current/scripts/prefabs/deer.lua#L68-L96)、[结算](../../../raw/current/scripts/prefabs/deer.lua#L77-L88)
-- **真键与鹿角同名组件不同权**：两者都能"用"在赃物袋上，但别简化成"`truekey` 决定开袋还是引怪"——真键在场上已登记克劳斯时被拒且不扣，假键任何时候都弹骨片并被消耗、引怪与否看袋的登记状态（完整四结果见[赃物袋交互](#赃物袋交互)）；名字覆盖方向相反——鹿角统一显示"鹿角"，真钥匙显示"麋鹿茸"且不可替换（`irreplaceable`）。[名称键](../../../raw/current/scripts/languages/chinese_s.po#L342179-L342182)、[真键名](../../../raw/current/scripts/languages/chinese_s.po#L344384-L344387)
+- **真键与鹿角同名组件不同权**：两者都能"用"在赃物袋上，但别简化成"`truekey` 决定开袋还是引怪"——真键在场上已登记克劳斯时被拒且不扣，假键任何时候都弹骨片并被消耗、引怪与否看袋的登记状态（完整四结果见[赃物袋交互](#赃物袋交互)）；名字覆盖方向相反——鹿角统一显示"鹿角"，真钥匙显示"麋鹿茸"且不可替换（`irreplaceable`）。[名称键](../../../raw/current/scripts/languages/chinese_s.po#L344844-L344847)、[真键名](../../../raw/current/scripts/languages/chinese_s.po#L347069-L347072)
 - **鹿角没有配方与交易设定**：全库无 `deer_antler` 配方条目（grep 核过），获取只有撞树一条路；`deerantler` 标签当前无消费者，别按标签反向找用途。
 
 ## 验证记录
@@ -100,4 +100,5 @@ inst.components.klaussackkey:SetTrueKey(false) -- 假钥匙：弹骨片并被消
 
 - 源码审阅：2026-11-19 复检修订，Steam buildid 26474873。实读 `deer_antler.lua` 全文（工厂与 5 注册）、`klaussackkey.lua`／`klaussacklock.lua` 全文、`klaus_sack.lua` 开袋段（真假键四例返回与登记查询）、`klaussackspawner.lua` 真键恢复段（有效袋前提）、`SGklaus.lua` 死亡掉键时间轴、`deer.lua` 角机制段（生长/碰撞/两帧结算/脱落/存档/注册清单）、`SGdeer.lua` 死亡时间轴与 growantler 状态、`deerherdspawner.lua` 队列行、po 名称键；"无 `SpawnPrefab("deer_antler")`、无配方、`deerantler` 标签无消费者"按全库 grep 核过。未覆盖：克劳斯战斗全流程、`klaussackloot` 出货表、鹿群迁移调度全貌。
 - 游戏运行：未运行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 返回 [[index/reference/prefabs/vault-celestial-hermit-index|宝库、天体、隐士与解锁道具（暂行索引）]]。

@@ -1,12 +1,12 @@
 ---
 title: "裂缝状态图的默认态与挂载边界"
 created: 2026-12-12
-updated: 2026-12-12
+updated: "2026-12-20"
 type: stategraph
 summary: "查缺失的默认态，并定位梦魇裂缝实际使用的相位回调。"
 aliases: [SGfissure, 裂缝开关状态]
 tags: [mechanism, state-machine, event]
-dst_build: "steam-buildid:26797476"
+dst_build: "steam-buildid:27519578"
 sources: [stategraphs/SGfissure.lua, prefabs/nightmarefissure.lua, entityscript.lua, stategraph.lua]
 reliability: verified
 validation: source-reviewed
@@ -40,5 +40,6 @@ size_class: simple
 - Steam build 26797476 核对默认态查找、空处理器、开关时序及实际相位入口。
 - 未覆盖模组补态与外部开关函数实现。
 - 未运行游戏。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 entityscript.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 1 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。
 
 返回 [[index/reference/stategraphs/structures-and-environment-index|设施、环境与仪表状态图]]。

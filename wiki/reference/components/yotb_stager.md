@@ -1,13 +1,13 @@
 ---
 title: "yotb_stager"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "牛年时装赛单台舞台组件：受理 YOTB_STARTCONTEST 行动后按任务队列驱动安全检查、NPC 补位、目标宣布、猜评标记、排名颁奖与奖品投掷的整段比赛演出。"
 aliases: ["牛年舞台", "时装比赛舞台", "yotb_stager"]
 tags: [component, lifecycle, state-machine]
 size_class: complex
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/yotb_stager.lua", "actions.lua", "componentactions.lua", "prefabs/yotb_stage.lua", "prefabs/yotb_beefalo_dolls.lua"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：挂在 `yotb_stage` 舞台实体上的比赛执行组件（[装配](../../../raw/current/scripts/prefabs/yotb_stage.lua#L111)），只服务牛年活动期间玩家对舞台发起的 `YOTB_STARTCONTEST` 行动与牛年玩偶鉴定；全局协调（单槽、逐日重开）归 [[reference/components/yotb_stagemanager]]。
-- 优先使用：开赛入口是行动 `YOTB_STARTCONTEST` → `StartContest`（[行动实现](../../../raw/current/scripts/actions.lua#L5599-L5617)）；中止比赛推舞台实体事件 `yotb_contest_abort`；判定评分读取 `GetBeefScore`（[L695-L718](../../../raw/current/scripts/components/yotb_stager.lua#L695-L718)）。
+- 优先使用：开赛入口是行动 `YOTB_STARTCONTEST` → `StartContest`（[行动实现](../../../raw/current/scripts/actions.lua#L5607-L5625)）；中止比赛推舞台实体事件 `yotb_contest_abort`；判定评分读取 `GetBeefScore`（[L695-L718](../../../raw/current/scripts/components/yotb_stager.lua#L695-L718)）。
 - 重要副作用：自动生成 NPC 训练师与临时牛（`persists=false`，[L317-L387](../../../raw/current/scripts/components/yotb_stager.lua#L317-L387)）、控制桩位 `hitcher`/`markable`/`workable` 状态、推 `yotb_onabortcontest`／`yotb_oncontestfinshed`（世界级事件）与 `conteststarted`／`onflourishstart`（舞台级事件）。
 - 修改边界：组件无 OnSave，比赛进行态不落档（检查点逻辑在 stagemanager 侧）；队列 `self.queue` 是串行演出驱动，外部插入必须走 `yotb_advance_queue` 事件语义（[构造器](../../../raw/current/scripts/components/yotb_stager.lua#L156-L177)）。
 
@@ -36,7 +36,7 @@ status: active
 | `DeclareWinner()` | `-> nil` | 每头牛总分＝三类别与目标差绝对值之和，升序排出季军／亚军／冠军并逐一聚光播报、撒花，随后入队 `AwardVictors`（[L863-L971](../../../raw/current/scripts/components/yotb_stager.lua#L863-L971)）。 |
 | `AwardVictors()` | `-> nil` | 先令 stagemanager `SetContestEnabled(false)`；冠军桩上的 `markable.marks` 的 `mark.doer` 即中奖玩家，`self.prizes = #self.victors` 决定奖品数（[L1066-L1115](../../../raw/current/scripts/components/yotb_stager.lua#L1066-L1115)）。 |
 | `Tossprize(target, pattern, other)` | `-> nil` | `redpouch_yotb` 红包装 `prizes[min(#posts,8)][min(#victors,8)]` 个 `lucky_goldnugget` 弹射给中奖者；无中奖者路径改投 `yotb_pattern_fragment_1..3` 图纸（[L990-L1032](../../../raw/current/scripts/components/yotb_stager.lua#L990-L1032)）。 |
-| `appraisedoll(doll)` | `-> nil` | 玩偶鉴定演出：`doll_values = set_data.categories[doll.category] 各属性 ×5`，走 target_thresholds 台词分档后 `Endppraisedoll` 复原（[L1229-L1261](../../../raw/current/scripts/components/yotb_stager.lua#L1229-L1261)、[L1317-L1323](../../../raw/current/scripts/components/yotb_stager.lua#L1317-L1323)）；入口是 `APPRAISE` 行动（[doll 侧](../../../raw/current/scripts/prefabs/yotb_beefalo_dolls.lua#L20-L23)、[候选门禁](../../../raw/current/scripts/componentactions.lua#L1040-L1043)）。 |
+| `appraisedoll(doll)` | `-> nil` | 玩偶鉴定演出：`doll_values = set_data.categories[doll.category] 各属性 ×5`，走 target_thresholds 台词分档后 `Endppraisedoll` 复原（[L1229-L1261](../../../raw/current/scripts/components/yotb_stager.lua#L1229-L1261)、[L1317-L1323](../../../raw/current/scripts/components/yotb_stager.lua#L1317-L1323)）；入口是 `APPRAISE` 行动（[doll 侧](../../../raw/current/scripts/prefabs/yotb_beefalo_dolls.lua#L20-L23)、[候选门禁](../../../raw/current/scripts/componentactions.lua#L1049-L1052)）。 |
 | `LoadPostPass(ents, data)` | 标准读档钩子 | 只做 `cleartimers()`，防止读档残留计时器（[L1327-L1329](../../../raw/current/scripts/components/yotb_stager.lua#L1327-L1329)）。 |
 
 ## 关键流程
@@ -95,3 +95,4 @@ end)
 
 相关：[[reference/components/yotb_stagemanager]]、[[reference/components/hitcher]]、[[reference/components/markable]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

@@ -1,12 +1,12 @@
 ---
 title: "圣殿路标（vault_teleporter）"
 created: "2026-11-17"
-updated: "2026-11-19"
+updated: "2026-12-20"
 type: prefab
 summary: "圣殿（Vault）虚室的传送设施：房间间路标按票数门槛切换房间（投票数≥房内登记玩家且所有已登记票同一路标），出入口路标单人蓄力即可进出圣殿，两条路径共用玩家身上的 vault_teleport 事件但载荷与分工不同；断链路标收未精炼传送宝珠修复，断链处掉落宝珠；供电分档案馆电源、断链状态与房间序号三档门禁，幽灵可作祟代为蓄力/投票。"
 aliases: ["vault_teleporter", "圣殿路标", "Sanctum Waymark", "宝库传送门", "宝库路标"]
 tags: [prefab, building]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/vault_teleporter.lua", "components/virtualroomteleporter.lua", "components/virtualroomset.lua", "components/virtualroommanager.lua", "components/channelable.lua", "components/archivemanager.lua", "prefabs/vaultroom_defs.lua", "prefabs/vault_markers.lua", "prefabs/vault_compass.lua", "prefabs/vault_orb_refined.lua", "prefabs/atrium_markers.lua", "stategraphs/SGwilson.lua", "actions.lua", "entityscript.lua", "simutil.lua", "componentutil.lua", "savefileupgrades.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -21,7 +21,7 @@ status: active
 - 优先使用：查"怎么换房间/为什么点了没反应"→[蓄力与投票](#蓄力与投票)；查"路标为什么是灰的"→[供电门禁](#供电门禁)；查"断链路标怎么修、宝珠掉哪"→[断链与修复](#断链与修复)；查"幽灵站在路标旁在干嘛"→[幽灵两档](#幽灵作祟两档)。
 - 重要副作用：IN/OUT 蓄力成功取到目的地即对 doer 推 `vault_teleport`（载荷只有 `onplayerready`），ready 回调把该 doer 与其随从（含背包内物品的随从，排除 `noleashing`/被持有者）整体搬进目标房；事件推完即 `OnDepart` 播传送音效，不等搬运完成；换房序列也向房内每个登记玩家推同一事件，载荷换为 pending/ready 注销对，全部注销后才真正换房（[事件双路径](#蓄力与投票)）。传送音效挂本体而非特效。[搬运集合](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L143-L170)、[事件与 OnDepart](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L182-L207)
 - 修改边界：虚室房间装配、房间轮转与链接数据归 vaultroom_defs／virtualroomset 的机制域，本页只记路标侧接线；`vault_orb` 的使用链归 vault-orb 页；试炼房、守卫不在本页。客户端监听 dircode 重建地纹代码，其余玩法组件只在主模拟（[端分界](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L558-L564)）。
-- 名称：简中 `STRINGS.NAMES.VAULT_TELEPORTER`＝"Sanctum Waymark"／"圣殿路标"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351400-L351402)），破损态显示 `VAULT_TELEPORTER_BROKEN`＝"破损圣殿路标"（[po](../../../raw/current/scripts/languages/chinese_s.po#L351405-L351407)）。工作名"宝库传送门"不是显示名，进 aliases 作检索。
+- 名称：简中 `STRINGS.NAMES.VAULT_TELEPORTER`＝"Sanctum Waymark"／"圣殿路标"（[po](../../../raw/current/scripts/languages/chinese_s.po#L354115-L354117)），破损态显示 `VAULT_TELEPORTER_BROKEN`＝"破损圣殿路标"（[po](../../../raw/current/scripts/languages/chinese_s.po#L354120-L354122)）。工作名"宝库传送门"不是显示名，进 aliases 作检索。
 
 ## 注册与构造
 
@@ -55,7 +55,7 @@ status: active
 
 交互是 `channelable` 蓄力：`STARTCHANNELING` 动作（[priority 2、距离 2.1](../../../raw/current/scripts/actions.lua#L485)）进 `prechanneling` 状态后 `StartChanneling`（[组件](../../../raw/current/scripts/components/channelable.lua#L119-L147)）；路标允许**多通道者**（[SetMultipleChannelersAllowed](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L575-L577)）。`OnStartChanneling`（[L172-L208](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L172-L208)）分两路：
 
-- **IN/OUT（进出圣殿）**：取传送目的地（`TeleportDestinationPositionOverride` 按 marker 映射，[L89-L130](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L89-L130)、[映射表](../../../raw/current/scripts/prefabs/vaultroom_defs.lua#L60-L67)）；取不到则对玩家推 `vault_teleporter_does_nothing`（吐槽事件）并中止；取得到则对 doer `PushEventImmediate("vault_teleport", { onplayerready = ... })`，推完随即 `OnDepart` 播传送音效（[L182-L207](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L182-L207)、[OnDepart 只播音](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L492-L494)）；`onplayerready` 由玩家 SG 在 `vault_teleport` 状态的 1.3 秒节点调用，该状态提前退出（`channeling` 状态标签仍在）时由这个状态自己的 `onexit` 补调（[timeline](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20217-L20235)、[onexit](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20253-L20277)），执行时才收集该 doer 的搬运集合（本体＋随从，[L143-L170](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L143-L170)）、非玩家实体落点放 `vault_portal_fx`，交 `virtualroomset:TeleportEntities` 整体搬运并触发对侧路标的到达逻辑。**单人即可完成，不走投票。**
+- **IN/OUT（进出圣殿）**：取传送目的地（`TeleportDestinationPositionOverride` 按 marker 映射，[L89-L130](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L89-L130)、[映射表](../../../raw/current/scripts/prefabs/vaultroom_defs.lua#L60-L67)）；取不到则对玩家推 `vault_teleporter_does_nothing`（吐槽事件）并中止；取得到则对 doer `PushEventImmediate("vault_teleport", { onplayerready = ... })`，推完随即 `OnDepart` 播传送音效（[L182-L207](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L182-L207)、[OnDepart 只播音](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L492-L494)）；`onplayerready` 由玩家 SG 在 `vault_teleport` 状态的 1.3 秒节点调用，该状态提前退出（`channeling` 状态标签仍在）时由这个状态自己的 `onexit` 补调（[timeline](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20305-L20323)、[onexit](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20341-L20365)），执行时才收集该 doer 的搬运集合（本体＋随从，[L143-L170](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L143-L170)）、非玩家实体落点放 `vault_portal_fx`，交 `virtualroomset:TeleportEntities` 整体搬运并触发对侧路标的到达逻辑。**单人即可完成，不走投票。**
 - **N/E/S/W（房间间换房）**：`StartRoomVote(doer)`（[组件 L145-L153](../../../raw/current/scripts/components/virtualroomteleporter.lua#L145-L153)）→ `virtualroomset:StartRoomVoteBy`（[L348-L356](../../../raw/current/scripts/components/virtualroomset.lua#L348-L356)）→ `CheckRoomVotes` 的门槛是**投票计数 ≥ 房内登记玩家数**（`numbervoters >= numberplayers`；登记按位置轮询、不滤生死，[CheckForPlayers](../../../raw/current/scripts/components/virtualroomset.lua#L855-L884)、[位置喂入](../../../raw/current/scripts/components/virtualroommanager.lua#L271-L284)）**且所有已登记票同一路标**并确认方向、落点有效——代码不做投票者与房间成员的逐人对号，过了门槛才 `TryStartTeleportSequence`（[CheckRoomVotes](../../../raw/current/scripts/components/virtualroomset.lua#L218-L253)）；中断蓄力 `StopRoomVote` 撤票（[L210-L226](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L210-L226)）。目标房间由路标方向的链接决定（[GetTargetRoomName](../../../raw/current/scripts/components/virtualroomteleporter.lua#L101-L123)）。
 
 两条路径共用玩家身上的 `vault_teleport` 事件，但发出方、时机与载荷分工不同（监听器都在 SG 消费事件之前被调，[PushEvent_Internal](../../../raw/current/scripts/entityscript.lua#L1312-L1336)）：
@@ -80,9 +80,9 @@ status: active
 | 环节 | 机制 | 证据 |
 |---|---|---|
 | 断链态 | `MakeBroken`：播 `idle_broken`、停 channelable、移除 hauntable、加 `trader`（只收 `vault_orb`，[ItemTradeTest](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L318-L320)）与 `trader_repair` 标签；显示名切"破损圣殿路标" | [MakeBroken](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L364-L380) |
-| 修复 | `OnRepair`：撤 trader、清断链标记，把 `repairedlinks[当前房][方向] = true` 记进 roomset customdata——**session 内持续（`InitializeLayout`／`DeleteLayout` 与 resetvault 重置路径会清空），不随存档持久**：roomset `OnSave` 不含 customdata，读档后对侧供电与断链生成判定回落 defs 静态标记 | [OnRepair](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L329-L355)、[清空点](../../../raw/current/scripts/prefabs/vaultroom_defs.lua#L1232-L1235)、[OnSave](../../../raw/current/scripts/components/virtualroomset.lua#L1209-L1218) |
+| 修复 | `OnRepair`：撤 trader、清断链标记，把 `repairedlinks[当前房][方向] = true` 记进 roomset 的 `customdata`。`OnSave` 保存该表，`OnLoad` 在 `DoInit()` 前恢复存档中已有的表。`InitializeLayout`／`DeleteLayout` 仍会清空修复记录 | [OnRepair](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L329-L355)、[清空点](../../../raw/current/scripts/prefabs/vaultroom_defs.lua#L1232-L1235)、[InitializeLayout 调用](../../../raw/current/scripts/prefabs/vaultroom_defs.lua#L1238-L1241)、[删除布局](../../../raw/current/scripts/prefabs/vaultroom_defs.lua#L1366-L1368)、[存读档](../../../raw/current/scripts/components/virtualroomset.lua#L1209-L1250) |
 | 宝珠来源 | 房间装配时对断链方向 `SpawnOrb`：极坐标半径 1–1.5 随机落点掉未精炼宝珠；宝珠的另一条去路（1 换 3 精炼）见 vault-orb 页 | [SpawnOrb](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L396-L403)、[装配触发](../../../raw/current/scripts/prefabs/vaultroom_defs.lua#L181-L184) |
-| 建设态 | `MakeUnderConstruction`：播 `unpowered_construction`、清 trader、停蓄力、检视名覆写 `vault_teleporter_underconstruction`（无 NAMES 键，检视文本"此路标是未来更新的内容，目前正在开发中。"）——是占位内容，非玩家可建造物 | [MakeUnderConstruction](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L382-L394)、[检视文本](../../../raw/current/scripts/languages/chinese_s.po#L21804-L21807) |
+| 建设态 | `MakeUnderConstruction`：播 `unpowered_construction`、清 trader、停蓄力、检视名覆写 `vault_teleporter_underconstruction`（无 NAMES 键，检视文本"此路标是未来更新的内容，目前正在开发中。"）——是占位内容，非玩家可建造物 | [MakeUnderConstruction](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L382-L394)、[检视文本](../../../raw/current/scripts/languages/chinese_s.po#L21904-L21907) |
 
 ## 典型接入
 
@@ -109,7 +109,7 @@ AddPlayerPostInit(function(inst)
 end)
 ```
 
-- 调整与验证：IN/OUT 的事件参数只有 `onplayerready`（目的地坐标不外带），玩家 SG 在 `vault_teleport` 状态的 1.3 秒节点调用它执行搬运，该状态提前退出时由其 `onexit` 补调（[timeline](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20217-L20235)、[onexit](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20253-L20277)）；换房序列的 `onplayerready` 只是注销该玩家的待处置项，包装它**不**等于全房换房完成——真正换房在待处置项全部清空后的 `SetRoom`（[TryStartTeleportSequence](../../../raw/current/scripts/components/virtualroomset.lua#L277-L334)）。ready 型日志不区分路标 IN/OUT 与精炼宝珠激活（两者同形，[OnActivate](../../../raw/current/scripts/prefabs/vault_orb_refined.lua#L40-L46)），要精确归因需在路标侧另设入口。示例只做语法检查，未在游戏内运行。
+- 调整与验证：IN/OUT 的事件参数只有 `onplayerready`（目的地坐标不外带），玩家 SG 在 `vault_teleport` 状态的 1.3 秒节点调用它执行搬运，该状态提前退出时由其 `onexit` 补调（[timeline](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20305-L20323)、[onexit](../../../raw/current/scripts/stategraphs/SGwilson.lua#L20341-L20365)）；换房序列的 `onplayerready` 只是注销该玩家的待处置项，包装它**不**等于全房换房完成——真正换房在待处置项全部清空后的 `SetRoom`（[TryStartTeleportSequence](../../../raw/current/scripts/components/virtualroomset.lua#L277-L334)）。ready 型日志不区分路标 IN/OUT 与精炼宝珠激活（两者同形，[OnActivate](../../../raw/current/scripts/prefabs/vault_orb_refined.lua#L40-L46)），要精确归因需在路标侧另设入口。示例只做语法检查，未在游戏内运行。
 
 ## 常见陷阱与限制
 
@@ -119,11 +119,12 @@ end)
 - **边界：IN 路标的断电有两层。** 房间序号 ≠1 直接强制断电（房间轮转换房后入口路标失能），序号 1 时还要求档案馆供电（洞穴 `archivemanager`）；`ARCHIVES_ENERGIZED` 是同源世界状态标签（[L36/L41](../../../raw/current/scripts/components/archivemanager.lua#L34-L44)）。
 - **边界：幽灵能替你蓄力/投票，但只限"可见的死亡或幽灵玩家"。** `CheckForNearbyGhosts` 用 `FindPlayersInRange(x, y, z, 12, false)`：isalive=false 取死亡或幽灵玩家（`playerghost` 标签或已死亡，[IsEntityDeadOrGhost](../../../raw/current/scripts/componentutil.lua#L15-L20)），还要求 `entity:IsVisible()`；活人不会因站得近被计入。被逐个"代言"的是 12 内全部这类玩家，与实际作祟触发者不是同一集合。
 - **边界：`arhivepoweron` 不是拼写错误可改。** 事件名全库一致（archivemanager 推送、多设施监听），hook 时必须用原字符串。
-- **边界：修复记录不进存档。** `repairedlinks` 只在 roomset customdata（session 数据）里：`OnSave` 不含 customdata、`OnLoad` 的 customdata 分支只有旧档改造会喂入（[savefileupgrades](../../../raw/current/scripts/savefileupgrades.lua#L1532-L1534)），读档后已修链接按 defs 静态 `link.broken` 回归断链态——对侧路标的供电判定与断链房掉宝珠判定都按断链处理；路标本体自身则按自己的存档 `broken` 旗标恢复（修复后 `broken=nil`，本体读档仍是修复态），两侧表现会不一致（该迁移同时置 resetting，回填值会随重置清空）。
+- **边界：读档与布局重置分开。** 正常存读可保留 `customdata.repairedlinks`，供[断链判定](../../../raw/current/scripts/prefabs/vaultroom_defs.lua#L84-L90)查询。旧档缺少 `customdata` 时，`OnLoad` 不会自动补回历史修复记录。另有[旧档迁移](../../../raw/current/scripts/savefileupgrades.lua#L1527-L1535)会复制修复表并置 `resetting`，[重置回调](../../../raw/current/scripts/prefabs/vault_markers.lua#L144-L148)仍会清空记录。路标本体另存[自身的 broken 标记](../../../raw/current/scripts/prefabs/vault_teleporter.lua#L513-L522)，与房间修复表分开读取。
 - **未核验**：`TryStartTeleportSequence` 的落点结算细节与房间轮转规则（roomset 机制域）、`vault_portal_fx` 内部、游戏运行。
 
 ## 验证记录
 
+- 2026-12-20 按 Steam buildid 27519578 核对。圣殿路标修复记录随 customdata 存读，重置布局仍会清空，缺字段旧档不自动补回。仅静态核对，未实机测试。
 - 源码审阅：2026-11-17，Steam buildid 26474873；2026-11-19 复检补验事件双路径（`vault_teleporter.lua` OnStartChanneling 的 IN/OUT 分支与 OnDepart 时序、`virtualroomset.lua` TryStartTeleportSequence 的载荷与 SetRoom 时机、`entityscript.lua` 监听先于 SG 消费、`SGwilson.lua` vault_teleport 状态的 ready 节点与 onexit 分支）、投票计数门槛（`virtualroomset.lua` CheckRoomVotes／CheckForPlayers、`virtualroommanager.lua` 位置喂入）与作祟代理集合（`simutil.lua` FindPlayersInRange、`componentutil.lua` IsEntityDeadOrGhost）；二轮复检补验同事件其他发出方（`vault_orb_refined.lua` 激活只带 onplayerready、`atrium_markers.lua` 带 state／可选 fastforward）与投票登记时点（`channelable.lua` StartChanneling 即调 onchannelingfn、`virtualroomteleporter.lua` StartRoomVote/StopRoomVote）。`vault_teleporter.lua` 651 行全文（两注册、供电/蓄力/投票/作祟/断修/存读全链）；`virtualroomteleporter.lua` 183 行全文；`virtualroomset.lua`（投票判定、投票登记、GetPlayersInfo、customdata 存读）、`channelable.lua`（StartChanneling 与多通道者）、`archivemanager.lua`（电源事件与取值）、`vaultroom_defs.lua`（布置/断链触发/marker 映射/repairedlinks 清空）、`vault_markers.lua`（resetvault 路径）、`savefileupgrades.lua`（旧档 customdata 回填）、`vault_compass.lua`（导航选中段）、`actions.lua`（动作定义）、简中译名精确检索已核验；`SpawnPrefab("vault_teleporter")` 全域反查仅 vaultroom_defs 装配一处。
 - 游戏运行：未运行。
 

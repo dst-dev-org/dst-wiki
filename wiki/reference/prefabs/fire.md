@@ -1,13 +1,13 @@
 ---
 title: "火焰、火光与烟雾特效族（fire 等）"
 created: "2026-11-04"
-updated: "2026-11-21"
+updated: "2026-12-20"
 type: prefab
 summary: "原版火焰、冷火、角色火、眼焰与烟雾 FX 的工厂链、firefx 等级表、heater 热度与宿主生成清理；通用燃烧的 fire 有直接与 helper 两路生成点。"
 aliases: ["fire", "campfirefire", "portable_campfirefire", "coldfirefire", "nightlight_flame", "pigtorch_flame", "nightstickfire", "character_fire", "character_fire_flicker", "firefx_light", "floatinglanternfire", "thurible_smoke", "smoke_plant", "firehit", "eyeflame", "火焰特效", "燃烧特效", "火焰与烟雾"]
 tags: [prefab, fx]
 size_class: complex
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/fire.lua", "prefabs/campfirefire.lua", "prefabs/coldfirefire.lua", "prefabs/nightlight_flame.lua", "prefabs/pigtorch_flame.lua", "prefabs/nightstickfire.lua", "prefabs/character_fire.lua", "prefabs/firefx_light.lua", "prefabs/floatinglanternfire.lua", "prefabs/thurible_smoke.lua", "prefabs/smoke_plant.lua", "prefabs/firehits.lua", "prefabs/eyeflame.lua", "components/firefx.lua", "components/burnable.lua", "components/heater.lua", "standardcomponents.lua", "entityscript.lua", "prefabs/carrat.lua", "prefabs/campfire.lua", "prefabs/firepit.lua", "prefabs/coldfire.lua", "prefabs/coldfirepit.lua", "prefabs/portablefirepit.lua", "prefabs/deerclops.lua", "prefabs/floatinglantern.lua", "prefabs/hound.lua", "prefabs/nightlight.lua", "prefabs/nightstick.lua", "prefabs/oceanvine.lua", "prefabs/oceanvine_cocoon.lua", "prefabs/pigtorch.lua", "prefabs/thurible.lua", "prefabs/rock_light.lua", "prefabs/tumbleweed.lua", "prefabs/abigail_flower.lua", "prefabs/cotl_tabernacle.lua", "prefabs/stageusher.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 ## 快速判断
 
 - 职责与适用：13 个文件、15 个注册；9 个注册由 [`firefx`](../../../raw/current/scripts/components/firefx.lua#L88-L135) 等级表驱动动画／灯／声，6 个注册另挂 `heater` 供热，其余为纯灯光或独立 VFX／动画。
-- 优先使用：不要为“会燃烧的实体”直接生成这些 FX；走 [`burnable:AddBurnFX`](../../../raw/current/scripts/components/burnable.lua#L135-L137)＋`SetFXLevel`，通用档由 [`Make*Burnable`](../../../raw/current/scripts/standardcomponents.lua#L158-L198) 选 `fire`，角色档选 `character_fire`。只做火焰实体时按 [[reference/components/firefx|firefx]] 接入。
+- 优先使用：不要为“会燃烧的实体”直接生成这些 FX；走 [`burnable:AddBurnFX`](../../../raw/current/scripts/components/burnable.lua#L135-L137)＋`SetFXLevel`，通用档由 [`Make*Burnable`](../../../raw/current/scripts/standardcomponents.lua#L158-L200) 选 `fire`，角色档选 `character_fire`。只做火焰实体时按 [[reference/components/firefx|firefx]] 接入。
 - 重要副作用：`heater` 是真温度（`fire` 30–240，`coldfirefire` 为负且吸热）；`fire` 熄灭时按 5 格内火等级总和抑制 fireOut 声（[test](../../../raw/current/scripts/prefabs/fire.lua#L56-L67)）。
 - 修改边界：`firefx`／`heater` 只在主模拟；`firehit` 的 `master_postinit` 与 `campfirefire` 的 quagmire 分支依赖缺失的 `event_data`，不推断行为；bank／build／sound 仅核验声明。
 
@@ -33,7 +33,7 @@ status: active
 | `nightlight_flame` | 同构 `fn`，build `campfire_fire`，`SetMultColour(0,0,0,.6)` 压暗后加 `firefx`；无 heater | 4 档，nightlight 声，暗粉 `FDB3B3`（[levels](../../../raw/current/scripts/prefabs/nightlight_flame.lua#L13-L19)） | [nightlight](../../../raw/current/scripts/prefabs/nightlight.lua#L120) 绑 `fire_marker`。 |
 | `pigtorch_flame` | 同构 `fn`，build `campfire_fire`＋`firefx`；无 heater | 3 档，半径 3／4／5，falloff .44（[levels](../../../raw/current/scripts/prefabs/pigtorch_flame.lua#L13-L18)） | [pigtorch](../../../raw/current/scripts/prefabs/pigtorch.lua#L125) offset(−5,40,0) 绑 `fire_marker`。 |
 | `nightstickfire` | Transform＋Light＋Network，无 AnimState／firefx；固定灯 r4／i.75／f.6／`FCFBED`，`persists=false`（[L10-L22](../../../raw/current/scripts/prefabs/nightstickfire.lua#L10-L22)） | 无等级；纯灯光 | [nightstick](../../../raw/current/scripts/prefabs/nightstick.lua#L39-L44) 装备时生成挂持有者，卸下／移除时删（[L53-L55](../../../raw/current/scripts/prefabs/nightstick.lua#L53-L55)）。 |
-| `character_fire` | `commonfn` 出公共外观 → [`firefn`](../../../raw/current/scripts/prefabs/character_fire.lua#L114-L128) 主模拟加 `firefx`＋`heater.heatfn` | 3 档带 `pre`／`pst`／`pst_fast` 与 `_controlled_burn`；半径 2／3／4，热度 50／65／80（[levels](../../../raw/current/scripts/prefabs/character_fire.lua#L18-L71)） | 默认角色档（[helper](../../../raw/current/scripts/standardcomponents.lua#L245-L282)）；代表宿主另有 [cocoon](../../../raw/current/scripts/prefabs/oceanvine_cocoon.lua#L77-L83) 直生 `SetLevel(5)`→3、[oceanvine_cocoon 换名](../../../raw/current/scripts/prefabs/oceanvine_cocoon.lua#L335-L339)、[oceanvine](../../../raw/current/scripts/prefabs/oceanvine.lua#L316-L318) 改 `fxdata[1].prefab`、[rock_light](../../../raw/current/scripts/prefabs/rock_light.lua#L190)、[tumbleweed](../../../raw/current/scripts/prefabs/tumbleweed.lua#L498) 直接 `AddBurnFX`（未穷举）。 |
+| `character_fire` | `commonfn` 出公共外观 → [`firefn`](../../../raw/current/scripts/prefabs/character_fire.lua#L114-L128) 主模拟加 `firefx`＋`heater.heatfn` | 3 档带 `pre`／`pst`／`pst_fast` 与 `_controlled_burn`；半径 2／3／4，热度 50／65／80（[levels](../../../raw/current/scripts/prefabs/character_fire.lua#L18-L71)） | 默认角色档（[helper](../../../raw/current/scripts/standardcomponents.lua#L251-L288)）；代表宿主另有 [cocoon](../../../raw/current/scripts/prefabs/oceanvine_cocoon.lua#L77-L83) 直生 `SetLevel(5)`→3、[oceanvine_cocoon 换名](../../../raw/current/scripts/prefabs/oceanvine_cocoon.lua#L335-L339)、[oceanvine](../../../raw/current/scripts/prefabs/oceanvine.lua#L316-L318) 改 `fxdata[1].prefab`、[rock_light](../../../raw/current/scripts/prefabs/rock_light.lua#L190)、[tumbleweed](../../../raw/current/scripts/prefabs/tumbleweed.lua#L498) 直接 `AddBurnFX`（未穷举）。 |
 | `character_fire_flicker` | 同 `commonfn` → [`flickerfn`](../../../raw/current/scripts/prefabs/character_fire.lua#L130-L144)；heater 固定 `heat=65`，无 heatfn | 1／2 档空表，仅 3 档 `loop_fire_flicker`（[levels](../../../raw/current/scripts/prefabs/character_fire.lua#L73-L88)） | 无独立宿主 helper；仅 [deerclops](../../../raw/current/scripts/prefabs/deerclops.lua#L691) 替换 `fxdata[1].prefab`（[L430](../../../raw/current/scripts/prefabs/deerclops.lua#L430) 给 level 3）。 |
 | `firefx_light` | 仅 Transform＋Light＋Network，无 bank／build／anim；`persists=false`（[L1-L19](../../../raw/current/scripts/prefabs/firefx_light.lua#L1-L19)） | 无等级；参数由 `firefx:SetLevel` 写入 | [`firefx` 构造时生成并挂父](../../../raw/current/scripts/components/firefx.lua#L18-L19)；`AttachLightTo` 可转挂宿主；各 prefab 列表只是预载声明。 |
 | `floatinglanternfire` | `MakeFire` 包装，4 档；非专服 `updatelooper` 按父级 `camerafade` 覆写 alpha（[L26-L32](../../../raw/current/scripts/prefabs/floatinglanternfire.lua#L26-L32)）；灯位偏移 (0,−6,0) 防裁剪 | 半径 1／1.34／1.67／2，falloff .4，yoth_2026 声（[levels](../../../raw/current/scripts/prefabs/floatinglanternfire.lua#L16-L22)） | [floatinglantern](../../../raw/current/scripts/prefabs/floatinglantern.lua#L441) 绑 `flames_wide`、followaschild＋followlayered。 |
@@ -63,9 +63,9 @@ status: active
 | 类型／对象 | 本页如何使用 | 端与条件 | 入口 |
 |---|---|---|---|
 | 组件 `firefx` | 等级表→动画、灯参数与火声；`SetLevel`／`SetPercentInLevel`／`Extinguish`；构造时生成 `firefx_light` 并挂父 | 仅主模拟；休眠停 loop 声、唤醒补播 | [[reference/components/firefx]]、[SetLevel](../../../raw/current/scripts/components/firefx.lua#L88-L135) |
-| 组件 `heater` | 6 个注册用 `heatfn` 或固定 `heat` 供热；`coldfirefire` 为吸热 | 仅主模拟；`HASHEATER` 在 pristine 前加 | [[reference/components/heater#携带范围与地面热源的分工]]、[GetHeat](../../../raw/current/scripts/components/heater.lua#L53-L56) |
-| 组件 `burnable` | `AddBurnFX`→`SpawnFX` 生成 FX，`SetFXLevel` 驱档，`KillFX` 清理 | 主模拟；`fxlevel` 默认 1；通用 `Make*Burnable` 设 2／3／4，角色／尸体 `Make*BurnableCharacter`／`Corpse` 设 1／2／3 | [[reference/components/burnable]]、[SpawnFX](../../../raw/current/scripts/components/burnable.lua#L496-L539)、[通用档](../../../raw/current/scripts/standardcomponents.lua#L164-L198)、[角色／尸体档](../../../raw/current/scripts/standardcomponents.lua#L245-L282) |
-| 标准燃烧 helper `Make*Burnable` 与内部 `burnfx` 表 | `burnfx.generic="fire"`／`burnfx.character="character_fire"` 映射；`Make*Burnable` 顺带设 burn 时长与回调 | 主模拟；`burnfx` 是 `standardcomponents.lua` 内 local 表，`Make*Burnable` 才是全局函数，非公开 API | [burnfx 与通用 helper](../../../raw/current/scripts/standardcomponents.lua#L158-L198)、[角色 helper](../../../raw/current/scripts/standardcomponents.lua#L245-L282) |
+| 组件 `heater` | 6 个注册用 `heatfn` 或固定 `heat` 供热；`coldfirefire` 为吸热 | 仅主模拟；`HASHEATER` 在 pristine 前加 | [[reference/components/heater#携带范围与地面热源的分工]]、[GetHeat](../../../raw/current/scripts/components/heater.lua#L54-L57) |
+| 组件 `burnable` | `AddBurnFX`→`SpawnFX` 生成 FX，`SetFXLevel` 驱档，`KillFX` 清理 | 主模拟；`fxlevel` 默认 1；通用 `Make*Burnable` 设 2／3／4，角色／尸体 `Make*BurnableCharacter`／`Corpse` 设 1／2／3 | [[reference/components/burnable]]、[SpawnFX](../../../raw/current/scripts/components/burnable.lua#L496-L539)、[通用档](../../../raw/current/scripts/standardcomponents.lua#L166-L200)、[角色／尸体档](../../../raw/current/scripts/standardcomponents.lua#L251-L288) |
+| 标准燃烧 helper `Make*Burnable` 与内部 `burnfx` 表 | `burnfx.generic="fire"`／`burnfx.character="character_fire"` 映射；`Make*Burnable` 顺带设 burn 时长与回调 | 主模拟；`burnfx` 是 `standardcomponents.lua` 内 local 表，`Make*Burnable` 才是全局函数，非公开 API | [burnfx 与通用 helper](../../../raw/current/scripts/standardcomponents.lua#L158-L200)、[角色 helper](../../../raw/current/scripts/standardcomponents.lua#L251-L288) |
 | API `event_server_data` | `firehit` 与 quagmire 分支取事件包；快照无 `*_event_server/` | 仅主模拟 | [定义](../../../raw/current/scripts/entityscript.lua#L77-L86) |
 | 资源／缺失类别 | bank/build：`fire`、`campfire_fire`、`coldfire_fire`、`fire_large_character`、`lavaarena_hits_variety`；`smoke_plant` 用 `smoke_out`。无 Replica／SG／Brain | 快照只含 scripts，资源未验证 | 各文件 assets 表 |
 | 关联 Prefab：willow_shadow_flame | 可攻击的暗焰实体：weapon／planardamage 结算伤害，与本页纯表现火焰分层 | — | [[reference/prefabs/willow_shadow_flame]] |
@@ -104,9 +104,10 @@ AddPrefabPostInit("my_custom_entity", AddBurnable)
 - 2026-11-21，Steam build 26474873。定向核对热焰和冷焰的临时营火挂载，补宿主入口。
 
 - 源码审阅：2026-11-04，`steam-buildid:26335394`；逐个核验 13 个范围文件与 `firefx`／`burnable`／`heater`／`standardcomponents`／`entityscript`，抽查宿主 campfire、nightstick、thurible、floatinglantern、deerclops、cocoon、hound、abigail_flower、cotl_tabernacle、stageusher、oceanvine、rock_light、tumbleweed 等（生成点表列代表宿主，未穷举全部 `AddBurnFX` 调用）；全 scripts 反查 15 个注册名，区分直接生成、`AddBurnFX` 通路与仅预载。`fire` 非死代码：`SpawnPrefab("fire")` 与 `"fire"..` 0 命中，但 `AddBurnFX("fire")` 有 12 处直接调用（carrat、leafpile、moontree、palmconetree 等），另有 helper→fxdata→`SpawnFX`；`"fire"` 其余仅预载列表与 tag 判断。
-- 名称：`STRINGS.NAMES.FIRE`＝“火”（[chinese_s.po](../../../raw/current/scripts/languages/chinese_s.po#L342855-L342857)），只对应通用 `fire`；其余 14 个注册无 NAMES 键，标题用已核验效果描述，不是官方译名。
+- 名称：`STRINGS.NAMES.FIRE`＝“火”（[chinese_s.po](../../../raw/current/scripts/languages/chinese_s.po#L345520-L345522)），只对应通用 `fire`；其余 14 个注册无 NAMES 键，标题用已核验效果描述，不是官方译名。
 - 未覆盖：未运行游戏；`lavaarena`／`quagmire` 事件包不在快照，`firehit` 与 quagmire 分支未核验；anim／sound／贴图不在快照，未验证实际资源；未核验皮肤与 mod 兼容。
 - 结构检查：`validate_page.py`、`validate_source_links.py --strict` 与 Lua 片段 `parser_probe --syntax-only` 均通过（见交付报告）。按 `complex` 保留：13 文件 15 注册、9 个 `firefx` 等级表（最多 6 档）与 6 个 `heater` 热度／声画／宿主链需在一页内整体对照，拆页会切断同一工厂的等级与生成清理依据；实测约 16.7 KiB、111 行，在 complex 的 400 行／32 KiB 内。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

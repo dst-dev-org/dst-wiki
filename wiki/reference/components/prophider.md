@@ -1,12 +1,12 @@
 ---
 title: "prophider"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "把实体移出场景并在原地生成替身道具的藏身组件：按周期尝试现身，找到目标时回调，休眠/唤醒下保持计时。"
 aliases: ["藏身道具", "实体隐藏替身", "prophider"]
 tags: [component, lifecycle, callback]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/prophider.lua", "prefabs/spat.lua", "prefabs/warg.lua"]
 reliability: verified
@@ -71,3 +71,4 @@ end)
 - 源码审阅：2026-10-28，steam-buildid:26230496，通读组件全部 161 行；核验 spat 与 warg 两处挂载及 `HideWithProp` 触发点（spat.lua:193-194、warg.lua:388-389）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 prefabs/warg.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：页内 0 条指向变更文件的 Markdown 源码链接，正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

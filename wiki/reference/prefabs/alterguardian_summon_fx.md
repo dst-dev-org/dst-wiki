@@ -1,12 +1,12 @@
 ---
 title: "天体英雄召唤光柱（alterguardian_summon_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: prefab
 summary: "天体英雄三个阶段的召唤警示光柱：联网主光柱显式循环＋逐帧灯光调制，非专服本地背景层；只有生成者推 endloop 事件才进入收尾并自删。"
 aliases: ["alterguardian_summon_fx", "天体英雄召唤光柱", "召唤警示光柱", "天体英雄召唤特效", "gestalt summon fx"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/alterguardian_summon_fx.lua", "prefabs/alterguardian_phase1.lua", "stategraphs/SGalterguardian_phase2.lua", "stategraphs/SGalterguardian_phase3.lua", "languages/chinese_s.po"]
 size_class: simple
 reliability: verified
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：天体英雄（alterguardian_phase1／2／3，官方译名见[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L338024-L338027)）召唤弹幕前的蓝光警示柱：主光柱（FinalOffset 1）＋非专服本地背景层（-1），主模拟逐帧调制灯光。纯表现＋警示，无玩法组件。[工厂](../../../raw/current/scripts/prefabs/alterguardian_summon_fx.lua#L153-L193)、[灯光调制](../../../raw/current/scripts/prefabs/alterguardian_summon_fx.lua#L95-L105)
+- 职责与适用：天体英雄（alterguardian_phase1／2／3，官方译名见[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L340669-L340672)）召唤弹幕前的蓝光警示柱：主光柱（FinalOffset 1）＋非专服本地背景层（-1），主模拟逐帧调制灯光。纯表现＋警示，无玩法组件。[工厂](../../../raw/current/scripts/prefabs/alterguardian_summon_fx.lua#L153-L193)、[灯光调制](../../../raw/current/scripts/prefabs/alterguardian_summon_fx.lua#L95-L105)
 - 优先使用：查"召唤范围警示／蓝光光柱"选本页；三个生成者见关联机制导航。
 - 重要副作用：主光柱动画显式循环，只有生成者推 `endloop` 事件才播 `summon_pst` 并自删；背景层经 `_end_loop` 网络事件同步收尾。[收尾](../../../raw/current/scripts/prefabs/alterguardian_summon_fx.lua#L6-L13)、[endloop 监听](../../../raw/current/scripts/prefabs/alterguardian_summon_fx.lua#L185)
 - 修改边界：亮度任务只在主模拟，背景层只在非专服；工厂不设缩放，由生成者传 1.2／1.3。[任务挂载](../../../raw/current/scripts/prefabs/alterguardian_summon_fx.lua#L187-L188)、[背景层入口](../../../raw/current/scripts/prefabs/alterguardian_summon_fx.lua#L174-L176)
@@ -69,5 +69,6 @@ fx:PushEvent("endloop")
 - 源码审阅：2026-10-30，build 26230496；196 行工厂全文（灯光三表、双工厂、endloop 链）、phase1／SGphase2／SGphase3 生成点与收尾、译名已核验；宿主 Boss 完整战斗链、动画实际帧数、晚加入表现未核验。
 - 游戏运行：未运行。
 - 结构检查：validate_page、链接 --strict、label-check 通过；本批依据见[[updates/build-26335394/index#wiki-沿用记录]]（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/fx-creature-index|生物、Boss 与遭遇演出]]、[[index/reference/prefabs/index|Prefab 索引]]。

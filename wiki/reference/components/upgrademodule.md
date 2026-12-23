@@ -1,12 +1,12 @@
 ---
 title: "upgrademodule"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "WX-78 模块侧的槽位／类型、宿主绑定与激活回调；容量、实体暂存和电量排序归模块宿主。"
 aliases: ["健康电路激活时额外加速", "WX78模块激活与撤销", "upgrademodule"]
 tags: [component, item, callback, lifecycle, energy, server-client]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/upgrademodule.lua", "components/upgrademoduleowner.lua", "prefabs/wx78_modules.lua", "wx78_moduledefs.lua", "actions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -83,3 +83,4 @@ end)
 - 结构检查：本批格式、来源、链接／锚点、大小与登记；完整成对加速例经已有 Full Moon Lua 5.1 syntax-only。
 - 游戏运行：未运行；装入未激活、充放电、多个模块叠加、拔出／交换、死亡／读档和预测移动待实测。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 wx78_moduledefs.lua、actions.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 1 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

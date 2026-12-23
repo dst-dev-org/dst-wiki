@@ -1,7 +1,7 @@
 ---
 title: "FX · 角色技能、施法与读书"
 created: "2026-11-07"
-updated: "2026-11-07"
+updated: "2026-12-20"
 type: index
 tags: [overview]
 ---
@@ -39,6 +39,6 @@ tags: [overview]
 | [[reference/prefabs/channel_absorb_fire_fx|薇洛打火机吸火引导特效]] | 打火机引导吸火表现；KillFX 与一次性标记 | `channel_absorb_fire`、`channel_absorb_smoulder`、`channel_absorb_embers` / active |
 | [[reference/prefabs/wormwood_plant_fx|沃姆伍德开花植物特效]] | 开花小植物；变体轮换与玩家驻留条件 | — / active |
 | [[reference/prefabs/wx78_big_spark|WX78 外围表现族]] | 4 注册：大火花（代理无 AnimState 闪白不可达）、照明电路灯点链、扫描锥 AddChild、备份底盘渲染层（混合） | `wx78_big_spark`、`wx78_lightbeam`、`wx78_scanner_fx`、`wx78_backupbody_inventory` / active |
-| [[reference/prefabs/witchbroom_fx|扫帚轨迹与沃比驮架与教练buff]] | 3 注册：隐形壳＋本地池化轨迹（6/s 节拍勘误）、沃比驮架双层（大沃比专属）、教练伤害buff纯表现层 | `witchbroom_fx`、`woby_rack_swap_fx`、`wolfgang_coach_buff_fx` / active |
+| [[reference/prefabs/witchbroom_fx|扫帚轨迹与沃比驮架与教练buff]] | 3 注册：附魔女巫扫帚每 5 帧检查父级动画，起步或循环才投放本地轨迹、沃比驮架双层（大沃比专属）、教练伤害buff纯表现层 | `witchbroom_fx`、`woby_rack_swap_fx`、`wolfgang_coach_buff_fx` / active |
 
 返回 [[index/reference/prefabs/fx-index|FX 主题总索引]]、[[index/reference/prefabs/index|Prefab 索引]]。

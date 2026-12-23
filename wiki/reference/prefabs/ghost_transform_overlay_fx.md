@@ -1,13 +1,13 @@
 ---
 title: "幽灵复活转生光效（ghost_transform_overlay_fx）"
 created: "2026-10-29"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "玩家被 reviver 类物品复活（TellTale Heart 路径）时叠加在玩家身上的转生表现：shudder→brace→transform 复活动画＋复刻幽灵灯光的逐帧闪变光效；单注册名，由 SGwilson reviver_rebirth 状态生成并挂到玩家实体。"
 aliases: ["ghost_transform_overlay_fx", "复活转生特效", "幽灵转生", "复活光效"]
 tags: [prefab, fx, server-client]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/ghost_transform_overlay_fx.lua", "stategraphs/SGwilson.lua", "prefabs/player_common_extensions.lua", "prefabs/player_common.lua"]
 reliability: verified
 validation: source-reviewed
@@ -29,13 +29,13 @@ status: active
 |---|---|---|
 | `ghost_transform_overlay_fx` | fn：Transform＋AnimState＋Light＋Network → NOCLICK/FX → 播 `shudder`（单参）→ Light 复刻玩家幽灵光（intensity .6／radius .5／falloff .6／色 180,195,225，EnableClientModulation 开）→ _kintensity/_kradius 归零＋每帧 OnUpdate＋7 个 Flash 定时 → SetPristine → 主模拟 persists=false＋PushAnimation `brace`/`transform`（显式 false 不循环）＋animqueueover RemoveMe | [工厂](../../../raw/current/scripts/prefabs/ghost_transform_overlay_fx.lua#L36-L82)、[注册](../../../raw/current/scripts/prefabs/ghost_transform_overlay_fx.lua#L84) |
 
-无 NAMES 条目；标题中文为已核验效果描述，非官方译名。player_common 依赖本注册名（[L2202](../../../raw/current/scripts/prefabs/player_common.lua#L2202)）。
+无 NAMES 条目；标题中文为已核验效果描述，非官方译名。player_common 依赖本注册名（[L2203](../../../raw/current/scripts/prefabs/player_common.lua#L2203)）。
 
 ## 关联机制导航
 
 | 类型／对象 | 本 Prefab 如何使用 | 变体、端与生效条件 | Wiki／源码入口及证据 |
 |---|---|---|---|
-| 消费者：SGwilson reviver_rebirth | 生成并 SetParent 到玩家；玩家切 ghost skin、播同款 shudder→brace→transform、隐 HUD、镜头拉远 14、无敌；88 帧 `transform_end`、96 帧 popbloom | 状态标签 pausepredict/silentmorph/ghostbuild | [状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L15349-L15413)、[生成行](../../../raw/current/scripts/stategraphs/SGwilson.lua#L15363) |
+| 消费者：SGwilson reviver_rebirth | 生成并 SetParent 到玩家；玩家切 ghost skin、播同款 shudder→brace→transform、隐 HUD、镜头拉远 14、无敌；88 帧 `transform_end`、96 帧 popbloom | 状态标签 pausepredict/silentmorph/ghostbuild | [状态](../../../raw/current/scripts/stategraphs/SGwilson.lua#L15437-L15501)、[生成行](../../../raw/current/scripts/stategraphs/SGwilson.lua#L15451) |
 | 触发链 | `respawnfromghost` 事件→OnRespawnFromGhost：source 带 `reviver` 标签→DoActualRez(inst, nil, item=source)→非 pocketwatch 分支→`reviver_rebirth` | TellTale Heart 路径；amulet／复活石／雕像／传送门／WX-78 备份身体等其余来源走各自状态，脚本树内仅此一处生成（grep 单命中） | [事件分派](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L569-L606)、[reviver 判定](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L593-L594)、[DoActualRez](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L327)、[Telltale 分支](../../../raw/current/scripts/prefabs/player_common_extensions.lua#L411-L412) |
 | 光效时间线 | Flash(intensity, radius) 以非 nil 参数覆盖 _kintensity/_kradius（不累加）；OnUpdate 每帧：半径>0 时按平方缓动收半径→0 后关灯；强度每帧 ×0.75 衰减 | 双端各自跑（任务表在 SetPristine 前设置）；参数写死无对外接口 | [Flash](../../../raw/current/scripts/prefabs/ghost_transform_overlay_fx.lua#L6-L9)、[OnUpdate](../../../raw/current/scripts/prefabs/ghost_transform_overlay_fx.lua#L11-L30)、[调度](../../../raw/current/scripts/prefabs/ghost_transform_overlay_fx.lua#L60-L67) |
 | 资源 | anim/player_revive_fx.zip（bank/build 同名；动画与玩家幽灵转生共用一套） | 声明与使用已核验，包内容未解包 | [声明](../../../raw/current/scripts/prefabs/ghost_transform_overlay_fx.lua#L1-L4) |
@@ -46,7 +46,7 @@ status: active
 
 - 前提与选择：主模拟 SpawnPrefab 后 SetParent 到目标实体；fx 自带动画与光效，无参数可调。
 - 生效与撤销：动画队列 shudder→brace→transform 播完 animqueueover 触发 1 秒自删；光效随时间线自动收束关灯。
-- 原版依据：reviver_rebirth 的"生成＋SetParent"即全部用法（[生成行](../../../raw/current/scripts/stategraphs/SGwilson.lua#L15363)）。
+- 原版依据：reviver_rebirth 的"生成＋SetParent"即全部用法（[生成行](../../../raw/current/scripts/stategraphs/SGwilson.lua#L15451)）。
 
 ```lua
 local fx = SpawnPrefab("ghost_transform_overlay_fx")
@@ -70,3 +70,4 @@ fx.entity:SetParent(inst.entity)  -- 挂到宿主实体上跟随显示
 返回 [[index/reference/prefabs/fx-transition-index|变身、召唤、传送与退场]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

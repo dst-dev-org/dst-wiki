@@ -1,12 +1,12 @@
 ---
 title: "steeringwheel（船舵）"
 created: 2026-10-21
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "船舵：记录驾驶者绑定与占用状态，转向输入由 steeringwheeluser 转成船的目标舵向"
 aliases: ["船舵", "方向盘", "驾驶", "steeringwheel 组件"]
 tags: [component, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/steeringwheel.lua", "prefabs/steeringwheel.lua", "components/steeringwheeluser.lua", "components/boatphysics.lua", "components/playercontroller.lua", "prefabs/player_common.lua", "actions.lua", "componentactions.lua"]
 reliability: verified
 validation: source-reviewed
@@ -42,9 +42,9 @@ status: active
 - 前提与选择：[[reference/prefabs/steeringwheel|原版方向舵设施]]的目标文件 `scripts/prefabs/steeringwheel.lua`。服务端 `common_fn` 在 `SetPristine` 之后 `AddComponent("steeringwheel")`，随即挂上开始/停止回调；YOTD 变体只换 build，逻辑相同。[组件接入](../../../raw/current/scripts/prefabs/steeringwheel.lua#L120-L126)
 - 加载与端：`common_fn` 先建 Transform/AnimState/SoundEmitter/Network；`TheWorld.ismastersim` 为假时在第 116-118 行返回，客户端只有表现实体，组件与回调只在服务端。[端判断](../../../raw/current/scripts/prefabs/steeringwheel.lua#L115-L124)
 - 注册名与资源：`steeringwheel` 与 `yotd_steeringwheel`；资源为 `anim/boat_wheel.zip`、`anim/seafarer_wheel.zip`、`anim/yotd_steeringwheel.zip` 及物品图标；部署套件是 `steeringwheel_item`/`yotd_steeringwheel_item`，带 `boat_accessory` 标签、`DEPLOYSPACING.MEDIUM`。[注册](../../../raw/current/scripts/prefabs/steeringwheel.lua#L159-L170)
-- 生效：舵部署在船上后，玩家对其执行 `STEER_BOAT`；动作要求目标有 `steeringwheel` 组件、`sailor == nil`、未燃烧，且玩家有 `steeringwheeluser`。[动作实现](../../../raw/current/scripts/actions.lua#L4928-L4937) 动作候选还要求舵未带 `occupied`、未带 `fire` 标签。[候选条件](../../../raw/current/scripts/componentactions.lua#L831-L835)
-- 转向输入：玩家每帧由 `PlayerController:DoBoatSteering` 取方向；服务端调 `steeringwheeluser:SteerInDir`，客户端发 `RPC.SteerBoat`。`SteerInDir` 只写船的 `target_rudder_direction`，并据角度差决定是否播放转向动画/推 `set_heading`。[输入](../../../raw/current/scripts/components/playercontroller.lua#L4164-L4181) [写入目标舵向](../../../raw/current/scripts/components/steeringwheeluser.lua#L87-L101)
-- 撤销：再次交互/离开驾驶位走 `STOP_STEERING_BOAT` → `SetSteeringWheel(nil)`；舵被锤掉、烧毁或移除时，prefab 与组件的清理会解绑驾驶者。`steeringwheeluser:SetSteeringWheel(nil)` 还会把目标舵向对齐当前舵向，避免松手后继续转。[停止动作](../../../raw/current/scripts/actions.lua#L4947-L4952) [舵烧毁](../../../raw/current/scripts/prefabs/steeringwheel.lua#L61-L77)
+- 生效：舵部署在船上后，玩家对其执行 `STEER_BOAT`；动作要求目标有 `steeringwheel` 组件、`sailor == nil`、未燃烧，且玩家有 `steeringwheeluser`。[动作实现](../../../raw/current/scripts/actions.lua#L4936-L4945) 动作候选还要求舵未带 `occupied`、未带 `fire` 标签。[候选条件](../../../raw/current/scripts/componentactions.lua#L840-L844)
+- 转向输入：玩家每帧由 `PlayerController:DoBoatSteering` 取方向；服务端调 `steeringwheeluser:SteerInDir`，客户端发 `RPC.SteerBoat`。`SteerInDir` 只写船的 `target_rudder_direction`，并据角度差决定是否播放转向动画/推 `set_heading`。[输入](../../../raw/current/scripts/components/playercontroller.lua#L4224-L4241) [写入目标舵向](../../../raw/current/scripts/components/steeringwheeluser.lua#L87-L101)
+- 撤销：再次交互/离开驾驶位走 `STOP_STEERING_BOAT` → `SetSteeringWheel(nil)`；舵被锤掉、烧毁或移除时，prefab 与组件的清理会解绑驾驶者。`steeringwheeluser:SetSteeringWheel(nil)` 还会把目标舵向对齐当前舵向，避免松手后继续转。[停止动作](../../../raw/current/scripts/actions.lua#L4955-L4960) [舵烧毁](../../../raw/current/scripts/prefabs/steeringwheel.lua#L61-L77)
 
 服务端最小挂接骨架（放在已 `SetPristine` 的自定义舵 prefab `fn_pst` 内；不是完整 prefab，部署/物理/动画需另备）：
 
@@ -62,7 +62,7 @@ steeringwheel:SetOnStopSteeringFn(on_stop_steering)
 - 只调 `StartSteering(player)` 不会让玩家真正“在驾驶”：`steeringwheeluser.steering_wheel` 没被设置，输入链不会写目标舵向，`StopSteering` 也不会走玩家状态图退出。原版由 `SetSteeringWheel` 同时调 `StartSteering`。[双向绑定](../../../raw/current/scripts/components/steeringwheeluser.lua#L52-L65)
 - `STEER_BOAT` 的动作候选只看“没有 `occupied`”，执行时还会检查 `sailor == nil`；若模组手写 `sailor` 却不加 `occupied`，其他玩家会看到动作但执行失败；只加 `occupied` 而不在停止时移除，舵会一直不可用。[占用标签](../../../raw/current/scripts/components/steeringwheel.lua#L25
 - 舵不在船上时不会报错：`steeringwheeluser.boat = GetCurrentPlatform()` 为 `nil`，`Steer` 直接返回 `false`，玩家表现为“转舵无反应”；把舵放在陆地/码头边缘最容易触发。[平台缓存](../../../raw/current/scripts/components/steeringwheeluser.lua#L52 [Steer](../../../raw/current/scripts/components/steeringwheeluser.lua#L75-L85)
-- 转向不是客户端预测：客户端只发 `RPC.SteerBoat`，服务端 `boatphysics` 才积分 `rudder_direction` 并旋转船与桅杆；在客户端直接改 `steeringwheel.sailor` 或目标方向不会同步。[RPC](../../../raw/current/scripts/components/playercontroller.lua#L4174-L4180) [积分](../../../raw/current/scripts/components/boatphysics.lua#L506-L536)
+- 转向不是客户端预测：客户端只发 `RPC.SteerBoat`，服务端 `boatphysics` 才积分 `rudder_direction` 并旋转船与桅杆；在客户端直接改 `steeringwheel.sailor` 或目标方向不会同步。[RPC](../../../raw/current/scripts/components/playercontroller.lua#L4234-L4240) [积分](../../../raw/current/scripts/components/boatphysics.lua#L506-L536)
 - 驾驶者状态图丢失 `is_using_steering_wheel` 标签时，`OnUpdate` 会自动 `SetSteeringWheel(nil)` 并停止更新；这是状态机中断的兜底，不是舵组件主动检测。[OnUpdate](../../../raw/current/scripts/components/steeringwheeluser.lua#L107-L120)
 
 ## 验证记录
@@ -76,6 +76,7 @@ steeringwheel:SetOnStopSteeringFn(on_stop_steering)
 
 相关页面：[[reference/components/boatphysics]]、[[reference/components/mast]]、[[reference/components/boatdrag]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

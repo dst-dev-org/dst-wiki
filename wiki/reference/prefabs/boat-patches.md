@@ -1,12 +1,12 @@
 ---
 title: "船体修补物（船补丁 boatpatch、海带补丁 boatpatch_kelp）"
 created: "2026-11-08"
-updated: "2026-11-26"
+updated: "2026-12-20"
 type: prefab
 summary: "prefabs/boatpatch.lua 双注册的船漏修补物：船补丁（boatpatch）无到期任务，按 WOOD 材料直修木质船体；海带补丁（boatpatch_kelp）按 KELP 材料修船，可食可腐，临时补漏按切态时状态计时（未压住的中漏 0.5 天，小漏与压住态 0.75 天）。"
 aliases: ["boatpatch", "boatpatch_kelp", "船补丁", "海带补丁", "船体修补", "Boat Patch", "Kelp Patch", "补船"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/boatpatch.lua", "components/boatpatch.lua", "components/boatleak.lua", "components/repairable.lua", "components/repairer.lua", "actions.lua", "componentactions.lua", "components/playeractionpicker.lua", "prefabs/boat.lua", "recipes.lua", "prefabs/otterden.lua", "prefabs/merm.lua", "prefabs/mermking.lua", "prefabs/wurt.lua", "brains/waveyjoneshandbrain.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -19,7 +19,7 @@ status: active
 
 - 职责与适用：`prefabs/boatpatch.lua` 注册 2 个可拾取修补物：`boatpatch`（木补丁，[fn_wood L43-L91](../../../raw/current/scripts/prefabs/boatpatch.lua#L43-L91)）与 `boatpatch_kelp`（海带补丁，[fn_kelp L93-L132](../../../raw/current/scripts/prefabs/boatpatch.lua#L93-L132)）。都可堆叠 20、可燃可作燃料；核心消费是补船漏（REPAIR_LEAK）与直接修船体（REPAIR）；海带补丁额外可食、会腐坏。
 - 优先使用：查补漏物品与修船材料匹配读本页；漏洞实体见 [[reference/prefabs/boat-leak|漏洞]]，状态机见 [[reference/components/boatleak]]，补丁组件见 [[reference/components/boatpatch]]；到期碎屑见 [[reference/prefabs/boat_grass_erode|草／海带船侵蚀与垫料特效]]。
-- 重要副作用：海带补丁进入 `repaired_kelp`，到期先将漏点记为 `med_leak` 再恢复漏水表现（[到期回调](../../../raw/current/scripts/components/boatleak.lua#L48-L60)）；海带补丁可作 VEGGIE 食物（负理智），鱼人与沃特有亲和抵消负面（[merm.lua L1108](../../../raw/current/scripts/prefabs/merm.lua#L1115)）。
+- 重要副作用：海带补丁进入 `repaired_kelp`，到期先将漏点记为 `med_leak` 再恢复漏水表现（[到期回调](../../../raw/current/scripts/components/boatleak.lua#L48-L60)）；海带补丁可作 VEGGIE 食物（负理智），鱼人与沃特有亲和抵消负面（[merm.lua L1108](../../../raw/current/scripts/prefabs/merm.lua#L1108)）。
 - 修改边界：两注册差异全部在服务端构造段与 fn_kelp 覆盖段（`show_spoilage`、bank/build 替换在 `SetPristine` 之后）；海带修复强度与食用数值读配方缓存，模组改 `boatpatch_kelp` 配方在这几个取缓存的参数上首次生成后不生效（见陷阱）。本页不覆盖漏点产生与船体伤害机制（[[reference/components/hullhealth]]）；补丁的 KELP 材料即海带叶，三态数值与干制见 [[reference/prefabs/kelp]]。
 
 ## 注册与构造
@@ -29,27 +29,27 @@ status: active
 | `boatpatch` | `fn_wood` 直接构造：网络段（Transform／AnimState／SoundEmitter／MiniMapEntity／Network，`allow_action_on_impassable`＋`boat_patch` 标签、`MakeInventoryPhysics`、bank `boat_repair`／build `boat_repair_build` 播 `item`、`MakeInventoryFloatable("med", 0.1)`）→ `SetPristine` → 客户端返回 → master 段（boatpatch／repairer WOOD／stackable／inventoryitem／inspectable／burnable＋propagator／fuel／hauntable） | 服务端 `boatpatch` 组件 `patch_type` 保持默认 nil（[components/boatpatch.lua L3](../../../raw/current/scripts/components/boatpatch.lua#L3)），补漏进入无到期任务的 `repaired` 态 |
 | `boatpatch_kelp` | `fn_kelp = fn_wood()` 复用木工厂返回值后覆盖：加 `show_spoilage`、bank/build 换 `boat_repair_kelp` → 第二次 mastersim 检查返回客户端 → master 覆盖段：`patch_type = "kelp"`、repairer 换 KELP、`SetBurnTime(SMALL_BURNTIME)`、加 bait／tradable／perishable／edible | 木段组件（boatpatch／stackable 20／fuel／hauntable 等）全部保留；`boat_patch` 标签在 fn_wood 网络段已加（客户端可见），组件构造会再补一次（[components/boatpatch.lua L5](../../../raw/current/scripts/components/boatpatch.lua#L5)） |
 
-`boat_patch` 标签同时是 REPAIR_LEAK 动作入口的物品侧门禁；`allow_action_on_impassable` 让玩家可对不可通行（水面）目标出动作（[playeractionpicker.lua L463](../../../raw/current/scripts/components/playeractionpicker.lua#L463)、[L482](../../../raw/current/scripts/components/playeractionpicker.lua#L482)）。
+`boat_patch` 标签同时是 REPAIR_LEAK 动作入口的物品侧门禁；`allow_action_on_impassable` 让玩家可对不可通行（水面）目标出动作（[playeractionpicker.lua L563](../../../raw/current/scripts/components/playeractionpicker.lua#L563)、[L582](../../../raw/current/scripts/components/playeractionpicker.lua#L582)）。
 
 ## 修补动作与消费链
 
 ### REPAIR_LEAK：补漏
 
-- **动作入口**：物品侧按 `boatpatch` 组件注册的 componentaction——持有物有 `boat_patch` 标签且目标有 `boat_leak` 标签才给 REPAIR_LEAK（[componentactions.lua L1070-L1073](../../../raw/current/scripts/componentactions.lua#L1070-L1073)）；动作定义 distance 2.5、不可按住连发（[actions.lua L560](../../../raw/current/scripts/actions.lua#L560)）。
-- **结算**（[ACTIONS.REPAIR_LEAK.fn L4916-L4920](../../../raw/current/scripts/actions.lua#L4916-L4920) → [BoatLeak:Repair L62-L94](../../../raw/current/scripts/components/boatleak.lua#L62-L94)）：
+- **动作入口**：物品侧按 `boatpatch` 组件注册的 componentaction——持有物有 `boat_patch` 标签且目标有 `boat_leak` 标签才给 REPAIR_LEAK（[componentactions.lua L1079-L1082](../../../raw/current/scripts/componentactions.lua#L1079-L1082)）；动作定义 distance 2.5、不可按住连发（[actions.lua L560](../../../raw/current/scripts/actions.lua#L560)）。
+- **结算**（[ACTIONS.REPAIR_LEAK.fn L4924-L4928](../../../raw/current/scripts/actions.lua#L4924-L4928) → [BoatLeak:Repair L62-L94](../../../raw/current/scripts/components/boatleak.lua#L62-L94)）：
   1. 补丁带 repairer 且当前平台有 repairable 且材料匹配 → `repairable:Repair` 给船体回血并消耗补丁；材料不匹配则跳过回血；船体满血（`health:GetPercent() >= 1`）时 `Repair` 直接返回 false 不回血（[repairable.lua L106-L114](../../../raw/current/scripts/components/repairable.lua#L106-L114)），此时补丁仍按第 2 条消耗；
   2. 未被修复消耗的补丁按堆叠移除一枚；
-  3. 消耗后 0.4 秒才切态。木补丁的 `patch_type` 为 nil，进入 `repaired`，换 `boat_repair_build` 贴图，无到期任务；海带补丁进入 `repaired_kelp`，切态时仅 `med_leak` 计 0.5 天，`small_leak` 与两种 `_plugged` 计 0.75 天。到期与读档见 [[reference/prefabs/boat-leak#海带补丁到期与读档|漏洞的到期与读档]]。[延时切态](../../../raw/current/scripts/components/boatleak.lua#L87-L94) [修补态](../../../raw/current/scripts/components/boatleak.lua#L234-L260) [默认时长](../../../raw/current/scripts/tuning.lua#L8256-L8257)
+  3. 消耗后 0.4 秒才切态。木补丁的 `patch_type` 为 nil，进入 `repaired`，换 `boat_repair_build` 贴图，无到期任务；海带补丁进入 `repaired_kelp`，切态时仅 `med_leak` 计 0.5 天，`small_leak` 与两种 `_plugged` 计 0.75 天。到期与读档见 [[reference/prefabs/boat-leak#海带补丁到期与读档|漏洞的到期与读档]]。[延时切态](../../../raw/current/scripts/components/boatleak.lua#L87-L94) [修补态](../../../raw/current/scripts/components/boatleak.lua#L234-L260) [默认时长](../../../raw/current/scripts/tuning.lua#L8287-L8288)
 
 ### 直接修船体：REPAIR
 
-- `repairer` 组件按数值挂 `health_<材料>` 标签（[repairer.lua L14-L16](../../../raw/current/scripts/components/repairer.lua#L14-L16)）；componentaction 要求目标带对应 `repairable_<材料>` 标签与 `healthrepairable`（[componentactions.lua L1679-L1697](../../../raw/current/scripts/componentactions.lua#L1679-L1697)）。
-- 船侧 repairable 材料在共享 master 构造默认 WOOD（[boat.lua L572-L573](../../../raw/current/scripts/prefabs/boat.lua#L572-L573)），各船覆盖：草船 HAY（[L847](../../../raw/current/scripts/prefabs/boat.lua#L847)）、海獭窝船 KELP（[L1217](../../../raw/current/scripts/prefabs/boat.lua#L1217)）、冰面船 nil（[L1358](../../../raw/current/scripts/prefabs/boat.lua#L1358)）。因此：木补丁（`REPAIR_LOGS_HEALTH × 2` = 12.5×2 = 25 点，[boatpatch.lua L72-L74](../../../raw/current/scripts/prefabs/boatpatch.lua#L72-L74)、[tuning.lua L2118](../../../raw/current/scripts/tuning.lua#L2118)）可直修木质船；海带补丁（`REPAIR_KELP_HEALTH × 3` = 30 点，[boatpatch.lua L111-L112](../../../raw/current/scripts/prefabs/boatpatch.lua#L111-L112)、[tuning.lua L2122](../../../raw/current/scripts/tuning.lua#L2122)）可直修海獭窝船。修船回血用的是船的 `health` 组件（[boat.lua L582-L584](../../../raw/current/scripts/prefabs/boat.lua#L582-L584)），经 [repairable.lua L107-L114](../../../raw/current/scripts/components/repairable.lua#L107-L114) 结算。
+- `repairer` 组件按数值挂 `health_<材料>` 标签（[repairer.lua L14-L16](../../../raw/current/scripts/components/repairer.lua#L14-L16)）；componentaction 要求目标带对应 `repairable_<材料>` 标签与 `healthrepairable`（[componentactions.lua L1688-L1706](../../../raw/current/scripts/componentactions.lua#L1688-L1706)）。
+- 船侧 repairable 材料在共享 master 构造默认 WOOD（[boat.lua L572-L573](../../../raw/current/scripts/prefabs/boat.lua#L572-L573)），各船覆盖：草船 HAY（[L847](../../../raw/current/scripts/prefabs/boat.lua#L847)）、海獭窝船 KELP（[L1217](../../../raw/current/scripts/prefabs/boat.lua#L1217)）、冰面船 nil（[L1359](../../../raw/current/scripts/prefabs/boat.lua#L1359)）。因此：木补丁（`REPAIR_LOGS_HEALTH × 2` = 12.5×2 = 25 点，[boatpatch.lua L72-L74](../../../raw/current/scripts/prefabs/boatpatch.lua#L72-L74)、[tuning.lua L2128](../../../raw/current/scripts/tuning.lua#L2128)）可直修木质船；海带补丁（`REPAIR_KELP_HEALTH × 3` = 30 点，[boatpatch.lua L111-L112](../../../raw/current/scripts/prefabs/boatpatch.lua#L111-L112)、[tuning.lua L2132](../../../raw/current/scripts/tuning.lua#L2132)）可直修海獭窝船。修船回血用的是船的 `health` 组件（[boat.lua L582-L584](../../../raw/current/scripts/prefabs/boat.lua#L582-L584)），经 [repairable.lua L107-L114](../../../raw/current/scripts/components/repairable.lua#L107-L114) 结算。
 
 ### UNPATCH：拆除补丁（原版无玩家入口）
 
 - 动作由海妖船长手 AI 发起，目标须有 `boatleak` 组件与 `boat_repaired_patch` 标签，componentactions 没有玩家入口。[动作定义](../../../raw/current/scripts/actions.lua#L570) [补丁目标](../../../raw/current/scripts/brains/waveyjoneshandbrain.lua#L28-L30) [AI 请求](../../../raw/current/scripts/brains/waveyjoneshandbrain.lua#L101-L107)
-- 结算差异：仍有到期任务时直接回 `small_leak`，无补丁掉落；否则按当前 build 生成 `sewing_tape` 或 `boatpatch` 并抛出，如掉落物带 `healthrepairvalue` 则按该值扣船血。海带到期动画开始时仍有补丁标签，计时任务已清除；若此时结算拆除，先抛出船补丁、切成小漏，原到期回调仍可使存续的漏洞回中漏。[[reference/prefabs/boat-leak#海带补丁到期与读档|到期时序]] [到期回调](../../../raw/current/scripts/components/boatleak.lua#L33-L60) [拆除结算](../../../raw/current/scripts/actions.lua#L5385-L5411)
+- 结算差异：仍有到期任务时直接回 `small_leak`，无补丁掉落；否则按当前 build 生成 `sewing_tape` 或 `boatpatch` 并抛出，如掉落物带 `healthrepairvalue` 则按该值扣船血。海带到期动画开始时仍有补丁标签，计时任务已清除；若此时结算拆除，先抛出船补丁、切成小漏，原到期回调仍可使存续的漏洞回中漏。[[reference/prefabs/boat-leak#海带补丁到期与读档|到期时序]] [到期回调](../../../raw/current/scripts/components/boatleak.lua#L33-L60) [拆除结算](../../../raw/current/scripts/actions.lua#L5393-L5419)
 
 ## 关联机制导航
 
@@ -58,9 +58,9 @@ status: active
 | 组件：boatpatch | `patch_type` 载体（nil／"kelp"）＋`boat_patch` 标签；OnRemoveFromEntity 摘标签 | 服务端；同组件还挂在 sewing_tape、treegrowthsolution（[sewing_tape.lua L39](../../../raw/current/scripts/prefabs/sewing_tape.lua#L39)、[treegrowthsolution.lua L72-L73](../../../raw/current/scripts/prefabs/treegrowthsolution.lua#L72-L73)，对应 `repaired_tape`／`repaired_treegrowth` 态） | [[reference/components/boatpatch]]；[boatpatch.lua L69](../../../raw/current/scripts/prefabs/boatpatch.lua#L69) |
 | 组件：repairer | 木：MATERIALS.WOOD＋25；海带：MATERIALS.KELP＋30，`boatrepairsound` 各配 | 服务端；数值随海带配方缓存缩放 | [[reference/components/repairer]]；[boatpatch.lua L71-L74](../../../raw/current/scripts/prefabs/boatpatch.lua#L71-L74)、[L111-L113](../../../raw/current/scripts/prefabs/boatpatch.lua#L111-L113) |
 | 组件：stackable／inventoryitem／inspectable | `maxsize = TUNING.STACK_SIZE_MEDITEM`（20） | 两注册同值 | [boatpatch.lua L76-L80](../../../raw/current/scripts/prefabs/boatpatch.lua#L76-L80)、[tuning.lua L82](../../../raw/current/scripts/tuning.lua#L82)；[[reference/components/stackable]]、[[reference/components/inventoryitem]] |
-| 组件：burnable／propagator／fuel | 木：`MED_BURNTIME`；海带覆盖 `SMALL_BURNTIME`；两者 `fuelvalue = MED_FUEL × 2` | 服务端；海带不改 fuel | [boatpatch.lua L82-L86](../../../raw/current/scripts/prefabs/boatpatch.lua#L82-L86)、[L115](../../../raw/current/scripts/prefabs/boatpatch.lua#L115)、[tuning.lua L1675-L1682](../../../raw/current/scripts/tuning.lua#L1675-L1682)；[[reference/components/burnable]]、[[reference/components/fuel]] |
-| 组件：perishable（仅海带） | `PERISH_MED`（10 天）、耗尽替换 `spoiled_food`、`StartPerishing` | 服务端；`show_spoilage` 标签驱动新鲜度显示 | [boatpatch.lua L120-L123](../../../raw/current/scripts/prefabs/boatpatch.lua#L120-L123)、[tuning.lua L2048](../../../raw/current/scripts/tuning.lua#L2048)；[[reference/components/perishable]] |
-| 组件：edible／bait／tradable（仅海带） | VEGGIE：`hungervalue = CALORIES_TINY × 3`、`healthvalue = -3`、`sanityvalue = -45`（负值按成本缓存缩放）；鱼人／沃特亲和抵消负面 | 服务端；玩家可食 | [boatpatch.lua L125-L129](../../../raw/current/scripts/prefabs/boatpatch.lua#L125-L129)、[tuning.lua L2021-L2058](../../../raw/current/scripts/tuning.lua#L2021-L2058)；[merm.lua L1108](../../../raw/current/scripts/prefabs/merm.lua#L1115)、[mermking.lua L638](../../../raw/current/scripts/prefabs/mermking.lua#L638)、[wurt.lua L651](../../../raw/current/scripts/prefabs/wurt.lua#L651)；[[reference/components/edible]] |
+| 组件：burnable／propagator／fuel | 木：`MED_BURNTIME`；海带覆盖 `SMALL_BURNTIME`；两者 `fuelvalue = MED_FUEL × 2` | 服务端；海带不改 fuel | [boatpatch.lua L82-L86](../../../raw/current/scripts/prefabs/boatpatch.lua#L82-L86)、[L115](../../../raw/current/scripts/prefabs/boatpatch.lua#L115)、[tuning.lua L1685-L1692](../../../raw/current/scripts/tuning.lua#L1685-L1692)；[[reference/components/burnable]]、[[reference/components/fuel]] |
+| 组件：perishable（仅海带） | `PERISH_MED`（10 天）、耗尽替换 `spoiled_food`、`StartPerishing` | 服务端；`show_spoilage` 标签驱动新鲜度显示 | [boatpatch.lua L120-L123](../../../raw/current/scripts/prefabs/boatpatch.lua#L120-L123)、[tuning.lua L2058](../../../raw/current/scripts/tuning.lua#L2058)；[[reference/components/perishable]] |
+| 组件：edible／bait／tradable（仅海带） | VEGGIE：`hungervalue = CALORIES_TINY × 3`、`healthvalue = -3`、`sanityvalue = -45`（负值按成本缓存缩放）；鱼人／沃特亲和抵消负面 | 服务端；玩家可食 | [boatpatch.lua L125-L129](../../../raw/current/scripts/prefabs/boatpatch.lua#L125-L129)、[tuning.lua L2031-L2068](../../../raw/current/scripts/tuning.lua#L2031-L2068)；[merm.lua L1108](../../../raw/current/scripts/prefabs/merm.lua#L1108)、[mermking.lua L638](../../../raw/current/scripts/prefabs/mermking.lua#L638)、[wurt.lua L651](../../../raw/current/scripts/prefabs/wurt.lua#L651)；[[reference/components/edible]] |
 | API／数据：配方成本缓存 | `CACHED_KELP_RECIPE_COST` 首次生成时从 `AllRecipes.boatpatch_kelp` 汇总海带数量（非全海带或读不到回退默认 3） | 服务端、全局一次；驱动修复值与食物数值 | [boatpatch.lua L23-L41](../../../raw/current/scripts/prefabs/boatpatch.lua#L23-L41) |
 | 关联 Prefab：`boat` 系 | REPAIR_LEAK 目标宿主＋repairable 材料（WOOD／HAY／KELP／nil） | 修船收益按材料匹配 | [[reference/prefabs/boat]]；[[reference/components/hullhealth]]；[boat.lua L572-L573](../../../raw/current/scripts/prefabs/boat.lua#L572-L573) |
 | 关联 Prefab：`fishingnetvisualizer`／`repaired_kelp_timeout_fx` | 两注册的 prefabs 依赖声明 | 木／海带各一；到期 fx 消费链已核验 | [boatpatch.lua L12-L20](../../../raw/current/scripts/prefabs/boatpatch.lua#L12-L20)；[[reference/prefabs/boat_grass_erode]] |
@@ -70,7 +70,7 @@ status: active
 
 - **合成**：`boatpatch_kelp` = 海带×3（[recipes.lua L612](../../../raw/current/scripts/recipes.lua#L612)）；`boatpatch` = 木头×2＋蜂刺×1（[L613](../../../raw/current/scripts/recipes.lua#L613)）；均为 `TECH.NONE`。
 - **掉落**：拆海獭窝掉 `boatpatch_kelp`（概率 0.75／0.50，[otterden.lua L34-L41](../../../raw/current/scripts/prefabs/otterden.lua#L34-L41)）。
-- **活动代理**：龙年供奉 `yotd_boatpatch_proxy` 一次给 3 个 `boatpatch`（[recipes.lua L1117](../../../raw/current/scripts/recipes.lua#L1117)）。
+- **活动代理**：龙年供奉 `yotd_boatpatch_proxy` 一次给 3 个 `boatpatch`（[recipes.lua L1121](../../../raw/current/scripts/recipes.lua#L1121)）。
 
 ## 常见陷阱与限制
 
@@ -90,3 +90,4 @@ status: active
 
 返回 [[index/reference/prefabs/base-and-mineral-materials-index|基础与矿物材料]]、[[index/reference/prefabs/index|原版 Prefab 索引]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 3 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-10）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

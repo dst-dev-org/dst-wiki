@@ -1,12 +1,12 @@
 ---
 title: "shelf"
 created: "2026-10-21"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: "component"
 summary: "为建筑提供单件展示槽与可取开关，派生 takeshelfitem 标签，供取物动作、猪人等消费者读取。"
 aliases: ["展示槽", "展示台取物", "takeshelfitem", "PutItemOnShelf", "TakeItem"]
 tags: ["component", "lifecycle", "callback"]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/shelf.lua", "prefabs/birdcage.lua", "prefabs/rat_gym.lua", "prefabs/yotc_carrat_scale.lua", "prefabs/lureplant.lua", "actions.lua", "componentactions.lua", "brains/pigbrain.lua", "components/inventory.lua"]
 reliability: "verified"
 validation: "source-reviewed"
@@ -19,7 +19,7 @@ status: "active"
 
 - 职责与适用：给建筑一个逻辑展示槽 `itemonshelf` 和可取开关 `cantakeitem`，并派生 `takeshelfitem` 标签；物品实体通常由宿主的 `inventory` 持有，shelf 不实现容器槽位。[shelf.lua:9-20](../../../raw/current/scripts/components/shelf.lua#L9-L20)
 - 优先使用：需要“放一件、取一件”的展示或寄存建筑，参照鸟笼（单槽 inventory＋生命周期回调）或 rat gym（取物权限过滤）。[birdcage.lua:628-633](../../../raw/current/scripts/prefabs/birdcage.lua#L628-L633) [rat_gym.lua:305-309](../../../raw/current/scripts/prefabs/rat_gym.lua#L305-L309)
-- 重要副作用：给 `cantakeitem`／`itemonshelf` 赋值会即时增删 `takeshelfitem` 标签，客户端据此显示 `TAKEITEM`；`TakeItem` 会把物品移入取者背包或丢到地面。[shelf.lua:1-7](../../../raw/current/scripts/components/shelf.lua#L1-L7) [actions.lua:3401-3407](../../../raw/current/scripts/actions.lua#L3401-L3407)
+- 重要副作用：给 `cantakeitem`／`itemonshelf` 赋值会即时增删 `takeshelfitem` 标签，客户端据此显示 `TAKEITEM`；`TakeItem` 会把物品移入取者背包或丢到地面。[shelf.lua:1-7](../../../raw/current/scripts/components/shelf.lua#L1-L7) [actions.lua:3402-3408](../../../raw/current/scripts/actions.lua#L3402-L3408)
 - 修改边界：字段与回调只在服务端有意义；组件没有 `OnSave`／`OnLoad`，重载后要由宿主从 inventory 重新 `PutItemOnShelf`，且取物的丢弃分支假定宿主有 inventory。[shelf.lua:42-66](../../../raw/current/scripts/components/shelf.lua#L42-L66) [birdcage.lua:535-542](../../../raw/current/scripts/prefabs/birdcage.lua#L535-L542)
 
 ## 关键接口
@@ -77,13 +77,13 @@ inst.components.shelf:PutItemOnShelf(item)
 
 ## 常见陷阱与限制
 
-- **`cantakeitem = false` 不等于安全**：`TakeItem` 静默返回，但 `ACTIONS.TAKEITEM.fn` 调用后无条件 `return true`，动作层无法区分成功；权限应放在 `takeitemtstfn`，并用标签挡住动作入口。[actions.lua:3401-3407](../../../raw/current/scripts/actions.lua#L3401-L3407) [shelf.lua:43-47](../../../raw/current/scripts/components/shelf.lua#L43-L47)
+- **`cantakeitem = false` 不等于安全**：`TakeItem` 静默返回，但 `ACTIONS.TAKEITEM.fn` 调用后无条件 `return true`，动作层无法区分成功；权限应放在 `takeitemtstfn`，并用标签挡住动作入口。[actions.lua:3402-3408](../../../raw/current/scripts/actions.lua#L3402-L3408) [shelf.lua:43-47](../../../raw/current/scripts/components/shelf.lua#L43-L47)
 - **回调字段名不一致**：构造初始化 `cantakeitemfn`、`onitemtakenfn`，而 `TakeItem` 实际读 `ontakeitemfn`；写 `onitemtakenfn` 不生效，公开入口只有 `SetOnTakeItem`。[shelf.lua:11-13](../../../raw/current/scripts/components/shelf.lua#L11-L13) [shelf.lua:30-32](../../../raw/current/scripts/components/shelf.lua#L30-L32) [shelf.lua:49-51](../../../raw/current/scripts/components/shelf.lua#L49-L51)
 - **Put 不做搬运**：只赋值＋回调；不先 `GiveItem` 就 Put，会让引用指向不在宿主 inventory 的物品，`TakeItem` 的 `RemoveItem` 空操作，存档只剩 inventory 内容。[shelf.lua:34-40](../../../raw/current/scripts/components/shelf.lua#L34-L40) [inventory.lua:1390-1403](../../../raw/current/scripts/components/inventory.lua#L1390-L1403)
 - **没有自身存档**：shelf 无 `OnSave`／`OnLoad`，重载后 `itemonshelf` 与标签都要宿主用 `OnLoadPostPass` 重建；只在客户端赋值不会同步。[birdcage.lua:535-542](../../../raw/current/scripts/prefabs/birdcage.lua#L535-L542) [shelf.lua:9-24](../../../raw/current/scripts/components/shelf.lua#L9-L24)
 - **容器协作边界**：shelf 不提供容器槽位、堆叠或打开 UI，物品仍归 `inventory`／`container`；多槽、堆叠上限与合并规则见 [[reference/components/container]] 和 [[reference/components/stackable]]，不要给 shelf 增加槽位假设。
 - **重复 Put 不清理旧监听**：Put 只覆盖引用并再触发一次 `onshelfitemfn`；宿主在回调里注册 `perished` 等监听时，要在取出或替换前自行解绑，否则旧物品监听残留。[shelf.lua:34-40](../../../raw/current/scripts/components/shelf.lua#L34-L40) [birdcage.lua:484-490](../../../raw/current/scripts/prefabs/birdcage.lua#L484-L490)
-- **消费者依赖标签而非字段**：猪人找食物读 `takeshelfitem` 标签、`itemonshelf`、`cantakeitem` 与 edible；展示物品不可食用时不会成为目标，别把 shelf 当通用库存接口。[pigbrain.lua:69-79](../../../raw/current/scripts/brains/pigbrain.lua#L69-L79) [componentactions.lua:782-786](../../../raw/current/scripts/componentactions.lua#L782-L786)
+- **消费者依赖标签而非字段**：猪人找食物读 `takeshelfitem` 标签、`itemonshelf`、`cantakeitem` 与 edible；展示物品不可食用时不会成为目标，别把 shelf 当通用库存接口。[pigbrain.lua:69-79](../../../raw/current/scripts/brains/pigbrain.lua#L69-L79) [componentactions.lua:791-795](../../../raw/current/scripts/componentactions.lua#L791-L795)
 
 ## 验证记录
 
@@ -95,3 +95,4 @@ inst.components.shelf:PutItemOnShelf(item)
 
 相关：[[reference/components/container]]；[[reference/components/stackable]]；[[reference/components/inventoryitem]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

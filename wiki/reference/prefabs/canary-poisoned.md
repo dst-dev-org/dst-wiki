@@ -1,12 +1,12 @@
 ---
 title: "中毒金丝雀（canary_poisoned）"
 created: "2026-11-09"
-updated: "2026-11-09"
+updated: "2026-12-20"
 type: prefab
 summary: "prefabs/canary_poisoned.lua 的单一注册：鸟笼在毒菌蟾蜍放气的洞穴里按气量概率换出的病鸟——持有时才腐坏（总时长 BIRD_PERISH_TIME/.48、初始 48%，恰好 5 天）、洞穴分支 52 帧爆毒掉 1–2 根羽毛并把 poisonburst 推给半径 3 的帽子、地表分支复原成普通金丝雀，以及死亡／冻结禁拾取、掉 spoiled_food 与睡袋配方材料。"
 aliases: ["canary_poisoned", "中毒金丝雀", "金丝雀（中毒）", "病鸟", "爆毒金丝雀", "sleepbomb 材料"]
 tags: [prefab, creature]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/canary_poisoned.lua", "stategraphs/SGcanarypoisoned.lua", "prefabs/birds.lua", "prefabs/birdcage.lua", "prefabs/cave.lua", "prefabs/toadstool_cap.lua", "components/perishable.lua", "components/lootdropper.lua", "components/inventoryitem.lua", "components/occupiable.lua", "components/health.lua", "standardcomponents.lua", "entityscript.lua", "prefabs/player_common.lua", "recipes.lua", "prefabs/toadstool.lua", "tuning.lua", "constants.lua", "screens/redux/scrapbookdata.lua", "scrapbook_prefabs.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -32,9 +32,9 @@ status: active
 
 ### 名称核验
 
-`inst.name = STRINGS.NAMES.CANARY`，所以简中实显是**金丝雀**，不是注册名对应的"金丝雀（中毒）"；`NAMES.CANARY_POISONED`＝"金丝雀（中毒）"这个键确实存在，但**没有任何实例名引用它**——检视台词走的是另一套键 `DESCRIBE.CANARY_POISONED`（按 `inst.prefab` 大写取），采集册里也没有 `canary_poisoned` 条目。[名称赋值](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L72-L72)、[CANARY](../../../raw/current/scripts/languages/chinese_s.po#L340170-L340172)、[CANARY_POISONED](../../../raw/current/scripts/languages/chinese_s.po#L340175-L340177)、[检视取键](../../../raw/current/scripts/prefabs/player_common.lua#L160-L165)
+`inst.name = STRINGS.NAMES.CANARY`，所以简中实显是**金丝雀**，不是注册名对应的"金丝雀（中毒）"；`NAMES.CANARY_POISONED`＝"金丝雀（中毒）"这个键确实存在，但**没有任何实例名引用它**——检视台词走的是另一套键 `DESCRIBE.CANARY_POISONED`（按 `inst.prefab` 大写取），采集册里也没有 `canary_poisoned` 条目。[名称赋值](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L72-L72)、[CANARY](../../../raw/current/scripts/languages/chinese_s.po#L342820-L342822)、[CANARY_POISONED](../../../raw/current/scripts/languages/chinese_s.po#L342825-L342827)、[检视取键](../../../raw/current/scripts/prefabs/player_common.lua#L160-L165)
 
-另有一个显示细节：`sickness` 标签让 `GetAdjective` 的 `small_livestock` 分支直接返回 `nil`，所以它在陈旧／濒死时也不会被加上"饥饿／濒死"前缀。[sickness 标签](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L56-L62)、[形容词分支](../../../raw/current/scripts/entityscript.lua#L2025-L2029)
+另有一个显示细节：`sickness` 标签让 `GetAdjective` 的 `small_livestock` 分支直接返回 `nil`，所以它在陈旧／濒死时也不会被加上"饥饿／濒死"前缀。[sickness 标签](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L56-L62)、[形容词分支](../../../raw/current/scripts/entityscript.lua#L2033-L2037)
 
 ## 获得：鸟笼吸毒换鸟
 
@@ -84,17 +84,17 @@ status: active
 
 | 项目 | 值 | 推导与证据 |
 |---|---|---|
-| 生命 | 25（`BIRD_HEALTH = 25 × multiplayer_attack_modifier`，本版系数 1） | [常量](../../../raw/current/scripts/tuning.lua#L1791-L1791)、[赋值](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L91-L93) |
-| 鲜度总时长 | `BIRD_PERISH_TIME / .48`＝2400／0.48＝**5000 秒**（约 10.42 天） | [常量](../../../raw/current/scripts/tuning.lua#L1792-L1792)、[赋值](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L106-L110) |
+| 生命 | 25（`BIRD_HEALTH = 25 × multiplayer_attack_modifier`，本版系数 1） | [常量](../../../raw/current/scripts/tuning.lua#L1801)、[赋值](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L91-L93) |
+| 鲜度总时长 | `BIRD_PERISH_TIME / .48`＝2400／0.48＝**5000 秒**（约 10.42 天） | [常量](../../../raw/current/scripts/tuning.lua#L1802)、[赋值](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L106-L110) |
 | 初始剩余 | `SetPercent(.48)` → 剩余 2400 秒＝**5 天**（正好等于 `BIRD_PERISH_TIME`） | 同上 |
 | 计时开关 | 构造时 `StopPerishing`；进容器／背包 `StartPerishing`；丢到地上 `StopPerishing` | [回调](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L25-L34) |
-| 容器倍率 | 鸟笼（owner 带 `cage`，本体带 `small_livestock`）用 `PERISH_CAGE_MULT`＝0.25，即 4 倍慢 | [分支](../../../raw/current/scripts/components/perishable.lua#L89-L91)、[常量](../../../raw/current/scripts/tuning.lua#L2085-L2085) |
-| 腐坏产物 | `onperishreplacement = "spoiled_food"`；到点用替换品占原位（在容器里就塞回同格） | [赋值](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L108-L108)、[替换流程](../../../raw/current/scripts/components/perishable.lua#L293-L319) |
+| 容器倍率 | 鸟笼（owner 带 `cage`，本体带 `small_livestock`）用 `PERISH_CAGE_MULT`＝0.25，即 4 倍慢 | [分支](../../../raw/current/scripts/components/perishable.lua#L119-L125)、[常量](../../../raw/current/scripts/tuning.lua#L2095) |
+| 腐坏产物 | `onperishreplacement = "spoiled_food"`；到点用替换品占原位（在容器里就塞回同格） | [赋值](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L108-L108)、[替换流程](../../../raw/current/scripts/components/perishable.lua#L352-L378) |
 
 三条容易混的语义（S9）：
 
-- `SetPerishTime` 同时改总时长与剩余时间（并把计时重挂）；`SetPercent` 只按新百分比改剩余。[SetPerishTime](../../../raw/current/scripts/components/perishable.lua#L188-L194)、[SetPercent](../../../raw/current/scripts/components/perishable.lua#L223-L233)
-- 因为构造后立刻 `StopPerishing`，**站在地上不会腐坏**，`PERISH_GROUND_MULT`＝1.5 对它没有机会生效；只有被塞进容器（含鸟笼、背包）才开始走表。[地面倍率](../../../raw/current/scripts/components/perishable.lua#L97-L105)
+- `SetPerishTime` 同时改总时长与剩余时间（并把计时重挂）；`SetPercent` 只按新百分比改剩余。[SetPerishTime](../../../raw/current/scripts/components/perishable.lua#L247-L253)、[SetPercent](../../../raw/current/scripts/components/perishable.lua#L282-L292)
+- 因为构造后立刻 `StopPerishing`，**站在地上不会腐坏**，`PERISH_GROUND_MULT`＝1.5 对它没有机会生效；只有被塞进容器（含鸟笼、背包）才开始走表。[地面倍率](../../../raw/current/scripts/components/perishable.lua#L131-L132)
 - 换鸟时继承的是"百分比缩放"而不是"剩余秒数搬运"：病鸟先有 48%，再乘原鸟百分比，所以原鸟越新鲜，病鸟越接近 5 天。[继承](../../../raw/current/scripts/prefabs/birdcage.lua#L457-L470)
 
 ## 死亡、冻结与配方去向
@@ -119,7 +119,7 @@ status: active
 | 组件：lootdropper | 固定清单 `{"spoiled_food"}`；爆毒与复原的羽毛走 `SpawnLootPrefab` 而不是 `DropLoot`，因此**不吃**燃烧改写 | 主模拟 | [[reference/components/lootdropper]]；[清单](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L83-L84)、[羽毛](../../../raw/current/scripts/stategraphs/SGcanarypoisoned.lua#L262-L266) |
 | 组件：health | `BIRD_HEALTH`＝25；`murdersound` 换成打小动物的音效 | 主模拟 | [[reference/components/health]]；[赋值](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L91-L93) |
 | 组件：combat | 只写 `hiteffectsymbol = "crow_body"`，伤害／射程全用默认 | 主模拟 | [[reference/components/combat]]；[挂载](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L95-L96) |
-| 标签：`untrappable`／`small_livestock`／`sickness` | 陷阱拒收；容器腐坏分支与显示前缀都读 `small_livestock`／`sickness` | 两端（pristine 前加） | [标签](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L56-L62)、[笼内倍率](../../../raw/current/scripts/components/perishable.lua#L89-L91) |
+| 标签：`untrappable`／`small_livestock`／`sickness` | 陷阱拒收；容器腐坏分支与显示前缀都读 `small_livestock`／`sickness` | 两端（pristine 前加） | [标签](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L56-L62)、[笼内倍率](../../../raw/current/scripts/components/perishable.lua#L119-L125) |
 | 关联 Prefab：`canary` | 复原分支的产物；本身是 `birds.lua` 的 `makebird("canary", "canary")`（快照内没有 `prefabs/canary.lua`），带 `MakeFeedableSmallLivestock` 与吸气逻辑 | 复原时生成 | [注册](../../../raw/current/scripts/prefabs/birds.lua#L439-L439)、[小牲畜计时](../../../raw/current/scripts/prefabs/birds.lua#L399-L399) |
 | 关联 Prefab：`feather_canary`／`spoiled_food` | 羽毛是两条分支的掉落；`spoiled_food` 是打死与腐坏的产物 | 生成／替换 | [依赖表](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L8-L13) |
 | 资源：`anim/canary.zip`＋`anim/canary_build.zip` | bank `canary`／build `canary_build`，与普通金丝雀共用；释放演出 `toadstool_cap_releasefx` 也复用这套资源 | 原版资源，不随页分发 | [assets](../../../raw/current/scripts/prefabs/canary_poisoned.lua#L1-L6) |
@@ -189,6 +189,7 @@ end
 - 二次复检修订（2026-11-09）：示例改为先从 `cage.components.occupiable:GetOccupant()` 取笼内当前住客、判空判有效后再推事件，避免 `OnBirdPoisoned` 的 `data.bird:Remove()` 删错鸟（P1-2）。
 - 游戏运行：未运行；所有数值与概率为源码推导。
 - 结构检查：`validate_page.py` 通过（standard 档内）；`validate_source_links.py --strict` 0 错 0 警。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

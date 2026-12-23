@@ -1,13 +1,13 @@
 ---
 title: "牧者黏液拖尾（lunar_goop_trail_fx）"
 created: "2026-10-29"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: prefab
 summary: "月牧者走位留下的黏液地面拖尾：三段动画状态机（pre→主体→pst），时长与缩放由生成方传入，宿主用对象池回收，支持 Dissipate 提前淡出。"
 aliases: ["lunar_goop_trail_fx", "牧者拖尾", "黏液拖尾", "lunar goop trail"]
 tags: [prefab, fx, server-client]
 size_class: simple
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lunar_goop_trail_fx.lua", "prefabs/lunar_grazer.lua", "stategraphs/SGlunar_grazer.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：月牧者（官方译名"牧者"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L344389-L344392)）移动／施法时落地的**黏液地面拖尾动画**：联网动画实体，7 支 `trail{n}` 变体，生命周期全由动画段与生成方参数驱动，无玩法组件。[工厂](../../../raw/current/scripts/prefabs/lunar_goop_trail_fx.lua#L46-L81)
+- 职责与适用：月牧者（官方译名"牧者"，[NAMES](../../../raw/current/scripts/languages/chinese_s.po#L347074-L347077)）移动／施法时落地的**黏液地面拖尾动画**：联网动画实体，7 支 `trail{n}` 变体，生命周期全由动画段与生成方参数驱动，无玩法组件。[工厂](../../../raw/current/scripts/prefabs/lunar_goop_trail_fx.lua#L46-L81)
 - 优先使用：查"地面拖尾／可池化的三段式动画 FX"选本页；生成节流与池在宿主牧者源码（本批未建页）。
 - 重要副作用：三段状态机：`SetVariation` 播 `trail{n}_pre` → animover 转主体 `trail{n}`（未显式传循环参数）并按 `duration` 延时 → `OnStartFade` 播 `_pst`（0.5 倍速）→ pst 播完走 `onfinished()` 回调（牧者路径回池）或 Remove。[状态机](../../../raw/current/scripts/prefabs/lunar_goop_trail_fx.lua#L6-L35)
 - 修改边界：主模拟驱动状态机（SetPristine 后），客户端经网络同步动画；persists=false；`Dissipate()` 是提前淡出入口——取消 pending 延时直接进 pst，已开始淡出则只置 duration=0。[Dissipate](../../../raw/current/scripts/prefabs/lunar_goop_trail_fx.lua#L37-L44)
@@ -29,7 +29,7 @@ status: active
 |---|---|---|
 | `lunar_goop_trail_fx` | fn：Transform＋AnimState（bank/build `lunar_goop_trail`、播 `trail1_pre`、MultColour 透明 0.4、LightOverride 0.1、bloom、世界背景层 SortOrder 3）→ FX／NOCLICK 标签 → SetPristine → 主模拟：trailname/duration 默认值、animover 监听、暴露 SetVariation／Dissipate、persists=false | 单一注册；变体号、缩放、时长全部由 SetVariation 注入，工厂默认 `trail1`＋1 秒。[工厂](../../../raw/current/scripts/prefabs/lunar_goop_trail_fx.lua#L46-L81)、[注册](../../../raw/current/scripts/prefabs/lunar_goop_trail_fx.lua#L83) |
 
-牧者本体官方译名"牧者"（NAMES.LUNAR_GRAZER，[译名](../../../raw/current/scripts/languages/chinese_s.po#L344389-L344392)）；本 FX 注册名无 NAMES 条目，标题"黏液拖尾"为已核验效果描述，非官方译名。
+牧者本体官方译名"牧者"（NAMES.LUNAR_GRAZER，[译名](../../../raw/current/scripts/languages/chinese_s.po#L347074-L347077)）；本 FX 注册名无 NAMES 条目，标题"黏液拖尾"为已核验效果描述，非官方译名。
 
 ## 关联机制导航
 
@@ -70,5 +70,6 @@ fx:SetVariation(3, 1.0, 5)   -- trail3、原尺寸、主体段停留 5 秒
 - 源码审阅：2026-10-30，build 26230496；84 行工厂全文、lunar_grazer 的 SpawnTrail／RecycleTrail／池与 onfinished 接线、SGlunar_grazer 的 SpawnTrail 与 Dissipate 调用点已核验；动画包内容、长拖尾（10-11 秒）状态实际名称、晚加入表现未核验。
 - 游戏运行：未运行。
 - 结构检查：validate_page、validate_source_links --strict、label-check 通过（结果见本批交付报告）；本批依据见[[updates/build-26335394/index#wiki-沿用记录]]（批次-2）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/fx-world-index|天气、地形与生态痕迹]]、[[index/reference/prefabs/index|Prefab 索引]]。

@@ -1,13 +1,13 @@
 ---
 title: "moonstormmanager"
 created: "2026-10-28"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "世界级月风暴剧情组件：锁月相开启风暴区，按节点传播风暴并周期投放瓦斯塔夫猎寻/实验与闪电火花；击败天境守护者后转入无 NPC 实验变体。"
 aliases: ["月风暴管理", "瓦斯塔夫猎寻", "moonstormmanager"]
 tags: [component, lifecycle]
 size_class: complex
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/moonstormmanager.lua", "prefabs/moon_altar_link.lua", "prefabs/wagstaff_npc.lua", "components/moonaltarlinktarget.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,10 +18,10 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：世界级组件（仅主端），装配于地表世界（[forest](../../../raw/current/scripts/prefabs/forest.lua#L701)）；实际风暴范围由 `world.net` 上的 [[reference/components/moonstorms]] 网络组件承载，本组件负责"何时何地开风暴、刷什么剧情"。三座月坛连成三角触发 `ms_startthemoonstorms`，击败天境守护者触发 `ms_stopthemoonstorms`（[moon_altar_link](../../../raw/current/scripts/prefabs/moon_altar_link.lua#L28)、[alterguardian_phase3dead](../../../raw/current/scripts/prefabs/alterguardian_phase3dead.lua#L93)）。
+- 职责与适用：世界级组件（仅主端），装配于地表世界（[forest](../../../raw/current/scripts/prefabs/forest.lua#L704)）；实际风暴范围由 `world.net` 上的 [[reference/components/moonstorms]] 网络组件承载，本组件负责"何时何地开风暴、刷什么剧情"。三座月坛连成三角触发 `ms_startthemoonstorms`，击败天境守护者触发 `ms_stopthemoonstorms`（[moon_altar_link](../../../raw/current/scripts/prefabs/moon_altar_link.lua#L28)、[alterguardian_phase3dead](../../../raw/current/scripts/prefabs/alterguardian_phase3dead.lua#L93)）。
 - 优先使用：模组挂接点以组件回调为主——`AddMetplayer(userid)` 记录已会面、`foundTool()`/`AdvanceWagstaff()` 由 wagstaff_npc 回调（[wagstaff_npc 消费](../../../raw/current/scripts/prefabs/wagstaff_npc.lua#L110)、[L196](../../../raw/current/scripts/prefabs/wagstaff_npc.lua#L196)）。
 - 重要副作用：开/停风暴会直接改写昼夜与月相——`ms_setclocksegs {0,0,16}`、`ms_setmoonphase`、锁月相并推 `ms_setmoonphasestyle`（[L195-L213](../../../raw/current/scripts/components/moonstormmanager.lua#L195-L213)）。
-- 修改边界：仅主端（构造断言）；无 `OnUpdate`，全部用周期任务与 timer（`moonstorm_experiment_complete` 90s，[TUNING](../../../raw/current/scripts/tuning.lua#L6220)）。
+- 修改边界：仅主端（构造断言）；无 `OnUpdate`，全部用周期任务与 timer（`moonstorm_experiment_complete` 90s，[TUNING](../../../raw/current/scripts/tuning.lua#L6238)）。
 
 ## 关键接口
 
@@ -45,7 +45,7 @@ status: active
 ### 风暴的启停与搬迁
 
 1. 开启（祭坛链建成）：锁满月 + 全夜时钟 → `StartMoonstorm` 选节点传播并喂给 moonstorms 网络组件 → 挂三个周期任务（[L195-L201](../../../raw/current/scripts/components/moonstormmanager.lua#L195-L201)）。
-2. 搬迁：每过一天 `stormdays+1`，达 `MOONSTORM_MOVE_TIME`(4) 天后按 0.1→1 递增概率（上限 `MOONSTORM_MOVE_MAX`(6) 天必搬）停旧开新；NPC 若在场会播拒绝台词并消散（[L215-L252](../../../raw/current/scripts/components/moonstormmanager.lua#L215-L252)、[TUNING](../../../raw/current/scripts/tuning.lua#L6222-L6223)）。
+2. 搬迁：每过一天 `stormdays+1`，达 `MOONSTORM_MOVE_TIME`(4) 天后按 0.1→1 递增概率（上限 `MOONSTORM_MOVE_MAX`(6) 天必搬）停旧开新；NPC 若在场会播拒绝台词并消散（[L215-L252](../../../raw/current/scripts/components/moonstormmanager.lua#L215-L252)、[TUNING](../../../raw/current/scripts/tuning.lua#L6240-L6241)）。
 3. 关闭（守护者被击败）：击败计数 +1、月相设新月 waxing、解锁月相、停当前风暴；下一次开启的月相样式变为 `glassed_alter_active`（[L203-L213](../../../raw/current/scripts/components/moonstormmanager.lua#L203-L213)、[L190-L193](../../../raw/current/scripts/components/moonstormmanager.lua#L190-L193)）。
 
 ### 剧情会话（hunt 与 experiment）
@@ -68,3 +68,4 @@ hunt：NPC 刷新 → 玩家靠近进 `beginWagstaffDefence`（90s 实验：工�
 相关：[[reference/components/moonstorms]]、[[reference/components/moonstormwatcher]]、[[reference/components/moonstormlightningmanager]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 2 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-09-rest）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

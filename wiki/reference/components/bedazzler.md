@@ -1,12 +1,12 @@
 ---
 title: "bedazzler"
 created: "2026-10-19"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "蜘蛛巢装饰工具的目标状态检查与直接耐久消费；角色候选、装饰效果由动作和目标组件协作。"
 aliases: ["蜘蛛巢装饰工具耗用减半", "装饰工具消耗", "bedazzler"]
 tags: [component, item, actions, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/bedazzler.lua", "prefabs/spiderden_bedazzler.lua", "actions.lua", "componentactions.lua", "tuning.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,9 +18,9 @@ status: active
 ## 快速判断
 
 - 职责与适用：装在蜘蛛巢装饰工具上，检查目标燃烧／烧毁／冻结／已装饰状态，再委托目标 [[reference/components/bedazzlement]]；不是通用换肤或新动画注册接口。[检查与执行](../../../raw/current/scripts/components/bedazzler.lua#L9-L29)
-- 优先使用：SetUseAmount(amount) 调本工具直接耗用量；正常交互经 ACTIONS.BEDAZZLE 先 CanBedazzle 再 Bedazzle。[赋值](../../../raw/current/scripts/components/bedazzler.lua#L5-L7) [动作](../../../raw/current/scripts/actions.lua#L5660-L5667)
+- 优先使用：SetUseAmount(amount) 调本工具直接耗用量；正常交互经 ACTIONS.BEDAZZLE 先 CanBedazzle 再 Bedazzle。[赋值](../../../raw/current/scripts/components/bedazzler.lua#L5-L7) [动作](../../../raw/current/scripts/actions.lua#L5668-L5675)
 - 重要副作用：Bedazzle 不自检、先目标 Start 再 finiteuses:Use(use_amount or 1)，自身无成功返回；动作执行层另返回 true。[执行](../../../raw/current/scripts/components/bedazzler.lua#L23-L29)
-- 修改边界：CanBedazzle 不检查玩家、距离、spiderden／bedazzleable 或组件存在；候选侧才要求 spiderwhisperer 和相应标签。直接调用不能据测试 true 就认定目标完整合法。[候选](../../../raw/current/scripts/componentactions.lua#L1064-L1068) [测试范围](../../../raw/current/scripts/components/bedazzler.lua#L9-L21)
+- 修改边界：CanBedazzle 不检查玩家、距离、spiderden／bedazzleable 或组件存在；候选侧才要求 spiderwhisperer 和相应标签。直接调用不能据测试 true 就认定目标完整合法。[候选](../../../raw/current/scripts/componentactions.lua#L1073-L1077) [测试范围](../../../raw/current/scripts/components/bedazzler.lua#L9-L21)
 
 ## 关键接口
 
@@ -29,7 +29,7 @@ status: active
 | `SetUseAmount(use_amount)` | 直接存字段，构造无默认 use_amount；执行处 nil／false 回退 1。以原工具真实配置为基准，不把缺字段当 0。[定义](../../../raw/current/scripts/components/bedazzler.lua#L1-L7) [消费](../../../raw/current/scripts/components/bedazzler.lua#L23-L28) |
 | `CanBedazzle(target)` | 返回 true 或 false,reason；按 BURNING→BURNT→FROZEN→ALREADY_BEDAZZLED 顺序。target 必须有效，测试不保证有 bedazzlement。[方法](../../../raw/current/scripts/components/bedazzler.lua#L9-L21) |
 | `Bedazzle(target)` | 直接访问 target.components.bedazzlement:Start；有 finiteuses 才直接 Use。目标已装饰时 Start 可以不处理，工具仍继续扣耗用量。[执行](../../../raw/current/scripts/components/bedazzler.lua#L23-L29) |
-| 原工具 | spiderden_bedazzler 服务端配库存、检查、finiteuses 耗尽移除和 bedazzler；use_amount 来自 TUNING.BEDAZZLER_USE_AMOUNT，当前为 20。[组装](../../../raw/current/scripts/prefabs/spiderden_bedazzler.lua#L29-L45) [参数](../../../raw/current/scripts/tuning.lua#L6282-L6285) |
+| 原工具 | spiderden_bedazzler 服务端配库存、检查、finiteuses 耗尽移除和 bedazzler；use_amount 来自 TUNING.BEDAZZLER_USE_AMOUNT，当前为 20。[组装](../../../raw/current/scripts/prefabs/spiderden_bedazzler.lua#L29-L45) [参数](../../../raw/current/scripts/tuning.lua#L6300-L6303) |
 
 ## 典型接入
 
@@ -52,7 +52,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **Bedazzle 内部会复查目标并返回成功**：检查只在 CanBedazzle／动作层；直接脚本调用须遵守原候选和执行前提，方法没有显式返回。[动作分工](../../../raw/current/scripts/actions.lua#L5660-L5667)
+- **Bedazzle 内部会复查目标并返回成功**：检查只在 CanBedazzle／动作层；直接脚本调用须遵守原候选和执行前提，方法没有显式返回。[动作分工](../../../raw/current/scripts/actions.lua#L5668-L5675)
 - **CanBedazzle 可用作任意目标白名单**：它只拒绝几种状态，缺目标组件仍可能返回 true，后续 Start 报错；目标合法性单独检查。[测试](../../../raw/current/scripts/components/bedazzler.lua#L9-L24)
 - **重复对已装饰目标调用不会耗材**：Bedazzle 不读取 Start 的结果，仍继续 Use；使用正常检查链防止无效消费。[执行](../../../raw/current/scripts/components/bedazzler.lua#L23-L28)
 
@@ -64,3 +64,4 @@ end)
 - 游戏运行：未运行；正常／燃烧／冻结／重复装饰拒绝、剩余耐久耗尽及额外动作消费叠加待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（锚点迁移 1 处），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-08）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

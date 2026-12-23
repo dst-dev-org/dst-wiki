@@ -1,12 +1,12 @@
 ---
 title: "rider"
 created: "2026-10-19"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: component
 summary: "管理骑手侧上下骑转换、坐骑隐藏与恢复、鞍跟踪和保存，提供 mounted／dismounted 接入点。"
 aliases: ["骑乘时每分钟加三点精神", "玩家下骑", "骑手状态", "rider"]
 tags: [component, creature, event, network, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["components/rider.lua", "prefabs/player_common.lua", "stategraphs/SGwilson.lua", "actions.lua", "modutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,10 +17,10 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：原玩家主模拟安装 rider，管理人物骑乘状态、坐骑与鞍；坐骑端条件见 [[reference/components/rideable]]。[玩家安装](../../../raw/current/scripts/prefabs/player_common.lua#L2803-L2806)
+- 职责与适用：原玩家主模拟安装 rider，管理人物骑乘状态、坐骑与鞍；坐骑端条件见 [[reference/components/rideable]]。[玩家安装](../../../raw/current/scripts/prefabs/player_common.lua#L2804-L2807)
 - 优先使用：状态用 IsRiding／GetMount／GetSaddle；普通下骑请求用 Dismount，响应完整转换用 mounted／dismounted 事件。不要把 ActualDismount 当普通玩法入口。[查询](../../../raw/current/scripts/components/rider.lua#L246-L252) [下骑分工](../../../raw/current/scripts/components/rider.lua#L173-L182)
 - 重要副作用：Mount 改人物动画／方向／伤害重定向／可钉住状态，将坐骑挂为子实体并隐藏，再写双向引用／发 mounted；不是单个布尔开关。[转换](../../../raw/current/scripts/components/rider.lua#L90-L170)
-- 修改边界：Mount 只做其内部资格检查，正常 MOUNT 动作还查战斗、死亡、冰冻、被拴与占用。直接调方法不能据此绕过实际玩法限制。[方法门禁](../../../raw/current/scripts/components/rider.lua#L67-L77) [动作门禁](../../../raw/current/scripts/actions.lua#L4141-L4164)
+- 修改边界：Mount 只做其内部资格检查，正常 MOUNT 动作还查战斗、死亡、冰冻、被拴与占用。直接调方法不能据此绕过实际玩法限制。[方法门禁](../../../raw/current/scripts/components/rider.lua#L67-L77) [动作门禁](../../../raw/current/scripts/actions.lua#L4142-L4165)
 
 ## 关键接口
 
@@ -28,8 +28,8 @@ status: active
 |---|---|
 | `IsRiding()`／`GetMount()`／`GetSaddle()` | 读骑乘状态／坐骑／跟踪鞍；riding/mount/saddle 属性更新 replica，不能手动赋其中一项模拟完整转换。[同步](../../../raw/current/scripts/components/rider.lua#L9-L38) [查询](../../../raw/current/scripts/components/rider.lua#L63-L65) [坐骑查询](../../../raw/current/scripts/components/rider.lua#L246-L252) |
 | `Mount(target, instant)` | 已骑、无 rideable 或目标被骑时返回；服从／自定义测试失败发 refusedmount 和 refusedrider。成功过程无显式 true 返回；instant 选 idle 而非 mount 状态，不代表跳过其他协作。[门禁](../../../raw/current/scripts/components/rider.lua#L67-L85) [状态选择](../../../raw/current/scripts/components/rider.lua#L117-L125) |
-| `Dismount()` | 只给玩家发 dismount；SG 决定是否响应、何时清理，不能立即假设 GetMount=nil。[请求](../../../raw/current/scripts/components/rider.lua#L173-L182) [SG 响应](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2388-L2398) |
-| `ActualDismount()` | SG／清理使用，非骑乘时直接返回；恢复人物、坐骑场景／位置、双向引用和跟踪，发 dismounted 后返回 ex_mount。[实现](../../../raw/current/scripts/components/rider.lua#L179-L243) [SG 调用](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19704-L19706) |
+| `Dismount()` | 只给玩家发 dismount；SG 决定是否响应、何时清理，不能立即假设 GetMount=nil。[请求](../../../raw/current/scripts/components/rider.lua#L173-L182) [SG 响应](../../../raw/current/scripts/stategraphs/SGwilson.lua#L2394-L2404) |
+| `ActualDismount()` | SG／清理使用，非骑乘时直接返回；恢复人物、坐骑场景／位置、双向引用和跟踪，发 dismounted 后返回 ex_mount。[实现](../../../raw/current/scripts/components/rider.lua#L179-L243) [SG 调用](../../../raw/current/scripts/stategraphs/SGwilson.lua#L19780-L19782) |
 | `StartTracking/StopTracking(mount)` | 只管理 saddlechanged 监听和当前鞍，不代办完整 Mount／Dismount；卸载也仅取消伤势提示任务和跟踪。[跟踪／卸载](../../../raw/current/scripts/components/rider.lua#L40-L65) |
 | `mounted`／`dismounted` | 事件都在骑手上，data.target 是坐骑／旧坐骑；mounted 在引用建立后，dismounted 在引用清空后，适合条件效果成对增删。[上骑尾部](../../../raw/current/scripts/components/rider.lua#L160-L171) [下骑尾部](../../../raw/current/scripts/components/rider.lua#L237-L243) |
 
@@ -70,7 +70,7 @@ end)
 
 ## 常见陷阱与限制
 
-- **Mount 没返回 true 就是失败**：方法成功也无显式 true，动作甚至可在方法拒绝后返回 true；看实际状态／事件，不能按返回值再生成坐骑。[方法](../../../raw/current/scripts/components/rider.lua#L160-L171) [动作](../../../raw/current/scripts/actions.lua#L4163-L4164)
+- **Mount 没返回 true 就是失败**：方法成功也无显式 true，动作甚至可在方法拒绝后返回 true；看实际状态／事件，不能按返回值再生成坐骑。[方法](../../../raw/current/scripts/components/rider.lua#L160-L171) [动作](../../../raw/current/scripts/actions.lua#L4164-L4165)
 - **GetMount 等于网络已在全部客户端可用**：服务端引用和 replica 更新是不同消费路径，本页不承诺预测／dirty 时序。[属性转发](../../../raw/current/scripts/components/rider.lua#L9-L19)
 - **卸载 rider 自动下骑**：OnRemoveFromEntity 只清跟踪／提示任务，不恢复父子关系和人物状态；避免用卸载替代正常 SG 转换。[卸载](../../../raw/current/scripts/components/rider.lua#L40-L46)
 
@@ -83,3 +83,4 @@ end)
 - 游戏运行：未运行；上下骑动画、拒绝／甩落、精神模式／速率、自动保存／重进、死亡与多模组事件变更待实测。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-02）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

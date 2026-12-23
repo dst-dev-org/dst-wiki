@@ -1,12 +1,12 @@
 ---
 title: "兔人状态图（SGbunnyman）"
 created: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-20"
 type: stategraph
 summary: "核对兔人普通咬击和吸血兔扑击的出手帧与命中门禁，以及进食、回家和死亡到留尸的执行时点。"
 aliases: ["SGbunnyman", "兔人攻击帧", "吸血兔扑击", "兔人回家动作"]
 tags: [mechanism, state-machine, actions]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["stategraphs/SGbunnyman.lua", "stategraphs/commonstates.lua", "prefabs/bunnyman.lua", "prefabs/corpses.lua", "prefabs/corpses_defs.lua", "components/combat.lua", "components/spawner.lua", "components/eater.lua", "entityscript.lua", "componentutil.lua", "actions.lua", "bufferedaction.lua"]
 reliability: verified
 validation: source-reviewed
@@ -17,7 +17,7 @@ status: active
 
 ## 快速判断
 
-- **职责与适用**。[[reference/prefabs/bunnyman|兔人]]的主模拟挂载名为 `SGbunnyman`，图内部名为 `bunnyman`。吸血兔切换的是 Brain 和本体配置。攻击和移动状态仍由这个图按 `inst.vampire` 分流。兔人尸体和兔王召唤兔人的尸体也将此图交给尸体工厂，但走尸体状态。[宿主挂载](../../../raw/current/scripts/prefabs/bunnyman.lua#L680-L685)、[变异](../../../raw/current/scripts/prefabs/bunnyman.lua#L412-L436)、[图的事件与分流](../../../raw/current/scripts/stategraphs/SGbunnyman.lua#L24-L53)、[图返回](../../../raw/current/scripts/stategraphs/SGbunnyman.lua#L584-L587)、[兔人尸体数据](../../../raw/current/scripts/prefabs/corpses_defs.lua#L846-L849)、[兔王召唤兔人尸体数据](../../../raw/current/scripts/prefabs/corpses_defs.lua#L868-L871)、[尸体装配](../../../raw/current/scripts/prefabs/corpses.lua#L768-L770)
+- **职责与适用**。[[reference/prefabs/bunnyman|兔人]]的主模拟挂载名为 `SGbunnyman`，图内部名为 `bunnyman`。吸血兔切换的是 Brain 和本体配置。攻击和移动状态仍由这个图按 `inst.vampire` 分流。兔人尸体和兔王召唤兔人的尸体也将此图交给尸体工厂，但走尸体状态。[宿主挂载](../../../raw/current/scripts/prefabs/bunnyman.lua#L681-L686)、[变异](../../../raw/current/scripts/prefabs/bunnyman.lua#L412-L436)、[图的事件与分流](../../../raw/current/scripts/stategraphs/SGbunnyman.lua#L24-L53)、[图返回](../../../raw/current/scripts/stategraphs/SGbunnyman.lua#L584-L587)、[兔人尸体数据](../../../raw/current/scripts/prefabs/corpses_defs.lua#L846-L849)、[兔王召唤兔人尸体数据](../../../raw/current/scripts/prefabs/corpses_defs.lua#L868-L871)、[尸体装配](../../../raw/current/scripts/prefabs/corpses.lua#L768-L770)
 - **优先入口**。出手时的目标及落空条件查[攻击事件与结算帧](#攻击事件与结算帧)，到家门口仍未收入住户查[动作执行](#动作执行)，掉落去向查[死亡与留尸](#死亡与留尸)。选择追击或归巢的条件归[[reference/mechanisms/ai/bunnymanbrain|行为树]]。
 
 ## 关键流程
@@ -36,8 +36,8 @@ status: active
 | 动作入口 | 实际执行 | 条件与证据 |
 |---|---|---|
 | `EAT` → `eat` | 入态停止移动并播进食，入态第 20 帧才尝试执行缓冲动作。 | 动作执行端重新读取目标或动作物品，仍须有 `edible` 和兔人的 `eater` 才会走食物消费。组件实际消费还查 `PrefersToEat`。[路由与时间线](../../../raw/current/scripts/stategraphs/SGbunnyman.lua#L3-L10)、[进食状态](../../../raw/current/scripts/stategraphs/SGbunnyman.lua#L229-L251)、[动作](../../../raw/current/scripts/actions.lua#L799-L810)、[消费门禁](../../../raw/current/scripts/components/eater.lua#L198-L204) |
-| `GOHOME` → `gohome` | 公用简单动作状态在第 4 帧尝试执行，兔屋仍有 `spawner` 时由该组件核对住户身份和是否已占用。 | 缓冲目标失效时，动作函数不会执行。进入动作函数后，若行动者的 `force_onwenthome_message` 字段为真值，先给行动者发 `onwenthome`。目标仍有 `spawner` 时，住户匹配且房屋未占用时将住户挂到房屋下并移出场景，否则在行动者上触发 `gohomefailed` 并结束这次动作。依次查找的 `spawner`、`childspawner`、`hideout` 都缺失时，向房屋目标发 `onwenthome` 并移除行动者，动作返回成功。[路由](../../../raw/current/scripts/stategraphs/SGbunnyman.lua#L3-L10)、[延迟](../../../raw/current/scripts/stategraphs/SGbunnyman.lua#L577-L582)、[helper](../../../raw/current/scripts/stategraphs/commonstates.lua#L488-L523)、[缓冲有效性](../../../raw/current/scripts/bufferedaction.lua#L22-L46)、[动作](../../../raw/current/scripts/actions.lua#L2956-L2971)、[户籍检查](../../../raw/current/scripts/components/spawner.lua#L295-L321) |
-| `PICKUP`、`EQUIP`、`ADDFUEL` → `pickup` | 共用拾取外观和第 10 帧执行点。 | 实际生效由各自缓冲动作结算。`PerformBufferedAction` 要求仍有缓冲动作，再调用其 `Do`，后者检查动作有效性。[路由](../../../raw/current/scripts/stategraphs/SGbunnyman.lua#L3-L10)、[注册](../../../raw/current/scripts/stategraphs/SGbunnyman.lua#L573-L582)、[缓冲执行](../../../raw/current/scripts/entityscript.lua#L1679-L1703)、[缓冲动作](../../../raw/current/scripts/bufferedaction.lua#L22-L49) |
+| `GOHOME` → `gohome` | 公用简单动作状态在第 4 帧尝试执行，兔屋仍有 `spawner` 时由该组件核对住户身份和是否已占用。 | 缓冲目标失效时，动作函数不会执行。进入动作函数后，若行动者的 `force_onwenthome_message` 字段为真值，先给行动者发 `onwenthome`。目标仍有 `spawner` 时，住户匹配且房屋未占用时将住户挂到房屋下并移出场景，否则在行动者上触发 `gohomefailed` 并结束这次动作。依次查找的 `spawner`、`childspawner`、`hideout` 都缺失时，向房屋目标发 `onwenthome` 并移除行动者，动作返回成功。[路由](../../../raw/current/scripts/stategraphs/SGbunnyman.lua#L3-L10)、[延迟](../../../raw/current/scripts/stategraphs/SGbunnyman.lua#L577-L582)、[helper](../../../raw/current/scripts/stategraphs/commonstates.lua#L488-L523)、[缓冲有效性](../../../raw/current/scripts/bufferedaction.lua#L22-L46)、[动作](../../../raw/current/scripts/actions.lua#L2957-L2972)、[户籍检查](../../../raw/current/scripts/components/spawner.lua#L295-L321) |
+| `PICKUP`、`EQUIP`、`ADDFUEL` → `pickup` | 共用拾取外观和第 10 帧执行点。 | 实际生效由各自缓冲动作结算。`PerformBufferedAction` 要求仍有缓冲动作，再调用其 `Do`，后者检查动作有效性。[路由](../../../raw/current/scripts/stategraphs/SGbunnyman.lua#L3-L10)、[注册](../../../raw/current/scripts/stategraphs/SGbunnyman.lua#L573-L582)、[缓冲执行](../../../raw/current/scripts/entityscript.lua#L1687-L1711)、[缓冲动作](../../../raw/current/scripts/bufferedaction.lua#L22-L49) |
 
 ### 移动与中断
 
@@ -47,7 +47,7 @@ status: active
 ### 死亡与留尸
 
 - 兔人死亡态取事件的 `afflicter` 记录为 `causeofdeath`，普通路径移除碰撞并结算死亡掉落。若有寄生死亡标志且世界的寄生管理器在，跳过本次掉落，等死亡动画结束事件时转管理器复活入口。其余在动画完成时转 `corpse`。[死亡态](../../../raw/current/scripts/stategraphs/SGbunnyman.lua#L147-L175)
-- `DropDeathLoot` 依据 `health.is_corpsing` 选择缓存掉落或在当前位置放出。`corpse` 状态通过公用代码尝试按图名生成 `bunnymancorpse`，合格时复制原实体外观并接收已缓存掉落。吸血兔设 `sg.mem.nocorpse`，会被尸体资格检查拦下。生成后的尸体沿用同一图的尸体状态。[掉落](../../../raw/current/scripts/entityscript.lua#L2181-L2192)、[生成状态](../../../raw/current/scripts/stategraphs/commonstates.lua#L2505-L2574)、[资格](../../../raw/current/scripts/componentutil.lua#L1472-L1480)、[保留与传递](../../../raw/current/scripts/componentutil.lua#L1546-L1579)、[吸血标志](../../../raw/current/scripts/prefabs/bunnyman.lua#L433-L436)
+- `DropDeathLoot` 依据 `health.is_corpsing` 选择缓存掉落或在当前位置放出。`corpse` 状态通过公用代码尝试按图名生成 `bunnymancorpse`，合格时复制原实体外观并接收已缓存掉落。吸血兔设 `sg.mem.nocorpse`，会被尸体资格检查拦下。生成后的尸体沿用同一图的尸体状态。[掉落](../../../raw/current/scripts/entityscript.lua#L2189-L2200)、[生成状态](../../../raw/current/scripts/stategraphs/commonstates.lua#L2521-L2590)、[资格](../../../raw/current/scripts/componentutil.lua#L1472-L1480)、[保留与传递](../../../raw/current/scripts/componentutil.lua#L1546-L1579)、[吸血标志](../../../raw/current/scripts/prefabs/bunnyman.lua#L433-L436)
 
 ## 常见陷阱与限制
 
@@ -58,5 +58,6 @@ status: active
 - 源码审阅覆盖主模拟挂载、普通与吸血两种攻击、移动与动作执行、死亡及留尸入口。
 - 未覆盖通用异常状态的逐帧行为、全部寄生复活流程及客户端动画表现。
 - 游戏运行未执行。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/stategraphs/index|生物状态图]]。

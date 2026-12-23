@@ -1,12 +1,12 @@
 ---
 title: "moonrelic"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "月亮祭坛供品标记：让物品对 moontrader 目标生成 GIVE，接受与否由目标 moontrader 的 CanAcceptFn 决定。"
 aliases: ["月坛供品", "月亮传送门供品标记", "moonrelic"]
 tags: [component, item, actions]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/moonrelic.lua", "componentactions.lua", "actions.lua", "prefabs/moonrockidol.lua", "prefabs/multiplayer_portal.lua"]
 reliability: verified
 validation: source-reviewed
@@ -18,17 +18,17 @@ size_class: simple
 
 ## 快速判断
 
-- 职责与适用：空组件，仅 `self.inst`，无字段无方法；作用对象是献给月亮相关交易者的供品物品。USEITEM 候选只看目标是否带 `moontrader` 标签（骑乘时不生成）。[组件](../../../raw/current/scripts/components/moonrelic.lua#L1-L5)、[候选](../../../raw/current/scripts/componentactions.lua#L1510-L1514)
+- 职责与适用：空组件，仅 `self.inst`，无字段无方法；作用对象是献给月亮相关交易者的供品物品。USEITEM 候选只看目标是否带 `moontrader` 标签（骑乘时不生成）。[组件](../../../raw/current/scripts/components/moonrelic.lua#L1-L5)、[候选](../../../raw/current/scripts/componentactions.lua#L1519-L1523)
 - 优先使用：供品 prefab 主机侧加组件；接受条件完全在目标 `moontrader:SetCanAcceptFn`——原版多人传送门要求物品带 `moonportalkey` 标签且世界不在洞穴。[接受条件](../../../raw/current/scripts/prefabs/multiplayer_portal.lua#L355-L361)
-- 重要副作用：组件本体无逻辑；GIVE 执行走 `moontrader:AcceptOffering(doer, invobject)`，供奉结果由 moontrader 侧决定。[执行](../../../raw/current/scripts/actions.lua#L2330-L2331)
-- 修改边界：组件加在 mastersim 判定之后（[宿主](../../../raw/current/scripts/prefabs/moonrockidol.lua#L85-L89)），仅主机持有；客户端候选经 actionreplica 组件 id 列表同步，与 [[reference/components/vasedecoration]] 同一机制（[注册](../../../raw/current/scripts/componentactions.lua#L3183-L3191)）。
+- 重要副作用：组件本体无逻辑；GIVE 执行走 `moontrader:AcceptOffering(doer, invobject)`，供奉结果由 moontrader 侧决定。[执行](../../../raw/current/scripts/actions.lua#L2331-L2332)
+- 修改边界：组件加在 mastersim 判定之后（[宿主](../../../raw/current/scripts/prefabs/moonrockidol.lua#L85-L89)），仅主机持有；客户端候选经 actionreplica 组件 id 列表同步，与 [[reference/components/vasedecoration]] 同一机制（[注册](../../../raw/current/scripts/componentactions.lua#L3192-L3200)）。
 
 ## 典型接入
 
 ### 让自定义物品能被献给月亮传送门
 
 - 前提与选择：目标为挂 moontrader 组件的多人传送门（标签在 pristine 前加、组件主机侧，[目标形态](../../../raw/current/scripts/prefabs/multiplayer_portal.lua#L324-L325)）；物品侧加组件并带 `moonportalkey` 标签，否则被原版 CanAcceptFn 拒绝（[条件](../../../raw/current/scripts/prefabs/multiplayer_portal.lua#L356-L359)）。
-- 生效与撤销：手持供品对传送门出现 GIVE；`moonrock_canaccept` 返回 false 时动作仍生成但 GIVE 失败，物品不被消耗——是否收下、给什么回报都在 `moontrader:AcceptOffering` 内（[执行](../../../raw/current/scripts/actions.lua#L2330-L2331)）。
+- 生效与撤销：手持供品对传送门出现 GIVE；`moonrock_canaccept` 返回 false 时动作仍生成但 GIVE 失败，物品不被消耗——是否收下、给什么回报都在 `moontrader:AcceptOffering` 内（[执行](../../../raw/current/scripts/actions.lua#L2331-L2332)）。
 
 ```lua
 AddPrefabPostInit("my_moon_idol", function(inst)
@@ -53,3 +53,4 @@ end)
 - 结构检查：本批 validate_page、validate_source_links 及示例 lua 语法探测（见批级记录）。
 - 游戏运行：未运行。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-1）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

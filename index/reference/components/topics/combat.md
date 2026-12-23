@@ -1,7 +1,7 @@
 ---
 title: 装备战斗与投射物组件索引
 created: 2026-10-17
-updated: 2026-12-12
+updated: 2026-12-20
 type: index
 tags: [overview]
 ---
@@ -69,7 +69,7 @@ tags: [overview]
 | [[reference/components/complexprojectile]] | 落点抛物线、高低弧线、重力与落地回调 | 抛掷落点、投掷重力 / active |
 | [[reference/components/explosive]] | 整堆爆伤、点燃／工作量、过滤和燃尽销毁 | 火药爆炸、爆炸不点火 / active |
 | [[reference/components/explosiveresist]] | 普通爆伤累积临时抗性、延迟衰减和百分数存读 | 熊獾连续爆炸、爆炸抗性衰减 / active |
-| [[reference/components/aoediminishingreturns]] | 旋转副效果来源倍率、战斧吸血／工具热量；不改战斗伤害 | WX78旋转吸血递减、范围副效果 / active |
+| [[reference/components/aoediminishingreturns]] | 旋转副效果来源倍率和暗影战斧吸血，热工具另读动作效率 | WX78旋转吸血递减、范围副效果 / active |
 | [[reference/components/aura]] | 周期范围战斗判定、启停与应用事件、目标筛选及任务清理，区别精神光环 | 伤害光环、aura周期攻击、startaura / active |
 | [[reference/components/deflectable]] | 非弹道目标的偏转端点（伪投射物／跟随 FX），与 projectile／complexprojectile 偏转 API 同构协议 | 可偏转目标、偏转协议目标侧 / active |
 

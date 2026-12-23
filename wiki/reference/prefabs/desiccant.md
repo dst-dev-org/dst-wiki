@@ -1,12 +1,12 @@
 ---
 title: "小包干燥剂与大包干燥剂（desiccant、desiccantboosted）"
 created: "2026-11-18"
-updated: "2026-11-18"
+updated: "2026-12-20"
 type: prefab
 summary: "可携带吸湿物品：持有者当帧湿度 >0 或加成前速率 >0 时才被选源命中——按 0.5／0.75 湿度点每秒给自己充水（写入夹到 100）并从持有者速率里减去同值；持有者净速率为正时该减量先乘 0.07（实际只抵消 0.035／0.0525）。满 100 退出竞争，只有自身 ≥20 且当前或目标温度 >55 且持有者已干（moisture<=0 且 rate<=0）时才丢开外部控制，且只在自身水量高于目标湿度时按 1 点／秒下降。"
 aliases: ["desiccant", "desiccantboosted", "小包干燥剂", "大包干燥剂", "干燥剂"]
 tags: [prefab, item]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/desiccant.lua", "components/moistureabsorbersource.lua", "components/moistureabsorberuser.lua", "components/moisture.lua", "components/inventoryitem.lua", "components/inventoryitemmoisture.lua", "components/inventoryitemtemperature.lua", "components/inventory.lua", "componentutil.lua", "standardcomponents.lua", "tuning.lua", "recipes.lua", "recipe.lua", "widgets/itemtile.lua", "strings.lua", "entityscript.lua", "components/propagator.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -40,14 +40,14 @@ status: active
 |---|---|---|---|
 | `组件：moistureabsorbersource` | 入包登记为持有者的吸湿源；`SetGetDryingRateFn`／`SetApplyDryingFn` 提供速率与充能 | 仅 mastersim；持有者须有 `moisture` 才挂 user | [[reference/components/moistureabsorbersource]]；[接线](../../../raw/current/scripts/prefabs/desiccant.lua#L156-L163) |
 | `组件：inventoryitemmoisture` | 本物品的储水槽；`SetExternallyControlled(true)`、`SetOnlyWetWhenSaturated(true)`、`SetOnMoistureDeltaCallback` | 外部控制只停自然漂移（不向目标湿度靠）；`DoDelta`／`SetMoisture` 等直接写入不受这个开关限制 | [[reference/components/inventoryitemmoisture]]；[配置](../../../raw/current/scripts/prefabs/desiccant.lua#L151-L153) |
-| `组件：inventoryitemtemperature` | 自身温度参与"能否放水"门控；`inherentinsulation = INSULATION_TINY`（`seg_time`＝30）影响升降温度速率 | 由 `EnableTemperature(true)` 间接添加 | [[reference/components/inventoryitemtemperature]]；[配置](../../../raw/current/scripts/prefabs/desiccant.lua#L148-L154)、[INSULATION_TINY](../../../raw/current/scripts/tuning.lua#L2259) |
+| `组件：inventoryitemtemperature` | 自身温度参与"能否放水"门控；`inherentinsulation = INSULATION_TINY`（`seg_time`＝30）影响升降温度速率 | 由 `EnableTemperature(true)` 间接添加 | [[reference/components/inventoryitemtemperature]]；[配置](../../../raw/current/scripts/prefabs/desiccant.lua#L148-L154)、[INSULATION_TINY](../../../raw/current/scripts/tuning.lua#L2269) |
 | `组件：moisture`（持有者侧） | 唯一调用方：`OnUpdate` 在湿度或速率为正时调 `GetDesiccantBonus(rate, dt)` 并把结果从速率里减去 | 仅 mastersim；`ForceDry` 期间提前返回 | [[reference/components/moisture]]；[调用点](../../../raw/current/scripts/components/moisture.lua#L357-L371) |
-| `组件：floater`（`MakeInventoryFloatable`） | 落水漂浮：size `small`、垂直偏移 0.05、缩放 0.95 | 两变体相同 | [调用](../../../raw/current/scripts/prefabs/desiccant.lua#L129)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1772-L1787) |
+| `组件：floater`（`MakeInventoryFloatable`） | 落水漂浮：size `small`、垂直偏移 0.05、缩放 0.95 | 两变体相同 | [调用](../../../raw/current/scripts/prefabs/desiccant.lua#L129)、[helper](../../../raw/current/scripts/standardcomponents.lua#L1565-L1580) |
 | `组件：hauntable`（`MakeHauntableLaunch`） | 幽灵作祟时抛起物品，无自定义回调 | 两变体相同 | [调用](../../../raw/current/scripts/prefabs/desiccant.lua#L168) |
-| `Replica／同步：net_event "desiccant.playsfx"` | 主模拟在充能跳变时 `_playsfx:push()`；客户端收到后转 `item_buff_changed`，由物品格 UI 播吸水动画与音效 | 只影响客户端表现，不改湿度 | [netvar 与客户端分支](../../../raw/current/scripts/prefabs/desiccant.lua#L133-L142)、[UI 消费](../../../raw/current/scripts/widgets/itemtile.lua#L902-L922) |
-| `Replica／同步：net_bool "desiccant.isdamp"` | 主模拟按自身湿度置位（0＜湿度＜100）；客户端 `OnIsDampDirty` 改 `wet_prefix` 为 "Damp"／"Saturated" 并推 `inventoryitem_updatetooltip` | 前缀字符串取 `STRINGS.WET_PREFIX` | [dirty 回调](../../../raw/current/scripts/prefabs/desiccant.lua#L72-L87)、[置位](../../../raw/current/scripts/prefabs/desiccant.lua#L95-L101)、[常量](../../../raw/current/scripts/strings.lua#L1264-L1265)、[显示名拼接](../../../raw/current/scripts/entityscript.lua#L711-L715) |
-| `API／数据：TUNING` | `DESICCANT_DRY_RATE` 0.5、`DESICCANTBOOSTED_DRY_RATE` 0.75、`DESICCANT_HELD_TEMPERATURE` 15、`DESSICANT_MIN_TEMPERATURE` 20、`DESSICANT_THRESHOLD_TEMPERATURE` 55、`MOISTUREABSORBER_RAINED_ON_EFFICIENCY_MULT` 0.07、`MAX_WETNESS` 100 | 注意 `DESSICANT_*` 与 `DESICCANT_DRY_RATE` 拼写不一致（源码原样） | [tuning](../../../raw/current/scripts/tuning.lua#L9121-L9126)、[MAX_WETNESS](../../../raw/current/scripts/tuning.lua#L88) |
-| `API／数据：配方` | Shell Weaver 制造站两档：`shellweaver_desiccant`（1 盐块＋1 莎草纸，`SHELLWEAVER_ONE`）、`shellweaver_desiccantboosted`（1 盐块＋1 干燥剂，`SHELLWEAVER_THREE`），均 `manufactured=true`（产物由制造站生成） | 无掉落、无世界生成，配方是唯一获取点 | [recipes](../../../raw/current/scripts/recipes.lua#L985-L986)、[manufactured](../../../raw/current/scripts/recipe.lua#L158) |
+| `Replica／同步：net_event "desiccant.playsfx"` | 主模拟在充能跳变时 `_playsfx:push()`；客户端收到后转 `item_buff_changed`，由物品格 UI 播吸水动画与音效 | 只影响客户端表现，不改湿度 | [netvar 与客户端分支](../../../raw/current/scripts/prefabs/desiccant.lua#L133-L142)、[UI 消费](../../../raw/current/scripts/widgets/itemtile.lua#L901-L921) |
+| `Replica／同步：net_bool "desiccant.isdamp"` | 主模拟按自身湿度置位（0＜湿度＜100）；客户端 `OnIsDampDirty` 改 `wet_prefix` 为 "Damp"／"Saturated" 并推 `inventoryitem_updatetooltip` | 前缀字符串取 `STRINGS.WET_PREFIX` | [dirty 回调](../../../raw/current/scripts/prefabs/desiccant.lua#L72-L87)、[置位](../../../raw/current/scripts/prefabs/desiccant.lua#L95-L101)、[常量](../../../raw/current/scripts/strings.lua#L1269-L1270)、[显示名拼接](../../../raw/current/scripts/entityscript.lua#L711-L715) |
+| `API／数据：TUNING` | `DESICCANT_DRY_RATE` 0.5、`DESICCANTBOOSTED_DRY_RATE` 0.75、`DESICCANT_HELD_TEMPERATURE` 15、`DESSICANT_MIN_TEMPERATURE` 20、`DESSICANT_THRESHOLD_TEMPERATURE` 55、`MOISTUREABSORBER_RAINED_ON_EFFICIENCY_MULT` 0.07、`MAX_WETNESS` 100 | 注意 `DESSICANT_*` 与 `DESICCANT_DRY_RATE` 拼写不一致（源码原样） | [tuning](../../../raw/current/scripts/tuning.lua#L9156-L9161)、[MAX_WETNESS](../../../raw/current/scripts/tuning.lua#L88) |
+| `API／数据：配方` | Shell Weaver 制造站两档：`shellweaver_desiccant`（1 盐块＋1 莎草纸，`SHELLWEAVER_ONE`）、`shellweaver_desiccantboosted`（1 盐块＋1 干燥剂，`SHELLWEAVER_THREE`），均 `manufactured=true`（产物由制造站生成） | 无掉落、无世界生成，配方是唯一获取点 | [recipes](../../../raw/current/scripts/recipes.lua#L986-L987)、[manufactured](../../../raw/current/scripts/recipe.lua#L158) |
 | `资源：anim/desiccant.zip` | bank `desiccant`／build `desiccant`，anim `idle`／`idleboosted` | 两注册共用同一 assets 表 | [assets](../../../raw/current/scripts/prefabs/desiccant.lua#L1-L3)、[播放](../../../raw/current/scripts/prefabs/desiccant.lua#L121-L127) |
 
 ### 三条门禁：谁能吸、吸多少、何时放水
@@ -81,5 +81,6 @@ status: active
 
 - 源码审阅：2026-11-18，`steam-buildid:26474873`。逐行读 `prefabs/desiccant.lua`（182 行）与 `components/moistureabsorbersource.lua`、`moistureabsorberuser.lua`、`inventoryitemmoisture.lua`；定向核对 `moisture.lua:253-264/304-306/338-371`、`inventoryitem.lua:87-89/191-272/501-506`、`inventoryitemmoisture.lua:133-167/179-240`、`inventoryitemtemperature.lua:201-292`、`inventory.lua:667-684/1459-1467`、`componentutil.lua:1805-1839`、`tuning.lua:88/2259/9121-9126`、`recipes.lua:985-986`、`widgets/itemtile.lua:902-922`、`strings.lua:1264-1265`、`entityscript.lua:711-715`、`propagator.lua:213-215`。覆盖注册、装配、选源/折算/放水三道门禁与获取；未覆盖实机手感数值与模组宿主。
 - 游戏运行：未运行；净增湿时段的吸湿与折算、火边放水节奏、满袋后的实际体验均未实测。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 返回 [[index/reference/prefabs/special-planting-remedies-index|特殊种植、药剂与角色制品（暂行索引）]]

@@ -1,12 +1,12 @@
 ---
 title: "rampingspawner"
 created: 2026-10-26
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "维护递增波次的待生成配额、子体追踪和波间任务，由宿主 Brain／状态图决定实际逐只生成。"
 aliases: ["rampingspawner", "龙蝇吐熔岩虫", "递增波次生成", "生成配额与暂停"]
 tags: [component, lifecycle, callback, ai]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/rampingspawner.lua", "prefabs/dragonfly.lua", "brains/dragonflybrain.lua", "stategraphs/SGdragonfly.lua", "mathutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -75,3 +75,4 @@ Brain 只看 `GetCurrentWave()>0` 决定是否进入吐虫分支，从出生点�
 - 版本沿用：2026-10-28 原始哈希等价批量沿用-70（26148036→26230496，本页 sources 所列文件原始字节全部未变），页内未决项零标记、符号反查无命中、严格链接通过；批次依据见 [[updates/build-26230496/index#wiki-沿用记录]]。
 相关：[[reference/components/healthtrigger]] · [[reference/components/childspawner]]
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 stategraphs/SGdragonfly.lua 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 3 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

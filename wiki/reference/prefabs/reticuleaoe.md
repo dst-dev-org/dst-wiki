@@ -1,13 +1,13 @@
 ---
 title: "瞄准圈、准星与 AoE 目标指示特效（reticule 家族）"
 created: "2026-11-04"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "八个 reticule 系 prefab 文件注册的 48 个瞄准圈、准星与落点提示：37 个非联网本地 FX 与 11 个联网 target FX 的工厂、变体、生成点和清理边界。"
 aliases: ["reticule", "reticuleaoe", "reticuleaoesmall", "reticuleaoesummon", "reticuleaoe_1_6", "reticuleaoe_1d2_12", "reticuleaoe5line", "reticuleaoecatapultvolley", "reticuleaoecatapultelementalvolley", "reticuleaoecatapultwakeup", "reticuleaoeping", "reticuleaoesmallping", "reticuleaoesummonping", "reticuleaoeping_1_6", "reticuleaoeping_1d2_12", "reticuleaoeping5line", "reticuleaoefiretarget_1ping", "reticuleaoeghosttarget_ping", "reticuleaoecatapultvolleyping", "reticuleaoecatapultwakeupping", "reticuleaoewinonaengineeringping", "reticuleaoehostiletarget", "reticuleaoefriendlytarget", "reticuleaoecctarget", "reticuleaoesmallhostiletarget", "reticuleaoesummontarget", "reticuleaoesummontarget_1", "reticuleaoesummontarget_1d2", "reticuleaoeshadowtarget_6", "reticuleaoefiretarget_1", "reticuleaoeghosttarget", "reticuleaoehostiletarget_1d25", "reticulearc", "reticulearcping", "reticulecharging", "reticuleline", "reticuleline2", "reticulelineping", "reticulelong", "reticulelongping", "reticulelongmulti", "reticulelongmultiping", "reticulemultitarget", "reticulemultitargetsub", "reticulemultitargetping", "golfclub_reticule", "golfclub_reticule_fx", "golfclub_reticulecharging", "golfclub_reticuleping", "reticule 家族", "瞄准圈", "准星", "AoE 目标指示", "落点提示", "蓄力瞄准环"]
 tags: [prefab, fx, server-client]
 size_class: complex
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/reticule.lua", "prefabs/reticuleaoe.lua", "prefabs/reticulearc.lua", "prefabs/reticulecharging.lua", "prefabs/reticuleline.lua", "prefabs/reticulelong.lua", "prefabs/reticulemultitarget.lua", "prefabs/golfclub_reticule.lua", "components/reticule.lua", "components/aoetargeting.lua", "components/aoecharging.lua", "components/chargingreticule.lua", "components/golfclub_reticule.lua", "components/playercontroller.lua", "stategraphs/SGwilson.lua", "prefabs/books_lavaarena.lua", "prefabs/winona_remote.lua", "prefabs/waxwelljournal.lua", "prefabs/willow_ember.lua", "prefabs/shadow_trap.lua", "prefabs/slingshot.lua", "prefabs/fireballstaff.lua", "prefabs/ghostcommand_defs.lua", "prefabs/cannon_aoe_range_fx.lua", "components/deployhelper.lua", "prefabs/hammer_mjolnir.lua", "prefabs/sleepbomb.lua", "prefabs/healingstaff.lua", "prefabs/lavaarena_firebomb.lua", "prefabs/spear_lance.lua", "prefabs/lavaarena_heavyblade.lua", "prefabs/wathgrithr_shield.lua", "prefabs/spear_gungnir.lua", "prefabs/spear_wathgrithr.lua", "prefabs/blowdart_lava.lua", "prefabs/blowdart_lava2.lua", "prefabs/lavaarena_lucy.lua", "prefabs/woodie.lua", "prefabs/walter.lua"]
 reliability: verified
 validation: source-reviewed
@@ -119,14 +119,14 @@ status: active
 | `组件：aoecharging` | `owner.HUD` 时按 `reticuleprefab` 生成蓄力环并 `LinkToEntity(owner)`；松手时生成 ping；更新驱动 `Snap`／旋转 | 只在实际渲染 HUD 的本地端创建；松手 ping 名当前硬编码为 `reticulelongping` | [[reference/components/aoecharging]]、[生成环](../../../raw/current/scripts/components/aoecharging.lua#L107-L109)、[硬编码 ping](../../../raw/current/scripts/components/aoecharging.lua#L163-L170) |
 | `组件：chargingreticule` | 跟随 owner 位置，按鼠标／手柄更新朝向；`SetChargeScale` 定义在工厂侧、由外部刷新回调调用；`Snap` 收束；删除时清 move handler 与相机监听 | 本地 FX 组件；`pingprefab` 字段本组件不读 | [[reference/components/chargingreticule]]、[关联](../../../raw/current/scripts/components/chargingreticule.lua#L41-L71)、[清理](../../../raw/current/scripts/components/chargingreticule.lua#L15-L20) |
 | `组件：golfclub_reticule` | 客户端动态增删 `reticule`，在 `golfclub_reticule_fx`／`golfclub_reticulecharging` 间切换；另生成 `cannon_aoe_range_fx` 范围圈与 `golfclub_reticuleping` | 服务端只同步 target／chargeticks；视觉环只在有 HUD 的客户端存在 | [[reference/components/golfclub_reticule]]、[切环](../../../raw/current/scripts/components/golfclub_reticule.lua#L220-L227)、[蓄力环](../../../raw/current/scripts/components/golfclub_reticule.lua#L272-L275)、[ping](../../../raw/current/scripts/components/golfclub_reticule.lua#L191-L197) |
-| `API：PlayerController` | `RefreshReticule` 选当前手持或玩家 `reticule` 组件并创建；`EchoReticuleAt` 先生成同 prefab，若 `reticule.Flash` 非空则调用 `Flash()`，否则排 1 秒后 `Remove`（当前 scripts 无调用点） | 本地输入层；`EchoReticuleAt` 仅用于回显 | [[reference/components/playercontroller]]、[回显](../../../raw/current/scripts/components/playercontroller.lua#L1711-L1718)、[刷新](../../../raw/current/scripts/components/playercontroller.lua#L1723-L1735) |
-| `SG：SGwilson` | 服务端施法状态调用 `SpawnTargetFXAt`，给返回 FX 挂 `onremove` 清理；收尾时优先 `KillFX`，否则 `Remove` | 仅服务端生成；具体状态覆盖法杖、书、武器等多条路径 | [生成示例](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16201-L16203)、[清理](../../../raw/current/scripts/stategraphs/SGwilson.lua#L529-L534) |
+| `API：PlayerController` | `RefreshReticule` 选当前手持或玩家 `reticule` 组件并创建；`EchoReticuleAt` 先生成同 prefab，若 `reticule.Flash` 非空则调用 `Flash()`，否则排 1 秒后 `Remove`（当前 scripts 无调用点） | 本地输入层；`EchoReticuleAt` 仅用于回显 | [[reference/components/playercontroller]]、[回显](../../../raw/current/scripts/components/playercontroller.lua#L1721-L1728)、[刷新](../../../raw/current/scripts/components/playercontroller.lua#L1733-L1745) |
+| `SG：SGwilson` | 服务端施法状态调用 `SpawnTargetFXAt`，给返回 FX 挂 `onremove` 清理；收尾时优先 `KillFX`，否则 `Remove` | 仅服务端生成；具体状态覆盖法杖、书、武器等多条路径 | [生成示例](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16277-L16279)、[清理](../../../raw/current/scripts/stategraphs/SGwilson.lua#L540-L545) |
 | `关联 Prefab：cannon_aoe_range_fx` | 另一套非联网地面圈／船炮准星，由 boatcannonuser 与 golfclub_reticule 复用；与本族构造同型但不同 bank/build | 本地；不联网 | [[reference/prefabs/cannon_aoe_range_fx|船炮瞄准范围圈特效]]、[工厂](../../../raw/current/scripts/prefabs/cannon_aoe_range_fx.lua#L11-L30) |
 | `资源：bank/build` | `reticule.zip`、`reticuleaoe.zip`、`reticulearc.zip`、`reticulelong.zip`、`reticuleline.zip`、`reticuleline2.zip`、`golfclub_reticule.zip`，以及薇诺娜的 `winona_catapult_placement.zip`／`winona_battery_placement.zip` | 原版复用；`reticuleline2.zip` 由动态拼名声明，`reticulecharging` 复用 `reticulelong.zip`；zip 内容未解包核验 | [AoE 资产](../../../raw/current/scripts/prefabs/reticuleaoe.lua#L5-L7)、[线形动态名](../../../raw/current/scripts/prefabs/reticuleline.lua#L57-L60)、[蓄力资产](../../../raw/current/scripts/prefabs/reticulecharging.lua#L1-L3) |
 
 生成通道（全 scripts 反查）：
 
-- 持续环：`PlayerController:RefreshReticule` → `Reticule:CreateReticule` → `SpawnPrefab(reticuleprefab)`；换装备／移除组件时 `DestroyReticule`。[components/playercontroller.lua:1723-1735](../../../raw/current/scripts/components/playercontroller.lua#L1723-L1735)、[components/reticule.lua:35-36](../../../raw/current/scripts/components/reticule.lua#L35-L36)
+- 持续环：`PlayerController:RefreshReticule` → `Reticule:CreateReticule` → `SpawnPrefab(reticuleprefab)`；换装备／移除组件时 `DestroyReticule`。[components/playercontroller.lua:1733-1745](../../../raw/current/scripts/components/playercontroller.lua#L1733-L1745)、[components/reticule.lua:35-36](../../../raw/current/scripts/components/reticule.lua#L35-L36)
 - 点击 ping：`Reticule:PingReticuleAt(pos)` → `SpawnPrefab(pingprefab)`，再设位置／颜色；平台位置会临时 `SetParent` 并在 `onremove` 还原。[components/reticule.lua:87-124](../../../raw/current/scripts/components/reticule.lua#L87-L124)
 - 联网落点：`aoetargeting:SetTargetFX(name)` 只存 `targetprefab`；施法 SG 调 `SpawnTargetFXAt(pos)` 才生成，之后必须由服务端再调 `KillFX` 才反向淡出，不调用则永久驻留。[components/aoetargeting.lua:58-60](../../../raw/current/scripts/components/aoetargeting.lua#L58-L59)、[components/aoetargeting.lua:123-141](../../../raw/current/scripts/components/aoetargeting.lua#L123-L141)
 - 蓄力方向：`aoecharging:SetChargingOwner` 按 `reticuleprefab` 生成；高尔夫另走 `golfclub_reticule` 组件的动态 `reticule`。[components/aoecharging.lua:107-109](../../../raw/current/scripts/components/aoecharging.lua#L107-L109)
@@ -136,7 +136,7 @@ status: active
 
 ### 为自定义 AoE 物品接上本族指示器
 
-- 前提与选择：目标模组 `modmain.lua`；自定义物品须已有 `aoetargeting`，且施法状态已按原版调用 `SpawnTargetFXAt`。只做视觉时选 `reticuleaoe`＋`reticuleaoeping`；要让全服看到落点再选一个 MakeTarget 名。[原版接线](../../../raw/current/scripts/prefabs/fireballstaff.lua#L68-L69)、[落点消费](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16201-L16203)
+- 前提与选择：目标模组 `modmain.lua`；自定义物品须已有 `aoetargeting`，且施法状态已按原版调用 `SpawnTargetFXAt`。只做视觉时选 `reticuleaoe`＋`reticuleaoeping`；要让全服看到落点再选一个 MakeTarget 名。[原版接线](../../../raw/current/scripts/prefabs/fireballstaff.lua#L68-L69)、[落点消费](../../../raw/current/scripts/stategraphs/SGwilson.lua#L16277-L16279)
 - 生效与撤销：在 `SetPristine` 之后改 `aoetargeting.reticule` 表；下一次 `StartTargeting` 才会浅拷贝到新 `reticule` 组件。`SetTargetFX` 只在服务端有意义，且真正生成仍由施法 SG 触发。移除物品／停止瞄准后由 `DestroyReticule` 清理本地环；联网 target 不调 `KillFX` 不会消失。[拷贝时机](../../../raw/current/scripts/components/aoetargeting.lua#L98-L108)、[清理](../../../raw/current/scripts/components/reticule.lua#L72-L84)
 - 原版依据：`waxwelljournal` 在服务端 `SetTargetFX("reticuleaoecctarget")`，`ghostcommand_defs` 同时用 `reticuleaoeghosttarget` 作环和落点，均为已验证模式。[waxwelljournal:316-319](../../../raw/current/scripts/prefabs/waxwelljournal.lua#L316-L319)、[ghostcommand_defs:221-230](../../../raw/current/scripts/prefabs/ghostcommand_defs.lua#L221-L230)
 
@@ -177,3 +177,4 @@ end)
 
 返回 [[index/reference/prefabs/fx-combat-index|攻击、弹道与落点]]。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-07）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

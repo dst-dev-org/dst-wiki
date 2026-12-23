@@ -1,12 +1,12 @@
 ---
 title: "yoth_knightmanager"
 created: "2026-10-28"
-updated: "2026-11-29"
+updated: "2026-12-20"
 type: component
 summary: "马年活动（YOTH）世界宿主组件：登记激活的骑士神殿与公主帽，按冷却与在场判定从公主帽 petleash 生成 shadow 剑士 knight_yoth，供神殿与舞台协作读取。"
 aliases: ["yoth_knightmanager", "马年骑士管理器", "骑士神殿管理器", "YOTH knight manager"]
 tags: [component, callback, event]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["components/yoth_knightmanager.lua", "prefabs/forest.lua", "prefabs/hats.lua", "prefabs/yoth_knightshrine.lua", "simutil.lua"]
 reliability: verified
 validation: source-reviewed
@@ -74,3 +74,4 @@ end
 
 相关链接：[[reference/components/yoth_hecklermanager]]、[[reference/components/petleash]]、[[reference/components/prototyper]]
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：forest.lua 只在 Prefabs 依赖表加 sharkboi_arena_shadow；hats.lua 新增 iceskaterhat／iceskater_wfhat 等，不涉 YOTH 公主帽；WORLD_SPECIAL_EVENT 改默认冬宴不改本页 IsSpecialEventActive(YOTH) 门禁。引用行同行同文。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

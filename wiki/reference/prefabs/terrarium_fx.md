@@ -1,13 +1,13 @@
 ---
 title: "盒中泰拉召唤光柱（terrarium_fx）"
 created: "2026-11-05"
-updated: "2026-11-23"
+updated: "2026-12-20"
 type: prefab
 summary: "盒中泰拉召唤期间从本体升起的联网 DECOR 光柱。表现分激活、循环和退场三段，随宿主父挂移动，关闭后定时移除。读档时由宿主按条件重建。"
 aliases: ["terrarium_fx", "盒中泰拉光柱", "召唤光柱", "泰拉召唤特效", "眼魔召唤光柱"]
 tags: [prefab, fx, server-client]
 size_class: standard
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/terrarium.lua", "tuning.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -22,7 +22,7 @@ status: active
 - 优先使用：做"设施启动后持续光柱、关闭时播完退场再删"的表现时，可复用这套"生成即父挂＋显式动画切换＋定时 Remove"的结构；驱动入口是宿主侧的 `StartSummoning`／`TurnOff`，不是 FX 自己。[生成](../../../raw/current/scripts/prefabs/terrarium.lua#L203-L245)、[关闭](../../../raw/current/scripts/prefabs/terrarium.lua#L246-L295)
 - 重要副作用：光柱贴着宿主父挂，宿主移动／转身会带着走；关闭时先播 `deactivate_fx`，10 帧后才删，期间仍可见；`TurnOff` 立即把宿主引用置空，重复关闭不会二次播动画。[退场](../../../raw/current/scripts/prefabs/terrarium.lua#L271-L274)
 - 修改边界：只覆盖该注册的工厂、生成／关闭时机与清理；盒中泰拉本体的激活、交易、 Boss 召唤、夜间计时与掉落不展开。
-- 名称：`STRINGS.NAMES.TERRARIUM`＝"盒中泰拉"（[po](../../../raw/current/scripts/languages/chinese_s.po#L350449-L350452)）；`terrarium_fx` 无 `STRINGS.NAMES` 键，标题中的"召唤光柱"是已核验效果描述。
+- 名称：`STRINGS.NAMES.TERRARIUM`＝"盒中泰拉"（[po](../../../raw/current/scripts/languages/chinese_s.po#L353164-L353167)）；`terrarium_fx` 无 `STRINGS.NAMES` 键，标题中的"召唤光柱"是已核验效果描述。
 
 ## 注册与构造
 
@@ -45,7 +45,7 @@ inst._summoning_fx.AnimState:PushAnimation("activated_idle_fx", true)
 
 - 生成时先把宿主切成不可拾取、不可激活、不可交易；光柱是这套"施法中"状态的一部分。[L207-L215](../../../raw/current/scripts/prefabs/terrarium.lua#L207-L215)
 - 宿主只在 `is_loading` 或"已开启＋夜晚＋没有光柱＋没有 `summon_delay` 计时"时进入 `StartSummoning`；白天激活只置 `is_on`、不立刻起计时；入夜后 `on_night` 才起 5 秒 `summon_delay`，到点再进入 `StartSummoning`。[条件](../../../raw/current/scripts/prefabs/terrarium.lua#L203-L206)
-- 宿主延迟 7 帧开灯并播放 `beam_loop` 声。10 秒 `warning` 计时由非读档调用启动。读档重建时，已有的警告计时继续运行。[灯光、音效和计时](../../../raw/current/scripts/prefabs/terrarium.lua#L222-L241) · [调值](../../../raw/current/scripts/tuning.lua#L6372-L6373)
+- 宿主延迟 7 帧开灯并播放 `beam_loop` 声。10 秒 `warning` 计时由非读档调用启动。读档重建时，已有的警告计时继续运行。[灯光、音效和计时](../../../raw/current/scripts/prefabs/terrarium.lua#L222-L241) · [调值](../../../raw/current/scripts/tuning.lua#L6390-L6391)
 
 关闭路径在 `TurnOff`（[实现](../../../raw/current/scripts/prefabs/terrarium.lua#L246-L295)）：
 
@@ -70,7 +70,7 @@ inst._summoning_fx = nil
 |---|---|---|---|
 | `Prefab：terrarium` | 宿主与唯一生成者；父挂、切动画、定时删 | 只有 `StartSummoning` 生成；`TurnOff` 退场 | [注册](../../../raw/current/scripts/prefabs/terrarium.lua#L646-L646)、[生成](../../../raw/current/scripts/prefabs/terrarium.lua#L216-L221) |
 | `组件：activatable` | 激活／关闭宿主，间接触发本 FX | `OnActivate` 调 `TurnOn`／`TurnOff` | [激活](../../../raw/current/scripts/prefabs/terrarium.lua#L415-L421) |
-| `计时器：summon_delay`／`warning` | 5 秒准备后生成光柱，10 秒警告后召 Boss | 只在夜间开启时起 `summon_delay` | [调值](../../../raw/current/scripts/tuning.lua#L6372-L6373)、[TimerDone](../../../raw/current/scripts/prefabs/terrarium.lua#L443-L451) |
+| `计时器：summon_delay`／`warning` | 5 秒准备后生成光柱，10 秒警告后召 Boss | 只在夜间开启时起 `summon_delay` | [调值](../../../raw/current/scripts/tuning.lua#L6390-L6391)、[TimerDone](../../../raw/current/scripts/prefabs/terrarium.lua#L443-L451) |
 | `Prefab：eyeofterror` | 召唤产物；光柱本身不生成它 | 由宿主 `SpawnEyeOfTerror` 生成 | [依赖](../../../raw/current/scripts/prefabs/terrarium.lua#L10-L15) |
 | 关联页面：`terrariumchest_fx` | 同为"泰拉"前缀但不同注册、不同宿主；避免混淆 | 宝箱沙棺，与本页无生成关系 | [[reference/prefabs/terrariumchest_fx|显眼箱子沙棺特效]] |
 
@@ -85,11 +85,12 @@ inst._summoning_fx = nil
 ## 验证记录
 
 - 页级源码版本为 Steam buildid 26474873，沿用自 2026-11-08 的版本迁移。本版定向复核非夜晚读档收回首领、已有警告时重建光柱及警告计时的启动条件。2026-11-05 的首次审阅基于 Steam buildid 26335394，覆盖工厂与宿主资源、召唤门禁和计时、父挂、退场及读档重建，并反查了光柱的注册与生成入口。
-- 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.TERRARIUM`＝"盒中泰拉"（msgid "Terrarium"，[L350449-L350452](../../../raw/current/scripts/languages/chinese_s.po#L350449-L350452)）；`terrarium_fx` 无 `STRINGS.NAMES` 键。
+- 名称核验：`languages/chinese_s.po` 定向检索——`STRINGS.NAMES.TERRARIUM`＝"盒中泰拉"（msgid "Terrarium"，[L353164-L353167](../../../raw/current/scripts/languages/chinese_s.po#L353164-L353167)）；`terrarium_fx` 无 `STRINGS.NAMES` 键。
 - 分档说明：`size_class: standard`——单注册，但需承载夜间计时→生成→激活循环→关闭退场→读档重建的完整宿主链；无多状态机，未升 complex。
 - 未覆盖：盒中泰拉本体交易／Boss 战斗／掉落、`eyeofterror`、动画包实际帧长、宿主直接移除时的引擎级联；未运行游戏。
 - 结构检查：`validate_page.py` 与 `validate_source_links.py --strict` 结果见交付记录。
 - 游戏运行：未运行；`validation` 保持 `source-reviewed`。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

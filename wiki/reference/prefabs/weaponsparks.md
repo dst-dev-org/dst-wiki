@@ -1,12 +1,12 @@
 ---
 title: "武器命中火花（weaponsparks 族）"
 created: "2026-10-30"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: prefab
 summary: "熔炉血统的武器命中火花四注册：基础／弹跳单段、穿刺／突刺双段镜像（3 帧后对侧补背面）；主模拟初始化来自 Forge 事件数据包，快照内无生成点。"
 aliases: ["weaponsparks", "weaponsparks_piercing", "weaponsparks_thrusting", "weaponsparks_bounce", "武器命中火花", "武器命中特效", "熔炉火花", "穿刺火花", "突刺火花", "弹跳火花"]
 tags: [prefab, fx, network-sync]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/weaponsparks.lua", "entityscript.lua", "prefabs/lavaarena_lucy.lua", "prefabs/blowdart_lava.lua", "prefabs/spear_gungnir.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -74,3 +74,4 @@ fx.Transform:SetPosition(x, y, z)   -- 单段表现；animover 自删；代理�
 
 返回 [[index/reference/prefabs/fx-status-index|增益、受击、护盾与状态反馈]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
+- 2026-12-20，Steam build 27519578（R2-CARRY）：本页 sources 中 entityscript.lua、languages/chinese_s.po 有变更；本版判断「来源虽变化，未发现需调整的结论或行号。」成立：复核 3 条指向这些文件的源码链接，均不在 diff hunk 内、新旧同行同文；正文未命中该批变更的事实符号，无结论受影响。 共享依据见 [沿用记录](../../updates/build-27519578/index.md#wiki-沿用记录)；未运行游戏。

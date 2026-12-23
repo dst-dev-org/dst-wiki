@@ -1,13 +1,13 @@
 ---
 title: "装备与物品持握跟随层 FX 族（staff_lunarplant_fx 等）"
 created: "2026-11-04"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 size_class: complex
 summary: "六项装备／物品持握与跟随表现：亮茄魔杖持握光、亮茄剑双层 blade、暗影香炉持握本体与皮肤、弹弓六层部件、雪人帽子实体与滚雪球拖影；逐项记录工厂、端、生成点、父挂与清理。"
 aliases: ["staff_lunarplant_fx", "sword_lunarplant_blade_fx", "thuriblebody", "slingshotparts_fx", "snowmanhat_fx", "snowball_rolling_fx", "持握跟随FX", "装备持握层", "雪人帽子FX", "滚雪球特效"]
 tags: [prefab, fx, server-client]
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/staff_lunarplant.lua", "prefabs/sword_lunarplant.lua", "prefabs/thurible.lua", "prefabs/slingshot.lua", "prefabs/snowman.lua", "components/snowmandecoratable.lua", "components/highlightchild.lua", "components/colouradder.lua", "components/equippable.lua", "prefabskin.lua", "actions.lua", "standardcomponents.lua", "prefabs/shadow_battleaxe.lua", "entityscript.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -26,7 +26,7 @@ status: active
 - 优先使用：要复用“装备时生成＋父挂＋`FollowSymbol("swap_object")`＋高亮登记”看 `slingshotparts_fx`；要“随物品常驻、浮空与持握双向改挂”看魔杖／剑的 `SetFxOwner`；要给帽子做显示模型看 `snowmanhat_fx` 的 0 槽 `inventory`；要做贴地随动物体的短命层看 `snowball_rolling_fx` 的 `KillFx`＋`animover` 收尾。
 - 重要副作用：`snowmanhat_fx` 不是纯表现，它把帽子实体装进自身 `inventory`，帽子由此离开玩家背包；`sword_lunarplant_blade_fx` 一个注册会被实例化两次并分别改播 `swap_loop1`／`swap_loop2`；`staff_lunarplant_fx`／`sword_lunarplant_blade_fx` 的附加色由主模拟 `colouradder` 写入，没有自定义颜色 netvar，跨端复制与实际外观未运行核验；`snowball_rolling_fx:KillFx()` 只置标志，下一次 `animover` 才真正移除。
 - 修改边界：六项都由主模拟生成联网实体（`AddNetwork`＋`SetPristine`，客户端工厂在 Pristine 后早退），没有 [[reference/prefabs/armor_lunarplant_glow_fx|护甲光效页]] 那种“客户端本地建非网络子帧”的模型；本页只覆盖工厂、端、生成点、父挂／跟随与清理，宿主物品与雪人玩法均为 Wiki 待建。`size_class: complex` 因本页覆盖 6 个工厂、4 类生成时机与两种跟随模型，需要整体对照。
-- 名称：六个注册名在 `languages/chinese_s.po` 均无 `STRINGS.NAMES` 键，标题中文是已核验效果描述，不是官方译名。宿主官方名只用于定位：亮茄魔杖 [L350055-L350057](../../../raw/current/scripts/languages/chinese_s.po#L350055-L350057)、亮茄剑 [L350285-L350287](../../../raw/current/scripts/languages/chinese_s.po#L350285-L350287)、暗影香炉 [L350480-L350482](../../../raw/current/scripts/languages/chinese_s.po#L350480-L350482)、可靠的弹弓 [L349545-L349547](../../../raw/current/scripts/languages/chinese_s.po#L349545-L349547)、雪人 [L349795-L349797](../../../raw/current/scripts/languages/chinese_s.po#L349795-L349797)。
+- 名称：六个注册名在 `languages/chinese_s.po` 均无 `STRINGS.NAMES` 键，标题中文是已核验效果描述，不是官方译名。宿主官方名只用于定位：亮茄魔杖 [L352770-L352772](../../../raw/current/scripts/languages/chinese_s.po#L352770-L352772)、亮茄剑 [L353000-L353002](../../../raw/current/scripts/languages/chinese_s.po#L353000-L353002)、暗影香炉 [L353195-L353197](../../../raw/current/scripts/languages/chinese_s.po#L353195-L353197)、可靠的弹弓 [L352260-L352262](../../../raw/current/scripts/languages/chinese_s.po#L352260-L352262)、雪人 [L352510-L352512](../../../raw/current/scripts/languages/chinese_s.po#L352510-L352512)。
 
 ## 注册与构造
 
@@ -47,18 +47,18 @@ status: active
 
 | 生成点 | 本注册如何使用 | 端、阶段与条件 | 证据 |
 |---|---|---|---|
-| 亮茄魔杖本体 | 主模拟 `fn` 创建物品时生成 FX、设同一随机帧并先 `SetFxOwner(inst, nil)`；`onequip`／`onunequip` 再改挂或挂回本体。 | 主模拟生成；浮空跟随本体的 `swap_spear`，持握跟随持有者 `swap_object`；破损路径先由 `MakeForgeRepairable` 卸下，再 `SetIsBroken` 隐藏 FX，修复时 `Show` 并重置帧 0。 | [生成](../../../raw/current/scripts/prefabs/staff_lunarplant.lua#L201-L206)、[装备](../../../raw/current/scripts/prefabs/staff_lunarplant.lua#L45-L66)、[破损与修复](../../../raw/current/scripts/prefabs/staff_lunarplant.lua#L122-L157)、[先卸下再破损](../../../raw/current/scripts/standardcomponents.lua#L1851-L1865) |
+| 亮茄魔杖本体 | 主模拟 `fn` 创建物品时生成 FX、设同一随机帧并先 `SetFxOwner(inst, nil)`；`onequip`／`onunequip` 再改挂或挂回本体。 | 主模拟生成；浮空跟随本体的 `swap_spear`，持握跟随持有者 `swap_object`；破损路径先由 `MakeForgeRepairable` 卸下，再 `SetIsBroken` 隐藏 FX，修复时 `Show` 并重置帧 0。 | [生成](../../../raw/current/scripts/prefabs/staff_lunarplant.lua#L201-L206)、[装备](../../../raw/current/scripts/prefabs/staff_lunarplant.lua#L45-L66)、[破损与修复](../../../raw/current/scripts/prefabs/staff_lunarplant.lua#L122-L157)、[先卸下再破损](../../../raw/current/scripts/standardcomponents.lua#L1644-L1658) |
 | 亮茄剑本体 | 主模拟 `fn` 创建物品时生成两枚 blade、设同一随机帧；`blade2` 改播 `swap_loop2`；`onequip`／`onunequip` 通过 `SetFxOwner` 改挂。 | 主模拟生成；两枚分别跟随 `swap_object` 的 0–3／5–8 帧段；破损路径先由 `MakeForgeRepairable` 卸下，`OnBroken` 只切 broken 动画与破损状态（不隐藏 blade），修复时把两枚帧重置 0。 | [生成](../../../raw/current/scripts/prefabs/sword_lunarplant.lua#L240-L248)、[装备](../../../raw/current/scripts/prefabs/sword_lunarplant.lua#L109-L132)、[破损与修复](../../../raw/current/scripts/prefabs/sword_lunarplant.lua#L174-L204) |
 | 暗影香炉本体 | `onequip` 先移除旧身体，再用皮肤参数生成 `thuriblebody`，父挂持有者、`AddFollower`、跟随 `swap_object`，并监听持有者 `newstate` 重新切换符号。 | 主模拟生成；卸下、物品移除与再次装备都会删除旧身体；`onequiptomodel`（装备到模型）只熄烟不删身体。 | [装备](../../../raw/current/scripts/prefabs/thurible.lua#L122-L149)、[卸下](../../../raw/current/scripts/prefabs/thurible.lua#L151-L169)、[移除](../../../raw/current/scripts/prefabs/thurible.lua#L74-L84) |
 | 弹弓五个变体 | `OnEquip` 先删旧 FX，再 `CreateFollowFx` 生成 6 枚，逐枚设父挂、动画、跟随帧段、高亮（非专服）与附加色（持有者有 `colouradder` 时）。 | 主模拟生成；`OnUnequip` 删除全部并置空；`OnEquipToModel` 只关容器，不额外生成或清理 FX。 | [OnEquip](../../../raw/current/scripts/prefabs/slingshot.lua#L290-L328)、[CreateFollowFx](../../../raw/current/scripts/prefabs/slingshot.lua#L194-L206)、[OnUnequip](../../../raw/current/scripts/prefabs/slingshot.lua#L330-L350) |
-| 雪人装饰动作 | `DECORATESNOWMAN` 的帽子分支调 `SnowmanDecoratable:EquipHat`；`EquipHat_Internal` 首次生成 `snowmanhat_fx`、父挂雪人、按堆叠算偏移并跟随 `follow_hat`，之后只替换 `inventory` 里的帽子。 | 主模拟；非专服登记高亮；再次换帽只 `DropItem` 旧帽；卸帽／敲碎时 `DropEverything` 后移除。 | [动作分支](../../../raw/current/scripts/actions.lua#L6118-L6120)、[EquipHat_Internal](../../../raw/current/scripts/components/snowmandecoratable.lua#L592-L640)、[UnequipHat](../../../raw/current/scripts/components/snowmandecoratable.lua#L642-L654)、[敲碎路径](../../../raw/current/scripts/prefabs/snowman.lua#L531-L541) |
+| 雪人装饰动作 | `DECORATESNOWMAN` 的帽子分支调 `SnowmanDecoratable:EquipHat`；`EquipHat_Internal` 首次生成 `snowmanhat_fx`、父挂雪人、按堆叠算偏移并跟随 `follow_hat`，之后只替换 `inventory` 里的帽子。 | 主模拟；非专服登记高亮；再次换帽只 `DropItem` 旧帽；卸帽／敲碎时 `DropEverything` 后移除。 | [动作分支](../../../raw/current/scripts/actions.lua#L6126-L6128)、[EquipHat_Internal](../../../raw/current/scripts/components/snowmandecoratable.lua#L592-L640)、[UnequipHat](../../../raw/current/scripts/components/snowmandecoratable.lua#L642-L654)、[敲碎路径](../../../raw/current/scripts/prefabs/snowman.lua#L531-L541) |
 | 推雪球的周期任务 | `OnStartPushing` 建 0.25 秒周期任务；`_GrowSnowballSize` 在雪覆盖且地面允许时生成一次 `snowball_rolling_fx`，父挂雪球本体。 | 主模拟生成；停止推动、雪覆盖消失、宿主雪球收到 `onremove`／`enterlimbo` 均走 `KillFx` 或先解绑再 `KillFx`。 | [开始推](../../../raw/current/scripts/prefabs/snowman.lua#L185-L193)、[生成](../../../raw/current/scripts/prefabs/snowman.lua#L137-L183)、[停止推](../../../raw/current/scripts/prefabs/snowman.lua#L80-L110)、[解绑](../../../raw/current/scripts/prefabs/snowman.lua#L124-L135) |
 
 ### 父挂、跟随与高亮
 
 | 机制 | 涉及注册 | 行为与边界 | 证据 |
 |---|---|---|---|
-| `entity:SetParent`（裸父挂） | 六项全部 | 只建引擎父子变换，不登记 `EntityScript.children`；本页没有任何 `AddChild`。宿主 `Remove` 的 children 循环覆盖不到这些子实体，引擎级联回收未运行核验。 | [魔杖本体挂回](../../../raw/current/scripts/prefabs/staff_lunarplant.lua#L25)、[剑跟随](../../../raw/current/scripts/prefabs/sword_lunarplant.lua#L74-L77)、[AddChild 对照](../../../raw/current/scripts/entityscript.lua#L921-L934)、[children 移除循环](../../../raw/current/scripts/entityscript.lua#L1779-L1784) |
+| `entity:SetParent`（裸父挂） | 六项全部 | 只建引擎父子变换，不登记 `EntityScript.children`；本页没有任何 `AddChild`。宿主 `Remove` 的 children 循环覆盖不到这些子实体，引擎级联回收未运行核验。 | [魔杖本体挂回](../../../raw/current/scripts/prefabs/staff_lunarplant.lua#L25)、[剑跟随](../../../raw/current/scripts/prefabs/sword_lunarplant.lua#L74-L77)、[AddChild 对照](../../../raw/current/scripts/entityscript.lua#L921-L934)、[children 移除循环](../../../raw/current/scripts/entityscript.lua#L1787-L1792) |
 | `Follower:FollowSymbol` | `staff_lunarplant_fx`、`sword_lunarplant_blade_fx`、`thuriblebody`、`slingshotparts_fx`、`snowmanhat_fx`；`snowball_rolling_fx` 无 | 魔杖／剑：持握跟随 `swap_object`，浮空跟随本体 `swap_spear`；香炉身体：`swap_object` 偏移 (68,-130,0)；弹弓：`swap_object` 偏移 0，并按 6 个帧段分层；雪人帽：`follow_hat`，偏移取 `x0`／`-y0`。 | [魔杖切换](../../../raw/current/scripts/prefabs/staff_lunarplant.lua#L12-L30)、[剑切换](../../../raw/current/scripts/prefabs/sword_lunarplant.lua#L67-L93)、[香炉](../../../raw/current/scripts/prefabs/thurible.lua#L133-L139)、[弹弓](../../../raw/current/scripts/prefabs/slingshot.lua#L194-L206)、[雪人帽](../../../raw/current/scripts/components/snowmandecoratable.lua#L608-L626) |
 | 跟随帧窗口 | `sword_lunarplant_blade_fx`、`slingshotparts_fx` | 剑的两枚实例用第 8、9 实参 0,3／5,8；弹弓 6 枚用 0,5／5／6／7／8／16。同快照 `shadow_battleaxe.lua` 的同形调用把这两个参数命名为 `frame_begin`／`frame_end`，本页据此按“跟随帧窗口”描述；引擎参数定义不在快照 Lua 内。 | [剑](../../../raw/current/scripts/prefabs/sword_lunarplant.lua#L76-L77)、[弹弓](../../../raw/current/scripts/prefabs/slingshot.lua#L298-L303)、[同形命名](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L869-L877)、[调用](../../../raw/current/scripts/prefabs/shadow_battleaxe.lua#L936) |
 | `highlightchild`（组件） | `staff_lunarplant_fx`、`sword_lunarplant_blade_fx` | 组件在 Pristine 前挂两侧；`SetOwner` 走 `net_entity` 属主同步，客户端收 dirty 后本地登记；专服跳过高亮簿记。魔杖与剑浮空时都把属主设为本体；持握时设持有者（剑两枚同设）。 | [魔杖](../../../raw/current/scripts/prefabs/staff_lunarplant.lua#L20-L28)、[剑](../../../raw/current/scripts/prefabs/sword_lunarplant.lua#L78-L91)、[组件同步](../../../raw/current/scripts/components/highlightchild.lua#L10-L48) |
@@ -159,6 +159,7 @@ end
 - 分档说明：覆盖 6 个注册、6 个工厂、4 类生成时机与两种跟随模型，需要整体对照，故按 `size_class: complex`。
 - 游戏运行：未运行；未验证动画包实际帧数／循环标记、各 FX 的跨端外观（符号覆写、换肤、`Hide`／`Show`、暂停帧）、专服与晚加入、宿主死亡或删除后的子实体回收、雪人帽存档往返。
 - 结构检查：`validate_page.py`（complex 档）与 `validate_source_links.py --strict` 均通过；两段 Lua 示例用 `parser_probe.exe --syntax-only` 检查通过（只查语法，不执行）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。
 
 ## 相关链接
 

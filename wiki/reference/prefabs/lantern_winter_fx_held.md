@@ -1,13 +1,13 @@
 ---
 title: "冬季盛宴提灯落雪特效（lantern_winter_fx_held）"
 created: "2026-10-29"
-updated: "2026-11-08"
+updated: "2026-12-20"
 type: prefab
 summary: "冬季盛宴提灯皮肤提灯的落雪特效：与纸灯笼花瓣特效工厂近同构，符号与动画前缀不同，机制主页为 lantern_flower_fx_held。"
 aliases: ["lantern_winter_fx_held", "lantern_winter_fx_ground", "冬季盛宴提灯特效", "提灯落雪特效"]
 tags: [prefab, fx, lifecycle, server-client]
 size_class: simple
-dst_build: "steam-buildid:26474873"
+dst_build: "steam-buildid:27519578"
 sources: ["prefabs/lantern_winter_fx.lua", "prefabs/skinprefabs.lua", "prefabskin.lua", "prefabs/mininglantern.lua", "languages/chinese_s.po"]
 reliability: verified
 validation: source-reviewed
@@ -30,7 +30,7 @@ status: active
 | `lantern_winter_fx_held` | 同 flower 结构；雪花 bank lantern_winter_fx、build lantern、符号 snowflake、动画 snowfall1..7 | 发射器无 AnimState、不装 KillFX；本地雪花实体非联网。[构造](../../../raw/current/scripts/prefabs/lantern_winter_fx.lua#L71-L104)、[雪花](../../../raw/current/scripts/prefabs/lantern_winter_fx.lua#L35-L58) |
 | `lantern_winter_fx_ground` | 同 flower 结构；snow_pre 起播，POPULATING 直入 snow_loop 随机帧，安装 KillFX | 联网动画实体；pre／loop／pst 未显式传循环参数，loop 靠 animover 重播。[构造](../../../raw/current/scripts/prefabs/lantern_winter_fx.lua#L119-L151)、[注册](../../../raw/current/scripts/prefabs/lantern_winter_fx.lua#L153-L154) |
 
-皮肤键 `STRINGS.SKIN_NAMES.lantern_winter` 为"冬季盛宴提灯"（官方译名）；标题"落雪特效"按 snowfall 动画名与 snowflake 符号写的已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L398654-L398657)。皮肤 `lantern_winter` 与 `lantern_winter_alt`（build_name_override 同为 lantern_winter）复用同一组 FX。[alt 定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7625-L7635)
+皮肤键 `STRINGS.SKIN_NAMES.lantern_winter` 为"冬季盛宴提灯"（官方译名）；标题"落雪特效"按 snowfall 动画名与 snowflake 符号写的已核验效果描述，非官方译名。[译名](../../../raw/current/scripts/languages/chinese_s.po#L401929-L401932)。皮肤 `lantern_winter` 与 `lantern_winter_alt`（build_name_override 同为 lantern_winter）复用同一组 FX。[alt 定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7747-L7757)
 
 ## 关联机制导航
 
@@ -50,7 +50,7 @@ status: active
 ## 常见陷阱与限制
 
 - 同族通用陷阱（花瓣非联网、KillFX 非立即、held 符号覆盖跳过、enterlimbo 还原）见 [[reference/prefabs/lantern_flower_fx_held#常见陷阱与限制|flower 主页陷阱节]]，不在此重复。
-- **边界：alt 皮肤共用 FX**：lantern_winter_alt 经 build_name_override 复用同一 build 与同一组 FX 注册名；换肤清理由 lantern_clear_fn 统一处理。[alt 定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7625-L7635)、[clear_fn](../../../raw/current/scripts/prefabskin.lua#L3553-L3567)
+- **边界：alt 皮肤共用 FX**：lantern_winter_alt 经 build_name_override 复用同一 build 与同一组 FX 注册名；换肤清理由 lantern_clear_fn 统一处理。[alt 定义](../../../raw/current/scripts/prefabs/skinprefabs.lua#L7747-L7757)、[clear_fn](../../../raw/current/scripts/prefabskin.lua#L3553-L3567)
 
 ## 验证记录
 
@@ -61,3 +61,4 @@ status: active
 返回 [[index/reference/prefabs/fx-skin-index|皮肤与装备挂件]]、[[index/reference/prefabs/index|Prefab 索引]]。
 - 2026-11-01 build 26335394：本页随版本迁移升版（机械沿用／锚点迁移；语义修订如有所见上文），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-2）。
 - 2026-11-08 build 26474873：本页随版本迁移升版（机械沿用；引用区间未受本次源码行号位移影响），批次与共享依据见 [沿用记录](../../updates/build-26474873/index.md#wiki-沿用记录)（批V-03）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

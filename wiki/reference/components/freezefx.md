@@ -1,12 +1,12 @@
 ---
 title: "freezefx"
 created: "2026-10-28"
-updated: "2026-11-01"
+updated: "2026-12-20"
 type: component
 summary: "多档火焰式光效组件（类名 FireFX，freezefx 变体）：按 levels 配置切换光半径/强度/动画/音效，自带闪烁与熄灭收尾；原版无挂载者。"
 aliases: ["冻结特效", "火焰光效变体", "freezefx"]
 tags: [component]
-dst_build: "steam-buildid:26335394"
+dst_build: "steam-buildid:27519578"
 size_class: simple
 sources: ["components/freezefx.lua", "components/firefx.lua", "prefabs/crabking.lua"]
 reliability: verified
@@ -18,7 +18,7 @@ status: active
 
 ## 快速判断
 
-- 职责与适用：按等级表驱动一个实体的 Light/AnimState/SoundEmitter 呈现"火焰类"多档光效，支持档内百分比插值与熄灭动画；**原版没有任何 AddComponent/require 消费者**（全库 grep 核验），蟹王的 `inst.freezefx` 是同名局部函数、与组件无关。[无消费者佐证](../../../raw/current/scripts/prefabs/crabking.lua#L1954
+- 职责与适用：按等级表驱动一个实体的 Light/AnimState/SoundEmitter 呈现"火焰类"多档光效，支持档内百分比插值与熄灭动画；**原版没有任何 AddComponent/require 消费者**（全库 grep 核验），蟹王的 `inst.freezefx` 是同名局部函数、与组件无关。[无消费者佐证](../../../raw/current/scripts/prefabs/crabking.lua#L1956
 - 优先使用：切档 `SetLevel(lev)`，档内插值 `SetPercentInLevel(percent)`，熄灭 `Extinguish()`；levels 表由使用方注入。[SetLevel](../../../raw/current/scripts/components/freezefx.lua#L63-L110)
 - 重要副作用：构造即 `StartUpdatingComponent` 每帧给 `Light:SetRadius` 加正弦闪烁（±0.05）；可选昼夜音效参数（`"fire","daytime"` 1/2）。[OnUpdate](../../../raw/current/scripts/components/freezefx.lua#L18-L34)
 - 修改边界：假定实体自带 Light/AnimState/SoundEmitter（部分调用有 SoundEmitter 判空，Light 无判空）；`level` 从 0 起语义为"未点燃"，`SetLevel` 拒绝 ≤0。[构造](../../../raw/current/scripts/components/freezefx.lua#L1-L12)
@@ -41,7 +41,7 @@ status: active
 
 ## 常见陷阱与限制
 
-- 原版零消费者：`grep -rn "freezefx"` 仅命中组件文件本身与 crabking 的同名局部函数（`crabking.lua` 的 freezefx/freezetask 是冰冻表现逻辑，未用本组件）；以它为前提的任何"原版行为"结论都不成立，接入需自行 AddComponent 并注入 levels。[crabking 局部函数](../../../raw/current/scripts/prefabs/crabking.lua#L2049
+- 原版零消费者：`grep -rn "freezefx"` 仅命中组件文件本身与 crabking 的同名局部函数（`crabking.lua` 的 freezefx/freezetask 是冰冻表现逻辑，未用本组件）；以它为前提的任何"原版行为"结论都不成立，接入需自行 AddComponent 并注入 levels。[crabking 局部函数](../../../raw/current/scripts/prefabs/crabking.lua#L2051
 - `SetLevel` 直接索引 `self.levels[lev]` 且在比较前无保护：levels 未注入或 lev 超界（>0 但超数组长度时被 `math.min` 截断，0/负数被拒）——注入错误表会运行时报错。[L64-L90](../../../raw/current/scripts/components/freezefx.lua#L64-L90)
 - `Extinguish` 不清 `self.level`：熄灭后再 `SetLevel` 同档是 no-op（`lev ~= self.level` 才继续），复用前需重置或换档。[L64](../../../raw/current/scripts/components/freezefx.lua#L64)、[L114-L125](../../../raw/current/scripts/components/freezefx.lua#L114-L125)
 - 闪烁 `OnUpdate` 无条件写 `self.inst.Light`：实体没有 Light 组件时每帧报错；构造即起更，挂上就要求宿主具备三件套。[L18-L23](../../../raw/current/scripts/components/freezefx.lua#L18-L23)
@@ -52,3 +52,4 @@ status: active
 - 游戏运行：未运行；本页结论均来自源码静态核验。
 - 结构检查：`validate_page.py`、`validate_source_links.py --strict` 通过（见批记录）。
 - 2026-11-01 build 26335394：本页 sources 所引文件原始字节本轮全部未变（哈希等价批量沿用，无语义修订），批次与共享依据见 [沿用记录](../../updates/build-26335394/index.md#wiki-沿用记录)（批次-3）。
+- 2026-12-20，Steam build 27519578：[引用迁移（ALL）](../../updates/build-27519578/index.md#wiki-沿用记录)仅更新来源行号与显示位置，原结论沿用；早期版本依据既有追溯记录；未运行游戏。

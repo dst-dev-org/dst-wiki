@@ -15,6 +15,6 @@
 | 普通查询、单页增修、索引检查、版本维护 | S 的 [SKILL.md](https://github.com/dst-dev-org/dst-wiki-skill/blob/master/SKILL.md#dst-wiki) 按意图加载相应规则，日常查询跳过工程文档 |
 | 指定批次的编写、派发或接续 | [批次编写与协作](references/wiki-batch-workflow.md)，按本次范围定位任务清单 |
 | 检视或复验页面、主题、批次、版本报告 | [通用检视与复验](references/wiki-review.md)，按对象定向取得同版依据 |
-| 改造目录、工程流程、维护计划 | [工程维护](references/project-maintenance.md)，改完复查纳管与链接 |
+| 改造目录与工程维护流程 | [工程维护](references/project-maintenance.md)，改完复查纳管与链接 |
 
 仅给对象时按任务和已有资料定位。上次批次的进度不能代替本次授权或证据。工作区有额外并发约定时一并遵守。

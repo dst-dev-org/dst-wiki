@@ -5,7 +5,7 @@
 | 需要了解 | 查看 |
 |---|---|
 | 知识组织、分仓职责与证据流 | [总体设计](design.md) · [架构决策](decisions/index.md) |
-| 知识覆盖与后续工作 | [维护计划](../PLAN.md) · [历次版本影响](../wiki/updates/index.md) |
+| 知识覆盖与版本演进 | [历次版本影响](../wiki/updates/index.md) |
 | 页面增修、批次与复检 | [AI 任务入口](../AGENTS.md) · [贡献约定](../CONTRIBUTING.md) |
 | 调整目录与维护规则 | [工程维护](../references/project-maintenance.md) |
 

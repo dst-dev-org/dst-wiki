@@ -185,7 +185,7 @@ W05 首轮工具归 `scripts/tools/wiki/`：`update_index.py` 校验人工分层
 | W05 | 真实方案、知识索引构建与检索工具、三条路径和 token 成本验证 |
 | W06 | 按文件／区间变化更新、失效检测与影响范围维护 |
 
-W01～W04 已完成；W03 源码查询见 [报告](https://github.com/dst-dev-org/dst-toolbox/blob/master/docs/reports/w03/acceptance.md)，W04 两份类型／知识试点见 [报告](https://github.com/dst-dev-org/dst-toolbox/blob/master/docs/reports/w04/acceptance.md)。W05 首轮检索实现与测试见 [检视](https://github.com/dst-dev-org/dst-toolbox/blob/master/docs/reports/w05/retrieval.md)，用法见 [Wiki 查询](https://github.com/dst-dev-org/dst-wiki-skill/blob/master/references/query/search-wiki.md)；首篇起步 cookbook 已交付，造物骨架、组合方案与完整任务测量未完成。
+W01～W04 已完成；W03 源码查询见 [报告](https://github.com/dst-dev-org/dst-toolbox/blob/137c75832708d42de4a69b0709d7ea06c56ea4c7/docs/reports/w03/acceptance.md)，W04 两份类型／知识试点见 [报告](https://github.com/dst-dev-org/dst-toolbox/blob/137c75832708d42de4a69b0709d7ea06c56ea4c7/docs/reports/w04/acceptance.md)。W05 首轮检索实现与测试见 [检视](https://github.com/dst-dev-org/dst-toolbox/blob/137c75832708d42de4a69b0709d7ea06c56ea4c7/docs/reports/w05/retrieval.md)，用法见 [Wiki 查询](https://github.com/dst-dev-org/dst-wiki-skill/blob/master/references/query/search-wiki.md)；首篇起步 cookbook 已交付，造物骨架、组合方案与完整任务测量未完成。
 
 ## 验收与重新考虑
 

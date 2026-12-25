@@ -59,7 +59,7 @@ sources:
 审阅版本为 `f235a8d734c4744ef63b763a2681c57c02297d87`，具体参见其 [SKILL.md](https://github.com/cclank/lanshu-wiki-skill/blob/f235a8d734c4744ef63b763a2681c57c02297d87/SKILL.md) 和 [代码仓库 Schema](https://github.com/cclank/lanshu-wiki-skill/blob/f235a8d734c4744ef63b763a2681c57c02297d87/schema/wiki-code-repo-SCHEMA.md)。
 
 本项目以 DST 编码为用途，不扩展个人知识库或多受众导览。查询不自动写知识页，源码准备共用；历史记录按维护需要读取；陷阱是否归档根据证据与替代内容，而非未引用时长。
-W01–W04 已完成，W03 已交付 4,030 文件的 facts／索引及完整 116 项基准，W04 两份声明／组件页与 176 条 reviews 已发布。W05 已交付检索／章节读取、起步 cookbook 与三份 modinfo 页，当前范围见 [总体设计](../design.md) 和 [PLAN](../../PLAN.md)；完整任务收益与增量维护仍待验证。目录与检索规则是设计选择，token 收益仍需真实任务测量。
+W01–W04 已完成，W03 已交付 4,030 文件的 facts／索引及完整 116 项基准，W04 两份声明／组件页与 176 条 reviews 已发布。W05 已交付检索／章节读取、起步 cookbook 与三份 modinfo 页，当前范围见 [总体设计](../design.md)；完整任务收益与增量维护仍待验证。目录与检索规则是设计选择，token 收益仍需真实任务测量。
 
 2026-10-10 在 W04 前将原本分散在根目录、docs 和提取器目录的使用规则与模板归入 Skill，工程说明按 contracts／tools／reports 分类，更新全部当前入口；历史日志保留原路径。此前“模板与规则放仓库公共目录”的布局造成 Skill 已有子目录空置，因此调整物理位置；工具与知识库仍由主项目提供，不声称 Skill 已能独立安装。
 
